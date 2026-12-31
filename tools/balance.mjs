@@ -100,7 +100,7 @@ for (const s of [1, 4, 5, 9, 13, 17, 21]) { const lv = DUNGEON.lv + (s - 1) * DU
 // 무한의 탑: 층마다 몬스터 레벨, 사냥터 몬스터에 곱하는 배율, 처음 깰 때 보상 (내 레벨 = 몬스터 레벨일 때 레벨업 필요량의 %)
 import { TOWER, towerLv, towerPow, towerBoss, towerReward } from '../js/data.js';
 console.log('\n무한의 탑: 층 / 몬스터 레벨 / 체력 배율 / 공격 배율 / 골드 / 경험치(레벨업의 %)');
-for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  두목', '  지역 보스'][towerBoss(f)]}`); }
+for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  두목', '  지역 보스'][towerBoss(f)]}${r.mats ? `  강화석 ${r.mats.stone} · ${r.mats.g}등급 속성석 ${Object.values(r.mats.gem).reduce((a, b) => a + b)}` : ''}`); }
 // 장비 11칸: 모두 같은 레벨, 같은 등급으로 끼고 칸을 한도까지 강화했을 때의 잡는 타수와 버티는 타수 (추천 분배, 패시브 제외, 옵션은 평균)
 // 첫 칸은 무기와 갑옷만 끼고 강화하지 않은 것으로, 칸이 늘어 얼마나 세졌는지 비교하는 기준이다
 import { PLACES, ENH } from '../js/data.js';

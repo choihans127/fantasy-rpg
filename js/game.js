@@ -11,10 +11,10 @@ export const G = {
   job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~4), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   party: null, lead: null,   // 레이드에서 함께 싸우는 캐릭터들과 그중 지금 조작하는 캐릭터. 평소에는 null
-  tw: { auto: true, skip: '', stuck: null },   // 탑 자동 도전: 켰는지, 직접 나가서 쉬는 날, 막혔을 때의 { f 층, lv 레벨, p 전투력 }
+  tw: { auto: true, skip: 0, stuck: null },   // 탑 자동 도전: 켰는지, 직접 나가서 쉬는 동안의 끝 시각(ms), 막혔을 때의 { f 층, lv 레벨, p 전투력, t 시각 }
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
   fairy: newFairy(),   // 페어리(js/fairy.js)
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 입장, 오늘은 저절로 들어가지 않을 날짜
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: 0 },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 입장, 직접 나가서 쉬는 동안의 끝 시각(ms)
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
 const rnd = (a, b) => a + Math.random() * (b - a);

@@ -1,7 +1,7 @@
 // "도전" 탭의 요일 던전 화면(오늘 열린 던전, 요일표)과 "성장" 탭의 속성 화면
 import { G } from './game.js';
-import { DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from './data.js';
-import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
+import { QUIT_REST, DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from './data.js';
+import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, dungeonWait, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
 import { lootBtn } from './lootui.js';
 import { draw, getArt } from './sprites.js';
 import { toast, closeMenu } from './ui.js';
@@ -15,7 +15,8 @@ const h3 = (t) => { const e = document.createElement('h3'); e.innerHTML = t; ret
 const btn = (t, can, fn) => { const b = document.createElement('button'); b.textContent = t; b.disabled = !can; b.onclick = fn; return b; };
 let drawn = '', elemKey = '';
 export function dungeonPane(box) {
-  const day = new Date().getDay(), key = JSON.stringify([day, G.lv, G.dg, !!G.run, DUNGEONS.map(stepOf), DUNGEONS.map(triesLeft)]);
+  const why = dungeonOpen() && dungeonLeft() ? dungeonWait() : '';
+  const day = new Date().getDay(), key = JSON.stringify([day, why, G.lv, G.dg, !!G.run, DUNGEONS.map(stepOf), DUNGEONS.map(triesLeft)]);
   if (key === drawn && box.firstChild) return; drawn = key;
   const open = dungeonOpen();
   const cards = div('dgs');
@@ -25,11 +26,11 @@ export function dungeonPane(box) {
     const b = btn(!open ? `레벨 ${DUNGEON.lv}에 열림` : G.run ? '도전 중' : left ? `입장 ${left}/${triesOf(D, day)}` : '오늘은 끝', open && left && !G.run, () => { if (startDungeon(D.id)) closeMenu(); });
     b.className = 'tGo'; d.append(lootBtn('Dungeon', D.id), b); cards.append(d);
   }
-  const auto = div('dAuto', `<div class="chips">${DUNGEONS.filter(D => openToday(D, day)).map(D => `<span class="${triesLeft(D) ? '' : 'off'}">${ELEMENTS[D.id] ? el(D.id) : '<b>강화석</b>'} ${triesLeft(D)}/${triesOf(D, day)}</span>`).join('')}</div>`), sw = btn(`자동 입장 ${G.dg.auto ? 'ON' : 'OFF'}`, true, () => { G.dg.auto = !G.dg.auto; G.dg.skip = ''; dungeonPane(box); }), all = btn('모두 돌기', open && !G.run && DUNGEONS.some(triesLeft), () => { if (startDungeon()) closeMenu(); });
+  const auto = div('dAuto', `<div class="chips">${DUNGEONS.filter(D => openToday(D, day)).map(D => `<span class="${triesLeft(D) ? '' : 'off'}">${ELEMENTS[D.id] ? el(D.id) : '<b>강화석</b>'} ${triesLeft(D)}/${triesOf(D, day)}</span>`).join('')}</div>`), sw = btn(`자동 입장 ${G.dg.auto ? 'ON' : 'OFF'}`, true, () => { G.dg.auto = !G.dg.auto; G.dg.skip = 0; dungeonPane(box); }), all = btn('모두 돌기', open && !G.run && DUNGEONS.some(triesLeft), () => { if (startDungeon()) closeMenu(); });
   sw.setAttribute('aria-pressed', G.dg.auto); all.className = 'tGo'; auto.append(sw, all);
   const week = div('week', [1, 2, 3, 4, 5, 6, 0].map(i => { const D = DUNGEONS.find(D => D.day === i); return `<div${i === day ? ' class="on"' : ''}><b>${DAY[i]}</b>${D ? el(D.id) : '<b>전부</b>'}</div>`; }).join(''));
-  const note = document.createElement('p'); note.className = 'tNote'; note.textContent = `깨면 다음 단계로 오르고, 못 깨면 한 단계 내려서 남은 횟수를 돕니다. 몬스터 ${DUNGEON.count}마리를 잡으면 보스가 나오고, ${DUNGEON.limit / 60}분 안에 보스를 잡으면 깹니다. 깼을 때만 횟수가 줄고, 횟수는 자정에 다시 찹니다. 강화석 던전은 매일 열립니다. 자동 입장을 켜 두면 자동 사냥 중에 저절로 들어갑니다. 도중에 나가면 그날은 저절로 들어가지 않습니다.`;
-  box.replaceChildren(h3(`오늘의 던전<i>${DAY[day]}요일 · 남은 횟수</i>`), auto, cards, week, note);
+  const note = document.createElement('p'); note.className = 'tNote'; note.textContent = `깨면 다음 단계로 오르고, 못 깨면 한 단계 내려서 남은 횟수를 돕니다. 몬스터 ${DUNGEON.count}마리를 잡으면 보스가 나오고, ${DUNGEON.limit / 60}분 안에 보스를 잡으면 깹니다. 깼을 때만 횟수가 줄고, 횟수는 자정에 다시 찹니다. 강화석 던전은 매일 열립니다. 자동 입장을 켜 두면 자동 사냥 중에 저절로 들어갑니다. 도중에 나가면 ${QUIT_REST}분 동안 저절로 들어가지 않습니다.`;
+  box.replaceChildren(h3(`오늘의 던전<i>${DAY[day]}요일 · 남은 횟수</i>`), auto, ...(why ? [Object.assign(document.createElement('p'), { className: 'tNote', textContent: why })] : []), cards, week, note);
 }
 // "성장" 탭의 속성: 요일 던전에서 얻은 속성석으로 속성 힘을 올린다
 export function elemPane(box) {

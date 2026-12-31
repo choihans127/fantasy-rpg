@@ -902,7 +902,9 @@ export const TOWER = {
   hp: 1.3, atk: 1.15, grow: 0.25,   // 같은 레벨 사냥터 몬스터에 곱하는 배율. 층이 오를수록 √층에 비례해 더 세진다(towerPow)
   heal: 0.4,                      // 층을 깨면 회복하는 체력과 마나
   gold: 30, exp: 15, expCap: 0.05,   // 보상: 그 층 몬스터 n마리 몫. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
-  retry: 0.05,                    // 자동 도전: 막힌 뒤 레벨이 오르거나 전투력이 이만큼 늘면 다시 도전한다
+  gem: { mini: 5, big: 2, grade: (f) => Math.min(ELEM.grades, 2 + Math.floor((f - 1) / 20)) },   // 속성석: 두목 층은 한 속성(불부터 차례로)으로 n개, 보스 층은 여섯 속성 모두 n개씩. 20층마다 등급이 오른다
+  stoneK: { mini: 1, big: 2 },    // 강화석: 같은 레벨 강화석 던전 한 번 몫의 배율
+  retry: 0.05, again: 30,   // 자동 도전: 막힌 뒤 레벨이 오르거나, 전투력이 retry만큼 늘거나, again분이 지나면 다시 도전한다
   bossK: 2,                       // 두목 층과 보스 층의 골드·경험치 배율
   gear: { mini: [0, 70, 24, 5, 0.9, 0.1], big: [0, 0, 70, 23, 6, 1] },   // 두목 층과 보스 층의 장비 등급 비율(Normal → Mythic). 반드시 하나 나온다
 };
@@ -915,9 +917,14 @@ export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1);
 export const towerZone = (f) => Math.floor((f - 1) / 10);
 export const towerRegion = (f) => TOWER_FLOORS[towerZone(f) % TOWER_FLOORS.length];
 export const towerGear = (f) => [null, TOWER.gear.mini, TOWER.gear.big][towerBoss(f)];   // 장비 등급 비율. 보통 층은 null
+export function towerMats(f) {   // 두목 층과 보스 층의 재료 { stone 강화석, g 속성석 등급, gem { 속성: 개수 } }. 보통 층은 null
+  const b = towerBoss(f), k = b === 2 ? 'big' : 'mini', E = Object.keys(ELEMENTS); if (!b) return null;
+  return { stone: DUNGEON.stone(towerLv(f)) * TOWER.stoneK[k], g: TOWER.gem.grade(f), gem: Object.fromEntries((b === 2 ? E : [E[Math.floor(f / TOWER.big) % E.length]]).map(e => [e, TOWER.gem[k]])) };
+}
+export function giveMats(s, m) { if (!m) return; s.bag.stone = (s.bag.stone || 0) + m.stone; for (const e in m.gem) s.gem[e][m.g - 1] += m.gem[e]; }   // s: G 또는 저장된 캐릭터
 export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 높아도 내 레벨까지만 쳐 준다
   const b = towerBoss(f), k = b ? TOWER.bossK : 1, m = monStat(Math.min(towerLv(f), lv));
-  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: towerGear(f) };
+  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: towerGear(f), mats: towerMats(f) };
 }
 export const isBossStage = (stage) => stage % BOSS_EVERY === 0;
 export const bossOf = (stage) => { const B = BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length]; return { ...B, name: lapName(B.name, stage) }; };
@@ -943,6 +950,7 @@ export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (ne
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
 export const MIGHT = { k: 6, skill: 0.01, mana: 0.1, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2 } };
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
+export const QUIT_REST = 5;   // 탑이나 던전에서 직접 나가면 나온 곳만 이만큼(분) 쉬고 다시 저절로 들어간다
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
 export const DUNGEON = { lv: 20, stepLv: 5, hp: 1.3, atk: 1.1, tries: { day: 3, sun: 1, stone: 2 }, count: 20, limit: 180, exp: 20, expCap: 0.1, gold: 40, gem: (step) => 5 + (step - 1) % 4, gemGrade: (step) => Math.min(ELEM.grades, 1 + Math.floor((step - 1) / 4)), stone: (lv) => 8 + Math.floor(lv / 10) };

@@ -7,6 +7,7 @@ import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, lootInfo, mainText, traitTe
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier } from './raid.js';
 import { gearIcon } from './icons.js';
+import { matText } from './trialui.js';
 
 const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLocaleString();
 const el = (tag, cls = '', html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -40,7 +41,7 @@ const PLACES_OF = {
     const b = towerBoss(f), r = towerReward(f, G.lv), up = (n) => f - (f - 1) % TOWER.big + n - 1;
     return { title: `${f}층`, sub: `${G.lv < TOWER.lv ? `레벨 ${TOWER.lv}에 열림 · ` : ''}몬스터 Lv.${towerLv(f)}${f <= G.tower ? ' · 이미 깸' : ''}`, prev: f > 1 ? Math.max(1, f - TOWER.big) : null, next: f + TOWER.big,
       tabs: [['보통 층', b ? up(1) : f, !b], [`두목 ${up(TOWER.mini)}층`, up(TOWER.mini), b === 1], [`지역 보스 ${up(TOWER.big)}층`, up(TOWER.big), b === 2]], loot: towerLoot(f, G.lv),
-      lines: [['처음 깰 때', `${num(r.gold)} G · 경험치 ${num(r.exp)}`]], note: `보상은 층마다 처음 깰 때 한 번 받습니다.${b ? '' : ` 장비는 ${TOWER.mini}층마다 나옵니다.`}` };
+      lines: [['처음 깰 때', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], ...(r.mats ? [['함께 받는 재료', matText(r.mats, true)]] : [])], note: `보상은 층마다 처음 깰 때 한 번 받습니다. ${b ? '속성석은 20층마다 등급이 오릅니다.' : `장비, 강화석, 속성석은 ${TOWER.mini}층마다 나옵니다.`}` };
   } },
   Raid: { name: '주간 레이드', now: () => bestTier(), view: (lv) => {
     const S = SETS[raidBoss(raidWeek()).set], i = RAID.tiers.indexOf(lv);
