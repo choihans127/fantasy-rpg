@@ -416,11 +416,11 @@ function stain(m, n) {
   after(0.08, () => { show('색 터짐', m, { r: P.r || 1.1, col: jobInfo().fx }); for (const q of P.r ? around(m, P.r) : [m]) hurt(q, P.mul * (1 + stat('paint')), { proc: true, stun: P.stun }); });
 }
 // 가까운 적을 p로 끌어모은다. 두목은 끌려오지 않는다
-function gather(p, r) {
+function pullIn(p, r) {
   const L = around(p, r).filter(m => !m.boss);
   for (let i = 0; i < 6; i++) after(i * 0.03, () => { for (const m of L) if (m.hp > 0 && dist(m, p) > 0.5) { const x = m.x + (p.x - m.x) * 0.3, y = m.y + (p.y - m.y) * 0.3; if (!blocked(G.world, x, y)) { m.x = x; m.y = y; } } });
 }
-// 소환수. o: 그림 pet, 남은 시간 t, 피해 mul, 느려짐 slow, 색 paint. 같은 스킬로 다시 부르면 새로 바뀐다
+// 소환수. o: 그림 pet, 남은 시간 t, 피해 mul, 느려짐 slow, 색 paint, 무는 거리 far, 떠 있는 높이 fly. 같은 스킬로 다시 부르면 새로 바뀐다
 function bring(name, n, o) {
   const h = G.hero; G.pets = G.pets.filter(p => p.name !== name).concat(Array.from({ length: n }, (_, k) => ({ name, x: h.x, y: h.y, side: k ? 1 : -1, acd: 0.3 + k * 0.3, swing: 0, flip: false, back: false, moving: false, ...o })));
 }
@@ -551,7 +551,7 @@ export function cast(id) {
     else if (f.type === 'trap') G.traps.push({ who: cur, x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
     else if (f.type === 'proj') shoot({ x: h.x, y: h.y, t, col, look: s.name, spd: 14, hit: () => { show(s.name, t, { col }); hurt(t, f.mul, f); } });
     else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
-    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); if (f.pull) gather(p, f.pull); after(0.3, () => burst(p, f, col)); } if (f.petT) after(0.4, () => { bring(s.name, 1, { pet: f.pet, side: 1, x: p.x, y: p.y, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
+    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); if (f.pull) pullIn(p, f.pull); after(0.3, () => burst(p, f, col)); } if (f.petT) after(0.4, () => { const n = s.id[0] - 2; bring(s.name, 1, { pet: f.pet, side: -n, far: 0.8 + 0.8 * n, fly: 13, x: (h.x + p.x) / 2, y: (h.y + p.y) / 2, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
     face(t);
   }
   if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });
@@ -584,8 +584,8 @@ function updatePet(p, dt) {
   const h = G.hero; p.t -= dt; p.acd -= dt; p.swing = Math.max(0, p.swing - dt);
   let t = null, bd = 6; for (const m of G.mons) { const d = dist(m, p); if (d < bd && dist(m, h) < 8) { bd = d; t = m; } }
   if (dist(p, h) > 9) { p.x = h.x; p.y = h.y; }
-  const to = t || { x: h.x + p.side * 0.8, y: h.y - p.side * 0.8 }; p.moving = dist(p, to) > (t ? 1 : 0.4) && move(p, to.x - p.x, to.y - p.y, 3.6, dt);
-  if (t && bd <= 1.1 && p.acd <= 0) { p.acd = 1; p.swing = 0.18; hurt(t, p.mul, { pet: true, slow: p.slow, paint: p.paint }); }
+  const to = t || { x: h.x + p.side * 0.8, y: h.y - p.side * 0.8 }; p.moving = dist(p, to) > (t ? p.far || 1 : 0.4) && move(p, to.x - p.x, to.y - p.y, 3.6, dt);
+  if (t && bd <= (p.far || 1) + 0.1 && p.acd <= 0) { p.acd = 1; p.swing = 0.18; hurt(t, p.mul, { pet: true, slow: p.slow, paint: p.paint }); }
 }
 // 캐릭터 한 명의 한 프레임. 파티에서는 파티원마다 한 번씩 돈다
 function heroTick(dt) {
