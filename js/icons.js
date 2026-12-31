@@ -1,0 +1,132 @@
+// 스킬 아이콘(24×24 도트). 스킬 이름마다 [바탕색, 그림 조각...] 조합으로 그린다.
+// 실제 그림으로 바꿀 때는 registerIcon('강타', image)만 호출하면 그 스킬만 교체된다.
+const S = 24, OUT = '#14101c';
+const made = {}, given = {};
+export function registerIcon(name, img) { given[name] = img; }
+
+/* ----- 도화지: 점을 찍은 뒤 바깥에 어두운 테두리를 자동으로 두른다 ----- */
+function pad() {
+  const px = new Array(S * S).fill(null);
+  const dot = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < S && y < S) px[y * S + x] = c; };
+  const R = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(x + i, y + j, c); };
+  const L = (x, y, x2, y2, c, w = 1) => { const n = Math.max(Math.abs(x2 - x), Math.abs(y2 - y), 1); for (let i = 0; i <= n; i++) R(Math.round(x + (x2 - x) * i / n), Math.round(y + (y2 - y) * i / n), w, w, c); };
+  const D = (cx, cy, r, c, ry = r) => { for (let y = -Math.ceil(ry); y <= ry; y++) for (let x = -Math.ceil(r); x <= r; x++) if ((x * x) / (r * r) + (y * y) / (ry * ry) <= 1.05) dot(cx + x, cy + y, c); };
+  // 둥근 띠. a0~a1은 각도(도), 0은 오른쪽이고 시계 방향
+  const A = (cx, cy, r, a0, a1, c, w = 2, ry = r) => { for (let a = a0; a <= a1; a += 4) { const t = a * Math.PI / 180; for (let k = 0; k < w; k++) dot(cx + Math.cos(t) * (r - k), cy + Math.sin(t) * (ry - k), c); } };
+  const M = (rows, x, y, pal) => rows.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && dot(x + i, y + j, pal[ch])));   // 글자 그림
+  return { px, dot, R, L, D, A, M };
+}
+/* ----- 그림 조각. (도화지, 주색, 밝은색) ----- */
+const GOLD = '#e0b040', WOOD = '#8a5a30', STEEL = '#b8c4d4', WHITE = '#ffffff';
+const G = {
+  sword: (d, c = STEEL, l = WHITE) => { d.L(8, 14, 18, 4, c, 2); d.L(9, 14, 19, 4, l); d.L(5, 12, 11, 18, GOLD, 2); d.L(4, 18, 7, 15, WOOD, 2); d.R(3, 19, 2, 2, GOLD); },
+  swordDown: (d, c = STEEL, l = WHITE) => { d.R(10, 8, 4, 11, c); d.R(11, 8, 1, 12, l); d.R(11, 19, 2, 2, c); d.R(7, 6, 10, 2, GOLD); d.R(11, 2, 2, 4, WOOD); d.R(11, 1, 2, 1, GOLD); },
+  dagger: (d, c = STEEL, l = WHITE) => { d.L(10, 12, 16, 6, c, 3); d.L(11, 12, 18, 5, l); d.L(7, 11, 12, 16, GOLD, 2); d.L(5, 17, 8, 14, WOOD, 2); },
+  axe: (d, c = STEEL, l = WHITE) => { d.L(6, 19, 16, 5, WOOD, 2); d.D(9, 7, 4.5, c); d.D(17, 12, 4.5, c); d.D(13, 9, 2, WOOD); d.A(9, 7, 4.5, 150, 290, l, 1); d.A(17, 12, 4.5, -20, 110, l, 1); },
+  mace: (d, c = GOLD, l = '#fff0a0') => { d.L(5, 19, 13, 11, WOOD, 2); d.D(15, 8, 4.5, c); d.D(14, 7, 1.6, l); for (const [x, y] of [[15, 2], [20, 7], [10, 6], [17, 13]]) d.R(x, y, 2, 2, c); },
+  staff: (d, c = '#5ab4ff', l = WHITE) => { d.L(5, 20, 15, 9, WOOD, 2); d.D(17, 7, 3.6, c); d.R(15, 5, 2, 2, l); d.A(17, 7, 5.4, 60, 215, GOLD, 1); },
+  bow: (d, c = WOOD) => { d.A(7, 12, 10, -75, 75, c, 2); d.L(9, 3, 9, 21, '#e8e8e0'); d.L(4, 12, 19, 12, '#d8c08a'); d.M(['x..', 'xx.', 'xxx', 'xx.', 'x..'], 19, 10, { x: STEEL }); },
+  shield: (d, c, l) => { d.M(['.mmmmmmmmmmmm.', 'mmllllmmmmmmmm', 'mllmmmmmmmmmdm', 'mlmmmmggmmmmdm', 'mlmmmmggmmmmdm', 'mlmmggggggmmdm', 'mlmmggggggmmdm', 'mlmmmmggmmmmdm', 'mlmmmmggmmmmdm', '.mmmmmggmmmdm.', '.mlmmmggmmmdm.', '..mmmmmmmmdm..', '...mmmmmmdm...', '....mmmmdm....', '......mm......'], 5, 4, { m: c, l, d: '#00000055', g: GOLD }); },
+  armor: (d, c, l) => { d.M(['.mmm......mmm.', 'mmmmm....mmmmm', 'mlmmmmmmmmmmmm', 'mlmmllmmmmmmmm', 'mm.mlmmgmmm.mm', '...mlmgggmm...', '...mlmmgmmm...', '...mmmmmmmm...', '...gggggggg...', '...mlmmmmmm...', '..mmlmmmmmmm..', '..mmmm..mmmm..'], 5, 6, { m: c, l, g: GOLD }); },
+  robe: (d, c, l) => { d.M(['....mmmm....', '..mmmggmmm..', '.mmlmmgmmmm.', 'mmlmmmgmmmmm', 'mm.lmmgmmm.m', 'm..lmmgmm..m', '...gggggg...', '...lmmmmm...', '..mlmmmmmm..', '..mlmmmmmm..', '.mmlmmmmmmm.', '.gggggggggg.'], 6, 6, { m: c, l, g: GOLD }); },
+  heart: (d, c = '#e04a50', l = '#ffa0a0') => { d.M(['..mmmm..mmmm..', '.mllmmmmmmmmm.', 'mllmmmmmmmmmmm', 'mlmmmmmmmmmmmm', 'mmmmmmmmmmmmmm', '.mmmmmmmmmmmm.', '..mmmmmmmmmm..', '...mmmmmmmm...', '....mmmmmm....', '.....mmmm.....', '......mm......'], 5, 7, { m: c, l }); },
+  arm: (d, c = '#e8b088', l = '#ffd8b8') => { d.D(9, 15, 5, c); d.D(8, 13, 2, l); d.L(12, 15, 18, 14, c, 4); d.L(16, 13, 17, 5, c, 4); d.D(17, 5, 3, c); d.R(16, 4, 2, 1, l); d.R(15, 8, 6, 2, '#c04040'); },
+  fist: (d, c = '#e8b088', l = '#ffd8b8') => { d.R(6, 8, 13, 9, c); for (let i = 0; i < 4; i++) { d.R(6 + i * 3, 6, 3, 5, c); d.R(6 + i * 3, 6, 2, 1, l); d.R(8 + i * 3, 7, 1, 4, '#a86a4a'); } d.R(5, 12, 7, 3, l); d.R(8, 17, 9, 4, '#c04040'); },
+  eye: (d, c, l = WHITE) => { d.D(12, 12, 9.5, '#f4ecd8', 5.5); d.D(12, 12, 4.2, c); d.D(12, 12, 1.8, OUT); d.R(10, 9, 2, 2, l); d.A(12, 13, 10, 205, 335, c, 2, 8); },
+  boot: (d, c = '#8a6038', l = '#c89a60') => { d.R(9, 4, 6, 10, c); d.R(9, 4, 2, 9, l); d.R(9, 12, 10, 6, c); d.D(18, 15, 2.6, c); d.R(8, 18, 13, 2, '#4a3020'); d.R(8, 4, 8, 2, GOLD); },
+  wing: (d, c = WHITE, l = '#cfe0ff') => { d.L(8, 7, 2, 4, c, 2); d.L(8, 10, 2, 8, l, 2); d.L(8, 13, 4, 12, c, 2); },
+  wings: (d, c = WHITE, l = '#cfe0ff') => { for (const s of [0, 1]) { const X = (x) => s ? 22 - x : x; d.L(X(9), 12, X(2), 5, c, 2); d.L(X(9), 14, X(2), 9, l, 2); d.L(X(9), 16, X(4), 13, c, 2); } },
+  slash: (d, c, l = WHITE) => { d.A(6, 20, 15, 275, 355, c, 4); d.A(6, 20, 15, 283, 347, l, 1); },
+  claws: (d, c, l = WHITE) => { for (const x of [0, 6, 12]) { d.L(9 + x, 4, 2 + x, 18, c, 2); d.L(9 + x, 5, 4 + x, 15, l); } },
+  swirl: (d, c, l = WHITE) => { d.A(12, 12, 10, 20, 170, c, 3); d.A(12, 12, 10, 200, 350, c, 3); d.A(12, 12, 9, 40, 160, l, 1); d.A(12, 12, 9, 220, 340, l, 1); },
+  speed: (d, c) => { d.L(1, 7, 7, 7, c); d.L(0, 12, 5, 12, c); d.L(1, 17, 7, 17, c); },
+  waves: (d, c) => { d.A(9, 12, 7, -45, 45, c, 2); d.A(9, 12, 11, -45, 45, c, 2); },
+  horn: (d) => { d.L(3, 14, 10, 11, GOLD, 3); d.M(['...xx', '.xxxx', 'xxxxx', 'xxxxx', 'xxxxx', 'xxxxx', '.xxxx', '...xx'], 9, 8, { x: '#f0d070' }); d.R(2, 14, 2, 3, WOOD); },
+  flame: (d, c = '#ff7a2a', l = '#ffe07a') => { d.M(['......m.....', '.....mm.....', '....mmm..m..', '....mmmm.mm.', '.m.mmmmmmmm.', '.mmmmlmmmmm.', 'mmmmllmmmmmm', 'mmmlllllmmmm', 'mmmlllwllmmm', 'mmmllwwllmmm', '.mmllwwllmm.', '..mmlwwlmm..', '....mmmm....'], 6, 6, { m: c, l, w: WHITE }); },
+  fireball: (d, c = '#ff7a2a', l = '#ffe07a') => { d.L(3, 4, 11, 12, '#c8401a', 4); d.L(8, 3, 14, 10, c, 3); d.L(2, 9, 9, 14, c, 3); d.D(14, 15, 6, c); d.D(15, 16, 3.8, l); d.D(15, 16, 1.6, WHITE); },
+  rock: (d, c = '#8a4a34', l = '#ffb050') => { d.L(18, 1, 14, 8, l, 3); d.L(21, 4, 16, 10, '#ff6a2a', 3); d.D(10, 15, 6.5, c); d.D(8, 13, 2, '#b87050'); d.L(8, 18, 12, 14, l); d.L(12, 14, 14, 17, l); d.R(6, 16, 2, 1, l); },
+  ice: (d, c = '#7ac8ff', l = '#e4f6ff') => { d.L(4, 19, 14, 9, c, 3); d.L(5, 19, 16, 8, l); d.M(['..mmmm', '.mllmm', 'mmllmm', 'mmmmm.', '.mm...'], 14, 4, { m: c, l }); d.R(4, 12, 2, 2, l); d.R(12, 18, 2, 2, l); },
+  snow: (d, c = '#bfe8ff') => { d.L(12, 2, 12, 21, c); d.L(4, 7, 20, 17, c); d.L(4, 17, 20, 7, c); for (const [x, y] of [[10, 4], [14, 4], [10, 20], [14, 20], [4, 10], [20, 10], [4, 14], [20, 14]]) d.R(x, y, 1, 2, WHITE); d.D(12, 12, 2.4, WHITE); },
+  bolt: (d, c = '#ffe04a', l = WHITE) => { d.M(['.....mmmm', '....mmlm.', '...mmlm..', '..mmlm...', '.mmlmmmm.', 'mmllllm..', '...mlm...', '..mlm....', '..mm.....', '.mm......', '.m.......'], 8, 6, { m: c, l }); },
+  arcs: (d, c = '#ffe04a') => { d.L(1, 12, 5, 8, c); d.L(5, 8, 8, 12, c); d.L(16, 11, 19, 15, c); d.L(19, 15, 22, 10, c); d.D(2, 12, 1.6, WHITE); d.D(22, 10, 1.6, WHITE); },
+  orb: (d, c, l = WHITE) => { d.D(12, 12, 7, c); d.D(9.5, 9.5, 2.2, l); d.A(12, 12, 6, 10, 100, '#00000044', 2); },
+  book: (d, c, l) => { d.R(3, 6, 9, 13, c); d.R(12, 6, 9, 13, c); d.R(4, 5, 7, 12, '#f4ecd8'); d.R(13, 5, 7, 12, '#e4d8b8'); for (const y of [8, 10, 12]) { d.R(5, y, 5, 1, l); d.R(14, y, 5, 1, l); } },
+  cross: (d, c = GOLD, l = '#fff6c0') => { d.R(10, 3, 4, 18, c); d.R(5, 7, 14, 4, c); d.R(11, 4, 1, 16, l); d.R(6, 8, 12, 1, l); },
+  plus: (d, c = '#5ad070', l = '#d0ffd8') => { d.R(9, 4, 6, 16, c); d.R(4, 9, 16, 6, c); d.R(10, 5, 2, 9, l); d.R(5, 10, 9, 2, l); },
+  hands: (d) => { d.M(['.....lm.....', '....llmm....', '....llmm....', '...lllmmm...', '...lllmmm...', '...lllmmm...', '..llllmmmm..', '..llllmmmm..', '..llllmmmm..', '.lllllmmmmm.', '.llllkkmmmm.', '..lllkkmmm..', '..wwwwwwww..', '.wwwwwwwwww.', '.cccccccccc.'], 6, 6, { l: '#ffd8b8', m: '#e0a078', k: '#a86a4a', w: '#dfe4ff', c: GOLD }); },
+  halo: (d, c = '#ffe88a') => { d.A(12, 4, 7, 0, 360, c, 1, 2.6); },
+  rays: (d, c = '#ffe88a') => { for (let a = 0; a < 360; a += 45) { const t = a * Math.PI / 180; d.L(12 + Math.cos(t) * 8.5, 12 + Math.sin(t) * 8.5, 12 + Math.cos(t) * 11, 12 + Math.sin(t) * 11, c); } },
+  beam: (d, c = '#ffe88a', l = WHITE) => { d.R(7, 0, 10, 19, c); d.R(10, 0, 4, 19, l); d.D(12, 19, 9, c, 3); d.D(12, 19, 5, l, 1.6); },
+  star: (d, c = GOLD, l = '#fff6c0') => { d.M(['......m......', '.....mmm.....', '.....mlm.....', 'mmmmmmlmmmmmm', '.mmllllllmmm.', '..mmlllllmm..', '...mlllmmm...', '..mmllmmmmm..', '..mmmm.mmmm..', '.mmm.....mmm.'], 6, 7, { m: c, l }); },
+  dome: (d, c, l = WHITE) => { d.A(12, 14, 10.5, 180, 360, c, 2, 11); d.A(12, 14, 8, 200, 250, l, 1); d.L(1, 15, 22, 15, c); d.L(3, 18, 20, 18, c); },
+  stun: (d) => { for (const [x, y] of [[17, 2], [20, 6], [2, 3]]) { d.R(x, y - 1, 1, 3, '#ffe04a'); d.R(x - 1, y, 3, 1, '#ffe04a'); } },
+  crack: (d, c = '#5a4030', l = '#ffb050') => { d.R(1, 15, 22, 7, c); d.R(1, 15, 22, 1, '#9a7450'); d.L(11, 15, 8, 18, l, 2); d.L(8, 18, 12, 21, l, 2); d.L(12, 16, 17, 20, l); d.R(4, 11, 3, 3, '#9a7450'); d.R(17, 10, 3, 3, '#9a7450'); },
+  wall: (d, c = '#8a94a8', l = '#c4ccd8') => { for (let r = 0; r < 4; r++) for (let k = -1; k < 3; k++) { const x = 3 + k * 7 + (r % 2 ? 3 : 0), x0 = Math.max(3, x), x1 = Math.min(21, x + 6); if (x1 > x0) { d.R(x0, 5 + r * 4, x1 - x0, 3, c); d.R(x0, 5 + r * 4, x1 - x0, 1, l); } } },
+  thorns: (d, c = STEEL) => { for (const [x, y, u, v] of [[12, 0, 12, 4], [2, 3, 5, 6], [21, 3, 18, 6], [0, 12, 4, 12], [23, 12, 19, 12], [3, 21, 6, 17], [20, 21, 17, 17]]) d.L(x, y, u, v, c, 2); },
+  drop: (d, c = '#d02a3a', l = '#ff9a9a', x = 0, y = 0) => d.M(['...m...', '...m...', '..mmm..', '..mmm..', '.mlmmm.', 'mllmmmm', 'mlmmmmm', '.mmmmm.', '..mmm..'], x + 8, y + 8, { m: c, l }),
+  fangs: (d) => { d.R(3, 5, 18, 3, '#b03040'); d.M(['xxx......xxx', 'xxx......xxx', '.xx......xx.', '.xx......xx.', '.x........x.', '.x........x.'], 6, 8, { x: WHITE }); },
+  rage: (d, c = '#d04a3a') => { d.D(12, 13, 8, c); d.L(6, 9, 10, 12, OUT, 2); d.L(17, 9, 13, 12, OUT, 2); d.R(7, 12, 3, 2, '#ffe04a'); d.R(14, 12, 3, 2, '#ffe04a'); d.R(8, 17, 8, 2, WHITE); d.R(10, 17, 1, 2, OUT); d.R(13, 17, 1, 2, OUT); d.L(5, 5, 3, 1, '#e8e0d0', 2); d.L(18, 5, 20, 1, '#e8e0d0', 2); },
+  hood: (d, c, l) => { d.D(12, 10, 7.5, c, 8); d.R(4, 14, 16, 7, c); d.A(12, 10, 7, 170, 280, l, 1, 7.5); d.D(12, 12, 4.4, OUT, 5); d.R(9, 11, 2, 2, l); d.R(14, 11, 2, 2, l); },
+  fan: (d, c = STEEL, l = WHITE) => { for (const [x, y] of [[2, 9], [5, 4], [11, 1], [17, 4], [20, 9]]) { d.L(11, 19, x, y, c, 2); d.L(11, 18, x, y, l); } d.D(12, 19, 2.6, GOLD); },
+  arrow: (d, c = STEEL, x = 0, y = 0) => { d.L(4 + x, 19 + y, 17 + x, 6 + y, '#c8a060', 2); d.M(['mmmmm', '.mmmm', '..mmm', '.m.mm', '....m'], 16 + x, 3 + y, { m: c }); d.R(3 + x, 17 + y, 2, 2, WHITE); d.R(5 + x, 20 + y, 2, 2, WHITE); },
+  rain: (d, c = '#d8c08a') => { for (const [x, y] of [[4, 1], [10, 4], [16, 0], [20, 7]]) { d.L(x, y, x, y + 9, c); d.R(x - 1, y + 9, 3, 2, STEEL); d.dot(x, y + 11, STEEL); d.R(x - 1, y, 3, 1, WHITE); } d.D(12, 21, 9, '#6a8a3a', 2); },
+  trap: (d) => { d.A(12, 15, 9, 180, 360, STEEL, 2, 8); d.R(2, 15, 20, 3, '#7a8494'); for (let i = 0; i < 5; i++) { d.R(3 + i * 4, 12, 2, 3, WHITE); } d.D(12, 18, 3, '#ff7a2a'); d.D(12, 18, 1.2, '#ffe07a'); },
+  volcano: (d) => { d.M(['....mmmm....', '...mmllmm...', '...mlllmm...', '..mmmlmmmm..', '.mmmmlmmmmm.', '.mmmllmmmmm.', 'mmmmlmmmmmmm', 'mmmmmmmmmmmm'], 6, 14, { m: '#6a4038', l: '#ff8a2a' }); d.L(11, 13, 7, 3, '#ff7a2a', 2); d.L(12, 13, 12, 2, '#ffe07a', 2); d.L(12, 13, 17, 4, '#ff7a2a', 2); d.D(5, 6, 1.4, '#ffb050'); d.D(19, 8, 1.4, '#ffb050'); },
+  skull: (d, c = '#ece4d0', e = '#b06aff') => { d.D(12, 10, 7.5, c, 7); d.R(8, 15, 8, 5, c); d.R(7, 9, 4, 4, OUT); d.R(13, 9, 4, 4, OUT); d.R(8, 10, 2, 2, e); d.R(14, 10, 2, 2, e); d.R(11, 14, 2, 2, OUT); d.R(9, 17, 1, 3, OUT); d.R(12, 17, 1, 3, OUT); d.R(15, 17, 1, 3, OUT); },
+  bones: (d) => { for (const [a, b] of [[3, 20], [20, 3]]) { d.L(a, 21, b, 14, '#d8cfb8', 2); d.D(a, 21, 1.5, '#d8cfb8'); } },
+  ghost: (d, c = '#c79aff', l = '#f0e0ff') => { d.D(12, 9, 6, c); d.R(6, 9, 13, 8, c); for (const x of [6, 11, 16]) d.R(x, 17, 3, 3, c); d.R(8, 8, 3, 3, OUT); d.R(14, 8, 3, 3, OUT); d.A(12, 9, 6, 180, 260, l, 1); d.D(12, 14, 1.5, OUT); },
+  scythe: (d) => { d.L(6, 21, 15, 4, WOOD, 2); d.A(8, 12, 10, 235, 325, STEEL, 3, 9); d.A(8, 12, 10, 240, 320, WHITE, 1, 9); },
+  curse: (d, c = '#b06aff', l = '#e8c8ff') => { d.A(12, 12, 10, 0, 360, c, 1); d.L(12, 3, 19, 16, c); d.L(19, 16, 4, 9, c); d.L(4, 9, 20, 9, c); d.L(20, 9, 5, 16, c); d.L(5, 16, 12, 3, c); d.D(12, 11, 2, l); },
+  hourglass: (d, c = '#5ab4ff') => { d.R(6, 3, 12, 2, GOLD); d.R(6, 19, 12, 2, GOLD); d.M(['mmmmmmmmmm', '.mccccccm.', '..mccccm..', '...mccm...', '....cc....', '...mccm...', '..m.cc.m..', '.m..cc..m.', 'm.cccccc.m', 'mccccccccm'], 7, 5, { m: '#dfe8f0', c }); d.R(7, 15, 10, 4, c); },
+  cycle: (d, c, l = WHITE) => { d.A(12, 12, 9, 200, 340, c, 3); d.A(12, 12, 9, 20, 160, c, 3); d.M(['m....', 'mm...', 'mmmmm', 'mmmm.'], 18, 9, { m: l }); d.M(['.mmmm', 'mmmmm', '...mm', '....m'], 1, 11, { m: l }); },
+  tri: (d) => { d.D(12, 6, 4, '#ff7a2a'); d.D(6, 16, 4, '#7ac8ff'); d.D(18, 16, 4, '#ffe04a'); for (const [x, y] of [[11, 5], [5, 15], [17, 15]]) d.R(x, y, 2, 2, WHITE); },
+  poison: (d) => { G.drop(d, '#6ad04a', '#d8ffb0', 6, 5); G.drop(d, '#6ad04a', '#d8ffb0', -7, 7); },
+  target: (d, c = '#ff5a5a') => { d.A(12, 12, 9.5, 0, 360, c, 2); d.D(12, 12, 2, c); for (const [x, y, w, h] of [[11, 0, 2, 6], [11, 18, 2, 6], [0, 11, 6, 2], [18, 11, 6, 2]]) d.R(x, y, w, h, c); },
+  wind: (d, c = '#c8f0e0') => { d.L(2, 8, 15, 8, c, 2); d.A(15, 5, 4, -160, 90, c, 2); d.L(1, 13, 18, 13, c, 2); d.L(4, 18, 12, 18, c, 2); d.A(12, 20, 2.5, -90, 90, c, 1); },
+  up: (d, c = '#8aff8a') => { d.M(['...m...', '..mmm..', '.mmmmm.', 'mmmmmmm', '..mmm..', '..mmm..', '..mmm..'], 16, 1, { m: c }); },
+  ring: (d, c, l = WHITE) => { d.A(12, 18, 11, 0, 360, c, 2, 4.5); d.A(12, 18, 11, 200, 340, l, 1, 4.5); },
+  leaf: (d) => { d.R(15, 17, 5, 3, '#4a9a4a'); d.R(17, 15, 4, 4, '#7ad06a'); },
+};
+// 스킬 이름 → [바탕색, [조각, 주색, 밝은색], ...]. 뒤에 적은 조각이 위에 그려진다.
+const ICONS = {
+  // 전사
+  강타: ['#7a2c24', ['slash', '#ff9a4a'], ['sword']], 회전베기: ['#7a4a1c', ['swirl', '#ffd27a'], ['dagger']], 돌진: ['#5a3a1c', ['speed', '#ffd27a'], ['boot']], 전투함성: ['#7a2430', ['waves', '#ffd27a'], ['horn']],
+  '단련된 몸': ['#3a4a2c', ['arm']], '무기 숙련': ['#4a3a24', ['sword'], ['up']], '갑옷 숙련': ['#2c3c54', ['armor', '#8a98b0', '#dfe8f4'], ['up']], '전투 호흡': ['#24504a', ['wind']],
+  '방패 강타': ['#24406a', ['shield', '#4a7ac8', '#a8ccff'], ['stun']], '수호의 방패': ['#1c3a6a', ['dome', '#9ac4ff'], ['heart', '#4a8ae0', '#c8e4ff']], '응징의 일격': ['#3a3060', ['crack', '#4a4a6a', '#9ac4ff'], ['swordDown']],
+  철벽: ['#2c3448', ['wall']], 반격: ['#34304a', ['thorns'], ['shield', '#8a4a4a', '#e0a0a0']], 불굴: ['#5a2c1c', ['flame'], ['heart']],
+  '피의 일격': ['#4a1018', ['sword', '#d84a50', '#ffc0c0'], ['drop', '#d02a3a', '#ff9a9a', 5, 6]], '대지 가르기': ['#4a2c18', ['crack'], ['axe']], 광폭화: ['#5a1410', ['flame', '#c8301a', '#ff7a2a'], ['rage']],
+  분노: ['#6a1c14', ['fist'], ['stun']], '피의 갈증': ['#3a0c18', ['fangs'], ['drop', '#d02a3a', '#ff9a9a', 1, 6]], 난폭함: ['#5a2410', ['claws', '#ff6a3a']],
+  // 도적
+  급소찌르기: ['#5a1c2c', ['target'], ['dagger']], 연속베기: ['#24483a', ['claws', '#8ae07a']], 그림자걸음: ['#2a2444', ['speed', '#a88aff'], ['boot', '#4a3a6a', '#8a78b8']], 칼날폭풍: ['#1c4a44', ['swirl', '#8af0c8'], ['fan']],
+  '예리한 감각': ['#3a4a1c', ['eye', '#7ab83a']], '단검 숙련': ['#3a3a24', ['dagger'], ['up']], '가벼운 발': ['#24504a', ['boot'], ['wing']], '재빠른 손': ['#3a4458', ['speed', '#b8d4ff'], ['fist']],
+  '그림자 베기': ['#241a3a', ['slash', '#a06aff'], ['dagger', '#8a6ac8', '#e0c8ff']], 은신: ['#1c1a30', ['hood', '#4a4468', '#b8a8ff']], '천 개의 칼날': ['#3a1c4a', ['rays', '#d08aff'], ['fan']],
+  '치명적인 급소': ['#5a1420', ['target'], ['skull', '#ece4d0', '#ff4a4a']], '독 바른 칼': ['#1c3a1c', ['dagger', '#7ac86a', '#d8ffb0'], ['poison']], '암살 본능': ['#3a1430', ['eye', '#d03a5a']],
+  '강철 화살': ['#3a4a2c', ['arrow']], '폭발 덫': ['#4a3018', ['trap']], 화살비: ['#24403a', ['rain']], '활 숙련': ['#3a4424', ['bow'], ['up']], '매의 눈': ['#4a3c14', ['eye', '#e0a020']], 속사: ['#2c4a30', ['arrow', STEEL, 2, -2], ['arrow', STEEL, -4, 2]],
+  // 마법사
+  화염구: ['#5a1c10', ['fireball']], 얼음창: ['#143a5a', ['ice']], 연쇄번개: ['#3a3464', ['arcs'], ['bolt']], 운석: ['#3a1420', ['rock']],
+  '마력 확장': ['#1c2c6a', ['rays', '#7ab4ff'], ['orb', '#3a7ae0']], '지팡이 숙련': ['#34285a', ['staff'], ['up']], 명상: ['#24305a', ['book', '#4a5ac0', '#7a88d0']], '마법 갑옷': ['#2c2464', ['robe', '#6a5ad0', '#b8acff']],
+  '용암 분출': ['#4a1410', ['volcano']], '빙하 폭풍': ['#1c4a6a', ['snow']], '천둥 사슬': ['#2a2050', ['rays', '#ffe04a'], ['arcs'], ['bolt', '#8ac4ff']],
+  '원소 친화': ['#30304a', ['tri']], '마력 순환': ['#1c3460', ['cycle', '#5a9aff'], ['drop', '#4a8ae0', '#c8e4ff']], '빠른 영창': ['#3c2c50', ['hourglass']],
+  '쇠약의 저주': ['#241038', ['curse']], '해골 소환': ['#2a2438', ['bones'], ['skull']], '영혼 착취': ['#301a4a', ['swirl', '#7a4ac0', '#c79aff'], ['ghost']],
+  '어둠의 힘': ['#1c1030', ['flame', '#6a3ac0', '#c08aff']], '영혼 수확': ['#24203a', ['scythe'], ['drop', '#a06aff', '#e8d0ff', 6, 6]], '깊은 저주': ['#30103a', ['eye', '#b04ad8'], ['drop', '#b04ad8', '#f0c0ff', 1, 9]],
+  // 성직자
+  신성타격: ['#5a4a1c', ['rays'], ['star']], 치유: ['#1c4a2c', ['plus']], 축복: ['#5a4a2c', ['halo'], ['hands']], 심판: ['#4a3c1c', ['beam']],
+  기도: ['#34406a', ['hands']], '철퇴 숙련': ['#4a3a24', ['mace'], ['up']], '신앙의 힘': ['#2c4a3a', ['halo'], ['heart', '#5ad070', '#d0ffd8']], '굳은 믿음': ['#4a3024', ['book', '#a03a3a', '#c8a878'], ['cross']],
+  '빛의 장막': ['#2c3c7a', ['dome', '#cfe0ff'], ['star']], '성스러운 파동': ['#1c4a5a', ['ring', '#8ae0ff'], ['plus', '#f0d060', '#fff6c0']], '천상의 빛': ['#3c4a8a', ['beam', '#cfe0ff'], ['wings']],
+  자비: ['#5a2c44', ['wings'], ['heart', '#ff8ab0', '#ffe0ec']], '신성 집중': ['#4a4420', ['rays'], ['orb', '#f0c840']], '신의 가호': ['#34406a', ['wings'], ['shield', '#d8dcf0', '#ffffff']],
+  '성스러운 강타': ['#5a3c14', ['slash', '#ffe07a'], ['mace']], '신성 지대': ['#4a4414', ['ring', '#ffe07a'], ['cross']], '빛의 돌격': ['#5a4a14', ['speed', '#ffe88a'], ['sword', '#f0c84a', '#fff6c0']],
+  성검: ['#3c4060', ['rays'], ['swordDown', '#ffe88a']], '신성한 갑옷': ['#4a4430', ['armor', '#e0c060', '#fff6c0']], '빛의 보답': ['#4a2c2c', ['rays'], ['heart']],
+};
+export const hasIcon = (name) => !!(given[name] || ICONS[name]);
+function build(name) {
+  const [bg, ...parts] = ICONS[name] || ['#3b3350', ['star']], c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, S, S); g.fillStyle = '#ffffff1c'; g.fillRect(0, 0, S, 9); g.fillStyle = '#00000038'; g.fillRect(0, 18, S, 6);
+  for (const [k, ...a] of parts) {   // 조각마다 테두리를 둘러야 겹쳐도 구분된다
+    const d = pad(); G[k](d, ...a);
+    g.fillStyle = OUT; d.px.forEach((v, i) => { if (v) { const x = i % S, y = i / S | 0; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } });
+    d.px.forEach((v, i) => { if (v) { g.fillStyle = v; g.fillRect(i % S, i / S | 0, 1, 1); } });
+  }
+  return c.toDataURL();
+}
+// 화면에 넣을 그림 주소. 한 번 그린 것은 다시 쓴다
+export const iconUrl = (name) => given[name]?.src || (made[name] ||= build(name));

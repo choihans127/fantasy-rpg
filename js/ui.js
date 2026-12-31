@@ -2,6 +2,7 @@
 import { G, stat, cast, allocate, allocateRec, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, chooseJob } from './game.js';
 import { CLASSES, CLASS_IDS, JOB_LV, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, tierSkills, describe, modText } from './data.js';
 import { sprite, heroKey } from './sprites.js';
+import { iconUrl } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
@@ -55,7 +56,7 @@ export function hud() {
   $('prog').textContent = G.boss ? '두목 등장' : G.push ? `처치 ${Math.min(G.kills, KILLS_PER_STAGE)}/${KILLS_PER_STAGE}` : '반복 사냥 중';
   $('chal').hidden = G.push || !!G.boss; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
-  for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; }
+  for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
   const f = $('face').getContext('2d'); f.clearRect(0, 0, 12, 12); f.drawImage(sprite(heroKey(G.cls, G.job)).img, -2, -4);
   $('potHp').innerHTML = `체력<br>${G.bag.hp}`; $('potMp').innerHTML = `마나<br>${G.bag.mp}`; $('potHp').disabled = !G.bag.hp; $('potMp').disabled = !G.bag.mp;
   const left = G.pts + G.sp;
@@ -70,7 +71,7 @@ export function frame() {
   $('hpt').textContent = `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}` : ''}`; $('mpt').textContent = `${Math.floor(h.mp)}/${Math.round(mmp)}`;
   $('xp').style.width = G.exp / expNeed(G.lv) * 100 + '%';
   if (G.boss) $('bosshp').style.width = Math.max(0, G.boss.hp / G.boss.max * 100) + '%';
-  for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.firstElementChild.style.height = s ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < s.mp); }
+  for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.querySelector('u').style.height = s ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < s.mp); }
   const bf = h.buffs.map(b => `<span>${b.name} ${Math.ceil(b.t)}</span>`).join(''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
 }
 function shopRow(box, name, desc, label, can, fn) {
@@ -98,7 +99,7 @@ function skillRow(box, label, list, preview) {
   list.forEach((s) => {
     const r = preview ? 0 : G.sk[s.id] || 0, can = !preview && !learnBlock(s), key = preview ? preview + s.id : s.id;
     if (s.prev) row.append(el('i', 'link' + (!preview && (G.sk[s.prev] || 0) >= s.need ? ' on' : '')));
-    const b = el('button', `node ${s.kind}${r ? ' own' : ''}${can ? ' can' : ''}`, `<span>${s.name}</span><em>${r ? `${r}/${SKILL_MAX}` : `Lv.${s.lv}`}</em>`);
+    const b = el('button', `node ${s.kind}${r ? ' own' : ''}${can ? ' can' : ''}`, `<img alt="" src="${iconUrl(s.name)}"><span>${s.name}</span><em>${r ? `${r}/${SKILL_MAX}` : `Lv.${s.lv}`}</em>`);
     b.setAttribute('aria-pressed', pick === key); b.onclick = () => { pick = key; armJob = -1; menu(); }; row.append(b);
   });
   box.append(row);
@@ -121,7 +122,7 @@ function skillPane() {
     D.append(b, el('small', '', '갈래는 한 번 고르면 바꿀 수 없습니다.')); return;
   }
   const s = m ? tierSkills(G.cls, +m[1], 2).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
-  D.append(el('b', '', s.name), el('small', '', `${s.kind === 'a' ? `액티브 · 마나 ${s.mp} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + describe(s, r)));
+  D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `액티브 · 마나 ${s.mp} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + describe(s, r)));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${describe(s, r + 1)}`));
   if (m) { D.append(el('small', '', `${c.jobs[m[1]].name}로 전직하면 배울 수 있습니다.`)); return; }
   const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => learn(s.id); D.append(b);
