@@ -1,9 +1,9 @@
 // 화면 위 정보창과 조작부
-import { G, stat, cast, castWhy, potWhy, preview, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
+import { G, stat, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
 import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
-import { shopItem, shopList, power, placeFor, mainText, traitText, lookOf } from './items.js';
+import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
 import { initGear, gearPane, closeWin } from './gearui.js';
 import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
@@ -59,7 +59,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); $('drop').hidden = true; $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); mt = null; $('mtPop').hidden = $('drop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게
@@ -116,6 +116,17 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   hud();
 }
 
+/* ----- 전투력 ----- */
+let mt = null, mtFrom = 0, mtT = 0;   // mt: 화면에 적힌 전투력(null이면 캐릭터가 막 바뀐 것), mtFrom: 알림이 뜨기 전의 값
+function showMight() {
+  const v = might(), was = mt; $('cp').textContent = num(v);
+  if (G.party) { mt = null; return; }   // 레이드에서는 조작하는 캐릭터의 값만 보여 준다
+  mt = v; if (was === null || was === v) return;
+  if ($('mtPop').hidden) mtFrom = was;   // 이어서 바뀌면 처음 값에서 얼마나 달라졌는지 합쳐서 보여 준다
+  const d = v - mtFrom, p = $('mtPop'); p.hidden = !d; if (!d) return;
+  p.className = 'mtPop ' + (d > 0 ? 'up' : 'down'); p.innerHTML = `전투력 ${num(v)} <b>${d > 0 ? '▲' : '▼'} ${num(Math.abs(d))}</b>`;
+  clearTimeout(mtT); mtT = setTimeout(() => { p.hidden = true; }, 1800);
+}
 // 가끔 바뀌는 것
 export const closeMenu = () => { $('menu').hidden = true; };
 export function hud() {
@@ -124,7 +135,7 @@ export function hud() {
   $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
-  portrait($('face'), heroKey(G.cls, G.job, G.tier), 'face');
+  showMight(); portrait($('face'), heroKey(G.cls, G.job, G.tier), 'face');
   for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').classList.toggle('none', !G.bag.hp); $('potMp').classList.toggle('none', !G.bag.mp);
   const left = G.pts + G.sp; seen = Math.min(seen, left);
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
@@ -158,7 +169,7 @@ function shop() {
   $('purse').textContent = `가진 돈 ${num(G.gold)} G`;
   for (const id of ['shopW', 'shopU']) $(id).innerHTML = '';
   const gear = (box, slot, list) => list.forEach((it, i) => {
-    const price = it[it.length - 1], item = shopItem(G.cls, slot, i, G.job), now = G.eq[placeFor(G.eq, item)], own = !!now && now.g === 0 && now.name === item.name, old = !own && power(item) <= power(now), tr = traitText(item);
+    const price = it[it.length - 1], item = shopItem(G.cls, slot, i, G.job), now = G.eq[placeFor(G.eq, item)], own = !!now && now.g === 0 && now.name === item.name, old = !own && !better(item), tr = traitText(item);
     shopRow(box, item.name, `${mainText(item)}${tr ? `, ${tr}` : ''} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
   });
   $('sOnly').replaceChildren(...Object.entries(SLOT_NAME).map(([k, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === shopSlot); b.onclick = () => { shopSlot = k; shop(); }; return b; }));
@@ -275,8 +286,8 @@ function initPoints() {
 }
 function charPane() {
   const c = CLASSES[G.cls], n = used(), attr = { ...G.attr }; for (const k in draft) attr[k] += draft[k];
-  const now = preview(), to = preview({ attr }), row = (k, v, s, f = num, sc = 1) => { const d = s ? to[s] - now[s] : 0; return `<div><span>${k}</span><b>${v}${Math.abs(d) * sc >= 0.5 ? `<i>${d > 0 ? '+' : '−'}${f(Math.abs(d))}</i>` : ''}</b></div>`; }, pct = (v) => +(v * 100).toFixed(1) + '%';
-  $('stats').innerHTML = row('직업', jobInfo().name) + row('레벨', G.lv) + row('공격력', num(stat('atk')), 'atk') + row('방어력', num(stat('def')), 'def') + row('체력', num(stat('hp')), 'hp') + row('마나', num(stat('mp')), 'mp')
+  const pow = might(), plus = might({ attr }) - pow, now = preview(), to = preview({ attr }), row = (k, v, s, f = num, sc = 1) => { const d = s ? to[s] - now[s] : 0; return `<div><span>${k}</span><b>${v}${Math.abs(d) * sc >= 0.5 ? `<i>${d > 0 ? '+' : '−'}${f(Math.abs(d))}</i>` : ''}</b></div>`; }, pct = (v) => +(v * 100).toFixed(1) + '%';
+  $('stats').innerHTML = row('직업', jobInfo().name) + row('레벨', G.lv) + `<div class="mtRow"><span>전투력</span><b>${num(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${num(Math.abs(plus))}</i>` : ''}</b></div>` + row('공격력', num(stat('atk')), 'atk') + row('방어력', num(stat('def')), 'def') + row('체력', num(stat('hp')), 'hp') + row('마나', num(stat('mp')), 'mp')
     + row('치명타', Math.round(stat('crit') * 100) + '%', 'crit', pct, 1000) + row('공격 간격', stat('aspd').toFixed(2) + '초', 'aspd', (v) => v.toFixed(2), 100) + row('골드', num(G.gold) + ' G') + row('최고 기록', stageLabel(G.best));
   $('ptsLabel').textContent = `능력치 · 남은 포인트 ${G.pts - n}`; $('rec').hidden = n > 0; $('rec').disabled = !G.pts; $('ptNo').hidden = $('ptOk').hidden = !n;
   for (const d of $('ups').children) {

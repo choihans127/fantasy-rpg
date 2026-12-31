@@ -270,3 +270,9 @@
 .sheet .fold{flex:none;width:44px;height:42px;padding:0;font-size:20px;line-height:1;color:var(--gold);background:none;border:0}
 .dAuto.tAuto{grid-template-columns:1fr 128px;padding:0 12px}
 .list.tList small:last-child{text-align:right}
+
+/* 전투력: 이름 옆에 늘 보이고, 바뀌면 그 아래에 오르내린 만큼 잠깐 뜬다 */
+.nmRow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-left:3px} .nmRow>b{white-space:nowrap} .cp{white-space:nowrap;font-size:10.5px;color:var(--dim)} .who .cp b{font-size:13px;color:#fff}
+.mtPop{position:absolute;left:0;top:76px;z-index:30;padding:6px 26px 6px max(12px,env(safe-area-inset-left));font-size:13px;background:linear-gradient(90deg,#0b0d14f5 75%,#0b0d1400);border-top:1px solid var(--gold);border-bottom:1px solid var(--bronze);pointer-events:none;white-space:nowrap;animation:mtIn .18s ease-out}
+.mtPop b,.cmp .mt{font-family:var(--serif)} .mtPop.up b,.cmp .mt.up{color:#8fdc6a} .mtPop.down b,.cmp .mt.down{color:#ff8a78} .cmp .mt{flex-basis:100%;font-size:14px}
+@keyframes mtIn{from{transform:translateX(-24px);opacity:0}}

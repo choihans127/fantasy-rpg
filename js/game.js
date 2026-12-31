@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, FAIRY, newFairy, PARTY_SHARE } from './data.js';
+import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { fxTime, fallOf } from './fx.js';
@@ -14,7 +14,7 @@ export const G = {
   tw: { auto: true, skip: 0, stuck: null },   // 탑 자동 도전: 켰는지, 직접 나가서 쉬는 동안의 끝 시각(ms), 막혔을 때의 { f 층, lv 레벨, p 전투력, t 시각 }
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
   fairy: newFairy(),   // 페어리(js/fairy.js)
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 입장, 오늘은 저절로 들어가지 않을 날짜
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: 0 },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 입장, 직접 나가서 쉬는 동안의 끝 시각(ms)
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -67,9 +67,21 @@ export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, ge
   const h = G.hero, was = [G.attr, h.mods];
   G.attr = attr; h.mods = h.mods.filter(m => m.src !== 'buff' && !(gear && m.src === 'eq'));
   if (gear) { const eq = { ...G.eq, [place]: gear }; for (const p of PLACES) h.mods.push(...itemMods(eq[p.id], 'eq', G.enh[p.id])); h.mods.push(...setMods(eq, 'eq')); }
-  const r = {}; for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'ls', 'mpr', 'range', 'gold', 'exp']) r[k] = stat(k);
+  const r = {}; for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'ls', 'mpr', 'range', 'gold', 'exp', 'dodge', ...Object.keys(MIGHT.out), ...Object.keys(MIGHT.live)]) r[k] = stat(k);
   [G.attr, h.mods] = was; return r;
 }
+// 전투력: 능력치, 장비와 칸 강화, 세트, 스킬, 연구, 속성 힘, 페어리를 모두 합친다. o는 preview와 같다. 잠깐 걸린 강화 효과와 지금 있는 지역은 빼서 어디서나 값이 같다
+// 속성과 페어리의 약점 보너스는 여섯 속성에 고르게 나눠 센다. 페어리의 속성마다 다른 도움(회복, 기절 등)은 넣지 않는다
+export function might(o = {}) {
+  const s = preview(o), F = G.fairy.own[G.fairy.on], n = Object.keys(ELEMENTS).length, more = (w) => Object.entries(w).reduce((a, [k, v]) => a + s[k] * v, 1);
+  const proc = ((o.gear && (o.place || placeFor(G.eq, o.gear)) === 'weapon' ? o.gear : G.eq.weapon)?.fx || []).reduce((a, [id, v]) => a + (EFFECTS[id].proc ? v * EFFECTS[id].score : 0), 0);
+  const weak = (Object.values(G.elem).reduce((a, b) => a + b, 0) * ELEM.up + (F ? FAIRY.weak[F[0]] : 0)) / n, active = Object.entries(G.sk).reduce((a, [id, lv]) => a + (id[1] === 'a' ? lv : 0), 0);
+  const out = s.atk * (1 + Math.min(1, s.crit) * (s.cdmg - 1)) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) / FAIRY.cd : 0)) * (1 + weak) * more(MIGHT.out) * (s.mp * s.mpr) ** MIGHT.mana;
+  const live = s.hp * (1 + s.def / (30 + G.lv * 2)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
+  return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
+}
+// 지금 낀 것과 바꾸면 전투력이 오르는지. 가방의 ▲ 표시, 저절로 착용하기, 상점이 모두 이것을 쓴다
+export const better = (it, place = placeFor(G.eq, it), now = might()) => might({ gear: it, place }) > now;
 // 포인트 찍기. 최대 체력·마나가 늘면 늘어난 만큼만 현재 값에 더한다.
 export function allocate(k, n = 1) {
   n = Math.min(n, G.pts); if (n <= 0) return false;
@@ -154,11 +166,11 @@ function stash(it) {
 }
 export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
 const worn = (it) => G.eq[placeFor(G.eq, it)];   // 이 장비와 바꿔 낄, 지금 낀 장비
-export const weakItems = () => G.inv.filter(it => !it.lock && it.g <= 2 && power(it) <= power(worn(it)));   // 지금 것보다 약한 Epic 이하. 잠근 것은 뺀다
+export const weakItems = () => { const now = might(); return G.inv.filter(it => !it.lock && it.g <= 2 && power(it) <= power(worn(it)) && !better(it, undefined, now)); };   // 지금 것보다 약한 Epic 이하. 잠근 것은 뺀다
 export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
-  const h = G.hero, up = G.auto && !worn(it)?.set && power(it) > power(worn(it)); let sold = null;   // 세트는 저절로 벗지 않는다
+  const h = G.hero, up = G.auto && !worn(it)?.set && better(it); let sold = null;   // 세트는 저절로 벗지 않는다
   if (up) wear(it); else sold = stash(it);
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, myth: it.g === MYTHIC, a: 0, d: it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g === MYTHIC) G.shake = 1;
@@ -173,7 +185,7 @@ export function endHunt() { if (G.hero.dead) return; G.run = null; G.hunt = fals
 export function buyGear(slot, i) {
   const it = shopList(G.cls, slot, G.job)[i], price = it[it.length - 1];
   const item = shopItem(G.cls, slot, i, G.job);
-  if (G.lv < it[1] || G.gold < price || power(item) <= power(worn(item))) return false;
+  if (G.lv < it[1] || G.gold < price || !better(item)) return false;
   G.gold -= price; wear(item); return true;
 }
 export function buyItem(k, n = 1) { const it = SHOP.use[k]; if (G.gold < it.price * n) return false; G.gold -= it.price * n; G.bag[k] += n; emit('hud'); return true; }

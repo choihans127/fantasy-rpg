@@ -1,6 +1,6 @@
 // "도전" 탭과 사냥터 밖 전투의 위쪽 표시줄. 새 도전을 더할 때는 index.html의 tSeg에 버튼, VIEWS에 그리는 함수를 넣는다
 import { G, leaveRun } from './game.js';
-import { TOWER, GRADES, MONSTERS, regionOf, lapName, bossOf, towerLv, towerBoss, towerReward, ELEMENTS } from './data.js';
+import { QUIT_REST, TOWER, GRADES, MONSTERS, regionOf, lapName, bossOf, towerLv, towerBoss, towerReward, ELEMENTS } from './data.js';
 import { startTower, stopTower, towerOpen, towerWait } from './tower.js';
 import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
 import { stopDungeon } from './dungeon.js';
@@ -16,7 +16,10 @@ const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Hunt: huntPane, Raid: ra
 let view = 'Dungeon';
 
 export function initTrial() {
-  $('runOut').onclick = () => { if (G.run?.id === 'dungeon') stopDungeon(); if (G.run?.id !== 'raid') { stopTower(); if (G.run?.id === 'tower' && G.tw.auto) toast(`탑에서 나왔습니다\n${TOWER.rest}분 뒤에 저절로 다시 오릅니다`, 2.6); } leaveRun(); };
+  $('runOut').onclick = () => {   // 나온 곳만 잠깐 쉰다. 레이드는 저절로 들어가는 곳이 아니다
+    const id = G.run?.id, dg = id === 'dungeon'; if (dg) stopDungeon(); if (id === 'tower') stopTower();
+    if (dg ? G.dg.auto : id === 'tower' && G.tw.auto) toast(`${dg ? '던전' : '탑'}에서 나왔습니다\n${QUIT_REST}분 뒤에 저절로 다시 들어갑니다`, 2.6); leaveRun();
+  };
   for (const b of $('tSeg').children) b.onclick = () => { view = b.dataset.v; trialPane(); $('paneTrial').scrollTop = 0; };
 }
 export function trialPane(v) {
@@ -54,7 +57,7 @@ function towerPane(box) {
   box.innerHTML = `<div class="tTop"><div><small>최고 기록</small><b>${G.tower ? G.tower + '층' : '없음'}</b></div>
     <div class="tNext"><b>${f}층</b> <span>몬스터 Lv.${towerLv(f)}</span><small>${foes(f)} · 제한 시간 ${towerBoss(f) ? TOWER.bossLimit : TOWER.limit}초</small><small>${regionOf(towerLv(f)).mons.map(k => lapName(MONSTERS[k].name, towerLv(f))).join(', ')}</small><small>보상 ${prize(f)}</small></div></div>
     <h3>다음 층 보상</h3><div class="list tList">${Array.from({ length: 10 }, (_, i) => f + 1 + i).map(n => `<div class="${towerBoss(n) ? 'big' : ''}"><span>${n}층 <i>Lv.${towerLv(n)}</i></span><small>${foes(n)}</small><small>${prize(n)}</small></div>`).join('')}</div>
-    <p class="tNote">깨면 바로 다음 층으로 올라갑니다. 보상은 층마다 한 번 받습니다. 쓰러지거나 시간이 다 되어도 잃는 것은 없고, 원래 사냥터로 돌아갑니다. 도전 횟수는 제한이 없습니다. 도중에 직접 나가면 ${TOWER.rest}분 동안 저절로 들어가지 않습니다.</p>`;
+    <p class="tNote">깨면 바로 다음 층으로 올라갑니다. 보상은 층마다 한 번 받습니다. 쓰러지거나 시간이 다 되어도 잃는 것은 없고, 원래 사냥터로 돌아갑니다. 도전 횟수는 제한이 없습니다. 도중에 직접 나가면 ${QUIT_REST}분 동안 저절로 들어가지 않습니다.</p>`;
   b.className = 'tGo'; b.disabled = !open || !!G.run; b.textContent = !open ? `레벨 ${TOWER.lv}에 열립니다` : G.run ? '도전 중' : `${f}층 도전`;
   b.onclick = () => { if (startTower()) closeMenu(); }; const two = document.createElement('div'); two.className = 'tBtns'; two.append(b, lootBtn('Tower', f)); box.querySelector('.tTop').append(two);
   const row = document.createElement('div'), sw = document.createElement('button'); row.className = 'dAuto tAuto';

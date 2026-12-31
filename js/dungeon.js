@@ -1,6 +1,6 @@
 // 요일 던전과 속성 힘. 수치는 data.js의 DUNGEON·DUNGEONS·ELEM, 전투 공간은 game.js의 enterRun
 import { G, enterRun, reward, refill, emit } from './game.js';
-import { DUNGEON, DUNGEONS, ELEM, REGIONS, monStat, expNeed } from './data.js';
+import { QUIT_REST, DUNGEON, DUNGEONS, ELEM, REGIONS, monStat, expNeed } from './data.js';
 
 export const dungeonOpen = () => G.lv >= DUNGEON.lv;
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };   // 휴대폰 시각으로 자정에 바뀐다
@@ -44,13 +44,21 @@ export function startDungeon(id = 'all') {
   if (!dungeonOpen() || G.run || G.hero.dead) return false;
   if (id === 'all') quit.clear(); else quit.delete(id);
   queue = id; const D = nextOf(); if (!D) { queue = null; return false; }
-  G.dg.skip = ''; refill(1); return enterRun(spec(D));
+  G.dg.skip = 0; refill(1); return enterRun(spec(D));
 }
-export function stopDungeon() { queue = null; G.dg.skip = today(); }   // 직접 나갔으면 오늘은 저절로 들어가지 않는다
+export function stopDungeon() { queue = null; G.dg.skip = Date.now() + QUIT_REST * 6e4; }   // 직접 나갔으면 조금 쉬었다가 다시 저절로 들어간다
+export const minLeft = (end, min) => { const m = Math.ceil((end - Date.now()) / 6e4); return m > min ? 0 : Math.max(0, m); };   // 남은 분. 휴대폰 시각을 되돌렸으면 기다리지 않는다
+// 지금 저절로 들어가지 않는 이유. 들어갈 수 있으면 빈 문자열
+export function dungeonWait() {
+  if (!G.dg.auto) return '자동 입장이 꺼져 있습니다. 켜면 자동 사냥 중에 저절로 들어갑니다.';
+  if (!G.auto) return '전투 화면의 "자동"이 꺼져 있어 저절로 들어가지 않습니다.';
+  if (G.hunt) return '보스 사냥 중에는 저절로 들어가지 않습니다. 보스 사냥을 끝내면 들어갑니다.';
+  const rest = minLeft(G.dg.skip, QUIT_REST); return rest ? `직접 나와서 쉬는 중입니다. ${rest}분 뒤에 저절로 다시 들어갑니다.` : '';
+}
 // 매 프레임: 쓰러진 뒤 이어 가기와, "자동 입장"이 켜져 있으면 사냥 중에 저절로 들어가기
 export function dungeonTick() {
   if (G.run || G.hero.dead || !dungeonOpen()) return;
-  if (!queue) { if (!G.dg.auto || !G.auto || G.boss || G.hunt || G.joy.on || G.dg.skip === today()) return; queue = 'all'; if (!nextOf()) { queue = null; return; } }
+  if (!queue) { if (G.boss || G.joy.on || dungeonWait()) return; queue = 'all'; if (!nextOf()) { queue = null; return; } }
   const D = nextOf(); if (!D) return finish();
   refill(1); enterRun(spec(D));
 }
