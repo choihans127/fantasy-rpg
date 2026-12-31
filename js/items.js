@@ -1,7 +1,7 @@
 // 장비 만들기: 등급 뽑기, 수치 계산, 이름. 화면이나 게임 상태를 건드리지 않아 node에서도 돌아간다.
 // 장비 = { slot, name, lv, g(등급 번호), atk?, def?, hp?, mp?, opts: [[수치 이름, 값]], fx?: [[특수 효과 이름, 값]], wt?: [직업, 2차 갈래] }
 // slot: 부위(data.js의 SLOT_NAME). 끼는 칸(PLACES)은 11개이고 반지와 귀걸이는 칸이 둘이다
-import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, MYTHIC, SETS, SET_AT, SET_GRADE, SET_MYTH, SHOP, bossOf, modText } from './data.js';
+import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, MYTHIC, SETS, SET_AT, SET_GRADE, SET_MYTH, SHOP, RAID, bossOf, towerLv, towerGear, modText } from './data.js';
 
 export const GEAR_SLOTS = Object.keys(DROP_SLOT);   // 장비 부위 9종
 export const isAcc = (slot) => slot === 'ring' || slot === 'ear';
@@ -79,11 +79,20 @@ export function addSpecial(it) {
   }
   return it;
 }
-export const rollSlot = () => GEAR_SLOTS[rollGrade(GEAR_SLOTS.map(k => DROP_SLOT[k]))];   // 부위를 비율대로 하나
-// 보스를 잡았을 때. 안 나오면 null
-export function rollDrop(cls, stage, heroLv, big, job = -1) {
-  const d = big ? DROPS.boss : DROPS.mini; if (Math.random() >= d.chance) return null;
-  return makeItem(cls, rollSlot(), Math.min(stage, heroLv), rollGrade(d.weights), stage, job);
+export const rollSlot = () => GEAR_SLOTS[rollGrade(GEAR_SLOTS.map(k => DROP_SLOT[k]))];
+/* 떨어지는 장비 표: { chance 나올 확률, weights 등급 비율, lv 장비 레벨, stage 이름표를 빌려 올 단계 }.
+   실제로 뽑을 때(rollLoot)와 "얻는 것" 창(lootui.js)이 같은 표를 써서, 확률을 바꾸면 화면도 함께 바뀐다 */
+export const stageLoot = (stage, heroLv, big) => ({ ...(big ? DROPS.boss : DROPS.mini), lv: Math.min(stage, heroLv), stage });
+export const towerLoot = (f, heroLv) => { const w = towerGear(f), lv = Math.min(towerLv(f), heroLv); return w && { chance: 1, weights: w, lv, stage: lv }; };
+export const raidLoot = (bossLv, heroLv) => { const lv = Math.min(bossLv, heroLv); return { chance: 1, weights: RAID.gear, lv, stage: lv }; };   // 참가한 캐릭터마다 받는 장비
+export const rollLoot = (cls, L, job = -1) => !L || Math.random() >= L.chance ? null : makeItem(cls, rollSlot(), L.lv, rollGrade(L.weights), L.stage, job);
+// 그 부위와 등급의 장비가 어떤 것인지: 이름과 기본 수치(it), 붙을 수 있는 옵션(opts)과 특수 효과(fx)의 개수와 범위
+export function lootInfo(cls, job, slot, g, L) {
+  const it = makeItem(cls, slot, L.lv, g, L.stage, job), n = GRADES[g].opts, weapon = slot === 'weapon', ok = GEAR[slot].opt || 1, n1 = (v) => +(Math.abs(v) * 100).toFixed(1);
+  if (isAcc(slot) && g !== MYTHIC) it.name = `${GRADES[g].pre || bossOf(L.stage).tag} ${ACC_NAME[slot][0]}`;
+  const range = (a, b, sign) => `${sign}${Math.min(n1(a), n1(b))}~${Math.max(n1(a), n1(b))}%`;
+  return { it: { ...it, opts: [], fx: null }, opts: { n: weapon ? Math.min(n, SPECIAL.basic) : n, list: (isAcc(slot) ? ACC_OPTS : OPTS).map(([, name, lo, hi]) => `${name} ${range(lo * ok, hi * ok, lo < 0 ? '−' : '+')}`) },
+    fx: { n: weapon ? Math.max(0, n - SPECIAL.basic) : 0, list: Object.values(EFFECTS).map(e => `${e.name}: ${e.text.replace('#', range(e.lo * SPECIAL.k[g], e.hi * SPECIAL.k[g], ''))}`) } };
 }
 export const shopList = (cls, slot, job = -1) => slot === 'armor' ? SHOP.armor : slot !== 'weapon' ? SHOP.parts : job >= 0 ? SHOP.jobWeapon[cls][job] : SHOP.weapon[cls];
 export function shopItem(cls, slot, i, job = -1) {

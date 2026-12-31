@@ -5,6 +5,7 @@ import { raid, crew, ready, doneThisWeek, bestTier, startRaid, assign, trade, na
 import { portrait, heroKey } from './sprites.js';
 import { lookOf } from './items.js';
 import { gradeName, setList } from './gearui.js';
+import { lootBtn } from './lootui.js';
 import { ask } from './ask.js';
 import { toast, closeMenu, openTab } from './ui.js';
 import { slotNow } from './save.js';
@@ -30,7 +31,7 @@ export function raidPane(box) {
   });
   const mine = C[slotNow()].lv >= RAID.lv, left = 7 - ((new Date().getDay() + 6) % 7), top = el('div', 'tTop rTop', `<div class="tNext"><b>${B.name}</b><small>이번 주 보스 · ${left}일 남음</small><small>세트 장비 <b style="color:${S.col}">${S.name}</b> (${S.what}) ${Math.round(RAID.chance(tier) * 100)}%</small></div>`), go = el('button', 'tGo');
   go.textContent = done ? '이번 주 완료' : l.length < RAID.min ? `${RAID.min}명부터` : !mine ? `레벨 ${RAID.lv} 필요` : `${l.length}명 출발`; go.disabled = done || l.length < RAID.min || !mine;
-  go.onclick = () => { if (startRaid(tier)) closeMenu(); }; top.append(go); box.append(top);
+  go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     const ok = s && s.lv >= RAID.lv, d = el('div', ok ? 'ok' : ''); if (s) { const c = document.createElement('canvas'); portrait(c, heroKey(s.cls, s.job, s.tier), 'full', lookOf(s.eq.weapon)); d.append(c); }
     d.append(el('span', '', s ? `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}` : '빈칸'), el('small', '', !s ? '캐릭터 탭에서 만들기' : ok ? '참가' : `레벨 ${RAID.lv}부터`)); crewBox.append(d);

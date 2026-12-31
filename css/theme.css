@@ -231,3 +231,19 @@
 .app:has(.party:not([hidden])) .buffs{top:142px}
 .slotIn .swap{width:100%;margin-top:6px} .slotIn .swap:disabled{color:var(--dim)}
 .setFx li{display:flex;gap:6px} .setFx li b{flex:none} .setFx i{font-style:normal;font-size:11px;color:#ff4f7a}
+/* 얻는 것 창 */
+.ask#loot{grid-template-columns:100%} .askIn.lootIn{flex:none;box-sizing:border-box;width:min(720px,calc(100% - 40px));height:calc(100% - 20px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:10px 12px;text-align:left}
+.lootIn>*{flex:none} .lootIn .segs{display:flex;gap:4px} .lootIn .segs button{flex:1;min-height:40px} .lootIn .segs .x{flex:none;width:64px;color:var(--text)}
+.lootIn .lBar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;align-items:center} .lBar .segs button{padding:0 2px;font-size:12px;word-break:keep-all}
+.lootIn .lHead{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;text-align:center} .lHead div{display:block;grid-column:2} .lHead b{font-size:17px} .lHead small{display:block;color:var(--dim)} .lHead button{min-height:44px}
+.lootIn .lChance{line-height:1.3;font-size:13px} .lChance b{font-size:14px}
+.lootIn .lGrades{display:grid;grid-template-columns:repeat(6,1fr);gap:4px} .lGrades button{min-height:44px;padding:0;line-height:1.3} .lGrades b,.lGrades span{display:block;font-size:12px} .lGrades button b{color:var(--g);font-family:var(--font)} .lGrades button:disabled{opacity:.5}
+.lGrades button[aria-pressed="true"]{border-color:var(--g);background:color-mix(in srgb,var(--g) 25%,#12141d)}
+.lootIn .lRow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px} .lootIn .lItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}
+.sheet .lItems button{white-space:nowrap;display:grid;grid-template-columns:36px 1fr;gap:6px;align-items:center;min-height:46px;padding:3px 5px;text-align:left;font-size:12px;border:1px solid #7d623366;background:#0006} .sheet .lItems button[aria-pressed="true"]{border-color:var(--g);background:color-mix(in srgb,var(--g) 22%,#12141d)}
+.lItems img{width:36px;height:36px;image-rendering:pixelated;border:1px solid var(--g)} .lItems i{display:block;font-style:normal;font-size:11px;color:var(--dim)}
+.lootIn .gear{display:flex} .lootIn .gt{display:flex} .lootIn .gt b{font-size:14px;color:var(--g)} .lootIn .gear small b{font:600 12px var(--font);color:var(--text)}
+.lootIn .list{display:grid;grid-template-columns:1fr;gap:4px} .lootIn .list div{display:flex;justify-content:space-between;gap:10px;padding:6px 10px} .lSteps i{font-style:normal;color:var(--dim);margin-left:4px} .lSteps b{font-family:var(--font);font-size:inherit} .lootIn .lSteps .on{background:#e3c27a33;box-shadow:inset 0 0 0 1px var(--gold)}
+.info{cursor:pointer} .info u{margin-right:8px;text-decoration:none;color:var(--gold);font-size:11px;border-bottom:1px solid var(--bronze)}
+.sheet .lootBtn{min-height:44px;padding:0 8px;font-size:12px;color:var(--gold)} .list div.shop:has(.lootBtn){grid-template-columns:1fr auto auto} .list div.shop .lootBtn{min-width:58px;grid-column:2} .list div.shop .lootBtn+button{grid-column:3} .dg .lootBtn{grid-column:1} .dg .lootBtn+.tGo{grid-column:2}
+.tTop .tBtns{display:grid;gap:6px}

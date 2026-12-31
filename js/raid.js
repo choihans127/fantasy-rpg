@@ -1,7 +1,7 @@
 // 주간 레이드: 저장된 캐릭터를 불러 모아 함께 싸운다. 수치는 data.js의 RAID, 함께 싸우는 규칙은 game.js의 파티
 import { G, enterRun, leaveRun, reward, stow, refit, emit } from './game.js';
 import { RAID, SET_GRADE, SET_KINDS, SETS, raidWeek, raidBoss, monStat, jobOf } from './data.js';
-import { makeItem, makeSet, raiseSet, rollGrade, rollSlot } from './items.js';
+import { makeSet, raiseSet, raidLoot, rollLoot } from './items.js';
 import { slots, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
 // 네 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 결과 }
@@ -32,7 +32,7 @@ function give(i, { gold = 0, stone = 0, items = [] }) {
 function won(lv, ids) {
   const week = raidWeek(), gold = monStat(lv).gold * RAID.gold, stone = RAID.stone(lv), rows = [];
   for (const i of ids) {
-    const s = i === slotNow() ? G : load(i), item = makeItem(s.cls, rollSlot(), Math.min(lv, s.lv), rollGrade(RAID.gear), Math.min(lv, s.lv), s.job);
+    const s = i === slotNow() ? G : load(i), item = rollLoot(s.cls, raidLoot(lv, s.lv), s.job);
     give(i, { gold, stone, items: [item] }); rows.push({ who: nameOf(s), item });
   }
   const set = raidBoss(week).set, hit = Math.random() < RAID.chance(lv), frag = hit ? 0 : RAID.frag(lv);

@@ -5,6 +5,7 @@ import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, power, placeFor, mainText, traitText, lookOf } from './items.js';
 import { initGear, gearPane, closeWin } from './gearui.js';
+import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
 import { partyFrame } from './raidui.js';
 import { trialPane, trialFrame } from './trialui.js';
@@ -71,7 +72,7 @@ export function initHud({ onReset, onSlots }) {
   const tab = (name) => { place = ''; for (const t of TABS) { $('pane' + t).hidden = t !== name; $('tab' + t).setAttribute('aria-pressed', t === name); } $('menu').classList.toggle('wide', name === 'Skill'); menu(); };
   for (const t of TABS) $('tab' + t).onclick = () => tab(t);
   openTab = (name, view) => { if (G.party) return; $('menu').hidden = false; tab(name); if (view) trialPane(view); };
-  initGear();
+  initGear(); initLoot();
   portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
   for (const [b, k] of [['potHp', 'hp'], ['potMp', 'mp']]) $(b).onclick = () => { if (!useItem(k)) tip(potWhy(k)); };
   document.querySelectorAll('.sk .ic,.pots .ic').forEach(x => x.append(document.createElement('em')));   // 남은 초
@@ -92,7 +93,7 @@ export function initHud({ onReset, onSlots }) {
   Z.addEventListener('pointermove', (e) => { if (Z.hasPointerCapture(e.pointerId)) mv(e); });
   Z.addEventListener('pointerup', end); Z.addEventListener('pointercancel', end);
   const keys = {}, kj = () => { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); G.joy.on = !!(x || y); G.joy.x = x; G.joy.y = y; };
-  addEventListener('keydown', (e) => { if (!$('start').hidden || !$('slots').hidden) return; if (e.key === 'Escape') { if (!$('ask').hidden) $('ask').hidden = true; else if (!$('gWin').hidden) closeWin(); else M.hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
+  addEventListener('keydown', (e) => { if (!$('start').hidden || !$('slots').hidden) return; if (e.key === 'Escape') { if (!$('ask').hidden) $('ask').hidden = true; else if (!$('loot').hidden) closeLoot(); else if (!$('gWin').hidden) closeWin(); else M.hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
   addEventListener('keyup', (e) => { keys[e.key] = 0; kj(); });
   hud();
 }
