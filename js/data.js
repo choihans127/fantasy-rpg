@@ -743,8 +743,8 @@ export const SHOP = {
   use: {
     hp: { name: '체력 물약', desc: '체력 40% 회복', price: 15 },
     mp: { name: '마나 물약', desc: '마나 40% 회복', price: 15 },
-    atkS: { name: '힘의 주문서', desc: '60초 동안 공격력 20% 상승', price: 80, buff: { atk: 0.2 } },
-    defS: { name: '수호의 주문서', desc: '60초 동안 방어력 40% 상승', price: 80, buff: { def: 0.4 } },
+    atkS: { name: '힘의 주문서', desc: '한 장에 60초 동안 공격력 20% 상승. 여러 장 쓰면 시간이 쌓임', price: 80, dur: 60, buff: { atk: 0.2 } },
+    defS: { name: '수호의 주문서', desc: '한 장에 60초 동안 방어력 40% 상승. 여러 장 쓰면 시간이 쌓임', price: 80, dur: 60, buff: { def: 0.4 } },
   },
 };
 

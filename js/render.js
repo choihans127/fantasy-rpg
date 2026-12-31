@@ -77,7 +77,7 @@ export function render() {
     if (G.party) { ctx.strokeStyle = C === G ? '#ffd36a' : '#ffffff55'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); }   // 지금 조작하는 캐릭터는 금빛 고리
     const myth = Object.values(C.eq).some(e => e && e.g === MYTHIC);
     if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
-    if (h.buffs.length) auraBuff(ctx, x, y, G.time, '#ffd060');
+    if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
     draw(ctx, heroKey(C.cls, C.job, C.tier), { arm: lookOf(C.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
