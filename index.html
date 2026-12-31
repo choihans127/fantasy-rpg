@@ -66,7 +66,7 @@
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabGrow" aria-pressed="true">성장</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabShop" aria-pressed="false">상점</button><button id="tabSet" aria-pressed="false">설정</button></div></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabGrow" aria-pressed="true">성장</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabQuest" aria-pressed="false">임무</button><button id="tabShop" aria-pressed="false">상점</button><button id="tabSet" aria-pressed="false">설정</button></div></div>
       <div class="pane" id="paneChar">
         <div class="segs" id="growSeg"><button data-v="Char">능력치</button><button data-v="Gear">장비</button><button data-v="Elem">속성</button><button data-v="Fairy">페어리</button><button data-v="Lab">연구소</button><button data-v="Codex">도감</button></div>
         <div class="cGrid">
@@ -85,15 +85,19 @@
         <div class="treeWrap"><div class="treeCol" id="tree"></div><div class="detail" id="detail"></div></div>
       </div>
       <div class="pane" id="paneTrial" hidden>
-        <div class="segs" id="tSeg"><button data-v="Dungeon">요일 던전</button><button data-v="Tower">무한의 탑</button><button data-v="Hunt">보스 사냥</button><button data-v="Raid">주간 레이드</button></div>
+        <div class="segs" id="tSeg"><button data-v="Dungeon">요일 던전</button><button data-v="Tower">무한의 탑</button><button data-v="Hunt">보스 사냥</button><button data-v="Rush">보스 연속전</button><button data-v="Raid">주간 레이드</button></div>
         <div class="gView" id="tDungeon"></div>
         <div class="gView" id="tTower"></div>
         <div class="gView" id="tHunt"></div>
+        <div class="gView" id="tRush" hidden></div>
         <div class="gView" id="tRaid" hidden></div>
       </div>
       <div class="pane" id="paneElem" hidden><div class="gView" id="gElem"></div></div>
       <div class="pane" id="paneFairy" hidden><div class="gView" id="gFairy"></div></div>
       <div class="pane" id="paneLab" hidden><div class="gView" id="gLab"></div></div>
+      <div class="pane" id="paneDaily" hidden><div class="segs" id="questSeg"><button data-v="Daily">일일 임무</button><button data-v="Feat">업적</button><button data-v="Title">칭호</button></div><div class="gView" id="gDaily"></div></div>
+      <div class="pane" id="paneFeat" hidden><div class="gView" id="gFeat"></div></div>
+      <div class="pane" id="paneTitle" hidden><div class="gView" id="gTitle"></div></div>
       <div class="pane" id="paneCodex" hidden><div class="gView" id="gCodex"></div></div>
       <div class="pane" id="paneShop" hidden>
         <div class="purse" id="purse"></div>
@@ -125,7 +129,8 @@
   <div class="start" id="start" hidden>
     <h1>판타지 RPG</h1>
     <p>직업을 고르세요. 레벨 20에 1차 전직을 하고, 레벨 50에 두 갈래 중 하나를 고릅니다.</p>
-    <div class="cards" id="cards"></div>
+    <div class="cards jobs" id="cards"></div>
+    <p class="about" id="about"></p>
     <div class="goRow"><button class="swap" id="back" hidden>캐릭터 목록</button><button class="swap" id="startLoad" hidden>저장 파일 불러오기</button><button class="go" id="go" disabled>모험 시작</button></div>
   </div>
 

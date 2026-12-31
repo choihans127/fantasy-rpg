@@ -2,13 +2,16 @@
 import { R, RAMPS } from './engine.mjs';
 import * as H from './human.mjs';
 import * as C from './costume.mjs';
-import { weapon } from './weapons.mjs';
+import { weapon, KIND } from './weapons.mjs';
 import * as M from './monsters.mjs';
 import * as B from './beasts.mjs';
 import * as D from './beasts2.mjs';
 import { scenery } from './scenery.mjs';
 import { FAIRY_SPECS } from './fairies.mjs';
 import { FIT_SPECS } from './outfits.mjs';
+import fighter from './jobs/fighter.mjs';
+import painter from './jobs/painter.mjs';
+import bard from './jobs/bard.mjs';
 const { human, poses } = H, both = (...f) => (X) => f.forEach(g => g(X)), all = both;
 const HERO = { w: 128, h: 108, ax: 60, ay: 86 };
 // wk: 드는 무기 종류(weapons.mjs의 KIND). 몸 그림에는 무기가 없고, 무기 그림은 디자인마다 따로 만들어 겹친다
@@ -33,6 +36,10 @@ const trio = (id, model, rows, [w, h, ax, ay], top, ramp, boss, m = 1, bk = 2.5)
 const folk = (id, c, move, k, top, ramp, boss, bc = {}, trail) => (ramp = { stone: R('#8a8698'), glow: R('#ffd060'), gem: R('#8ae4ff'), cloth: R('#8a5a3a'), ...ramp }, { [id]: mon('mon:' + id, { ...MON, ...c, head: c.head(0), k, top }, move, ramp, trail), [id + '-mini']: mon(`mon:${id}:mini`, { ...MON, bulk: 1.18 * (c.bulk || 1), armR: 1.2 * (c.armR || 1), ...c, head: c.head(1), k: k * 1.75, top: Math.round(top * 1.85) }, move, ramp, trail),
   ...(boss && { ['boss-' + id]: mon(`mon:${id}:boss`, { ...MON, pauldron: 1.3, cape: 'cloth', capeLen: 15, ...c, bulk: 1.45, arm: 1.15, armR: 1.45, leg: 1.35, head: c.head(2), k: 2.15, top: 65, ...bc }, move, { ...ramp, ...boss }, trail) }) });
 
+// 나중에 더한 직업(tools/sprites/jobs/). 파일마다 (도구) => ({ specs, kinds, hold, atk })를 내보낸다.
+//   specs: () => 아래 SPECS와 같은 모양(이름은 id, id-t1, id-0, id-0-1 …) / kinds: 새 무기 종류(weapons.mjs의 KIND) / hold, atk: 새로 드는 법과 공격 동작(human.mjs의 HOLD, ATK)
+//   모형은 engine, human, costume, weapons에서 바로 불러 쓴다
+const JOB_ART = [fighter, painter, bard].filter(Boolean).map(make => { const J = make({ hero, all, plate, AMBER, BLUE, GREEN, VIOLET, RED }); Object.assign(KIND, J.kinds); Object.assign(H.HOLD, J.hold); Object.assign(H.ATK, J.atk); return J.specs(); });
 export const SPECS = {
   'warrior': hero('warrior', '대검', { ...plate, head: H.headband }, ['sword', 'slash', 1], { cloth: RAMPS.red }, AMBER),
   'warrior-0': hero('warrior:0', '검과 방패', { ...plate, pauldron: 1.12, head: C.circlet(1) }, ['guard', 'slash', 0], { cloth: R('#3f6cc0'), steel: R('#b8c6d8') }, BLUE),
@@ -74,6 +81,8 @@ export const SPECS = {
   'mage-1-2': hero('mage:1:2', '해골 지팡이', { body: 'robe', skirt: { r: 8.2 }, front: 'gem', scarf: 'bone', cape: 'cloth', capeLen: 19, capeTrim: 'gem', hair: H.fringe, head: all(H.hood('cloth', { trim: 'gem' }), C.spikedCrown('gold', 9, 8)), gear: all(C.skullPads, C.shoulderSpikes('bone', 1.3, 2), C.chestGem, C.tabard('cloth2', 'gem'), C.orbit(['gem', 'gem', 'gem'], 15, 5, 1)) }, ['staff', 'cast', 0], { cloth: R('#1c1a38'), cloth2: R('#3a2a9a'), hair: R('#f0ecff'), gold: R('#c8b0ff'), gem: R('#6a7aff') }, VIOLET),
   'cleric-0-2': hero('cleric:0:2', '홀', { body: 'robe', skirt: { r: 8 }, front: 'gold', scarf: 'gold', cape: 'white', capeLen: 18, capeTrim: 'gold', hair: H.long, head: all(H.veil, C.mitre, C.sunCrown(12, 16, 6)), gear: all(C.wings('white', 1.5, 6), C.chestGem, C.mantle('white', 1), C.tabard('cloth2')) }, ['staff', 'cast', 0], { cloth: R('#fbf8f0'), cloth2: R('#e08a4a'), hair: R('#fff0c0'), gem: R('#7ad8ff') }, BLUE, { soft: 1 }),
   'cleric-1-2': hero('cleric:1:2', '망치와 방패', { ...plate, pauldron: 1.48, pauldronMat: 'gold', capeLen: 19, capeTrim: 'gold', hair: H.bob, head: all(C.wingHelm(), C.sunCrown(12, 16, 6)), scarf: 'white', gear: all(C.shoulderSpikes('gem', 1.2, 3), C.chestGem, C.tabard('white'), C.mantle('white', .95), C.legSpikes, C.orbit(['gem', 'gem'], 16, 6, 1)) }, ['guard', 'slash', 0], { cloth: R('#d85a1c'), steel: R('#ffdc7a'), hair: R('#ffe488'), gem: R('#ff7a2a') }, AMBER, { trail: ['#c08a2a', '#ffd050', '#fff2b0', '#ffffff'] }),
+
+  ...Object.assign({}, ...JOB_ART),
 
   // 지역마다 나무 셋, 바위 둘, 장식 셋 (js/data.js의 REGIONS와 같은 순서)
   ...Object.fromEntries([

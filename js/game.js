@@ -1,7 +1,8 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, CODEX } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, SET_GRADE, newDay, CODEX } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
+import { featMods, titleMods, titleOwn, total } from './feats.js';
 import { codexMods, countKill, count } from './codex.js';
 import { fxTime, fallOf } from './fx.js';
 import { FIELDS } from './save.js';
@@ -17,6 +18,7 @@ export const G = {
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
   fairy: newFairy(),   // 페어리(js/fairy.js)
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 진행
+  day: newDay(), title: '',   // 일일 임무(js/quest.js), 단 칭호(업적의 id)
   fit: '',   // 입은 의상(js/fit.js). ''이면 전직 차수의 옷
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
@@ -24,6 +26,8 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const say = (text) => atkWord(G.cls, text);   // 공격력이 들어갈 수 있는 글은 이것을 거쳐 화면에 낸다
 export const emit = (type, data) => G.events.push({ type, ...data });
+// 일일 임무와 업적이 세는 수. 레이드 중에는 G에 다른 캐릭터가 들어 있을 수 있어 세지 않는다
+export const tally = (k, n = 1) => { if (G.party) return; total(k, n); G.day.n[k] = (G.day.n[k] || 0) + n; };
 
 /* ----- 파티(레이드) -----
    모든 규칙은 G에 든 캐릭터 한 명을 기준으로 돈다. 여럿이 싸울 때는 as()로 그 캐릭터의 상태를 G에 잠깐 갈아 끼우고 같은 규칙을 돌린다.
@@ -174,7 +178,9 @@ export function chooseJob(j) {   // j: 2차에서 고른 갈래. 다른 차수�
   show('job', h, { r: 3, col: jobInfo().fx }); emit('job', { name: jobInfo().name }); return true;
 }
 /* ----- 길드 연구 ----- */
-function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods()]) G.hero.mods.push({ src: 'lab', ...m }); }
+function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods(), ...featMods(), ...titleMods(G.title)]) G.hero.mods.push({ src: 'lab', ...m }); }
+export function relab() { keepPools(applyLab); emit('hud'); }   // 업적 효과가 바뀌었을 때
+export function wearTitle(id) { if (id && !titleOwn(id)) return; keepPools(() => { G.title = id; applyLab(); }); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp')); emit('hud'); }   // 칭호 달기. ''면 뗀다
 export function research(id) {
   const c = labCost(id); if (c === null || G.gold < c) return false;
   keepPools(() => { G.gold -= c; lab[id] = labLv(id) + 1; applyLab(); }); saveGuild(); emit('hud'); return true;
@@ -220,6 +226,7 @@ export function sellAll(l) {
 export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
+  if (it.g >= SET_GRADE) tally('legend');
   const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length ? bestPlace(it, open) : null, up = !!at && better(it, at); let sold = null;   // 세트는 저절로 벗지 않는다
   if (up) wear(it, at); else sold = stash(it);
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, myth: it.g === MYTHIC, a: 0, d: it.g === MYTHIC ? 3.5 : 1.4 });
@@ -227,7 +234,7 @@ function gain(it) {
   emit('drop', { item: it, note: up ? '바로 착용했습니다' : sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣었습니다' });
 }
 export function refit() { keepPools(applyGear); emit('hud'); }   // 낀 장비의 수치가 바뀌었을 때
-export function stow(it) { stash(it); emit('hud'); }   // 바로 끼지 않고 가방에 넣는다
+export function stow(it) { if (it.g >= SET_GRADE) tally('legend'); stash(it); emit('hud'); }   // 바로 끼지 않고 가방에 넣는다
 // 이미 잡은 지역 보스를 되풀이해서 잡는다. 단계는 올라가지 않는다.
 export function hunt(stage) { if (G.hero.dead || !isBossStage(stage) || stage >= G.best) return; G.run = null; G.hunt = true; G.push = true; G.stage = stage; loadStage(); }
 export function endHunt() { if (G.hero.dead) return; G.run = null; G.hunt = false; G.push = true; G.stage = G.best; loadStage(); }
@@ -242,12 +249,13 @@ export function buyItem(k, n = 1) { const it = SHOP.use[k]; if (G.gold < it.pric
 export function useItem(k, n = 1) {   // n: 주문서를 한 번에 몇 장 쓸지
   const h = G.hero, it = SHOP.use[k]; if (h.dead || G.bag[k] < n || n < 1) return false;
   if (k === 'hp' || k === 'mp') {
+    if (G.run?.dry) return false;
     if (G.potT > 0 || h[k] >= stat(k) - 1) return false;
     const amt = stat(k) * 0.4; h[k] = Math.min(stat(k), h[k] + amt); G.potT = 3;
     show(k === 'hp' ? 'potHp' : 'potMp', h, { follow: true });
     G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: k === 'hp' ? '#7ccf5a' : '#7ab0ff', a: 0, d: 0.8 });
   } else {
-    G.scr[k] += it.dur * n; applyScr();
+    G.scr[k] += it.dur * n; applyScr(); tally('scroll', n);
     show('scroll', h, { follow: true });
   }
   G.bag[k] -= n; emit('hud'); return true;
@@ -255,7 +263,7 @@ export function useItem(k, n = 1) {   // n: 주문서를 한 번에 몇 장 쓸�
 // 물약을 지금 못 마시는 이유
 export function potWhy(k) {
   const n = k === 'hp' ? '체력' : '마나';
-  return G.hero.dead ? '' : !G.bag[k] ? `${n} 물약이 없습니다. 상점에서 살 수 있어요` : G.potT > 0 ? `물약은 ${Math.ceil(G.potT)}초 뒤에 마실 수 있습니다` : `${n}가 가득 찼습니다`.replace('체력가', '체력이');
+  return G.hero.dead ? '' : G.run?.dry ? '보스 연속전에서는 물약을 쓸 수 없습니다' : !G.bag[k] ? `${n} 물약이 없습니다. 상점에서 살 수 있어요` : G.potT > 0 ? `물약은 ${Math.ceil(G.potT)}초 뒤에 마실 수 있습니다` : `${n}가 가득 찼습니다`.replace('체력가', '체력이');
 }
 function addBuff(name, t, vals) {   // 같은 이름은 겹치지 않고 새로 고친다
   const h = G.hero; h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === name)); h.buffs = h.buffs.filter(b => b.name !== name); h.buffs.push({ name, t }); buffMods('buff', name, vals);
@@ -289,7 +297,7 @@ function loadStage(fresh) {
 }
 /* ----- 사냥터 밖의 전투(탑, 던전) -----
    spec: { id, name 화면 제목, lv 몬스터 레벨, hp·atk 배율, region 지역, key 맵 구분, seed, mons 몬스터 종류, count 마릿수, boss 0 없음 / 1 두목 / 2 지역 보스 / BOSSES와 같은 모양의 객체, late 다 잡은 뒤에 보스가 나오는지,
-           limit 제한 시간(초), lap 121레벨부터의 이름·색·세기를 붙일지, loot 처치할 때 골드와 경험치를 줄지, clear() 보상을 주고 이어질 spec이나 null을 돌려줌, fail(why) 'dead' 또는 'time',
+           limit 제한 시간(초), dry 물약을 못 쓰는지, lap 121레벨부터의 이름·색·세기를 붙일지, loot 처치할 때 골드와 경험치를 줄지, clear() 보상을 주고 이어질 spec이나 null을 돌려줌, fail(why) 'dead' 또는 'time',
            party: { list, home } 여럿이 함께 싸울 때만(gather). 이때 clear와 fail은 파티가 흩어지고 원래 캐릭터로 돌아온 뒤에 부르고, clear의 결과는 쓰지 않는다. 저마다 준 피해는 clear(R)와 fail(why, R)의 R.meter에 있다 }
    모두 잡으면(boss가 있으면 보스를 잡으면) clear, 쓰러지거나 시간이 다 되면 fail. G.stage는 그대로라 끝나면 원래 사냥터로 돌아간다 */
 const REST = 1.8;   // 끝내고 다음으로 넘어가기까지 쉬는 시간(초)
@@ -426,6 +434,7 @@ export function reward({ gold = 0, exp = 0, item = null }) {
   const up = front(() => { G.gold += gold; G.exp += exp; const n = levelUps(); if (n) leveled(); if (item) gain(item); emit('hud'); return n; }); if (up && inBack) refill(1);
 }
 function kill(m) {
+  tally('kill'); if (m.boss) tally('boss');
   book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += Math.round(m.gold * (1 + stat('gold'))); G.exp += Math.round(m.exp * (1 + stat('exp')));
   if (!G.hero.dead) for (const k of ['hp', 'mp']) G.hero[k] = Math.min(stat(k), G.hero[k] + stat(k) * stat(k === 'hp' ? 'killHp' : 'killMp'));
   if (m.gold) G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 24, s: '+' + Math.round(m.gold * (1 + stat('gold'))) + 'G', col: '#f0c24b', a: 0, d: 0.9 });
@@ -533,7 +542,7 @@ export function cast(id) {
   const n = link ? G.combo.n + 1 : 1;
   if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }
   if (nextLink(id)) G.combo = { id, t: LINK_T, n }; else if (link) G.combo = null;
-  G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; emit('cast', { name: s.name }); return true;
+  G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; tally('skill'); emit('cast', { name: s.name }); return true;
 }
 
 // 방금 cast가 실패한 이유
@@ -587,7 +596,7 @@ function heroTick(dt) {
   }
   if (t && d <= range && !h.moving) {
     face(t);
-    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().weapon === 'ranger' ? 'arrow' : '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
+    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
   }
   if (t && G.gcd <= 0) {   // 버프는 자동 사냥이 꺼져 있어도 저절로 쓴다
     for (const s of autoOrder()) {
@@ -679,6 +688,6 @@ export function offlineReward(sec) {
   sec = Math.min(sec, 8 * 3600); if (sec < 60) return null;
   const s = monStat(Math.max(1, G.stage)), kills = sec / 6, gold = Math.round(kills * s.gold * 0.5), exp = Math.round(kills * s.exp * 0.5);
   const l = monsOf(Math.max(1, G.stage)); if (l.map(k => count(k, Math.floor(kills * CODEX.away / l.length))).some(Boolean)) keepPools(applyLab);
-  G.gold += gold; G.exp += exp; levelUps();
+  G.gold += gold; G.exp += exp; levelUps(); total('kill', Math.round(kills * 0.5));   // 업적에만 센다. 일일 임무는 켜 두고 한다
   return { sec, gold, exp };
 }

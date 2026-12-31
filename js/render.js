@@ -1,4 +1,5 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
+import { titleOf } from './feats.js';
 import { G, team } from './game.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, hasArt } from './sprites.js';
@@ -103,6 +104,10 @@ export function render() {
   for (const s of G.shots) { const [x, y] = P(s.x, s.y, 11), [x2, y2] = P(s.t.x, s.t.y, 9); drawShot(ctx, s, x, y, x2, y2, G.time); }
   for (const z of G.zones) if (z.fall) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); drawFall(ctx, x, y, z.col, z.src.def2?.fire); }
   tx.clearRect(0, 0, tv.width, tv.height); tx.textAlign = 'center'; tx.lineJoin = 'round';
+  for (const C of team()) {   // 칭호: 캐릭터 머리 위
+    const s = !C.hero.dead && titleOf(C); if (!s) continue; const [x, y] = P(C.hero.x, C.hero.y), q = SC * DPR; tx.font = `${11 * DPR}px Galmuri11, monospace`; tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.fillStyle = '#ffd36a'; tx.globalAlpha = C.hero.stealth > 0 ? 0.5 : 1;
+    tx.strokeText(s, x * q, (y - 36) * q); tx.fillText(s, x * q, (y - 36) * q); tx.globalAlpha = 1;
+  }
   for (const f of G.fx) {
     const k = f.a / f.d;
     if (f.t === 'line') { const [x, y] = P(f.x, f.y, 11), [x2, y2] = P(f.x2, f.y2, 9); drawLink(ctx, f, x, y, x2, y2); }

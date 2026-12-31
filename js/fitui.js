@@ -16,9 +16,9 @@ export function fitCards() {
     if (id && !fitKey({ ...G, fit: id })) continue;   // 아직 그림이 없는 직업
     c.className = 'fit' + (own ? '' : ' no') + (on ? ' on' : ''); portraitOf(cv, { ...G, fit: id }, 'full', arm);
     c.append(cv); c.insertAdjacentHTML('beforeend', `<b>${F ? F.name : '기본'}</b><small>${F ? F.who[fitJob(G)] || '' : '전직 차수의 옷'}</small>`);
-    b.textContent = on ? '입는 중' : own ? '입기' : F.price ? `${num(F.price)} G` : g ? `${g[2]()}/${g[1]}` : '준비 중';
+    b.textContent = on ? '입는 중' : own ? '입기' : F.price ? `${num(F.price)} G` : `${Math.min(g[1], g[2]())}/${g[1]}`;
     b.disabled = on || !own && !(F.price && G.gold >= F.price); b.onclick = () => own ? wearFit(id) : askFit(id);
-    c.append(b); if (!own) c.insertAdjacentHTML('beforeend', `<small class="how">${F.price ? '상점에서 살 수 있습니다' : g ? g[0] : `${F.how}에서 얻습니다`}</small>`); box.append(c);
+    c.append(b); if (!own) c.insertAdjacentHTML('beforeend', `<small class="how">${F.price ? '상점에서도 살 수 있습니다' : g[0]}</small>`); box.append(c);
   }
   const p = document.createElement('p'); p.className = 'tNote'; p.textContent = '의상은 겉모습만 바꾸고 능력치는 그대로입니다. 얻은 의상은 모든 캐릭터가 입을 수 있습니다.' + (G.tier < FORK ? ` ${FORK}차 전직을 하면 고른 직업의 옷으로 바뀝니다.` : '');
   return [box, p];

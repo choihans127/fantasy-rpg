@@ -1,5 +1,5 @@
 // 도트 그림 만들기: node tools/sprites/make.mjs [이름...]  → img/*.png 와 js/sheets.js
-// 이름을 적으면 그 그림만 다시 만든다. --preview <파일>을 붙이면 대표 장면만 모아 그린다(--weapon 0~7로 들 무기를 고른다).
+// 이름을 적으면 그 그림만 다시 만든다. --list는 그림은 두고 img/에 있는 것으로 js/sheets.js만 다시 쓴다(합치다 충돌했을 때). --preview <파일>을 붙이면 대표 장면만 모아 그린다(--weapon 0~7로 들 무기를 고른다).
 // 직업 그림(wk가 있는 것)은 몸만 img/이름.png로, 무기는 디자인마다 img/w/이름-번호.png로 나눠 만든다. 게임이 둘을 겹쳐 그린다. 의상(outfits.mjs)은 2차 전직 전에 드는 무기도 이름-b번호.png로 만든다.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url'; import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads'; import os from 'node:os';
@@ -21,7 +21,7 @@ if (!isMainThread) {
     parentPort.postMessage([n, W, H, out]);
   }
 } else {
-  const a = process.argv.slice(2), pi = a.indexOf('--preview'), preview = pi >= 0 && a.splice(pi, 2)[1], wi = a.indexOf('--weapon'), wn = wi >= 0 ? +a.splice(wi, 2)[1] : 2, names = a.length ? a : Object.keys(SPECS), n = Math.min(os.cpus().length, names.length), got = {};
+  const a = process.argv.slice(2), pi = a.indexOf('--preview'), preview = pi >= 0 && a.splice(pi, 2)[1], wi = a.indexOf('--weapon'), wn = wi >= 0 ? +a.splice(wi, 2)[1] : 2, list = a[0] === '--list', names = list ? [] : a.length ? a : Object.keys(SPECS), n = Math.min(os.cpus().length, names.length), got = {};
   await Promise.all([...Array(n).keys()].map(k => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { names: names.filter((_, i) => i % n === k), preview, wn } }); w.on('message', ([m, W, H, b]) => { got[m] = [W, H, Buffer.from(b)]; }); w.on('error', no); w.on('exit', ok); })));
   if (preview) { const L = names.map(m => got[m]), W = Math.max(...L.map(l => l[0])), H = L.reduce((s, l) => s + l[1], 0), o = Buffer.alloc(W * H * 4); for (let i = 0; i < o.length; i += 4) o.set([86, 150, 80, 255], i); let y = 0; for (const [w, h, b] of L) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (j * w + i) * 4; if (b[p + 3]) b.copy(o, ((y + j) * W + i) * 4, p, p + 4); } y += h; } fs.writeFileSync(preview, png(W, H, o)); }
   else {
