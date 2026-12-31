@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, SET_GRADE, newDay, CODEX, RUNES, newRune, runeKey } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, SET_GRADE, newDay, CODEX, RUNES, newRune, runeKey, PAINT, paintOf } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -82,7 +82,7 @@ export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, ge
   const h = G.hero, was = [G.attr, h.mods];
   G.attr = attr; h.mods = h.mods.filter(m => m.src !== 'buff' && m.src !== 'scr' && !(gear && m.src === 'eq'));
   if (gear) { const eq = { ...G.eq, [place]: gear }; for (const p of PLACES) h.mods.push(...itemMods(eq[p.id], 'eq', G.enh[p.id])); h.mods.push(...setMods(eq, 'eq')); }
-  const r = {}; for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'ls', 'mpr', 'range', 'gold', 'exp', 'dodge', ...Object.keys(MIGHT.out), ...Object.keys(MIGHT.live)]) r[k] = stat(k);
+  const r = {}; for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'ls', 'mpr', 'range', 'gold', 'exp', 'dodge', 'paint', ...Object.keys(MIGHT.out), ...Object.keys(MIGHT.live)]) r[k] = stat(k);
   [G.attr, h.mods] = was; return r;
 }
 // 전투력: 능력치, 장비와 칸 강화, 세트, 스킬, 연구, 속성 힘, 페어리를 모두 합친다. o는 preview와 같다. 잠깐 걸린 강화 효과와 지금 있는 지역은 빼서 어디서나 값이 같다
@@ -91,7 +91,7 @@ export function might(o = {}) {
   const s = preview(o), F = G.fairy.own[G.fairy.on], n = Object.keys(ELEMENTS).length, more = (w) => Object.entries(w).reduce((a, [k, v]) => a + s[k] * v, 1);
   const proc = ((o.gear && (o.place || placeFor(G.eq, o.gear)) === 'weapon' ? o.gear : G.eq.weapon)?.fx || []).reduce((a, [id, v]) => a + (EFFECTS[id].proc ? v * EFFECTS[id].score : 0), 0);
   const weak = (Object.values(G.elem).reduce((a, b) => a + b, 0) * ELEM.up + (F ? FAIRY.weak[F[0]] : 0)) / n, ranks = [...Object.entries(G.sk), ...wornSkills(G).map(s => [s.id, s.rank])], active = ranks.reduce((a, [id, lv]) => a + (id[1] === 'a' ? lv : skillMap[id]?.rune ? lv + MIGHT.rune : 0), 0);
-  const out = s.atk * (1 + Math.min(1, s.crit) * (s.cdmg - 1)) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * (1 / FAIRY.cd + FAIRY.big.worth / FAIRY.big.cd) : 0)) * (1 + weak) * more(MIGHT.out) * (s.mp * s.mpr) ** MIGHT.mana;
+  const out = s.atk * (1 + Math.min(1, s.crit) * (s.cdmg - 1)) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * (1 / FAIRY.cd + FAIRY.big.worth / FAIRY.big.cd) : 0) + (paintOf(G.cls, G.job)?.mul || 0) * (1 + s.paint) * MIGHT.paint) * (1 + weak) * more(MIGHT.out) * (s.mp * s.mpr) ** MIGHT.mana;
   const wall = ranks.reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
   const live = (s.hp + wall) * (1 + s.def / (30 + G.lv * 2)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
@@ -374,7 +374,7 @@ function spawn(boss, near) {
   const R = G.run, lv = foeLv(), at = R && !R.lap ? 1 : lv, own = R && typeof R.boss === 'object' ? R.boss : null, b = boss ? (own ? 2 : R ? R.boss : isBossStage(lv) ? 2 : 1) : 0, B = b === 2 ? own || bossOf(lv) : null, S = b ? (B ? BOSS_STAT.boss : BOSS_STAT.mini) : { hp: 1, atk: 1, exp: 1, gold: 1, hit: 1.05, size: 1 };   // boss: 1 두목, 2 지역 보스 / at: 121레벨부터 붙는 이름, 색, 세기(LAPS)를 정하는 레벨. 던전처럼 고유한 몬스터가 나오는 곳에는 붙지 않는다
   const kind = B ? B.kind : pickMon(), K = MONSTERS[kind], s = monStat(lv), pay = !R || R.loot ? 1 : 0;
   const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : lapName((b ? '두목 ' : '') + K.name, at), lap: lapOf(at)?.col || '', def2: B, hit: S.hit, size: S.size * (B?.size || 1), scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * lapPow(at)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * lapPow(at), def: s.def * (K.def || 1),
-    exp: s.exp * S.exp * pay, gold: s.gold * S.gold * pay, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, slow: 0, root: 0, vuln: 0, vulnV: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
+    exp: s.exp * S.exp * pay, gold: s.gold * S.gold * pay, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, slow: 0, root: 0, vuln: 0, vulnV: 0, paint: 0, paintT: 0, paintAt: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
     tint: B ? B.tint : K.tint, hue: B?.hue || '' };
   m.hp = m.max; G.mons.push(m); if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }
 }
@@ -432,8 +432,25 @@ export function hurt(m, mul, o = {}) {
   show('hit', m, { z: 7 + m.fly + (m.size - 1) * 7 });
   if (G.eq.weapon && G.eq.weapon.g === MYTHIC) G.fx.push({ t: 'mythHit', x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
   if (!o.pet && !o.proc) weaponProc(m);
+  if (o.paint && m.hp > 0) stain(m, o.paint);
   if (crit || m.boss) G.shake = Math.max(G.shake, crit ? 0.35 : 0.15);
   if (m.hp <= 0) kill(m);
+}
+// 색 쌓기: 다 쌓이면 번지며 터진다. 터지는 피해에는 색이 붙지 않아 꼬리를 물지 않는다
+function stain(m, n) {
+  const P = paintOf(G.cls, G.job); if (!P) return;
+  m.paint = Math.min(PAINT.max, m.paint + n); m.paintT = PAINT.t; if (m.paint < PAINT.max || G.time < m.paintAt) return;
+  m.paint = 0; m.paintAt = G.time + PAINT.gap;
+  after(0.08, () => { show('색 터짐', m, { r: P.r || 1.1, col: jobInfo().fx }); for (const q of P.r ? around(m, P.r) : [m]) hurt(q, P.mul * (1 + stat('paint')), { proc: true, stun: P.stun }); });
+}
+// 가까운 적을 p로 끌어모은다. 두목은 끌려오지 않는다
+function pullIn(p, r) {
+  const L = around(p, r).filter(m => !m.boss);
+  for (let i = 0; i < 6; i++) after(i * 0.03, () => { for (const m of L) if (m.hp > 0 && dist(m, p) > 0.5) { const x = m.x + (p.x - m.x) * 0.3, y = m.y + (p.y - m.y) * 0.3; if (!blocked(G.world, x, y)) { m.x = x; m.y = y; } } });
+}
+// 소환수. o: 그림 pet, 남은 시간 t, 피해 mul, 느려짐 slow, 색 paint, 무는 거리 far, 떠 있는 높이 fly. 같은 스킬로 다시 부르면 새로 바뀐다
+function bring(name, n, o) {
+  const h = G.hero; G.pets = G.pets.filter(p => p.name !== name).concat(Array.from({ length: n }, (_, k) => ({ name, x: h.x, y: h.y, side: k ? 1 : -1, acd: 0.3 + k * 0.3, swing: 0, flip: false, back: false, moving: false, ...o })));
 }
 // 무기 특수 효과 발동. 피해 계산이 끝난 뒤에 터지도록 조금 늦춰 예약한다(단계가 바뀌면 사라진다).
 let procAt = {};
@@ -546,7 +563,7 @@ function autoOrder() {
 }
 // 켜져 있는 버프의 남은 시간(초). 꺼져 있으면 0
 export function buffLeft(s) {
-  const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? h.shield > 0 ? h.shieldT : 0 : t === 'summon' ? G.pets[0]?.t || 0 : 0;
+  const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? h.shield > 0 ? h.shieldT : 0 : t === 'summon' ? G.pets.find(p => p.name === s.name)?.t || 0 : 0;
 }
 export function cast(id) {
   const s = skillMap[id], h = G.hero; if (!s || !rankOf(id) || h.dead || G.cd[id] > 0 || h.mp < mpOf(s)) return false;
@@ -557,7 +574,7 @@ export function cast(id) {
   else if (f.type === 'buff') { addBuff(s.name, f.dur, f); help(() => addBuff(s.name, f.dur, Object.fromEntries(['atk', 'def', 'crit', 'aspd', 'ls'].map(k => [k, (f[k] || 0) * PARTY_SHARE])))); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; if (f.pct) mend(f.pct); burst(h, f, col); }
   else if (f.type === 'shield') { const own = shieldOf(f), give = f.by && own * PARTY_SHARE; h.shield = own; h.shieldT = f.dur; help(() => { const q = G.hero; q.shield = Math.max(q.shield, give || stat('hp') * f.pct * PARTY_SHARE); q.shieldT = f.dur; }); show(s.name, h, { r: 1.4, col, follow: true }); }
-  else if (f.type === 'summon') { G.pets = Array.from({ length: f.n }, (_, k) => ({ x: h.x, y: h.y, side: k ? 1 : -1, t: f.dur, mul: f.mul, slow: f.slow, acd: 0.3 + k * 0.3, swing: 0, flip: false, back: false, moving: false })); show(s.name, h, { r: 1.8, col }); }
+  else if (f.type === 'summon') { bring(s.name, f.n, { pet: f.pet, t: f.dur, mul: f.mul, slow: f.slow, paint: f.paint }); show(s.name, h, { r: 1.8, col }); }
   else {
     if (!t) return false; const d = dist(t, h);
     if (f.type === 'dash') { if (d > 6 || !clearLine(G.world, h.x, h.y, t.x, t.y)) return false; const k = Math.max(0, d - 0.8) / (d || 1); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col, look: 'dash', a: 0, d: 0.3 }); face(t); show(s.name, t, { col }); h.x += (t.x - h.x) * k; h.y += (t.y - h.y) * k; hurt(t, f.mul, f); }
@@ -566,7 +583,7 @@ export function cast(id) {
     else if (f.type === 'trap') G.traps.push({ who: cur, x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
     else if (f.type === 'proj') shoot({ x: h.x, y: h.y, t, col, look: s.name, spd: 14, hit: () => { show(s.name, t, { col }); hurt(t, f.mul, f); } });
     else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
-    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); after(0.3, () => burst(p, f, col)); } }
+    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); if (f.pull) pullIn(p, f.pull); after(0.3, () => burst(p, f, col)); } if (f.petT) after(0.4, () => { const n = s.id[0] - 2; bring(s.name, 1, { pet: f.pet, side: -n, far: 0.8 + 0.8 * n, fly: 13, x: (h.x + p.x) / 2, y: (h.y + p.y) / 2, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
     face(t);
   }
   if (hits) { h.hits = 0; G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: `${hits}연타!`, col: '#ffb060', big: true, a: 0, d: 0.9 }); }
@@ -601,8 +618,8 @@ function updatePet(p, dt) {
   const h = G.hero; p.t -= dt; p.acd -= dt; p.swing = Math.max(0, p.swing - dt);
   let t = null, bd = 6; for (const m of G.mons) { const d = dist(m, p); if (d < bd && dist(m, h) < 8) { bd = d; t = m; } }
   if (dist(p, h) > 9) { p.x = h.x; p.y = h.y; }
-  const to = t || { x: h.x + p.side * 0.8, y: h.y - p.side * 0.8 }; p.moving = dist(p, to) > (t ? 1 : 0.4) && move(p, to.x - p.x, to.y - p.y, 3.6, dt);
-  if (t && bd <= 1.1 && p.acd <= 0) { p.acd = 1; p.swing = 0.18; hurt(t, p.mul, { pet: true, slow: p.slow }); }
+  const to = t || { x: h.x + p.side * 0.8, y: h.y - p.side * 0.8 }; p.moving = dist(p, to) > (t ? p.far || 1 : 0.4) && move(p, to.x - p.x, to.y - p.y, 3.6, dt);
+  if (t && bd <= (p.far || 1) + 0.1 && p.acd <= 0) { p.acd = 1; p.swing = 0.18; hurt(t, p.mul, { pet: true, slow: p.slow, paint: p.paint }); }
 }
 // 캐릭터 한 명의 한 프레임. 파티에서는 파티원마다 한 번씩 돈다
 function heroTick(dt) {
@@ -630,7 +647,7 @@ function heroTick(dt) {
   }
   if (t && d <= range && !h.moving) {
     face(t);
-    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
+    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = { ...(v && { dot: v, dotT: 3, name: '독' }), ...(paintOf(G.cls, G.job) && { paint: 1 }) }; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
   }
   if (t && G.gcd <= 0) {   // 버프는 자동 사냥이 꺼져 있어도 저절로 쓴다
     for (const s of autoOrder()) {
@@ -640,7 +657,7 @@ function heroTick(dt) {
       if (f.type === 'heal' && h.hp > stat('hp') * 0.6 && !(G.party && G.party.some(p => !p.hero.dead && p.hero.hp < p.hero.max * 0.6))) continue;
       if (f.type === 'buff' && (d > 5 || buffLeft(s) > 1)) continue;   // 끊기기 직전에 다시 쓴다
       if (f.type === 'shield' && (f.by === 'mp' ? d > 6 : d > 3 || h.shield > 0)) continue;   // 마나로 만드는 보호막은 남아 있어도 새로 채운다
-      if (f.type === 'summon' && (d > 8 || G.pets.length)) continue;
+      if (f.type === 'summon' && (d > 8 || buffLeft(s) > 0)) continue;
       if (f.type === 'trap' && G.traps.length > 1) continue;
       if (f.type === 'dash' && range > 2) continue;   // 원거리 직업은 일부러 붙지 않는다
       if (cast(s.id)) { G.gcd = 0.6; break; }
@@ -693,7 +710,7 @@ export function update(dt) {
   for (const m of [...G.mons]) {   // 반격이나 지속 피해로 도중에 쓰러질 수 있어 복사본을 돈다
     for (const x of m.dots) { x.t -= dt; x.n -= dt; if (x.n <= 0) { x.n += 1; as(x.who, () => hurt(m, x.mul, { tick: true, col: x.col })); if (m.hp <= 0) break; } }
     if (m.hp <= 0 || !G.mons.includes(m)) continue;
-    m.dots = m.dots.filter(x => x.t > 0); m.vuln = Math.max(0, m.vuln - dt);
+    m.dots = m.dots.filter(x => x.t > 0); m.vuln = Math.max(0, m.vuln - dt); if (m.paint && (m.paintT -= dt) <= 0) m.paint = 0;
     m.flash -= dt; m.acd -= dt; m.slow = Math.max(0, m.slow - dt);
     if (m.stun > 0) { m.stun -= dt; continue; }
     const h = focus(m); if (!h) break;
