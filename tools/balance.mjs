@@ -1,7 +1,7 @@
 // 밸런스 점검표: node tools/balance.mjs
 // 2차 갈래마다 한 표. 스킬포인트는 절반을 패시브에 앞에서부터 찍었다고 보고, 장비는 넣지 않는다.
 // 포인트를 직업 추천 비율대로 찍었다고 보고, 같은 레벨 몬스터를 몇 대에 잡고 몇 대를 버티는지 본다.
-import { CLASSES, monStat, expNeed, derive, POINTS_PER_LV, TIER_LV, FORK, SP_JOB, SP_PER_LV, SKILL_MAX, tierSkills, passiveMods } from '../js/data.js';
+import { CLASSES, lapPow, monStat, expNeed, derive, POINTS_PER_LV, TIER_LV, FORK, SP_JOB, SP_PER_LV, SKILL_MAX, tierSkills, passiveMods } from '../js/data.js';
 const red = (d, def, K) => Math.max(1, d * K / (K + def));
 const tierAt = (L) => TIER_LV.filter(v => L >= v).length - 1;   // 그 레벨에서 할 수 있는 전직을 모두 했다고 본다
 function passives(id, job, L) {
@@ -12,10 +12,11 @@ function passives(id, job, L) {
 for (const [id, c] of Object.entries(CLASSES)) for (const branch of [0, 1]) {
   console.log(`\n${c.name} → ${c.jobs[branch].name}  (레벨 = 스테이지, 추천 분배)`);
   console.log('    Lv  체력  공격  잡는타수 버티는타수 레벨업(마리)');
-  for (const L of [1, 5, 10, 20, 30, 40, 50, 60, 80, 100, 120, 140]) {
+  for (const L of [1, 5, 10, 20, 30, 40, 50, 60, 80, 100, 120, 121, 180, 240]) {
     const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
     for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
     const s = derive(id, L, a), mods = passives(id, tierAt(L) >= FORK ? branch : -1, L), m = monStat(L);
+    m.hp *= lapPow(L); m.atk *= lapPow(L);
     for (const k in s) { let flat = 0, pct = 0; for (const x of mods) if (x.stat === k) { if (x.kind === 'flat') flat += x.value; else pct += x.value; } s[k] = (s[k] + flat) * (1 + pct); }
     const kill = Math.ceil(m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, 40 + L * 2)), live = Math.ceil(s.hp / red(m.atk, s.def, 30 + L * 2) / (1 - s.dodge));
     console.log([L, Math.round(s.hp), Math.round(s.atk), kill, live, Math.ceil(expNeed(L) / m.exp)].map(v => String(v).padStart(6)).join(''));

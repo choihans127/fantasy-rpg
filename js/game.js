@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems } from './data.js';
+import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems } from './data.js';
 import { rollDrop, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods } from './items.js';
 import { fxTime, fallOf } from './fx.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
@@ -177,7 +177,7 @@ function loadStage(fresh) {
 }
 /* ----- 사냥터 밖의 전투(탑, 던전) -----
    spec: { id, name 화면 제목, lv 몬스터 레벨, hp·atk 배율, region 지역, key 맵 구분, seed, mons 몬스터 종류, count 마릿수, boss 0 없음 / 1 두목 / 2 지역 보스 / BOSSES와 같은 모양의 객체, late 다 잡은 뒤에 보스가 나오는지,
-           limit 제한 시간(초), loot 처치할 때 골드와 경험치를 줄지, clear() 보상을 주고 이어질 spec이나 null을 돌려줌, fail(why) 'dead' 또는 'time' }
+           limit 제한 시간(초), lap 121레벨부터의 이름·색·세기를 붙일지, loot 처치할 때 골드와 경험치를 줄지, clear() 보상을 주고 이어질 spec이나 null을 돌려줌, fail(why) 'dead' 또는 'time' }
    모두 잡으면(boss가 있으면 보스를 잡으면) clear, 쓰러지거나 시간이 다 되면 fail. G.stage는 그대로라 끝나면 원래 사냥터로 돌아간다 */
 const REST = 1.8;   // 끝내고 다음으로 넘어가기까지 쉬는 시간(초)
 export const foeLv = () => G.run ? G.run.lv : G.stage;   // 지금 싸우는 몬스터의 레벨
@@ -191,14 +191,15 @@ function updateRun(dt) {   // 단계가 바뀌었으면 true
   R.left -= dt; if (R.left > 0) return false;
   leaveRun(); R.fail('time'); return true;
 }
+const lvGap = () => G.run ? 0 : gapOf(G.lv, G.stage);   // 레벨 차이 불이익은 사냥터에만 있다. 탑과 던전은 자기 배율로 세기를 맞춘다
 const pickMon = () => { const L = G.run ? G.run.mons : monsOf(G.stage); return L[Math.random() * L.length | 0]; };
 function spawn(boss, near) {
   const w = G.world, h = G.hero; let x, y, n = 0;
   do { const c = w.free[Math.random() * w.free.length | 0]; x = (c % N) + 0.5; y = ((c / N) | 0) + 0.5; n++; }
   while ((near ? Math.hypot(x - near.x, y - near.y) > 2.5 : Math.hypot(x - h.x, y - h.y) < 4 || Math.hypot(x - h.x, y - h.y) > (boss ? 7 : 11)) && n < 200);
-  const R = G.run, lv = foeLv(), own = R && typeof R.boss === 'object' ? R.boss : null, b = boss ? (own ? 2 : R ? R.boss : isBossStage(lv) ? 2 : 1) : 0, B = b === 2 ? own || bossOf(lv) : null, S = b ? (B ? BOSS_STAT.boss : BOSS_STAT.mini) : { hp: 1, atk: 1, exp: 1, gold: 1, hit: 1.05, size: 1 };   // boss: 1 두목, 2 지역 보스
+  const R = G.run, lv = foeLv(), at = R && !R.lap ? 1 : lv, own = R && typeof R.boss === 'object' ? R.boss : null, b = boss ? (own ? 2 : R ? R.boss : isBossStage(lv) ? 2 : 1) : 0, B = b === 2 ? own || bossOf(lv) : null, S = b ? (B ? BOSS_STAT.boss : BOSS_STAT.mini) : { hp: 1, atk: 1, exp: 1, gold: 1, hit: 1.05, size: 1 };   // boss: 1 두목, 2 지역 보스 / at: 121레벨부터 붙는 이름, 색, 세기(LAPS)를 정하는 레벨. 던전처럼 고유한 몬스터가 나오는 곳에는 붙지 않는다
   const kind = B ? B.kind : pickMon(), K = MONSTERS[kind], s = monStat(lv), pay = !R || R.loot ? 1 : 0;
-  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : (b ? '두목 ' : '') + K.name, def2: B, hit: S.hit, size: S.size, scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1), def: s.def * (K.def || 1),
+  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : lapName((b ? '두목 ' : '') + K.name, at), lap: lapOf(at)?.col || '', def2: B, hit: S.hit, size: S.size, scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * lapPow(at)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * lapPow(at), def: s.def * (K.def || 1),
     exp: s.exp * S.exp * pay, gold: s.gold * S.gold * pay, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, slow: 0, root: 0, vuln: 0, vulnV: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
     tint: B ? B.tint : K.tint, hue: B?.hue || '' };
   m.hp = m.max; G.mons.push(m); if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }
@@ -235,7 +236,7 @@ const elemUp = () => ELEM.up * (G.elem[weakHere()] || 0);
 function hurt(m, mul, o = {}) {
   if (m.hp <= 0 || !G.mons.includes(m)) return;   // 이미 쓰러졌거나 지난 단계의 몬스터
   const h = G.hero, crit = !o.tick && Math.random() < stat('crit') + (o.crit || 0);
-  const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()), m.def, 40 + foeLv() * 2);
+  const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()) * Math.max(LV_GAP.min, 1 - lvGap() * LV_GAP.give), m.def, 40 + foeLv() * 2);
   m.hp -= d; if (o.stun) m.stun = Math.max(m.stun, o.stun * (m.boss ? 0.5 : 1)); if (o.slow) m.slow = Math.max(m.slow, o.slow);   // 두목은 기절이 절반
   if (o.vuln && (m.vuln <= 0 || o.vuln >= m.vulnV)) { m.vuln = o.vulnT; m.vulnV = o.vuln; }
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ name: o.name, mul: o.dot, t: o.dotT, n: 1, col: o.dotCol }); }
@@ -306,15 +307,16 @@ function heroHit(m) {
   const h = G.hero; if (h.dead || G.run?.wait > 0) return;
   const note = (s, col) => G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 22, s, col, a: 0, d: 0.6 });
   if (Math.random() < stat('dodge')) { note('회피', '#b6f27a'); return; }
-  let d = reduce(m.atk * rnd(0.85, 1.15), stat('def'), 30 + foeLv() * 2);
+  let d = reduce(m.atk * rnd(0.85, 1.15) * (1 + lvGap() * LV_GAP.take), stat('def'), 30 + foeLv() * 2);
   if (h.shield > 0) { const b = Math.min(h.shield, d); h.shield -= b; d = Math.round(d - b); if (d <= 0) note('막음', '#9ac4ff'); }
   h.hp -= d; if (m.tr && d > 0) ail(m, note);
   if (d > 0) { note('-' + d, '#ff6a5a'); G.shake = Math.max(G.shake, 0.12); }
   if (h.hp <= 0) {
     h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.stealth = 0; G.pets = []; G.combo = null; dropMods('buff');
     if (G.run) { const R = G.run; G.run = null; emit('dead', { run: true }); R.fail('dead'); return; }   // 사냥터의 단계는 그대로 둔다
-    if (G.hunt) { G.hunt = false; G.stage = Math.max(1, G.best - 1); } else G.stage = Math.max(1, G.stage - (G.boss ? 0 : 1));
-    G.push = false; emit('dead');
+    const at = G.stage;
+    if (G.hunt) { G.hunt = false; G.stage = Math.max(1, G.best - 1); } else G.stage = Math.max(1, G.stage - (G.boss ? 0 : 1 + Math.floor(gapOf(G.lv, at) / 3)));   // 레벨보다 많이 앞서 있으면 더 내려간다
+    const gap = gapOf(G.lv, at) > 0; G.push = false; emit('dead', { gap });
   } else if (stat('thorns') > 0) hurt(m.src || m, stat('thorns'), { proc: true });
 }
 

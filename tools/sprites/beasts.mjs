@@ -6,10 +6,10 @@ const PI = Math.PI;
 // 움직임 4장면(ph)과 공격 4장면(a: 1 준비, 2 치기, 3 뻗기, 4 돌아오기)을 앞뒤로
 export const gait = () => [false, true].flatMap(back => { const yaw = back ? BACK : FRONT; return [[0, 1, 2, 3].map(i => ({ ph: i * PI / 2, a: 0, yaw, back })), [1, 2, 3, 4].map(a => ({ ph: 0, a, yaw, back }))]; });
 const REACH = [0, -2, 3.4, 5, 1.6], HIT = [0, -1, .7, 1, .3];   // 공격 장면마다 몸이 앞으로 가는 정도, 동작의 세기
-const frame = (o, y = 0) => { const Y = ry(o.yaw), c = ap(Y, [0, y, REACH[o.a] || 0]); return [Y, v => add(c, ap(Y, v)), HIT[o.a] || 0]; };
-const eye = (at, m, x, y, z, r = 1.7, mat = 'eye') => { for (const s of [-1, 1]) ell(at([s * x, y, z]), [r, r * 1.1, r * .7], m, mat, q => mat === 'eye' && Math.abs(q[0] + s * r * .2) < r * .4 && Math.abs(q[1]) < r * .8 ? { mat: 'dark', s: -.6 } : { s: .22 }); };
-const crown = (at, r, y, n, mat, h) => { for (let i = 0; i < n; i++) { const p = (k, yy, m = 1) => { const t = k / n * PI * 2; return at([Math.sin(t) * r * m, y + yy, Math.cos(t) * r * m]); }; cone(p(i, 0), p(i + 1, 0), 1, 1, mat); cone(p(i, .5), p(i, h, 1.18), 1.2, .25, mat); ell(p(i + .5, .2, 1.05), [.8, .8, .8], ry(0), 'ruby'); } };
-const chain = (pts, r0, r1, mat, dec) => pts.slice(1).forEach((p, i) => { const n = pts.length - 1; cone(pts[i], p, r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n, mat, dec); });
+export const frame = (o, y = 0) => { const Y = ry(o.yaw), c = ap(Y, [0, y, REACH[o.a] || 0]); return [Y, v => add(c, ap(Y, v)), HIT[o.a] || 0]; };
+export const eye = (at, m, x, y, z, r = 1.7, mat = 'eye') => { for (const s of [-1, 1]) ell(at([s * x, y, z]), [r, r * 1.1, r * .7], m, mat, q => mat === 'eye' && Math.abs(q[0] + s * r * .2) < r * .4 && Math.abs(q[1]) < r * .8 ? { mat: 'dark', s: -.6 } : { s: .22 }); };
+export const crown = (at, r, y, n, mat, h) => { for (let i = 0; i < n; i++) { const p = (k, yy, m = 1) => { const t = k / n * PI * 2; return at([Math.sin(t) * r * m, y + yy, Math.cos(t) * r * m]); }; cone(p(i, 0), p(i + 1, 0), 1, 1, mat); cone(p(i, .5), p(i, h, 1.18), 1.2, .25, mat); ell(p(i + .5, .2, 1.05), [.8, .8, .8], ry(0), 'ruby'); } };
+export const chain = (pts, r0, r1, mat, dec) => pts.slice(1).forEach((p, i) => { const n = pts.length - 1; cone(pts[i], p, r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n, mat, dec); });
 
 /* ----- 버섯: 슬라임과 같은 통통 튀는 동작(hop) ----- */
 export const mush = (kind) => (o) => {

@@ -567,18 +567,71 @@ export const MONSTERS = {
   abyssimp: { name: '심연 임프', art: 'imp', tint: '#8a4ac0', hp: 0.9, atk: 1.0, spd: 2.2, shot: { r: 3.8, col: '#d070ff' } },
   dragoon: { name: '용비늘 기사', art: 'knight', tint: '#b04a3a', hp: 1.1, atk: 1.3, spd: 1.8, def: 1.4, charge: 1 },
   drake: { name: '붉은 비룡', art: 'drake', tint: '#d8483a', hp: 1.1, atk: 1.1, spd: 2.2, shot: { r: 4, col: '#ffa040' } },
+  // 61~65 산호 해안
+  crab: { name: '산호집게 게', art: 'crab', tint: '#e06a4a', hp: 1.15, atk: 1.1, spd: 1.7, def: 1.3 },
+  lampjelly: { name: '등불 해파리', art: 'jelly', tint: '#5ab8e8', hp: 0.95, atk: 0.9, spd: 1.6, fly: 4, shot: { r: 3.8, col: '#a0e8ff' } },
+  waveserp: { name: '물비늘 뱀', art: 'serpent', tint: '#3a9a9a', hp: 1.1, atk: 1.1, spd: 2.1, venom: 1 },
+  // 66~70 모래 왕릉
+  scarab: { name: '황금 풍뎅이', art: 'beetle', tint: '#d8a030', hp: 1.05, atk: 1.0, spd: 1.8, def: 1.5 },
+  mummy: { name: '붕대 파수병', art: 'mummy', tint: '#c8b890', hp: 1.25, atk: 1.2, spd: 1.5 },
+  tombserp: { name: '왕릉 독사', art: 'serpent', tint: '#c07a30', hp: 1.0, atk: 1.2, spd: 2.4, venom: 1 },
+  // 71~75 하늘 절벽
+  hawk: { name: '벼락깃 매', art: 'bird', tint: '#6a8ae0', hp: 0.95, atk: 1.2, spd: 2.7, fly: 4, charge: 1 },
+  cloudwisp: { name: '구름 정령', art: 'wisp', tint: '#c8d8f0', hp: 0.95, atk: 0.9, spd: 1.8, fly: 6, shot: { r: 4, col: '#f0f8ff' } },
+  cliffgarg: { name: '절벽 석상', art: 'gargoyle', tint: '#8a96a8', hp: 1.15, atk: 1.2, spd: 1.7, def: 1.5 },
+  // 76~80 식인 정원
+  pollen: { name: '꽃가루 버섯', art: 'mush', tint: '#e080b8', hp: 1.2, atk: 1.0, spd: 1.6, chill: 1 },
+  thornbug: { name: '가시 풍뎅이', art: 'beetle', tint: '#5aa04a', hp: 1.1, atk: 1.1, spd: 2.0, def: 1.4, charge: 1 },
+  mawbloom: { name: '입벌린 꽃', art: 'plant', tint: '#c0407a', hp: 1.1, atk: 1.0, spd: 1.2, venom: 1, shot: { r: 3.6, col: '#c0f060' } },
+  // 81~85 거인의 미궁
+  mazegarg: { name: '미궁 석상', art: 'gargoyle', tint: '#a07a5a', hp: 1.15, atk: 1.1, spd: 1.7, def: 1.5 },
+  watcheye: { name: '떠도는 눈', art: 'eyeball', tint: '#a05a8a', hp: 0.95, atk: 0.9, spd: 1.7, fly: 5, shot: { r: 4, col: '#ffd060' } },
+  bullman: { name: '미궁 뿔전사', art: 'minotaur', tint: '#9a5a40', hp: 1.3, atk: 1.3, spd: 1.9, charge: 1 },
+  // 86~90 태엽 공방
+  gearspider: { name: '톱니 거미', art: 'spider', tint: '#b08040', hp: 1.0, atk: 1.1, spd: 2.5 },
+  clockman: { name: '태엽 병정', art: 'clockwork', tint: '#c89048', hp: 1.15, atk: 1.2, spd: 1.8, def: 1.3 },
+  steamgolem: { name: '증기 골렘', art: 'golem', tint: '#7a6a5a', hp: 1.25, atk: 1.3, spd: 1.3, def: 1.5 },
+  // 91~95 핏빛 사원
+  gorebat: { name: '핏빛 박쥐', art: 'bat', tint: '#d02a40', hp: 0.95, atk: 1.2, spd: 2.8, fly: 9 },
+  bloodlich: { name: '핏빛 사제', art: 'lich', tint: '#8a2a3a', hp: 1.0, atk: 1.0, spd: 1.6, shot: { r: 4, col: '#ff6a7a' } },
+  ogre: { name: '제물지기 오우거', art: 'ogre', tint: '#a0584a', hp: 1.4, atk: 1.4, spd: 1.5 },
+  // 96~100 무너진 천공섬
+  starhawk: { name: '별깃 매', art: 'bird', tint: '#c8a850', hp: 1.0, atk: 1.2, spd: 2.8, fly: 4, charge: 1 },
+  skygolem: { name: '하늘 골렘', art: 'golem', tint: '#a8c0d8', hp: 1.2, atk: 1.2, spd: 1.4, def: 1.5 },
+  seraph: { name: '빛바랜 파수천사', art: 'seraph', tint: '#c8b8a0', hp: 1.15, atk: 1.3, spd: 2.1 },
+  // 101~105 심해 궁전
+  deepjelly: { name: '심해 해파리', art: 'jelly', tint: '#7a4ac8', hp: 1.0, atk: 0.9, spd: 1.7, fly: 4, chill: 1, shot: { r: 4, col: '#c0a0ff' } },
+  pearlcrab: { name: '흑진주 게', art: 'crab', tint: '#4a4a70', hp: 1.2, atk: 1.2, spd: 1.8, def: 1.5 },
+  deeplizard: { name: '심해 비늘병', art: 'lizard', tint: '#3a7ab0', hp: 1.15, atk: 1.3, spd: 2.2 },
+  // 106~110 악몽의 서재
+  bookghost: { name: '책장의 망령', art: 'ghost', tint: '#c0a070', hp: 1.0, atk: 1.0, spd: 1.8, fly: 5, chill: 1, shot: { r: 3.8, col: '#f0e0a0' } },
+  nighteye: { name: '악몽의 눈', art: 'eyeball', tint: '#5a4a9a', hp: 1.05, atk: 1.1, spd: 2.0, fly: 5 },
+  inklich: { name: '잉크 마도사', art: 'lich', tint: '#3a4a7a', hp: 1.05, atk: 1.0, spd: 1.7, venom: 1, shot: { r: 4.2, col: '#7a8aff' } },
+  // 111~115 별무덤
+  meteor: { name: '별똥 정령', art: 'wisp', tint: '#ff9a5a', hp: 1.0, atk: 1.1, spd: 2.1, fly: 6, shot: { r: 4, col: '#ffc080' } },
+  starknight: { name: '별철 기사', art: 'knight', tint: '#5a5a9a', hp: 1.2, atk: 1.3, spd: 1.8, def: 1.6 },
+  stardrake: { name: '별그늘 비룡', art: 'drake', tint: '#6a4ab8', hp: 1.15, atk: 1.2, spd: 2.3, shot: { r: 4.2, col: '#c0a0ff' } },
+  // 116~120 세계의 끝
+  fallen: { name: '추락한 천사', art: 'seraph', tint: '#6a4a78', hp: 1.15, atk: 1.3, spd: 2.3, charge: 1 },
+  voiddrake: { name: '공허룡', art: 'drake', tint: '#b03a7a', hp: 1.2, atk: 1.2, spd: 2.3, chill: 1, shot: { r: 4.2, col: '#ff80c0' } },
+  doomogre: { name: '종말의 거인', art: 'ogre', tint: '#5a4a68', hp: 1.45, atk: 1.5, spd: 1.6 },
 };
 export const SHOT_CD = 1.9;   // 멀리서 쏘는 몬스터의 공격 간격(초). 가까이서 때리는 몬스터는 1.2초
 export const AILMENT = { venom: 0.12, venomT: 3, chill: 0.35, chillT: 1.6 };   // 중독: 1초마다 공격력의 비율, 둔화: 이동 속도 감소. 중독만으로는 쓰러지지 않는다
 export const CHARGE = { cd: 5, min: 1.8, max: 4.5, wait: 0.55, t: 0.5, spd: 7, mul: 1.4 };   // 돌진: min~max칸 떨어졌을 때 wait초 웅크렸다가 달려든다
 export const monStat = (lv) => ({
-  hp: 40 + 16 * lv,
+  hp: Math.round((40 + 16 * lv) * (1 + Math.min(0.3, Math.max(0, lv - 60) / 200))),   // 60레벨부터 120레벨까지 1.3배로 서서히 단단해진다
   atk: Math.round(5 + 3.2 * lv),
   def: Math.round(lv * 0.6),
   exp: 6 + 3 * lv,
   gold: 4 + 2 * lv,
 });
-export const expNeed = (lv) => Math.round(24 * Math.pow(lv, 1.3));
+// 다음 레벨까지 필요한 경험치. LV_FAST까지는 자동 사냥으로 30분 안쪽, 그 뒤로 점차 느려진다. LV_SLOW부터는 더 가파르게 늘지 않는다(걸리는 시간은 tools/pace.cjs로 잰다)
+export const LV_FAST = 50, LV_SLOW = 120;
+export const expNeed = (lv) => Math.round(22 * Math.pow(lv, 1.3) * Math.pow(Math.max(1, Math.min(lv, LV_SLOW) / LV_FAST), 5) * Math.max(1, lv / LV_SLOW));
+// 레벨 차이: 몬스터가 나보다 free레벨 넘게 높으면 1레벨마다 내가 주는 피해는 give씩 줄고(최소 min) 받는 피해는 take씩 는다. 단계만 앞서 나가는 것을 막는다
+export const LV_GAP = { free: 2, give: 0.04, take: 0.18, min: 0.2 };
+export const gapOf = (heroLv, monLv) => Math.max(0, monLv - heroLv - LV_GAP.free);
 
 // 능력치 다섯 가지. 레벨이 오를 때마다 POINTS_PER_LV만큼 받아 직접 찍는다.
 export const ATTRS = [
@@ -601,7 +654,7 @@ export function derive(cls, lv, a) {
   };
 }
 
-// 지역은 5단계(몬스터 레벨 5)마다 바뀌고 61단계부터는 처음 지역부터 다시 돈다. 그림은 cast.mjs의 map-번호와 같은 순서
+// 지역은 5단계(몬스터 레벨 5)마다 바뀌고 121단계부터는 처음 지역부터 다시 돈다(그때마다 LAPS의 색과 이름이 붙는다). 그림은 cast.mjs의 map-번호와 같은 순서
 // mons: 첫째는 1단계부터, 둘째는 2단계부터, 셋째는 4단계부터 나온다(monsOf)
 export const REGIONS = [
   { name: '바람 초원', g1: '#4f9a4a', g2: '#57a652', sp: '#3f8440', dirt: '#b99a62', stone: '#8f9098', water: '#3f7fd0', edge: '#5a4030', sky: '#1b2a44', flowers: ['#f0d850', '#f4f4fa', '#f090b0'],
@@ -628,9 +681,42 @@ export const REGIONS = [
     leaf: ['#3a7aa8', '#5a9ac8', '#8ac8e8', '#d0f0ff'], trees: 0.05, rocks: 0.035, water_: 0.22, mons: ['icewolf', 'whelp', 'icegolem'] },
   { name: '용의 둥지', g1: '#6e4650', g2: '#764c56', sp: '#563640', dirt: '#8a5a48', stone: '#6a5678', water: '#e0482a', edge: '#2e1a26', sky: '#1a0a14', lava: true, flowers: ['#ff5a6a', '#ffb060'],
     leaf: ['#3a2434', '#4c3044', '#603e54', '#785068'], trees: 0.035, rocks: 0.035, water_: 0.18, mons: ['abyssimp', 'dragoon', 'drake'] },
+  { name: '산호 해안', g1: '#e0cc98', g2: '#e8d4a2', sp: '#c8b07e', dirt: '#c8a878', stone: '#c89a90', water: '#3ab0d0', edge: '#8a6a50', sky: '#0e2a3a', flowers: ['#ff8a7a', '#ffffff', '#7ae0e0'],
+    leaf: ['#2a7a5a', '#389468', '#4cae78', '#6ac88e'], trees: 0.04, rocks: 0.03, water_: 0.27, mons: ['crab', 'lampjelly', 'waveserp'] },
+  { name: '모래 왕릉', g1: '#d0a860', g2: '#d8b26a', sp: '#b48c48', dirt: '#a87848', stone: '#b89868', water: '#4a8a9a', edge: '#6a4828', sky: '#24180e', flowers: ['#f0d060', '#4ac0b0'],
+    leaf: ['#5a7a3a', '#6e9046', '#84a452', '#9ab862'], trees: 0.035, rocks: 0.04, water_: 0.1, mons: ['scarab', 'mummy', 'tombserp'] },
+  { name: '하늘 절벽', g1: '#88b08a', g2: '#92ba92', sp: '#6e9a7a', dirt: '#a8a090', stone: '#a0a8b8', water: '#a8d8f8', edge: '#5a6a88', sky: '#3a5a8a', flowers: ['#ffffff', '#ffe070', '#8ab8ff'],
+    leaf: ['#3a7a6a', '#4c9480', '#64ac94', '#84c8ac'], trees: 0.04, rocks: 0.045, water_: 0.24, mons: ['hawk', 'cloudwisp', 'cliffgarg'] },
+  { name: '식인 정원', g1: '#4a7a3e', g2: '#528446', sp: '#3a6434', dirt: '#7a5a4a', stone: '#7a8068', water: '#7a3a7a', edge: '#33251e', sky: '#1a1020', flowers: ['#ff6aa0', '#ffd060', '#c080ff'],
+    leaf: ['#2a5a2e', '#38703a', '#4a8848', '#64a45a'], trees: 0.1, rocks: 0.01, water_: 0.18, mons: ['pollen', 'thornbug', 'mawbloom'] },
+  { name: '거인의 미궁', g1: '#7c7660', g2: '#847e68', sp: '#66604c', dirt: '#8a7454', stone: '#a09478', water: '#4a6a5a', edge: '#38301f', sky: '#16140c', flowers: ['#c0d060', '#e8e0c0'],
+    leaf: ['#46542e', '#58683a', '#6c7e46', '#829656'], trees: 0.075, rocks: 0.04, water_: 0.1, mons: ['watcheye', 'mazegarg', 'bullman'] },
+  { name: '태엽 공방', g1: '#6a5c54', g2: '#72645c', sp: '#564a44', dirt: '#94683c', stone: '#8a7a70', water: '#3a4a4e', edge: '#2e221c', sky: '#181008', flowers: ['#f0b850', '#7af0e0'],
+    leaf: ['#5a4632', '#70583c', '#886c48', '#a48658'], trees: 0.06, rocks: 0.035, water_: 0.12, mons: ['gearspider', 'clockman', 'steamgolem'] },
+  { name: '핏빛 사원', g1: '#6a3e42', g2: '#724448', sp: '#542e34', dirt: '#8a5a4e', stone: '#8a6468', water: '#a01a2a', edge: '#2e1418', sky: '#1c060a', lava: true, flowers: ['#ff4a5a', '#f0c080'],
+    leaf: ['#4a1a22', '#62242e', '#7c303a', '#98404a'], trees: 0.055, rocks: 0.025, water_: 0.16, mons: ['gorebat', 'bloodlich', 'ogre'] },
+  { name: '무너진 천공섬', g1: '#b0c4a8', g2: '#bacdb2', sp: '#94ac90', dirt: '#c8b88a', stone: '#d0ccc0', water: '#8ac0f0', edge: '#7a7488', sky: '#4a6aa8', flowers: ['#fff0a0', '#ffffff', '#a0c0ff'],
+    leaf: ['#6a8a5a', '#80a26a', '#98ba7c', '#b4d094'], trees: 0.045, rocks: 0.04, water_: 0.26, mons: ['starhawk', 'skygolem', 'seraph'] },
+  { name: '심해 궁전', g1: '#2e5a74', g2: '#34627c', sp: '#24485e', dirt: '#4a6a7a', stone: '#5a86a0', water: '#123a6a', edge: '#142838', sky: '#04101e', flowers: ['#6af0e0', '#b080ff', '#ff90b0'],
+    leaf: ['#1a5a62', '#247078', '#328a8e', '#48a8a6'], trees: 0.06, rocks: 0.025, water_: 0.2, mons: ['deepjelly', 'pearlcrab', 'deeplizard'] },
+  { name: '악몽의 서재', g1: '#4e4058', g2: '#564660', sp: '#3e3248', dirt: '#7a5840', stone: '#6e6078', water: '#2a2040', edge: '#221a2a', sky: '#0e0814', flowers: ['#f0d890', '#9a7aff'],
+    leaf: ['#3e2a4a', '#50385e', '#644874', '#7c5c8e'], trees: 0.07, rocks: 0.02, water_: 0.12, mons: ['bookghost', 'nighteye', 'inklich'] },
+  { name: '별무덤', g1: '#3a3c62', g2: '#40426a', sp: '#2e3052', dirt: '#5a4a72', stone: '#6a6a94', water: '#2a5ac8', edge: '#1a1a34', sky: '#060614', flowers: ['#ffe890', '#a0c0ff', '#ff9ac0'],
+    leaf: ['#2a2a5a', '#383a72', '#4a4c8c', '#6264aa'], trees: 0.045, rocks: 0.04, water_: 0.16, mons: ['meteor', 'starknight', 'stardrake'] },
+  { name: '세계의 끝', g1: '#3e2e44', g2: '#44334a', sp: '#302236', dirt: '#5e3850', stone: '#5a4a66', water: '#c02a7a', edge: '#180e1e', sky: '#0a0410', lava: true, flowers: ['#ff5a9a', '#c0a0ff'],
+    leaf: ['#2e1a34', '#3e2646', '#50345a', '#684674'], trees: 0.045, rocks: 0.035, water_: 0.2, mons: ['fallen', 'voiddrake', 'doomogre'] },
 ];
 export const regionOf = (stage) => REGIONS[Math.floor((stage - 1) / 5) % REGIONS.length];
 export const monsOf = (stage) => { const n = (stage - 1) % 5; return regionOf(stage).mons.slice(0, n < 1 ? 1 : n < 3 ? 2 : 3); };   // 이 단계에 나오는 몬스터
+// 모든 지역을 한 바퀴(120단계) 돌 때마다 몬스터의 이름 앞에 붙는 말과 전체 색. 다 쓰면 처음부터 다시 쓰고 뒤에 숫자가 붙는다
+export const LAPS = [
+  { pre: '강화된', col: '#4a90ff' }, { pre: '타락한', col: '#a040e0' }, { pre: '저주받은', col: '#50c040' },
+  { pre: '피에 물든', col: '#e02838' }, { pre: '얼어붙은', col: '#60e0f0' }, { pre: '종말의', col: '#ffb020' },
+];
+export const lapOf = (stage) => { const n = Math.floor((stage - 1) / (REGIONS.length * 5)); return n ? { ...LAPS[(n - 1) % LAPS.length], again: Math.floor((n - 1) / LAPS.length) } : null; };
+export const LAP_UP = 0.2;   // 한 바퀴 돌 때마다 몬스터의 체력과 공격력이 더 오르는 비율
+export const lapPow = (stage) => 1 + LAP_UP * Math.floor((stage - 1) / (REGIONS.length * 5));
+export const lapName = (name, stage) => { const L = lapOf(stage); return L ? `${L.pre} ${name}${L.again ? ' ' + (L.again + 1) : ''}` : name; };
 export const stageLabel = (stage) => {
   const r = Math.floor((stage - 1) / 5);
   return `${regionOf(stage).name} ${r + 1}-${((stage - 1) % 5) + 1}`;
@@ -790,7 +876,23 @@ export const BOSSES = [
   { name: '검은 성의 기사단장', tag: '기사단장의', kind: 'knight', tint: '#d070ff', col: '#c88aff', cd: 3.6, skills: [{ t: 'leap', r: 2.0, wait: 0.9, mul: 1.7 }, { t: 'slam', r: 2.8, wait: 1.0, mul: 1.7 }, { t: 'summon', n: 2 }] },
   { name: '빙벽의 늑대왕', tag: '늑대왕의', kind: 'icewolf', tint: '#7ac0f0', col: '#bfe8ff', cd: 3.4, skills: [{ t: 'leap', r: 1.8, wait: 0.8, mul: 1.6 }, { t: 'leap', r: 1.8, wait: 0.8, mul: 1.6 }, { t: 'summon', n: 2 }, { t: 'rain', n: 6, r: 1.2, wait: 1.0, mul: 1.5 }] },
   { name: '심연의 고룡', tag: '고룡의', kind: 'drake', fire: true, tint: '#ff4a5a', col: '#ff6a4a', cd: 3.5, skills: [{ t: 'rain', n: 7, r: 1.3, wait: 1.0, mul: 1.6 }, { t: 'slam', r: 3.2, wait: 1.2, mul: 1.8 }, { t: 'leap', r: 2.0, wait: 0.9, mul: 1.7 }] },
+  { name: '산호성 집게왕', tag: '집게왕의', kind: 'crab', tint: '#c8503a', col: '#ff9a80', cd: 3.6, skills: [{ t: 'slam', r: 2.8, wait: 1.1, mul: 1.7 }, { t: 'rain', n: 6, r: 1.3, wait: 1.0, mul: 1.5 }, { t: 'summon', n: 2 }] },
+  { name: '잠들지 않는 태양왕', tag: '태양왕의', kind: 'mummy', tint: '#c8b488', col: '#ffd860', cd: 3.6, skills: [{ t: 'summon', n: 3 }, { t: 'leap', r: 2.0, wait: 0.9, mul: 1.7 }, { t: 'rain', n: 6, r: 1.3, wait: 1.0, mul: 1.5 }] },
+  { name: '폭풍을 부르는 매왕', tag: '폭풍매의', kind: 'hawk', tint: '#4a6ac8', col: '#8ac8ff', cd: 3.3, skills: [{ t: 'leap', r: 1.9, wait: 0.8, mul: 1.6 }, { t: 'rain', n: 7, r: 1.2, wait: 1.0, mul: 1.5 }, { t: 'leap', r: 1.9, wait: 0.8, mul: 1.6 }] },
+  { name: '정원을 삼킨 여왕꽃', tag: '여왕꽃의', kind: 'mawbloom', tint: '#8a2a6a', col: '#c0f060', cd: 3.5, skills: [{ t: 'rain', n: 7, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'summon', n: 3 }, { t: 'slam', r: 3.0, wait: 1.1, mul: 1.7 }] },
+  { name: '미궁의 주인', tag: '미궁왕의', kind: 'bullman', tint: '#7a4238', col: '#ffb060', cd: 3.3, skills: [{ t: 'leap', r: 2.1, wait: 0.8, mul: 1.7 }, { t: 'slam', r: 3.1, wait: 1.1, mul: 1.8 }, { t: 'leap', r: 2.1, wait: 0.8, mul: 1.7 }] },
+  { name: '멈추지 않는 공방장', tag: '공방장의', kind: 'clockman', tint: '#b8763a', col: '#ffb870', cd: 3.4, skills: [{ t: 'summon', n: 3 }, { t: 'rain', n: 7, r: 1.2, wait: 0.9, mul: 1.5 }, { t: 'slam', r: 3.0, wait: 1.1, mul: 1.8 }] },
+  { name: '피의 대사제', tag: '대사제의', kind: 'bloodlich', tint: '#8a1f3a', col: '#ff6a7a', cd: 3.2, skills: [{ t: 'rain', n: 8, r: 1.3, wait: 1.0, mul: 1.6 }, { t: 'summon', n: 3 }, { t: 'slam', r: 2.8, wait: 1.0, mul: 1.7 }] },
+  { name: '천공의 심판자', tag: '심판자의', kind: 'seraph', tint: '#e8d8a0', col: '#fff0a0', cd: 3.2, skills: [{ t: 'leap', r: 2.0, wait: 0.8, mul: 1.7 }, { t: 'rain', n: 8, r: 1.2, wait: 1.0, mul: 1.6 }, { t: 'slam', r: 3.1, wait: 1.1, mul: 1.8 }] },
+  { name: '심해를 두른 바다뱀', tag: '바다뱀의', kind: 'waveserp', tint: '#2a6a9a', col: '#6af0e0', cd: 3.2, skills: [{ t: 'slam', r: 3.2, wait: 1.1, mul: 1.8 }, { t: 'rain', n: 8, r: 1.3, wait: 1.0, mul: 1.5 }, { t: 'summon', n: 3 }] },
+  { name: '잠을 먹는 눈', tag: '악몽의', kind: 'nighteye', tint: '#4a3a6a', col: '#c08aff', cd: 3.1, skills: [{ t: 'rain', n: 9, r: 1.2, wait: 1.0, mul: 1.5 }, { t: 'summon', n: 3 }, { t: 'slam', r: 3.0, wait: 1.0, mul: 1.8 }] },
+  { name: '별을 먹는 석상', tag: '별지기의', kind: 'cliffgarg', tint: '#3c4676', col: '#8af0ff', cd: 3.1, skills: [{ t: 'leap', r: 2.2, wait: 0.8, mul: 1.7 }, { t: 'rain', n: 9, r: 1.2, wait: 0.9, mul: 1.6 }, { t: 'slam', r: 3.2, wait: 1.1, mul: 1.8 }] },
+  { name: '세계를 닫는 자', tag: '종말의', kind: 'fallen', art: 'end', fire: true, tint: '#4a1648', col: '#ff5a9a', cd: 3, skills: [{ t: 'rain', n: 9, r: 1.3, wait: 0.9, mul: 1.6 }, { t: 'leap', r: 2.2, wait: 0.8, mul: 1.8 }, { t: 'summon', n: 3 }, { t: 'slam', r: 3.4, wait: 1.1, mul: 1.9 }] },
 ];
+// 이 단계의 지역에 필요한 그림 이름(js/sheets.js)
+export const artOf = (stage) => { const R = regionOf(stage), B = bossOf(stage); return ['map:' + REGIONS.indexOf(R), ...R.mons.flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), `mon:${B.art || MONSTERS[B.kind].art}:boss`]; };
+// 사냥터 밖의 전투(js/game.js의 G.run)에 필요한 그림 이름
+export const artOfRun = (R) => { const B = typeof R.boss === 'object' ? R.boss : bossOf(R.lv); return ['map:' + R.region.art, ...R.mons.flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), ...(B ? [`mon:${B.art || MONSTERS[B.kind].art}:boss`] : [])]; };
 /* ===== 무한의 탑 ===== */
 // 층마다 몬스터 레벨이 1씩 오른다. 보상은 층마다 처음 깰 때 한 번만 준다(되풀이해서 벌 수 없게).
 export const TOWER = {
@@ -816,7 +918,7 @@ export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 �
   return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: b ? TOWER.gear[b === 2 ? 'big' : 'mini'] : null };
 }
 export const isBossStage = (stage) => stage % BOSS_EVERY === 0;
-export const bossOf = (stage) => BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length];
+export const bossOf = (stage) => { const B = BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length]; return { ...B, name: lapName(B.name, stage) }; };
 
 /* ===== 속성과 요일 던전 ===== */
 // 속성마다 약점(weak)이 하나씩 있다. 물 > 불 > 바람 > 땅 > 물, 빛과 어둠은 서로 약하다

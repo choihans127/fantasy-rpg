@@ -19,7 +19,8 @@
   `tools/sprites/`의 모형을 고치고 `node tools/sprites/make.mjs [이름]`으로 `img/`와 `js/sheets.js`를 다시 만든다(그림 파일을 손으로 고치지 않는다). `--preview 파일.png`로 먼저 볼 수 있다.
   `js/sprites.js`의 `registerSheet` 구조를 유지한다. 바닥은 `js/ground.js`가 칠한다.
 - 몬스터: 5레벨마다 새 지역과 새 몬스터 3종. `js/data.js`의 `MONSTERS`(이름, 색, 배율, 특징)와 `REGIONS`의 `mons`에 적는다. 모형 하나를 색과 특징만 바꿔 여러 몬스터로 쓸 수 있다.
-  새 모형은 `tools/sprites/beasts.mjs`에 만들고 `cast.mjs`에 일반·두목·보스로 등록한다. 새 지역은 `REGIONS`, `BOSSES`, `cast.mjs`의 지역 목록에 같은 순서로 더한다.
+  120레벨까지 24곳이 한 바퀴이고, 121레벨부터는 처음 지역부터 다시 돌며 `LAPS`의 말(강화된, 타락한 …)이 이름 앞에 붙고 색이 바뀌며, 한 바퀴마다 체력과 공격력이 20%씩 더 오른다(`LAP_UP`).
+  새 모형은 `tools/sprites/beasts2.mjs`에 만들고 `cast.mjs`에 일반·두목·보스로 등록한다. 새 지역은 `REGIONS`, `BOSSES`, `cast.mjs`의 지역 목록에 같은 순서로 더한다.
 - 직업 모습: 전직 차수가 오를수록 옷과 장식이 화려해진다(`tools/sprites/cast.mjs`의 이름: 1차 `이름-t1`, 2차 `이름-갈래`, 3차 `이름-갈래-1`, 4차 `이름-갈래-2`). 손에 든 무기는 차수가 아니라 착용한 장비의 종류와 등급을 따른다. 무기 모양은 `tools/sprites/weapons.mjs`, 고르는 규칙은 `js/items.js`의 `lookOf`.
 - 스킬 효과: `js/fx.js`의 `LOOK`에 스킬 이름으로 모양을 적는다. 새 스킬을 더하면 여기에도 더한다(없으면 기본 폭발로 보인다). 전투 화면 가운데에는 버튼을 두지 않는다.
 - 사냥터 밖의 전투(무한의 탑, 던전): `js/game.js`의 `enterRun(spec)`으로 들어가고 `G.run`에 상태를 둔다. `G.stage`는 건드리지 않으니, 싸우는 몬스터의 레벨은 `foeLv()`로 읽는다. 화면은 메뉴의 도전 탭(`js/trialui.js`)에 더한다. 탑의 수치는 `js/data.js`의 `TOWER`.
@@ -37,7 +38,8 @@
 
 - 사용자에게는 한국어로 답한다.
 - 수치(밸런스)는 `js/data.js`에서만 고치고, 고친 뒤 `node tools/balance.mjs`로 점검표를 확인한다.
-  목표: 같은 레벨 몬스터를 4~6대에 잡는다.
+  목표: 같은 레벨 몬스터를 4~6대에 잡는다. 레벨업은 자동 사냥으로 50레벨까지 30분 안쪽, 그 뒤로 점차 느리게(`expNeed`), 걸리는 시간은 `node tools/pace.cjs`로 잰다.
+- 몬스터와 지역 그림은 그 지역에 갈 때 받는다(`artOf`, `useArt`). 새 그림을 더해도 시작이 느려지지 않는다.
 - 저장 형식을 바꾸면 `js/save.js`의 `VERSION`을 올리고 `MIGRATE`에 변환 함수를 추가한다. 캐릭터 칸 4개가 같은 형식을 쓰니 칸마다 따로 할 일은 없다. 새 필드는 `js/main.js`의 `newHero`에도 넣는다.
 - 캐릭터는 새로고침 없이 바뀐다. 전투 상태를 새로 더하면 `js/game.js`의 `start`에서, 화면 상태를 새로 더하면 `js/ui.js`의 `resetView`에서 비운다.
 - 바꾼 뒤에는 `python3 -m http.server`로 띄우고 가로 915×412 크기 브라우저에서 실제로 플레이해 확인한다.

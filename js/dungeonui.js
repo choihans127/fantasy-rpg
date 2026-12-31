@@ -2,7 +2,7 @@
 import { G } from './game.js';
 import { DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from './data.js';
 import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
-import { draw } from './sprites.js';
+import { draw, getArt } from './sprites.js';
 import { toast, closeMenu } from './ui.js';
 import { save } from './save.js';
 
@@ -36,7 +36,7 @@ export function dungeonPane(box) {
   const gn = document.createElement('p'); gn.className = 'tNote'; gn.textContent = `던전 단계가 높을수록 높은 등급의 속성석이 나옵니다. 낮은 등급 ${ELEM.merge}개는 위 등급 1개로 합칠 수 있고, 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`;
   box.replaceChildren(h3(`오늘의 던전<i>${DAY[day]}요일 · 남은 횟수</i>`), auto, cards, week, note, h3(`속성 힘<i>약한 몬스터에게 주는 피해가 단계마다 ${Math.round(ELEM.up * 100)}%씩 늘어납니다</i>`), gn, power);
 }
-function face(cv, D) { const g = cv.getContext('2d'), K = MONSTERS[D.mons[1]]; g.imageSmoothingEnabled = false; g.scale(2, 2); draw(g, 'mon:' + K.art, { t: 0 }, 16, 29, false, 1, K.tint); }
+function face(cv, D) { const g = cv.getContext('2d'), K = MONSTERS[D.mons[1]]; g.imageSmoothingEnabled = false; g.scale(2, 2); getArt('mon:' + K.art).then(() => draw(g, 'mon:' + K.art, { t: 0 }, 16, 29, false, 1, K.tint)); }
 export function dungeonEvent(e) {
   if (e.type === 'dungeonStart') toast(`${e.D.name} ${e.step}단계\n${ELEMENTS[e.D.id] ? `약점 속성: ${ELEMENTS[ELEMENTS[e.D.id].weak].name}` : '강화석이 나옵니다'}`, 2);
   if (e.type === 'dungeonClear') { toast(`${e.D.name} ${e.step}단계 돌파!\n${prizeName(e.D, e.g)} ${e.n}개 · ${num(e.gold)} G · 경험치 ${num(e.exp)}`, 3.2); save(G); }
