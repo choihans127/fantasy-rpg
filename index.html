@@ -56,10 +56,10 @@
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabShop" aria-pressed="false">상점 · 가방</button><button id="tabSet" aria-pressed="false">설정</button></div></div>
       <div class="pane" id="paneChar">
         <div class="cGrid">
-          <div class="cL"><div class="stats" id="stats"></div><div class="cBtns"><button class="swap" id="toSlots">캐릭터 바꾸기</button><button class="danger" id="reset">처음부터 다시</button></div></div>
+          <div class="cL"><div class="stats" id="stats"></div></div>
           <div class="cR"><div class="cHead"><h3 id="ptsLabel">능력치</h3><button id="rec">추천대로 나누기</button><button id="ptNo" hidden>취소</button><button id="ptOk" hidden>적용</button></div><div class="ups" id="ups"></div></div>
         </div>
       </div>
@@ -84,6 +84,18 @@
         <h3>물약 · 주문서</h3><div class="list" id="shopU"></div>
         <h3>장비</h3><div class="segs" id="sOnly"></div><div class="list" id="shopW"></div>
       </div>
+      <div class="pane" id="paneSet" hidden>
+        <h3>캐릭터</h3>
+        <div class="list">
+          <div class="shop"><b>캐릭터 바꾸기</b><small>다른 칸의 캐릭터로 플레이하거나 새로 만듭니다</small><button id="toSlots">바꾸기</button></div>
+          <div class="shop"><b>처음부터 다시</b><small>지금 캐릭터만 지우고 새로 시작합니다</small><button class="danger" id="reset">지우기</button></div>
+        </div>
+        <h3>저장 데이터</h3>
+        <div class="list">
+          <div class="shop"><b>파일로 내보내기</b><small id="saveMsg">모든 캐릭터와 함께 쓰는 기록을 파일 하나로 저장합니다</small><button id="saveOut">내보내기</button></div>
+          <div class="shop"><b>파일에서 불러오기</b><small>휴대폰을 바꿨거나 데이터를 지웠을 때 내보낸 파일로 되살립니다</small><button id="saveIn">불러오기</button></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -96,7 +108,7 @@
     <h1>판타지 RPG</h1>
     <p>직업을 고르세요. 레벨 20에 1차 전직을 하고, 레벨 50에 두 갈래 중 하나를 고릅니다.</p>
     <div class="cards" id="cards"></div>
-    <div class="goRow"><button class="swap" id="back" hidden>캐릭터 목록</button><button class="go" id="go" disabled>모험 시작</button></div>
+    <div class="goRow"><button class="swap" id="back" hidden>캐릭터 목록</button><button class="swap" id="startLoad" hidden>저장 파일 불러오기</button><button class="go" id="go" disabled>모험 시작</button></div>
   </div>
 
   <div class="start" id="slots" hidden>
