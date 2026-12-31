@@ -522,8 +522,8 @@ export function describe(s, rank) {
   const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? Math.round(f[k] * 100) : f[k]);
 }
 export const KILLS_PER_STAGE = 8;   // 보스가 나오는 처치 수
-// 사냥터의 몬스터. count: 한 번에 있는 수, pack: 한 무리의 수(최소, 최대), back: 쓰러진 뒤 다음 무리가 나오기까지(초), chase: 한꺼번에 덤비는 수(30레벨 아래, 그 뒤. 가까운 순서이고 나머지는 제자리에서 어슬렁거린다), near: 나타나는 거리의 한도(칸)
-export const HUNT = { count: 18, pack: [3, 4], back: 0.4, chase: [2, 3], near: 9 };
+// 사냥터의 몬스터. count: 한 번에 있는 수, pack: 한 무리의 수(최소, 최대), back: 쓰러진 뒤 다음 무리가 나오기까지(초), chase: 한꺼번에 덤비는 수(15단계 아래, 30단계 아래, 그 뒤. 가까운 순서이고 나머지는 제자리에서 어슬렁거린다), near: 나타나는 거리의 한도(칸)
+export const HUNT = { count: 18, pack: [3, 4], back: 0.4, chase: [1, 2, 3], near: 9 };
 
 // 몬스터. art: 그림(tools/sprites/cast.mjs), tint: 색, hp·atk: monStat에 곱하는 배율, spd: 이동 속도
 //  특징  shot: 멀리서 쏨 { r 거리(칸), col 색 } / venom: 맞으면 중독 / chill: 맞으면 둔화 / charge: 웅크렸다가 돌진 / def: 방어력 배율

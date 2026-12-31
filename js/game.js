@@ -609,7 +609,7 @@ export function update(dt) {
   each(() => { for (const p of G.pets) updatePet(p, dt); G.pets = G.pets.filter(p => p.t > 0); });
 
   updateZones(dt); each(() => updateAil(dt)); if (h.dead && !G.party) return;
-  const chase = HUNT.chase[G.stage < 30 ? 0 : 1], far = G.run || G.mons.length <= chase ? null : new Set(G.mons.filter(m => !m.boss).map(m => [dist(m, G.hero), m]).sort((a, b) => a[0] - b[0]).slice(chase).map(x => x[1]));   // 사냥터에서 덤비지 않고 기다리는 몬스터
+  const chase = HUNT.chase[Math.min(2, Math.floor(G.stage / 15))], far = G.run || G.mons.length <= chase ? null : new Set(G.mons.filter(m => !m.boss).map(m => [dist(m, G.hero), m]).sort((a, b) => a[0] - b[0]).slice(chase).map(x => x[1]));   // 사냥터에서 덤비지 않고 기다리는 몬스터
   for (const m of [...G.mons]) {   // 반격이나 지속 피해로 도중에 쓰러질 수 있어 복사본을 돈다
     for (const x of m.dots) { x.t -= dt; x.n -= dt; if (x.n <= 0) { x.n += 1; as(x.who, () => hurt(m, x.mul, { tick: true, col: x.col })); if (m.hp <= 0) break; } }
     if (m.hp <= 0 || !G.mons.includes(m)) continue;
