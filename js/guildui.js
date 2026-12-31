@@ -14,7 +14,8 @@ let view = 'Lab', pick = 'fire';
 const node = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const btn = (html, can, fn, cls = '') => { const b = node('button', cls, html); b.disabled = !can; b.onclick = () => { if (fn() !== false) save(G); }; return b; };   // 골드를 쓰면 바로 저장한다. 길드 연구는 따로 저장되어 어긋나면 안 된다
 
-export function initGuild() { for (const b of $('uSeg').children) b.onclick = () => { view = b.dataset.v; guildPane(); $('paneGuild').scrollTop = 0; }; }
+export function initGuild() { for (const b of $('uSeg').children) b.onclick = () => { view = b.dataset.v; showOn(); guildPane(); $('paneGuild').scrollTop = 0; }; }
+export const showOn = () => { if (G.fairy.on) pick = G.fairy.on; };   // 창을 열 때는 데리고 다니는 페어리부터 보인다
 export const resetGuild = () => { view = 'Lab'; pick = 'fire'; };   // 캐릭터를 바꿀 때
 export function guildPane() {
   for (const b of $('uSeg').children) { const on = b.dataset.v === view; b.setAttribute('aria-pressed', on); $('u' + b.dataset.v).hidden = !on; }
