@@ -14,7 +14,7 @@ export function bestTier() { const l = ready(), a = l.reduce((x, s) => x + s.lv,
 
 export function raidSpec(lv, week = raidWeek()) {
   const B = raidBoss(week);
-  return { id: 'raid', name: '주간 레이드', lv, hp: RAID.hp(lv) * (B.hp || 1), atk: RAID.atk(lv), region: B.floor, key: 'raid' + B.set, seed: 950, mons: B.mons, count: 0, boss: B, limit: RAID.limit, loot: false };
+  return { id: 'raid', name: '주간 레이드', lv, hp: RAID.hp(lv) * (B.hp?.(lv) ?? 1), atk: RAID.atk(lv), region: B.floor, key: 'raid' + B.set, seed: 950, mons: B.mons, count: 0, boss: B, limit: RAID.limit, loot: false };
 }
 export function startRaid(lv) {
   if (doneThisWeek() || G.party || G.hero.dead || ready().length < RAID.min) return false;
