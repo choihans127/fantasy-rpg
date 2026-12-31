@@ -17,7 +17,9 @@
 //  / burst: 쌓인 연타(CLASSES의 hits)를 모두 써서, 연타 하나마다 mul과 pct가 이 비율만큼 커진다
 // up: 스킬이 UP_AT(3, 5)레벨이 될 때 fx에 더해지는 값. 설명은 upText가 만든다
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
+// song: 연주. 다른 강화처럼 동료에게 PARTY_SHARE만큼 가고, 연주끼리는 능력치마다 가장 센 것만 듣는다 / weak: weakT초 동안 적의 공격력이 약해지는 비율
 // link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
+// paint 색 쌓기(PAINT). 효과의 pull: 이 거리(칸) 안의 적까지 한가운데로 끌어모은다(두목은 끌려오지 않는다), pet: 불러내는 짐승 그림(pet:이름), petT·petK: 때린 뒤 petT초 동안 스킬 피해의 petK배로 함께 싸운다
 // skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / bonus 전직 즉시 받는 능력치
 // first 1차 전직(갈래 없음) / jobs 2차 전직의 두 갈래 / next 3차부터 이어지는 전직(갈래 없음). 전직 레벨은 TIER_LV
 import { JOBS } from './jobs/index.js';
@@ -480,7 +482,8 @@ export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(4).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
-const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln'];   // 스킬 레벨에 따라 커지는 값
+export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
+const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak'];   // 스킬 레벨에 따라 커지는 값
 const PERCENT = [...SCALED, 'crit', 'ls', 'burst'];
 
 // 한 차수의 스킬 목록
@@ -508,9 +511,13 @@ function plusText(u, f) {
   if (u.dot) return `${u.dotT}초 동안 초당 ${p(u.dot)}% 피해`;
   if (u.dotT) return `지속 피해 시간 +${u.dotT}초`;
   if (u.vuln) return `${u.vulnT}초 동안 적이 받는 피해 ${p(u.vuln)}% 증가`;
+  if (u.weak) return `${u.weakT}초 동안 적의 공격력 ${p(u.weak)}% 감소`;
+  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복']]) if (u[k]) return `${n} +${pc(u[k])}%`;
   if (u.guard) return `${u.guardT}초 동안 방어력 ${p(u.guard)}% 상승`;
   if (u.stun) return more('stun', '기절 시간', '초') || `${u.stun}초 기절`;
-  if (u.slow) return more('slow', '느려지는 시간', '초') || (f.type === 'summon' ? `해골에게 맞은 적이 ${u.slow}초 동안 느려짐` : `${u.slow}초 동안 느려짐`);
+  if (u.paint) return `색이 ${u.paint}번 더 쌓임`;
+  if (u.petT) return `함께 싸우는 시간 +${u.petT}초`;
+  if (u.slow) return more('slow', '느려지는 시간', '초') || (f.type === 'summon' ? `${f.pet ? '소환수' : '해골'}에게 맞은 적이 ${u.slow}초 동안 느려짐` : `${u.slow}초 동안 느려짐`);
   if (u.n) return f.type === 'chain' ? `대상 +${u.n}명` : `공격 횟수 +${u.n}번`;
   if (u.r) return `범위 +${u.r}칸`;
   if (u.dur) return `지속 시간 +${u.dur}초`;
@@ -529,14 +536,18 @@ export function passiveMods(cls, job, sk, tier) {   // 전직 보너스와 배�
 const STAT_TEXT = {
   atk: '공격력 +#%', def: '방어력 +#%', hp: '최대 체력 +#%', mp: '최대 마나 +#%', crit: '치명타 확률 +#%', cdmg: '치명타 피해 +#%', aspd: '공격 간격 #%', spd: '이동 속도 +#%',
   mpr: '마나 회복 +#%', heal: '회복량 +#%', regen: '초당 체력 회복 +#%', dodge: '회피 확률 +#%', ls: '준 피해의 #%만큼 체력 회복', sdmg: '스킬 피해 +#%', cdr: '재사용 시간 -#%',
-  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', link: '연계로 쓴 스킬 피해 +#%',
+  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', link: '연계로 쓴 스킬 피해 +#%', song: '연주 효과 +#%', paint: '색이 터지는 피해 +#%',
 };
 const pc = (v) => String(Math.round(v * 1000) / 10);
 export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', (k === 'aspd' && v > 0 ? '+' : '') + pc(v * rank))).join(', ');
 export function describe(s, rank) {
   if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
-  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? Math.round(f[k] * 100) : f[k]);
+  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? k === 'regen' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]);
 }
+// 색 쌓기: 스킬 fx의 paint만큼, 기본 공격은 한 번씩 적에게 색이 쌓이고 max에 이르면 터진다. t초 동안 더 쌓이지 않으면 마른다. 같은 적은 터진 뒤 gap초 안에는 다시 터지지 않는다
+// 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 두목의 기절은 hurt()가 줄인다
+export const PAINT = { max: 5, t: 8, gap: 1.5 };
+export const paintOf = (cls, job) => CLASSES[cls].jobs[job]?.paint || CLASSES[cls].paint;
 export const KILLS_PER_STAGE = 8;   // 보스가 나오는 처치 수
 // 사냥터의 몬스터. count: 한 번에 있는 수, pack: 한 무리의 수(최소, 최대), back: 쓰러진 뒤 다음 무리가 나오기까지(초), chase: 한꺼번에 덤비는 수(15단계 아래, 30단계 아래, 그 뒤. 가까운 순서이고 나머지는 제자리에서 어슬렁거린다), near: 나타나는 거리의 한도(칸)
 export const HUNT = { count: 18, pack: [3, 4], back: 0.4, chase: [1, 2, 3], near: 9 };
@@ -686,7 +697,7 @@ export function derive(cls, lv, a, job, tier) {
     atk, hp: b.hp + g.hp * (14 * a.con + 6 * (lv - 1)), mp: b.mp + g.mp * (5 * a.wis + 3 * a.int + 2 * (lv - 1)),
     def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + manaOf(cls).wis * a.wis, range: b.range, spd: b.spd,
-    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, link: 0,   // 패시브로 올리는 수치
+    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, link: 0, paint: 0, song: 0,   // 패시브로 올리는 수치
     giant: 0, echo: 0, blast: 0, revive: 0,   // 각인석(RUNES)으로만 오르는 수치
   };
 }
@@ -985,7 +996,7 @@ export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으
 export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
-export const MIGHT = { k: 6, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3, giant: 0.5, echo: 0.6, blast: 0.08 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
+export const MIGHT = { k: 6, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
@@ -1024,6 +1035,38 @@ export const DUNGEONS = [
   { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
     boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
 ];
+/* ===== 시공의 틈 ===== */
+// 휴대폰 시각으로 짝수 시마다 open분 동안 열린다. 열릴 때마다 RIFTS를 차례로 돌고, 한 번 열릴 때 한 번 깬다. 못 깨면 열려 있는 동안 다시 들어갈 수 있다
+// 하루 day번 몫의 각인석이 쌓이고(최대 max번), 깰 때 몫을 use번까지 한꺼번에 쓴다. 그래서 하루에 두 번만 깨도 그날 몫을 다 받고, 며칠 쉬어도 밀리지 않는다. 틈이 닫혀 있어도 하루 force번은 열 수 있다
+// 깊이: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율. 고치면 node tools/rift.mjs로 본다
+export const RIFT = {
+  lv: 50, every: 120, open: 30,   // 열리는 레벨, 간격(분), 열려 있는 시간(분)
+  day: 3, max: 9, use: 2, force: 1,
+  stepLv: 5, hp: 3.5, atk: 2.2, grow: 0.1, count: 14, limit: 180,   // hp, atk: 같은 레벨 몬스터에 곱하는 배율. 한 깊이마다 grow만큼 더한다(riftPow)
+  per: 2, luck: (step) => Math.min(1, 0.4 + 0.04 * (step - 1)),   // 각인석: 몫 하나마다 per개, 몫이 없어도 luck의 확률로 1개 더
+  gold: 60, exp: 30, expCap: 0.1,   // 같은 레벨 몬스터 몇 마리분인지. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
+};
+Object.assign(MONSTERS, {
+  rClock1: { name: '되감긴 병정', art: 'clockwork', tint: '#6a78c0', hp: 1.05, atk: 1.1, spd: 1.9, def: 1.3 },
+  rClock2: { name: '멎은 초의 조각', art: 'shard', tint: '#e0b850', hp: 0.9, atk: 0.9, spd: 1.8, fly: 5, shot: { r: 3.8, col: '#ffe08a' } },
+  rGrove1: { name: '뿌리 뽑힌 고목', art: 'treant', tint: '#9a5ac8', hp: 1.2, atk: 1.1, spd: 1.4, chill: 1 },
+  rGrove2: { name: '거꾸로 뜬 해파리', art: 'jelly', tint: '#5ac8a0', hp: 0.95, atk: 0.9, spd: 1.8, fly: 4, venom: 1, shot: { r: 3.8, col: '#a0ffd0' } },
+  rStar1: { name: '떨어진 별의 조각', art: 'shard', tint: '#7a5ae0', hp: 1.0, atk: 1.0, spd: 2.2, fly: 5, charge: 1 },
+  rStar2: { name: '밤을 두른 비룡', art: 'drake', tint: '#3a5ac0', hp: 1.05, atk: 1.1, spd: 2.2, shot: { r: 4, col: '#8ac0ff' } },
+});
+// 모양은 DUNGEONS와 같다. el: 몬스터와 수호자의 속성, col: 화면에서 쓰는 색
+export const RIFTS = [
+  { id: 'clock', name: '멈춘 시계탑', el: 'light', col: '#ffd87a', base: 17, look: { g1: '#4e4a78', g2: '#565284', sp: '#3e3a62', dirt: '#8a7a5a', stone: '#8c88a8', water: '#5a4ac0', edge: '#2a2448', sky: '#0c0820', flowers: ['#ffd87a', '#b0a0ff'] }, mons: ['rClock1', 'rClock2'],
+    boss: { name: '멈춘 시간의 파수꾼', tag: '파수꾼의', kind: 'rClock1', art: 'dial', tint: '#4a5a80', col: '#8af0ff', cd: 3.8, skills: [{ t: 'slam', r: 3, wait: 1.1, mul: 1.6 }, { t: 'leap', r: 2, wait: 0.9, mul: 1.6 }, { t: 'rain', n: 6, r: 1.2, wait: 1, mul: 1.4 }] } },
+  { id: 'grove', name: '거꾸로 자란 숲', el: 'earth', col: '#b88aff', base: 8, look: { g1: '#3a4a6a', g2: '#425474', sp: '#2e3c58', dirt: '#6a4a78', stone: '#7a7498', water: '#8a3ab0', edge: '#241a38', sky: '#0a0618', flowers: ['#e08aff', '#8affd0'] }, mons: ['rGrove1', 'rGrove2'],
+    boss: { name: '틈에 뿌리내린 눈', tag: '틈새눈의', kind: 'rGrove2', art: 'eyeball', tint: '#4a3a6a', hue: 'hue-rotate(70deg) saturate(1.5)', col: '#e08aff', cd: 4, skills: [{ t: 'rain', n: 7, r: 1.2, wait: 1.1, mul: 1.4 }, { t: 'summon', n: 2 }, { t: 'slam', r: 2.8, wait: 1.1, mul: 1.6 }] } },
+  { id: 'star', name: '별이 새는 벼랑', el: 'dark', col: '#8ab4ff', base: 22, look: { g1: '#2e3464', g2: '#363c70', sp: '#242a52', dirt: '#5a4a88', stone: '#6a6e9a', water: '#2a90d0', edge: '#1a1636', sky: '#04040f', flowers: ['#fff0a0', '#8af0ff'] }, mons: ['rStar1', 'rStar2'],
+    boss: { name: '깨진 별의 심장', tag: '별심장의', kind: 'rStar1', art: 'shard', tint: '#5a4ac8', col: '#7af0ff', cd: 3.8, skills: [{ t: 'rain', n: 7, r: 1.3, wait: 1, mul: 1.5 }, { t: 'leap', r: 1.9, wait: 0.9, mul: 1.6 }, { t: 'summon', n: 2 }] } },
+];
+export const riftLv = (step) => RIFT.lv + (step - 1) * RIFT.stepLv;
+export const riftPow = (step) => 1 + RIFT.grow * (step - 1);
+export const newRift = () => ({ auto: true, no: 0, day: 0, have: RIFT.day, use: 0, best: 0 });   // 자동 진행, 마지막으로 깬 틈의 번호, 몫을 채운 날, 남은 몫, 닫힌 틈을 연 날, 깬 최고 깊이
+
 /* ===== 보스 연속전 ===== */
 // 이미 잡은 지역 보스를 처음 지역부터 쉬지 않고 이어서 잡는다. 다 잡으면 처음 보스부터 다시 나온다. 보스는 내 레벨에 맞춰지고 하나 잡을 때마다 세진다
 // 기록은 모든 캐릭터가 함께 쓴다(js/rush.js). 보상은 잡은 순서마다 한 주에 한 번(gold, stone)과, 처음으로 mile의 배수까지 잡았을 때 한 번(rushFirst)
@@ -1041,13 +1084,69 @@ export const rushWeekly = (lv) => ({ gold: Math.round(monStat(lv).gold * RUSH.go
 export const rushGear = (n) => n % RUSH.mile ? null : n < RUSH.gear.from ? RUSH.gear.low : RUSH.gear.high;
 export const rushFirst = (n, lv) => n % RUSH.mile ? null : { stone: DUNGEON.stone(lv), g: Math.min(ELEM.grades, Math.ceil(n / RUSH.mile)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, RUSH.gem])) };   // giveMats의 재료
 
+/* ===== 봉인된 신전 ===== */
+// 내 레벨에 맞춰진 봉인 셋을 차례로 풀고, 그때까지의 점수로 등급(S~D)이 정해진다. 등급마다 깨어나는 마지막 보스가 다르고, 잡으면 등급에 맞는 권능석이 하나 나온다. 규칙은 js/temple.js
+// 점수: 봉인 셋을 fast초 안에 풀면 time점, 늦을수록 줄어 limit초면 0점 / 바닥의 봉인 조각(shards개씩)을 밟을 때마다 shard점 / 피하기는 trap점에서 시작해 바닥 공격에 맞을 때마다 hit점씩 줄어든다
+// 자동으로 싸우면 바닥 공격을 피하지 않고 봉인 조각도 찾아가지 않아서, 직접 움직일 때 더 높은 등급이 나온다
+export const TEMPLE = {
+  lv: 60, tries: 2,               // 열리는 레벨, 하루 횟수. 마지막 보스를 잡았을 때만 줄어든다
+  rooms: ['첫째 봉인', '둘째 봉인', '셋째 봉인'], count: 10, hp: 6, atk: 1.35, heal: 0.25,   // 봉인마다의 몬스터 수, 같은 레벨 사냥터 몬스터에 곱하는 배율, 봉인을 풀 때마다 회복하는 양
+  limit: 180, bossLimit: 90,      // 봉인 셋을 푸는 시간과 마지막 보스를 잡는 시간(초)
+  score: { time: 50, fast: 45, shard: 5, shards: 2, trap: 20, hit: 2 },
+  fall: { every: 4, r: 1.5, wait: 1.2, mul: 1.3 },   // 발밑에 떨어지는 바닥 공격: 간격(초), 반경, 터지기까지, 몬스터 공격력의 배율
+  // at: 이 점수부터, boss: TEMPLE_BOSSES의 번호, w: 권능석의 등급 비율(Normal → Mythic), gold·exp: 내 레벨 몬스터 n마리 몫(경험치는 레벨업에 필요한 양의 expCap까지)
+  grades: [
+    { id: 'S', at: 85, col: '#ff7a9a', boss: 2, w: [0, 0, 45, 37, 15, 3], gold: 150, exp: 40 },
+    { id: 'A', at: 68, col: '#ffc24a', boss: 1, w: [0, 25, 48, 22, 4.5, 0.5], gold: 110, exp: 32 },
+    { id: 'B', at: 50, col: '#c79aff', boss: 1, w: [10, 50, 32, 7, 1, 0], gold: 80, exp: 25 },
+    { id: 'C', at: 30, col: '#7ab8ff', boss: 0, w: [45, 42, 12, 1, 0, 0], gold: 60, exp: 20 },
+    { id: 'D', at: 0, col: '#b8b2a4', boss: 0, w: [80, 20, 0, 0, 0, 0], gold: 40, exp: 15 },
+  ], expCap: 0.08,
+  retry: 0.05, again: 30,         // 자동으로 돌다 지면 레벨이 오르거나, 전투력이 retry만큼 늘거나, again분이 지난 뒤 다시 간다
+};
+Object.assign(MONSTERS, {
+  sGarg: { name: '봉인 석상', art: 'gargoyle', tint: '#7a8a9a', hp: 1.1, atk: 1.1, spd: 1.8, def: 1.3 },
+  sPriest: { name: '빛바랜 신관', art: 'lich', tint: '#8a7ab0', hp: 0.9, atk: 0.9, spd: 1.7, shot: { r: 3.8, col: '#d0b0ff' } },
+  sGuard: { name: '이름 없는 파수병', art: 'knight', tint: '#a89468', hp: 1.05, atk: 1.2, spd: 2.0, charge: 1 },
+});
+// 봉인된 옛 신의 세 모습. 봉인을 잘 풀수록 온전히 깨어난다. 도감에는 하나로 센다. hp·atk: 지역 보스에 곱하는 배율
+export const TEMPLE_BOSSES = [
+  { name: '잠결에 뒤척이는 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', tint: '#8a94a8', hue: 'saturate(.35) brightness(.8)', col: '#b8c4d8', size: 0.9, hp: 7, atk: 1, cd: 4.4, skills: [{ t: 'slam', r: 2.6, wait: 1.3, mul: 1.5 }, { t: 'summon', n: 2 }] },
+  { name: '한쪽 눈을 뜬 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', tint: '#9a7ae0', hue: 'hue-rotate(215deg) saturate(1.3)', col: '#c79aff', size: 1, hp: 8.5, atk: 1.05, cd: 3.8, skills: [{ t: 'rain', n: 6, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'slam', r: 2.9, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] },
+  { name: '봉인을 부순 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', fire: true, tint: '#ff7a5a', hue: 'hue-rotate(-40deg) saturate(1.9)', col: '#ff8a6a', size: 1.15, hp: 10, atk: 1.1, cd: 3.2, skills: [{ t: 'leap', r: 2.1, wait: 0.9, mul: 1.7 }, { t: 'rain', n: 8, r: 1.3, wait: 1, mul: 1.6 }, { t: 'slam', r: 3.2, wait: 1.1, mul: 1.7 }] },
+];
+export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
+export const templeGrade = (score) => TEMPLE.grades.find(g => score >= g.at);
+export function templePay(g, lv) { const m = monStat(lv); return { gold: Math.round(m.gold * g.gold), exp: Math.round(Math.min(m.exp * g.exp, expNeed(lv) * TEMPLE.expCap)) }; }
+
+/* ===== 권능석 ===== */
+// 오른손 칸에 끼우는 돌. 무기를 바꿔도 남고 언제든 바꿔 낄 수 있다. 공격이나 스킬이 맞을 때 chance 확률로 터지고, 돌마다 gap초에 한 번까지만 터진다. 같은 종류를 둘 끼울 수는 없다
+// at: 자리가 열리는 레벨, merge: 이만큼 합치면 한 등급 위의 돌 하나, worth[등급]: 전투력에서 공격이나 버티는 힘(guard: true)이 느는 비율
+export const POW = { at: [60, 100], chance: 0.12, gap: 2, merge: 3, worth: [0.04, 0.055, 0.075, 0.095, 0.12, 0.15] };
+// 배열은 등급마다의 값(Normal → Mythic). text의 {이름}에 %로 들어간다(초와 개수는 그대로). 규칙은 js/game.js의 POWER, 모양은 js/fx.js의 같은 이름, 그림은 js/icons.js의 powIcon
+// 무기의 특수 효과(번개는 셋에게 튐, 화염은 한 명에게 화상, 서리는 느려짐)나 페어리의 큰 기술과 겹치지 않게 만든다
+export const POWERS = {
+  thunder: { name: '천벌', col: '#ffe45a', text: '하늘에서 벼락이 내리꽂혀 한 명에게 {mul}% 피해, {stun}초 기절', mul: [1.2, 1.55, 2, 2.5, 3.1, 3.8], stun: [0.4, 0.5, 0.6, 0.7, 0.8, 1] },
+  ice: { name: '빙결', col: '#8ad8ff', text: '적을 얼려 {stun}초 동안 묶었다가 얼음이 터지며 주변에 {mul}% 피해', mul: [0.75, 0.95, 1.2, 1.5, 1.85, 2.3], stun: [0.5, 0.55, 0.6, 0.7, 0.8, 1], r: 2.2 },
+  rift: { name: '균열', col: '#ff8a4a', text: '땅이 갈라져 {n}초 동안 그 위의 적에게 매초 {mul}% 피해', mul: [0.3, 0.38, 0.48, 0.6, 0.75, 0.95], n: 4, r: 1.9 },
+  blades: { name: '잔영', col: '#b79aff', text: '그림자 칼 {n}자루가 가까운 적에게 날아가 {mul}%씩 피해. 치명타 확률 +{crit}%', mul: [0.3, 0.38, 0.48, 0.6, 0.75, 0.95], n: 4, crit: 0.2 },
+  awe: { name: '위압', col: '#ff6a9a', guard: true, text: '주변 적이 {dur}초 동안 겁에 질려 주는 피해가 {cut}% 감소. 보스는 절반', cut: [0.14, 0.18, 0.22, 0.27, 0.33, 0.4], dur: 5, r: 3 },
+  ward: { name: '가호', col: '#8af0b0', guard: true, text: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막음. 보호막 스킬과 따로 막음', pct: [0.05, 0.065, 0.08, 0.1, 0.12, 0.15], dur: 5 },
+};
+const RAW = ['stun', 'n', 'dur'];
+export const powAt = (id, g) => Object.fromEntries(Object.entries(POWERS[id]).map(([k, v]) => [k, Array.isArray(v) ? v[g] : v]));
+export const powText = (id, g) => { const v = powAt(id, g); return v.text.replace(/\{(\w+)\}/g, (_, k) => RAW.includes(k) ? v[k] : +(v[k] * 100).toFixed(1)); };
+export const powName = (id) => `${POWERS[id].name}의 권능석`;
+export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(GRADES.length).fill(0)])) });   // on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
+export const newTemple = () => ({ day: '', n: 0, best: null, auto: false, stuck: null });   // 날짜, 오늘 깬 횟수, 가장 높은 점수, 자동 진행, 뒤에서 졌을 때의 { lv, p 전투력, t 시각 }
+
 /* ===== 주간 레이드 ===== */
 export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화 스킬이 동료에게 가는 비율
 // 저장된 캐릭터를 불러 모아 싸운다. 보스는 월요일마다 RAID_BOSSES 순서로 바뀌고, 한 주에 한 번 이길 수 있다. 지는 것은 횟수에 들지 않는다
 export const RAID = {
   lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
   tiers: [50, 60, 70, 80, 90, 100, 110, 120],   // 고를 수 있는 난이도 = 보스 레벨
-  limit: 180, hp: (lv) => 135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013, atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율
+  limit: 180, hp: (lv) => (135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013) * (lv < POW.at[0] ? 1 : 1.1), atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더
   gold: 60, stone: (lv) => 30 + (lv - 50), gear: [0, 0, 50, 32, 15, 3],   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석, 자기 직업 장비 하나의 등급 비율
   chance: (lv) => 0.3 + (lv - 50) * 0.005,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65%)
   frag: (lv) => 5 + Math.floor((lv - 50) / 20), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)
@@ -1133,8 +1232,8 @@ export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니�
 
 /* ===== 몬스터 도감 ===== */
 // 많이 잡을수록 단계가 오르고, 단계마다 능력이 조금씩 영구히 오른다. 모든 캐릭터가 함께 쌓고 함께 받는다(저장: js/codex.js)
-// at: 종류마다 단계가 오르는 처치 수. 셋째 줄부터 던전 몬스터, 던전 보스, 레이드 보스 / gain: 자리마다 한 단계에 오르는 능력 [수치 이름, 더하는 방식, 값, 이름]
-// 모두 채우면 공격력 16%, 체력 15.5%, 방어력과 치명타 피해 12%, 골드 7%, 경험치 3.5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
+// at: 종류마다 단계가 오르는 처치 수. 셋째부터 던전과 시공의 틈의 몬스터, 보스, 레이드 보스 / gain: 자리마다 한 단계에 오르는 능력 [수치 이름, 더하는 방식, 값, 이름]
+// 모두 채우면 공격력 16%, 체력 17.5%, 방어력과 치명타 피해 12%, 골드 12%, 경험치 5.5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
 // 걸리는 시간: 이미 센 캐릭터가 한 지역에서 자동 사냥하면 몬스터 셋을 끝까지 채우는 데 1시간쯤, 보스는 20분쯤
 // away: 자리를 비운 동안 6초에 한 마리씩 잡은 것 중 도감에 세는 비율(골드와 경험치도 절반만 받는다). seed: 도감이 생기기 전에 지나온 지역마다 몬스터 종류별로 쳐 주는 처치 수(보스는 1)
 export const CODEX = {
@@ -1148,9 +1247,11 @@ const inBook = (id, type, i, o, B) => ({ id, type, gain: CODEX.gain[type][i % CO
 export const CODEX_PAGES = [
   ...REGIONS.map((R, i) => ({ id: 'z' + i, tab: 'z' + Math.floor(i / 6), name: R.name, lv: i * BOSS_EVERY + 1, boss: (i + 1) * BOSS_EVERY, list: [...R.mons.map((k, n) => inBook(k, 'mon', n, MONSTERS[k])), inBook('b' + i, 'boss', 0, BOSSES[i], BOSSES[i])] })),
   ...DUNGEONS.map(D => ({ id: D.id, tab: 'Dungeon', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
+  ...RIFTS.map(D => ({ id: 'rift-' + D.id, tab: 'Rift', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('t-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
+  { id: 'temple', tab: 'Dungeon', name: '봉인된 신전', list: [...['sGarg', 'sPriest', 'sGuard'].map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-temple', 'dboss', 0, { ...TEMPLE_BOSSES[1], name: '봉인된 옛 신' }, TEMPLE_BOSSES[1])] },
   { id: 'raid', tab: 'Raid', name: '주간 레이드', list: RAID_BOSSES.map(B => inBook('r-' + B.set, 'raid', 0, B, B)) },
 ];
-const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
+const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), [TEMPLE_BOSSES[0].tag, 'd-temple'], ...RIFTS.map(D => [D.boss.tag, 't-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
 export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 두목은 그 종류로 센다
 
 /* ===== 나중에 더한 직업 ===== */
@@ -1176,7 +1277,7 @@ export const DAILY = {
   all: { gold: 80, stone: 5 },   // 열린 임무를 모두 끝내면
 };
 // 업적: 모든 캐릭터가 함께 쌓고, 강화석과 골드는 받을 때 있는 캐릭터 모두에게 준다. at: 단계마다의 목표
-// 앞의 아홉은 가장 높은 기록, 나머지는 지금까지 센 수(js/feats.js). 단계 보상은 FEAT.stone이나 FEAT.gold의 같은 순서 값이고, frag가 있으면 레이드 조각을 더 준다
+// 앞의 아홉과 pow는 가장 높은 기록, 나머지는 지금까지 센 수(js/feats.js). 단계 보상은 FEAT.stone이나 FEAT.gold의 같은 순서 값이고, frag가 있으면 레이드 조각을 더 준다
 // title: [칭호 이름, 받는 단계, 고르면 오르는 능력]. 얻은 칭호는 모든 캐릭터가 쓸 수 있고, 캐릭터마다 하나를 골라 머리 위에 단다
 // 새 종류의 보상(의상 등)은 featPrize에 값을 더하고, 주는 방법을 js/quest.js의 ONCE에, 적는 글을 js/questui.js의 prizeText에 더한다. 일일 임무의 r과 all에도 같은 종류를 쓸 수 있다
 export const FEAT = {
@@ -1195,7 +1296,11 @@ export const FEAT = {
     { id: 'kill', name: '사냥꾼', text: '몬스터 #마리 처치', at: [1000, 5000, 20000, 60000, 150000], r: 'stone', title: ['들판의 사냥꾼', 3, [['crit', 'flat', 0.02]]] },
     { id: 'boss', name: '우두머리 사냥꾼', text: '두목이나 보스 #마리 처치', at: [20, 100, 300, 800, 2000], r: 'stone', title: ['우두머리의 천적', 3, [['cdmg', 'flat', 0.06]]] },
     { id: 'dungeon', name: '던전의 주인', text: '요일 던전 #번 완료', at: [5, 30, 100, 250, 500], r: 'stone', title: ['던전을 비추는 자', 3, [['cdr', 'flat', 0.02]]] },
+    { id: 'rift', name: '틈을 닫는 자', text: '시공의 틈 #번 닫기', at: [3, 15, 50, 120, 250], r: 'stone', title: ['시간을 꿰맨 자', 3, [['cdr', 'flat', 0.02]]] },
     { id: 'raid', name: '함께 싸우는 자들', text: '주간 레이드 #번 승리', at: [1, 3, 8, 15, 30], r: 'gold', frag: [2, 3, 5, 5, 10], title: ['굳센 맹우', 3, [['dodge', 'flat', 0.02]]] },
+    { id: 'temple', name: '봉인을 살피는 자', text: '봉인된 신전 #번 완료', at: [2, 15, 50, 120, 250], r: 'stone', title: ['신전의 순례자', 3, [['def', 'pct', 0.05]]] },
+    { id: 'templeS', name: '흠 없는 해방', text: '봉인된 신전 S등급 #번', at: [1, 5, 15, 40, 80], r: 'gold', title: ['봉인을 부순 자', 3, [['sdmg', 'flat', 0.05]]] },
+    { id: 'pow', name: '권능을 쥔 손', text: '# 권능석 얻기', at: [2, 3, 4, 5, 6], word: (n) => GRADES[n - 1].name, r: 'stone' },   // 등급 번호 + 1
     { id: 'legend', name: '전설 수집가', text: 'Legendary 이상 장비 #개 얻기', at: [1, 5, 20, 50, 120], r: 'gold', title: ['전설을 모으는 자', 3, [['atk', 'pct', 0.03]]] },
     { id: 'daily', name: '성실한 모험가', text: '하루 임무를 모두 끝낸 날 #일', at: [1, 7, 30, 60, 100], r: 'stone', title: ['성실한 모험가', 2, [['hp', 'pct', 0.03]]] },
   ],
@@ -1203,6 +1308,7 @@ export const FEAT = {
 export const questText = (Q, n) => Q.text.replace('#', Q.word ? Q.word(n) : n.toLocaleString());
 export const featPrize = (F, i) => ({ [F.r]: FEAT[F.r][i], ...(F.frag?.[i] ? { frag: F.frag[i] } : {}), ...(F.title?.[1] === i + 1 ? { title: F.title[0] } : {}) });   // 업적 F의 i번째 단계 보상
 export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날짜, 임무마다 센 수, 보상을 받은 임무
+
 
 /* ===== 의상 ===== */
 // 능력치 없이 겉모습만 바꾸는 옷. 얻은 의상은 모든 캐릭터가 함께 쓰고(js/fit.js), 입는 것은 캐릭터마다 고른다(G.fit)

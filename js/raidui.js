@@ -25,11 +25,12 @@ function givers(fn) {
 }
 // 많이 때린 순서로. 같은 직업이 둘이면 번호를 붙인다
 const byDmg = (M) => { const job = (p) => jobOf(p.cls, p.job, p.tier).name; return M.rows.map(p => ({ ...p, name: M.rows.filter(q => job(q) === job(p)).length > 1 ? `${job(p)} (${p.i + 1}번)` : job(p) })).sort((a, b) => b.dmg - a.dmg); };
+const aid = (n) => n >= 1e4 ? `${Math.round(n / 1e3) / 10}만` : num(n);   // 도운 피해: 내 강화와 약점 덕분에 동료가 더 준 피해
 const pct = (v) => Math.round(v * 100) + '%';
 function meterBox(box) {
   const M = raid.meter; if (!M) return;
-  const d = el('div', 'rMeter'); byDmg(M).forEach((p) => { const c = el('div', '', `<b>${p.name}</b><strong>${num(p.dps)}<small>DPS</small></strong><i><u style="width:${p.part * 100}%"></u></i><span>${pct(p.part)} · 총 ${num(p.dmg)}</span>`); c.prepend(face(p)); d.append(c); });
-  box.append(el('h3', '', `지난 전투 피해량 <small>Lv.${M.lv} ${M.name} · ${M.win ? '승리' : '실패'} · ${M.t}초</small>`), d);
+  const d = el('div', 'rMeter'); byDmg(M).forEach((p) => { const c = el('div', '', `<b>${p.name}</b><strong>${num(p.dps)}<small>DPS</small></strong><i><u style="width:${p.part * 100}%"></u></i><span>${pct(p.part)} · 총 ${num(p.dmg)}</span>${p.aid ? `<span class="aid">도움 +${num(p.aid)}</span>` : ''}`); c.prepend(face(p)); d.append(c); });
+  box.append(el('h3', '', `지난 전투 피해량 <small>Lv.${M.lv} ${M.name} · ${M.win ? '승리' : '실패'} · ${M.t}초 · 도움은 내 강화 덕분에 동료가 더 준 피해</small>`), d);
 }
 export function raidPane(box) {
   const C = crew(), l = picked(C), pow = C.map((s, i) => s && powerOf(i)), week = raidWeek(), B = raidBoss(week), S = SETS[B.set], done = doneThisWeek(); tier ||= bestTier(); want.set ||= B.set;
@@ -68,7 +69,7 @@ export function partyFrame() {
   if (shown !== G.party) { shown = G.party; dpsAt = 0; P.replaceChildren(...G.party.map((p, i) => { const b = el('button', ''); b.append(face(p), el('i', '', '<u></u>')); b.setAttribute('aria-label', `${nameOf(p)} 조작`); b.onclick = () => takeLead(i); return b; })); }
   if (!A.hidden) { const t = `노리는 캐릭터: ${aimName(team().findIndex(p => p.hero === foc))}`; if (A.textContent !== t) A.textContent = t; }
   team().forEach((p, i) => { const b = P.children[i], h = p.hero; b.setAttribute('aria-pressed', p === G); b.classList.toggle('down', !!h.dead); b.querySelector('u').style.width = Math.max(0, h.hp / (h.max || 1) * 100) + '%'; });
-  if (performance.now() >= dpsAt) { dpsAt = performance.now() + 500; D.innerHTML = byDmg(meter()).map(p => `<div${p.i === G.party.indexOf(G.lead) ? ' class="me"' : ''}><i style="width:${p.part * 100}%"></i><span>${p.name}</span><b>${num(p.dps)}</b><em>${pct(p.part)}</em></div>`).join(''); }
+  if (performance.now() >= dpsAt) { dpsAt = performance.now() + 500; D.innerHTML = byDmg(meter()).map(p => `<div${p.i === G.party.indexOf(G.lead) ? ' class="me"' : ''}><i style="width:${p.part * 100}%"></i><span>${p.name}</span><u>${p.aid ? '+' + aid(p.aid) : ''}</u><b>${num(p.dps)}</b><em>${pct(p.part)}</em></div>`).join(''); }
 }
 export function raidEvent(e) {
   if (e.type === 'raidWin' || e.type === 'raidEnd') fresh = true;

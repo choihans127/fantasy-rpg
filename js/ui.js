@@ -38,7 +38,8 @@ export function toast(msg, sec = 2.2, hold = false) {
 let tipT = 0;   // 스킬이나 물약을 못 쓴 이유. 화면 아래에 잠깐 보인다
 function tip(msg) { if (!msg) return; $('tip').textContent = msg; $('tip').hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { $('tip').hidden = true; }, 1500); }
 const useSlot = (id) => { if (id && !cast(id)) tip(castWhy(id)); };
-let held = false, dirty = false;   // 메뉴를 누르고 있는 동안에는 다시 그리지 않는다. 그리면 누르던 버튼이 사라져 터치가 씹힌다
+export let held = false;
+let dirty = false;   // 메뉴를 누르고 있는 동안에는 다시 그리지 않는다. 그리면 누르던 버튼이 사라져 터치가 씹힌다
 let seen = 0;                      // 메뉴를 마지막으로 열었을 때 남아 있던 포인트
 
 export function startScreen(onPick, onBack, onImport) {   // onBack: 다른 캐릭터가 있을 때만 준다. 없으면 그 자리에 불러오기를 둔다(새 휴대폰, 데이터를 지운 뒤)
@@ -163,7 +164,7 @@ let xpLv = 0;
 export function frame() {
   const h = G.hero, mhp = stat('hp'), mmp = stat('mp');
   $('hp').style.width = h.hp / mhp * 100 + '%'; $('mp').style.width = h.mp / mmp * 100 + '%';
-  $('hpt').textContent = `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}` : ''}`; $('mpt').textContent = `${Math.floor(h.mp)}/${Math.round(mmp)}`;
+  $('hpt').textContent = `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield + h.ward > 0 ? ` +${Math.ceil(h.shield + h.ward)}` : ''}`; $('mpt').textContent = `${Math.floor(h.mp)}/${Math.round(mmp)}`;
   const need = expNeed(G.lv), xt = `EXP ${(Math.floor(G.exp / need * 1000) / 10).toFixed(1)}%  ·  다음 레벨까지 ${num(Math.max(1, need - G.exp))}`;
   $('xp').style.width = G.exp / need * 100 + '%';
   if ($('xpt').textContent !== xt) $('xpt').textContent = xt;
@@ -275,6 +276,7 @@ function skillPane() {
   D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${mpOf(s)} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${say(describe(s, r + 1))}`));
   if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
+  if (s.fx?.song) D.append(el('small', '', '연주는 레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주가 여럿이면 가장 센 하나만 듣습니다.'));
   if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link)) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
     D.append(el('div', 'linkBox', `<b>연계</b>${s.link ? `<p>${pv.name} 뒤 ${LINK_T}초 안에 쓰면 ${linkText(s)}</p>` : ''}${nx ? `<p>다음으로 이어지는 스킬: ${nx.name}</p>` : ''}`));

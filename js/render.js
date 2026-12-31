@@ -1,12 +1,13 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { titleOf } from './feats.js';
 import { G, team } from './game.js';
+import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, auraHits, marks, ailments } from './fx.js';
+import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
-import { MYTHIC, GRADES, ELEMENTS, CLASSES } from './data.js';
+import { MYTHIC, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
@@ -41,6 +42,15 @@ function mythOrbs(x, y, t, front) {   // 몸 뒤쪽과 앞쪽으로 나눠 그�
   ctx.globalAlpha = 1;
 }
 
+// 사냥터에 열린 시공의 틈. 열릴 때 주인공 가까운 빈자리에 생기고, 닫힐 때까지 그 자리에 있다
+let rift = null;
+function riftAt() {
+  const S = riftSeen(), w = G.world, h = G.hero; if (!S) return rift = null;
+  if (rift?.w !== w || rift.no !== S.no) { let b = 1e9; rift = { w, no: S.no, col: S.D.col, x: h.x, y: h.y }; for (const c of w.free) { const x = c % N + 0.5, y = (c / N | 0) + 0.5, d = Math.hypot(x - h.x - 1, y - h.y + 3); if (d < b) { b = d; rift.x = x; rift.y = y; } } }
+  return rift;
+}
+export function hitRift(px, py) { if (!rift) return false; const [x, y] = P(rift.x, rift.y); return Math.abs(px / SC - x) < 14 && py / SC > y - 44 && py / SC < y + 8; }   // 화면의 이 점(CSS 픽셀)이 틈 위인지
+
 export function render() {
   const w = G.world, h = G.hero; if (!w) return;
   const [hx, hy] = iso(h.x, h.y), sh = G.shake * 4;
@@ -55,13 +65,15 @@ export function render() {
   for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
   low.flush(ctx);
   const list = [];
-  for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:skeleton', { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y, p.flip); } });
+  for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
+  for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y - (p.fly || 0), p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {
       if (!art) { ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)); return; }
       if (o.k === 'tree' && o.x + o.y > h.x + h.y && Math.abs(x - W / 2) < 18 && y - H / 2 < 44) ctx.globalAlpha = 0.45;   // 나무가 내 캐릭터를 가리면 비쳐 보이게
       draw(ctx, w.art, { frame: o.v }, x, y); ctx.globalAlpha = 1;
     } }); }
+  const rf = riftAt(); if (rf) { const [x, y] = P(rf.x, rf.y); if (x > -30 && x < W + 30 && y > -10 && y < H + 60) list.push({ d: rf.x + rf.y, f: () => drawRift(ctx, x, y, G.time, rf.col) }); }
   for (const m of G.mons) {
     const [x, y] = P(m.x, m.y); if (x < -30 || x > W + 30 || y < -10 || y > H + 80) continue;
     list.push({ d: m.x + m.y, f: () => {
@@ -90,6 +102,7 @@ export function render() {
     draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
+    if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'up');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'up');
     if (myth) mythOrbs(x, y, G.time, true);
     if (G.party) { ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - 7), Math.round(y - 32), 14, 2); ctx.fillStyle = '#7ccf5a'; ctx.fillRect(Math.round(x - 7), Math.round(y - 32), Math.max(0, Math.round(14 * h.hp / (h.max || 1))), 2); }
