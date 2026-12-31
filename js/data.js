@@ -253,7 +253,7 @@ const STAT_TEXT = {
   thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%',
 };
 const pc = (v) => String(Math.round(v * 1000) / 10);
-export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', pc(v * rank))).join(', ');
+export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', (k === 'aspd' && v > 0 ? '+' : '') + pc(v * rank))).join(', ');
 export function describe(s, rank) {
   if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
   const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? Math.round(f[k] * 100) : f[k]);
@@ -291,7 +291,7 @@ export function derive(cls, lv, a) {
     atk, hp: b.hp + 14 * a.con + 6 * (lv - 1), mp: b.mp + 5 * a.wis + 3 * a.int + 2 * (lv - 1),
     def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + 0.02 * a.wis, range: b.range, spd: b.spd,
-    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, killHp: 0, killMp: 0, dotUp: 0,   // 패시브로 올리는 수치
+    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0,   // 패시브로 올리는 수치
   };
 }
 
@@ -319,6 +319,13 @@ export const SHOP = {
     mage: [['나무 지팡이', 1, 5, 150], ['수정 지팡이', 8, 14, 900], ['별빛 지팡이', 16, 30, 3500]],
     cleric: [['나무 철퇴', 1, 4, 150], ['은 철퇴', 8, 11, 900], ['새벽의 철퇴', 16, 23, 3500]],
   },
+  // 2차 전직 뒤에는 위 목록 대신 직업 무기를 판다. 순서는 CLASSES의 jobs와 같다
+  jobWeapon: {
+    warrior: [[['파수꾼의 검과 방패', 20, 28, 6000], ['성문지기의 검과 방패', 28, 38, 12000]], [['핏빛 양손대검', 20, 36, 6000], ['산을 가르는 양손대검', 28, 49, 12000]]],
+    thief: [[['그믐 쌍단검', 20, 28, 6000], ['까마귀 쌍단검', 28, 38, 12000]], [['사냥꾼의 활', 20, 28, 6000], ['매깃 장궁', 28, 38, 12000]]],
+    mage: [[['불씨 지팡이', 20, 35, 6000], ['폭풍눈 지팡이', 28, 47, 12000]], [['금 간 해골 지팡이', 20, 35, 6000], ['속삭이는 해골 지팡이', 28, 47, 12000]]],
+    cleric: [[['순례자의 홀', 20, 27, 6000], ['은종 홀', 28, 37, 12000]], [['수련 기사의 망치와 방패', 20, 27, 6000], ['백은 망치와 방패', 28, 37, 12000]]],
+  },
   armor: [['천 옷', 1, 2, 20, 120], ['가죽 갑옷', 8, 6, 60, 800], ['사슬 갑옷', 16, 13, 140, 3200]],
   use: {
     hp: { name: '체력 물약', desc: '체력 40% 회복', price: 15 },
@@ -343,19 +350,47 @@ export const MYTHIC = 5;
 export const GEAR = {
   weapon: { base: (lv) => ({ atk: 3 + 1.4 * lv }), k: { warrior: 1, thief: 0.93, mage: 1.15, cleric: 0.9 } },
   armor: { base: (lv) => ({ def: 1.5 + 0.7 * lv, hp: 12 + 8 * lv }) },
+  acc: { base: (lv) => ({ hp: 6 + 4 * lv, mp: 4 + 2 * lv }) },   // 장신구: 기본 수치는 작고 옵션이 중심이다
   sell: (lv) => 10 + 4 * lv,
   bagMax: 30,
 };
 export const GEAR_NAME = {
-  warrior: { weapon: '대검', armor: '판금 갑옷', myth: ['여명을 가른 대검', '무너지지 않는 성벽'] },
-  thief: { weapon: '단검', armor: '가죽 갑옷', myth: ['달 없는 밤의 송곳니', '그늘을 입은 자'] },
-  mage: { weapon: '지팡이', armor: '로브', myth: ['별의 심장', '일곱 하늘의 로브'] },
-  cleric: { weapon: '철퇴', armor: '제의', myth: ['첫 기도의 종', '꺼지지 않는 성의'] },
+  warrior: { weapon: '대검', armor: '판금 갑옷', myth: ['여명을 가른 대검', '무너지지 않는 성벽', '맹세를 새긴 반지'] },
+  thief: { weapon: '단검', armor: '가죽 갑옷', myth: ['달 없는 밤의 송곳니', '그늘을 입은 자', '이름 없는 왕의 귀걸이'] },
+  mage: { weapon: '지팡이', armor: '로브', myth: ['별의 심장', '일곱 하늘의 로브', '멈춘 시간의 고리'] },
+  cleric: { weapon: '철퇴', armor: '제의', myth: ['첫 기도의 종', '꺼지지 않는 성의', '새벽별 목걸이'] },
+};
+export const ACC_NAME = ['반지', '목걸이', '팔찌', '귀걸이'];
+// 2차 직업의 무기 종류(CLASSES의 jobs와 같은 순서). 전직하면 갖고 있던 무기도 이 종류로 바뀌고, 그 뒤로는 이 무기만 나온다.
+// k: 공격력 배율, mods: 등급과 상관없이 늘 붙는 고유 성능, myth: Mythic 이름
+export const JOB_WEAPON = {
+  warrior: [
+    { name: '검과 방패', myth: '무너지지 않는 맹세', k: 0.92, mods: [['def', 'pct', 0.3]] },
+    { name: '양손대검', myth: '여명을 삼킨 대검', k: 1.18, mods: [['aspd', 'pct', 0.08]] },
+  ],
+  thief: [
+    { name: '쌍단검', myth: '달 없는 밤의 쌍둥이', k: 1, mods: [['cdmg', 'flat', 0.12]] },
+    { name: '활', myth: '바람보다 먼저 닿는 활', k: 1, mods: [['range', 'flat', 0.4]] },
+  ],
+  mage: [
+    { name: '원소 지팡이', myth: '세 폭풍의 심장', k: 1, mods: [['sdmg', 'flat', 0.08]] },
+    { name: '해골 지팡이', myth: '마지막 왕의 두개골', k: 1, mods: [['dotUp', 'flat', 0.2]] },
+  ],
+  cleric: [
+    { name: '홀', myth: '첫 기도의 홀', k: 1, mods: [['heal', 'pct', 0.12]] },
+    { name: '망치와 방패', myth: '새벽을 여는 망치', k: 1, mods: [['def', 'pct', 0.2]] },
+  ],
 };
 // 추가 옵션: [수치 이름, 표시, 최소, 최대, 방식]. 같은 옵션은 한 장비에 한 번만 붙는다.
 export const OPTS = [
   ['atk', '공격력', 0.03, 0.06, 'pct'], ['def', '방어력', 0.04, 0.09, 'pct'], ['hp', '최대 체력', 0.04, 0.08, 'pct'],
   ['mp', '최대 마나', 0.05, 0.12, 'pct'], ['crit', '치명타 확률', 0.01, 0.03, 'flat'], ['aspd', '공격 간격', -0.05, -0.02, 'pct'],
+];
+// 장신구 옵션. 치명타 확률과 공격 간격은 다른 장비와 같은 수치를 쓴다
+export const ACC_OPTS = [
+  ...OPTS.filter(o => o[0] === 'crit' || o[0] === 'aspd'),
+  ['cdmg', '치명타 피해', 0.05, 0.1, 'flat'], ['sdmg', '스킬 피해', 0.03, 0.06, 'flat'], ['cdr', '재사용 시간 감소', 0.02, 0.04, 'flat'],
+  ['mpr', '마나 회복', 0.08, 0.15, 'pct'], ['gold', '골드 획득', 0.08, 0.15, 'flat'], ['exp', '경험치 획득', 0.05, 0.1, 'flat'],
 ];
 // 무기 특수 효과. 옵션 개수는 GRADES.opts대로 등급마다 하나씩 늘고, 무기는 첫 옵션(basic개)만 기본 옵션, 나머지는 특수 효과다.
 // 그래서 Epic 1개, Elite 2개, Legendary 3개, Mythic 4개. k: 등급별 세기 배율(Normal → Mythic)
@@ -371,6 +406,7 @@ export const EFFECTS = {
   burn: { name: '화염', lo: 0.12, hi: 0.18, proc: true, mul: 0.3, dur: 3, col: '#ff8a3a', score: 0.6, text: '# 확률로 3초 동안 불태워 매초 30% 피해' },
   frost: { name: '서리', lo: 0.1, hi: 0.15, proc: true, dur: 2, col: '#bfe8ff', score: 0.4, text: '# 확률로 2초 동안 느리게 만듦' },
 };
+export const DROP_SLOT = { weapon: 0.4, armor: 0.35, acc: 0.25 };   // 떨어지는 장비의 부위 비율
 // 드롭: chance 확률로 하나가 나오고, 등급은 weights 비율(Normal → Mythic)로 정한다.
 export const DROPS = {
   mini: { chance: 0.3, weights: [50, 33, 13, 3.4, 0.5, 0.1] },   // 매 단계 두목
