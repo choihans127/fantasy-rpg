@@ -4,7 +4,7 @@ import { RUSH, BOSSES, rushPow, rushList, rushFloor, rushWeekly, rushFirst, give
 import { rushLoot, rollLoot } from './items.js';
 import { loadRush, saveRush } from './save.js';
 
-// 네 캐릭터가 함께 쓰는 기록 { best 이어서 잡은 가장 많은 수, time 그때까지 걸린 시간(초), who 그 캐릭터, week 마지막으로 싸운 주, wk 그 주에 잡은 가장 많은 수 }
+// 모든 캐릭터가 함께 쓰는 기록 { best 이어서 잡은 가장 많은 수, time 그때까지 걸린 시간(초), who 그 캐릭터, week 마지막으로 싸운 주, wk 그 주에 잡은 가장 많은 수 }
 // 다른 곳(의상, 업적)에서는 rush.best를 읽는다. 캐릭터를 지워도 남고, 줄어들지 않는다
 export const rush = loadRush();
 export const rushOpen = () => rushList(G.best).length >= RUSH.need;

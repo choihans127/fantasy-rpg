@@ -11,3 +11,6 @@ export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } 
   const act = all.filter(s => s.kind === 'a'), fill = (l, n) => Array.from({ length: n }, (_, i) => l[i]?.id || null), bar = [...fill(act.filter(s => !D.isBuff(s)), D.SLOTS), ...fill(act.filter(D.isBuff), D.BUFFS)];
   return { v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: EL, own: { [EL]: GROW(lv).fairy } } };
 }
+// 도감: 그 레벨까지 지나온 지역마다 몬스터 3단계, 보스 2단계까지 채웠다고 본다. C: js/codex.js, CX: none(없음) 또는 full(모두 끝까지)
+let cx = 0;
+export function fillCodex(C, lv, { bare = false, CX = '' } = {}) { if (bare || CX === 'none' || cx >= lv) return; for (const P of D.CODEX_PAGES) for (const e of P.list) if (CX === 'full') C.count(e.id, cx ? 0 : 1e4); else if (P.boss > cx && P.boss <= lv) C.count(e.id, D.CODEX.at[e.type][e.type === 'boss' ? 1 : 2]); cx = lv; }

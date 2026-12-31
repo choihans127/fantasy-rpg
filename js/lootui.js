@@ -47,7 +47,7 @@ const PLACES_OF = {
   Rush: { name: '보스 연속전', now: () => (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile, view: (n) => {
     const w = rushWeekly(G.lv), top = Math.max(RUSH.mile * 6, (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile);
     return { title: `${n}명 이어서 잡기`, sub: n <= rush.best ? '이미 받음' : `최고 기록 ${rush.best}명`, prev: n > RUSH.mile ? n - RUSH.mile : null, next: n < top ? n + RUSH.mile : null, tabs: [], loot: rushLoot(n, G.lv),
-      lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], ['매주, 잡은 보스마다', `${num(w.gold)} G · 강화석 ${w.stone}개`]], note: `장비와 속성석은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 한 주에 한 번 받습니다. 기록과 보상은 네 캐릭터가 함께 쓰고, 기록을 세운 캐릭터가 받습니다.` };
+      lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], ['매주, 잡은 보스마다', `${num(w.gold)} G · 강화석 ${w.stone}개`]], note: `장비와 속성석은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 한 주에 한 번 받습니다. 기록과 보상은 모든 캐릭터가 함께 쓰고, 기록을 세운 캐릭터가 받습니다.` };
   } },
   Raid: { name: '주간 레이드', now: () => bestTier(), view: (lv) => {
     const S = SETS[raidBoss(raidWeek()).set], i = RAID.tiers.indexOf(lv);

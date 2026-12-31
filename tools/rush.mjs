@@ -4,10 +4,11 @@
 const ctx = new Proxy({}, { get: (t, k) => k === 'createImageData' || k === 'getImageData' ? (...a) => { const [w, h] = a.slice(-2); return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h }; } : t[k] ?? (() => ({ addColorStop() {} })), set: (t, k, v) => (t[k] = v, true) });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => ctx, style: {} }) }; globalThis.Image = class {};
 globalThis.localStorage = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = String(v); }, removeItem(k) { delete this.d[k]; } };
-const D = await import('../js/data.js'), S = await import('../js/save.js'), { G, ...g } = await import('../js/game.js'), A = await import('../js/rush.js'), F = await import('../js/fairy.js'), L = await import('../js/guild.js'), { hero, GROW } = await import('./hero.mjs');
+const D = await import('../js/data.js'), S = await import('../js/save.js'), { G, ...g } = await import('../js/game.js'), A = await import('../js/rush.js'), F = await import('../js/fairy.js'), L = await import('../js/guild.js'), C = await import('../js/codex.js'), { hero, GROW, fillCodex } = await import('./hero.mjs');
 const opt = (k, v) => (process.argv.find(x => x.startsWith(k + '=')) || `=${v}`).split('=')[1], N = +opt('n', 3), EL = opt('fairy', 'fire');
 for (const k of ['hp', 'atk', 'grow', 'heal', 'limit']) if (opt(k, '')) D.RUSH[k] = +opt(k, '');   // 수치를 바꿔 가며 견줄 때
 function run(cls, lv, job, gr) {
+  fillCodex(C, lv);
   for (const x of D.LAB.list) L.lab[x.id] = GROW(lv).lab;
   S.put(0, { ...hero(cls, lv, job, gr, 0.6, { EL }), best: lv + 1 }); g.start(S.load(0)); if (!A.startRush()) return null; let n = 0, end = null;
   for (let t = 0; !end && t < 900; t += 1 / 30) { g.update(1 / 30); F.fairyTick(1 / 30); for (const e of G.events) { if (e.type === 'rushClear') n = e.n; if (e.type === 'rushEnd') end = e; } G.events.length = 0; }

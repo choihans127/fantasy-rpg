@@ -72,6 +72,19 @@ export function portrait(cv, key, part, arm) {
   if (arm !== undefined && sh) loadArm(key, arm).then(() => { const a = armOf(key, arm); if (a) cv.getContext('2d').drawImage(a.img, -x, -y); });
 }
 
+// 몬스터의 서 있는 모습을 빈 곳을 잘라 내고 캔버스 가운데에 크게 그린다(도감). dim: 아직 만나지 못한 몬스터의 그림자
+export function figure(cv, key, tint, dim) {
+  return getArt(key).then(() => {
+    const sh = sheetOf(key), s = sh ? cell(sh, { t: 0 }, tint) : null, src = s ? s.img : sprite(key, {}, tint).img, w = s ? s.w : src.width, h = s ? s.h : src.height;
+    const c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, w, h, 0, 0, w, h);
+    const p = g.getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const W = x1 - x0 + 1, H = y1 - y0 + 1, k = Math.min(2, cv.width / W, cv.height / H), o = cv.getContext('2d'); o.imageSmoothingEnabled = k < 1; o.clearRect(0, 0, cv.width, cv.height);
+    if (dim) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#39415f'; g.fillRect(0, 0, w, h); }
+    o.drawImage(c, x0, y0, W, H, Math.round((cv.width - W * k) / 2), Math.round(cv.height - H * k), Math.round(W * k), Math.round(H * k));
+  });
+}
+
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function rows(c, r, pal, x, y, flash) {
   for (let j = 0; j < r.length; j++) for (let i = 0; i < r[j].length; i++) {

@@ -136,3 +136,11 @@ import { CLASS_IDS as IDS, allSkills as skillsOf, isBuff, BUFF_SHORT, SHOP as ST
   const names = [...need].map(n => BUFF_SHORT[n]), miss = [...need].filter(n => BUFF_SHORT[n]?.length !== 2), same = names.filter((n, i) => n && names.indexOf(n) !== i);
   if (miss.length || same.length) console.log(`!! 버프 두 글자 이름(BUFF_SHORT) 빠짐: ${miss.join(', ') || '없음'} / 겹침: ${same.join(', ') || '없음'}`); else console.log(`버프 두 글자 이름 ${need.size}개 확인`);
 }
+// 몬스터 도감: 모두 채웠을 때의 효과와, 이름이 겹치거나 처치가 세어지지 않는 몬스터가 없는지
+import { CODEX, CODEX_PAGES, codexId, DUNGEONS as DGN, RAID_BOSSES, bossOf } from '../js/data.js';
+{
+  const L = CODEX_PAGES.flatMap(P => P.list), ids = L.map(e => e.id), sum = {}; for (const e of L) sum[e.gain[3]] = (sum[e.gain[3]] || 0) + e.gain[2] * CODEX.at[e.type].length;
+  console.log(`\n몬스터 도감 ${L.length}종, 모두 채우면: ` + Object.entries(sum).map(([k, v]) => `${k} +${(v * 100).toFixed(1)}%`).join('  '));
+  const boss = [...REGIONS.flatMap((_, i) => [bossOf(i * 5 + 5), bossOf(i * 5 + 125)]), ...DGN.map(D => D.boss), ...RAID_BOSSES], miss = [...Object.keys(MONSTERS).filter(k => !ids.includes(k)), ...boss.filter(B => !ids.includes(codexId({ def2: B }))).map(B => B.name)];
+  if (new Set(ids).size !== ids.length || miss.length) console.log('!! 도감에 겹치거나 빠진 것:', miss.join(', ') || '이름 겹침'); else console.log('도감에 빠진 몬스터 없음');
+}
