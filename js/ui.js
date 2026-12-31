@@ -39,7 +39,10 @@ export function initHud({ onReset }) {
   initGear();
   $('potHp').onclick = () => useItem('hp'); $('potMp').onclick = () => useItem('mp');
   $('rec').onclick = () => allocateRec();
-  $('menuClose').onclick = () => { $('menu').hidden = true; };
+  // 창 바깥(게임 화면)을 누르면 닫힌다. 창 안에서 누른 채 밖으로 끌고 나온 것은 닫기로 치지 않는다
+  const M = $('menu'); let outside = false;
+  M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
+  M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
   let armed = 0;
   $('reset').onclick = () => { if (Date.now() - armed < 3000) onReset(); else { armed = Date.now(); $('reset').textContent = '한 번 더 누르면 모든 진행이 지워집니다'; setTimeout(() => { $('reset').textContent = '처음부터 다시 시작'; }, 3000); } };
   const J = $('joy'), K = $('knob');
@@ -49,7 +52,7 @@ export function initHud({ onReset }) {
   J.addEventListener('pointermove', (e) => { if (J.hasPointerCapture(e.pointerId)) mv(e); });
   J.addEventListener('pointerup', end); J.addEventListener('pointercancel', end);
   const keys = {}, kj = () => { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); G.joy.on = !!(x || y); G.joy.x = x; G.joy.y = y; };
-  addEventListener('keydown', (e) => { keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) cast(G.bar[+e.key - 1]); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') M.hidden = true; keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) cast(G.bar[+e.key - 1]); });
   addEventListener('keyup', (e) => { keys[e.key] = 0; kj(); });
   hud();
 }
