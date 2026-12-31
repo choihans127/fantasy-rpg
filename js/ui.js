@@ -14,7 +14,7 @@ import { trialPane, trialFrame } from './trialui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Guild', 'Shop'];   // index.html의 tab○○, pane○○
+const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Guild', 'Shop', 'Set'];   // index.html의 tab○○, pane○○
 let toastT = 0;
 export function toast(msg, sec = 2.2) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000); }
 
@@ -24,7 +24,8 @@ const useSlot = (id) => { if (id && !cast(id)) tip(castWhy(id)); };
 let held = false, dirty = false;   // 메뉴를 누르고 있는 동안에는 다시 그리지 않는다. 그리면 누르던 버튼이 사라져 터치가 씹힌다
 let seen = 0;                      // 메뉴를 마지막으로 열었을 때 남아 있던 포인트
 
-export function startScreen(onPick, onBack) {   // onBack: 다른 캐릭터가 있을 때만 준다
+export function startScreen(onPick, onBack, onImport) {   // onBack: 다른 캐릭터가 있을 때만 준다. 없으면 그 자리에 불러오기를 둔다(새 휴대폰, 데이터를 지운 뒤)
+  $('startLoad').hidden = !!onBack; $('startLoad').onclick = onImport;
   $('back').hidden = !onBack; $('back').onclick = () => { $('start').hidden = true; onBack(); };
   let pick = null; $('start').hidden = false; $('cards').innerHTML = '';
   for (const id of CLASS_IDS) {
@@ -58,7 +59,7 @@ function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게
 let ready = false;
-export function initHud({ onReset, onSlots }) {
+export function initHud({ onReset, onSlots, onExport, onImport }) {
   if (ready) return resetView(); ready = true;
   $('hud').hidden = false;
   for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else if (!busy()) { $('menu').hidden = false; tab('Skill'); } };
@@ -87,6 +88,8 @@ export function initHud({ onReset, onSlots }) {
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
   $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', () => { for (const k in folds) if (k.startsWith(slotNow() + ':')) delete folds[k]; onReset(); }, true);
   $('toSlots').onclick = () => { M.hidden = true; onSlots(); };
+  $('saveOut').onclick = () => { $('saveMsg').textContent = `휴대폰의 다운로드 폴더에 저장합니다: ${onExport()}`; };
+  $('saveIn').onclick = onImport;
   // 조이스틱: 왼쪽 아래 넓은 곳 어디든 누르면 그 자리에 생기고, 떼면 제자리로 돌아간다
   const Z = $('joyZone'), J = $('joy'), K = $('knob'); let cx = 0, cy = 0;
   const mv = (e) => { let x = e.clientX - cx, y = e.clientY - cy; const l = Math.hypot(x, y), z = J.currentCSSZoom || 1, m = (J.offsetWidth / 2 - 12) * z; if (l > m) { x *= m / l; y *= m / l; } K.style.transform = `translate(${x / z}px,${y / z}px)`; G.joy.on = l > 8; G.joy.x = x / m; G.joy.y = y / m; };

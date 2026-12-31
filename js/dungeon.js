@@ -3,7 +3,7 @@ import { G, enterRun, reward, refill, emit } from './game.js';
 import { DUNGEON, DUNGEONS, ELEM, REGIONS, monStat, expNeed } from './data.js';
 
 export const dungeonOpen = () => G.lv >= DUNGEON.lv;
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };   // 휴대폰 시각으로 자정에 바뀐다
+export const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };   // 휴대폰 시각으로 자정에 바뀐다
 const weekday = () => new Date().getDay();
 export const openToday = (D, day = weekday()) => D.day === undefined || day === 0 || D.day === day;
 export const triesOf = (D, day = weekday()) => D.day === undefined ? DUNGEON.tries.stone : day === 0 ? DUNGEON.tries.sun : DUNGEON.tries.day;
