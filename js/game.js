@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, costAt, manaOf, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { fxTime, fallOf } from './fx.js';
@@ -58,7 +58,7 @@ export const shoot = (o) => G.shots.push({ who: cur, ...o });
 
 /* ----- 능력치: 기본값 + 수정치 목록(출처별로 넣고 뺀다) ----- */
 export function stat(name) {
-  const h = G.hero, base = derive(G.cls, G.lv, G.attr)[name];
+  const h = G.hero, base = derive(G.cls, G.lv, G.attr, G.job, G.tier)[name];
   let flat = 0, pct = 0;
   for (const m of h.mods) if (m.stat === name) { if (m.kind === 'flat') flat += m.value; else pct += m.value; }
   return (base + flat) * (1 + pct);
@@ -79,7 +79,8 @@ export function might(o = {}) {
   const proc = ((o.gear && (o.place || placeFor(G.eq, o.gear)) === 'weapon' ? o.gear : G.eq.weapon)?.fx || []).reduce((a, [id, v]) => a + (EFFECTS[id].proc ? v * EFFECTS[id].score : 0), 0);
   const weak = (Object.values(G.elem).reduce((a, b) => a + b, 0) * ELEM.up + (F ? FAIRY.weak[F[0]] : 0)) / n, active = Object.entries(G.sk).reduce((a, [id, lv]) => a + (id[1] === 'a' ? lv : 0), 0);
   const out = s.atk * (1 + Math.min(1, s.crit) * (s.cdmg - 1)) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * (1 / FAIRY.cd + FAIRY.big.worth / FAIRY.big.cd) : 0)) * (1 + weak) * more(MIGHT.out) * (s.mp * s.mpr) ** MIGHT.mana;
-  const live = s.hp * (1 + s.def / (30 + G.lv * 2)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
+  const wall = Object.entries(G.sk).reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
+  const live = (s.hp + wall) * (1 + s.def / (30 + G.lv * 2)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
 }
 // 지금 낀 것과 바꾸면 전투력이 오르는지. 가방의 ▲ 표시, 저절로 착용하기, 상점이 모두 이것을 쓴다
@@ -99,6 +100,8 @@ export function recommend(n) {
 /* ----- 스킬트리와 전직 ----- */
 let skillMap = {};   // 지금 직업으로 볼 수 있는 스킬 (id → 스킬)
 export const skillOf = (id) => skillMap[id];
+export const mpOf = (s) => costAt(s, G.cls, G.lv, G.job, G.tier);   // 지금 이 스킬에 드는 마나
+const shieldOf = (f) => f.by ? stat(f.by) * f.pct : stat('hp') * f.pct * stat('heal');
 export const jobInfo = () => jobOf(G.cls, G.job, G.tier);
 export const canJob = () => G.lv >= TIER_LV[G.tier + 1];   // 다음 전직을 할 수 있는지. 더 없으면 false
 function applySkills() {
@@ -459,20 +462,20 @@ function autoOrder() {
   const go = G.combo && on(nextLink(G.combo.id)), wait = go && cd(go) < G.combo.t ? go : null;
   const ok = list.filter(s => {
     if (s === wait || (s.link && on(skillMap[s.prev]))) return false;   // 연계 스킬은 앞 스킬부터 쓴다
-    if (wait && s.fx.type !== 'heal' && h.mp - s.mp < wait.mp) return false;
+    if (wait && s.fx.type !== 'heal' && h.mp - mpOf(s) < mpOf(wait)) return false;
     const b = on(nextLink(s.id)), c = b && on(nextLink(b.id)); if (!b) return true;
-    return !wait && cd(b) < LINK_T - 1 && (!c || cd(c) < LINK_T) && h.mp >= s.mp + b.mp;   // 끝까지 이어 쓸 수 있을 때 시작한다
+    return !wait && cd(b) < LINK_T - 1 && (!c || cd(c) < LINK_T) && h.mp >= mpOf(s) + mpOf(b);   // 끝까지 이어 쓸 수 있을 때 시작한다
   });
   return wait ? [wait, ...ok] : ok;
 }
 export function cast(id) {
-  const s = skillMap[id], h = G.hero; if (!s || !G.sk[id] || h.dead || G.cd[id] > 0 || h.mp < s.mp) return false;
+  const s = skillMap[id], h = G.hero; if (!s || !G.sk[id] || h.dead || G.cd[id] > 0 || h.mp < mpOf(s)) return false;
   const link = linked(s), f = { ...fxAt(s, G.sk[id], link), skill: true, name: s.name }, t = target(); if (link) f.mul *= 1 + stat('link');
   const col = f.col || jobInfo().fx, reach = Math.max(stat('range') * 1.25, 1.6);
   if (f.type === 'heal') mend(f.pct);
   else if (f.type === 'buff') { addBuff(s.name, f.dur, f); help(() => addBuff(s.name, f.dur, Object.fromEntries(['atk', 'def', 'crit', 'aspd', 'ls'].map(k => [k, (f[k] || 0) * PARTY_SHARE])))); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; if (f.pct) mend(f.pct); burst(h, f, col); }
-  else if (f.type === 'shield') { h.shield = stat('hp') * f.pct * stat('heal'); h.shieldT = f.dur; help(() => { const q = G.hero; q.shield = Math.max(q.shield, stat('hp') * f.pct * PARTY_SHARE); q.shieldT = f.dur; }); show(s.name, h, { r: 1.4, col, follow: true }); }
+  else if (f.type === 'shield') { const own = shieldOf(f), give = f.by && own * PARTY_SHARE; h.shield = own; h.shieldT = f.dur; help(() => { const q = G.hero; q.shield = Math.max(q.shield, give || stat('hp') * f.pct * PARTY_SHARE); q.shieldT = f.dur; }); show(s.name, h, { r: 1.4, col, follow: true }); }
   else if (f.type === 'summon') { G.pets = Array.from({ length: f.n }, (_, k) => ({ x: h.x, y: h.y, side: k ? 1 : -1, t: f.dur, mul: f.mul, slow: f.slow, acd: 0.3 + k * 0.3, swing: 0, flip: false, back: false, moving: false })); show(s.name, h, { r: 1.8, col }); }
   else {
     if (!t) return false; const d = dist(t, h);
@@ -489,14 +492,14 @@ export function cast(id) {
   const n = link ? G.combo.n + 1 : 1;
   if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }
   if (nextLink(id)) G.combo = { id, t: LINK_T, n }; else if (link) G.combo = null;
-  G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= s.mp; h.swing = 0.25; emit('cast', { name: s.name }); return true;
+  G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; emit('cast', { name: s.name }); return true;
 }
 
 // 방금 cast가 실패한 이유
 export function castWhy(id) {
   const s = skillMap[id], h = G.hero, t = target(); if (!s || h.dead) return '';
   if (G.cd[id] > 0) return `${s.name}: ${Math.ceil(G.cd[id])}초 뒤에 쓸 수 있습니다`;
-  if (h.mp < s.mp) return `마나가 부족합니다 (${Math.floor(h.mp)}/${s.mp})`;
+  if (h.mp < mpOf(s)) return `마나가 부족합니다 (${Math.floor(h.mp)}/${mpOf(s)})`;
   if (s.fx.type === 'dash' && t && dist(t, h) <= 6) return '적에게 가는 길이 막혀 있습니다';
   return s.fx.at === 'self' ? '가까이에 적이 없습니다' : '적이 너무 멉니다';
 }
@@ -522,7 +525,7 @@ function updatePet(p, dt) {
 function heroTick(dt) {
   const h = G.hero, lead = manual(), auto = G.auto || !lead; if (G.party) h.max = stat('hp');
   for (const k in G.cd) G.cd[k] = Math.max(0, G.cd[k] - dt);
-  h.hp = Math.min(stat('hp'), h.hp + stat('hp') * stat('regen') * dt); h.mp = Math.min(stat('mp'), h.mp + stat('mp') * 0.05 * stat('mpr') * dt);
+  h.hp = Math.min(stat('hp'), h.hp + stat('hp') * stat('regen') * dt); h.mp = Math.min(stat('mp'), h.mp + stat('mp') * manaOf(G.cls).rate * stat('mpr') * dt);
   for (const b of h.buffs) { b.t -= dt; if (b.t <= 0) h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === b.name)); }
   h.buffs = h.buffs.filter(b => b.t > 0);
   for (const k in G.scr) if (G.scr[k] > 0 && (G.scr[k] = Math.max(0, G.scr[k] - dt)) === 0) applyScr();
@@ -551,7 +554,7 @@ function heroTick(dt) {
       if (f.taunt && G.party && !linked(s) && t.foc === h && t.tnt > G.time + 1) continue;   // 이미 나를 노리고 있으면 도발이 끊길 때까지 아껴 둔다
       if (f.type === 'heal' && h.hp > stat('hp') * 0.6 && !(G.party && G.party.some(p => !p.hero.dead && p.hero.hp < p.hero.max * 0.6))) continue;
       if (f.type === 'buff' && d > 5) continue;
-      if (f.type === 'shield' && (d > 3 || h.shield > 0)) continue;
+      if (f.type === 'shield' && (f.by ? d > 6 : d > 3 || h.shield > 0)) continue;   // 마나로 만드는 보호막은 남아 있어도 새로 채운다
       if (f.type === 'summon' && (d > 8 || G.pets.length)) continue;
       if (f.type === 'trap' && G.traps.length > 1) continue;
       if (f.type === 'dash' && range > 2) continue;   // 원거리 직업은 일부러 붙지 않는다
