@@ -635,3 +635,59 @@ export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 �
 }
 export const isBossStage = (stage) => stage % BOSS_EVERY === 0;
 export const bossOf = (stage) => BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length];
+
+/* ===== 속성과 요일 던전 ===== */
+// 속성마다 약점(weak)이 하나씩 있다. 물 > 불 > 바람 > 땅 > 물, 빛과 어둠은 서로 약하다
+export const ELEMENTS = {
+  fire: { name: '불', col: '#ff8a4a', weak: 'water' }, water: { name: '물', col: '#6ab4ff', weak: 'earth' }, wind: { name: '바람', col: '#8af0b0', weak: 'fire' },
+  earth: { name: '땅', col: '#dcae66', weak: 'wind' }, light: { name: '빛', col: '#fff0a0', weak: 'dark' }, dark: { name: '어둠', col: '#c08aff', weak: 'light' },
+};
+// 지역의 속성. 그 지역 몬스터와 보스가 모두 이 속성이다. 새 지역을 더하면 여기에도 적는다
+export const REGION_EL = {
+  '바람 초원': 'wind', '속삭이는 숲': 'earth', '붉은 황무지': 'earth', '서리 설원': 'water', '잊힌 묘지': 'dark', '독안개 늪': 'water',
+  '수정 갱도': 'earth', '잿불 화산': 'fire', '달빛 고목숲': 'light', '망령의 성채': 'dark', '얼음 협곡': 'wind', '용의 둥지': 'fire',
+  '산호 해안': 'water', '모래 왕릉': 'light', '하늘 절벽': 'wind', '식인 정원': 'earth', '거인의 미궁': 'earth', '태엽 공방': 'fire',
+  '핏빛 사원': 'dark', '무너진 천공섬': 'light', '심해 궁전': 'water', '악몽의 서재': 'dark', '별무덤': 'light', '세계의 끝': 'dark',
+};
+export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으면 undefined(약점 없음)
+// 속성 힘: 속성석으로 올린다. 그 속성에 약한 몬스터에게 주는 피해가 단계마다 up만큼 는다
+// 속성석은 1~5등급. 속성 힘은 per단계마다 한 등급 높은 속성석이 든다(1~2단계 1등급, …, 9~10단계 5등급). 낮은 등급 merge개는 위 등급 1개와 같다
+export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
+export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
+// 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
+// 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
+export const DUNGEON = { lv: 20, stepLv: 5, hp: 1.3, atk: 1.1, tries: { day: 3, sun: 1, stone: 2 }, count: 20, limit: 180, exp: 20, expCap: 0.1, gold: 40, gem: (step) => 5 + (step - 1) % 4, gemGrade: (step) => Math.min(ELEM.grades, 1 + Math.floor((step - 1) / 4)), stone: (lv) => 8 + Math.floor(lv / 10) };
+Object.assign(MONSTERS, {
+  dFire1: { name: '불꽃 정령', art: 'wisp', tint: '#ff8a3a', hp: 0.85, atk: 0.9, spd: 1.8, fly: 6, shot: { r: 3.6, col: '#ffb060' } },
+  dFire2: { name: '화로 임프', art: 'imp', tint: '#d8402a', hp: 1.0, atk: 1.1, spd: 2.2 },
+  dWater1: { name: '물방울 슬라임', art: 'slime', tint: '#4a9af0', hp: 1.1, atk: 0.9, spd: 1.6, chill: 1 },
+  dWater2: { name: '여울비늘 파수병', art: 'lizard', tint: '#3a80c8', hp: 1.1, atk: 1.1, spd: 2.1 },
+  dWind1: { name: '돌개 정령', art: 'wisp', tint: '#7ae0a8', hp: 0.85, atk: 0.9, spd: 2.0, fly: 6, shot: { r: 3.6, col: '#b0ffd0' } },
+  dWind2: { name: '바람갈기 늑대', art: 'wolf', tint: '#5aa87a', hp: 0.95, atk: 1.1, spd: 2.7, charge: 1 },
+  dEarth1: { name: '땅굴 멧돼지', art: 'boar', tint: '#a07a48', hp: 1.1, atk: 1.0, spd: 1.8, charge: 1 },
+  dEarth2: { name: '진흙 골렘', art: 'golem', tint: '#a87c50', hp: 1.15, atk: 1.2, spd: 1.3, def: 1.4 },
+  dLight1: { name: '빛무리 정령', art: 'wisp', tint: '#f8e07a', hp: 0.85, atk: 0.9, spd: 1.8, fly: 6, shot: { r: 3.6, col: '#fff0a0' } },
+  dLight2: { name: '회랑의 수호기사', art: 'knight', tint: '#d8c078', hp: 1.1, atk: 1.1, spd: 1.7, def: 1.4 },
+  dDark1: { name: '그믐 해골병', art: 'skel', tint: '#6a4a90', hp: 1.0, atk: 1.1, spd: 2.0 },
+  dDark2: { name: '밤그림자', art: 'ghost', tint: '#6a4ab0', hp: 0.9, atk: 0.9, spd: 1.8, fly: 5, shot: { r: 3.6, col: '#c08aff' } },
+  dStone1: { name: '광맥 도둑', art: 'goblin', tint: '#b0a060', hp: 1.0, atk: 1.1, spd: 2.1 },
+  dStone2: { name: '별쇠 골렘', art: 'golem', tint: '#6a88b8', hp: 1.15, atk: 1.2, spd: 1.3, def: 1.4 },
+});
+// day: 여는 요일(0 일요일). 일요일에는 속성 던전이 모두 열리고, day가 없으면 매일 열린다
+// base: 바탕이 되는 지역 번호(나무·바위 그림을 함께 쓴다), look: 그 지역에서 바꾸는 색, boss: BOSSES와 같은 모양 + hue(보스 그림의 색 바꾸기, CSS filter)
+export const DUNGEONS = [
+  { id: 'dark', day: 1, name: '달 없는 무덤', base: 4, look: { g1: '#443e5c', g2: '#4c4664', sp: '#342e4a', sky: '#08060f' }, mons: ['dDark1', 'dDark2'],
+    boss: { name: '그믐의 묘왕', tag: '묘왕의', kind: 'dDark1', tint: '#8a5ad0', hue: 'hue-rotate(235deg) saturate(1.7)', col: '#c08aff', cd: 4, skills: [{ t: 'slam', r: 2.6, wait: 1.1, mul: 1.6 }, { t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'summon', n: 2 }] } },
+  { id: 'fire', day: 2, name: '타오르는 제단', base: 7, look: {}, mons: ['dFire1', 'dFire2'],
+    boss: { name: '제단의 불지기', tag: '불지기의', kind: 'dFire2', fire: true, tint: '#ff5a2a', hue: '', col: '#ff8a3a', cd: 4, skills: [{ t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'leap', r: 1.8, wait: 1, mul: 1.6 }] } },
+  { id: 'water', day: 3, name: '가라앉은 신전', base: 10, look: { g1: '#5a9ab8', g2: '#64a4c0', sp: '#4684a4', dirt: '#b8a880', stone: '#a8b4c0', water: '#2a6ac0', sky: '#081a2c', water_: 0.3 }, mons: ['dWater1', 'dWater2'],
+    boss: { name: '신전을 채운 물살', tag: '물살의', kind: 'dWater1', tint: '#3a8af0', hue: 'hue-rotate(50deg)', col: '#6ab4ff', cd: 4.5, skills: [{ t: 'slam', r: 2.8, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] } },
+  { id: 'wind', day: 4, name: '하늘마루 벼랑', base: 0, look: { g1: '#7ab88a', g2: '#84c294', sp: '#649f78', sky: '#7ab0d8', edge: '#6a6a78' }, mons: ['dWind1', 'dWind2'],
+    boss: { name: '폭풍을 탄 갈기', tag: '폭풍의', kind: 'dWind2', tint: '#4ad08a', hue: 'hue-rotate(-70deg)', col: '#8af0b0', cd: 3.8, skills: [{ t: 'leap', r: 1.8, wait: 0.9, mul: 1.6 }, { t: 'rain', n: 4, r: 1.3, wait: 1.1, mul: 1.5 }] } },
+  { id: 'light', day: 5, name: '새벽빛 회랑', base: 3, look: { g1: '#e8dcb8', g2: '#f0e6c6', sp: '#d0c098', dirt: '#c8a868', stone: '#c8bc98', water: '#8ac8e8', sky: '#4a3a30' }, mons: ['dLight1', 'dLight2'],
+    boss: { name: '새벽의 심판관', tag: '심판관의', kind: 'dLight2', tint: '#ffe08a', hue: 'hue-rotate(140deg) brightness(1.3)', col: '#fff0a0', cd: 4, skills: [{ t: 'slam', r: 2.8, wait: 1.1, mul: 1.6 }, { t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }] } },
+  { id: 'earth', day: 6, name: '뿌리 깊은 땅굴', base: 2, look: { g1: '#8a6a48', g2: '#927250', sp: '#70543a', dirt: '#6a4c34', water: '#4a7a6a', sky: '#140c08', lava: false }, mons: ['dEarth1', 'dEarth2'],
+    boss: { name: '땅굴의 늙은 뿌리', tag: '늙은뿌리의', kind: 'dEarth2', art: 'treant', tint: '#c08a4a', hue: 'hue-rotate(-170deg) saturate(.8)', col: '#dcae66', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.2, mul: 1.7 }, { t: 'summon', n: 2 }] } },
+  { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
+    boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
+];

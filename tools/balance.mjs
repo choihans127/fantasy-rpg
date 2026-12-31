@@ -90,6 +90,12 @@ REGIONS.forEach((R, i) => {
     return `${K.name} ${hits.toFixed(1)}/${(hit / s.hp * 100).toFixed(1)}%${['shot', 'venom', 'chill', 'charge'].filter(t => K[t]).map(t => ({ shot: ' 원거리', venom: ' 독', chill: ' 둔화', charge: ' 돌진' })[t]).join('')}`; }).join('  |  '));
 });
 
+// 요일 던전: 단계마다 보상과, 속성 힘을 끝까지 올리는 데 걸리는 주
+import { DUNGEON, ELEM, REGION_EL } from '../js/data.js';
+console.log('\n요일 던전 (한 번 깼을 때): 단계(몬스터 레벨) 속성석/강화석');
+for (const s of [1, 4, 5, 9, 13, 17, 21]) { const lv = DUNGEON.lv + (s - 1) * DUNGEON.stepLv; console.log(`${s}단계(Lv.${lv})  ${DUNGEON.gemGrade(s)}등급 ${DUNGEON.gem(s)}개 / ${DUNGEON.stone(lv)}개`); }
+{ const week = DUNGEON.tries.day + DUNGEON.tries.sun; console.log(`속성 하나를 끝까지, 주 ${week}번: ` + [1, 5, 9, 13, 17].map(s => { let c = 0; for (let n = 1; n <= ELEM.max; n++) c += ELEM.cost(n) * ELEM.merge ** (ELEM.grade(n) - DUNGEON.gemGrade(s)); return `${s}단계만 돌면 ${(c / DUNGEON.gem(s) / week).toFixed(1)}주`; }).join(', ')); }
+{ const no = REGIONS.filter(R => !REGION_EL[R.name]).map(R => R.name); if (no.length) console.log('속성이 없는 지역(data.js의 REGION_EL에 적는다):', no.join(', ')); }
 // 무한의 탑: 층마다 몬스터 레벨, 사냥터 몬스터에 곱하는 배율, 처음 깰 때 보상 (내 레벨 = 몬스터 레벨일 때 레벨업 필요량의 %)
 import { TOWER, towerLv, towerPow, towerBoss, towerReward } from '../js/data.js';
 console.log('\n무한의 탑: 층 / 몬스터 레벨 / 체력 배율 / 공격 배율 / 골드 / 경험치(레벨업의 %)');
