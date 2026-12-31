@@ -1,5 +1,5 @@
 // 장비 탭과 드롭 알림
-import { G, wear, sellItem, weakItems, toggleLock, preview, enhance, enhCost, canEnhance } from './game.js';
+import { G, wear, sellItem, weakItems, toggleLock, preview, might, better, enhance, enhCost, canEnhance } from './game.js';
 import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, RAID, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { power, placeFor, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
@@ -25,7 +25,8 @@ function diffHtml(it, now, place) {
     const d = to[k] - now[k], v = u === 1 ? +(d * 100).toFixed(1) : u ? +d.toFixed(2) : Math.round(d); if (!v) return '';
     return `<i class="${(d > 0) !== !!low ? 'up' : 'down'}">${n} ${v > 0 ? '+' : '−'}${num2(Math.abs(v))}${u === 1 ? '%' : u === 2 ? '초' : u === 3 ? '칸' : ''}</i>`;
   }).join('');
-  return `<small class="cmp"><span>착용하면</span>${l || '수치 변화 없음'}</small>`;
+  const p = might({ gear: it, place }) - might();
+  return `<small class="cmp"><b class="mt ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">전투력 ${p ? (p > 0 ? '▲ ' : '▼ ') + num(Math.abs(p)) : '그대로'}</b><span>착용하면</span>${l || '수치 변화 없음'}</small>`;
 }
 const num2 = (n) => n.toLocaleString();
 function lockBtn(it) {
@@ -67,8 +68,8 @@ function tile({ id, name }) {
   b.onclick = () => { sel = id; openWin({ worn: true }); }; return b;
 }
 // 가방의 아이템 한 칸
-function cell(it) {
-  const b = document.createElement('button'), up = power(it) > power(G.eq[placeFor(G.eq, it)]); b.className = 'cell' + (it.g === MYTHIC ? ' mythCard' : ''); b.style.setProperty('--g', GRADES[it.g].col);
+function cell(it, now) {
+  const b = document.createElement('button'), up = better(it, undefined, now); b.className = 'cell' + (it.g === MYTHIC ? ' mythCard' : ''); b.style.setProperty('--g', GRADES[it.g].col);
   b.setAttribute('aria-label', `${GRADES[it.g].name} ${it.name}${up ? ', 더 강함' : ''}${it.lock ? ', 잠김' : ''}`);
   b.innerHTML = `${pic(it)}<span>Lv.${it.lv}</span>${up ? '<i class="up">▲</i>' : ''}${it.lock ? '<i class="lock"></i>' : ''}`;
   b.onclick = () => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = placeFor(G.eq, it); openWin({ it }); }; return b;
@@ -110,8 +111,8 @@ export function gearPane() {
   $('worn').replaceChildren(drawBody(), ...PLACES.map(tile));
   $('gOnly').children[1].textContent = `${SLOT[slot]}만`;
   $('invLabel').textContent = `가방 ${G.inv.length}/${GEAR.bagMax}`;
-  const list = G.inv.filter(it => !only || it.slot === only).sort((a, b) => b.g - a.g || power(b) - power(a)), blank = () => { const d = document.createElement('div'); d.className = 'cell'; return d; };
-  $('inv').replaceChildren(...list.map(cell), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank));
+  const now = might(), list = G.inv.filter(it => !only || it.slot === only).sort((a, b) => b.g - a.g || power(b) - power(a)), blank = () => { const d = document.createElement('div'); d.className = 'cell'; return d; };
+  $('inv').replaceChildren(...list.map(it => cell(it, now)), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank));
   drawWin();
   $('sellWeak').disabled = !weakItems().length;
 }
