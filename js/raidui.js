@@ -46,14 +46,17 @@ export function raidPane(box) {
   sw.append(row1, el('div', '', setList(want.set)), row2);
   if (raid.frag >= RAID.swap) sw.append(el('p', 'tNote', `조각 ${RAID.swap}개를 ${pieceName(want)}와 바꿉니다. 받을 캐릭터를 고르세요.`), givers((i, s) => ask('조각을 바꿀까요?', `조각 ${RAID.swap}개 → ${SETS[want.set].name} ${kindName(want.kind)}\n받는 캐릭터: ${nameOf(s)}`, '바꾸기', () => { if (trade(want.set, want.kind, i)) toast('가방에 넣었습니다', 1.5); raidPane(box); })));
   else sw.append(el('p', 'tNote', `세트 장비가 나오지 않은 주에 조각을 받습니다. ${RAID.swap}개를 모으면 원하는 세트 장비로 바꿉니다.`));
-  box.append(sw, el('p', 'tNote', `레벨 ${RAID.lv} 이상인 캐릭터가 모두 함께 싸웁니다(${RAID.min}명부터). 한 명을 조작하고 나머지는 스스로 싸우며, 왼쪽 얼굴을 누르면 조작할 캐릭터가 바뀝니다. 빨간 표시는 보스가 노리는 캐릭터이고, 기사와 성기사의 도발 스킬로 자신을 노리게 할 수 있습니다. 한 주에 한 번 이길 수 있고, 져도 다시 도전할 수 있습니다. 레이드에서 쓴 물약은 줄지 않습니다. 세트는 ${GRADES[SET_GRADE].name} 등급으로 나오고 장비 탭에서 조각으로 Mythic까지 올릴 수 있습니다. Mythic만으로 채운 단계는 세트 효과가 ${Math.round((SET_MYTH - 1) * 100)}% 강해집니다. 오른손과 왼손은 둘 다 껴야 1개로 칩니다.`));
+  box.append(sw, el('p', 'tNote', `레벨 ${RAID.lv} 이상인 캐릭터가 모두 함께 싸웁니다(${RAID.min}명부터). 한 명을 조작하고 나머지는 스스로 싸우며, 왼쪽 얼굴을 누르면 조작할 캐릭터가 바뀝니다. 보스가 노리는 캐릭터는 보스 체력바 아래에 나오고, 기사와 성기사의 도발 스킬로 자신을 노리게 할 수 있습니다. 한 주에 한 번 이길 수 있고, 져도 다시 도전할 수 있습니다. 레이드에서 쓴 물약은 줄지 않습니다. 세트는 ${GRADES[SET_GRADE].name} 등급으로 나오고 장비 탭에서 조각으로 Mythic까지 올릴 수 있습니다. Mythic만으로 채운 단계는 세트 효과가 ${Math.round((SET_MYTH - 1) * 100)}% 강해집니다. 오른손과 왼손은 둘 다 껴야 1개로 칩니다.`));
 }
 /* ----- 전투 중의 파티 ----- */
 let shown = null;
+// 보스가 노리는 캐릭터의 이름. 같은 직업이 둘이면 왼쪽 얼굴의 순서를 붙인다
+const aimName = (i) => { const job = (p) => jobOf(p.cls, p.job, p.tier).name, l = team(), n = job(l[i]); return l.filter(p => job(p) === n).length > 1 ? `${n} (${i + 1}번)` : n; };
 export function partyFrame() {
-  const P = $('party'); P.hidden = !G.party; if (!G.party) { shown = null; return; }
+  const P = $('party'), A = $('bossAim'), foc = G.boss?.foc; P.hidden = !G.party; A.hidden = !G.party || !foc || !!foc.dead; if (!G.party) { shown = null; return; }
   if (shown !== G.party) { shown = G.party; P.replaceChildren(...G.party.map((p, i) => { const b = el('button', ''); b.append(face(p), el('i', '', '<u></u>')); b.setAttribute('aria-label', `${nameOf(p)} 조작`); b.onclick = () => takeLead(i); return b; })); }
-  team().forEach((p, i) => { const b = P.children[i], h = p.hero; b.setAttribute('aria-pressed', p === G); b.classList.toggle('down', !!h.dead); b.classList.toggle('aim', !h.dead && !!G.boss && G.boss.foc === h); b.querySelector('u').style.width = Math.max(0, h.hp / (h.max || 1) * 100) + '%'; });
+  if (!A.hidden) { const t = `노리는 캐릭터: ${aimName(team().findIndex(p => p.hero === foc))}`; if (A.textContent !== t) A.textContent = t; }
+  team().forEach((p, i) => { const b = P.children[i], h = p.hero; b.setAttribute('aria-pressed', p === G); b.classList.toggle('down', !!h.dead); b.querySelector('u').style.width = Math.max(0, h.hp / (h.max || 1) * 100) + '%'; });
 }
 export function raidEvent(e) {
   if (e.type === 'raidWin') { toast('주간 레이드 승리!', 2.5); setTimeout(() => openTab('Trial', 'Raid'), 1200); }
