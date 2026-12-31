@@ -59,8 +59,8 @@ export const CLASSES = {
     jobs: [
       { name: '기사', role: '방어 · 반격', desc: '단단한 방패로 버티며, 맞을 때마다 되받아친다.', pal: { h: '#dfe6f0', c: '#3f66b0', d: '#28417a' }, fx: '#9ac4ff',
         grow: { hp: 1.35, mp: 1.32 },
-        trait: { name: '되갚는 힘', short: '반격', counter: 0.06, max: 10, t: 10, big: 8, pip: '#ffd27a', worth: { out: 1.08 }, text: '맞거나 막을 때마다 반격의 힘이 {max}번까지 쌓인다. 재사용 시간이 {big}초 이상인 공격 스킬이 모두 써서, 하나마다 피해가 {counter}% 커진다.' },
-        bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
+        trait: { name: '되갚는 힘', short: '반격', counter: 0.1, max: 10, t: 10, big: 8, pip: '#ffd27a', worth: { out: 1.12 }, text: '맞거나 막을 때마다 반격의 힘이 {max}번까지 쌓인다. 재사용 시간이 {big}초 이상인 공격 스킬이 모두 써서, 하나마다 피해가 {counter}% 커진다.' },
+        bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2], ['atk', 'pct', 0.08]],
         skills: [
           { name: '방패 강타', lv: 50, cd: 6, mp: 16, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 2.8, stun: 2, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
           { name: '수호의 방패', lv: 56, cd: 18, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
@@ -72,7 +72,7 @@ export const CLASSES = {
           { name: '불굴', lv: 60, mods: [['hp', 'pct', 0.04], ['regen', 'flat', 0.001]] },
         ],
         next: [{ name: '성벽지기', role: '방어 · 제압', desc: '돌진으로 적을 묶고 성벽처럼 버티며 주변을 무너뜨린다.', fx: '#bcd8ff',
-          bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.15]],
+          bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.15], ['atk', 'pct', 0.05]],
           skills: [
             { name: '방벽 돌진', lv: 80, cd: 12, mp: 20, desc: '적에게 돌진해 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'dash', mul: 3.6, stun: 1.5, taunt: 8 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
             { name: '무쇠 파동', lv: 88, cd: 12, mp: 24, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 3.2, slow: 3 }, up: [{ r: 0.4 }, { guard: 0.2, guardT: 6 }], link: [{ mul: 0.4 }, { stun: 1 }] },
@@ -962,6 +962,7 @@ export const TOWER = {
   count: 12, limit: 60,           // 보통 층: 이만큼을 제한 시간(초) 안에 모두 잡는다
   mini: 5, big: 10, bossLimit: 90, guards: 4,   // 5층마다 두목, 10층마다 지역 보스. 부하 수
   hp: 1.3, atk: 1.15, grow: 0.25,   // 같은 레벨 사냥터 몬스터에 곱하는 배율. 층이 오를수록 √층에 비례해 더 세진다(towerPow)
+  late: 0.05, lateAt: 90,   // lateAt층을 넘으면 한 층마다 배율에 late를 더 더한다. 120레벨이 두 배 높은 몬스터까지 이기지 않게
   heal: 0.4,                      // 층을 깨면 회복하는 체력과 마나
   gold: 30, exp: 15, expCap: 0.05,   // 보상: 그 층 몬스터 n마리 몫. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
   gem: { mini: 5, big: 2, grade: (f) => Math.min(ELEM.grades, 2 + Math.floor((f - 1) / 20)) },   // 속성석: 두목 층은 한 속성(불부터 차례로)으로 n개, 보스 층은 여섯 속성 모두 n개씩. 20층마다 등급이 오른다
@@ -975,7 +976,7 @@ const towerFloor = (g, stone, edge, sky) => ({ name: '무한의 탑', disc: 9.5,
 const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06')];
 export const towerLv = (f) => TOWER.lv + f - 1;
 export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 두목, 2 지역 보스
-export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1);
+export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1) + TOWER.late * Math.max(0, f - TOWER.lateAt);
 export const towerZone = (f) => Math.floor((f - 1) / 10);
 export const towerRegion = (f) => TOWER_FLOORS[towerZone(f) % TOWER_FLOORS.length];
 export const towerGear = (f) => [null, TOWER.gear.mini, TOWER.gear.big][towerBoss(f)];   // 장비 등급 비율. 보통 층은 null
@@ -1160,7 +1161,7 @@ export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화
 export const RAID = {
   lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
   tiers: [50, 60, 70, 80, 90, 100, 110, 120],   // 고를 수 있는 난이도 = 보스 레벨
-  limit: 180, hp: (lv) => (135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013) * (lv < POW.at[0] ? 1.1 : 1.21) * (1 + Math.min(0.16, (lv - 50) * 0.008)), atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더, 갈래의 특성만큼 모두 10% 더, 각인석만큼 70레벨까지 차츰 16% 더
+  limit: 180, hp: (lv) => (135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013) * (lv < POW.at[0] ? 1.1 : 1.21) * (1 + Math.min(0.16, (lv - 50) * 0.008)) * (RAID.fresh.includes(lv) ? 1.04 : 0.95), fresh: [50, 60, 80, 120], atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더, 갈래의 특성만큼 모두 10% 더, 각인석만큼 70레벨까지 차츰 16% 더. fresh: 새 전직 스킬을 막 배워 캐릭터가 앞서는 레벨이라 4% 더, 나머지는 5% 덜
   gold: 60, stone: (lv) => 30 + (lv - 50), gear: [0, 0, 50, 32, 15, 3],   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석, 자기 직업 장비 하나의 등급 비율
   chance: (lv) => 0.3 + (lv - 50) * 0.005,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65%)
   frag: (lv) => 5 + Math.floor((lv - 50) / 20), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)
