@@ -3,7 +3,7 @@
 // slot: 부위(data.js의 SLOT_NAME). 끼는 칸(PLACES)은 11개이고 반지와 귀걸이는 칸이 둘이다
 import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, MYTHIC, SHOP, bossOf, modText } from './data.js';
 
-const SLOTS = Object.keys(DROP_SLOT);
+export const GEAR_SLOTS = Object.keys(DROP_SLOT);   // 장비 부위 9종
 export const isAcc = (slot) => slot === 'ring' || slot === 'ear';
 export const placesOf = (slot) => PLACES.filter(p => p.slot === slot).map(p => p.id);
 export const newEq = () => Object.fromEntries(PLACES.map(p => [p.id, null]));
@@ -64,7 +64,7 @@ export function addSpecial(it) {
 // 보스를 잡았을 때. 안 나오면 null
 export function rollDrop(cls, stage, heroLv, big, job = -1) {
   const d = big ? DROPS.boss : DROPS.mini; if (Math.random() >= d.chance) return null;
-  const slot = SLOTS[rollGrade(SLOTS.map(k => DROP_SLOT[k]))];
+  const slot = GEAR_SLOTS[rollGrade(GEAR_SLOTS.map(k => DROP_SLOT[k]))];
   return makeItem(cls, slot, Math.min(stage, heroLv), rollGrade(d.weights), stage, job);
 }
 export const shopList = (cls, slot, job = -1) => slot === 'armor' ? SHOP.armor : slot !== 'weapon' ? SHOP.parts : job >= 0 ? SHOP.jobWeapon[cls][job] : SHOP.weapon[cls];
