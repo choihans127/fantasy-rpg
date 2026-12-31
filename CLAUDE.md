@@ -51,6 +51,8 @@
   세는 것을 더하면 `js/game.js`의 `tally(이름)`를 부르고 `FEAT`나 `DAILY`에 같은 id를 적는다. 새 종류의 보상은 `featPrize`, `js/quest.js`의 `ONCE`, `js/questui.js`의 `prizeText`에 더한다. 저장할 때 함께 저장해야 하는 공용 기록은 `js/save.js`의 `onSave`에 넣는다.
 - 몬스터 도감: 캐릭터와 따로 저장해 모든 캐릭터가 함께 쌓고 받는다(`js/codex.js`, 수치는 `js/data.js`의 `CODEX`). `kill()`이 화면, 뒤에서 도는 던전과 탑, 레이드의 처치를 모두 세고, 자리 비움은 절반만 센다. 효과는 `applyLab()`에서 길드 연구와 함께 넣는다.
   지역, 던전, 레이드 보스를 더하면 `CODEX_PAGES`에 저절로 들어온다. 처치 수는 몬스터의 `MONSTERS` 이름, 지역 보스는 지역 번호로 저장하니 이미 있는 것의 이름과 순서를 바꾸지 않는다. 빠진 몬스터는 `tools/balance.mjs`가 알려 준다.
+- 의상: 능력치 없이 겉모습만 바꾼다. 콘셉트마다 2차 갈래별로 한 벌씩이고 갈래끼리 모양이 달라야 한다. 얻은 의상은 모든 캐릭터가 함께 쓰고(`js/fit.js`, 저장 이름 `fantasy-rpg-fits`) 입는 것은 캐릭터마다 고른다(`G.fit`). 목록과 이름은 `js/data.js`의 `FITS`, 얻는 조건은 `js/fit.js`의 `GOAL`(값이 있으면 상점에서 산다), 그림은 `tools/sprites/outfits.mjs`(이름은 `fit-콘셉트-직업-갈래`).
+  손에 든 무기는 착용한 장비를 따라간다. 그림은 입었거나 의상 창을 열 때만 받는다. 캐릭터를 그릴 때는 `heroKey`가 아니라 `lookKey(캐릭터)`와 `portraitOf()`를 쓴다. 그림이 없는 직업은 의상 창에 나오지 않고 원래 옷으로 보인다.
 - 골드의 쓸 곳: 길드 연구소(`LAB`)와 페어리(`FAIRY`, `FAIRIES`). 연구는 `js/guild.js`가 캐릭터와 따로 저장해 모든 캐릭터가 함께 받는다. 페어리는 캐릭터마다 따로 키운다. 등급은 장비와 같은 6단계, 속성은 던전과 같은 6가지.
   페어리의 큰 기술은 `FAIRIES`의 `big`(수치)과 `js/fairy.js`의 `BIG`(규칙), `js/fx.js`의 같은 이름(모양, `n`이 등급)에 있다. 저절로 쓰고, 좋은 때를 `FAIRY.big.late`초까지 기다린다. 보스는 끌려오지 않고 레이드에서는 회복이 준다. 레이드 세기는 `node tools/raid.mjs fairy=속성`으로 확인한다.
   페어리 그림은 `tools/sprites/fairies.mjs`(이름은 `fairy-속성-등급`)이고, 보일 때 하나씩 받는다(`js/sprites.js`의 `getArt`).

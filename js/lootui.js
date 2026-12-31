@@ -2,12 +2,13 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say } from './game.js';
-import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize } from './data.js';
+import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier } from './raid.js';
 import { rush } from './rush.js';
 import { gearIcon } from './icons.js';
+import { GOAL } from './fit.js';
 import { matText } from './trialui.js';
 import { prizeText } from './questui.js';
 
@@ -59,7 +60,7 @@ const PLACES_OF = {
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
     const day = v === 'day', tabs = [['일일 임무', 'day', day], ['업적', 'feat', !day]];
     return day ? { title: '일일 임무', sub: '캐릭터마다 하루 한 번', tabs, lines: [], steps: [...DAILY.list.map(Q => [questText(Q, Q.n), prizeText(Q.r, G.lv)]), ['모두 끝내면', prizeText(DAILY.all, G.lv)]], note: '장비는 나오지 않습니다. 골드는 받을 때의 레벨을 따릅니다.' }
-      : { title: '업적', sub: '모든 캐릭터가 함께 쌓음', tabs, lines: [], steps: FEAT.list.flatMap(F => F.at.map((n, i) => [questText(F, n), prizeText(featPrize(F, i), G.lv)])), note: '장비는 나오지 않습니다. 강화석과 골드는 캐릭터 모두가 받고, 레이드 조각은 함께 씁니다. 골드는 받는 캐릭터의 레벨을 따릅니다.' };
+      : { title: '업적', sub: '모든 캐릭터가 함께 쌓음', tabs, lines: [[`${FITS.white.name} 의상`, `${GOAL.white[0]} (지금 ${GOAL.white[2]()}번). 능력치 없이 겉모습만 바꿉니다`]], steps: FEAT.list.flatMap(F => F.at.map((n, i) => [questText(F, n), prizeText(featPrize(F, i), G.lv)])), note: '장비는 나오지 않습니다. 강화석과 골드는 캐릭터 모두가 받고, 레이드 조각은 함께 씁니다. 골드는 받는 캐릭터의 레벨을 따릅니다.' };
   } },
 };
 
