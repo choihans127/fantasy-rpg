@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
-import { G, stat, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { G, say, stat, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -178,12 +178,12 @@ function shop() {
   for (const id of ['shopW', 'shopU']) $(id).innerHTML = '';
   const gear = (box, slot, list) => list.forEach((it, i) => {
     const price = it[it.length - 1], item = shopItem(G.cls, slot, i, G.job), now = G.eq[placeFor(G.eq, item)], own = !!now && now.g === 0 && now.name === item.name, old = !own && !better(item), tr = traitText(item);
-    shopRow(box, item.name, `${mainText(item)}${tr ? `, ${tr}` : ''} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
+    shopRow(box, item.name, `${say(mainText(item))}${tr ? `, ${say(tr)}` : ''} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
   });
   $('sOnly').replaceChildren(...Object.entries(SLOT_NAME).map(([k, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === shopSlot); b.onclick = () => { shopSlot = k; shop(); }; return b; }));
   gear($('shopW'), shopSlot, shopList(G.cls, shopSlot, G.job));
   for (const k in SHOP.use) {
-    const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}"></i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${it.desc}</small>`), row = el('div', 'gb');
+    const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}"></i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${say(it.desc)}</small>`), row = el('div', 'gb');
     const add = (t, can, fn) => { const x = el('button', '', t); x.disabled = !can; x.onclick = fn; row.append(x); };
     add('사용', G.bag[k], () => { if (!useItem(k)) toast(potWhy(k), 1.5); });
     if (it.dur) add('모두 사용', G.bag[k] > 1, () => useItem(k, G.bag[k]));
@@ -249,16 +249,16 @@ function skillPane() {
   const m = /^job(\d)(?::(.+))?$/.exec(pick), i = m && fork ? +m[1] : G.job, j = m && next[m[1]];   // 미리 보는 전직의 갈래와 직업
   if (m ? !j || (m[2] && m[2][0] != tier) : !skillOf(pick)) { pick = '0a0'; return skillPane(); }
   if (m && !m[2]) {
-    D.append(el('b', '', j.name), el('p', '', j.desc), el('small', '', `전직하면 바로: ${modText(j.bonus)}, 스킬포인트 +${SP_JOB}`));
+    D.append(el('b', '', j.name), el('p', '', j.desc), el('small', '', `전직하면 바로: ${say(modText(j.bonus))}, 스킬포인트 +${SP_JOB}`));
     const n = +m[1], b = el('button', 'main', canJob() ? armJob === n ? '한 번 더 누르면 전직합니다' : `${ro(j.name)} 전직` : `레벨 ${TIER_LV[tier]}에 전직`); b.disabled = !canJob();
     b.onclick = () => { if (armJob === n) { armJob = -1; pick = tier + 'a0'; chooseJob(n); } else armJob = n; menu(); };
     D.append(b); if (fork) D.append(el('small', '', '갈래는 한 번 고르면 바꿀 수 없습니다.')); return;
   }
   const s = m ? tierSkills(G.cls, i, tier).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   if (place) return slotPad(D, s);
-  D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `액티브 · 마나 ${s.mp} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + describe(s, r)));
-  if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${describe(s, r + 1)}`));
-  if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${upText(s, i)}</li>`).join('')));
+  D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `액티브 · 마나 ${s.mp} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
+  if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${say(describe(s, r + 1))}`));
+  if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
   if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link)) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
     D.append(el('div', 'linkBox', `<b>연계</b>${s.link ? `<p>${pv.name} 뒤 ${LINK_T}초 안에 쓰면 ${linkText(s)}</p>` : ''}${nx ? `<p>다음으로 이어지는 스킬: ${nx.name}</p>` : ''}`));
@@ -296,11 +296,11 @@ function initPoints() {
 function charPane() {
   const c = CLASSES[G.cls], n = used(), attr = { ...G.attr }; for (const k in draft) attr[k] += draft[k];
   const pow = might(), plus = might({ attr }) - pow, now = preview(), to = preview({ attr }), row = (k, v, s, f = num, sc = 1) => { const d = s ? to[s] - now[s] : 0; return `<div><span>${k}</span><b>${v}${Math.abs(d) * sc >= 0.5 ? `<i>${d > 0 ? '+' : '−'}${f(Math.abs(d))}</i>` : ''}</b></div>`; }, pct = (v) => +(v * 100).toFixed(1) + '%';
-  $('stats').innerHTML = row('직업', jobInfo().name) + row('레벨', G.lv) + `<div class="mtRow"><span>전투력</span><b>${num(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${num(Math.abs(plus))}</i>` : ''}</b></div>` + row('공격력', num(stat('atk')), 'atk') + row('방어력', num(stat('def')), 'def') + row('체력', num(stat('hp')), 'hp') + row('마나', num(stat('mp')), 'mp')
+  $('stats').innerHTML = row('직업', jobInfo().name) + row('레벨', G.lv) + `<div class="mtRow"><span>전투력</span><b>${num(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${num(Math.abs(plus))}</i>` : ''}</b></div>` + row(say('공격력'), num(stat('atk')), 'atk') + row('방어력', num(stat('def')), 'def') + row('체력', num(stat('hp')), 'hp') + row('마나', num(stat('mp')), 'mp')
     + row('치명타', Math.round(stat('crit') * 100) + '%', 'crit', pct, 1000) + row('공격 간격', stat('aspd').toFixed(2) + '초', 'aspd', (v) => v.toFixed(2), 100) + row('골드', num(G.gold) + ' G') + row('최고 기록', stageLabel(G.best));
   $('ptsLabel').textContent = `능력치 · 남은 포인트 ${G.pts - n}`; $('rec').hidden = n > 0; $('rec').disabled = !G.pts; $('ptNo').hidden = $('ptOk').hidden = !n;
   for (const d of $('ups').children) {
     const k = d.dataset.k, v = draft[k] || 0, [minus, plus] = d.querySelectorAll('button');
-    d.querySelector('em').textContent = c.attr[k] + G.attr[k] + v; d.classList.toggle('chg', v > 0); minus.disabled = !v; plus.disabled = n >= G.pts;
+    d.querySelector('small').textContent = say(attrText(G.cls, k)); d.querySelector('em').textContent = c.attr[k] + G.attr[k] + v; d.classList.toggle('chg', v > 0); minus.disabled = !v; plus.disabled = n >= G.pts;
   }
 }
