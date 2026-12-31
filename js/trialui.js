@@ -5,6 +5,7 @@ import { startTower, towerOpen } from './tower.js';
 import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
 import { stopDungeon } from './dungeon.js';
 import { huntPane } from './huntui.js';
+import { lootBtn } from './lootui.js';
 import { toast, closeMenu } from './ui.js';
 import { save } from './save.js';
 
@@ -50,5 +51,5 @@ function towerPane(box) {
     <h3>다음 층 보상</h3><div class="list tList">${Array.from({ length: 10 }, (_, i) => f + 1 + i).map(n => `<div class="${towerBoss(n) ? 'big' : ''}"><span>${n}층 <i>Lv.${towerLv(n)}</i></span><small>${foes(n)}</small><small>${prize(n)}</small></div>`).join('')}</div>
     <p class="tNote">깨면 바로 다음 층으로 올라갑니다. 보상은 층마다 한 번 받습니다. 쓰러지거나 시간이 다 되어도 잃는 것은 없고, 원래 사냥터로 돌아갑니다. 도전 횟수는 제한이 없습니다.</p>`;
   b.className = 'tGo'; b.disabled = !open || !!G.run; b.textContent = !open ? `레벨 ${TOWER.lv}에 열립니다` : G.run ? '도전 중' : `${f}층 도전`;
-  b.onclick = () => { if (startTower()) closeMenu(); }; box.querySelector('.tTop').append(b);
+  b.onclick = () => { if (startTower()) closeMenu(); }; const two = document.createElement('div'); two.className = 'tBtns'; two.append(b, lootBtn('Tower', f)); box.querySelector('.tTop').append(two);
 }

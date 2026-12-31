@@ -1,6 +1,6 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems } from './data.js';
-import { rollDrop, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods } from './items.js';
+import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods } from './items.js';
 import { fxTime, fallOf } from './fx.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
@@ -281,7 +281,7 @@ function kill(m) {
   if (levelUps()) leveled();
   if (G.run) { if (m.boss) G.boss = null; if (m.boss || (!G.mons.length && !G.run.boss)) runCleared(); else if (!G.mons.length && !G.boss) spawn(true); emit('hud'); return; }
   if (m.boss) {
-    const it = rollDrop(G.cls, G.stage, G.lv, m.boss === 2, G.job); G.boss = null;
+    const it = rollLoot(G.cls, stageLoot(G.stage, G.lv, m.boss === 2), G.job); G.boss = null;
     if (!G.hunt) { G.stage++; G.best = Math.max(G.best, G.stage); }
     emit('clear', { hunt: G.hunt }); loadStage(); if (it) gain(it); return;
   }
