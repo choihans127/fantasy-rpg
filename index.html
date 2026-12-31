@@ -9,7 +9,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@6.0.2/700.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -28,7 +31,7 @@
     <button class="chal" id="chal" hidden>두목에게 도전</button>
     <div class="buffs" id="buffs"></div>
     <button class="menuBtn" id="menuBtn">메뉴</button>
-    <button class="fsBtn" id="fsBtn">전체화면</button>
+    <button class="fsBtn" id="fsBtn" aria-label="전체화면"></button>
     <div class="joy" id="joy"><i id="knob"></i></div>
     <div class="skills">
       <button id="auto" aria-pressed="true">자동 ON</button>
@@ -51,11 +54,10 @@
     <div class="sheetIn">
       <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div></div>
       <div class="pane" id="paneChar">
-      <div class="stats" id="stats"></div>
-      <h3 id="ptsLabel">능력치</h3>
-      <div class="ups" id="ups"></div>
-      <button id="rec">추천대로 모두 찍기</button>
-      <button class="danger" id="reset">처음부터 다시 시작</button>
+        <div class="cGrid">
+          <div class="cL"><div class="stats" id="stats"></div><button class="danger" id="reset">처음부터 다시 시작</button></div>
+          <div class="cR"><div class="cHead"><h3 id="ptsLabel">능력치</h3><button id="rec">추천대로 찍기</button></div><div class="ups" id="ups"></div></div>
+        </div>
       </div>
       <div class="pane" id="paneGear" hidden>
         <h3>착용 중</h3><div class="gears" id="worn"></div>

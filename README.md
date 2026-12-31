@@ -8,7 +8,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 ```
 
 휴대폰에서는 HTTPS 주소로 연 뒤 브라우저 메뉴의 "홈 화면에 추가"로 설치한다. 설치한 아이콘으로 열면
-`manifest.webmanifest` 설정대로 가로 전체 화면으로 시작한다. 브라우저 탭에서 "전체화면" 버튼을 누를 때 뜨는
+`manifest.webmanifest` 설정대로 가로 전체 화면으로 시작한다. 브라우저 탭에서 전체화면 버튼(네 모서리 그림)을 누를 때 뜨는
 흰색 안내창은 브라우저가 띄우는 것이라 코드로 끌 수 없다.
 
 ## 지금 되는 것
@@ -45,6 +45,8 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/sprites.js` | 그림 공급. `registerSheet`로 그림 파일 교체 가능 |
 | `js/icons.js` | 스킬 아이콘. `registerIcon`으로 그림 파일 교체 가능 |
 | `js/ui.js` | 정보창, 조이스틱, 스킬 버튼, 메뉴 |
+| `css/style.css` | 화면 요소의 기본 배치 |
+| `css/theme.css` | 금장 판타지 디자인(색, 글꼴, 테두리, 창 배치). `style.css` 위에 덮어쓴다 |
 | `js/items.js` | 장비 만들기: 등급 뽑기, 옵션, 이름, 비교 |
 | `js/gearui.js` | 장비 탭과 획득 알림 |
 | `js/save.js` | 저장(버전 번호 포함) |
