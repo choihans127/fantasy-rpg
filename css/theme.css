@@ -201,6 +201,8 @@
 .run{position:absolute;left:50%;top:6px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:3px 4px 3px 16px;white-space:nowrap;border:1px solid var(--bronze);background:linear-gradient(#171a25f2,#0c0e15f2);font-size:12px}
 .run b{font-family:var(--serif);color:var(--gold);font-size:13px} .run em{font-style:normal;font-weight:700;font-size:15px;min-width:38px;text-align:center;font-variant-numeric:tabular-nums} .run em.low{color:#ff8a78}
 .run button{min-height:38px;padding:0 12px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-size:12px;font-weight:600}
+.run>div{line-height:1.25} .run small{display:block;font-size:10.5px;color:#8fdc6a} .run small[hidden]{display:none} .run small::before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:currentColor;vertical-align:1px;animation:runOn 1.2s ease-in-out infinite alternate} @keyframes runOn{to{opacity:.25}}
+.runNext{position:absolute;left:50%;top:6px;transform:translateX(-50%);padding:3px 12px;white-space:pre;font-size:11px;color:var(--dim);background:#0c0e15cc;border-bottom:1px solid var(--bronze);pointer-events:none} .app:has(.drop:not([hidden])) .runNext{visibility:hidden}
 .run:not([hidden])~.boss{top:56px}
 /* 요일 던전: 오늘의 던전, 요일표, 속성 힘 */
 .sheet .gView h3 i{float:right;font:400 12px var(--font);color:var(--dim);line-height:20px}

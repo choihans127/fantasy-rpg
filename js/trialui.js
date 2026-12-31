@@ -1,9 +1,9 @@
 // "도전" 탭과 사냥터 밖 전투의 위쪽 표시줄. 새 도전을 더할 때는 index.html의 tSeg에 버튼, VIEWS에 그리는 함수를 넣는다
 import { G, leaveRun } from './game.js';
 import { QUIT_REST, TOWER, GRADES, MONSTERS, regionOf, lapName, bossOf, towerLv, towerBoss, towerReward, ELEMENTS } from './data.js';
-import { startTower, stopTower, towerOpen, towerWait } from './tower.js';
+import { startTower, stopTower, towerOpen, towerWait, towerNext } from './tower.js';
 import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
-import { stopDungeon } from './dungeon.js';
+import { stopDungeon, dungeonNext } from './dungeon.js';
 import { huntPane } from './huntui.js';
 import { raidPane, raidEvent } from './raidui.js';
 import { lootBtn } from './lootui.js';
@@ -28,11 +28,15 @@ export function trialPane(v) {
   const n = dungeonLeft(); $('tSeg').querySelector('[data-v=Dungeon]').textContent = n ? `요일 던전 · ${n}번` : '요일 던전'; $('tSeg').querySelector('[data-v=Tower]').textContent = G.tower ? `무한의 탑 · ${G.tower}층` : '무한의 탑';
   VIEWS[view]($('t' + view));
 }
-// 매 프레임: 남은 적과 남은 시간
+// 매 프레임: 자동으로 도는 중인지, 남은 적과 남은 시간. 사냥터에서는 다음에 저절로 들어갈 때까지 남은 시간
+let nextAt = 0;
 export function trialFrame() {
-  const R = G.run; $('run').hidden = !R; if (!R) return;
+  const R = G.run; $('run').hidden = !R;
+  if (R || G.boss) { $('runNext').hidden = true; nextAt = 0; }   // 보스 체력바와 같은 자리
+  else if (performance.now() >= nextAt) { nextAt = performance.now() + 500; const t = [dungeonNext(), towerNext()].filter(Boolean).join('  |  '); if ($('runNext').textContent !== t) $('runNext').textContent = t; $('runNext').hidden = !t; }
+  if (!R) return;
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, s = Math.max(0, Math.ceil(R.left));
-  put('runName', R.short || R.name); put('runLeft', R.wait > 0 ? '돌파!' : G.boss || (R.boss && !R.late) ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`); put('runT', `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`);
+  put('runName', R.name); $('runAuto').hidden = !G.auto || R.id === 'raid'; put('runLeft', R.wait > 0 ? '돌파!' : G.boss || (R.boss && !R.late) ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`); put('runT', `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`);
   $('runT').classList.toggle('low', s <= 10 && !(R.wait > 0));
 }
 export function trialEvent(e) {
