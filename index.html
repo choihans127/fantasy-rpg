@@ -64,9 +64,9 @@
       <div class="pane" id="paneGear" hidden>
         <div class="segs" id="gSeg"><button data-v="Bag">착용 · 가방</button><button data-v="Hunt">보스 사냥</button></div>
         <div class="gView" id="gBag">
-          <div class="gTop"><div class="slots" id="worn"></div><div id="slotInfo"></div></div>
+          <div class="slots" id="worn"></div>
           <div class="gBar"><b id="invLabel">가방</b><div class="segs" id="gOnly"><button data-s="">전체</button><button data-s="1">오른손만</button></div><button id="sellWeak">약한 장비 팔기</button></div>
-          <div class="gears" id="inv"></div>
+          <div id="inv"></div>
         </div>
         <div class="gView" id="gHunt" hidden>
           <div class="list" id="huntList"></div>
@@ -84,6 +84,7 @@
     </div>
   </div>
 
+  <div class="ask sheet" id="gWin" hidden><div class="askIn gWinIn" id="gWinIn" role="dialog" aria-label="장비 정보"></div></div>
   <div class="ask" id="ask" hidden>
     <div class="askIn" role="alertdialog" aria-labelledby="askT" aria-describedby="askP"><b id="askT"></b><p id="askP"></p><div><button id="askNo">취소</button><button id="askOk"></button></div></div>
   </div>

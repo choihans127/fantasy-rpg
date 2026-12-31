@@ -4,7 +4,7 @@ import { CLASSES, CLASS_IDS, JOB_LV, NEXT_LV, LINK_T, KILLS_PER_STAGE, expNeed, 
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, power, placeFor, mainText, traitText } from './items.js';
-import { initGear, gearPane } from './gearui.js';
+import { initGear, gearPane, closeWin } from './gearui.js';
 import { ask } from './ask.js';
 
 const $ = (id) => document.getElementById(id);
@@ -53,7 +53,7 @@ export function initHud({ onReset }) {
   initPoints();
   // 창 바깥(게임 화면)을 누르면 닫힌다. 창 안에서 누른 채 밖으로 끌고 나온 것은 닫기로 치지 않는다
   const M = $('menu'); let outside = false;
-  M.addEventListener('pointerdown', () => { held = true; }, true);
+  for (const w of [M, $('gWin')]) w.addEventListener('pointerdown', () => { held = true; }, true);
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) setTimeout(() => { held = false; if (dirty && !M.hidden) menu(); }, 80); }, true);   // 누름(click)이 처리된 다음에
   M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
@@ -66,7 +66,7 @@ export function initHud({ onReset }) {
   Z.addEventListener('pointermove', (e) => { if (Z.hasPointerCapture(e.pointerId)) mv(e); });
   Z.addEventListener('pointerup', end); Z.addEventListener('pointercancel', end);
   const keys = {}, kj = () => { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); G.joy.on = !!(x || y); G.joy.x = x; G.joy.y = y; };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('ask').hidden) M.hidden = true; else $('ask').hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('ask').hidden) $('ask').hidden = true; else if (!$('gWin').hidden) closeWin(); else M.hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
   addEventListener('keyup', (e) => { keys[e.key] = 0; kj(); });
   hud();
 }
