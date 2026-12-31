@@ -1,14 +1,47 @@
-// 그림 공급자. 지금은 전부 코드로 그린다.
-// 나중에 그림 파일로 바꿀 때는 registerSheet(key, image, 정보)만 호출하면
-// 게임 쪽 코드는 그대로 두고 그림만 교체된다.
-//   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'obj:tree' ...
-//   state : { back(뒷모습), action('idle'|'walk'|'attack'), frame(0,1..), flash(피격 흰색) }
+// 그림 공급자. img/의 도트 그림(js/sheets.js 목록)을 쓰고, 그림이 없으면 코드로 그린다.
+// 그림을 바꿀 때는 registerSheet(key, image, 정보)만 호출하면 게임 쪽 코드는 그대로 두고 그림만 교체된다.
+//   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'mon:slime:mini'(두목), 'mon:slime:boss'(지역 보스), 'map:0'(지역 나무·바위) ...
+//   state : { back(뒷모습), action('idle'|'walk'|'attack'), frame(0,1..), flash(피격 흰색), t(시간), p(공격 진행 0~1) }
 import { CLASSES } from './data.js';
+import { SHEETS } from './sheets.js';
+import { ramp } from './ramp.js';
 
 export const heroKey = (cls, job) => 'hero:' + cls + (job >= 0 ? ':' + job : '');
 const cache = new Map();
 const sheets = {};
-export function registerSheet(key, img, info) { sheets[key] = { img, ...info }; cache.clear(); }
+// 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율
+//   줄 순서: 6줄 = 앞(서기, 걷기, 공격), 뒤(서기, 걷기, 공격) / 4줄 = 앞(움직임, 공격), 뒤(움직임, 공격) / 1줄 = frame 번호 그대로
+export function registerSheet(key, img, info) { sheets[key] = { k: 0.5, ...info, img, looks: {} }; cache.clear(); }
+export const loadSheets = () => Promise.all(Object.entries(SHEETS).map(([key, info]) => new Promise(ok => {
+  const im = new Image(); im.onload = () => { registerSheet(key, im, info); ok(); }; im.onerror = ok; im.src = info.src;   // 못 받으면 코드로 그린 그림을 쓴다
+})));
+const FPS = { idle: 5, walk: 12, move: 7 }, TINT = '#c800c8', EDGE = 22 << 16 | 15 << 8 | 30;
+const sheetOf = (key) => sheets[key] || (key.startsWith('hero:') ? sheets[key.split(':').slice(0, 2).join(':')] : null);
+// 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림
+function look(sh, tint, flash) {
+  const id = (sh.tint ? tint : '') + (flash ? '!' : ''); if (!id) return sh.img;
+  if (!sh.looks[id]) {
+    const c = mk(sh.img.width, sh.img.height), g = c.getContext('2d'); g.drawImage(sh.img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data, to = sh.tint && tint ? ramp(tint) : [], map = new Map(ramp(TINT).map((v, i) => [v[0] << 16 | v[1] << 8 | v[2], to[i]]));
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const v = p[i] << 16 | p[i + 1] << 8 | p[i + 2], c2 = map.get(v), n = !flash ? c2 : v === EDGE ? null : (c2 || [p[i], p[i + 1], p[i + 2]]).map(q => q + (255 - q) * 0.7); if (n) { p[i] = n[0]; p[i + 1] = n[1]; p[i + 2] = n[2]; } }
+    g.putImageData(d, 0, 0); sh.looks[id] = c;
+  }
+  return sh.looks[id];
+}
+// st.t: 흐른 시간(초), st.p: 공격 동작의 진행(0~1)
+function cell(sh, st, tint) {
+  const R = sh.n.length; let row = 0, f = st.frame || 0;
+  if (R > 1) { const atk = st.action === 'attack', half = R / 2, a = half === 3 ? (atk ? 2 : st.action === 'walk' ? 1 : 0) : atk ? 1 : 0; row = a + (st.back ? half : 0); const n = sh.n[row]; f = atk ? Math.min(n - 1, Math.floor((st.p ?? 0.5) * n)) : Math.floor((st.t || 0) * (half === 3 ? FPS[st.action] || 5 : FPS.move)) % n; }
+  return { img: look(sh, tint, st.flash), sx: f * sh.w, sy: row * sh.h, w: sh.w, h: sh.h, ax: sh.ax, ay: sh.ay, k: sh.k };
+}
+// 게임 속 머리 높이. 그림 파일이 없으면 null
+export const topOf = (key) => sheetOf(key)?.top ?? null;
+export const hasArt = (key) => !!sheetOf(key);
+// 얼굴(face)이나 전신(full)을 캔버스에 꽉 차게 그린다
+export function portrait(cv, key, part) {
+  const sh = sheetOf(key), [x, y, w, h] = sh?.[part] || (part === 'face' ? [2, 4, 12, 12] : [0, 0, 16, 22]); cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(sh ? sh.img : sprite(key).img, -x, -y);
+}
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function rows(c, r, pal, x, y, flash) {
@@ -52,7 +85,7 @@ function build(key, st, tint) {
   const [type, id, job] = key.split(':'), j = job === undefined ? null : CLASSES[id].jobs[job];
   if (type === 'pet') { const c = mk(16, 22); human(c.getContext('2d'), { ...BASEPAL, s: '#e8e2d0', h: '#e8e2d0', c: '#cfc8b4', d: '#a89f8a', b: '#a89f8a', e: '#b06aff' }, st, id); return { img: c, ax: 8, ay: 21 }; }
   if (type === 'hero') { const c = mk(16, 22); human(c.getContext('2d'), { ...BASEPAL, ...CLASSES[id].pal, ...j?.pal }, st, j?.weapon || id); return { img: c, ax: 8, ay: 21 }; }
-  if (id === 'goblin') { const c = mk(16, 22); human(c.getContext('2d'), { ...BASEPAL, s: tint || '#7ab04a', h: tint || '#7ab04a', c: '#7a5a3a', d: '#5a4028', b: '#3a2a1a', e: '#c02020' }, st, 'goblin'); return { img: c, ax: 8, ay: 21 }; }
+  if (id === 'goblin' || id === 'frost') { const c = mk(16, 22); human(c.getContext('2d'), { ...BASEPAL, s: tint || '#7ab04a', h: tint || '#7ab04a', c: '#7a5a3a', d: '#5a4028', b: '#3a2a1a', e: '#c02020' }, st, 'goblin'); return { img: c, ax: 8, ay: 21 }; }
   if (id === 'slime') { const c = mk(12, 9); rows(c.getContext('2d'), st.frame % 2 ? SLIME2 : SLIME, { o: '#1a1420', e: '#1a1420', m: tint || '#58c46a', w: '#ffffffaa' }, 0, 0, st.flash); return { img: c, ax: 6, ay: 9 }; }
   if (id === 'bat') { const c = mk(12, 8); rows(c.getContext('2d'), st.frame % 2 ? BAT2 : BAT, { o: '#1a1420', e: '#ffd040', m: tint || '#7a5aa8' }, 0, 0, st.flash); return { img: c, ax: 6, ay: 8 }; }
   return { img: mk(1, 1), ax: 0, ay: 0 };
@@ -60,12 +93,17 @@ function build(key, st, tint) {
 export function sprite(key, st = {}, tint = '') {
   const k = `${key}|${st.back ? 1 : 0}|${st.action || 'idle'}|${st.frame || 0}|${st.flash ? 1 : 0}|${tint}`;
   let s = cache.get(k);
-  if (!s) { const sh = sheets[key] || (key.startsWith('hero:') && sheets[key.split(':').slice(0, 2).join(':')]); s = sh ? sh.get(st) : build(key, { action: 'idle', frame: 0, ...st }, tint); cache.set(k, s); }
+  if (!s) { s = build(key, { action: 'idle', frame: 0, ...st }, tint); cache.set(k, s); }
   return s;
 }
 export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
-  const s = sprite(key, st, tint), w = s.img.width * scale, h = s.img.height * scale;
   x = Math.round(x); y = Math.round(y);
+  const sh = sheetOf(key);
+  if (sh) {   // 두목·보스 그림은 이미 큰 크기로 그려져 있어 scale을 쓰지 않는다
+    const s = cell(sh, st, tint), k = s.k; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(s.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k); ctx.restore(); return;
+  }
+  const s = sprite(key, st, tint), w = s.img.width * scale, h = s.img.height * scale;
   if (flip) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(s.img, -s.ax * scale, y - s.ay * scale, w, h); ctx.restore(); }
   else ctx.drawImage(s.img, x - s.ax * scale, y - s.ay * scale, w, h);
 }
