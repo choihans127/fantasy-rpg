@@ -34,7 +34,7 @@ export function raidPane(box) {
   go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     const ok = s && s.lv >= RAID.lv, d = el('div', ok ? 'ok' : ''); if (s) { const c = document.createElement('canvas'); portrait(c, heroKey(s.cls, s.job, s.tier), 'full', lookOf(s.eq.weapon)); d.append(c); }
-    d.append(el('span', '', s ? `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}` : '빈칸'), el('small', '', !s ? '캐릭터 탭에서 만들기' : ok ? '참가' : `레벨 ${RAID.lv}부터`)); crewBox.append(d);
+    d.append(el('span', '', s ? `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}` : '빈칸'), el('small', '', !s ? '설정 탭에서 만들기' : ok ? '참가' : `레벨 ${RAID.lv}부터`)); crewBox.append(d);
   }); box.append(crewBox);
   const T = el('div', 'segs rTier'); for (const t of RAID.tiers) { const b = el('button', '', `Lv.${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => { tier = t; raidPane(box); }; T.append(b); } box.append(el('h3', '', '보스 레벨'), T);
   if (raid.last) {
