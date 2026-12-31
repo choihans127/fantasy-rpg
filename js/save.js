@@ -1,8 +1,8 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { newGems, newFairy } from './data.js';
+import { newGems, newFairy, towerMats, giveMats } from './data.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 14;
+export const VERSION = 15;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -47,6 +47,12 @@ const MIGRATE = {
   12: (s) => ({ ...s, v: 13, fairy: newFairy() }),
   // 13 → 14: 무한의 탑 자동 도전
   13: (s) => ({ ...s, v: 14, tw: { auto: true, skip: '', stuck: null } }),
+  // 14 → 15: 탑의 5층마다 강화석과 속성석 추가. 이미 깬 층의 몫을 한 번에 준다. gift: 시작할 때 알리고 저장하지 않는다
+  14: (s) => {
+    const r = { ...s, v: 15, bag: { ...s.bag }, gem: structuredClone(s.gem) }, gift = { f: s.tower, stone: 0, gem: 0 };
+    for (let f = 1; f <= s.tower; f++) { const m = towerMats(f); if (!m) continue; giveMats(r, m); gift.stone += m.stone; for (const e in m.gem) gift.gem += m.gem[e]; }
+    return gift.stone ? { ...r, gift } : r;
+  },
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy'];
 

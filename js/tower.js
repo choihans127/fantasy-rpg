@@ -1,6 +1,6 @@
 // 무한의 탑: 한 층씩 오르며 최고 기록에 도전한다. 수치는 data.js의 TOWER, 전투 공간은 game.js의 enterRun
 import { G, enterRun, reward, refill, emit, preview } from './game.js';
-import { TOWER, towerLv, towerPow, towerBoss, towerZone, towerRegion, towerReward, regionOf } from './data.js';
+import { TOWER, towerLv, towerPow, towerBoss, towerZone, towerRegion, towerReward, giveMats, regionOf } from './data.js';
 import { towerLoot, rollLoot } from './items.js';
 import { today } from './dungeon.js';
 
@@ -21,7 +21,7 @@ export function startTower(auto = false) {
 }
 function cleared(f) {
   const r = towerReward(f, G.lv); const item = rollLoot(G.cls, towerLoot(f, G.lv), G.job); G.tower = Math.max(G.tower, f); G.tw.stuck = null;
-  emit('towerClear', { f, gold: r.gold, exp: r.exp });
+  giveMats(G, r.mats); emit('towerClear', { f, gold: r.gold, exp: r.exp, mats: r.mats });
   reward({ ...r, item }); refill(TOWER.heal);
   return towerSpec(f + 1);
 }

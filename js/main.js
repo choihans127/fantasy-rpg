@@ -21,8 +21,9 @@ new ResizeObserver(fit).observe(app); fit();
 let artAt = '';
 const art = (stage, R) => { const k = (R ? R.key + R.lv : '') + '/' + Math.floor((stage - 1) / 5); if (k === artAt) return; artAt = k; return R ? useArt(artOfRun(R), artOf(stage)) : useArt(artOf(stage), artOf(stage + 5)); };
 let running = false, looping = false, last = 0, saveT = 0;
-function begin(data, away) {
+function begin({ gift, ...data }, away) {
   start(data);
+  if (gift) setTimeout(() => toast(`무한의 탑 ${gift.f}층까지의 추가 보상\n강화석 ${gift.stone}개 · 속성석 ${gift.gem}개를 받았습니다`, 5), away >= 60 ? 4400 : 300);
   if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
   resetDungeon(); initTrial();
   initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { save(G); return saveFile(); }, onImport: importFile });
