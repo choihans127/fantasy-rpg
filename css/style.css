@@ -37,16 +37,19 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .xp i{display:block;height:100%;background:var(--xp)}
 .joy{position:absolute;left:18px;bottom:32px;width:116px;height:116px;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff55;touch-action:none}
 .joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#ffffff66;border:2px solid #fff;pointer-events:none}
-.skills{position:absolute;right:12px;bottom:28px;width:206px;height:162px;pointer-events:none}
+.skills{position:absolute;right:12px;bottom:28px;width:218px;height:172px;pointer-events:none}
 .skills button{pointer-events:auto}
-.sk{position:absolute;width:58px;height:58px;border-radius:50%;font-size:11px;background:#221d30e6;border:2px solid var(--gold);overflow:hidden;padding:0;word-break:keep-all;line-height:1.15;touch-action:manipulation}
+.sk{position:absolute;width:68px;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:manipulation}
+.ic{position:relative;display:block;width:54px;height:54px;border-radius:50%;background:#221d30e6;border:2px solid var(--gold);overflow:hidden}
+.ic img{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;image-rendering:pixelated}
+.sk:active .ic{transform:scale(.94)}
 .sk u{position:absolute;left:0;right:0;bottom:0;background:#000c;height:0;pointer-events:none}
-.sk span{position:relative}
-.sk.locked{border-color:var(--line);color:var(--dim)}
-.sk.nomp{border-color:var(--mp)}
-#s0{right:0;bottom:0;width:70px;height:70px;font-size:12px}
-#s1{right:78px;bottom:0} #s2{right:64px;bottom:64px} #s3{right:0;bottom:78px} #s4{right:142px;bottom:0} #s5{right:128px;bottom:64px}
-#auto{position:absolute;right:66px;bottom:130px;width:54px;height:28px;border-radius:14px;font-size:10px;border:2px solid var(--line);background:#14111ce6;color:var(--dim);touch-action:manipulation}
+.sk span{font-size:10px;line-height:12px;white-space:nowrap;letter-spacing:-.3px;text-shadow:1px 0 #14111c,-1px 0 #14111c,0 1px #14111c,0 -1px #14111c,1px 1px #14111c,-1px -1px #14111c}
+.sk.locked .ic{border-color:var(--line);border-style:dashed}
+.sk.nomp .ic{border-color:var(--mp)} .sk.nomp img{filter:grayscale(.8) brightness(.7)}
+#s0{right:0;bottom:0} #s0 .ic{width:66px;height:66px} #s0 img{width:72px;height:72px;margin:-36px}
+#s1{right:73px;bottom:0} #s2{right:73px;bottom:72px} #s3{right:0;bottom:84px} #s4{right:145px;bottom:0} #s5{right:145px;bottom:72px}
+#auto{position:absolute;right:80px;bottom:146px;width:54px;height:28px;border-radius:14px;font-size:10px;border:2px solid var(--line);background:#14111ce6;color:var(--dim);touch-action:manipulation}
 #auto[aria-pressed="true"]{border-color:var(--xp);color:var(--xp)}
 .toast{position:absolute;left:50%;top:32%;transform:translateX(-50%);width:max-content;max-width:86%;background:#14111cf2;border:2px solid var(--gold);padding:12px 16px;text-align:center;line-height:1.7;white-space:pre-line;pointer-events:none}
 .sheet{position:absolute;inset:0;background:#000a;display:flex;align-items:flex-end}
@@ -144,8 +147,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .treeCol h3 b{font-weight:normal;color:var(--gold)}
 .trow{display:flex;align-items:center}
 .trow h4{font-weight:normal;font-size:11px;color:var(--dim);width:44px;flex:none}
-.sheet .node{width:94px;height:48px;padding:2px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.15;color:var(--dim);touch-action:manipulation}
+.sheet .node{width:94px;height:76px;padding:2px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;line-height:1.15;color:var(--dim);touch-action:manipulation}
 .node.p{border-radius:14px}
+.node img{width:42px;height:42px;image-rendering:pixelated;filter:grayscale(1) brightness(.6)} .node.p img{border-radius:10px} .node.can img{filter:brightness(.75)} .node.own img{filter:none}
+.dHead{display:flex;gap:9px;align-items:center} .dHead img{width:48px;height:48px;flex:none;image-rendering:pixelated}
 .node em{font-style:normal;font-size:10px;font-variant-numeric:tabular-nums}
 .sheet .node.own{color:var(--text);background:#2d2740}
 .sheet .node.can{border-color:var(--xp)}

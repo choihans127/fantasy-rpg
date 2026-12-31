@@ -38,6 +38,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/world.js` | 맵 생성, 통행 판정, 길찾기 |
 | `js/render.js` | 화면 그리기 |
 | `js/sprites.js` | 그림 공급. `registerSheet`로 그림 파일 교체 가능 |
+| `js/icons.js` | 스킬 아이콘. `registerIcon`으로 그림 파일 교체 가능 |
 | `js/ui.js` | 정보창, 조이스틱, 스킬 버튼, 메뉴 |
 | `js/items.js` | 장비 만들기: 등급 뽑기, 옵션, 이름, 비교 |
 | `js/gearui.js` | 장비 탭과 획득 알림 |
