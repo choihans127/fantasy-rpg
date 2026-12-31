@@ -223,8 +223,8 @@ export function drawTrap(ctx, p, x, y, time) {
   const on = p.arm <= 0 && time * 3 % 1 < 0.5; disc(x, y - 1.5, 2, INK); disc(x, y - 1.5, 1.5, on ? FIRE[5] : BLOOD[3]);
 }
 // 바닥 경고 원: 안쪽이 다 차면 터진다
-export function drawZone(ctx, x, y, rx, k, col) {
-  g = ctx; const c = tone(col), R = tone('#ff4a30'); al(0.24); disc(x, y, rx, R[3], rx / 2); al(0.42); disc(x, y, rx * k, c[3], rx * k / 2); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, rx * 0.93, rx * 0.465, 0.5, R[3], 0, TAU, 5); if (k > 0.05) hoop(x, y, rx * k, rx * k / 2, 0.5, c[5]);
+export function drawZone(ctx, x, y, rx, k, col, safe) {   // safe: 들어가야 하는 원. 붉은색 대신 초록색
+  g = ctx; const c = tone(col), R = tone(safe ? '#3fd86a' : '#ff4a30'); al(0.24); disc(x, y, rx, R[3], rx / 2); al(0.42); disc(x, y, rx * k, c[3], rx * k / 2); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, rx * 0.93, rx * 0.465, 0.5, R[3], 0, TAU, 5); if (k > 0.05) hoop(x, y, rx * k, rx * k / 2, 0.5, c[5]);
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + k * 1.2; line(x + Math.cos(a) * rx * 0.93, y + Math.sin(a) * rx * 0.465, x + Math.cos(a) * rx * 0.8, y + Math.sin(a) * rx * 0.4, R[4], 1); } ctx.globalAlpha = 1;
 }
 // 하늘에서 떨어지는 보스의 기술. kind: 박쥐는 불덩이, 나머지는 고드름

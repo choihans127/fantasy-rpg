@@ -1,16 +1,21 @@
 // 장비 탭과 드롭 알림
 import { G, wear, sellItem, weakItems, toggleLock, preview, enhance, enhCost, canEnhance } from './game.js';
-import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH } from './data.js';
+import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, RAID, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
-import { power, placeFor, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText } from './items.js';
+import { power, placeFor, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
 import { ask } from './ask.js';
 import { gearIcon } from './icons.js';
+import { raid, raise, canRaise } from './raid.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 export const gradeName = (it) => `<b class="gn ${it.g === MYTHIC ? 'myth' : ''}" style="--g:${GRADES[it.g].col}">${it.name}</b>`;
 
 const fxHtml = (it) => fxText(it).map(t => `<small class="sp">◆ ${t}</small>`).join('');
+// 세트: 지금 낀 개수와 다음 효과. full이면 5단계를 모두 보여 준다
+export const setList = (id, n = 0, m = 0) => `<ul class="setFx">${SET_AT.map((a, i) => `<li class="${m >= a ? 'on up' : n >= a ? 'on' : ''}"><b>${a}개</b><span>${modText(setTier(id, i, m >= a))}${m >= a ? ' <i>Mythic</i>' : ''}</span></li>`).join('')}</ul>`;
+const setHtml = (it, full) => { if (!it.set) return ''; const S = SETS[it.set], n = setCount(G.eq, it.set), m = setCount(G.eq, it.set, MYTHIC), i = SET_AT.findIndex(a => a > n);
+  return `<small class="set" style="color:${S.col}">${S.name} 세트 ${n}/10${full && m ? ` (Mythic ${m})` : ''}${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${modText(S.fx[i])}`}</small>` + (full ? setList(it.set, n, m) : ''); };
 const traitHtml = (it) => traitText(it) ? `<small class="tr">${traitText(it)}</small>` : '';
 // 착용하면 달라지는 수치. [이름, 수치, 퍼센트로 적을지, 낮을수록 좋은지]
 const DIFF = [['공격력', 'atk'], ['방어력', 'def'], ['체력', 'hp'], ['마나', 'mp'], ['치명타', 'crit', 1], ['공격 간격', 'aspd', 2, 1], ['치명타 피해', 'cdmg', 1], ['스킬 피해', 'sdmg', 1], ['재사용 감소', 'cdr', 1], ['흡혈', 'ls', 1], ['마나 회복', 'mpr', 1], ['사거리', 'range', 3], ['골드', 'gold', 1], ['경험치', 'exp', 1]];
@@ -34,7 +39,7 @@ function sell(it) {
 let sel = 'weapon', all = true;   // 고른 장비 칸, 가방을 모두 볼지 고른 칸의 부위만 볼지
 function card(it, cmp = '') {
   const d = document.createElement('div'); d.className = 'gear' + (it.g === MYTHIC ? ' mythCard' : ''); d.style.setProperty('--g', GRADES[it.g].col);
-  d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${mainText(it)}</small>${traitHtml(it)}${it.opts.length ? `<small class="op">${optText(it)}</small>` : ''}${fxHtml(it)}${cmp}`;
+  d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${mainText(it)}</small>${traitHtml(it)}${it.opts.length ? `<small class="op">${optText(it)}</small>` : ''}${fxHtml(it)}${setHtml(it, !cmp)}${cmp}`;
   return d;
 }
 const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];   // 등급마다 그림 바탕색
@@ -86,6 +91,10 @@ function drawWin() {
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
     cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox()));
+    if (now?.set && now.g === SET_GRADE) {
+      const c = RAID.up(now.slot);
+      foot.append(btn(`Mythic으로 올리기 (조각 ${raid.frag}/${c})`, canRaise(now) ? () => ask('Mythic으로 올릴까요?', `${now.name}\n레이드 조각 ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { raise(now); gearPane(); }) : null));
+    }
     foot.append(btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
   }
   foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(cols, foot);

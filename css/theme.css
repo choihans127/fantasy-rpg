@@ -220,3 +220,14 @@
 .slotHead{display:flex;align-items:center;justify-content:space-between} #slots .cards{flex:1} #slots .card{justify-content:center;align-items:center;text-align:center}
 #slots .card canvas{width:72px;height:99px} .card.empty i{font-style:normal;font-size:34px;line-height:1;color:var(--bronze)} .card.empty b{color:var(--dim)}
 .cBtns{display:grid;grid-template-columns:1fr auto;gap:6px} .cBtns .swap{padding:0 6px}
+/* 주간 레이드 */
+.party{position:absolute;left:max(8px,env(safe-area-inset-left));top:84px;display:flex;gap:6px;z-index:2} .party button{width:44px;height:50px;padding:0;border:1.5px solid var(--bronze);background:#0d0f16cc;border-radius:3px;display:flex;flex-direction:column;align-items:center} .party button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.party .pf{width:38px;height:38px} .party i{width:36px;height:5px;background:#000} .party u{display:block;height:100%;background:#7ccf5a} .party .down{opacity:.4;filter:grayscale(1)}
+.pf{image-rendering:pixelated} .tTop.rTop{grid-template-columns:1fr 128px} .rTop .tNext>b{font-size:17px;color:var(--gold)}
+.rCrew{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .rCrew div{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:2px;min-height:112px;padding:6px 2px;text-align:center;border:1px solid var(--rule);opacity:.55;font-size:12px;line-height:1.4} .rCrew .ok{opacity:1;border-color:var(--bronze)} .rCrew canvas{width:44px;height:60px;image-rendering:pixelated} .rCrew small{color:var(--dim);font-size:11px} .rCrew .ok small{color:var(--good)}
+.rTier button{flex:1;min-width:0;padding:0 2px;min-height:40px;font-size:12px} .rLast div{min-height:32px;padding:3px 10px} .rSwap{display:grid;gap:8px} .rSwap .segs{flex-wrap:wrap} .rSwap .segs button{flex:1;min-height:40px;padding:0 6px;font-size:12px}
+.rLoot{display:grid;gap:8px;padding:10px 12px;border:1.5px solid var(--gold);background:#e3c27a1a} .rLoot small{display:block;color:var(--dim)} .rGive{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .rGive button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-size:11px} .rGive .pf{width:36px;height:36px}
+.setFx{list-style:none;margin:0;padding:0;font-size:12px;color:var(--dim);line-height:1.6} .setFx b{display:inline-block;min-width:36px;font-weight:600} .setFx .on{color:var(--good)} .gear .set{font-weight:600}
+.app:has(.party:not([hidden])) .buffs{top:142px}
+.slotIn .swap{width:100%;margin-top:6px} .slotIn .swap:disabled{color:var(--dim)}
+.setFx li{display:flex;gap:6px} .setFx li b{flex:none} .setFx i{font-style:normal;font-size:11px;color:#ff4f7a}
