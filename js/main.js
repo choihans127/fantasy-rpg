@@ -5,7 +5,7 @@ import { startScreen, slotScreen, initHud, hud, frame, toast } from './ui.js';
 import { showDrop } from './gearui.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
-import { fairyTick, resetFairy } from './fairy.js';
+import { fairyTick } from './fairy.js';
 import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
@@ -22,7 +22,7 @@ let running = false, looping = false, last = 0, saveT = 0;
 function begin(data, away) {
   start(data);
   if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
-  resetDungeon(); resetFairy(); initTrial();
+  resetDungeon(); initTrial();
   initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); } });
   running = true; save(G); if (!looping) { looping = true; requestAnimationFrame(loop); }
 }
@@ -46,7 +46,7 @@ function loop(t) {
       if (e.type === 'dead' && !e.run) toast(e.gap ? '쓰러졌습니다\n몬스터의 레벨이 너무 높습니다. 레벨을 올려 다시 도전하세요' : '쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.6);
       if (e.type === 'clear' && !G.events.some(x => x.type === 'drop')) toast(e.hunt ? '보스 처치!' : '단계 돌파!', 1.2);
       if (e.type === 'drop') { showDrop(e.item, e.note); save(G); }
-      if (e.type === 'boss') toast(e.big ? `${G.run?.id === 'dungeon' ? '던전 보스' : '지역 보스'}\n${e.name}` : '두목 등장', e.big ? 2 : 1.2);
+      if (e.type === 'boss') toast(e.big ? `${G.run?.id === 'dungeon' ? '던전 보스' : G.run?.id === 'raid' ? '주간 레이드' : '지역 보스'}\n${e.name}` : '두목 등장', e.big ? 2 : 1.2);
       trialEvent(e);
       if (e.type === 'jobReady') toast((G.events.some(x => x.type === 'trialOpen') ? '무한의 탑이 열렸습니다\n' : '') + `${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === FORK ? '길을 고르세요' : '전직하세요'}`, 4);
       if (e.type === 'job') toast(`${ro(e.name)} 전직했습니다`, 3);

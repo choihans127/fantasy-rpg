@@ -976,6 +976,44 @@ export const DUNGEONS = [
   { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
     boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
 ];
+/* ===== 주간 레이드 ===== */
+export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화 스킬이 동료에게 가는 비율
+// 저장된 캐릭터를 불러 모아 싸운다. 보스는 월요일마다 RAID_BOSSES 순서로 바뀌고, 한 주에 한 번 이길 수 있다. 지는 것은 횟수에 들지 않는다
+export const RAID = {
+  lv: 50, min: 2,                 // 참가할 수 있는 레벨과 가장 적은 인원
+  tiers: [50, 60, 70, 80, 90, 100, 110, 120],   // 고를 수 있는 난이도 = 보스 레벨
+  limit: 180, hp: (lv) => 95 + (lv - 50) * 1.75, atk: (lv) => Math.min(7.5, 3.5 + (lv - 50) * 0.095),   // 제한 시간(초), 지역 보스에 곱하는 배율
+  gold: 60, stone: (lv) => 30 + (lv - 50), gear: [0, 0, 50, 32, 15, 3],   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석, 자기 직업 장비 하나의 등급 비율
+  chance: (lv) => 0.3 + (lv - 50) * 0.005,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65%)
+  frag: (lv) => 5 + Math.floor((lv - 50) / 20), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)
+};
+const raidFloor = (g, stone, edge, sky) => ({ ...towerFloor(g, stone, edge, sky), name: '주간 레이드', disc: 10.5 });
+//  size: 지역 보스보다 큰 정도 / share: 한 명에게 떨어지는 큰 기술. 원 안의 사람 수만큼 피해를 나눈다 / spread: 모두의 발밑에 떨어진다
+export const RAID_BOSSES = [
+  { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14'), mons: ['iceslime', 'snowisp', 'icewolf'],
+    skills: [{ t: 'slam', r: 3.4, wait: 1.4, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'summon', n: 2 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] },
+  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: 1.6, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806'), mons: ['imp', 'lavascorp'],
+    skills: [{ t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }] },
+  { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812'), mons: ['guard', 'wraith'],
+    skills: [{ t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }] },
+  { name: '별을 삼킨 고목', set: 'star', kind: 'treant', tint: '#5a7ad0', col: '#ffe08a', size: 1.15, cd: 4, floor: raidFloor('#2c3a34', '#8a9a72', '#1c2822', '#060c0a'), mons: ['moonwisp', 'moonwolf'],
+    skills: [{ t: 'rain', n: 9, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'summon', n: 2 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }] },
+];
+export const raidWeek = (d = new Date()) => Math.floor((Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) + 3) / 7);   // 휴대폰 시각으로 월요일 0시마다 1씩 는다
+export const raidBoss = (week) => RAID_BOSSES[week % RAID_BOSSES.length];
+
+/* ----- 세트 장비: 레이드에서만 나온다. Legendary와 같은 수치에 세트 효과가 붙는다 -----
+   11칸 중 오른손과 왼손은 둘 다 갖춰야 1개로 쳐서 모두 10개. SET_AT개를 낄 때마다 fx가 하나씩 더해진다
+   개수는 Legendary와 Mythic을 합쳐 센다. Mythic만으로 그 개수를 채운 단계는 효과가 SET_MYTH배가 된다
+   10개를 모두 갖추면 모든 칸이 Mythic인 것과 비슷하다(공격은 조금 높고 체력은 조금 낮다). 섞어 껴도 손해가 없게 맞춘다 */
+export const SET_GRADE = 4, SET_MYTH = 1.2, SET_AT = [2, 4, 6, 8, 10];
+export const SET_KINDS = ['weapon', 'helm', 'armor', 'glove', 'legs', 'boots', 'ring', 'ring', 'ear', 'ear'];   // 나오는 부위. weapon은 오른손과 왼손 한 묶음
+export const SETS = {
+  glacier: { name: '만년설', what: '방어와 회복', col: '#9ad8ff', fx: [[['hp', 'pct', 0.06]], [['def', 'pct', 0.1]], [['regen', 'flat', 0.006], ['atk', 'pct', 0.05]], [['hp', 'pct', 0.1], ['def', 'pct', 0.1]], [['atk', 'pct', 0.16], ['hp', 'pct', 0.08], ['thorns', 'flat', 0.5], ['heal', 'pct', 0.2]]] },
+  ember: { name: '잿불 여제', what: '공격력과 지속 피해', col: '#ff8a4a', fx: [[['atk', 'pct', 0.04]], [['dotUp', 'flat', 0.2]], [['atk', 'pct', 0.06]], [['hp', 'pct', 0.08], ['ls', 'flat', 0.01]], [['atk', 'pct', 0.15], ['sdmg', 'flat', 0.08], ['hp', 'pct', 0.12]]] },
+  oath: { name: '검은 맹세', what: '치명타와 공격 속도', col: '#b08aff', fx: [[['crit', 'flat', 0.03]], [['aspd', 'pct', -0.05]], [['cdmg', 'flat', 0.15]], [['hp', 'pct', 0.08], ['dodge', 'flat', 0.03]], [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.2], ['atk', 'pct', 0.06], ['hp', 'pct', 0.2]]] },
+  star: { name: '별빛', what: '스킬과 마나', col: '#ffe08a', fx: [[['mp', 'pct', 0.12]], [['sdmg', 'flat', 0.06]], [['cdr', 'flat', 0.06]], [['hp', 'pct', 0.08], ['mpr', 'pct', 0.2]], [['sdmg', 'flat', 0.17], ['atk', 'pct', 0.12], ['hp', 'pct', 0.22]]] },
+};
 
 /* ===== 길드 연구소 ===== */
 // 골드로 올리는 영구 능력. 캐릭터가 아니라 길드의 것이라 모든 캐릭터가 함께 받는다(저장: js/guild.js)

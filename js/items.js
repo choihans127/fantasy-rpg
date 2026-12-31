@@ -1,7 +1,7 @@
 // 장비 만들기: 등급 뽑기, 수치 계산, 이름. 화면이나 게임 상태를 건드리지 않아 node에서도 돌아간다.
 // 장비 = { slot, name, lv, g(등급 번호), atk?, def?, hp?, mp?, opts: [[수치 이름, 값]], fx?: [[특수 효과 이름, 값]], wt?: [직업, 2차 갈래] }
 // slot: 부위(data.js의 SLOT_NAME). 끼는 칸(PLACES)은 11개이고 반지와 귀걸이는 칸이 둘이다
-import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, MYTHIC, SHOP, bossOf, towerLv, towerGear, modText } from './data.js';
+import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, MYTHIC, SETS, SET_AT, SET_GRADE, SET_MYTH, SHOP, RAID, bossOf, towerLv, towerGear, modText } from './data.js';
 
 export const GEAR_SLOTS = Object.keys(DROP_SLOT);   // 장비 부위 9종
 export const isAcc = (slot) => slot === 'ring' || slot === 'ear';
@@ -42,13 +42,31 @@ export function toJobWeapon(it, cls, job) {
   it.atk = Math.max(1, Math.round(it.atk * W.k)); it.wt = [cls, job]; return it;
 }
 // 전직할 때 가진 장비를 새 직업에 맞춘다. 왼손은 드는 것이 달라지면 기본 수치도 그 종류의 것으로 바뀐다
-export function toJob(it, cls, job) {
+export function toJob(it, cls, job) { const r = convert(it, cls, job); return r?.set ? setName(r, cls, job) : r; }
+function convert(it, cls, job) {
   if (!it || it.slot !== 'off' || it.wt || job < 0) return toJobWeapon(it, cls, job);
   const old = OFFHAND[cls].base[0], name = offOf(cls, job)[0];
   it.name = it.g === MYTHIC ? mythName(cls, 'off', job) : it.name.endsWith(' ' + old) ? it.name.slice(0, -old.length) + name : name;
   for (const s of ['atk', 'def', 'hp', 'mp']) delete it[s];
   Object.assign(it, baseStats(cls, 'off', it.lv, it.g, job)); it.wt = [cls, job]; return it;
 }
+/* ----- 세트 장비: 보통 장비에 set(SETS의 이름)이 하나 더 있다 ----- */
+const setName = (it, cls, job) => { it.name = `${SETS[it.set].name} ${isAcc(it.slot) ? ACC_NAME[it.slot][0] : it.slot === 'off' ? offOf(cls, job)[0] : it.slot === 'weapon' && JOB_WEAPON[cls][job]?.name || GEAR_NAME[cls][it.slot]}`; return it; };
+// 실수로 팔리지 않게 잠근 채로 나온다. 무기는 오른손과 왼손을 한 묶음으로 준다
+export const makeSet = (set, kind, cls, job, lv) => (kind === 'weapon' ? ['weapon', 'off'] : [kind]).map(slot => setName({ ...makeItem(cls, slot, lv, SET_GRADE, lv, job), set, lock: true }, cls, job));
+// 세트 장비를 Mythic으로 올린다. 이름, 세트, 있던 옵션은 그대로 두고 기본 수치가 오르고 옵션이 하나 더 붙는다
+export function raiseSet(it, cls, job) {
+  const top = makeItem(cls, it.slot, it.lv, MYTHIC, it.lv, job), more = (a = [], b = []) => { const x = b.find(o => !a.some(y => y[0] === o[0])); return x ? [...a, x] : a; };
+  for (const s of ['atk', 'def', 'hp', 'mp']) if (top[s]) it[s] = top[s];
+  if (it.slot === 'weapon') it.fx = more(it.fx, top.fx); else it.opts = more(it.opts, top.opts);
+  it.g = MYTHIC; return it;
+}
+export function setCount(eq, id, g = 0) {   // 오른손과 왼손은 둘 다 껴야 1개. g: 이 등급 이상만 센다
+  const on = (k) => eq[k]?.set === id && eq[k].g >= g; return PLACES.filter(p => p.slot !== 'weapon' && p.slot !== 'off' && on(p.id)).length + (on('weapon') && on('off') ? 1 : 0);
+}
+// 세트의 i번째 단계 효과. up: Mythic으로 채워 강화된 것
+export const setTier = (id, i, up) => up ? SETS[id].fx[i].map(([s, k, v]) => [s, k, Math.round(v * SET_MYTH * 1e4) / 1e4]) : SETS[id].fx[i];
+export const setMods = (eq, src) => Object.keys(SETS).flatMap(id => { const n = setCount(eq, id), m = setCount(eq, id, MYTHIC); return SET_AT.flatMap((a, i) => n >= a ? setTier(id, i, m >= a) : []).map(([stat, kind, value]) => ({ src, stat, kind, value })); });
 const traitMods = (it) => it.wt && it.slot === 'weapon' ? JOB_WEAPON[it.wt[0]][it.wt[1]].mods : [];
 export const traitText = (it) => it.wt && it.slot === 'weapon' ? modText(traitMods(it)) : '';
 // Epic 이상 무기에 특수 효과를 붙인다. 이미 있으면 그대로 둔다. 예전 무기는 둘째 기본 옵션부터 특수 효과로 바뀐다.
@@ -66,6 +84,7 @@ export const rollSlot = () => GEAR_SLOTS[rollGrade(GEAR_SLOTS.map(k => DROP_SLOT
    실제로 뽑을 때(rollLoot)와 "얻는 것" 창(lootui.js)이 같은 표를 써서, 확률을 바꾸면 화면도 함께 바뀐다 */
 export const stageLoot = (stage, heroLv, big) => ({ ...(big ? DROPS.boss : DROPS.mini), lv: Math.min(stage, heroLv), stage });
 export const towerLoot = (f, heroLv) => { const w = towerGear(f), lv = Math.min(towerLv(f), heroLv); return w && { chance: 1, weights: w, lv, stage: lv }; };
+export const raidLoot = (bossLv, heroLv) => { const lv = Math.min(bossLv, heroLv); return { chance: 1, weights: RAID.gear, lv, stage: lv }; };   // 참가한 캐릭터마다 받는 장비
 export const rollLoot = (cls, L, job = -1) => !L || Math.random() >= L.chance ? null : makeItem(cls, rollSlot(), L.lv, rollGrade(L.weights), L.stage, job);
 // 그 부위와 등급의 장비가 어떤 것인지: 이름과 기본 수치(it), 붙을 수 있는 옵션(opts)과 특수 효과(fx)의 개수와 범위
 export function lootInfo(cls, job, slot, g, L) {
