@@ -9,7 +9,7 @@ import * as D from './beasts2.mjs';
 import * as T from './rift.mjs';
 import { scenery } from './scenery.mjs';
 import { FAIRY_SPECS } from './fairies.mjs';
-import { FIT_SPECS } from './outfits.mjs';
+import { fitSpecs } from './outfits.mjs';
 import fighter from './jobs/fighter.mjs';
 import painter from './jobs/painter.mjs';
 import bard from './jobs/bard.mjs';
@@ -175,6 +175,6 @@ export const SPECS = {
   // 페어리: fairy-속성-등급(0 Normal ~ 5 Mythic)
   ...FAIRY_SPECS,
   // 의상: fit-콘셉트-직업-갈래
-  ...FIT_SPECS,
+  ...fitSpecs(),
 };
 export { weapon };
