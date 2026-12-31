@@ -1,12 +1,14 @@
 // 화면 위 정보창과 조작부
 import { G, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
-import { portrait, heroKey } from './sprites.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
 import { initGear, gearPane, closeWin } from './gearui.js';
 import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
+import { ownFit } from './fit.js';
+import { askFit } from './fitui.js';
 import { slotNow } from './save.js';
 import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
@@ -61,7 +63,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   list.forEach((s, i) => {
     const b = el('button', 'card' + (s ? '' : ' empty')); b.setAttribute('aria-pressed', i === now);
     if (s) {
-      const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portrait(cv, heroKey(s.cls, s.job, s.tier), 'full', lookOf(s.eq.weapon));
+      const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portraitOf(cv, s, 'full', lookOf(s.eq.weapon));
       b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${j.name}</b><span>Lv.${s.lv}</span><small>전투력</small><span>${num(mightOf(s))}</span>${i === now ? '<em>플레이 중</em>' : ''}</div>`);
       b.onclick = done(i === now ? onClose : () => onPick(i));
     } else { b.innerHTML = '<i>+</i><small>새 캐릭터</small>'; b.onclick = done(() => onNew(i)); }
@@ -147,7 +149,7 @@ export function hud() {
   $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); if (i >= SLOTS) { const off = !!s && G.mute.includes(s.id); b.hidden = !s; b.classList.toggle('off', off); if (s) b.setAttribute('aria-label', `${s.name} ${off ? '꺼짐' : '자동'}`); } b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
-  showMight(); portrait($('face'), heroKey(G.cls, G.job, G.tier), 'face');
+  showMight(); portraitOf($('face'), G, 'face');
   for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').classList.toggle('none', !G.bag.hp); $('potMp').classList.toggle('none', !G.bag.mp);
   const left = G.pts + G.sp; seen = Math.min(seen, left);
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
@@ -199,6 +201,8 @@ function shop() {
     for (const n of [1, 10]) add(`${n}개 ${num(it.price * n)} G`, G.gold >= it.price * n, () => buyItem(k, n));
     d.append(row); $('shopU').append(d);
   }
+  $('shopF').innerHTML = '';
+  for (const k in FITS) if (FITS[k].price) shopRow($('shopF'), `${FITS[k].name} 의상`, '모든 캐릭터가 입을 수 있고 능력치는 바뀌지 않습니다', ownFit(k) ? '가짐' : `${num(FITS[k].price)} G`, !ownFit(k) && G.gold >= FITS[k].price, () => askFit(k));
 }
 /* ----- 스킬트리 화면: 왼쪽은 나무, 오른쪽은 고른 것의 설명 ----- */
 let pick = '0a0', armJob = -1;   // pick: 고른 스킬 id 또는 'job0' / 'job1'(다음 전직. 갈래가 없으면 job0), 'job0:2a0'은 그 전직의 스킬 미리 보기. armJob: 한 번 더 누르면 전직할 갈래

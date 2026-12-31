@@ -22,6 +22,7 @@ export const G = {
   rift: newRift(),   // 시공의 틈(js/rift.js)
   rune: newRune(),   // 각인석(js/rune.js)
   day: newDay(), title: '',   // 일일 임무(js/quest.js), 단 칭호(업적의 id)
+  fit: '',   // 입은 의상(js/fit.js). ''이면 전직 차수의 옷
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
 const rnd = (a, b) => a + Math.random() * (b - a);

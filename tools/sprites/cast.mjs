@@ -9,6 +9,7 @@ import * as D from './beasts2.mjs';
 import * as T from './rift.mjs';
 import { scenery } from './scenery.mjs';
 import { FAIRY_SPECS } from './fairies.mjs';
+import { FIT_SPECS } from './outfits.mjs';
 import fighter from './jobs/fighter.mjs';
 import painter from './jobs/painter.mjs';
 import bard from './jobs/bard.mjs';
@@ -173,5 +174,7 @@ export const SPECS = {
   'boss-dial': mon('mon:dial:boss', { ...MON, body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', headMat: 'steel', bulk: 1.45, arm: 1.15, armR: 1.45, leg: 1.4, k: 2.25, pauldron: 1.4, pauldronMat: 'gold', cape: 'cloth', capeTrim: 'gold', capeLen: 13, head: T.dialHead, gear: all(T.brokenDial, C.chestGem, C.tabard('cloth', 'gold')), weapon: T.hourBlade, top: 70 }, ['sword', 'slash', 1], { steel: R('#4a5a80'), dark: R('#2a2c48'), cloth: R('#3a2a6a'), gold: R('#d8a848'), dial: R('#f0e6c8'), gem: R('#7af0ff'), glow: R('#7af0ff'), blade: R('#a8b8e8') }, ['#2a3a8a', '#5a8ae0', '#a0f0ff', '#ffffff']),
   // 페어리: fairy-속성-등급(0 Normal ~ 5 Mythic)
   ...FAIRY_SPECS,
+  // 의상: fit-콘셉트-직업-갈래
+  ...FIT_SPECS,
 };
 export { weapon };

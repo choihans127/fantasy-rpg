@@ -137,7 +137,8 @@
 /* 장비 칸 11개를 캐릭터 둘레에 몸의 위치대로 놓고, 그 아래에 가방을 칸으로 늘어놓는다 */
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:5px;
   grid-template-areas:"ear1 helm helm ear2" "armor body body glove" "weapon body body off" "ring1 legs boots ring2"}
-.slots .body{grid-area:body;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:radial-gradient(50% 60% at 50% 60%,#e3c27a33,transparent)}
+.sheet .slots .body{grid-area:body;position:relative;min-width:0;min-height:0;padding:0;border:0;overflow:hidden;background:radial-gradient(50% 60% at 50% 60%,#e3c27a33,transparent)}
+.slots .body canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated} .slots .body span{position:absolute;right:4px;bottom:4px;padding:2px 9px;font-size:11px;color:var(--gold);background:#000a;border:1px solid #7d6233}
 .sheet .slots .slot{min-width:0;min-height:0;overflow:hidden;padding:4px 7px 4px 5px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:7px;align-items:center;text-align:left;font-size:12px;line-height:1.25;border:1px solid #7d623366;border-left:2px solid var(--g,#7d623366);background:linear-gradient(90deg,#e3c27a1a,#e3c27a05)}
 .slot img,.slot u{width:36px;height:36px;image-rendering:pixelated;border:1px solid var(--g,#7d623366)} .slot u{background:#0006}
 .slot span{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)} .slot .gn,.slot .no{font-size:11px;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .slot .no{color:var(--dim);font-weight:400}
@@ -319,6 +320,11 @@
 .rfList{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px} .rfList div{display:grid;gap:1px;justify-items:center;padding:6px 2px;font-size:12px;background:#e3c27a0d;border-bottom:2px solid var(--e)} .rfList b{color:var(--gold);font-variant-numeric:tabular-nums} .rfList small{color:var(--dim);font-size:11px} .rfList .on{background:#e3c27a33;box-shadow:inset 0 0 0 1px var(--gold)}
 #tSeg button,.lootIn>.segs button{padding-left:4px;padding-right:4px;font-size:12px;white-space:nowrap;letter-spacing:-.02em}
 
+/* 의상 창 */
+.gWinIn .robes{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
+.gWinIn .robe{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;text-align:center;border:1px solid #7d623366;background:linear-gradient(#e3c27a1a,#e3c27a05)} .gWinIn .robe.on{border-color:var(--gold)} .gWinIn .robe.no canvas{opacity:.75}
+.gWinIn .robe canvas{width:100%;height:92px;object-fit:contain;image-rendering:pixelated} .gWinIn .robe b{font-size:12px;color:var(--gold)} .gWinIn .robe small{font-size:11px;line-height:1.3;color:var(--dim);word-break:keep-all}
+.gWinIn .robe button{width:100%;min-height:36px;padding:0 2px;font-size:12px;white-space:nowrap}
 /* 각인석: 여섯모 돌 모양. 끼운 칸 네 개, 그 아래 돌 목록 */
 .rnSlots i,.rnGrid i,.rnHead i{flex:none;display:block;padding:2px;background:#7d6233;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%)} .rnSlots .own i,.rnGrid .in i,.rnHead i{background:var(--goldFill)}
 .rnSlots img,.rnGrid img,.rnHead img{display:block;width:100%;height:100%;image-rendering:pixelated;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%)} .rnSlots i:empty{background:#0008}
