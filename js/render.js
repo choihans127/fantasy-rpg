@@ -1,18 +1,19 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { G } from './game.js';
 import { iso, N, TW, TH } from './world.js';
-import { draw, heroKey } from './sprites.js';
+import { draw, heroKey, topOf, hasArt } from './sprites.js';
+import { Q } from './ground.js';
 import { MYTHIC } from './data.js';
 
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
 export function initRender(canvas, textCanvas) { cv = canvas; ctx = cv.getContext('2d'); tv = textCanvas; tx = tv.getContext('2d'); }
 export function resize(cssW, cssH) {
   SC = Math.max(2, Math.round(Math.min(cssW, cssH) / 200)); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
-  cv.width = W; cv.height = H; cv.style.width = W * SC + 'px'; cv.style.height = H * SC + 'px';
+  cv.width = W * Q; cv.height = H * Q; cv.style.width = W * SC + 'px'; cv.style.height = H * SC + 'px';
   DPR = Math.min(3, window.devicePixelRatio || 1); tv.width = cssW * DPR; tv.height = cssH * DPR; tv.style.width = cssW + 'px'; tv.style.height = cssH + 'px';
 }
 const P = (x, y, z = 0) => { const [a, b] = iso(x, y); return [a - camX + W / 2, b - camY + H * 0.5 - z]; };
-function shadow(x, y, w) { ctx.fillStyle = '#0005'; ctx.fillRect(Math.round(x - w / 2), Math.round(y - 1), w, 2); ctx.fillRect(Math.round(x - w / 2 + 1), Math.round(y - 2), w - 2, 4); }
+function shadow(x, y, w) { ctx.fillStyle = '#100a2255'; const a = w * 0.62, b = Math.max(2, Math.round(a * 0.42 * Q)); x = Math.round(x); y = Math.round(y); for (let j = -b; j <= b; j++) { const k = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2) * Q) / Q; ctx.fillRect(x - k, y + j / Q, k * 2, 1 / Q); } }
 function ellipse(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, 7); }
 
 // Mythic 전용 이펙트: 금빛과 붉은빛이 섞인 문양, 떠오르는 불씨, 몸을 도는 빛 구슬
@@ -38,9 +39,9 @@ export function render() {
   const w = G.world, h = G.hero; if (!w) return;
   const [hx, hy] = iso(h.x, h.y), sh = G.shake * 4;
   camX = hx + (Math.random() - 0.5) * sh; camY = hy + (Math.random() - 0.5) * sh;
-  ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(Q, 0, 0, Q, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY));
+  ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
 
   for (const f of G.fx) if (f.t === 'ring') {   // 바닥 효과
     const [x, y] = P(f.x, f.y), k = f.a / f.d, rx = f.r * TW / 2 * 1.42 * (0.35 + 0.65 * k);
@@ -57,16 +58,22 @@ export function render() {
     ctx.globalAlpha = 0.4; ctx.fillStyle = z.col; ellipse(x, y, rx * k, rx * k / 2); ctx.fill(); ctx.globalAlpha = 1;
   }
   const list = [];
-  for (const p of G.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:skeleton', { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2 }, x, y, p.flip); } });
-  for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -20 || x > W + 20 || y < -10 || y > H + 40) continue; const s = w[o.k]; list.push({ d: o.x + o.y, f: () => ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)) }); }
+  for (const p of G.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:skeleton', { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y, p.flip); } });
+  for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
+    list.push({ d: o.x + o.y, f: () => {
+      if (!art) { ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)); return; }
+      if (o.k === 'tree' && o.x + o.y > h.x + h.y && Math.abs(x - W / 2) < 18 && y - H / 2 < 44) ctx.globalAlpha = 0.45;   // 나무가 내 캐릭터를 가리면 비쳐 보이게
+      draw(ctx, w.art, { frame: o.v }, x, y); ctx.globalAlpha = 1;
+    } }); }
   for (const m of G.mons) {
     const [x, y] = P(m.x, m.y); if (x < -30 || x > W + 30 || y < -10 || y > H + 80) continue;
     list.push({ d: m.x + m.y, f: () => {
       const sc = m.size, fr = Math.floor(G.time * (m.fly ? 8 : 3) + m.ph) % 2;
       shadow(x, y, 10 * sc);
-      if (sc > 2 && m.x + m.y > h.x + h.y && Math.hypot(m.x - h.x, m.y - h.y) < 2.2) ctx.globalAlpha = 0.5;   // 큰 보스가 내 캐릭터를 가리면 비쳐 보이게
-      draw(ctx, 'mon:' + m.kind, { back: m.back, action: 'walk', frame: fr, flash: m.flash > 0 }, x, y - m.fly * sc, m.flip, sc, m.tint); ctx.globalAlpha = 1;
-      const top = y - (m.kind === 'goblin' ? 21 : 12) * sc - m.fly * sc - 4, bw = 14 * sc;
+      if (sc > 2 && m.x + m.y > h.x + h.y && Math.hypot(m.x - h.x, m.y - h.y) < 2.2) ctx.globalAlpha = 0.7;   // 큰 보스가 내 캐릭터를 가리면 비쳐 보이게
+      const key = 'mon:' + (m.def2?.art || m.kind) + (m.def2 ? ':boss' : m.boss ? ':mini' : ''), hi = topOf(key), fly = hi === null ? m.fly * sc : m.fly * 0.5, hitT = 1.2 - m.acd;   // 때린 직후와 기술 준비 중에는 공격 동작
+      draw(ctx, key, { back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 }, x, y - fly, m.flip, sc, m.tint); ctx.globalAlpha = 1;
+      const top = y - (hi ?? (m.kind === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
       ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
       ctx.fillStyle = m.boss ? '#f0c24b' : '#e0524a'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(0, Math.round(bw * m.hp / m.max)), 2);
       if (m.vuln > 0 || m.dots.length) { ctx.fillStyle = '#b06aff'; ctx.fillRect(Math.round(x + bw / 2 + 1), Math.round(top), 2, 2); }
@@ -81,7 +88,7 @@ export function render() {
     if (h.buffs.length) { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 6); ctx.strokeStyle = '#fff2a8'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); ctx.globalAlpha = 1; }
     if (h.shield > 0) { ctx.globalAlpha = 0.25; ctx.fillStyle = '#9ac4ff'; ellipse(x, y - 9, 11, 14); ctx.fill(); ctx.globalAlpha = 0.8; ctx.strokeStyle = '#cfe4ff'; ctx.lineWidth = 1; ctx.stroke(); }
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
-    draw(ctx, heroKey(G.cls, G.job), { back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
+    draw(ctx, heroKey(G.cls, G.job), { back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (myth) mythOrbs(x, y, G.time, true);
   } });
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());

@@ -3,6 +3,7 @@ import { initRender, resize, render } from './render.js';
 import { startScreen, initHud, hud, frame, toast } from './ui.js';
 import { showDrop } from './gearui.js';
 import { load, save, wipe } from './save.js';
+import { loadSheets } from './sprites.js';
 
 const app = document.getElementById('app');
 initRender(document.getElementById('cv'), document.getElementById('tv'));
@@ -37,6 +38,7 @@ function loop(t) {
 document.addEventListener('visibilitychange', () => { if (running && document.hidden) save(G); });
 addEventListener('pagehide', () => { if (running) save(G); });
 
+await loadSheets();
 const s = load();
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000);
 else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 },

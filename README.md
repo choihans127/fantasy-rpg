@@ -33,7 +33,6 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 
 - 3~5차 전직 (2차에서 고른 길로 일직선)
 - 마을과 상점 NPC, 장비 부위 확대
-- 코드로 그린 그림을 실제 도트 그림으로 교체
 
 ## 파일 구성
 
@@ -44,6 +43,10 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/world.js` | 맵 생성, 통행 판정, 길찾기 |
 | `js/render.js` | 화면 그리기 |
 | `js/sprites.js` | 그림 공급. `registerSheet`로 그림 파일 교체 가능 |
+| `js/sheets.js` | 그림 파일 목록. `tools/sprites/make.mjs`가 만든다 |
+| `js/ground.js`, `js/ramp.js` | 지역별 바닥 칠하기, 색 단계 만들기 |
+| `img/` | 캐릭터, 몬스터, 나무·바위 도트 그림 |
+| `tools/sprites/` | 그림을 만드는 도구. `node tools/sprites/make.mjs` |
 | `js/icons.js` | 스킬 아이콘. `registerIcon`으로 그림 파일 교체 가능 |
 | `js/ui.js` | 정보창, 조이스틱, 스킬 버튼, 메뉴 |
 | `css/style.css` | 화면 요소의 기본 배치 |
