@@ -265,7 +265,7 @@
 .fPick canvas{width:72px;height:63px;image-rendering:pixelated} .fPick small{font-size:10.5px;color:var(--dim)} .sheet .fPick[aria-pressed="true"],.fPick.me{background:linear-gradient(#e3c27a55,#e3c27a14)} .sheet .fPick[aria-pressed="true"]{box-shadow:0 0 0 1px var(--gold)}
 .fPick em{position:absolute;right:0;top:0;padding:1px 5px;font-style:normal;font-size:10px;font-weight:700;background:var(--gold);color:var(--on)}
 .fMain{display:grid;grid-template-columns:120px minmax(0,1fr) 208px;gap:10px;align-items:center;padding:8px 10px;background:linear-gradient(90deg,#e3c27a26,#e3c27a05);border-bottom:1px solid var(--bronze)}
-.fBig{width:120px;height:105px;image-rendering:pixelated} .fInfo{display:grid;gap:3px;font-size:12.5px;line-height:1.4;word-break:keep-all} .fInfo>b{font-family:var(--serif);font-size:16px} .fInfo p{margin:0} .fInfo small{color:var(--dim);font-size:11.5px}
+.fBig{width:120px;height:105px;image-rendering:pixelated} .fInfo{display:grid;gap:3px;font-size:12.5px;line-height:1.4;word-break:keep-all} .fInfo>b{font-family:var(--serif);font-size:16px} .fInfo p{margin:0} .fSkill{grid-column:1/-1;margin:0;padding:6px 10px;font-size:12.5px;line-height:1.5;word-break:keep-all;background:#0005;border-left:2px solid var(--gold)} .fSkill b{font-family:var(--serif);font-size:14px} .fSkill small{color:var(--dim);font-size:11.5px} .fInfo small{color:var(--dim);font-size:11.5px}
 .fActs{display:grid;gap:6px} .fUp{display:flex;gap:6px} .fUp button{flex:1} .sheet .fActs button{min-height:44px;padding:0 4px;font-size:12px;line-height:1.35;word-break:keep-all} .sheet .fUp .mg{flex:none;width:58px}
 
 /* 스킬 단계 접고 펴기 */
