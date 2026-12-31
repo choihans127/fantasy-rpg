@@ -4,8 +4,8 @@ import { G, team } from './game.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, heroKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, marks, ailments } from './fx.js';
-import { MYTHIC, GRADES, ELEMENTS } from './data.js';
+import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, auraHits, marks, ailments } from './fx.js';
+import { MYTHIC, GRADES, ELEMENTS, CLASSES } from './data.js';
 import { lookOf } from './items.js';
 
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
@@ -79,6 +79,7 @@ export function render() {
     const myth = Object.values(C.eq).some(e => e && e.g === MYTHIC);
     if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
     if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
+    if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;

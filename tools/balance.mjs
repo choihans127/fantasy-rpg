@@ -57,7 +57,7 @@ for (const [id, c] of Object.entries(CLASSES)) {
 import { fxAt } from '../js/data.js';
 console.log('\n5레벨 스킬 한 번의 피해: 추가 효과 없이 → 있을 때 (공격력 배수, 치명타 포함. 범위와 대상 수는 한 명 기준)');
 for (const c of Object.values(CLASSES)) for (const [who, src] of [[c.name, c], [c.first.name, c.first], ...c.jobs.flatMap(j => [j, ...j.next]).map(j => [j.name, j])]) {
-  const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return (f.mul * (f.type === 'chain' ? 1 : f.n || 1) + (f.vuln ? f.vuln * f.vulnT / c.base.aspd : 0)) * cr + (f.dot || 0) * (f.dotT || 0); };
+  const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return (f.mul * (1 + (f.burst || 0) * (c.hits?.max || 0)) * (f.type === 'chain' ? 1 : f.n || 1) + (f.vuln ? f.vuln * f.vulnT / c.base.aspd : 0)) * cr + (f.dot || 0) * (f.dotT || 0); };
   console.log(who.padEnd(6), src.skills.filter(s => s.fx.mul && s.fx.type !== 'summon').map(s => { const a = dmg(fxAt({ ...s, up: null }, 5)), b = dmg(fxAt(s, 5)); return `${s.name} ${a.toFixed(1)} → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)`; }).join('  '));
 }
 
@@ -76,7 +76,7 @@ for (const [id, c] of Object.entries(CLASSES)) c.jobs.forEach((j, n) => {
 // 연계의 영향: 5레벨 3차와 4차 스킬을 따로 쓸 때와 순서대로 이어 쓸 때의 한 번 피해 (대상 한 명, 연계 패시브 제외)
 console.log('\n3차와 4차 연계: 따로 쓸 때 → 이어 쓸 때');
 for (const c of Object.values(CLASSES)) for (const j of c.jobs) for (const n of j.next) {
-  const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return f.mul * (f.type === 'chain' ? 1 : f.n || 1) * cr + (f.dot || 0) * (f.dotT || 0); };
+  const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return f.mul * (1 + (f.burst || 0) * (c.hits?.max || 0)) * (f.type === 'chain' ? 1 : f.n || 1) * cr + (f.dot || 0) * (f.dotT || 0); };
   console.log(n.name.padEnd(6), n.skills.map(s => { const a = dmg(fxAt(s, 5)), b = dmg(fxAt(s, 5, true)); return `${s.name} ${a.toFixed(1)}${s.link ? ` → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)` : ''}`; }).join('  '));
 }
 
