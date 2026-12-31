@@ -5,7 +5,7 @@ import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
 import { wornSkills, wornMods, rollRune, giveRune, runeSlots, runeLv, runeChance } from './rune.js';
 import { codexMods, countKill, count } from './codex.js';
-import { fxTime, fallOf } from './fx.js';
+import { fxTime, fallOf, castOf, stays } from './fx.js';
 import { FIELDS } from './save.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
@@ -591,7 +591,7 @@ function mend(pct, own = true) {
 // 범위 타격. f.n이 있으면 gap초 간격으로 여러 번 터진다(p가 주인공이면 따라다닌다)
 function burst(p, f, col) { blast(p, f, col); for (let n = 1; n < (f.n || 1); n++) after(n * f.gap, () => G.hero.dead || blast(p, f, col, n)); }
 function blast(p, f, col, n = 0) {
-  show(f.name, p, { r: f.r, col, n, follow: p === G.hero }); G.shake = Math.max(G.shake, 0.3);
+  show(f.name, p, { r: f.r, col, n, follow: p === G.hero && !stays(f.name) }); G.shake = Math.max(G.shake, 0.3);
   for (const m of around(p, f.r)) hurt(m, f.mul, f);
 }
 /* ----- 연계: 앞 스킬을 쓰고 LINK_T초 안에 다음 스킬을 쓰면 link 효과가 붙는다. 사이에 다른 스킬을 써도 끊기지 않는다 ----- */
@@ -642,7 +642,7 @@ export function cast(id) {
   if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }
   if (nextLink(id)) G.combo = { id, t: LINK_T, n }; else if (link) G.combo = null;
   const echo = !isBuff(s) && Math.random() < stat('echo'); if (echo) { show('메아리', h, { r: 1.3, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: '메아리', col: '#9ae4ff', a: 0, d: 0.8 }); }
-  G.cd[id] = echo ? 0 : s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; tally('skill'); emit('cast', { name: s.name }); return true;
+  G.cd[id] = echo ? 0 : s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; if (castOf(s.name)) show(s.name, h, { col, cast: true, d: castOf(s.name), follow: true }); tally('skill'); emit('cast', { name: s.name }); return true;
 }
 
 // 방금 cast가 실패한 이유

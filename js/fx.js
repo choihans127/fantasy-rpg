@@ -5,6 +5,9 @@ import { ramp } from './ramp.js';
 import fighter from './jobs/fighter-fx.js';
 import painter from './jobs/painter-fx.js';
 import bard from './jobs/bard-fx.js';
+import fine from './fx-fine.js';
+import { dots } from './dots.js';
+import { Q } from './ground.js';
 let g = null;
 const TAU = Math.PI * 2, memo = {}, INK = '#160f1e';
 export const tone = (col) => memo[col] ||= ramp(col).map(v => `rgb(${v.join()})`);
@@ -246,16 +249,30 @@ Object.assign(LOOK, {
 const BRUSH = { get g() { return g; }, TAU, INK, tone, H, rnd, al, out, ease, dot, disc, hoop, line, stroke, crescent, shard, star, puff, blobs, bolt, flash, shock, chips, motes, pillar, rune, slashAt, cross4, smoke, flames, cracks, spikes, spinBlades, flurry, crest, wisps, feathers,
   GOLD, FIRE, ICE, WHITE, EARTH, DUST, BLOOD, ZAP, SHADE, VENOM, HEAL, GALE, SEA, CLOUD, AMBER, STAR, NIGHT, LEAF };
 const SHOTS = { '잔영': ({ x, y, a, c, time }) => { for (let i = 4; i > 0; i--) { al(0.5 - i * 0.1); disc(x - Math.cos(a) * i * 3, y - Math.sin(a) * i * 3, 2.4 - i * 0.4, c[2]); } al(1); knife(x, y, a); } }, LINKS = {};
-for (const make of [fighter, painter, bard]) if (make) { const M = make(BRUSH); Object.assign(LOOK, M.look); Object.assign(SHOTS, M.shot); Object.assign(LINKS, M.link); }
+for (const make of [fighter, painter, bard, fine]) if (make) { const M = make(BRUSH); Object.assign(LOOK, M.look); Object.assign(SHOTS, M.shot); Object.assign(LINKS, M.link); }
 
 /* ----- 게임이 쓰는 함수 ----- */
 export const fxTime = (look) => (LOOK[look] || LOOK.burst).d;
 export const fallOf = (look) => !!LOOK[look]?.fall;
+export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭터 곁에 보이는 준비 동작의 시간(초). 없으면 0
+export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가지 않고 쓴 자리에 남는지
+// 세밀한 효과(L.fine)의 바닥 그림은 넓어서, 효과마다 따로 찍어 두고 1초에 30번만 새로 그린다. 옮겨 붙이는 것은 매 프레임이라 자리는 부드럽게 따라간다
+const LW = 200, LH = 112, sheets = [], over = (f) => !f || f.a >= f.d;
+function sheetFor(f, part) {
+  let s = sheets.find(s => s.f === f && s.part === part); if (s) return s;
+  s = sheets.find(s => over(s.f) || s.at < performance.now() - 500); if (!s) { s = { d: dots(true) }; s.d.resize(LW, LH, Q); sheets.push(s); }   // 끝났거나 한동안 그리지 않은 효과의 것을 다시 쓴다
+  return Object.assign(s, { f, part, tick: -1 });
+}
+const tickOf = (a) => a < 0.12 ? Math.floor(a * 60) : 100 + Math.floor(a * 30);   // 터지는 순간만 1초에 60번
 // part: 'dn' 바닥, 'up' 캐릭터 앞
 export function drawFx(ctx, f, part, x, y, unit) {
-  const L = LOOK[f.look] || LOOK.burst; g = ctx;
+  const L = LOOK[f.look] || LOOK.burst, draw = f.cast ? part === 'up' && L.ready : f.drop ? L[part === 'up' ? 'drop' : 'mark'] : L[part]; if (!draw) return;
   const e = { x, y, k: f.a / f.d, a: f.a, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, s: f.s || 1, q: f.q || 0, z: f.z || 9 };
-  if (f.drop) { if (part === 'up') L.drop?.(e); } else L[part]?.(e);
+  if (L.fine) { e.m = f.memo ||= {}; e.tick = tickOf(f.a + e.q % 1 / 30); }   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
+  if (L.fine && part === 'dn' && ctx.paste) {
+    const s = sheetFor(f, f.drop ? 'mark' : 'dn'); s.at = performance.now(); if (s.tick !== e.tick) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; draw({ ...e, x: LW / 2, y: LH / 2 }); }
+    ctx.paste(s.d, H(x) - LW / 2, H(y) - LH / 2);
+  } else { g = ctx; draw(e); }
   ctx.globalAlpha = 1;
 }
 // 날아가는 것. look이 없으면 직업의 기본 공격
