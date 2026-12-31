@@ -1,2 +1,161 @@
-// 화공의 자료(직업 번호 5). 모양은 js/jobs/index.js에 적혀 있다. null이면 아직 없는 직업이라 게임에 나오지 않는다
-export default null;
+// 화공의 자료(직업 번호 5). 모양은 js/jobs/index.js에 적혀 있다.
+// 로브를 입지만 물리 직업이다. 때릴 때마다 적에게 색이 쌓이고(fx의 paint), 다 쌓이면 번지며 터진다(cls의 paint: r 번지는 범위, mul 피해, stun 기절. 규칙은 js/data.js의 PAINT)
+export default {
+  id: 'painter',
+  cls: {
+    name: '화공', role: '중거리 · 색칠', desc: '큰 붓으로 물감을 뿌려 적에게 색을 쌓고, 다 쌓인 색을 터뜨린다.', shot: '물감',
+    pal: { h: '#3a8f96', c: '#e6dcc4', d: '#a89878', b: '#573627' }, fx: '#4ac0e0',
+    paint: { r: 1.2, mul: 1.1, stun: 0.6 },
+    base: { hp: 160, mp: 75, atk: 15, def: 4, range: 3.2, aspd: 0.75, spd: 3.4, crit: 0.12 },
+    attr: { str: 6, con: 5, dex: 9, int: 4, wis: 4 }, atkBy: { dex: 0.7, str: 0.4 }, rec: { dex: 3, con: 1, str: 1 }, grow: { hp: 0.83, mp: 1.8 },
+    skills: [
+      { name: '물감 뿌리기', lv: 1, cd: 3, mp: 7, desc: '물감 덩이를 날려 범위 {mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', proj: true, r: 1.2, mul: 1.7, paint: 1 }, up: [{ r: 0.3 }, { slow: 1 }] },
+      { name: '붓끝 찌르기', lv: 3, cd: 5, mp: 10, desc: '{mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'hit', mul: 2.5, paint: 2 }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
+      { name: '색 물결', lv: 6, cd: 8, mp: 15, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 2.0, slow: 2, paint: 1 }, up: [{ r: 0.3 }, { paint: 1 }] },
+      { name: '떠오른 영감', lv: 10, cd: 20, mp: 18, desc: '{dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 10, atk: 0.2, aspd: 0.12 }, up: [{ dur: 3 }, { crit: 0.1 }] },
+    ],
+    passives: [
+      { name: '붓 쥐는 법', lv: 2, mods: [['atk', 'pct', 0.03]] },
+      { name: '짙은 물감', lv: 5, mods: [['paint', 'flat', 0.06]] },
+      { name: '질긴 화가 옷', lv: 8, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
+      { name: '손목 놀림', lv: 12, mods: [['aspd', 'pct', -0.015], ['crit', 'flat', 0.005]] },
+    ],
+    first: { name: '색채가', role: '중거리 · 덧칠', desc: '색 위에 색을 덧칠해 물감이 마르기 전에 몰아붙인다.', fx: '#ff8a6a',
+      bonus: [['atk', 'pct', 0.03], ['hp', 'pct', 0.08], ['paint', 'flat', 0.1]],
+      skills: [
+        { name: '덧칠', lv: 20, cd: 5, mp: 15, desc: '{mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', fx: { type: 'hit', mul: 1.0, n: 3, paint: 1 }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
+        { name: '물감 통 던지기', lv: 26, cd: 9, mp: 20, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', proj: true, r: 1.9, mul: 2.4, slow: 2, paint: 2 }, up: [{ r: 0.3 }, { dot: 0.25, dotT: 3 }] },
+        { name: '덧바른 막', lv: 34, cd: 18, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.22, dur: 9 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
+      ],
+      passives: [
+        { name: '겹쳐 바르기', lv: 20, mods: [['paint', 'flat', 0.05]] },
+        { name: '굳은살', lv: 24, mods: [['atk', 'pct', 0.02], ['hp', 'pct', 0.02]] },
+        { name: '색을 보는 눈', lv: 30, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
+      ] },
+    jobs: [
+      { name: '채색사', role: '광역 · 결박', desc: '오색 물감으로 적을 한데 모아 묶고, 무리째 꽃처럼 터뜨린다.', pal: { h: '#e8588a', c: '#fbeede', d: '#c8a890' }, fx: '#ff7aa8',
+        paint: { r: 2.0, mul: 1.0, stun: 0.8 }, grow: { hp: 0.82, mp: 1.9 },
+        bonus: [['atk', 'pct', 0.05], ['paint', 'flat', 0.15], ['hp', 'pct', 0.08], ['range', 'flat', 0.5]],
+        skills: [
+          { name: '꽃물 뿌리기', lv: 50, cd: 6, mp: 20, desc: '범위 {mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', proj: true, r: 2.0, mul: 2.6, paint: 2 }, up: [{ r: 0.3 }, { dot: 0.25, dotT: 4 }] },
+          { name: '색실 그물', lv: 56, cd: 12, mp: 26, desc: '주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.0, pull: 3.4, mul: 1.8, stun: 1, paint: 1 }, up: [{ stun: 0.3 }, { vuln: 0.1, vulnT: 5 }] },
+          { name: '만발', lv: 64, cd: 13, mp: 34, desc: '넓은 범위에 {mul}% 피해가 {n}번 피어나고, 한 번마다 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.3, paint: 1 }, up: [{ n: 1 }, { slow: 2 }] },
+        ],
+        passives: [
+          { name: '오색 물감', lv: 50, mods: [['paint', 'flat', 0.06]] },
+          { name: '빠른 붓질', lv: 54, mods: [['cdr', 'flat', 0.02]] },
+          { name: '꽃향기', lv: 60, mods: [['killHp', 'flat', 0.006], ['killMp', 'flat', 0.006]] },
+        ],
+        next: [{ name: '만화경술사', role: '광역 · 소용돌이', desc: '색이 도는 소용돌이로 적을 빨아들여 겹겹의 무늬 속에 가둔다.', fx: '#ffa03a',
+          bonus: [['atk', 'pct', 0.04], ['paint', 'flat', 0.1], ['hp', 'pct', 0.07]],
+          skills: [
+            { name: '색 소용돌이', lv: 80, cd: 11, mp: 24, desc: '주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.1, pull: 3.8, mul: 2.9, slow: 3, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.7 }] },
+            { name: '꽃비', lv: 88, cd: 12, mp: 30, desc: '범위에 {mul}% 피해가 {n}번 쏟아지고, 한 번마다 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.3, paint: 1 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ mul: 0.4 }, { slow: 2 }] },
+            { name: '오색 폭포', lv: 98, cd: 14, mp: 38, desc: '넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.6, paint: 3 }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
+          ],
+          passives: [
+            { name: '겹겹의 무늬', lv: 80, mods: [['paint', 'flat', 0.06]] },
+            { name: '선명한 색', lv: 85, mods: [['atk', 'pct', 0.03]] },
+            { name: '이어지는 색', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '천채명장', role: '광역 · 만개', desc: '붓 한 번에 하늘빛이 바뀌고, 지나간 자리마다 꽃이 핀다.', fx: '#e07aff',
+          bonus: [['atk', 'pct', 0.04], ['paint', 'flat', 0.1], ['hp', 'pct', 0.07]],
+          skills: [
+            { name: '세상을 묶는 색실', lv: 120, cd: 11, mp: 34, desc: '주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.3, pull: 4.2, mul: 3.9, stun: 0.8, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { r: 0.3 }] },
+            { name: '꽃보라', lv: 128, cd: 12, mp: 40, desc: '범위에 {mul}% 피해가 {n}번 휘몰아치고, 한 번마다 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.25, paint: 1 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { dot: 0.4, dotT: 4 }] },
+            { name: '하늘을 칠하는 붓', lv: 140, cd: 14, mp: 50, desc: '넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 6.0, paint: 3 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
+          ],
+          passives: [
+            { name: '마르지 않는 팔레트', lv: 120, mods: [['paint', 'flat', 0.06], ['mpr', 'pct', 0.04]] },
+            { name: '무지개 옷자락', lv: 125, mods: [['hp', 'pct', 0.03], ['atk', 'pct', 0.02]] },
+            { name: '끝없는 그림', lv: 132, mods: [['link', 'flat', 0.05]] },
+          ] }] },
+      { name: '묵객', role: '단일 · 먹 소환', desc: '먹으로 호랑이와 용을 그려 내어, 한 적을 끝까지 몰아친다.', pal: { h: '#33364a', c: '#dfe2e6', d: '#8a90a0' }, fx: '#8a9ac8', shot: '먹물',
+        paint: { r: 0, mul: 2.4, stun: 0.6 }, grow: { hp: 0.88, mp: 1.8 },
+        bonus: [['atk', 'pct', 0.05], ['cdmg', 'flat', 0.08], ['hp', 'pct', 0.12]],
+        skills: [
+          { name: '한 획', lv: 50, cd: 6, mp: 18, desc: '{mul}% 피해, 치명타 확률 +{crit}%, 색 {paint}번 쌓임', fx: { type: 'hit', mul: 3.3, crit: 0.2, paint: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.2 }] },
+          { name: '먹호랑이', lv: 56, cd: 24, mp: 30, desc: '{dur}초 동안 {mul}% 피해로 싸우는 먹호랑이를 그려 낸다. 물 때마다 색 {paint}번 쌓임', fx: { type: 'summon', n: 1, pet: 'inktiger', dur: 20, mul: 1.0, paint: 1 }, up: [{ dur: 4 }, { slow: 1 }] },
+          { name: '난필', lv: 64, cd: 12, mp: 32, desc: '{mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', fx: { type: 'hit', mul: 0.8, n: 7, paint: 1 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }] },
+        ],
+        passives: [
+          { name: '진한 먹', lv: 50, mods: [['paint', 'flat', 0.06]] },
+          { name: '흔들림 없는 손', lv: 54, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.03]] },
+          { name: '먹을 가는 마음', lv: 60, mods: [['hp', 'pct', 0.03], ['regen', 'flat', 0.001]] },
+        ],
+        next: [{ name: '수묵장인', role: '단일 · 범과 용', desc: '붓끝에서 범이 뛰쳐나가고 용이 몸을 일으킨다.', fx: '#7ab0c8',
+          bonus: [['atk', 'pct', 0.03], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
+          skills: [
+            { name: '범 그리기', lv: 80, cd: 11, mp: 22, desc: '먹으로 그린 범이 덮쳐 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', fx: { type: 'proj', mul: 4.0, stun: 0.7, paint: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.15 }] },
+            { name: '일필휘지', lv: 88, cd: 12, mp: 27, desc: '{mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', fx: { type: 'hit', mul: 0.85, n: 7, paint: 1 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
+            { name: '용 그리기', lv: 98, cd: 14, mp: 35, desc: '용이 내려와 대상 주변에 {mul}% 피해, 그 뒤 {petT}초 동안 곁에서 함께 싸움', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 4.6, paint: 2, pet: 'inkdragon', petT: 6, petK: 0.18 }, up: [{ petT: 2 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+          ],
+          passives: [
+            { name: '범의 눈', lv: 80, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
+            { name: '번지는 먹', lv: 85, mods: [['paint', 'flat', 0.06]] },
+            { name: '끊기지 않는 획', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '화룡묵선', role: '단일 · 용의 눈', desc: '마지막 점 하나로 그림 속 용을 살아 숨 쉬게 한다.', fx: '#5ad8d0',
+          bonus: [['atk', 'pct', 0.04], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
+          skills: [
+            { name: '산군의 도약', lv: 120, cd: 11, mp: 30, desc: '산을 다스리는 범이 덮쳐 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', fx: { type: 'proj', mul: 5.2, stun: 0.8, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
+            { name: '만 리 먹길', lv: 128, cd: 12, mp: 36, desc: '{mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', fx: { type: 'hit', mul: 1.0, n: 8, paint: 1 }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
+            { name: '화룡점정', lv: 140, cd: 14, mp: 46, desc: '눈을 뜬 용이 대상 주변에 {mul}% 피해, 그 뒤 {petT}초 동안 곁에서 함께 싸움', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 6.0, paint: 2, pet: 'inkdragon', petT: 8, petK: 0.2 }, up: [{ petT: 2 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+          ],
+          passives: [
+            { name: '용의 눈', lv: 120, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
+            { name: '깊은 여백', lv: 125, mods: [['paint', 'flat', 0.05], ['hp', 'pct', 0.02]] },
+            { name: '마르지 않는 벼루', lv: 132, mods: [['link', 'flat', 0.05]] },
+          ] }] },
+    ],
+  },
+
+  /* ----- 장비 ----- */
+  weaponK: 0.95,
+  shop: {
+    base: [['몽당붓', 1, 4, 150], ['족제비털 큰 붓', 8, 11, 900], ['노을빛 큰 붓', 16, 24, 3500], ['비단결 큰 붓', 28, 40, 12000], ['궁정 화가의 큰 붓', 38, 53, 20000]],
+    jobs: [[['꽃잎 오색 붓', 20, 28, 6000], ['공작깃 오색 붓', 28, 39, 12000], ['무지개 오색 붓', 50, 69, 32000], ['만화경 오색 붓', 64, 88, 52000]], [['대나무 먹붓', 20, 28, 6000], ['늑대털 먹붓', 28, 39, 12000], ['소나무 그을음 먹붓', 50, 69, 32000], ['용수염 먹붓', 64, 88, 52000]]],
+  },
+  gear: { weapon: '큰 붓', helm: '화가 모자', armor: '물감 로브', glove: '화가 장갑', legs: '무명 각반', boots: '가죽 단화', myth: { weapon: '첫 색을 찍은 붓', armor: '세상의 모든 색을 입은 옷' } },
+  off: { base: ['팔레트', 'strike', '마르지 않는 팔레트판'], jobs: [['오색 물감 통', 'strike', '일곱 빛깔의 샘'], ['벼루', 'strike', '밤하늘을 간 벼루']] },
+  arms: [
+    { name: '오색 붓', myth: '봄을 피워 낸 붓', k: 1, mods: [['paint', 'flat', 0.15]] },
+    { name: '먹붓', myth: '용의 눈을 찍은 붓', k: 1, mods: [['cdmg', 'flat', 0.1]] },
+  ],
+  buffs: { '떠오른 영감': '영감', '덧바른 막': '물막', 먹호랑이: '먹범' },
+
+  /* ----- 그림 ----- */
+  glyphs: {
+    brush: (d, c = '#4ac0e0', l = '#ffffff') => { d.L(3, 20, 12, 11, '#8a5a30', 2); d.L(11, 10, 14, 13, '#e0b040', 2); d.D(15.5, 8.5, 3.6, '#f4ecd8'); d.D(17, 7, 3.4, c); d.L(18, 6, 21, 2, c, 2); d.R(16, 6, 2, 2, l); },
+    palette: (d, c = '#c89a60') => { d.D(12, 13, 9.5, c, 7.5); d.D(16, 16, 2, '#14101c'); for (const [x, y, k] of [[6, 12, '#ff5a7a'], [9, 8, '#ffc83a'], [14, 8, '#6ad05a'], [18, 11, '#3ab8e8']]) d.D(x, y, 1.8, k); },
+    splat: (d, c, l = '#ffffff') => { d.D(12, 12, 5.5, c); for (const [x, y, r] of [[4, 8, 1.8], [19, 6, 2.2], [20, 16, 1.6], [6, 19, 2], [13, 21, 1.4], [11, 3, 1.5]]) { d.D(x, y, r, c); d.L(x, y, 12, 12, c, 1); } d.R(9, 9, 3, 2, l); },
+    bloom: (d, c, l = '#ffe07a', x = 12, y = 12, r = 4) => { for (let i = 0; i < 5; i++) { const t = (i * 72 - 90) * Math.PI / 180; d.D(x + Math.cos(t) * r * 1.2, y + Math.sin(t) * r * 1.2, r * 0.85, c); } d.D(x, y, r * 0.6, l); },
+    flowers: (d, a = '#ff7aa8', b = '#ffc83a', c = '#7ac8ff') => { for (const [x, y, k] of [[6, 7, a], [17, 6, b], [8, 17, c], [18, 17, a]]) { for (let i = 0; i < 5; i++) { const t = (i * 72 - 90) * Math.PI / 180; d.D(x + Math.cos(t) * 2.6, y + Math.sin(t) * 2.6, 1.7, k); } d.D(x, y, 1.2, '#fff6c0'); } },
+    pot: (d, c = '#ff5a7a') => { d.R(5, 9, 14, 11, '#8a6038'); d.R(5, 9, 3, 11, '#b8854a'); d.R(5, 14, 14, 2, '#e0b040'); d.D(12, 9, 7, c, 2.5); d.R(15, 9, 3, 7, c); d.R(8, 8, 4, 1, '#ffffff'); },
+    net: (d, c = '#ff7aa8', l = '#ffc83a') => { for (const k of [0, 6, 12]) { d.L(3 + k, 3, 21, 21 - k, k % 12 ? l : c); d.L(3, 3 + k, 21 - k, 21, k % 12 ? l : c); d.L(21 - k, 3, 3, 21 - k, c); d.L(21, 3 + k, 3 + k, 21, l); } },
+    tiger: (d, l = '#ffd040') => { d.M(['.kk......kk.', 'kwwk....kwwk', 'kwwwwkkwwwwk', '.wwkwkkwkww.', 'wwwwwkkwwwww', 'wkkwwwwwwkkw', 'wwyywwwwyyww', 'kwwwwwwwwwwk', 'wwkwwrrwwkww', 'kwwwwkkwwwwk', '.wwwkwwkwww.', '...wwwwww...'], 6, 6, { w: '#f0ece4', k: '#33364a', y: l, r: '#e0503a' }); },
+    dragon: (d, c = '#4a5070', l = '#5ad8d0') => { d.M(['..h....h....', '..hh..hh....', '...hhhh.....', '..kkkkkk....', '.kkykkkkkkk.', 'wkkkkkkkkkkk', 'wwkkkkkkkgkg', '.wkkkkkwkwk.', '..kkkk......', '.lkkkkk.....', 'lkkkkkkk....', '.lkkkkkk....'], 6, 6, { k: c, l, y: '#ffe04a', h: '#d8c08a', w: '#e8e8f0', g: l }); },
+    ink: (d, c = '#33364a', l = '#8a9ac8') => { d.L(2, 17, 9, 8, c, 4); d.L(9, 8, 14, 14, c, 4); d.L(14, 14, 21, 4, c, 3); d.L(3, 17, 9, 9, l); d.L(15, 14, 20, 6, l); },
+    inkstone: (d) => { d.R(3, 9, 18, 12, '#4a5070'); d.R(3, 9, 18, 2, '#8a94b0'); d.D(13, 15, 6, '#14101c', 3.6); d.D(12, 14, 2, '#5a6aa0', 1); d.R(4, 4, 4, 9, '#33364a'); d.R(4, 4, 1, 8, '#8a94b0'); },
+    beret: (d, c, l) => { d.D(12, 11, 10, c, 6); d.D(9, 9, 4, l, 2); d.R(5, 15, 14, 3, '#e0b040'); d.R(12, 3, 2, 3, c); },
+  },
+  icons: {
+    '물감 뿌리기': ['#1c4a5a', ['splat', '#4ac0e0']], '붓끝 찌르기': ['#4a3a24', ['speed', '#8ae0ff'], ['brush']], '색 물결': ['#1c3c5a', ['waves', '#ff8a9a'], ['swirl', '#4ac0e0']], '떠오른 영감': ['#5a4a1c', ['rays'], ['palette']],
+    '붓 쥐는 법': ['#4a3a2a', ['brush'], ['up']], '짙은 물감': ['#5a2434', ['splat', '#ff5a7a'], ['up']], '질긴 화가 옷': ['#3a4a4a', ['robe', '#c8bc9c', '#fff6e0']], '손목 놀림': ['#4a4030', ['speed', '#ffe07a'], ['hands']],
+    덧칠: ['#5a3024', ['slash', '#ffc83a'], ['brush', '#ff5a7a']], '물감 통 던지기': ['#3a4a3a', ['pot']], '덧바른 막': ['#244a5a', ['splat', '#3ab8e8'], ['shield', '#d0584a', '#ffb0a0']],
+    '겹쳐 바르기': ['#4a2a4a', ['splat', '#ff8a6a'], ['drop', '#ffc83a', '#fff6c0']], 굳은살: ['#5a3a2a', ['fist'], ['up']], '색을 보는 눈': ['#2a3a5a', ['eye', '#4ac0e0']],
+    '꽃물 뿌리기': ['#5a2440', ['splat', '#ff9ac0'], ['bloom', '#ff5a8a']], '색실 그물': ['#3a2450', ['net']], 만발: ['#2a4a34', ['flowers']],
+    '오색 물감': ['#4a3a5a', ['tri'], ['up']], '빠른 붓질': ['#5a3a50', ['speed', '#ffb0d0'], ['brush', '#ff7aa8']], 꽃향기: ['#3a4a5a', ['wind', '#ffd0e0'], ['bloom', '#ff7aa8', '#ffe07a', 14, 13, 3]],
+    '색 소용돌이': ['#4a2a10', ['swirl', '#ffa03a'], ['splat', '#ff5a7a']], 꽃비: ['#34406a', ['rain', '#ffb0d0'], ['bloom', '#ff8ab0', '#fff6c0', 12, 14, 3]], '오색 폭포': ['#1c3a5a', ['beam', '#3ab8e8'], ['drop', '#ff5a7a', '#ffb0c0']],
+    '겹겹의 무늬': ['#4a2a5a', ['ring', '#ffc83a'], ['bloom', '#ff7aa8']], '선명한 색': ['#5a4024', ['palette'], ['up']], '이어지는 색': ['#4a3a14', ['cycle', '#ffa03a'], ['brush', '#ff7aa8']],
+    '세상을 묶는 색실': ['#3a1c5a', ['orb', '#4a9ae0'], ['net', '#e07aff', '#ffc83a']], 꽃보라: ['#4a2450', ['wind', '#ffc0e0'], ['flowers', '#ff7aa8', '#e07aff', '#ffffff']], '하늘을 칠하는 붓': ['#2a4a8a', ['dome', '#ffc83a'], ['brush', '#e07aff']],
+    '마르지 않는 팔레트': ['#4a2a4a', ['halo'], ['palette', '#e0b880']], '무지개 옷자락': ['#3a3a6a', ['dome', '#ff7aa8'], ['robe', '#e0a0ff', '#ffffff']], '끝없는 그림': ['#3a2a5a', ['cycle', '#e07aff'], ['palette']],
+    '한 획': ['#c8c4b8', ['ink']], 먹호랑이: ['#8a8c98', ['tiger']], 난필: ['#b8b4a8', ['ink'], ['claws', '#33364a', '#8a9ac8']],
+    '진한 먹': ['#6a6c80', ['inkstone'], ['up']], '흔들림 없는 손': ['#4a4c60', ['hands'], ['target', '#e0503a']], '먹을 가는 마음': ['#7a7c8c', ['halo'], ['inkstone']],
+    '범 그리기': ['#6a7488', ['claws', '#14101c', '#8a9ac8'], ['tiger', '#ff5a3a']], 일필휘지: ['#d0ccc0', ['swirl', '#33364a', '#8a9ac8'], ['brush', '#33364a', '#8a9ac8']], '용 그리기': ['#8a94a8', ['dragon']],
+    '범의 눈': ['#4a4c5c', ['claws', '#c8ccd8'], ['eye', '#ffb83a']], '번지는 먹': ['#a8a8b0', ['splat', '#33364a', '#8a9ac8'], ['up']], '끊기지 않는 획': ['#8a8c9c', ['cycle', '#33364a', '#ffffff'], ['brush', '#33364a', '#8a9ac8']],
+    '산군의 도약': ['#5a3a24', ['rays', '#ffb83a'], ['tiger', '#ff3a2a']], '만 리 먹길': ['#b0b8c8', ['speed', '#33364a'], ['ink', '#14101c', '#5ad8d0']], 화룡점정: ['#1c4a50', ['rays', '#5ad8d0'], ['dragon', '#33364a', '#8afff0']],
+    '용의 눈': ['#1c3c48', ['dragon', '#5a6080', '#5ad8d0'], ['target', '#ffe04a']], '깊은 여백': ['#d8d4c8', ['ring', '#33364a'], ['drop', '#33364a', '#8a9ac8']], '마르지 않는 벼루': ['#4a5a6a', ['cycle', '#5ad8d0'], ['inkstone']],
+  },
+  gearArt: { cloth: ['#b8a888', '#f4ead4'], arms: [['brush'], ['brush', '#ff5a8a'], ['brush', '#33364a', '#8a9ac8']], offs: [['palette'], ['pot'], ['inkstone']], head: ['beret', '#3a8f96', '#8ad8e0'], body: ['robe', '#d8ccb0', '#fff6e0'] },
+};
