@@ -1,5 +1,5 @@
 // 무한의 탑: 한 층씩 오르며 최고 기록에 도전한다. 수치는 data.js의 TOWER, 전투 공간은 game.js의 enterRun
-import { G, enterRun, reward, refill, emit, preview } from './game.js';
+import { G, enterRun, reward, refill, emit, might } from './game.js';
 import { TOWER, towerLv, towerPow, towerBoss, towerZone, towerRegion, towerReward, regionOf } from './data.js';
 import { towerLoot, rollLoot } from './items.js';
 import { today } from './dungeon.js';
@@ -26,11 +26,6 @@ function cleared(f) {
   return towerSpec(f + 1);
 }
 /* ----- 자동 도전: 사냥 중에 저절로 들어가 막힐 때까지 오른다. 막히면 더 강해질 때까지 사냥터에서 기다린다 ----- */
-// 공격과 버티는 힘을 합친 전투력. 잠깐 걸린 강화 효과는 빼고, 배운 액티브의 레벨도 조금 쳐 준다
-function might() {
-  const s = preview(), K = 30 + G.lv * 2, skill = Object.entries(G.sk).reduce((a, [id, n]) => a + (id[1] === 'a' ? n : 0), 0);
-  return Math.sqrt(s.atk * (1 + s.crit * (s.cdmg - 1)) / s.aspd * (1 + s.sdmg) * s.hp * (1 + s.def / K)) * (1 + 0.01 * skill);
-}
 export function stopTower() { G.tw.skip = today(); }   // 직접 나갔으면 오늘은 저절로 들어가지 않는다
 let nextAt = 0;
 export function towerTick() {   // 매 프레임 부르지만 1초에 한 번만 살핀다
