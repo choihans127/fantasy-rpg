@@ -15,6 +15,7 @@
 //  / vuln 받는 피해 증가 + vulnT(초) / ls 준 피해의 일부를 체력으로 / aoe의 n, gap: 여러 번 터짐 / aoe의 pct: 시전하면 체력 회복
 //  / guard 방어력 상승 + guardT(초): 치유와 보호막에 덧붙는다
 //  / burst: 쌓인 연타(CLASSES의 hits)를 모두 써서, 연타 하나마다 mul과 pct가 이 비율만큼 커진다
+//  / blood: 최대 체력의 이만큼을 써서 피해가 bloodUp만큼 커진다. 갈래의 trait.keep 아래로는 쓰지 않는다(광전사)
 // up: 스킬이 UP_AT(3, 5)레벨이 될 때 fx에 더해지는 값. 설명은 upText가 만든다
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
 // song: 연주. 다른 강화처럼 동료에게 PARTY_SHARE만큼 가고, 연주끼리는 능력치마다 가장 센 것만 듣는다 / weak: weakT초 동안 적의 공격력이 약해지는 비율
@@ -93,23 +94,24 @@ export const CLASSES = {
           ] }] },
       { name: '광전사', role: '광역 · 흡혈', desc: '방어를 버리고 휘몰아치며, 준 피해로 체력을 채운다.', pal: { h: '#7a2a2a', c: '#8a3a2a', d: '#4a1c18' }, fx: '#ff7a5a',
         grow: { hp: 1.21, mp: 1.32 },
-        bonus: [['atk', 'pct', 0.08], ['ls', 'flat', 0.02]],
+        trait: { name: '피의 광기', short: '광기', rage: 0.4, keep: 0.3, safe: 0.5, sip: 0.12, worth: { out: 1.1 }, text: '체력이 줄어든 만큼 피해가 커져 {rage}%까지 오른다. 큰 기술은 체력을 써서 더 세게 때리고, 체력이 {keep}% 아래면 피를 쓰지 않는다. 흡혈로는 1초에 체력의 {sip}%까지 찬다.' },
+        bonus: [['atk', 'pct', 0.08], ['ls', 'flat', 0.04]],
         skills: [
-          { name: '피의 일격', lv: 50, cd: 5, mp: 16, desc: '{mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'hit', mul: 3.2, ls: 0.25 }, up: [{ crit: 0.15 }, { ls: 0.1 }] },
+          { name: '피의 일격', lv: 50, cd: 5, mp: 9, desc: '{mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { blood: 0.06, bloodUp: 0.3, type: 'hit', mul: 3.2, ls: 0.25 }, up: [{ crit: 0.15 }, { ls: 0.1 }] },
           { name: '대지 가르기', lv: 56, cd: 8, mp: 24, desc: '넓은 주변에 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 2.6, slow: 3 }, up: [{ r: 0.4 }, { dot: 0.25, dotT: 3 }] },
           { name: '광폭화', lv: 64, cd: 24, mp: 30, desc: '{dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 12, atk: 0.3, aspd: 0.2 }, up: [{ dur: 3 }, { ls: 0.03 }] },
         ],
         passives: [
           { name: '분노', lv: 50, mods: [['atk', 'pct', 0.03]] },
-          { name: '피의 갈증', lv: 54, mods: [['ls', 'flat', 0.008]] },
+          { name: '피의 갈증', lv: 54, mods: [['ls', 'flat', 0.012]] },
           { name: '난폭함', lv: 60, mods: [['sdmg', 'flat', 0.04]] },
         ],
         next: [{ name: '혈투사', role: '광역 · 폭주', desc: '상처를 벌리고 피의 소용돌이로 무리를 삼킨다.', fx: '#ff5a4a',
-          bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.01]],
+          bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.02]],
           skills: [
             { name: '상처 벌리기', lv: 80, cd: 12, mp: 20, desc: '{mul}% 피해로 {n}번 연속 공격, {dotT}초 동안 초당 {dot}% 출혈', fx: { type: 'hit', mul: 1.3, n: 3, dot: 0.3, dotT: 4 }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
-            { name: '피의 소용돌이', lv: 88, cd: 12, mp: 24, desc: '따라다니는 소용돌이가 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 0.95, n: 4, gap: 0.35 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ n: 2 }, { ls: 0.04 }] },
-            { name: '붉은 종말', lv: 98, cd: 14, mp: 32, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3.2, mul: 5.4 }, up: [{ crit: 0.15 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { ls: 0.06 }] },
+            { name: '피의 소용돌이', lv: 88, cd: 12, mp: 14, desc: '따라다니는 소용돌이가 주변에 {mul}% 피해를 {n}번 준다', fx: { blood: 0.06, bloodUp: 0.25, type: 'aoe', at: 'self', r: 2.6, mul: 0.95, n: 4, gap: 0.35 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ n: 2 }, { ls: 0.04 }] },
+            { name: '붉은 종말', lv: 98, cd: 14, mp: 19, desc: '넓은 주변에 {mul}% 피해', fx: { blood: 0.1, bloodUp: 0.4, type: 'aoe', at: 'self', r: 3.2, mul: 5.4 }, up: [{ crit: 0.15 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { ls: 0.06 }] },
           ],
           passives: [
             { name: '끓는 피', lv: 80, mods: [['atk', 'pct', 0.03]] },
@@ -117,15 +119,15 @@ export const CLASSES = {
             { name: '광란의 흐름', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
         { name: '적월투신', role: '광역 · 파괴', desc: '붉은 달 아래 멈추지 않고, 쓰러뜨릴수록 거세진다.', fx: '#ff3a3a',
-          bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.01], ['hp', 'pct', 0.05]],
+          bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.02], ['hp', 'pct', 0.05]],
           skills: [
             { name: '핏빛 도약', lv: 120, cd: 12, mp: 28, desc: '적에게 뛰어들어 {mul}% 피해, {dotT}초 동안 초당 {dot}% 출혈', fx: { type: 'dash', mul: 5.0, dot: 0.4, dotT: 4 }, up: [{ crit: 0.15 }, { vuln: 0.12, vulnT: 5 }] },
-            { name: '적월 난무', lv: 128, cd: 12, mp: 32, desc: '따라다니는 칼바람이 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 1.05, n: 5, gap: 0.3 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ n: 2 }, { ls: 0.03 }] },
-            { name: '전장의 종언', lv: 140, cd: 14, mp: 42, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3.4, mul: 6.8 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { ls: 0.05 }] },
+            { name: '적월 난무', lv: 128, cd: 12, mp: 19, desc: '따라다니는 칼바람이 주변에 {mul}% 피해를 {n}번 준다', fx: { blood: 0.08, bloodUp: 0.3, type: 'aoe', at: 'self', r: 2.8, mul: 1.05, n: 5, gap: 0.3 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ n: 2 }, { ls: 0.03 }] },
+            { name: '전장의 종언', lv: 140, cd: 14, mp: 25, desc: '넓은 주변에 {mul}% 피해', fx: { blood: 0.12, bloodUp: 0.4, type: 'aoe', at: 'self', r: 3.4, mul: 6.8 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { ls: 0.05 }] },
           ],
           passives: [
             { name: '투신의 피', lv: 120, mods: [['atk', 'pct', 0.03]] },
-            { name: '핏빛 갑주', lv: 125, mods: [['ls', 'flat', 0.005], ['def', 'pct', 0.03]] },
+            { name: '핏빛 갑주', lv: 125, mods: [['ls', 'flat', 0.008], ['def', 'pct', 0.03]] },
             { name: '멎지 않는 북소리', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
     ],
@@ -542,11 +544,14 @@ const pc = (v) => String(Math.round(v * 1000) / 10);
 export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', (k === 'aspd' && v > 0 ? '+' : '') + pc(v * rank))).join(', ');
 export function describe(s, rank) {
   if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
-  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? k === 'regen' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]);
+  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? k === 'regen' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]) + (f.blood ? `. 체력 ${pc(f.blood)}%를 써서 피해 ${pc(f.bloodUp)}% 증가` : '');
 }
 // 색 쌓기: 스킬 fx의 paint만큼, 기본 공격은 한 번씩 적에게 색이 쌓이고 max에 이르면 터진다. t초 동안 더 쌓이지 않으면 마른다. 같은 적은 터진 뒤 gap초 안에는 다시 터지지 않는다
 // 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 두목의 기절은 hurt()가 줄인다
 export const PAINT = { max: 5, t: 8, gap: 1.5 };
+// 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기)
+export const traitOf = (cls, job) => CLASSES[cls].jobs[job]?.trait;
+export const giftText = (t) => t.text.replace(/\{(\w+)\}/g, (_, k) => t[k] < 1 ? Math.round(t[k] * 100) : t[k]);
 export const paintOf = (cls, job) => CLASSES[cls].jobs[job]?.paint || CLASSES[cls].paint;
 export const KILLS_PER_STAGE = 8;   // 보스가 나오는 처치 수
 // 사냥터의 몬스터. count: 한 번에 있는 수, pack: 한 무리의 수(최소, 최대), back: 쓰러진 뒤 다음 무리가 나오기까지(초), chase: 한꺼번에 덤비는 수(15단계 아래, 30단계 아래, 그 뒤. 가까운 순서이고 나머지는 제자리에서 어슬렁거린다), near: 나타나는 거리의 한도(칸)
