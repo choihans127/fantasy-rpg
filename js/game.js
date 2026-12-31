@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
+import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
 import { GEAR_SLOTS, rollDrop, shopItem, shopList, toJobWeapon, power, sellPrice, itemMods } from './items.js';
 import { fxTime, fallOf } from './fx.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
@@ -171,7 +171,7 @@ function spawn(boss, near) {
   while ((near ? Math.hypot(x - near.x, y - near.y) > 2.5 : Math.hypot(x - h.x, y - h.y) < 4 || Math.hypot(x - h.x, y - h.y) > (boss ? 7 : 11)) && n < 200);
   const b = boss ? (isBossStage(G.stage) ? 2 : 1) : 0, B = b === 2 ? bossOf(G.stage) : null, S = b ? (B ? BOSS_STAT.boss : BOSS_STAT.mini) : { hp: 1, atk: 1, exp: 1, gold: 1, hit: 1.05, size: 1 };   // boss: 1 두목, 2 지역 보스
   const kind = B ? B.kind : pickMon(), K = MONSTERS[kind], s = monStat(G.stage);
-  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : lapName((b ? '두목 ' : '') + K.name, G.stage), lap: lapOf(G.stage)?.col || '', def2: B, hit: S.hit, size: S.size, scd: 3, sk: 0, x, y, boss: b, lv: G.stage, max: Math.round(s.hp * K.hp * S.hp), atk: s.atk * K.atk * S.atk, def: s.def * (K.def || 1),
+  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : lapName((b ? '두목 ' : '') + K.name, G.stage), lap: lapOf(G.stage)?.col || '', def2: B, hit: S.hit, size: S.size, scd: 3, sk: 0, x, y, boss: b, lv: G.stage, max: Math.round(s.hp * K.hp * S.hp * lapPow(G.stage)), atk: s.atk * K.atk * S.atk * lapPow(G.stage), def: s.def * (K.def || 1),
     exp: s.exp * S.exp, gold: s.gold * S.gold, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, slow: 0, root: 0, vuln: 0, vulnV: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
     tint: B ? B.tint : K.tint };
   m.hp = m.max; G.mons.push(m); if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }

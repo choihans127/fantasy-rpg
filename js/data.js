@@ -476,8 +476,9 @@ export const monStat = (lv) => ({
   exp: 6 + 3 * lv,
   gold: 4 + 2 * lv,
 });
-// 다음 레벨까지 필요한 경험치. 초반은 몇 분에 한 번, 뒤로 갈수록 느려진다(자동 사냥으로 걸리는 시간은 tools/pace.cjs로 잰다)
-export const expNeed = (lv) => Math.round(Math.pow(lv, 1.4) * (16 + 8 * lv));
+// 다음 레벨까지 필요한 경험치. LV_FAST까지는 자동 사냥으로 30분 안쪽, 그 뒤로 점차 느려진다. LV_SLOW부터는 더 가파르게 늘지 않는다(걸리는 시간은 tools/pace.cjs로 잰다)
+export const LV_FAST = 50, LV_SLOW = 120;
+export const expNeed = (lv) => Math.round(22 * Math.pow(lv, 1.3) * Math.pow(Math.max(1, Math.min(lv, LV_SLOW) / LV_FAST), 5) * Math.max(1, lv / LV_SLOW));
 // 레벨 차이: 몬스터가 나보다 free레벨 넘게 높으면 1레벨마다 내가 주는 피해는 give씩 줄고(최소 min) 받는 피해는 take씩 는다. 단계만 앞서 나가는 것을 막는다
 export const LV_GAP = { free: 2, give: 0.04, take: 0.18, min: 0.2 };
 export const gapOf = (heroLv, monLv) => Math.max(0, monLv - heroLv - LV_GAP.free);
@@ -563,6 +564,8 @@ export const LAPS = [
   { pre: '피에 물든', col: '#e02838' }, { pre: '얼어붙은', col: '#60e0f0' }, { pre: '종말의', col: '#ffb020' },
 ];
 export const lapOf = (stage) => { const n = Math.floor((stage - 1) / (REGIONS.length * 5)); return n ? { ...LAPS[(n - 1) % LAPS.length], again: Math.floor((n - 1) / LAPS.length) } : null; };
+export const LAP_UP = 0.2;   // 한 바퀴 돌 때마다 몬스터의 체력과 공격력이 더 오르는 비율
+export const lapPow = (stage) => 1 + LAP_UP * Math.floor((stage - 1) / (REGIONS.length * 5));
 export const lapName = (name, stage) => { const L = lapOf(stage); return L ? `${L.pre} ${name}${L.again ? ' ' + (L.again + 1) : ''}` : name; };
 export const stageLabel = (stage) => {
   const r = Math.floor((stage - 1) / 5);
