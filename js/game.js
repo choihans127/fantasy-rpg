@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, isBossStage, bossOf } from './data.js';
+import { CLASSES, MONSTERS, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
 import { rollDrop, shopItem, power, sellPrice, itemMods } from './items.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
@@ -179,15 +179,32 @@ function hurt(m, mul, o = {}) {
   const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1), m.def, 40 + G.stage * 2);
   m.hp -= d; if (o.stun) m.stun = Math.max(m.stun, o.stun * (m.boss ? 0.5 : 1)); if (o.slow) m.slow = Math.max(m.slow, o.slow);   // 두목은 기절이 절반
   if (o.vuln) { m.vuln = o.vulnT; m.vulnV = o.vuln; }
-  if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ name: o.name, mul: o.dot, t: o.dotT, n: 1 }); }
+  if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ name: o.name, mul: o.dot, t: o.dotT, n: 1, col: o.dotCol }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) h.hp = Math.min(stat('hp'), h.hp + d * steal);
-  if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: String(d), col: '#c79aff', a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
+  if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: String(d), col: o.col || '#c79aff', a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
   m.flash = 0.1;
   G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14, s: String(d), col: crit ? '#ffd040' : '#ffffff', big: crit, a: 0, d: 0.7 });
   G.fx.push({ t: 'spark', x: m.x, y: m.y, z: 6 + m.fly, a: 0, d: 0.15 });
   if (G.eq.weapon && G.eq.weapon.g === MYTHIC) G.fx.push({ t: 'mythHit', x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
+  if (!o.pet && !o.proc) weaponProc(m);
   if (crit || m.boss) G.shake = Math.max(G.shake, crit ? 0.35 : 0.15);
   if (m.hp <= 0) kill(m);
+}
+// 무기 특수 효과 발동. 피해 계산이 끝난 뒤에 터지도록 조금 늦춰 예약한다(단계가 바뀌면 사라진다).
+let procAt = {};
+function weaponProc(m) {
+  for (const [id, v] of (G.eq.weapon && G.eq.weapon.fx) || []) {
+    const e = EFFECTS[id]; if (!e.proc || G.time < (procAt[id] || 0) || Math.random() >= v) continue;
+    procAt[id] = G.time + SPECIAL.gap;
+    if (id === 'bolt') after(0.05, () => {
+      let p = { x: m.x, y: m.y };
+      G.fx.push({ t: 'fall', x: p.x, y: p.y, col: e.col, a: 0, d: 0.15 });
+      for (const q of around(p, e.r).sort((a, b) => dist(a, m) - dist(b, m)).slice(0, e.hits)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: q.x, y2: q.y, col: e.col, a: 0, d: 0.3 }); p = { x: q.x, y: q.y }; hurt(q, e.mul, { proc: true }); }
+    });
+    if (id === 'burn') { m.dots = m.dots.filter(x => x.name !== e.name); m.dots.push({ name: e.name, mul: e.mul, t: e.dur, n: 1, col: e.col }); }
+    if (id === 'frost') m.slow = Math.max(m.slow, e.dur);
+    if (id !== 'bolt') G.fx.push({ t: 'ring', x: m.x, y: m.y, r: 0.9, col: e.col, fill: true, a: 0, d: 0.4 });
+  }
 }
 function kill(m) {
   G.mons.splice(G.mons.indexOf(m), 1); G.gold += m.gold; G.exp += m.exp;
@@ -221,7 +238,7 @@ function heroHit(m) {
     h.hp = 0; h.dead = 2.5; h.buffs = []; h.shield = 0; h.stealth = 0; G.pets = []; dropMods('buff');
     if (G.hunt) { G.hunt = false; G.stage = Math.max(1, G.best - 1); } else G.stage = Math.max(1, G.stage - (G.boss ? 0 : 1));
     G.push = false; emit('dead');
-  } else if (stat('thorns') > 0) hurt(m, stat('thorns'));
+  } else if (stat('thorns') > 0) hurt(m, stat('thorns'), { proc: true });
 }
 
 /* ----- 스킬 ----- */
@@ -331,7 +348,7 @@ export function update(dt) {
 
   updateZones(dt); if (h.dead) return;
   for (const m of [...G.mons]) {   // 반격이나 지속 피해로 도중에 쓰러질 수 있어 복사본을 돈다
-    for (const x of m.dots) { x.t -= dt; x.n -= dt; if (x.n <= 0) { x.n += 1; hurt(m, x.mul, { tick: true }); if (m.hp <= 0) break; } }
+    for (const x of m.dots) { x.t -= dt; x.n -= dt; if (x.n <= 0) { x.n += 1; hurt(m, x.mul, { tick: true, col: x.col }); if (m.hp <= 0) break; } }
     if (m.hp <= 0 || !G.mons.includes(m)) continue;
     m.dots = m.dots.filter(x => x.t > 0); m.vuln = Math.max(0, m.vuln - dt);
     m.flash -= dt; m.acd -= dt; m.slow = Math.max(0, m.slow - dt);

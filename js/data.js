@@ -335,6 +335,20 @@ export const OPTS = [
   ['atk', '공격력', 0.03, 0.06, 'pct'], ['def', '방어력', 0.04, 0.09, 'pct'], ['hp', '최대 체력', 0.04, 0.08, 'pct'],
   ['mp', '최대 마나', 0.05, 0.12, 'pct'], ['crit', '치명타 확률', 0.01, 0.03, 'flat'], ['aspd', '공격 간격', -0.05, -0.02, 'pct'],
 ];
+// 무기 특수 효과. 옵션 개수는 GRADES.opts대로 등급마다 하나씩 늘고, 무기는 첫 옵션(basic개)만 기본 옵션, 나머지는 특수 효과다.
+// 그래서 Epic 1개, Elite 2개, Legendary 3개, Mythic 4개. k: 등급별 세기 배율(Normal → Mythic)
+//  mod  : 능력치로 더한다 / proc: 공격이나 스킬이 맞을 때 값(확률)만큼 발동한다. gap초에 한 번까지만
+//  score: 장비 비교 점수에 반영하는 비중
+export const SPECIAL = { basic: 1, k: [0, 0, 1, 1.1, 1.2, 1.4], gap: 0.5 };
+export const EFFECTS = {
+  ls: { name: '흡혈', lo: 0.02, hi: 0.03, mod: true, score: 2.5, text: '준 피해의 #만큼 체력 회복' },
+  cdmg: { name: '치명', lo: 0.2, hi: 0.3, mod: true, score: 0.25, text: '치명타 피해 +#' },
+  sdmg: { name: '마력', lo: 0.1, hi: 0.15, mod: true, score: 0.5, text: '스킬 피해 +#' },
+  cdr: { name: '신속', lo: 0.05, hi: 0.08, mod: true, score: 0.6, text: '스킬 재사용 시간 −#' },
+  bolt: { name: '번개', lo: 0.1, hi: 0.15, proc: true, mul: 0.8, hits: 3, r: 3, col: '#fff27a', score: 0.7, text: '# 확률로 적 3명에게 번개, 80% 피해' },
+  burn: { name: '화염', lo: 0.12, hi: 0.18, proc: true, mul: 0.3, dur: 3, col: '#ff8a3a', score: 0.6, text: '# 확률로 3초 동안 불태워 매초 30% 피해' },
+  frost: { name: '서리', lo: 0.1, hi: 0.15, proc: true, dur: 2, col: '#bfe8ff', score: 0.4, text: '# 확률로 2초 동안 느리게 만듦' },
+};
 // 드롭: chance 확률로 하나가 나오고, 등급은 weights 비율(Normal → Mythic)로 정한다.
 export const DROPS = {
   mini: { chance: 0.3, weights: [50, 33, 13, 3.4, 0.5, 0.1] },   // 매 단계 두목

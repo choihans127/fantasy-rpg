@@ -33,3 +33,20 @@ for (const [id, c] of Object.entries(CLASSES)) for (const L of [10, 30]) {
 }
 console.log('\n한 마리당 나올 확률(%)');
 for (const [k, d] of Object.entries(DROPS)) { const t = d.weights.reduce((x, y) => x + y); console.log(k === 'mini' ? '두목  ' : '보스  ', d.weights.map((w, i) => `${GRADES[i].name} ${(w / t * d.chance * 100).toFixed(2)}`).join('  ')); }
+
+// 무기 등급별 종합 공격 성능 (같은 레벨 Normal 무기 = 100). 추가 옵션과 특수 효과의 평균까지 넣는다.
+// 피해의 절반이 스킬에서 나오고, 번개는 평균 1.5명에게 맞는다고 본다. 흡혈과 서리는 공격 성능이 아니라 빠진다.
+import { EFFECTS, SPECIAL } from '../js/data.js';
+console.log('\n무기 등급별 종합 공격 성능 (Normal = 100, Lv.30)');
+for (const [id, c] of Object.entries(CLASSES)) {
+  const L = 30, a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y), n = 4000;
+  for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
+  const s = derive(id, L, a), dps = (it) => {
+    const o = Object.fromEntries(it.opts), f = Object.fromEntries(it.fx || []), as = s.aspd * (1 + (o.aspd || 0)), rate = (v) => v / (as + v * Math.max(0, SPECIAL.gap - as));   // 초당 발동 횟수
+    const hit = (s.atk + it.atk) * (1 + (o.atk || 0)) * (1 + (s.crit + (o.crit || 0)) * (s.cdmg + (f.cdmg || 0) - 1));
+    const main = hit * (0.5 / as + 0.5 / s.aspd * (1 + (f.sdmg || 0)) / (1 - (f.cdr || 0)));
+    return main + hit * ((f.bolt ? rate(f.bolt) * EFFECTS.bolt.mul * 1.5 : 0) + (f.burn ? Math.min(1, rate(f.burn) * EFFECTS.burn.dur) * EFFECTS.burn.mul : 0));
+  };
+  const avg = GRADES.map((_, g) => { let t = 0; for (let i = 0; i < n; i++) t += dps(makeItem(id, 'weapon', L, g)); return t / n; });
+  console.log(c.name.padEnd(5), avg.map((v, g) => `${GRADES[g].name} ${Math.round(v / avg[0] * 100)}`).join('  '));
+}

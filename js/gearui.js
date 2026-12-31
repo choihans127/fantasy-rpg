@@ -1,16 +1,17 @@
 // 장비 탭과 드롭 알림
 import { G, wear, sellItem, sellWeak, hunt, endHunt } from './game.js';
 import { GRADES, MYTHIC, GEAR, DROPS, BOSS_EVERY, bossOf, stageLabel } from './data.js';
-import { power, sellPrice, mainText, optText } from './items.js';
+import { power, sellPrice, mainText, optText, fxText } from './items.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 const SLOT = { weapon: '무기', armor: '방어구' };
 export const gradeName = (it) => `<b class="gn ${it.g === MYTHIC ? 'myth' : ''}" style="--g:${GRADES[it.g].col}">${it.name}</b>`;
 
+const fxHtml = (it) => fxText(it).map(t => `<small class="sp">◆ ${t}</small>`).join('');
 function card(it, btns, diff) {
   const d = document.createElement('div'); d.className = 'gear' + (it.g === MYTHIC ? ' mythCard' : ''); d.style.setProperty('--g', GRADES[it.g].col);
-  d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${mainText(it)}${diff || ''}</small>${it.opts.length ? `<small class="op">${optText(it)}</small>` : ''}`;
+  d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${mainText(it)}${diff || ''}</small>${it.opts.length ? `<small class="op">${optText(it)}</small>` : ''}${fxHtml(it)}`;
   if (btns.length) { const b = document.createElement('div'); b.className = 'gb'; for (const [t, fn] of btns) { const x = document.createElement('button'); x.textContent = t; x.onclick = fn; b.append(x); } d.append(b); }
   return d;
 }
@@ -41,7 +42,7 @@ export function gearPane() {
 let dropT = 0;
 export function showDrop(it, note) {
   const el = $('drop'), my = it.g === MYTHIC; el.className = 'drop' + (my ? ' mythDrop' : ''); el.style.setProperty('--g', GRADES[it.g].col);
-  el.innerHTML = `<em>${GRADES[it.g].name}</em>${gradeName(it)}<small>${mainText(it)}</small>${note ? `<small>${note}</small>` : ''}`;
+  el.innerHTML = `<em>${GRADES[it.g].name}</em>${gradeName(it)}<small>${mainText(it)}</small>${fxHtml(it)}${note ? `<small>${note}</small>` : ''}`;
   el.hidden = false; clearTimeout(dropT); dropT = setTimeout(() => { el.hidden = true; }, my ? 6000 : 3200);
   if (my) { const f = $('flash'); f.hidden = false; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; setTimeout(() => { f.hidden = true; }, 1200); }
 }
