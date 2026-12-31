@@ -22,16 +22,25 @@ export function stat(name) {
   return (base + flat) * (1 + pct);
 }
 function dropMods(src) { G.hero.mods = G.hero.mods.filter(m => m.src !== src); }
+// 능력치나 장비 하나를 바꾸면 수치가 어떻게 되는지 미리 계산한다. 잠깐 걸린 강화 효과는 뺀다
+export function preview({ attr = G.attr, gear } = {}) {
+  const h = G.hero, was = [G.attr, h.mods];
+  G.attr = attr; h.mods = h.mods.filter(m => m.src !== 'buff' && !(gear && m.src === 'eq'));
+  if (gear) for (const k of GEAR_SLOTS) h.mods.push(...itemMods(k === gear.slot ? gear : G.eq[k], 'eq'));
+  const r = {}; for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'ls', 'mpr', 'range', 'gold', 'exp']) r[k] = stat(k);
+  [G.attr, h.mods] = was; return r;
+}
 // 포인트 찍기. 최대 체력·마나가 늘면 늘어난 만큼만 현재 값에 더한다.
 export function allocate(k, n = 1) {
   n = Math.min(n, G.pts); if (n <= 0) return false;
   const hp = stat('hp'), mp = stat('mp'); G.attr[k] += n; G.pts -= n;
   G.hero.hp += stat('hp') - hp; G.hero.mp += stat('mp') - mp; emit('hud'); return true;
 }
-export function allocateRec() {   // 직업 추천 비율대로 남은 포인트를 모두 찍는다
-  const rec = CLASSES[G.cls].rec, keys = Object.keys(rec); let i = 0, guard = 0;
-  const order = keys.flatMap(k => Array(rec[k]).fill(k));
-  while (G.pts > 0 && guard++ < 9999) allocate(order[i++ % order.length]);
+// 포인트 n개를 직업 추천 비율대로 나눈 결과. 찍지는 않는다
+export function recommend(n) {
+  const rec = CLASSES[G.cls].rec, order = Object.keys(rec).flatMap(k => Array(rec[k]).fill(k)), r = {};
+  for (let i = 0; i < n; i++) { const k = order[i % order.length]; r[k] = (r[k] || 0) + 1; }
+  return r;
 }
 /* ----- 스킬트리와 전직 ----- */
 let skillMap = {};   // 지금 직업으로 볼 수 있는 스킬 (id → 스킬)
@@ -62,6 +71,12 @@ export function equip(id) {
   if (at >= 0) G.bar[at] = null; else if (free >= 0 && G.sk[id]) G.bar[free] = id; else return false;
   emit('hud'); return true;
 }
+// 고른 칸(i)에 올린다. 그 칸에 있던 스킬은 내려가고, 이미 다른 칸에 있던 스킬이면 두 칸을 맞바꾼다
+export function putSkill(id, i) {
+  if (!G.sk[id] || skillMap[id]?.kind !== 'a' || !(i in G.bar)) return false;
+  const at = G.bar.indexOf(id); if (at >= 0) G.bar[at] = G.bar[i];
+  G.bar[i] = id; emit('hud'); return true;
+}
 export function chooseJob(j) {   // j: 2차에서 고른 갈래. 3차부터는 쓰지 않는다
   if (!canJob() || (G.job < 0 && !CLASSES[G.cls].jobs[j])) return false;
   keepPools(() => { if (G.job < 0) G.job = j; else G.adv++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, ...G.inv]) toJobWeapon(it, G.cls, G.job); applyGear(); });
@@ -78,13 +93,15 @@ export function wear(it) {
   G.eq[it.slot] = it; applyGear(); if (old) stash(old);
   const h = G.hero; h.hp = Math.min(stat('hp'), h.hp + Math.max(0, stat('hp') - hp)); h.mp = Math.min(stat('mp'), h.mp); emit('hud');
 }
-// 가방에 넣기. 가득 차면 가장 낮은 등급의 약한 장비부터 판다.
+// 가방에 넣기. 가득 차면 잠그지 않은 것 중 가장 낮은 등급의 약한 장비부터 판다. 모두 잠겨 있으면 팔지 않는다.
 function stash(it) {
   G.inv.push(it); if (G.inv.length <= GEAR.bagMax) return null;
-  const worst = G.inv.reduce((a, b) => (b.g - a.g || power(b) - power(a)) < 0 ? b : a); sellItem(worst); return worst;
+  const free = G.inv.filter(x => !x.lock); if (!free.length) return null;
+  const worst = free.reduce((a, b) => (b.g - a.g || power(b) - power(a)) < 0 ? b : a); sellItem(worst); return worst;
 }
-export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
-export function sellWeak() { for (const it of [...G.inv]) if (it.g <= 2 && power(it) <= power(G.eq[it.slot])) sellItem(it); }   // 지금 것보다 약한 Epic 이하만
+export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
+export const weakItems = () => G.inv.filter(it => !it.lock && it.g <= 2 && power(it) <= power(G.eq[it.slot]));   // 지금 것보다 약한 Epic 이하. 잠근 것은 뺀다
+export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
   const h = G.hero, up = G.auto && power(it) > power(G.eq[it.slot]); let sold = null;
@@ -103,7 +120,7 @@ export function buyGear(slot, i) {
   if (G.lv < it[1] || G.gold < price || power(item) <= power(G.eq[slot])) return false;
   G.gold -= price; wear(item); return true;
 }
-export function buyItem(k) { const it = SHOP.use[k]; if (G.gold < it.price) return false; G.gold -= it.price; G.bag[k]++; emit('hud'); return true; }
+export function buyItem(k, n = 1) { const it = SHOP.use[k]; if (G.gold < it.price * n) return false; G.gold -= it.price * n; G.bag[k] += n; emit('hud'); return true; }
 export function useItem(k) {
   const h = G.hero, it = SHOP.use[k]; if (h.dead || !G.bag[k]) return false;
   if (k === 'hp' || k === 'mp') {
@@ -116,6 +133,11 @@ export function useItem(k) {
     show('scroll', h, { follow: true });
   }
   G.bag[k]--; emit('hud'); return true;
+}
+// 물약을 지금 못 마시는 이유
+export function potWhy(k) {
+  const n = k === 'hp' ? '체력' : '마나';
+  return G.hero.dead ? '' : !G.bag[k] ? `${n} 물약이 없습니다. 상점에서 살 수 있어요` : G.potT > 0 ? `물약은 ${Math.ceil(G.potT)}초 뒤에 마실 수 있습니다` : `${n}가 가득 찼습니다`.replace('체력가', '체력이');
 }
 function addBuff(name, t, vals) {   // 같은 이름은 겹치지 않고 새로 고친다
   const h = G.hero; h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === name)); h.buffs = h.buffs.filter(b => b.name !== name); h.buffs.push({ name, t });
@@ -315,6 +337,15 @@ export function cast(id) {
   if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }
   if (nextLink(id)) G.combo = { id, t: LINK_T, n }; else if (link) G.combo = null;
   G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= s.mp; h.swing = 0.25; emit('cast', { name: s.name }); return true;
+}
+
+// 방금 cast가 실패한 이유
+export function castWhy(id) {
+  const s = skillMap[id], h = G.hero, t = target(); if (!s || h.dead) return '';
+  if (G.cd[id] > 0) return `${s.name}: ${Math.ceil(G.cd[id])}초 뒤에 쓸 수 있습니다`;
+  if (h.mp < s.mp) return `마나가 부족합니다 (${Math.floor(h.mp)}/${s.mp})`;
+  if (s.fx.type === 'dash' && t && dist(t, h) <= 6) return '적에게 가는 길이 막혀 있습니다';
+  return s.fx.at === 'self' ? '가까이에 적이 없습니다' : '적이 너무 멉니다';
 }
 
 /* ----- 매 프레임 ----- */

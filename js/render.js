@@ -5,6 +5,7 @@ import { draw, heroKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraBuff, marks, ailments } from './fx.js';
 import { MYTHIC } from './data.js';
+import { lookOf } from './items.js';
 
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
 export function initRender(canvas, textCanvas) { cv = canvas; ctx = cv.getContext('2d'); tv = textCanvas; tx = tv.getContext('2d'); }
@@ -78,7 +79,7 @@ export function render() {
     if (h.buffs.length) auraBuff(ctx, x, y, G.time, '#ffd060');
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
-    draw(ctx, heroKey(G.cls, G.job), { back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
+    draw(ctx, heroKey(G.cls, G.job, G.adv), { arm: lookOf(G.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (myth) mythOrbs(x, y, G.time, true);

@@ -32,6 +32,7 @@
     <div class="buffs" id="buffs"></div>
     <button class="menuBtn" id="menuBtn">메뉴</button>
     <button class="fsBtn" id="fsBtn" aria-label="전체화면"></button>
+    <div class="joyZone" id="joyZone"></div>
     <div class="joy" id="joy"><i id="knob"></i></div>
     <div class="skills">
       <button id="auto" aria-pressed="true">자동 ON</button>
@@ -44,6 +45,7 @@
     </div>
     <div class="pots"><button id="potHp"><i class="ic"><canvas></canvas><u></u></i><b></b></button><button id="potMp"><i class="ic"><canvas></canvas><u></u></i><b></b></button></div>
     <div class="xp"><i id="xp"></i></div>
+    <div class="tip" id="tip" role="status" hidden></div>
   </div>
 
   <div class="flash" id="flash" hidden></div>
@@ -56,27 +58,35 @@
       <div class="pane" id="paneChar">
         <div class="cGrid">
           <div class="cL"><div class="stats" id="stats"></div><button class="danger" id="reset">처음부터 다시 시작</button></div>
-          <div class="cR"><div class="cHead"><h3 id="ptsLabel">능력치</h3><button id="rec">추천대로 찍기</button></div><div class="ups" id="ups"></div></div>
+          <div class="cR"><div class="cHead"><h3 id="ptsLabel">능력치</h3><button id="rec">추천대로 나누기</button><button id="ptNo" hidden>취소</button><button id="ptOk" hidden>적용</button></div><div class="ups" id="ups"></div></div>
         </div>
       </div>
       <div class="pane" id="paneGear" hidden>
-        <h3>착용 중</h3><div class="gears" id="worn"></div>
-        <h3 id="invLabel">가방</h3><div class="gears" id="inv"></div>
-        <button id="sellWeak">약한 장비 팔기 (Epic 이하)</button>
-        <h3>보스 사냥</h3><div class="list" id="huntList"></div>
-        <h3>장비가 나올 확률</h3><div class="list rates" id="rates"></div>
+        <div class="segs" id="gSeg"><button data-v="Bag">착용 · 가방</button><button data-v="Hunt">보스 사냥</button></div>
+        <div class="gView" id="gBag">
+          <div class="gears" id="worn"></div>
+          <div class="gBar"><b id="invLabel">가방</b><div class="segs" id="gOnly"><button data-s="">전체</button><button data-s="weapon">무기</button><button data-s="armor">방어구</button><button data-s="acc">장신구</button></div><button id="sellWeak">약한 장비 팔기</button></div>
+          <div class="gears" id="inv"></div>
+        </div>
+        <div class="gView" id="gHunt" hidden>
+          <div class="list" id="huntList"></div>
+          <h3>장비가 나올 확률</h3><div class="list rates" id="rates"></div>
+        </div>
       </div>
       <div class="pane" id="paneSkill" hidden>
         <div class="treeWrap"><div class="treeCol" id="tree"></div><div class="detail" id="detail"></div></div>
       </div>
       <div class="pane" id="paneShop" hidden>
         <div class="purse" id="purse"></div>
-        <h3>가방</h3><div class="list" id="bag"></div>
+        <h3>물약 · 주문서</h3><div class="list" id="shopU"></div>
         <h3>무기</h3><div class="list" id="shopW"></div>
         <h3>방어구</h3><div class="list" id="shopA"></div>
-        <h3>물약 · 주문서</h3><div class="list" id="shopU"></div>
       </div>
     </div>
+  </div>
+
+  <div class="ask" id="ask" hidden>
+    <div class="askIn" role="alertdialog" aria-labelledby="askT" aria-describedby="askP"><b id="askT"></b><p id="askP"></p><div><button id="askNo">취소</button><button id="askOk"></button></div></div>
   </div>
 
   <div class="start" id="start" hidden>
