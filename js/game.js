@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, CODEX, RUNES, newRune, runeKey, PAINT, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNES, newRune, runeKey, PAINT, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -19,6 +19,7 @@ export const G = {
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
   fairy: newFairy(),   // 페어리(js/fairy.js)
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 진행
+  rift: newRift(),   // 시공의 틈(js/rift.js)
   rune: newRune(),   // 각인석(js/rune.js)
   day: newDay(), title: '',   // 일일 임무(js/quest.js), 단 칭호(업적의 id)
   pow: newPow(), tp: newTemple(),   // 권능석(js/pow.js), 봉인된 신전의 기록(js/temple.js)
@@ -366,7 +367,7 @@ export function enterBack(spec) {
 }
 export function backTick(fn) {
   if (!back) return; goBack(); try { fn(); } finally { goFront(); }
-  for (const e of back.events) if (/^(dungeon|tower|temple)/.test(e.type)) emit(e.type, { ...e, back: true });   // 전투 중의 알림은 버리고 결과만 넘긴다
+  for (const e of back.events) if (/^(dungeon|tower|rift|temple)/.test(e.type)) emit(e.type, { ...e, back: true });   // 전투 중의 알림은 버리고 결과만 넘긴다
   back.events.length = 0; if (!back.run) back = null;
 }
 const lvGap = () => G.run ? 0 : gapOf(G.lv, G.stage);   // 레벨 차이 불이익은 사냥터에만 있다. 탑과 던전은 자기 배율로 세기를 맞춘다
@@ -780,3 +781,4 @@ export function offlineReward(sec) {
   G.gold += gold; G.exp += exp; levelUps(); total('kill', Math.round(kills * 0.5));   // 업적에만 센다. 일일 임무는 켜 두고 한다
   return { sec, gold, exp };
 }
+

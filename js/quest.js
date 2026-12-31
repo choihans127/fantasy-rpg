@@ -87,6 +87,7 @@ export function questTick(dt, say) {   // say(글): 지금 알릴 수 있으면 
 }
 export function questEvent(e) {   // 화면이나 뒤에서 끝난 던전, 탑, 레이드
   if (e.type === 'dungeonClear') tally('dungeon');
+  if (e.type === 'riftClear') tally('rift');
   if (e.type === 'towerClear' || e.type === 'towerEnd') tally('tower');
   if (e.type === 'raidWin') tally('raid');
   if (e.type === 'templeClear') { tally('temple'); if (e.g.id === 'S') tally('templeS'); }

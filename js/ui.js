@@ -38,7 +38,8 @@ export function toast(msg, sec = 2.2, hold = false) {
 let tipT = 0;   // 스킬이나 물약을 못 쓴 이유. 화면 아래에 잠깐 보인다
 function tip(msg) { if (!msg) return; $('tip').textContent = msg; $('tip').hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { $('tip').hidden = true; }, 1500); }
 const useSlot = (id) => { if (id && !cast(id)) tip(castWhy(id)); };
-let held = false, dirty = false;   // 메뉴를 누르고 있는 동안에는 다시 그리지 않는다. 그리면 누르던 버튼이 사라져 터치가 씹힌다
+export let held = false;
+let dirty = false;   // 메뉴를 누르고 있는 동안에는 다시 그리지 않는다. 그리면 누르던 버튼이 사라져 터치가 씹힌다
 let seen = 0;                      // 메뉴를 마지막으로 열었을 때 남아 있던 포인트
 
 export function startScreen(onPick, onBack, onImport) {   // onBack: 다른 캐릭터가 있을 때만 준다. 없으면 그 자리에 불러오기를 둔다(새 휴대폰, 데이터를 지운 뒤)

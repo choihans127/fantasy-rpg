@@ -1,10 +1,11 @@
 import { G, newResets, weakHere, start, update, offlineReward } from './game.js';
 import { initRender, resize, render } from './render.js';
-import { newBar, MONSTERS, ELEMENTS, newGems, newFairy, newDay, newRune, newPow, newTemple, RUNE, RUNES, FORK, ro, regionOf, lapName, artOf, artOfRun } from './data.js';
+import { newBar, MONSTERS, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, RUNES, FORK, ro, regionOf, lapName, artOf, artOfRun } from './data.js';
 import { startScreen, slotScreen, initHud, hud, frame, toast } from './ui.js';
 import { showDrop } from './gearui.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
+import { resetRift, riftTick } from './rift.js';
 import { fairyTick } from './fairy.js';
 import { fitTick } from './fit.js';
 import { autoTick, resetAuto } from './auto.js';
@@ -35,7 +36,7 @@ function begin({ gift, ...data }, away) {
   if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
   const n = newResets(); if (n) setTimeout(() => resetToast(n), 300 + (away >= 60 ? 4100 : 0) + (gift ? 5100 : 0));
   runeToast(300 + (away >= 60 ? 4100 : 0) + (gift ? 5100 : 0) + (n ? 4100 : 0));
-  resetDungeon(); resetAuto(); initTrial(); resetQuest();
+  resetDungeon(); resetRift(); resetAuto(); initTrial(); resetQuest();
   initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { keep(); return saveFile(); }, onImport: importFile });
   running = true; keep(); if (!looping) { looping = true; requestAnimationFrame(loop); }
 }
@@ -56,12 +57,12 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune(), fit: '', pow: newPow(), tp: newTemple() });
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple() });
 function loop(t) {
   fpsTick(t);
   if (!running) { last = t; return void requestAnimationFrame(loop); }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-  dungeonTick(); update(dt); fairyTick(dt); autoTick(dt); questTick(dt, tell); fitTick(dt, tell); render(); frame();
+  dungeonTick(); update(dt); fairyTick(dt); autoTick(dt); questTick(dt, tell); riftTick(dt, tell); fitTick(dt, tell); render(); frame();
   if (G.events.length) {
     if (G.events.some(e => e.type === 'stage')) art(G.stage, G.run);
     for (const e of G.events) {
@@ -69,7 +70,7 @@ function loop(t) {
       if (e.type === 'dead' && !e.run) toast(e.gap ? '쓰러졌습니다\n몬스터의 레벨이 너무 높습니다. 레벨을 올려 다시 도전하세요' : '쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.6);
       if (e.type === 'clear' && !G.events.some(x => x.type === 'drop')) toast(e.hunt ? '보스 처치!' : '단계 돌파!', 1.2);
       if (e.type === 'drop') { showDrop(e.item, e.note); save(G); }
-      if (e.type === 'boss') toast(e.big ? `${G.run?.id === 'dungeon' ? '던전 보스' : G.run?.id === 'raid' ? '주간 레이드' : G.run?.id === 'temple' ? '봉인이 풀렸습니다' : G.run?.id === 'rush' ? `${G.run.n}번째 보스` : '지역 보스'}\n${e.name}` : '두목 등장', e.big ? 2 : 1.2);
+      if (e.type === 'boss') toast(e.big ? `${G.run?.id === 'dungeon' ? '던전 보스' : G.run?.id === 'raid' ? '주간 레이드' : G.run?.id === 'temple' ? '봉인이 풀렸습니다' : G.run?.id === 'rush' ? `${G.run.n}번째 보스` : G.run?.id === 'rift' ? '틈의 수호자' : '지역 보스'}\n${e.name}` : '두목 등장', e.big ? 2 : 1.2);
       if (e.type === 'rune') { toast(`각인석을 얻었습니다\n${e.ids.map(id => RUNES[id].name).join(' · ')}`, 3); save(G); }
       trialEvent(e); questEvent(e);
       if (e.type === 'jobReady') toast((G.events.some(x => x.type === 'trialOpen') ? '무한의 탑이 열렸습니다\n' : '') + `${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === FORK ? '길을 고르세요' : '전직하세요'}`, 4);
