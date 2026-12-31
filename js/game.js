@@ -183,7 +183,7 @@ function hurt(m, mul, o = {}) {
   const h = G.hero, crit = !o.tick && Math.random() < stat('crit') + (o.crit || 0);
   const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1), m.def, 40 + G.stage * 2);
   m.hp -= d; if (o.stun) m.stun = Math.max(m.stun, o.stun * (m.boss ? 0.5 : 1)); if (o.slow) m.slow = Math.max(m.slow, o.slow);   // 두목은 기절이 절반
-  if (o.vuln) { m.vuln = o.vulnT; m.vulnV = o.vuln; }
+  if (o.vuln && (m.vuln <= 0 || o.vuln >= m.vulnV)) { m.vuln = o.vulnT; m.vulnV = o.vuln; }
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ name: o.name, mul: o.dot, t: o.dotT, n: 1, col: o.dotCol }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) h.hp = Math.min(stat('hp'), h.hp + d * steal);
   if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: String(d), col: o.col || '#c79aff', a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
@@ -265,10 +265,10 @@ export function cast(id) {
   const f = { ...fxAt(s, G.sk[id]), skill: true, name: s.name }, t = target();
   const col = f.col || jobInfo().fx, reach = Math.max(stat('range') * 1.25, 1.6);
   if (f.type === 'heal') { const amt = stat('hp') * f.pct * stat('heal'); h.hp = Math.min(stat('hp'), h.hp + amt); show('치유', h, { follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 }); }
-  else if (f.type === 'buff') { h.buffs = h.buffs.filter(b => b.name !== s.name); h.buffs.push({ name: s.name, t: f.dur }); for (const k of ['atk', 'def', 'crit']) if (f[k]) h.mods.push({ src: 'buff', tag: s.name, stat: k, kind: k === 'crit' ? 'flat' : 'pct', value: f[k] }); show(s.name, h, { r: 1.5, col, follow: true }); }
+  else if (f.type === 'buff') { addBuff(s.name, f.dur, f); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; if (f.pct) mend(f.pct); burst(h, f, col); }
   else if (f.type === 'shield') { h.shield = stat('hp') * f.pct * stat('heal'); h.shieldT = f.dur; show(s.name, h, { r: 1.4, col, follow: true }); }
-  else if (f.type === 'summon') { G.pets = Array.from({ length: f.n }, (_, k) => ({ x: h.x, y: h.y, side: k ? 1 : -1, t: f.dur, mul: f.mul, acd: 0.3 + k * 0.3, swing: 0, flip: false, back: false, moving: false })); show(s.name, h, { r: 1.8, col }); }
+  else if (f.type === 'summon') { G.pets = Array.from({ length: f.n }, (_, k) => ({ x: h.x, y: h.y, side: k ? 1 : -1, t: f.dur, mul: f.mul, slow: f.slow, acd: 0.3 + k * 0.3, swing: 0, flip: false, back: false, moving: false })); show(s.name, h, { r: 1.8, col }); }
   else {
     if (!t) return false; const d = dist(t, h);
     if (f.type === 'dash') { if (d > 6 || !clearLine(G.world, h.x, h.y, t.x, t.y)) return false; const k = Math.max(0, d - 0.8) / (d || 1); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col, look: 'dash', a: 0, d: 0.3 }); face(t); show(s.name, t, { col }); h.x += (t.x - h.x) * k; h.y += (t.y - h.y) * k; hurt(t, f.mul, f); }
@@ -280,6 +280,7 @@ export function cast(id) {
     else if (f.type === 'aoe') { const p = { x: t.x, y: t.y }; if (f.proj) G.shots.push({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); after(0.3, () => burst(p, f, col)); } }
     face(t);
   }
+  if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });
   G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= s.mp; h.swing = 0.25; emit('cast', { name: s.name }); return true;
 }
 
@@ -298,7 +299,7 @@ function updatePet(p, dt) {
   let t = null, bd = 6; for (const m of G.mons) { const d = dist(m, p); if (d < bd && dist(m, h) < 8) { bd = d; t = m; } }
   if (dist(p, h) > 9) { p.x = h.x; p.y = h.y; }
   const to = t || { x: h.x + p.side * 0.8, y: h.y - p.side * 0.8 }; p.moving = dist(p, to) > (t ? 1 : 0.4) && move(p, to.x - p.x, to.y - p.y, 3.6, dt);
-  if (t && bd <= 1.1 && p.acd <= 0) { p.acd = 1; p.swing = 0.18; hurt(t, p.mul, { pet: true }); }
+  if (t && bd <= 1.1 && p.acd <= 0) { p.acd = 1; p.swing = 0.18; hurt(t, p.mul, { pet: true, slow: p.slow }); }
 }
 export function update(dt) {
   G.time += dt; const h = G.hero;
