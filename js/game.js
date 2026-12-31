@@ -149,8 +149,8 @@ function levelUps() { let n = 0; const was = canJob(); while (G.exp >= expNeed(G
 const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 
 /* ----- 시작 / 스테이지 ----- */
-export function start(save) {
-  Object.assign(G, save);
+export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 앞 캐릭터의 전투 상태가 남지 않게 비운다
+  Object.assign(G, { cd: {}, pets: [], fx: [], events: [], combo: null, gcd: 0, potT: 0, shake: 0, run: null }, save); procAt = {};
   G.hero = { x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, stealth: 0 };
   applyGear(); applySkills(); loadStage(true);
   G.hero.hp = stat('hp'); G.hero.mp = stat('mp');

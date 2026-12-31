@@ -1,9 +1,9 @@
 // 화면 위 정보창과 조작부
 import { G, stat, cast, castWhy, potWhy, preview, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, JOB_LV, NEXT_LV, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { CLASSES, CLASS_IDS, jobOf, JOB_LV, NEXT_LV, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
-import { shopItem, shopList, power, traitText } from './items.js';
+import { shopItem, shopList, power, traitText, lookOf } from './items.js';
 import { initGear, gearPane } from './gearui.js';
 import { ask } from './ask.js';
 
@@ -19,7 +19,8 @@ const useSlot = (id) => { if (id && !cast(id)) tip(castWhy(id)); };
 let held = false, dirty = false;   // 메뉴를 누르고 있는 동안에는 다시 그리지 않는다. 그리면 누르던 버튼이 사라져 터치가 씹힌다
 let seen = 0;                      // 메뉴를 마지막으로 열었을 때 남아 있던 포인트
 
-export function startScreen(onPick) {
+export function startScreen(onPick, onBack) {   // onBack: 다른 캐릭터가 있을 때만 준다
+  $('back').hidden = !onBack; $('back').onclick = () => { $('start').hidden = true; onBack(); };
   let pick = null; $('start').hidden = false; $('cards').innerHTML = '';
   for (const id of CLASS_IDS) {
     const c = CLASSES[id], b = document.createElement('button'); b.className = 'card'; b.setAttribute('aria-pressed', 'false');
@@ -32,7 +33,26 @@ export function startScreen(onPick) {
   $('go').onclick = () => { if (pick) { $('start').hidden = true; onPick(pick); } };
 }
 
-export function initHud({ onReset }) {
+// 캐릭터 고르기. list: 칸마다 저장된 캐릭터(빈칸은 null), now: 플레이 중인 칸(없으면 -1)
+export function slotScreen(list, now, { onPick, onNew, onClose }) {
+  const box = $('slotCards'), done = (fn) => () => { $('slots').hidden = true; fn(); }; box.innerHTML = '';
+  list.forEach((s, i) => {
+    const b = el('button', 'card' + (s ? '' : ' empty')); b.setAttribute('aria-pressed', i === now);
+    if (s) {
+      const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.adv); portrait(cv, heroKey(s.cls, s.job, s.adv), 'full', lookOf(s.eq.weapon));
+      b.append(cv); b.insertAdjacentHTML('beforeend', `<b>Lv.${s.lv} ${j.name}</b><small>최고 기록 ${stageLabel(s.best)}</small><small>${num(s.gold)} G</small><em>${i === now ? '플레이 중' : '눌러서 플레이'}</em>`);
+      b.onclick = done(i === now ? onClose : () => onPick(i));
+    } else { b.innerHTML = `<i>+</i><b>빈칸</b><small>새 캐릭터 만들기</small>`; b.onclick = done(() => onNew(i)); }
+    box.append(b);
+  });
+  $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
+}
+// 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
+function resetView() { draft = {}; pick = '1a0'; armJob = -1; place = ''; drawn = ''; seen = 0; $('drop').hidden = true; $('menu').hidden = true; G.joy.on = false; hud(); }
+
+let ready = false;
+export function initHud({ onReset, onSlots }) {
+  if (ready) return resetView(); ready = true;
   $('hud').hidden = false;
   for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else { $('menu').hidden = false; tab('Skill'); } };
   $('auto').onclick = () => { G.auto = !G.auto; hud(); };
@@ -57,7 +77,8 @@ export function initHud({ onReset }) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) setTimeout(() => { held = false; if (dirty && !M.hidden) menu(); }, 80); }, true);   // 누름(click)이 처리된 다음에
   M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
-  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
+  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
+  $('toSlots').onclick = () => { M.hidden = true; onSlots(); };
   // 조이스틱: 왼쪽 아래 넓은 곳 어디든 누르면 그 자리에 생기고, 떼면 제자리로 돌아간다
   const Z = $('joyZone'), J = $('joy'), K = $('knob'); let cx = 0, cy = 0;
   const mv = (e) => { let x = e.clientX - cx, y = e.clientY - cy; const l = Math.hypot(x, y), m = J.offsetWidth / 2 - 12; if (l > m) { x *= m / l; y *= m / l; } K.style.transform = `translate(${x}px,${y}px)`; G.joy.on = l > 8; G.joy.x = x / m; G.joy.y = y / m; };
@@ -66,7 +87,7 @@ export function initHud({ onReset }) {
   Z.addEventListener('pointermove', (e) => { if (Z.hasPointerCapture(e.pointerId)) mv(e); });
   Z.addEventListener('pointerup', end); Z.addEventListener('pointercancel', end);
   const keys = {}, kj = () => { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); G.joy.on = !!(x || y); G.joy.x = x; G.joy.y = y; };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('ask').hidden) M.hidden = true; else $('ask').hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
+  addEventListener('keydown', (e) => { if (!$('start').hidden || !$('slots').hidden) return; if (e.key === 'Escape') { if ($('ask').hidden) M.hidden = true; else $('ask').hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
   addEventListener('keyup', (e) => { keys[e.key] = 0; kj(); });
   hud();
 }

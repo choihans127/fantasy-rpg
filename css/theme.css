@@ -168,3 +168,9 @@
 /* 상점의 물약·주문서 */
 .list div.useRow{display:flex;flex-direction:column;gap:3px} .useRow span{display:flex;justify-content:space-between} .useRow span b{color:var(--gold);font-weight:600;font-size:12px} .useRow small{text-align:left;max-width:none}
 .list .useRow .gb{padding:4px 0 0;background:none;border:0;gap:6px} .sheet .useRow .gb button:not(:disabled){color:var(--gold)}
+/* 캐릭터 칸 */
+.swap{min-height:44px;padding:0 16px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-weight:600;color:var(--gold)}
+.goRow{display:flex;gap:10px;margin-top:auto} .goRow .go{flex:1;margin:0}
+.slotHead{display:flex;align-items:center;justify-content:space-between} #slots .cards{flex:1} #slots .card{justify-content:center;align-items:center;text-align:center}
+#slots .card canvas{width:72px;height:99px} .card.empty i{font-style:normal;font-size:34px;line-height:1;color:var(--bronze)} .card.empty b{color:var(--dim)}
+.cBtns{display:grid;grid-template-columns:1fr auto;gap:6px} .cBtns .swap{padding:0 6px}

@@ -57,7 +57,7 @@
       <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div></div>
       <div class="pane" id="paneChar">
         <div class="cGrid">
-          <div class="cL"><div class="stats" id="stats"></div><button class="danger" id="reset">처음부터 다시 시작</button></div>
+          <div class="cL"><div class="stats" id="stats"></div><div class="cBtns"><button class="swap" id="toSlots">캐릭터 바꾸기</button><button class="danger" id="reset">처음부터 다시</button></div></div>
           <div class="cR"><div class="cHead"><h3 id="ptsLabel">능력치</h3><button id="rec">추천대로 나누기</button><button id="ptNo" hidden>취소</button><button id="ptOk" hidden>적용</button></div><div class="ups" id="ups"></div></div>
         </div>
       </div>
@@ -93,7 +93,13 @@
     <h1>판타지 RPG</h1>
     <p>직업을 고르세요. 레벨 20에 두 갈래 중 하나로 전직합니다.</p>
     <div class="cards" id="cards"></div>
-    <button class="go" id="go" disabled>모험 시작</button>
+    <div class="goRow"><button class="swap" id="back" hidden>캐릭터 목록</button><button class="go" id="go" disabled>모험 시작</button></div>
+  </div>
+
+  <div class="start" id="slots" hidden>
+    <div class="slotHead"><h1>캐릭터 고르기</h1><button class="swap" id="slotX">닫기</button></div>
+    <p>캐릭터마다 레벨, 장비, 골드를 따로 가집니다. 쉬는 캐릭터도 자리를 비운 동안의 보상을 받습니다(최대 8시간).</p>
+    <div class="cards" id="slotCards"></div>
   </div>
 
   <div class="upd" id="upd" role="status" hidden><span id="updMsg">새 버전이 나왔습니다</span><button id="updGo">지금 업데이트</button><button id="updNo">나중에</button></div>
