@@ -3,7 +3,7 @@ import { G, stat, cast, allocate, allocateRec, challenge, buyGear, buyItem, useI
 import { CLASSES, CLASS_IDS, JOB_LV, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, UP_AT, tierSkills, describe, upText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
-import { shopItem, power } from './items.js';
+import { shopItem, shopList, power, traitText } from './items.js';
 import { initGear, gearPane } from './gearui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -92,10 +92,10 @@ function shop() {
   for (const k in SHOP.use) if (G.bag[k]) shopRow($('bag'), `${SHOP.use[k].name} × ${G.bag[k]}`, SHOP.use[k].desc, '사용', true, () => useItem(k));
   if (!$('bag').children.length) $('bag').innerHTML = '<div class="off"><span>비어 있음</span></div>';
   const gear = (box, slot, list, text) => list.forEach((it, i) => {
-    const price = it[it.length - 1], now = G.eq[slot], own = !!now && now.g === 0 && now.name === it[0], old = !own && power(shopItem(G.cls, slot, i)) <= power(now);
-    shopRow(box, it[0], `${text(it)} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
+    const price = it[it.length - 1], now = G.eq[slot], own = !!now && now.g === 0 && now.name === it[0], old = !own && power(shopItem(G.cls, slot, i, G.job)) <= power(now);
+    shopRow(box, it[0], `${text(it, i)} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
   });
-  gear($('shopW'), 'weapon', SHOP.weapon[G.cls], (it) => `공격력 +${it[2]}`);
+  gear($('shopW'), 'weapon', shopList(G.cls, 'weapon', G.job), (it, i) => { const t = traitText(shopItem(G.cls, 'weapon', i, G.job)); return `공격력 +${it[2]}${t ? `, ${t}` : ''}`; });
   gear($('shopA'), 'armor', SHOP.armor, (it) => `방어력 +${it[2]}, 체력 +${it[3]}`);
   for (const k in SHOP.use) { const it = SHOP.use[k]; shopRow($('shopU'), it.name, it.desc, `${num(it.price)} G`, G.gold >= it.price, () => buyItem(k)); }
 }
