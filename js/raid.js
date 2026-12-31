@@ -4,6 +4,7 @@ import { RAID, SET_GRADE, SET_KINDS, SETS, raidWeek, freeWeek, raidBoss, monStat
 import { makeSet, raiseSet, raidLoot, rollLoot } from './items.js';
 import { lab } from './guild.js';
 import { codexMods } from './codex.js';
+import { featMods } from './feats.js';
 import { SLOT_MAX, keyOf, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
 // 모든 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 보상, meter 지난 전투에서 저마다 준 피해, pick 데려가기로 고른 칸 번호(고른 적이 없으면 null) }
@@ -13,7 +14,7 @@ const kept = [];
 const peek = (i) => { let raw = null; try { raw = localStorage.getItem(keyOf(i)); } catch { /* 저장 불가 환경 */ } if (kept[i]?.raw !== raw) kept[i] = { raw, s: load(i) }; return kept[i]; };
 export const crew = () => Array.from({ length: SLOT_MAX }, (_, i) => i === slotNow() ? G : peek(i).s);
 export function powerOf(i) {
-  if (i === slotNow()) return mightOf(G); const k = peek(i), l = JSON.stringify([lab, codexMods()]);   // 모든 캐릭터가 함께 받는 것이 바뀌면 다시 계산한다
+  if (i === slotNow()) return mightOf(G); const k = peek(i), l = JSON.stringify([lab, codexMods(), featMods()]);   // 모든 캐릭터가 함께 받는 것이 바뀌면 다시 계산한다
   if (k.lab !== l) Object.assign(k, { lab: l, p: mightOf(k.s) }); return k.p;
 }
 /* 데려갈 캐릭터: 플레이 중인 캐릭터는 늘 들어가고, 나머지는 고른 순서대로 RAID.max명까지. 고른 적이 없으면 레벨이 높은 순서로 채운다 */
@@ -43,7 +44,7 @@ export function startRaid(lv) {
 }
 const note = (R, win) => { raid.meter = { win, lv: R.lv, name: R.boss.name, ...R.meter }; saveRaid(raid); };
 // 칸 i의 캐릭터에게 준다. 쉬는 캐릭터는 저장에 바로 넣는다
-function give(i, { gold = 0, stone = 0, items = [] }) {
+export function give(i, { gold = 0, stone = 0, items = [] }) {
   if (i === slotNow()) { G.bag.stone += stone; reward({ gold }); items.forEach(stow); save(G); return; }
   const s = load(i); if (!s) return; s.gold += gold; s.bag.stone += stone; s.inv.push(...items); put(i, s);
 }
@@ -58,6 +59,7 @@ function won(lv, ids, week) {
   raid.week = week; raid.frag += frag; raid.last = { rows, gold, stone, hit, frag }; saveRaid(raid);
   emit('raidWin', {});
 }
+export function addFrag(n) { raid.frag += n; saveRaid(raid); }
 const giveSet = (i, { set, kind, lv }) => { const s = crew()[i]; give(i, { items: makeSet(set, kind, s.cls, s.job, Math.min(lv, s.lv)) }); };
 // 나온 세트 장비의 주인을 정한다
 export function assign(n, i) { const it = raid.loot[n]; if (!it || !crew()[i]) return; raid.loot.splice(n, 1); saveRaid(raid); giveSet(i, it); }

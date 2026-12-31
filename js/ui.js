@@ -12,13 +12,16 @@ import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
 import { codexPane, resetCodex } from './codexui.js';
 import { elemPane } from './dungeonui.js';
+import { dailyPane, featPane, titlePane } from './questui.js';
+import { dayReadyCount, featReadyCount } from './quest.js';
 import { trialPane, trialFrame } from './trialui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 // 왼쪽 탭과 그 안의 창. 강해지는 것은 성장, 던전류는 도전(js/trialui.js)에 모은다. 새 창은 index.html의 growSeg와 pane○○, 아래 PANES에 더한다
-const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill'], Trial: ['Trial'], Shop: ['Shop'], Set: ['Set'] };
-const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Trial: () => trialPane(), Shop: () => shop(), Set: () => {} };
+const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill'], Trial: ['Trial'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
+const SEGS = { Grow: 'growSeg', Quest: 'questSeg' };   // 묶음 안의 창을 고르는 줄. 보이는 창의 맨 위로 옮겨 다닌다
+const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Trial: () => trialPane(), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
 let toastT = 0, holdT = 0;
@@ -89,11 +92,11 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
     const group = Object.keys(GROUPS).find(k => GROUPS[k].includes(name)); lastIn[group] = shown = name; place = '';
     for (const p in PANES) $('pane' + p).hidden = p !== name;
     for (const g in GROUPS) $('tab' + g).setAttribute('aria-pressed', g === group);
-    if (group === 'Grow') { $('pane' + name).prepend($('growSeg')); for (const b of $('growSeg').children) b.setAttribute('aria-pressed', b.dataset.v === name); }
+    const S = $(SEGS[group]); if (S) { $('pane' + name).prepend(S); for (const b of S.children) b.setAttribute('aria-pressed', b.dataset.v === name); }
     showOn(); menu();
   };
   for (const g in GROUPS) $('tab' + g).onclick = () => tab(g);
-  for (const b of $('growSeg').children) b.onclick = () => tab(b.dataset.v);
+  for (const k in SEGS) for (const b of $(SEGS[k]).children) b.onclick = () => tab(b.dataset.v);
   openTab = (name, view) => { if (G.party) return; $('menu').hidden = false; tab(name); if (view) trialPane(view); };
   initGear(); initLoot();
   portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
@@ -106,7 +109,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) setTimeout(() => { held = false; if (dirty && !M.hidden) menu(); }, 80); }, true);   // 누름(click)이 처리된 다음에
   M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
-  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구, 몬스터 도감은 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', () => { for (const k in folds) if (k.startsWith(slotNow() + ':')) delete folds[k]; onReset(); }, true);
+  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구, 몬스터 도감, 업적은 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', () => { for (const k in folds) if (k.startsWith(slotNow() + ':')) delete folds[k]; onReset(); }, true);
   $('toSlots').onclick = () => { M.hidden = true; onSlots(); };
   $('saveOut').onclick = () => { $('saveMsg').textContent = `휴대폰의 다운로드 폴더에 저장합니다: ${onExport()}`; };
   $('saveIn').onclick = onImport;
@@ -148,6 +151,8 @@ export function hud() {
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
   $('tabSkill').textContent = canJob() ? '스킬 · 전직!' : G.sp ? `스킬 · 전직 +${G.sp}` : '스킬 · 전직';
   $('tabGrow').textContent = G.pts ? `성장 +${G.pts}` : '성장'; $('growSeg').firstElementChild.textContent = G.pts ? `능력치 +${G.pts}` : '능력치';
+  const qd = dayReadyCount(), qf = featReadyCount(); $('menuBtn').classList.toggle('gift', qd + qf > 0); $('tabQuest').classList.toggle('gift', qd + qf > 0);   // 받을 보상이 있으면 빨간 점
+  $('questSeg').firstElementChild.textContent = qd ? `일일 임무 · ${qd}개 받기` : '일일 임무'; $('questSeg').children[1].textContent = qf ? `업적 · ${qf}개 받기` : '업적';
   if (!$('menu').hidden) { if (held) dirty = true; else menu(); }
 }
 let xpLv = 0;
