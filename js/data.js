@@ -16,6 +16,7 @@
 //  / guard 방어력 상승 + guardT(초): 치유와 보호막에 덧붙는다
 //  / burst: 쌓인 연타(CLASSES의 hits)를 모두 써서, 연타 하나마다 mul과 pct가 이 비율만큼 커진다
 //  / blood: 최대 체력의 이만큼을 써서 피해가 bloodUp만큼 커진다. 갈래의 trait.keep 아래로는 쓰지 않는다(광전사)
+//  / el: 스킬의 원소(fire, ice, bolt, star). 원소술사의 특성(원소 융합)이 쓴다
 // up: 스킬이 UP_AT(3, 5)레벨이 될 때 fx에 더해지는 값. 설명은 upText가 만든다
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
 // song: 연주. 다른 강화처럼 동료에게 PARTY_SHARE만큼 가고, 연주끼리는 능력치마다 가장 센 것만 듣는다 / weak: weakT초 동안 적의 공격력이 약해지는 비율
@@ -58,6 +59,7 @@ export const CLASSES = {
     jobs: [
       { name: '기사', role: '방어 · 반격', desc: '단단한 방패로 버티며, 맞을 때마다 되받아친다.', pal: { h: '#dfe6f0', c: '#3f66b0', d: '#28417a' }, fx: '#9ac4ff',
         grow: { hp: 1.35, mp: 1.32 },
+        trait: { name: '되갚는 힘', short: '반격', counter: 0.06, max: 10, t: 10, big: 8, pip: '#ffd27a', worth: { out: 1.08 }, text: '맞거나 막을 때마다 반격의 힘이 {max}번까지 쌓인다. 재사용 시간이 {big}초 이상인 공격 스킬이 모두 써서, 하나마다 피해가 {counter}% 커진다.' },
         bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
           { name: '방패 강타', lv: 50, cd: 6, mp: 16, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 2.8, stun: 2, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
@@ -165,6 +167,7 @@ export const CLASSES = {
     jobs: [
       { name: '암살자', role: '치명타 · 은신', desc: '모습을 감추고 급소만 노려 큰 피해를 준다.', pal: { h: '#3a2a4a', c: '#2e2638', d: '#1c1626' }, fx: '#d08aff',
         grow: { hp: 0.8, mp: 1.67 },
+        trait: { name: '죽음의 표식', short: '표식', mark: 0.2, t: 6, hide: 1.5, gap: 8, worth: { out: 1.08 }, text: '스킬에 맞은 적에게 {t}초 동안 표식이 남고, 표식이 있는 적에게는 치명타 피해가 {mark}% 더 크다. 표식이 있는 적을 쓰러뜨리면 {hide}초 동안 모습을 감춘다({gap}초마다 한 번).' },
         bonus: [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.1], ['hp', 'pct', 0.15], ['dodge', 'flat', 0.1]],
         skills: [
           { name: '그림자 베기', lv: 50, cd: 6, mp: 18, desc: '적 곁으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'dash', mul: 3.4, crit: 0.3 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.2 }] },
@@ -202,6 +205,7 @@ export const CLASSES = {
           ] }] },
       { name: '레인저', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', shot: 'arrow', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
         grow: { hp: 0.87, mp: 1.89 },
+        trait: { name: '사냥꾼의 집중', short: '집중', focus: 0.015, far: 0.12, farAt: 3.5, max: 10, t: 4, pip: '#d6f08a', worth: { out: 1.12 }, text: '멀리서 맞힐수록 피해가 {far}%까지 커진다. 같은 적을 계속 노리면 집중이 {max}번까지 쌓여, 그 적에게 주는 피해가 하나마다 {focus}% 커진다.' },
         bonus: [['range', 'flat', 2.9]],
         skills: [
           { name: '강철 화살', lv: 50, cd: 4, mp: 14, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 2.5, slow: 1.5 }, up: [{ vuln: 0.1, vulnT: 4 }, { dot: 0.15, dotT: 3 }] },
@@ -245,10 +249,10 @@ export const CLASSES = {
     base: { hp: 130, mp: 140, atk: 19, def: 3, range: 4.6, aspd: 0.9, spd: 3.1, crit: 0.1 },
     attr: { str: 2, con: 4, dex: 5, int: 12, wis: 6 }, atkBy: { int: 1.1, wis: 0.1 }, rec: { int: 3, wis: 1, con: 1 }, grow: { hp: 0.63, mp: 1.55, cost: 0.06 },
     skills: [
-      { name: '화염구', lv: 1, cd: 3, mp: 10, desc: '폭발하는 불덩이, 범위 {mul}% 피해', fx: { type: 'aoe', at: 'target', proj: true, r: 1.4, mul: 2.0, col: '#ff9a4a' }, up: [{ r: 0.3 }, { dot: 0.2, dotT: 3 }] },
-      { name: '얼음창', lv: 3, cd: 5, mp: 12, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 2.8, slow: 3, col: '#bfe8ff' }, up: [{ slow: 1 }, { vuln: 0.1, vulnT: 4 }] },
-      { name: '연쇄번개', lv: 6, cd: 7, mp: 16, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 5, mul: 1.7, col: '#fff27a' }, up: [{ n: 1 }, { stun: 0.5 }] },
-      { name: '운석', lv: 10, cd: 14, mp: 28, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.6, col: '#ff6a3a' }, up: [{ r: 0.4 }, { dot: 0.3, dotT: 4 }] },
+      { name: '화염구', lv: 1, cd: 3, mp: 10, desc: '폭발하는 불덩이, 범위 {mul}% 피해', fx: { el: 'fire', type: 'aoe', at: 'target', proj: true, r: 1.4, mul: 2.0, col: '#ff9a4a' }, up: [{ r: 0.3 }, { dot: 0.2, dotT: 3 }] },
+      { name: '얼음창', lv: 3, cd: 5, mp: 12, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { el: 'ice', type: 'proj', mul: 2.8, slow: 3, col: '#bfe8ff' }, up: [{ slow: 1 }, { vuln: 0.1, vulnT: 4 }] },
+      { name: '연쇄번개', lv: 6, cd: 7, mp: 16, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { el: 'bolt', type: 'chain', n: 5, mul: 1.7, col: '#fff27a' }, up: [{ n: 1 }, { stun: 0.5 }] },
+      { name: '운석', lv: 10, cd: 14, mp: 28, desc: '넓은 범위에 {mul}% 피해', fx: { el: 'fire', type: 'aoe', at: 'target', r: 2.4, mul: 3.6, col: '#ff6a3a' }, up: [{ r: 0.4 }, { dot: 0.3, dotT: 4 }] },
     ],
     passives: [
       { name: '마력 확장', lv: 2, mods: [['mp', 'pct', 0.05]] },
@@ -260,7 +264,7 @@ export const CLASSES = {
       bonus: [['atk', 'pct', 0.03], ['mp', 'pct', 0.1], ['hp', 'pct', 0.05]],
       skills: [
         { name: '마력탄', lv: 20, cd: 4, mp: 18, desc: '{mul}% 피해', fx: { type: 'proj', mul: 3.2, col: '#9ab8ff' }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
-        { name: '서리 고리', lv: 26, cd: 10, mp: 26, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.4, mul: 2.4, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { stun: 0.7 }] },
+        { name: '서리 고리', lv: 26, cd: 10, mp: 26, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { el: 'ice', type: 'aoe', at: 'self', r: 2.4, mul: 2.4, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { stun: 0.7 }] },
         { name: '마력 보호막', lv: 34, cd: 18, mp: 30, desc: '{dur}초 동안 최대 마나의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', by: 'mp', pct: 0.55, dur: 20 }, up: [{ dur: 2 }, { guard: 0.25, guardT: 7 }] },
       ],
       passives: [
@@ -270,11 +274,12 @@ export const CLASSES = {
       ] },
     jobs: [
       { name: '원소술사', role: '광역 원소 마법', desc: '불과 얼음, 번개를 넓게 퍼부어 무리를 쓸어 낸다.', pal: { h: '#c85a30', c: '#a84a2a', d: '#6a2c1c' }, fx: '#ffb25a',
+        trait: { name: '원소 융합', short: '융합', fuse: 1.2, r: 2, t: 8, gap: 0.6, worth: { out: 1.12 }, text: '불, 얼음, 번개 스킬에 맞은 적에게 그 원소가 {t}초 동안 남는다. 다른 원소로 때리면 둘이 섞여 터지며 주변에 {fuse}% 피해를 준다. 별은 어느 원소와도 섞인다.' },
         bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.08]],
         skills: [
-          { name: '용암 분출', lv: 50, cd: 7, mp: 24, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 2.6, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
-          { name: '빙하 폭풍', lv: 56, cd: 12, mp: 30, desc: '범위에 {mul}% 피해가 {n}번, 맞은 적은 느려짐', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
-          { name: '천둥 사슬', lv: 64, cd: 13, mp: 38, desc: '최대 {n}명에게 번지는 {mul}% 피해, {stun}초 기절', fx: { type: 'chain', n: 8, mul: 3.4, stun: 1, col: '#fff27a' }, up: [{ n: 2 }, { stun: 0.5 }] },
+          { name: '용암 분출', lv: 50, cd: 7, mp: 24, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { el: 'fire', type: 'aoe', at: 'target', r: 1.9, mul: 2.6, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
+          { name: '빙하 폭풍', lv: 56, cd: 12, mp: 30, desc: '범위에 {mul}% 피해가 {n}번, 맞은 적은 느려짐', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
+          { name: '천둥 사슬', lv: 64, cd: 13, mp: 38, desc: '최대 {n}명에게 번지는 {mul}% 피해, {stun}초 기절', fx: { el: 'bolt', type: 'chain', n: 8, mul: 3.4, stun: 1, col: '#fff27a' }, up: [{ n: 2 }, { stun: 0.5 }] },
         ],
         passives: [
           { name: '원소 친화', lv: 50, mods: [['sdmg', 'flat', 0.04]] },
@@ -284,9 +289,9 @@ export const CLASSES = {
         next: [{ name: '원소현자', role: '광역 · 원소 순환', desc: '불, 얼음, 번개를 차례로 이어 원소의 힘을 끌어올린다.', fx: '#ffd27a',
           bonus: [['atk', 'pct', 0.04], ['mp', 'pct', 0.1]],
           skills: [
-            { name: '타오르는 숨결', lv: 80, cd: 11, mp: 34, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', proj: true, r: 1.9, mul: 3.0, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
-            { name: '서리 결박', lv: 88, cd: 12, mp: 38, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 3.2, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ vuln: 0.2, vulnT: 6 }, { stun: 1 }] },
-            { name: '하늘 벼락', lv: 98, cd: 14, mp: 46, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 8, mul: 4.8, col: '#fff27a' }, up: [{ crit: 0.15 }, { stun: 1 }], link: [{ mul: 0.5 }, { n: 2 }] },
+            { name: '타오르는 숨결', lv: 80, cd: 11, mp: 34, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { el: 'fire', type: 'aoe', at: 'target', proj: true, r: 1.9, mul: 3.0, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
+            { name: '서리 결박', lv: 88, cd: 12, mp: 38, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.2, mul: 3.2, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ vuln: 0.2, vulnT: 6 }, { stun: 1 }] },
+            { name: '하늘 벼락', lv: 98, cd: 14, mp: 46, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { el: 'bolt', type: 'chain', n: 8, mul: 4.8, col: '#fff27a' }, up: [{ crit: 0.15 }, { stun: 1 }], link: [{ mul: 0.5 }, { n: 2 }] },
           ],
           passives: [
             { name: '불의 인장', lv: 80, mods: [['sdmg', 'flat', 0.04]] },
@@ -296,9 +301,9 @@ export const CLASSES = {
         { name: '만상현자', role: '광역 · 천체', desc: '원소의 끝에서 하늘의 이치를 읽고 별을 끌어내린다.', fx: '#ffe6a0',
           bonus: [['atk', 'pct', 0.04], ['sdmg', 'flat', 0.04], ['mp', 'pct', 0.1]],
           skills: [
-            { name: '태초의 불', lv: 120, cd: 11, mp: 44, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', proj: true, r: 2.1, mul: 4.0, dot: 0.5, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
-            { name: '만년설', lv: 128, cd: 12, mp: 50, desc: '범위에 {mul}% 피해가 {n}번, 맞은 적은 느려짐', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 0.85, n: 5, gap: 0.3, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { slow: 2 }], link: [{ vuln: 0.2, vulnT: 6 }, { stun: 0.7 }] },
-            { name: '별무리 낙하', lv: 140, cd: 14, mp: 60, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 6.2, col: '#ffe6a0' }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { dot: 0.5, dotT: 4 }] },
+            { name: '태초의 불', lv: 120, cd: 11, mp: 44, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { el: 'fire', type: 'aoe', at: 'target', proj: true, r: 2.1, mul: 4.0, dot: 0.5, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
+            { name: '만년설', lv: 128, cd: 12, mp: 50, desc: '범위에 {mul}% 피해가 {n}번, 맞은 적은 느려짐', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.5, mul: 0.85, n: 5, gap: 0.3, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { slow: 2 }], link: [{ vuln: 0.2, vulnT: 6 }, { stun: 0.7 }] },
+            { name: '별무리 낙하', lv: 140, cd: 14, mp: 60, desc: '넓은 범위에 {mul}% 피해', fx: { el: 'star', type: 'aoe', at: 'target', r: 2.9, mul: 6.2, col: '#ffe6a0' }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { dot: 0.5, dotT: 4 }] },
           ],
           passives: [
             { name: '만상의 이치', lv: 120, mods: [['sdmg', 'flat', 0.04]] },
@@ -306,6 +311,7 @@ export const CLASSES = {
             { name: '돌고 도는 별', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '흑마법사', role: '저주 · 소환', desc: '저주로 적을 약하게 만들고 해골을 불러 함께 싸운다.', pal: { h: '#2a2438', c: '#3a2a52', d: '#201630' }, fx: '#b06aff',
+        trait: { name: '영혼 수확', short: '영혼', souls: 0.05, max: 10, t: 25, gap: 3, pip: '#c79aff', worth: { out: 1.1 }, text: '적을 쓰러뜨리면 영혼을 {max}개까지 모은다. 두목에게서는 때리는 동안 {gap}초마다 하나씩 뜯어낸다. 영혼 하나마다 저주의 지속 피해와 소환수의 피해가 {souls}% 커진다.' },
         bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.1]],
         skills: [
           { name: '쇠약의 저주', lv: 50, cd: 9, mp: 22, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가, 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 0.8, vuln: 0.15, vulnT: 6, dot: 0.35, dotT: 6, col: '#b06aff' }, up: [{ r: 0.4 }, { slow: 3 }] },
@@ -375,6 +381,7 @@ export const CLASSES = {
     jobs: [
       { name: '사제', role: '치유 · 보호막', desc: '보호막과 치유로 쓰러지지 않고 빛으로 심판한다.', pal: { h: '#f4f0ff', c: '#dfe4ff', d: '#a0a8d8' }, fx: '#cfe0ff',
         grow: { hp: 0.78, mp: 1.03, cost: 0.055 },
+        trait: { name: '넘치는 은총', short: '은총', over: 0.2, glow: 0.12, t: 10, worth: { out: 1.08, live: 1.12 }, text: '치유로 넘친 체력이 사라지지 않고 {t}초 동안 보호막이 된다. 보호막은 최대 체력의 {over}%까지이고 동료에게도 생긴다. 보호막이 남아 있는 동안 내 피해가 {glow}% 커진다.' },
         bonus: [['heal', 'pct', 0.15], ['mp', 'pct', 0.15]],
         skills: [
           { name: '빛의 장막', lv: 50, cd: 16, mp: 24, desc: '{dur}초 동안 최대 마나의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', by: 'mp', pct: 0.8, dur: 20 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
@@ -412,6 +419,7 @@ export const CLASSES = {
           ] }] },
       { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
         grow: { hp: 1.26, mp: 0.38, cost: 0.008 },
+        trait: { name: '심판의 빛', short: '심판', store: 0.5, judge: 10, r: 2.6, max: 10, t: 15, big: 8, pip: '#fff2a8', worth: { out: 1.08 }, text: '받은 피해를 빛으로 모은다(최대 체력의 {store}%까지). 재사용 시간이 {big}초 이상인 공격 스킬을 쓰면 모은 만큼 주변에 심판의 빛이 떨어져 {judge}% 피해까지 준다.' },
         bonus: [['range', 'flat', -2.75], ['atk', 'pct', 0.12], ['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
           { name: '성스러운 강타', lv: 50, cd: 5, mp: 16, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 3.2, stun: 1, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
@@ -550,9 +558,9 @@ export function describe(s, rank) {
 // 색 쌓기: 스킬 fx의 paint만큼, 기본 공격은 한 번씩 적에게 색이 쌓이고 max에 이르면 터진다. t초 동안 더 쌓이지 않으면 마른다. 같은 적은 터진 뒤 gap초 안에는 다시 터지지 않는다
 // 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 두목의 기절은 hurt()가 줄인다
 export const PAINT = { max: 5, t: 8, gap: 1.5 };
-// 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기)
+// 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기). pip: 쌓인 만큼 발밑에 켜지는 점의 색
 export const traitOf = (cls, job) => CLASSES[cls].jobs[job]?.trait;
-export const giftText = (t) => t.text.replace(/\{(\w+)\}/g, (_, k) => t[k] < 1 ? Math.round(t[k] * 100) : t[k]);
+export const giftText = (t) => t.text.replace(/\{(\w+)\}/g, (_, k) => t[k] < 1 && k !== 'gap' || k === 'fuse' || k === 'judge' ? Math.round(t[k] * 1000) / 10 : t[k]);
 export const paintOf = (cls, job) => CLASSES[cls].jobs[job]?.paint || CLASSES[cls].paint;
 export const KILLS_PER_STAGE = 8;   // 보스가 나오는 처치 수
 // 사냥터의 몬스터. count: 한 번에 있는 수, pack: 한 무리의 수(최소, 최대), back: 쓰러진 뒤 다음 무리가 나오기까지(초), chase: 한꺼번에 덤비는 수(15단계 아래, 30단계 아래, 그 뒤. 가까운 순서이고 나머지는 제자리에서 어슬렁거린다), near: 나타나는 거리의 한도(칸)
@@ -1152,7 +1160,7 @@ export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화
 export const RAID = {
   lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
   tiers: [50, 60, 70, 80, 90, 100, 110, 120],   // 고를 수 있는 난이도 = 보스 레벨
-  limit: 180, hp: (lv) => (135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013) * (lv < POW.at[0] ? 1 : 1.1), atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더
+  limit: 180, hp: (lv) => (135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013) * (lv < POW.at[0] ? 1.1 : 1.21) * (1 + Math.min(0.16, (lv - 50) * 0.008)), atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더, 갈래의 특성만큼 모두 10% 더, 각인석만큼 70레벨까지 차츰 16% 더
   gold: 60, stone: (lv) => 30 + (lv - 50), gear: [0, 0, 50, 32, 15, 3],   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석, 자기 직업 장비 하나의 등급 비율
   chance: (lv) => 0.3 + (lv - 50) * 0.005,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65%)
   frag: (lv) => 5 + Math.floor((lv - 50) / 20), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)

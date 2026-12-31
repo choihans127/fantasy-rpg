@@ -15,6 +15,9 @@ export default (B, K) => {
   const spear = (x, y, h, lean, c, gone = 0) => { if (gone >= 1) return; al(1 - gone); const X = (z) => x + lean * z; line(x, y, X(h), y - h, INK, 2.4); line(X(9), y - 9, X(h), y - h, c[2], 1.4); line(X(9), y - 9, X(h), y - h, c[4], 0.5); for (let j = 0; j < 22; j++) { const z = j / 2, w = z < 7.5 ? z * 0.38 : (11 - z) * 0.8; bar(X(z) - w - 0.5, y - z, w * 2 + 1, 0.5, INK); if (w > 0.3) { bar(X(z) - w, y - z, w, 0.5, '#ffffff'); bar(X(z), y - z, w, 0.5, c[c.length - 3]); } } line(X(12) - 4, y - 14, X(12) + 4, y - 14, INK, 2.2); line(X(12) - 3.6, y - 14, X(12) + 3.6, y - 14, c[3], 1); al(1); };
   const fan = [-2.7, -2.25, -1.85, -1.3, -0.9, -0.45];
   const look = {
+    // 특성: 모아 둔 빛이 둘레로 터지며 큰 십자와 빛줄기를 남긴다
+    '심판의 빛': { d: 1.2, dn: e => { const t = e.a; flare(e, t / 0.28, HOLY); cross(e, e.rx * 1.05, HOLY, seg(t, 0, 0.08) * (1 - seg(t, 0.5, 1.15))); circle(e, e.rx, HOLY, seg(t, 0, 0.14) * 1.4, 8, 1.2, seg(t, 0.6, 1.2)); ring(e, e.rx * 1.25, t / 0.36, HOLY, 2.5); ring(e, e.rx * 1.1, (t - 0.12) / 0.4, SUNNY); },
+      up: e => { const t = e.a, o = seg(t, 0, 0.05) * (1 - seg(t, 0.14, 0.45)); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.8; beam(e, 'beam' + i, e.x + cos(a) * e.rx * 0.7, e.y + sin(a) * e.rx * 0.35, 6, 120, HOLY, o, 0.6); } pow(e.x, e.y - 12, e.rx * 0.6, t / 0.28, HOLY, e.q, 12); lifts(e, 12, e.rx * 0.7, 40, t, 1.1, HOLY); embers(e, 12, HOLY, e.rx * 0.8, 36, t, 1.15); } },
     /* ----- 공통으로 쓰는 치유 ----- */
     치유: { d: 1.25,
       dn: e => { const t = e.a; circle(e, 20, LIFE, seg(t, 0, 0.25), 4, 1.4, seg(t, 0.7, 1.2)); aura(e, 'aura', 14, 40, LIFE, 0.75 * seg(t, 0.05, 0.2) * (1 - seg(t, 0.55, 1.1))); coil(e, 15, 34, 1.7, 3, LIFE, seg(t, 0.05, 0.5), seg(t, 0.4, 1), e.q, -1); ring(e, 24, t / 0.42, LIFE); },
