@@ -1146,3 +1146,47 @@ export const CODEX_PAGES = [
 ];
 const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
 export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 두목은 그 종류로 센다
+
+/* ===== 일일 임무와 업적 ===== */
+// 보상 r: gold 내 레벨 몬스터 n마리 몫의 골드, stone 강화석, hp·mp 물약, frag 레이드 조각(모든 캐릭터 공용이라 한 번만 준다)
+// 일일 임무: 캐릭터마다 따로, 휴대폰 시각 자정에 새로 시작한다. n: 목표, lv: 열리는 레벨. id는 game.js의 tally가 세는 이름이다
+// 하루에 모두 받는 강화석(15개)은 강화석 던전 하루 몫의 절반쯤으로 맞췄다
+export const DAILY = {
+  list: [
+    { id: 'kill', name: '몬스터 사냥', text: '몬스터 #마리 처치', n: 1000, r: { gold: 40, stone: 2 } },
+    { id: 'boss', name: '우두머리 토벌', text: '두목이나 보스 #마리 처치', n: 10, r: { stone: 3 } },
+    { id: 'skill', name: '기술 연마', text: '스킬 #번 사용', n: 300, r: { hp: 5, mp: 5 } },
+    { id: 'scroll', name: '주문의 힘', text: '주문서 #장 사용', n: 1, r: { gold: 30 } },
+    { id: 'dungeon', name: '던전 탐험', text: '요일 던전 #번 완료', n: 3, lv: DUNGEON.lv, r: { stone: 3 } },
+    { id: 'tower', name: '탑의 도전자', text: '무한의 탑 #번 도전', n: 1, lv: TOWER.lv, r: { stone: 2 } },
+  ],
+  all: { gold: 80, stone: 5 },   // 열린 임무를 모두 끝내면
+};
+// 업적: 모든 캐릭터가 함께 쌓고, 강화석과 골드는 받을 때 있는 캐릭터 모두에게 준다. at: 단계마다의 목표
+// 앞의 아홉은 가장 높은 기록, 나머지는 지금까지 센 수(js/feats.js). 단계 보상은 FEAT.stone이나 FEAT.gold의 같은 순서 값이고, frag가 있으면 레이드 조각을 더 준다
+// title: [칭호 이름, 받는 단계, 고르면 오르는 능력]. 얻은 칭호는 모든 캐릭터가 쓸 수 있고, 캐릭터마다 하나를 골라 머리 위에 단다
+// 새 종류의 보상(의상 등)은 featPrize에 값을 더하고, 주는 방법을 js/quest.js의 ONCE에, 적는 글을 js/questui.js의 prizeText에 더한다. 일일 임무의 r과 all에도 같은 종류를 쓸 수 있다
+export const FEAT = {
+  stone: [3, 5, 8, 12, 15], gold: [50, 100, 200, 300, 500],
+  every: 10, up: [['atk', 0.01], ['hp', 0.01]],   // 보상을 받은 단계가 every개 모일 때마다 모든 캐릭터가 영구히 받는 능력(비율)
+  list: [
+    { id: 'lv', name: '성장의 길', text: '레벨 # 달성', at: [20, 50, 80, 120, 150], r: 'stone', title: ['역전의 용사', 3, [['atk', 'pct', 0.02]]] },
+    { id: 'stage', name: '개척자', text: '사냥터 #단계 돌파', at: [10, 40, 80, 120, 180], r: 'stone', title: ['길을 여는 자', 3, [['hp', 'pct', 0.03]]] },
+    { id: 'tier', name: '새로운 이름', text: '#차 전직', at: [1, 2, 3, 4], r: 'stone', title: ['이름을 새긴 자', 4, [['atk', 'pct', 0.03]]] },
+    { id: 'tower', name: '탑을 오르는 자', text: '무한의 탑 #층 돌파', at: [10, 20, 35, 50, 70], r: 'stone', title: ['구름 위의 도전자', 3, [['sdmg', 'flat', 0.04]]] },
+    { id: 'enh', name: '장인의 손길', text: '한 캐릭터의 장비 칸 강화 합계 +#', at: [10, 40, 90, 150, 220], r: 'gold', title: ['무쇠를 다루는 손', 3, [['def', 'pct', 0.05]]] },
+    { id: 'lab', name: '학자의 등불', text: '길드 연구 합계 #단계', at: [5, 20, 50, 100, 180], r: 'gold', title: ['꺼지지 않는 등불', 3, [['cdmg', 'flat', 0.05]]] },
+    { id: 'fairy', name: '페어리의 벗', text: '# 페어리 키우기', at: [2, 3, 4, 5, 6], word: (n) => GRADES[n - 1].name, r: 'gold', title: ['페어리의 벗', 3, [['mpr', 'flat', 0.1]]] },   // 등급 번호 + 1. 0은 아직 없음
+    { id: 'codex', name: '걸어 다니는 도감', text: '몬스터 도감 단계 합계 #', at: [20, 80, 180, 320, 500], r: 'gold', title: ['모든 것을 본 눈', 3, [['crit', 'flat', 0.02]]] },
+    { id: 'crew', name: '네 개의 깃발', text: `레벨 ${RAID.lv} 이상 캐릭터 #명`, at: [1, 2, 3, 4], r: 'gold', frag: [0, 2, 3, 5], title: ['네 깃발의 주인', 4, [['hp', 'pct', 0.05]]] },
+    { id: 'kill', name: '사냥꾼', text: '몬스터 #마리 처치', at: [1000, 5000, 20000, 60000, 150000], r: 'stone', title: ['들판의 사냥꾼', 3, [['crit', 'flat', 0.02]]] },
+    { id: 'boss', name: '우두머리 사냥꾼', text: '두목이나 보스 #마리 처치', at: [20, 100, 300, 800, 2000], r: 'stone', title: ['우두머리의 천적', 3, [['cdmg', 'flat', 0.06]]] },
+    { id: 'dungeon', name: '던전의 주인', text: '요일 던전 #번 완료', at: [5, 30, 100, 250, 500], r: 'stone', title: ['던전을 비추는 자', 3, [['cdr', 'flat', 0.02]]] },
+    { id: 'raid', name: '함께 싸우는 자들', text: '주간 레이드 #번 승리', at: [1, 3, 8, 15, 30], r: 'gold', frag: [2, 3, 5, 5, 10], title: ['굳센 맹우', 3, [['dodge', 'flat', 0.02]]] },
+    { id: 'legend', name: '전설 수집가', text: 'Legendary 이상 장비 #개 얻기', at: [1, 5, 20, 50, 120], r: 'gold', title: ['전설을 모으는 자', 3, [['atk', 'pct', 0.03]]] },
+    { id: 'daily', name: '성실한 모험가', text: '하루 임무를 모두 끝낸 날 #일', at: [1, 7, 30, 60, 100], r: 'stone', title: ['성실한 모험가', 2, [['hp', 'pct', 0.03]]] },
+  ],
+};
+export const questText = (Q, n) => Q.text.replace('#', Q.word ? Q.word(n) : n.toLocaleString());
+export const featPrize = (F, i) => ({ [F.r]: FEAT[F.r][i], ...(F.frag?.[i] ? { frag: F.frag[i] } : {}), ...(F.title?.[1] === i + 1 ? { title: F.title[0] } : {}) });   // 업적 F의 i번째 단계 보상
+export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날짜, 임무마다 센 수, 보상을 받은 임무
