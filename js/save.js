@@ -91,4 +91,7 @@ export function put(i, s) { try { localStorage.setItem(keyOf(i), JSON.stringify(
 const RAID_KEY = 'fantasy-rpg-raid';   // 네 캐릭터가 함께 쓰는 레이드 기록
 export function loadRaid() { const d = { week: 0, frag: 0, loot: [], last: null, meter: null }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
 export function saveRaid(r) { try { localStorage.setItem(RAID_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
+const RUSH_KEY = 'fantasy-rpg-rush';   // 네 캐릭터가 함께 쓰는 보스 연속전 기록
+export function loadRush() { const d = { best: 0, time: 0, who: '', week: 0, wk: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem(RUSH_KEY)) }; } catch { return d; } }
+export function saveRush(r) { try { localStorage.setItem(RUSH_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 export function wipe(i = slot) { try { localStorage.removeItem(keyOf(i)); } catch { /* 무시 */ } }

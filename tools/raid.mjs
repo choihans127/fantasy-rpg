@@ -4,17 +4,9 @@ const ctx = new Proxy({}, { get: (t, k) => k === 'createImageData' || k === 'get
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => ctx, style: {} }) }; globalThis.Image = class {};
 globalThis.localStorage = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = String(v); }, removeItem(k) { delete this.d[k]; } };
 const R = '../js/';
-const D = await import(R + 'data.js'), I = await import(R + 'items.js'), S = await import(R + 'save.js'), g = await import(R + 'game.js'), A = await import(R + 'raid.js'), F = await import(R + 'fairy.js'), L = await import(R + 'guild.js');
-const bare = process.argv.includes('bare'), GROW = (lv) => ({ fairy: [lv < 65 ? 1 : lv < 100 ? 2 : 3, Math.round(lv * 0.5)], lab: Math.round(lv / 8) });
+const D = await import(R + 'data.js'), S = await import(R + 'save.js'), g = await import(R + 'game.js'), A = await import(R + 'raid.js'), F = await import(R + 'fairy.js'), L = await import(R + 'guild.js'), { hero, GROW } = await import('./hero.mjs');
+const bare = process.argv.includes('bare');
 const { G } = g, J = (process.argv.find(x => x.startsWith('jobs=')) || 'jobs=0000').slice(5), EL = (process.argv.find(x => x.startsWith('fairy=')) || 'fairy=fire').slice(6);
-function hero(cls, lv, job, gr, enh = 0.6) {
-  const c = D.CLASSES[cls], a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y); for (const k in c.rec) a[k] = Math.floor((lv - 1) * D.POINTS_PER_LV * c.rec[k] / sum);
-  const tier = D.TIER_LV.filter(l => lv >= l).length - 1, sk = {}; let sp = lv + D.SP_JOB * tier;   // 처음부터 배운 스킬 하나까지 센 포인트
-  const all = D.allSkills(cls, job, tier).reverse(); for (const s of all) sk[s.id] = 1; sp -= all.length; for (const s of all) while (sp > 0 && sk[s.id] < 5) { sk[s.id]++; sp--; }
-  const eq = I.newEq(); for (const p of D.PLACES) eq[p.id] = I.makeItem(cls, p.slot, lv, gr, lv, job); const e = I.newEnh(); for (const k in e) e[k] = Math.floor(D.ENH.cap(lv) * enh);
-  const act = all.filter(s => s.kind === 'a'), fill = (l, n) => Array.from({ length: n }, (_, i) => l[i]?.id || null), bar = [...fill(act.filter(s => !D.isBuff(s)), D.SLOTS), ...fill(act.filter(D.isBuff), D.BUFFS)];
-  return { v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: EL, own: { [EL]: GROW(lv).fairy } } };
-}
 function run(team, lv, week) {
   for (const x of D.LAB.list) L.lab[x.id] = bare ? 0 : GROW(lv).lab;
   team.forEach((s, i) => S.put(i, s)); for (let i = team.length; i < 4; i++) S.wipe(i); g.start(S.load(0)); A.raid.week = 0; let res = null;
@@ -23,5 +15,5 @@ function run(team, lv, week) {
   let t = 0, left = 1, aim = 0, all = 0; const tank = (h) => h.who.bar.some(id => D.allSkills(h.who.cls, h.who.job, h.who.tier).find(s => s.id === id)?.fx?.taunt); while (!res && t < 200) { if (G.boss) left = G.boss.hp / G.boss.max; g.update(1 / 30); if (G.boss?.foc && G.party) { all++; if (tank(G.boss.foc)) aim++; } F.fairyTick(1 / 30); t += 1 / 30; G.events.length = 0; }
   return { res, t: Math.round(t), left: Math.round(left * 100), aim: Math.round(aim / (all || 1) * 100) };
 }
-const party = (lv, gr) => [...['warrior', 'thief', 'mage', 'cleric'].map((c, i) => hero(c, lv, +J[i], gr))];
+const party = (lv, gr) => [...['warrior', 'thief', 'mage', 'cleric'].map((c, i) => hero(c, lv, +J[i], gr, 0.6, { bare, EL }))];
 for (const lv of +process.argv[2] ? [+process.argv[2]] : [50, 80, 120]) for (const gr of [0, 2, 3]) console.log(`Lv.${lv} ${D.GRADES[gr].name}`.padEnd(14), D.RAID_BOSSES.map((B, w) => { const r = run(party(lv, gr), lv, w); return `${B.name} ${r.res === 'win' ? '승리' : r.res === 'time' ? '시간 초과' : '전멸'} ${r.t}초${r.res === 'win' ? '' : ` (남은 체력 ${r.left}%)`} 어그로 ${r.aim}%`; }).join(' | '));
