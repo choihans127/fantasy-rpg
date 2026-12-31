@@ -1,11 +1,11 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
-import { GEAR_SLOTS, rollDrop, shopItem, shopList, toJobWeapon, power, sellPrice, itemMods } from './items.js';
+import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
+import { rollDrop, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods } from './items.js';
 import { fxTime, fallOf } from './fx.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
 export const G = {
-  cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null, acc: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 }, potT: 0,
+  cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 }, potT: 0,
   job: -1, adv: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 2차 뒤로 전직한 횟수, 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
@@ -23,10 +23,10 @@ export function stat(name) {
 }
 function dropMods(src) { G.hero.mods = G.hero.mods.filter(m => m.src !== src); }
 // 능력치나 장비 하나를 바꾸면 수치가 어떻게 되는지 미리 계산한다. 잠깐 걸린 강화 효과는 뺀다
-export function preview({ attr = G.attr, gear } = {}) {
+export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, gear) } = {}) {
   const h = G.hero, was = [G.attr, h.mods];
   G.attr = attr; h.mods = h.mods.filter(m => m.src !== 'buff' && !(gear && m.src === 'eq'));
-  if (gear) for (const k of GEAR_SLOTS) h.mods.push(...itemMods(k === gear.slot ? gear : G.eq[k], 'eq'));
+  if (gear) for (const p of PLACES) h.mods.push(...itemMods(p.id === place ? gear : G.eq[p.id], 'eq', G.enh[p.id]));
   const r = {}; for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'ls', 'mpr', 'range', 'gold', 'exp']) r[k] = stat(k);
   [G.attr, h.mods] = was; return r;
 }
@@ -79,19 +79,26 @@ export function putSkill(id, i) {
 }
 export function chooseJob(j) {   // j: 2차에서 고른 갈래. 3차부터는 쓰지 않는다
   if (!canJob() || (G.job < 0 && !CLASSES[G.cls].jobs[j])) return false;
-  keepPools(() => { if (G.job < 0) G.job = j; else G.adv++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, ...G.inv]) toJobWeapon(it, G.cls, G.job); applyGear(); });
+  keepPools(() => { if (G.job < 0) G.job = j; else G.adv++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, G.eq.off, ...G.inv]) toJob(it, G.cls, G.job); applyGear(); });
   const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp'); h.swing = 0.25;
   show('job', h, { r: 3, col: jobInfo().fx }); emit('job', { name: jobInfo().name }); return true;
 }
 /* ----- 상점과 소지품 ----- */
 function applyGear() {
-  dropMods('eq'); for (const k of GEAR_SLOTS) G.hero.mods.push(...itemMods(G.eq[k], 'eq'));
+  dropMods('eq'); for (const p of PLACES) G.hero.mods.push(...itemMods(G.eq[p.id], 'eq', G.enh[p.id]));
 }
 // 착용. 가방에 있던 장비면 빼고, 벗은 장비는 가방으로 간다. 늘어난 최대 체력만큼은 바로 채운다.
-export function wear(it) {
-  const i = G.inv.indexOf(it), old = G.eq[it.slot], hp = stat('hp'); if (i >= 0) G.inv.splice(i, 1);
-  G.eq[it.slot] = it; applyGear(); if (old) stash(old);
+export function wear(it, place = placeFor(G.eq, it)) {
+  const i = G.inv.indexOf(it), old = G.eq[place], hp = stat('hp'); if (i >= 0) G.inv.splice(i, 1);
+  G.eq[place] = it; applyGear(); if (old) stash(old);
   const h = G.hero; h.hp = Math.min(stat('hp'), h.hp + Math.max(0, stat('hp') - hp)); h.mp = Math.min(stat('mp'), h.mp); emit('hud');
+}
+// 장비 칸 강화. 칸에 쌓이므로 장비를 바꿔도 남고, 한도는 캐릭터 레벨을 따라 오른다
+export const enhCost = (place) => ENH.cost(G.enh[place] + 1);
+export const canEnhance = (place) => G.enh[place] < ENH.cap(G.lv) && G.bag.stone >= enhCost(place);
+export function enhance(place) {
+  if (!canEnhance(place)) return false;
+  keepPools(() => { G.bag.stone -= enhCost(place); G.enh[place]++; applyGear(); }); emit('hud'); return true;
 }
 // 가방에 넣기. 가득 차면 잠그지 않은 것 중 가장 낮은 등급의 약한 장비부터 판다. 모두 잠겨 있으면 팔지 않는다.
 function stash(it) {
@@ -100,11 +107,12 @@ function stash(it) {
   const worst = free.reduce((a, b) => (b.g - a.g || power(b) - power(a)) < 0 ? b : a); sellItem(worst); return worst;
 }
 export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
-export const weakItems = () => G.inv.filter(it => !it.lock && it.g <= 2 && power(it) <= power(G.eq[it.slot]));   // 지금 것보다 약한 Epic 이하. 잠근 것은 뺀다
+const worn = (it) => G.eq[placeFor(G.eq, it)];   // 이 장비와 바꿔 낄, 지금 낀 장비
+export const weakItems = () => G.inv.filter(it => !it.lock && it.g <= 2 && power(it) <= power(worn(it)));   // 지금 것보다 약한 Epic 이하. 잠근 것은 뺀다
 export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
-  const h = G.hero, up = G.auto && power(it) > power(G.eq[it.slot]); let sold = null;
+  const h = G.hero, up = G.auto && power(it) > power(worn(it)); let sold = null;
   if (up) wear(it); else sold = stash(it);
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, myth: it.g === MYTHIC, a: 0, d: it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g === MYTHIC) G.shake = 1;
@@ -117,7 +125,7 @@ export function endHunt() { if (G.hero.dead) return; G.hunt = false; G.push = tr
 export function buyGear(slot, i) {
   const it = shopList(G.cls, slot, G.job)[i], price = it[it.length - 1];
   const item = shopItem(G.cls, slot, i, G.job);
-  if (G.lv < it[1] || G.gold < price || power(item) <= power(G.eq[slot])) return false;
+  if (G.lv < it[1] || G.gold < price || power(item) <= power(worn(item))) return false;
   G.gold -= price; wear(item); return true;
 }
 export function buyItem(k, n = 1) { const it = SHOP.use[k]; if (G.gold < it.price * n) return false; G.gold -= it.price * n; G.bag[k] += n; emit('hud'); return true; }

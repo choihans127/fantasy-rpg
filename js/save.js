@@ -1,6 +1,12 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { shopItem, addSpecial, toJobWeapon } from './items.js';
-const KEY = 'fantasy-rpg-save', VERSION = 8;
+import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
+const KEY = 'fantasy-rpg-save', VERSION = 9;
+// 9에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
+const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
+function splitGear(it) {
+  for (const [a, b] of RENAME[it.slot] || []) if (it.name.endsWith(a)) it.name = it.name.slice(0, -a.length) + b;
+  if (it.slot === 'acc') it.slot = it.name.endsWith('귀걸이') ? 'ear' : 'ring';
+}
 const MIGRATE = {
   // 1 → 2: 골드 강화를 없애고 레벨업 포인트로 바꿈. 지금 레벨만큼 포인트를 돌려준다.
   1: (s) => { const { up, ...r } = s; return { ...r, v: 2, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: (s.lv - 1) * 5 }; },
@@ -19,8 +25,14 @@ const MIGRATE = {
   6: (s) => { for (const it of [s.eq.weapon, ...s.inv]) toJobWeapon(it, s.cls, s.job); return { ...s, v: 7, eq: { ...s.eq, acc: null } }; },
   // 7 → 8: 3차 전직(2차 뒤로 전직한 횟수) 추가
   7: (s) => ({ ...s, v: 8, adv: 0 }),
+  // 8 → 9: 장비 칸을 11개로 늘리고 칸 강화와 강화석을 추가. 가진 장비의 등급, 수치, 옵션, 잠금은 그대로 둔다
+  8: (s) => {
+    const { acc, ...eq } = s.eq;
+    for (const it of [eq.weapon, acc, ...s.inv]) if (it) splitGear(it);
+    return { ...s, v: 9, eq: { ...newEq(), ...eq, ...(acc ? { [acc.slot + 1]: acc } : {}) }, enh: newEnh(), bag: { ...s.bag, stone: s.bag.stone || 0 } };
+  },
 };
-const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'inv', 'hunt', 'bag', 'job', 'adv', 'sk', 'sp', 'bar'];
+const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'adv', 'sk', 'sp', 'bar'];
 
 export function load() {
   try {

@@ -496,12 +496,14 @@ export const SHOP = {
   },
   // 2차 전직 뒤에는 위 목록 대신 직업 무기를 판다. 순서는 CLASSES의 jobs와 같다
   jobWeapon: {
-    warrior: [[['파수꾼의 검과 방패', 20, 28, 6000], ['성문지기의 검과 방패', 28, 38, 12000]], [['핏빛 양손대검', 20, 36, 6000], ['산을 가르는 양손대검', 28, 49, 12000]]],
-    thief: [[['그믐 쌍단검', 20, 28, 6000], ['까마귀 쌍단검', 28, 38, 12000]], [['사냥꾼의 활', 20, 28, 6000], ['매깃 장궁', 28, 38, 12000]]],
+    warrior: [[['파수꾼의 기사검', 20, 28, 6000], ['성문지기의 기사검', 28, 38, 12000]], [['핏빛 양손대검', 20, 36, 6000], ['산을 가르는 양손대검', 28, 49, 12000]]],
+    thief: [[['그믐 암살검', 20, 28, 6000], ['까마귀 암살검', 28, 38, 12000]], [['사냥꾼의 활', 20, 28, 6000], ['매깃 장궁', 28, 38, 12000]]],
     mage: [[['불씨 지팡이', 20, 35, 6000], ['폭풍눈 지팡이', 28, 47, 12000]], [['금 간 해골 지팡이', 20, 35, 6000], ['속삭이는 해골 지팡이', 28, 47, 12000]]],
-    cleric: [[['순례자의 홀', 20, 27, 6000], ['은종 홀', 28, 37, 12000]], [['수련 기사의 망치와 방패', 20, 27, 6000], ['백은 망치와 방패', 28, 37, 12000]]],
+    cleric: [[['순례자의 홀', 20, 27, 6000], ['은종 홀', 28, 37, 12000]], [['수련 기사의 전투 망치', 20, 27, 6000], ['백은 전투 망치', 28, 37, 12000]]],
   },
-  armor: [['천 옷', 1, 2, 20, 120], ['가죽 갑옷', 8, 6, 60, 800], ['사슬 갑옷', 16, 13, 140, 3200]],
+  armor: [['천 옷', 1, 2, 20, 120], ['가죽 갑옷', 8, 6, 60, 800], ['사슬 갑옷', 16, 13, 140, 3200], ['강철 갑옷', 28, 21, 236, 9000], ['왕실 갑옷', 44, 32, 364, 20000], ['영웅담의 갑옷', 64, 46, 524, 42000]],
+  // 나머지 부위: [이름 앞에 붙는 말, 레벨, 값]. 이름 뒤는 직업별 부위 이름이고 수치는 GEAR의 같은 레벨 Normal과 같다
+  parts: [['수습생의', 1, 60], ['여행자의', 8, 400], ['숙련자의', 16, 1600], ['정예의', 28, 5500], ['왕실의', 44, 12000], ['영웅담의', 64, 25000]],
   use: {
     hp: { name: '체력 물약', desc: '체력 40% 회복', price: 15 },
     mp: { name: '마나 물약', desc: '마나 40% 회복', price: 15 },
@@ -521,30 +523,60 @@ export const GRADES = [
   { id: 'mythic', name: 'Mythic', col: '#ff4f7a', mul: 2, opts: 5, sell: 60 },           // 직업별 고유 이름과 전용 이펙트
 ];
 export const MYTHIC = 5;
-// 장비 기본 수치(Normal 기준). 상점 장비와 비슷한 선에 맞춘다.
+// 장비 기본 수치(Normal 기준). k: 직업별 배율. 상점 장비와 비슷한 선에 맞춘다.
 export const GEAR = {
   weapon: { base: (lv) => ({ atk: 3 + 1.4 * lv }), k: { warrior: 1, thief: 0.93, mage: 1.15, cleric: 0.9 } },
   armor: { base: (lv) => ({ def: 1.5 + 0.7 * lv, hp: 12 + 8 * lv }) },
-  acc: { base: (lv) => ({ hp: 6 + 4 * lv, mp: 4 + 2 * lv }) },   // 장신구: 기본 수치는 작고 옵션이 중심이다
+  // 아래 부위는 수가 많아 하나하나는 작게 준다. opt: 추가 옵션 크기 배율(무기와 갑옷은 1)
+  helm: { base: (lv) => ({ def: 1 + 0.12 * lv, hp: 4 + 1.2 * lv }), opt: 0.4 },
+  glove: { base: (lv) => ({ atk: 1 + 0.06 * lv, def: 1 + 0.06 * lv }), opt: 0.4 },
+  legs: { base: (lv) => ({ def: 1 + 0.12 * lv, hp: 4 + 1.2 * lv }), opt: 0.4 },
+  boots: { base: (lv) => ({ def: 1 + 0.08 * lv, hp: 3 + 0.8 * lv }), opt: 0.4 },
+  ring: { base: (lv) => ({ hp: 4 + 1.8 * lv, mp: 1 + 0.3 * lv }), opt: 0.5 },   // 반지와 귀걸이: 기본 수치는 작고 옵션이 중심이다
+  ear: { base: (lv) => ({ hp: 2 + 0.7 * lv, mp: 2 + 0.8 * lv }), opt: 0.5 },
+  off: { opt: 0.4 },   // 왼손의 기본 수치는 종류마다 다르다(OFF_BASE)
   sell: (lv) => 10 + 4 * lv,
-  bagMax: 30,
+  bagMax: 60,
 };
+// 장비 부위. 반지와 귀걸이는 칸이 둘이라 장비 칸(PLACES)은 모두 11개다. 장비 칸의 이름이 G.eq와 G.enh의 열쇠다
+export const PLACES = [
+  ['weapon', 'weapon', '오른손'], ['off', 'off', '왼손'], ['helm', 'helm', '투구'], ['armor', 'armor', '갑옷'], ['glove', 'glove', '장갑'], ['legs', 'legs', '각반'], ['boots', 'boots', '신발'],
+  ['ring1', 'ring', '반지 1'], ['ring2', 'ring', '반지 2'], ['ear1', 'ear', '귀걸이 1'], ['ear2', 'ear', '귀걸이 2'],
+].map(([id, slot, name]) => ({ id, slot, name }));
+export const SLOT_NAME = { weapon: '오른손', off: '왼손', helm: '투구', armor: '갑옷', glove: '장갑', legs: '각반', boots: '신발', ring: '반지', ear: '귀걸이' };
+// 장비 칸 강화. 장비가 아니라 칸에 쌓여서 장비를 바꿔도 남는다. 실패는 없다.
+//  per: 한 단계마다 그 칸에 낀 장비의 기본 수치(공격력, 방어력, 체력, 마나)가 느는 비율 / cap: 캐릭터 레벨에 따른 한도 / cost: n단계로 올릴 때 드는 강화석
+export const ENH = { per: 0.02, every: 5, cap: (lv) => Math.floor(lv / 5), cost: (n) => n };
 export const GEAR_NAME = {
-  warrior: { weapon: '대검', armor: '판금 갑옷', myth: ['여명을 가른 대검', '무너지지 않는 성벽', '맹세를 새긴 반지'] },
-  thief: { weapon: '단검', armor: '가죽 갑옷', myth: ['달 없는 밤의 송곳니', '그늘을 입은 자', '이름 없는 왕의 귀걸이'] },
-  mage: { weapon: '지팡이', armor: '로브', myth: ['별의 심장', '일곱 하늘의 로브', '멈춘 시간의 고리'] },
-  cleric: { weapon: '철퇴', armor: '제의', myth: ['첫 기도의 종', '꺼지지 않는 성의', '새벽별 목걸이'] },
+  warrior: { weapon: '대검', helm: '투구', armor: '판금 갑옷', glove: '건틀릿', legs: '판금 각반', boots: '철갑 장화', myth: { weapon: '여명을 가른 대검', armor: '무너지지 않는 성벽' } },
+  thief: { weapon: '단검', helm: '두건', armor: '가죽 갑옷', glove: '가죽 장갑', legs: '가죽 각반', boots: '소리 없는 장화', myth: { weapon: '달 없는 밤의 송곳니', armor: '그늘을 입은 자' } },
+  mage: { weapon: '지팡이', helm: '고깔모자', armor: '로브', glove: '비단 장갑', legs: '비단 각반', boots: '비단신', myth: { weapon: '별의 심장', armor: '일곱 하늘의 로브' } },
+  cleric: { weapon: '철퇴', helm: '성관', armor: '제의', glove: '축복의 장갑', legs: '은실 각반', boots: '순례자의 신', myth: { weapon: '첫 기도의 종', armor: '꺼지지 않는 성의' } },
 };
-export const ACC_NAME = ['반지', '목걸이', '팔찌', '귀걸이'];
+export const ACC_NAME = { ring: ['반지', '인장 반지', '고리'], ear: ['귀걸이', '귀고리', '귀찌'] };
+// 직업에 상관없는 부위의 Mythic 이름
+export const MYTH_NAME = { helm: '새벽을 머리에 인 관', glove: '하늘을 움켜쥔 손', legs: '천 개의 고개를 넘은 각반', boots: '땅에 닿지 않는 걸음', ring: '맹세를 새긴 반지', ear: '이름 없는 왕의 귀걸이' };
+// 왼손에 드는 것. 직업마다 [이름, 기본 수치 종류, Mythic 이름]이고 jobs는 2차 갈래 순서. 전직하면 가진 것도 바뀐다
+export const OFF_BASE = {
+  guard: (lv) => ({ def: 1 + 0.2 * lv, hp: 4 + 1.6 * lv }),   // 방패: 버티는 힘
+  strike: (lv) => ({ atk: 1 + 0.12 * lv }),                    // 보조 무기: 공격력
+  tome: (lv) => ({ atk: 1 + 0.08 * lv, mp: 3 + 0.8 * lv }),    // 책과 보주: 공격력과 마나
+};
+export const OFFHAND = {
+  warrior: { base: ['방패', 'guard', '물러서지 않는 벽'], jobs: [['문장 방패', 'guard', '마지막 성문'], ['사슬 완갑', 'strike', '산을 끌던 사슬']] },
+  thief: { base: ['왼손 단검', 'strike', '달그림자 송곳니'], jobs: [['왼손 암살검', 'strike', '그믐의 다른 얼굴'], ['화살통', 'strike', '비지 않는 화살통']] },
+  mage: { base: ['마도서', 'tome', '끝나지 않는 책'], jobs: [['원소 보주', 'tome', '세 폭풍의 눈'], ['금지된 마도서', 'tome', '이름을 지운 책']] },
+  cleric: { base: ['기도서', 'tome', '첫 새벽의 기도서'], jobs: [['성배', 'tome', '마르지 않는 성배'], ['축성 방패', 'guard', '새벽을 지킨 방패']] },
+};
 // 2차 직업의 무기 종류(CLASSES의 jobs와 같은 순서). 전직하면 갖고 있던 무기도 이 종류로 바뀌고, 그 뒤로는 이 무기만 나온다.
 // k: 공격력 배율, mods: 등급과 상관없이 늘 붙는 고유 성능, myth: Mythic 이름
 export const JOB_WEAPON = {
   warrior: [
-    { name: '검과 방패', myth: '무너지지 않는 맹세', k: 0.92, mods: [['def', 'pct', 0.3]] },
+    { name: '기사검', myth: '무너지지 않는 맹세', k: 0.92, mods: [['def', 'pct', 0.3]] },
     { name: '양손대검', myth: '여명을 삼킨 대검', k: 1.18, mods: [['aspd', 'pct', 0.08]] },
   ],
   thief: [
-    { name: '쌍단검', myth: '달 없는 밤의 쌍둥이', k: 1, mods: [['cdmg', 'flat', 0.12]] },
+    { name: '암살검', myth: '달 없는 밤의 쌍둥이', k: 1, mods: [['cdmg', 'flat', 0.12]] },
     { name: '활', myth: '바람보다 먼저 닿는 활', k: 1, mods: [['range', 'flat', 0.4]] },
   ],
   mage: [
@@ -553,7 +585,7 @@ export const JOB_WEAPON = {
   ],
   cleric: [
     { name: '홀', myth: '첫 기도의 홀', k: 1, mods: [['heal', 'pct', 0.12]] },
-    { name: '망치와 방패', myth: '새벽을 여는 망치', k: 1, mods: [['def', 'pct', 0.2]] },
+    { name: '전투 망치', myth: '새벽을 여는 망치', k: 1, mods: [['def', 'pct', 0.2]] },
   ],
 };
 // 추가 옵션: [수치 이름, 표시, 최소, 최대, 방식]. 같은 옵션은 한 장비에 한 번만 붙는다.
@@ -561,7 +593,7 @@ export const OPTS = [
   ['atk', '공격력', 0.03, 0.06, 'pct'], ['def', '방어력', 0.04, 0.09, 'pct'], ['hp', '최대 체력', 0.04, 0.08, 'pct'],
   ['mp', '최대 마나', 0.05, 0.12, 'pct'], ['crit', '치명타 확률', 0.01, 0.03, 'flat'], ['aspd', '공격 간격', -0.05, -0.02, 'pct'],
 ];
-// 장신구 옵션. 치명타 확률과 공격 간격은 다른 장비와 같은 수치를 쓴다
+// 반지와 귀걸이 옵션. 치명타 확률과 공격 간격은 다른 장비와 같은 수치를 쓴다
 export const ACC_OPTS = [
   ...OPTS.filter(o => o[0] === 'crit' || o[0] === 'aspd'),
   ['cdmg', '치명타 피해', 0.05, 0.1, 'flat'], ['sdmg', '스킬 피해', 0.03, 0.06, 'flat'], ['cdr', '재사용 시간 감소', 0.02, 0.04, 'flat'],
@@ -581,11 +613,11 @@ export const EFFECTS = {
   burn: { name: '화염', lo: 0.12, hi: 0.18, proc: true, mul: 0.3, dur: 3, col: '#ff8a3a', score: 0.6, text: '# 확률로 3초 동안 불태워 매초 30% 피해' },
   frost: { name: '서리', lo: 0.1, hi: 0.15, proc: true, dur: 2, col: '#bfe8ff', score: 0.4, text: '# 확률로 2초 동안 느리게 만듦' },
 };
-export const DROP_SLOT = { weapon: 0.4, armor: 0.35, acc: 0.25 };   // 떨어지는 장비의 부위 비율
+export const DROP_SLOT = { weapon: 0.16, off: 0.1, helm: 0.08, armor: 0.12, glove: 0.08, legs: 0.08, boots: 0.08, ring: 0.15, ear: 0.15 };   // 떨어지는 장비의 부위 비율
 // 드롭: chance 확률로 하나가 나오고, 등급은 weights 비율(Normal → Mythic)로 정한다.
 export const DROPS = {
-  mini: { chance: 0.3, weights: [50, 33, 13, 3.4, 0.5, 0.1] },   // 매 단계 두목
-  boss: { chance: 0.75, weights: [0, 58, 27, 11, 3.4, 0.6] },    // 5단계마다 나오는 지역 보스
+  mini: { chance: 0.45, weights: [50, 33, 13, 3.4, 0.5, 0.1] },   // 매 단계 두목
+  boss: { chance: 1, weights: [0, 58, 27, 11, 3.4, 0.6] },    // 5단계마다 나오는 지역 보스
 };
 export const BOSS_EVERY = 5;
 // 두목·보스 배율. hit: 근접 공격이 닿는 거리(칸), size: 그림 크기
