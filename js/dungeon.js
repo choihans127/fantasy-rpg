@@ -57,15 +57,18 @@ export function dungeonTick() {
 /* ----- 속성 힘 ----- */
 export const elemNeed = (id) => { const next = G.elem[id] + 1; return next > ELEM.max ? null : { g: ELEM.grade(next), n: ELEM.cost(next) }; };   // 다음 단계에 드는 속성석의 등급과 개수
 export const gemHave = (id, g) => G.gem[id].reduce((a, n, i) => i < g - 1 ? a : a + n * ELEM.merge ** (i - g + 1), 0);   // g등급으로 쓸 수 있는 개수. 높은 등급은 쪼개서 쓴다
-export function raiseElem(id) {
-  const c = elemNeed(id), B = G.gem[id]; if (!c || gemHave(id, c.g) < c.n) return false;
-  const split = (i) => { if (!B[i + 1]) split(i + 1); B[i + 1]--; B[i] += ELEM.merge; };
-  while (B[c.g - 1] < c.n) split(c.g - 1);
-  B[c.g - 1] -= c.n; G.elem[id]++; emit('hud'); return true;
+export function spendGems(id, g, n) {   // 모자라면 높은 등급을 쪼갠다. gemHave로 넉넉한지 먼저 확인하고 부른다
+  const B = G.gem[id], split = (i) => { if (!B[i + 1]) split(i + 1); B[i + 1]--; B[i] += ELEM.merge; };
+  while (B[g - 1] < n) split(g - 1);
+  B[g - 1] -= n;
 }
-// 다음 단계에 드는 등급보다 낮은 속성석을 합쳐 올린다. dry: 합칠 것이 있는지만 본다
-export function mergeGems(id, dry) {
-  const c = elemNeed(id), B = G.gem[id]; let did = false; if (!c) return false;
-  for (let i = 0; i < c.g - 1; i++) { const m = Math.floor(B[i] / ELEM.merge); if (!m) continue; if (dry) return true; B[i] -= m * ELEM.merge; B[i + 1] += m; did = true; }
+export function raiseElem(id) {
+  const c = elemNeed(id); if (!c || gemHave(id, c.g) < c.n) return false;
+  spendGems(id, c.g, c.n); G.elem[id]++; emit('hud'); return true;
+}
+// 다음 단계에 드는 등급보다 낮은 속성석을 합쳐 올린다. dry: 합칠 것이 있는지만 본다. to: 만들 등급
+export function mergeGems(id, dry, to = elemNeed(id)?.g) {
+  const B = G.gem[id]; let did = false; if (!to) return false;
+  for (let i = 0; i < to - 1; i++) { const m = Math.floor(B[i] / ELEM.merge); if (!m) continue; if (dry) return true; B[i] -= m * ELEM.merge; B[i + 1] += m; did = true; }
   if (did) emit('hud'); return did;
 }

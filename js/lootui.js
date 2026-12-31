@@ -1,0 +1,78 @@
+// "얻는 것" 창: 사냥터의 두목과 지역 보스, 요일 던전, 무한의 탑에서 나오는 것과 확률.
+// 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot, dungeon.js의 dungeonReward, tower의 towerReward).
+// 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
+import { G } from './game.js';
+import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward } from './data.js';
+import { GEAR_SLOTS, stageLoot, towerLoot, lootInfo, mainText, traitText } from './items.js';
+import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
+import { gearIcon } from './icons.js';
+
+const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLocaleString();
+const el = (tag, cls = '', html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+const btn = (html, fn, cls = '', on) => { const b = el('button', cls, html); b.disabled = !fn; b.onclick = fn; if (on !== undefined) b.setAttribute('aria-pressed', on); return b; };
+const pct = (p) => { const v = p * 100; return !v ? '0%' : `${+v.toFixed(v >= 10 ? 1 : v >= 0.1 ? 2 : 3)}%`; };
+const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];   // 등급마다 그림 바탕색(gearui.js와 같다)
+const sum = (w) => w.reduce((a, b) => a + b);
+const pay = (s, S) => `${num(s.gold * S.gold)} G · 경험치 ${num(s.exp * S.exp)}`;
+
+let at = 'Stage', val = {}, grade = -1, slot = 'weapon';   // 보고 있는 곳, 곳마다 고른 값, 고른 등급(-1이면 가장 잘 나오는 등급)과 부위
+// view(값)가 돌려주는 것: title, sub, prev·next(값, 없으면 null), tabs [[이름, 값, 골랐는지]], loot(장비 표), lines [[이름, 내용]], note
+const PLACES_OF = {
+  Stage: { name: '사냥터 · 보스', now: () => G.stage, view: (s) => {
+    const big = isBossStage(s), first = s - (s - 1) % BOSS_EVERY, last = Math.max(REGIONS.length * BOSS_EVERY, Math.ceil(Math.max(G.best, G.stage) / BOSS_EVERY) * BOSS_EVERY), m = monStat(s), mini = big ? s - 1 : s;
+    const to = (n) => big ? n + BOSS_EVERY - 1 : n;   // 옆 지역으로 가도 두목이면 두목, 보스면 보스를 본다
+    return { title: big ? bossOf(s).name : lapName(`${regionOf(s).name} 두목`, s), sub: `Lv.${s} · ${stageLabel(s)}`,
+      prev: first > 1 ? to(first - BOSS_EVERY) : null, next: first + BOSS_EVERY <= last ? to(first + BOSS_EVERY) : null,
+      tabs: [['두목', mini, !big], ['지역 보스', first + BOSS_EVERY - 1, big]], loot: stageLoot(s, G.lv, big),
+      lines: [[big ? '지역 보스' : '두목', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
+      note: '일반 몬스터는 장비를 떨어뜨리지 않습니다.' };
+  } },
+  Dungeon: { name: '요일 던전', now: () => (DUNGEONS.find(D => D.day === new Date().getDay()) || DUNGEONS[0]).id, view: (id) => {
+    const D = DUNGEONS.find(D => D.id === id), E = ELEMENTS[id], n = stepOf(D), r = dungeonReward(D, n), what = E ? `${E.name}의 속성석` : '강화석';
+    const from = Array.from({ length: ELEM.grades }, (_, i) => i * 4 + 1).filter(s => s > n).concat(n).sort((a, b) => a - b);
+    return { title: D.name, sub: `${dungeonOpen() ? '' : `레벨 ${DUNGEON.lv}에 열림 · `}${n}단계 · Lv.${stepLv(n)}`, tabs: DUNGEONS.map(X => [X.id === 'stone' ? '강화석' : ELEMENTS[X.id].name, X.id, X.id === id]),
+      steps: from.map(s => { const x = dungeonReward(D, s); return [`${s}단계 <i>Lv.${stepLv(s)}</i>`, `${E ? `${x.g}등급 ` : ''}${what} <b>${x.n}개</b>`, s === n]; }),
+      lines: [['깰 때마다', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], ['쓰는 곳', E ? `${E.name} 속성 힘을 올립니다(도전 탭의 요일 던전)` : '장비 칸을 강화합니다(장비 탭)']],
+      note: '보스를 잡으면 반드시 나옵니다. 장비는 나오지 않습니다.' };
+  } },
+  Tower: { name: '무한의 탑', now: () => G.tower + 1, view: (f) => {
+    const b = towerBoss(f), r = towerReward(f, G.lv), up = (n) => f - (f - 1) % TOWER.big + n - 1;
+    return { title: `${f}층`, sub: `${G.lv < TOWER.lv ? `레벨 ${TOWER.lv}에 열림 · ` : ''}몬스터 Lv.${towerLv(f)}${f <= G.tower ? ' · 이미 깸' : ''}`, prev: f > 1 ? Math.max(1, f - TOWER.big) : null, next: f + TOWER.big,
+      tabs: [['보통 층', b ? up(1) : f, !b], [`두목 ${up(TOWER.mini)}층`, up(TOWER.mini), b === 1], [`지역 보스 ${up(TOWER.big)}층`, up(TOWER.big), b === 2]], loot: towerLoot(f, G.lv),
+      lines: [['처음 깰 때', `${num(r.gold)} G · 경험치 ${num(r.exp)}`]], note: `보상은 층마다 처음 깰 때 한 번 받습니다.${b ? '' : ` 장비는 ${TOWER.mini}층마다 나옵니다.`}` };
+  } },
+};
+
+export function openLoot(where = 'Stage', v = PLACES_OF[where].now()) { at = where; val[where] = v; $('loot').hidden = false; draw(); $('lootIn').scrollTop = 0; }
+export const closeLoot = () => { $('loot').hidden = true; };
+export function initLoot() {
+  $('loot').onclick = (e) => { if (e.target === $('loot')) closeLoot(); };
+  $('info').onclick = () => { const R = G.run; if (!R) openLoot('Stage', G.stage); else if (R.id === 'tower') openLoot('Tower', R.f); else if (R.id === 'dungeon') openLoot('Dungeon', DUNGEONS.find(D => 'dungeon-' + D.id === R.key).id); };
+}
+export const lootBtn = (where, v) => btn('얻는 것', () => openLoot(where, v), 'lootBtn');
+
+function draw() {
+  const V = PLACES_OF[at].view(val[at]), go = (v) => v === null || v === undefined ? null : () => { val[at] = v; draw(); };
+  const top = el('div', 'segs'), head = el('div', 'lHead'), tabs = el('div', 'segs'), lines = el('div', 'list lLines', V.lines.map(([a, b]) => `<div><span>${a}</span><small>${b}</small></div>`).join(''));
+  top.append(...Object.entries(PLACES_OF).map(([k, P]) => btn(P.name, () => openLoot(k, val[k]), '', k === at)), btn('닫기', closeLoot, 'x'));
+  head.append(el('div', '', `<b>${V.title}</b><small>${V.sub}</small>`)); if ('prev' in V) { const a = btn('◀', go(V.prev)), b = btn('▶', go(V.next)); a.ariaLabel = '이전'; b.ariaLabel = '다음'; head.prepend(a); head.append(b); }
+  const bar = el('div', 'lBar'); bar.append(head, tabs);
+  tabs.append(...V.tabs.map(([t, v, on]) => btn(t, go(v), '', on)));
+  const body = V.loot ? gear(V.loot) : V.steps ? [el('div', 'list lSteps', V.steps.map(([a, b, on]) => `<div class="${on ? 'on' : ''}"><span>${a}</span><small>${b}</small></div>`).join(''))] : [];
+  $('lootIn').replaceChildren(top, bar, ...body, lines, el('p', 'tNote', V.note));
+}
+// 장비: 등급별 확률, 부위 9종, 고른 장비의 수치와 붙을 수 있는 옵션
+function gear(L) {
+  const all = sum(L.weights), rate = (g) => L.chance * L.weights[g] / all, best = L.weights.indexOf(Math.max(...L.weights)), g = L.weights[grade] ? grade : best, share = (s) => DROP_SLOT[s] / sum(Object.values(DROP_SLOT));
+  const gs = el('div', 'lGrades'), grid = el('div', 'lItems');
+  GRADES.forEach((R, i) => { const b = btn(`<b>${R.name}</b><span>${L.weights[i] ? pct(rate(i)) : '안 나옴'}</span>`, L.weights[i] ? () => { grade = i; draw(); } : null, '', i === g); b.style.setProperty('--g', R.col); gs.append(b); });
+  for (const s of GEAR_SLOTS) {
+    const { it } = lootInfo(G.cls, G.job, s, g, L), b = btn(`<img src="${gearIcon(it, G.cls, BG[g])}" alt=""><span>${SLOT_NAME[s]}<i>${pct(rate(g) * share(s))}</i></span>`, () => { slot = s; draw(); }, g === MYTHIC ? 'mythCard' : '', s === slot);
+    b.style.setProperty('--g', GRADES[g].col); grid.append(b);
+  }
+  const { it, opts, fx } = lootInfo(G.cls, G.job, slot, g, L), trait = traitText(it), list = (t, o, sep) => o.n ? `<small class="op"><b>${t} ${o.n}개</b> (아래 중 무작위)<br>${o.list.join(sep)}</small>` : '';
+  const card = el('div', 'gear' + (g === MYTHIC ? ' mythCard' : ''), `<div class="gt"><b class="gn ${g === MYTHIC ? 'myth' : ''}">${it.name}</b><em>${GRADES[g].name} · Lv.${it.lv} ${SLOT_NAME[slot]}</em></div><small>${mainText(it)}</small>${trait ? `<small class="tr">${trait}</small>` : ''}${list('옵션', opts, ' · ')}${list('특수 효과', fx, '<br>')}${opts.n ? '' : '<small class="op">추가 옵션 없음</small>'}`);
+  card.style.setProperty('--g', GRADES[g].col);
+  const row = el('div', 'lRow'); row.append(grid, card);
+  return [el('p', 'lChance', `장비 1개가 나올 확률 <b>${pct(L.chance)}</b>`), gs, row];
+}

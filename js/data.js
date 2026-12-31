@@ -913,9 +913,10 @@ export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ?
 export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1);
 export const towerZone = (f) => Math.floor((f - 1) / 10);
 export const towerRegion = (f) => TOWER_FLOORS[towerZone(f) % TOWER_FLOORS.length];
+export const towerGear = (f) => [null, TOWER.gear.mini, TOWER.gear.big][towerBoss(f)];   // 장비 등급 비율. 보통 층은 null
 export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 높아도 내 레벨까지만 쳐 준다
   const b = towerBoss(f), k = b ? TOWER.bossK : 1, m = monStat(Math.min(towerLv(f), lv));
-  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: b ? TOWER.gear[b === 2 ? 'big' : 'mini'] : null };
+  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: towerGear(f) };
 }
 export const isBossStage = (stage) => stage % BOSS_EVERY === 0;
 export const bossOf = (stage) => { const B = BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length]; return { ...B, name: lapName(B.name, stage) }; };
@@ -975,3 +976,43 @@ export const DUNGEONS = [
   { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
     boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
 ];
+
+/* ===== 길드 연구소 ===== */
+// 골드로 올리는 영구 능력. 캐릭터가 아니라 길드의 것이라 모든 캐릭터가 함께 받는다(저장: js/guild.js)
+// up: 단계마다 오르는 값, kind: 능력치에 더하는 방식(derive의 수치 이름 stat). 비용은 cost(다음 단계)
+export const LAB = {
+  max: 30, cost: (n) => round2(60 * n ** 2.95),
+  list: [
+    { id: 'atk', name: '무기 연구', text: '공격력', stat: 'atk', kind: 'pct', up: 0.01 },
+    { id: 'def', name: '방어구 연구', text: '방어력', stat: 'def', kind: 'pct', up: 0.01 },
+    { id: 'hp', name: '체력 단련', text: '최대 체력', stat: 'hp', kind: 'pct', up: 0.01 },
+    { id: 'cdmg', name: '급소 연구', text: '치명타 피해', stat: 'cdmg', kind: 'flat', up: 0.01 },
+    { id: 'gold', name: '상단 계약', text: '골드', stat: 'gold', kind: 'flat', up: 0.015 },
+    { id: 'exp', name: '전투 교본', text: '경험치', stat: 'exp', kind: 'flat', up: 0.005 },
+  ],
+};
+function round2(v) { const u = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / u) * u; }   // 앞 두 자리만 남긴 값
+
+/* ===== 페어리 ===== */
+// 속성마다 하나씩 부르고, 한 번에 하나를 데리고 다닌다. 레벨은 골드로, 등급(GRADES와 같은 6단계)은 같은 속성의 속성석과 골드로 올린다. 그림: tools/sprites/fairies.mjs
+// call: 부르는 값, perG: 등급마다 늘어나는 레벨 한도, cd: 공격 간격(초), range: 공격 거리(칸)
+// 공격 한 번 = 내 공격력 × hit[등급] × (1 + hitLv × (레벨 - 1)). 약점 속성의 몬스터에게는 weakHit배
+// weak[등급]: 데리고 다니는 동안, 그 속성에 약한 몬스터에게 내가 주는 모든 피해가 느는 비율(속성 힘과 더한다)
+// up: 등급 올리기. g+1등급(Rare는 1등급)의 속성석 gem[g]개와 골드 gold[g]
+export const FAIRY = {
+  lv: 10, call: 1000, perG: 20, cd: 2, range: 6, hit: [0.5, 0.65, 0.8, 0.95, 1.1, 1.3], hitLv: 0.01, weakHit: 1.5,
+  weak: [0.02, 0.04, 0.06, 0.08, 0.1, 0.12], cost: (next) => round2(4 * next ** 1.95),
+  up: { gem: [5, 8, 10, 12, 15], gold: [3000, 20000, 80000, 300000, 1200000] },
+};
+// 속성마다 다른 도움. v: 등급마다의 값, fx: 공격에 붙는 효과(js/fairy.js의 strike가 쓴다)
+export const FAIRIES = {
+  fire: { text: '3초 동안 초당 #% 화상', v: [0.08, 0.11, 0.14, 0.17, 0.2, 0.25], names: ['불씨', '등불', '화롯불', '들불', '용암', '태양을 품은'] },
+  water: { text: '공격할 때마다 체력 #% 회복', v: [0.006, 0.009, 0.011, 0.014, 0.016, 0.02], names: ['이슬', '시냇물', '소나기', '여울', '파도', '심해를 품은'] },
+  wind: { text: '적 #명을 함께 공격', v: [2, 2, 3, 3, 4, 5], names: ['산들바람', '민들레', '돌개바람', '하늬바람', '폭풍', '하늘을 품은'] },
+  earth: { text: '#초 기절', v: [0.3, 0.4, 0.5, 0.6, 0.7, 0.9], names: ['새싹', '조약돌', '이끼', '수정', '산맥', '대지를 품은'] },
+  light: { text: '공격할 때마다 마나 #% 회복', v: [0.012, 0.016, 0.02, 0.024, 0.028, 0.036], names: ['반딧불', '별빛', '달무리', '무지개', '새벽빛', '은하를 품은'] },
+  dark: { text: '4초 동안 받는 피해 #% 증가', v: [0.04, 0.05, 0.06, 0.08, 0.1, 0.13], names: ['그늘', '땅거미', '초승달', '그믐', '월식', '밤을 품은'] },
+};
+export const fairyName = (id, g) => FAIRIES[id].names[g] + ' 페어리';
+export const fairyMul = (g, lv) => FAIRY.hit[g] * (1 + FAIRY.hitLv * (lv - 1));
+export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니는 속성, own: 속성 → [등급, 레벨]

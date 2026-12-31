@@ -5,12 +5,14 @@ import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, power, placeFor, mainText, traitText, lookOf } from './items.js';
 import { initGear, gearPane, closeWin } from './gearui.js';
+import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
+import { initGuild, guildPane, resetGuild } from './guildui.js';
 import { trialPane, trialFrame } from './trialui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Shop', 'Set'];   // index.html의 tab○○, pane○○
+const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Guild', 'Shop', 'Set'];   // index.html의 tab○○, pane○○
 let toastT = 0;
 export function toast(msg, sec = 2.2) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000); }
 
@@ -50,7 +52,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; $('drop').hidden = true; $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); $('drop').hidden = true; $('menu').hidden = true; G.joy.on = false; hud(); }
 
 let ready = false;
 export function initHud({ onReset, onSlots, onExport, onImport }) {
@@ -68,7 +70,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   };
   const tab = (name) => { place = ''; for (const t of TABS) { $('pane' + t).hidden = t !== name; $('tab' + t).setAttribute('aria-pressed', t === name); } $('menu').classList.toggle('wide', name === 'Skill'); menu(); };
   for (const t of TABS) $('tab' + t).onclick = () => tab(t);
-  initGear();
+  initGear(); initLoot(); initGuild();
   portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
   for (const [b, k] of [['potHp', 'hp'], ['potMp', 'mp']]) $(b).onclick = () => { if (!useItem(k)) tip(potWhy(k)); };
   document.querySelectorAll('.sk .ic,.pots .ic').forEach(x => x.append(document.createElement('em')));   // 남은 초
@@ -79,7 +81,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) setTimeout(() => { held = false; if (dirty && !M.hidden) menu(); }, 80); }, true);   // 누름(click)이 처리된 다음에
   M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
-  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
+  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
   $('toSlots').onclick = () => { M.hidden = true; onSlots(); };
   $('saveOut').onclick = () => { $('saveMsg').textContent = `휴대폰의 다운로드 폴더에 저장합니다: ${onExport()}`; };
   $('saveIn').onclick = onImport;
@@ -91,7 +93,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   Z.addEventListener('pointermove', (e) => { if (Z.hasPointerCapture(e.pointerId)) mv(e); });
   Z.addEventListener('pointerup', end); Z.addEventListener('pointercancel', end);
   const keys = {}, kj = () => { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); G.joy.on = !!(x || y); G.joy.x = x; G.joy.y = y; };
-  addEventListener('keydown', (e) => { if (!$('start').hidden || !$('slots').hidden) return; if (e.key === 'Escape') { if (!$('ask').hidden) $('ask').hidden = true; else if (!$('gWin').hidden) closeWin(); else M.hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
+  addEventListener('keydown', (e) => { if (!$('start').hidden || !$('slots').hidden) return; if (e.key === 'Escape') { if (!$('ask').hidden) $('ask').hidden = true; else if (!$('loot').hidden) closeLoot(); else if (!$('gWin').hidden) closeWin(); else M.hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
   addEventListener('keyup', (e) => { keys[e.key] = 0; kj(); });
   hud();
 }
@@ -222,6 +224,7 @@ function menu() {
   if (!$('paneGear').hidden) return gearPane();
   if (!$('paneSkill').hidden) return skillPane();
   if (!$('paneTrial').hidden) return trialPane();
+  if (!$('paneGuild').hidden) return guildPane();
   charPane();
 }
 /* ----- 능력치: 먼저 나눠 보고 "적용"을 눌러야 찍힌다 ----- */
