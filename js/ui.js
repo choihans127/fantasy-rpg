@@ -1,5 +1,4 @@
 // 화면 위 정보창과 조작부
-import { initFull } from './full.js';
 import { G, stat, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
 import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
@@ -75,7 +74,9 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
     const fresh = G.pts + G.sp > seen, can = ownSkills().some(s => !learnBlock(s)); seen = G.pts + G.sp; place = ''; $('menu').hidden = false;
     if (canJob()) { pick = 'job0'; armJob = -1; tab('Skill'); $('tree').querySelector('.jobBtn').scrollIntoView({ block: 'start' }); } else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill'); else { showOn(); menu(); }
   };
-  initFull($('fsBtn'), $('fillRow'), $('fillBtn'));
+  $('fsBtn').onclick = async () => {   // 전체화면 + 가로 고정 (지원하지 않는 환경에서는 조용히 넘어간다)
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch { /* 미지원 */ }
+  };
   const tab = (name) => {   // name: 창 이름 또는 묶음 이름(마지막에 본 창을 연다)
     if (GROUPS[name]) name = lastIn[name] || GROUPS[name][0];
     const group = Object.keys(GROUPS).find(k => GROUPS[k].includes(name)); lastIn[group] = shown = name; place = '';
