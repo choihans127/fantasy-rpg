@@ -54,6 +54,6 @@ export default (B) => {
       '잠든 하늘의 합창': { d: 1.15, fall: 0.35, drop: e => sky(7)({ ...e, k: e.k * 0.5 }), dn: e => { flash(e, STAR[5], 0.5); rune(e, STAR, e.rx, 7, 0.9); rune(e, GOLD, e.rx * 0.6, 5, -1.4); sound(e, MOON, 4, 1.4); }, up: e => { sky(7)(e); pillar(e, 9, 90, STAR, 1); notes(e, 13, [STAR, GOLD, WHITE], 36, e.rx, 2.8); motes(e, 18, GOLD, 40); } },
     },
     shot: { 'bard-note': ({ x, y, a, c, time }) => fly(c, c)({ x, y, a, time }), '튕긴 음표': fly(MINT, WHITE, 1), '돌격 신호': fly(AMBER, WINE, 1), '달빛 가락': ({ x, y, a, time }) => { fly(MOON, WHITE)({ x, y: y - 1, a, time }); moon(x + Math.cos(a) * 4, y + Math.sin(a) * 4, 5, MOON); } },
-    link: { 메아리: wire(MINT, WHITE), '선봉의 나팔': wire(AMBER, WINE, 5), '별똥 가락': wire(STAR, GOLD, 4) },
+    link: { 되울림: wire(MINT, WHITE), '선봉의 나팔': wire(AMBER, WINE, 5), '별똥 가락': wire(STAR, GOLD, 4) },
   };
 };

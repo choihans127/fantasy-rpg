@@ -2,10 +2,12 @@
 import { G, leaveRun, backRun } from './game.js';
 import { TOWER, GRADES, MONSTERS, regionOf, lapName, bossOf, towerLv, towerBoss, towerReward, ELEMENTS } from './data.js';
 import { startTower, towerOpen, towerRest } from './tower.js';
+import { quitRush } from './rush.js';
 import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
 import { stopDungeon } from './dungeon.js';
 import { autoEvent, last } from './auto.js';
 import { huntPane } from './huntui.js';
+import { rushPane, rushEvent } from './rushui.js';
 import { raidPane, raidEvent } from './raidui.js';
 import { lootBtn } from './lootui.js';
 import { toast, closeMenu } from './ui.js';
@@ -13,11 +15,12 @@ import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Hunt: huntPane, Raid: raidPane };
+const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Hunt: huntPane, Rush: rushPane, Raid: raidPane };
 let view = 'Dungeon';
 
 export function initTrial() {
   $('runOut').onclick = () => {
+    if (G.run?.id === 'rush') return quitRush();
     const id = G.run?.id, dg = id === 'dungeon'; if (dg) stopDungeon();
     if (dg ? G.dg.auto : id === 'tower' && G.tw.auto) toast(`${dg ? '던전' : '탑'}에서 나왔습니다\n남은 것은 뒤에서 이어서 돕니다`, 2.6); leaveRun();
   };
@@ -55,6 +58,7 @@ export function trialEvent(e) {
   autoEvent(e); if (e.type === 'autoDone') toast(gotText(e.log), 4, true);
   dungeonEvent(e);
   raidEvent(e);
+  rushEvent(e);
   if (e.type === 'trialOpen') toast('무한의 탑이 열렸습니다\n' + (G.tw.auto ? '사냥하는 동안 뒤에서 저절로 오릅니다' : '메뉴의 도전 탭에서 들어가세요'), 4);
   if (e.back && /^tower/.test(e.type)) return save(G);
   if (e.type === 'towerStart') toast(`${e.f}층`, 1);

@@ -11,7 +11,7 @@ export default {
     skills: [
       { name: '튕긴 음표', lv: 1, cd: 3, mp: 8, desc: '음표를 날려 {mul}% 피해', fx: { type: 'proj', mul: 2.4 }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
       { name: '용기의 노래', lv: 3, cd: 18, mp: 16, desc: '연주: {dur}초 동안 공격력 {atk}% 상승', fx: { type: 'buff', song: 1, dur: 20, atk: 0.12 }, up: [{ crit: 0.03 }, { atk: 0.02 }] },
-      { name: '메아리', lv: 6, cd: 7, mp: 14, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 4, mul: 1.8 }, up: [{ n: 1 }, { slow: 2 }] },
+      { name: '되울림', lv: 6, cd: 7, mp: 14, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 4, mul: 1.8 }, up: [{ n: 1 }, { slow: 2 }] },
       { name: '큰 울림', lv: 10, cd: 12, mp: 24, desc: '대상 주변에 소리를 터뜨려 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.0 }, up: [{ r: 0.3 }, { stun: 0.7 }] },
     ],
     passives: [
@@ -123,10 +123,10 @@ export default {
     { name: '전투 류트', myth: '함성을 기억하는 현', k: 1, mods: [['crit', 'flat', 0.04]] },
     { name: '하프', myth: '달이 잠든 하프', k: 1, mods: [['heal', 'pct', 0.12]] },
   ],
-  buffs: { '용기의 노래': '용기', '쉼표의 위로': '쉼표', '질주의 행진곡': '질주', '생명의 노래': '생명' },
+  buffs: { '용기의 노래': '용기', '쉼표의 위로': '쉼표', '질주의 행진곡': '질주', '생명의 노래': '활력' },
   // 악보, 악기 조각은 아래 glyphs에 있다
   icons: {
-    '튕긴 음표': ['#1e4a4a', ['speed', TEAL], ['note', MINT, '#ffffff']], '용기의 노래': ['#5a3a14', ['rays', CREAM], ['lute']], 메아리: ['#1e4452', ['waves', TEAL], ['note', FOAM]], '큰 울림': ['#1a4a48', ['dome', TEAL], ['notes', MINT]],
+    '튕긴 음표': ['#1e4a4a', ['speed', TEAL], ['note', MINT, '#ffffff']], '용기의 노래': ['#5a3a14', ['rays', CREAM], ['lute']], 되울림: ['#1e4452', ['waves', TEAL], ['note', FOAM]], '큰 울림': ['#1a4a48', ['dome', TEAL], ['notes', MINT]],
     '맑은 음감': ['#24504e', ['eye', TEAL]], '현 고르기': ['#4a3420', ['lute'], ['up', CREAM]], '긴 호흡': ['#1e4452', ['swirl', '#8ad8d0'], ['drop', '#4aa0f0', '#c8e8ff']], 발장단: ['#4a3a20', ['speed', CREAM], ['boot']],
     불협화음: ['#3a1e52', ['bolt', '#c08aff'], ['note', '#e8c8ff']], '소나기 선율': ['#2a2a5a', ['noteRain', STAR, PALE]], '쉼표의 위로': ['#1e4a3a', ['heart', '#5ad08a', '#d0ffd8'], ['note', '#ffffff']],
     '떠돌이의 다리': ['#3a3420', ['boot'], ['up', MINT]], '손끝의 굳은살': ['#4a2c20', ['fist'], ['up', CREAM]], '넓은 음역': ['#2c2a52', ['staff5', STAR], ['notes', CREAM]],
