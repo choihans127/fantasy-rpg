@@ -2,11 +2,11 @@
 import { titleOf } from './feats.js';
 import { G, team } from './game.js';
 import { iso, N, TW, TH } from './world.js';
-import { draw, heroKey, topOf, hasArt } from './sprites.js';
+import { draw, lookKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, marks, ailments } from './fx.js';
+import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, auraHits, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
-import { MYTHIC, GRADES, ELEMENTS } from './data.js';
+import { MYTHIC, GRADES, ELEMENTS, CLASSES } from './data.js';
 import { lookOf } from './items.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
@@ -83,10 +83,11 @@ export function render() {
     const myth = Object.values(C.eq).some(e => e && e.g === MYTHIC);
     if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
     if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
+    if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
-    draw(ctx, heroKey(C.cls, C.job, C.tier), { arm: lookOf(C.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
+    draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'up');

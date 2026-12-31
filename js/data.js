@@ -14,6 +14,7 @@
 // 타격 스킬 공통 덧붙임: stun 기절(초) / slow 느려짐(초) / dot 초당 피해 배율 + dotT(초)
 //  / vuln 받는 피해 증가 + vulnT(초) / ls 준 피해의 일부를 체력으로 / aoe의 n, gap: 여러 번 터짐 / aoe의 pct: 시전하면 체력 회복
 //  / guard 방어력 상승 + guardT(초): 치유와 보호막에 덧붙는다
+//  / burst: 쌓인 연타(CLASSES의 hits)를 모두 써서, 연타 하나마다 mul과 pct가 이 비율만큼 커진다
 // up: 스킬이 UP_AT(3, 5)레벨이 될 때 fx에 더해지는 값. 설명은 upText가 만든다
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
 // link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
@@ -481,7 +482,7 @@ export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 �
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(4).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln'];   // 스킬 레벨에 따라 커지는 값
-const PERCENT = [...SCALED, 'crit', 'ls'];
+const PERCENT = [...SCALED, 'crit', 'ls', 'burst'];
 
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
@@ -517,6 +518,7 @@ function plusText(u, f) {
   if (u.r) return `범위 +${u.r}칸`;
   if (u.dur) return `지속 시간 +${u.dur}초`;
   if (u.stealth) return `모습을 감추는 시간 +${u.stealth}초`;
+  if (u.burst) return `연타 하나마다 +${p(u.burst)}%`;
   if (u.crit) return `치명타 확률 +${p(u.crit)}%`;
   if (u.ls) return f.ls ? `체력 흡수 +${p(u.ls)}%` : `준 피해의 ${p(u.ls)}%만큼 체력 회복`;
   if (u.pct) return `체력 회복 +${p(u.pct)}%`;
@@ -1208,6 +1210,16 @@ export const FEAT = {
 export const questText = (Q, n) => Q.text.replace('#', Q.word ? Q.word(n) : n.toLocaleString());
 export const featPrize = (F, i) => ({ [F.r]: FEAT[F.r][i], ...(F.frag?.[i] ? { frag: F.frag[i] } : {}), ...(F.title?.[1] === i + 1 ? { title: F.title[0] } : {}) });   // 업적 F의 i번째 단계 보상
 export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날짜, 임무마다 센 수, 보상을 받은 임무
+
+/* ===== 의상 ===== */
+// 능력치 없이 겉모습만 바꾸는 옷. 얻은 의상은 모든 캐릭터가 함께 쓰고(js/fit.js), 입는 것은 캐릭터마다 고른다(G.fit)
+// who: 2차 갈래마다의 이름. 그림은 tools/sprites/outfits.mjs(fit-의상-직업-갈래). price: 상점 값(G). 값이 없는 것은 js/fit.js의 GOAL을 채우면 얻는다
+export const FITS = {
+  white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '하얀 해골', 'cleric:0': '천사', 'cleric:1': '빛의 성기사' } },
+  love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사' } },
+};
+const FIT_JOB = { warrior: 1 };   // 2차 전직 전에 입는 갈래의 옷. 적지 않으면 0. 드는 무기가 같은 쪽으로 고른다
+export const fitJob = (s) => `${s.cls}:${s.job >= 0 ? s.job : FIT_JOB[s.cls] || 0}`;
 
 /* ===== 각인석 =====
    끼우면 스킬이나 특별한 효과가 생기는 돌. 모든 직업이 같은 돌을 쓰고, 캐릭터마다 따로 모은다. 규칙은 js/rune.js
