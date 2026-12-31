@@ -310,3 +310,5 @@
 .cxCard canvas{width:96px;height:72px;image-rendering:pixelated} .cxCard b{font-size:12.5px;line-height:1.3;word-break:keep-all;white-space:nowrap} .cxCard small{font-size:11px;color:var(--dim);white-space:nowrap} .cxCard em{font-style:normal;font-weight:600;color:var(--good)}
 .cxStar{display:flex;gap:4px;height:10px;align-items:center} .cxStar u{width:7px;height:7px;transform:rotate(45deg);background:#0008;box-shadow:0 0 0 1px #7d6233} .cxStar u.on{background:var(--goldFill)}
 .cxCard p{width:100%;height:4px;margin:2px 0 0;background:#0008} .cxCard s{display:block;height:100%;max-width:100%;background:var(--goldFill)} .cxCard i{font-style:normal;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.fps{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:18px;padding:1px 6px;font-size:11px;font-variant-numeric:tabular-nums;color:#fff;background:#0b0d14b3;pointer-events:none} .fps:empty{display:none}
+#fpsBtn[aria-pressed="false"]{color:var(--dim)}
