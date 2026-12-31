@@ -578,7 +578,7 @@ function heroTick(dt) {
   }
   if (t && d <= range && !h.moving) {
     face(t);
-    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().weapon === 'ranger' ? 'arrow' : '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
+    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
   }
   if (t && G.gcd <= 0) {   // 버프는 자동 사냥이 꺼져 있어도 저절로 쓴다
     for (const s of autoOrder()) {

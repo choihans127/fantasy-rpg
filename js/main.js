@@ -7,9 +7,10 @@ import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
 import { fairyTick } from './fairy.js';
 import { autoTick, resetAuto } from './auto.js';
-import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
+import { load, save, wipe, slots, slotNow, useSlotNo, newer } from './save.js';
 import { saveCodex } from './codex.js';
 import { saveFile, openFile } from './backup.js';
+import { ask } from './ask.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
@@ -39,6 +40,7 @@ function importFile() { const was = running; openFile({ onStop: () => { running 
 function play(i) { if (running) save(G); useSlotNo(i); const s = load(); begin(s, (Date.now() - (s.t || Date.now())) / 1000); }
 function choose() { slotScreen(slots(), running ? slotNow() : -1, { onPick: play, onNew: create, onClose: () => {} }); }
 function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하던 캐릭터가 그대로다
+  if (newer(i)) return ask('업데이트가 필요합니다', `${i + 1}번 칸에 이 버전에 없는 직업의 캐릭터가 있습니다.\n게임을 업데이트하면 그대로 이어서 할 수 있습니다.`, '새로고침', () => location.reload());
   startScreen((cls) => { if (running) save(G); useSlotNo(i); begin(newHero(cls), 0); }, slots().some(Boolean) ? choose : null, importFile);
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },

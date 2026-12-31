@@ -1,5 +1,6 @@
 // 스킬 아이콘(24×24 도트). 스킬 이름마다 [바탕색, 그림 조각...] 조합으로 그린다.
 // 실제 그림으로 바꿀 때는 registerIcon('강타', image)만 호출하면 그 스킬만 교체된다.
+import { JOBS } from './jobs/index.js';
 const S = 24, OUT = '#14101c';
 const made = {}, given = {};
 export function registerIcon(name, img) { given[name] = img; }
@@ -167,6 +168,7 @@ const ICONS = {
   '일출 돌격': ['#6a3c10', ['dome', '#ffb83a'], ['sword', '#f0c84a', '#fff6c0']], '불타는 왕관': ['#5a2410', ['flame'], ['halo', '#ffe07a']], '정오의 심판': ['#7a4a10', ['rays', '#fff0a0'], ['orb', '#ffc040']],
   '태양의 검': ['#5a3410', ['orb', '#ffb83a', '#fff0a0'], ['sword', '#ffe07a']], '한낮의 갑주': ['#5a4014', ['orb', '#ffb83a'], ['armor', '#e0c060', '#fff6c0']], '지지 않는 해': ['#5a3c14', ['cycle', '#ffb83a'], ['orb', '#ffc040']],
 };
+for (const J of JOBS) { Object.assign(ICONS, J.icons); Object.assign(G, J.glyphs); }   // 나중에 더한 직업(js/jobs/)
 export const hasIcon = (name) => !!(given[name] || ICONS[name]);
 function build(name) { return render(ICONS[name] || ['#3b3350', ['star']]); }
 function render([bg, ...parts]) {
@@ -186,9 +188,11 @@ export const iconUrl = (name) => given[name]?.src || (made[name] ||= build(name)
 const CLOTH = { warrior: ['#8a98b0', '#dfe8f4'], thief: ['#6a5040', '#a88460'], mage: ['#5a4aa0', '#9a8ae0'], cleric: ['#d8d0b8', '#ffffff'] };
 const ARMS = { warrior: [['sword'], ['sword'], ['sword', '#c86a5a', '#ffb0a0']], thief: [['dagger'], ['dagger', '#8a7ac0', '#d8c8ff'], ['bow']], mage: [['staff'], ['staff'], ['staff', '#b06aff']], cleric: [['mace'], ['cross'], ['mace', STEEL, WHITE]] };
 const OFFS = { warrior: [['shield', '#5a6a8a', '#a8b8d0'], ['shield', '#3a5aa0', '#8ab0ff'], ['fist', '#8a8a98', '#d0d0dc']], thief: [['dagger'], ['dagger', '#8a7ac0', '#d8c8ff'], ['quiver']], mage: [['book', '#4a6ac0', '#6a5a4a'], ['orb', '#ff8a4a'], ['book', '#6a2a8a', '#8a3a5a']], cleric: [['book', '#c09a3a', '#8a6a4a'], ['cup'], ['shield', '#c8c0a8', '#ffffff']] };
-const HEAD = { warrior: 'helmet', thief: 'hood', mage: 'hat', cleric: 'crown' };
+const HEAD = { warrior: ['helmet', ...CLOTH.warrior], thief: ['hood', ...CLOTH.thief], mage: ['hat', ...CLOTH.mage], cleric: ['crown'] };
+const BODY = { mage: ['robe', ...CLOTH.mage], cleric: ['robe', ...CLOTH.cleric] };   // 없으면 갑옷
+for (const { id, gearArt: A } of JOBS) { CLOTH[id] = A.cloth; ARMS[id] = A.arms; OFFS[id] = A.offs; HEAD[id] = A.head; if (A.body) BODY[id] = A.body; }
 export function gearIcon(it, cls, bg) {
   const [c, l] = CLOTH[cls], n = it.wt ? it.wt[1] + 1 : 0, s = it.slot;
-  const p = s === 'weapon' ? ARMS[cls][n] : s === 'off' ? OFFS[cls][n] : s === 'helm' ? (cls === 'cleric' ? ['crown'] : [HEAD[cls], c, l]) : s === 'armor' ? [cls === 'mage' || cls === 'cleric' ? 'robe' : 'armor', c, l] : s === 'ring' ? ['band'] : s === 'ear' ? ['earring'] : [s === 'boots' ? 'boot' : s, c, l];
+  const p = s === 'weapon' ? ARMS[cls][n] : s === 'off' ? OFFS[cls][n] : s === 'helm' ? HEAD[cls] : s === 'armor' ? BODY[cls] || ['armor', c, l] : s === 'ring' ? ['band'] : s === 'ear' ? ['earring'] : [s === 'boots' ? 'boot' : s, c, l];
   return made[`${s} ${cls} ${n} ${bg}`] ||= render([bg, p]);
 }

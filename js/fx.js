@@ -2,6 +2,9 @@
 // 게임은 { t: 'fx', look: 스킬 이름, x, y, ... }만 남기고, 모양은 여기의 LOOK에서 정한다. 목록에 없는 이름은 기본 폭발로 보인다.
 //   효과가 받는 값 e: x,y(발밑 화면 좌표) k(진행 0~1) a(흐른 시간) rx(범위의 가로 반지름) c(색 단계) n(몇 번째 타격) s(방향 1/-1) q(난수 씨앗)
 import { ramp } from './ramp.js';
+import fighter from './jobs/fighter-fx.js';
+import painter from './jobs/painter-fx.js';
+import bard from './jobs/bard-fx.js';
 let g = null;
 const TAU = Math.PI * 2, memo = {}, INK = '#160f1e';
 export const tone = (col) => memo[col] ||= ramp(col).map(v => `rgb(${v.join()})`);
@@ -209,6 +212,14 @@ function crest(e, c) { al(out(e.k, 0.5)); const s = Math.min(1, e.k * 5), W = 11
 function wisps(e, n, c) { for (let i = 0; i < n; i++) { const a = i / n * TAU + e.a * 4, r = e.rx * (0.8 - e.k * 0.5); al(out(e.k, 0.6)); blobs(Array.from({ length: 7 }, (_, j) => { const b = a - j * 0.07; return [e.x + Math.cos(b) * r, e.y + Math.sin(b) * r / 2 - e.k * 24 * (0.5 + rnd(e.q + i)) - 2 + j * 0.4, 3.4 - j * 0.45]; }), c, 1); } al(1); }
 function feathers(e, n, w = 14) { for (let i = 0; i < n; i++) { const t = Math.min(1, e.k * (0.8 + rnd(e.q + i) * 0.5)), x = e.x + (rnd(e.q + i * 3) - 0.5) * 2 * w + Math.sin(e.a * 6 + i) * 3, y = e.y - 36 + t * 32 - rnd(e.q + i * 7) * 10, a = Math.sin(e.a * 6 + i) * 0.6 + 0.6; al(out(e.k, 0.6)); stroke(x - Math.cos(a) * 3, y - Math.sin(a) * 3, x + Math.cos(a) * 3, y + Math.sin(a) * 3, 2.2, PLUME); } al(1); }
 
+/* ----- 나중에 더한 직업의 효과(js/jobs/○○-fx.js) -----
+   파일마다 (붓) => ({ look, shot, link })를 내보낸다. look은 LOOK과 같은 모양, shot은 날아가는 것 { 이름: ({ x, y, a 방향, c 색 단계, time }) => {} },
+   link는 두 곳을 잇는 것 { 이름: ({ x, y, x2, y2, k 진행, c, a 흐른 시간, q }) => {} }. 도화지가 필요하면 부를 때마다 B.g로 읽는다 */
+const BRUSH = { get g() { return g; }, TAU, INK, tone, H, rnd, al, out, ease, dot, disc, hoop, line, stroke, crescent, shard, star, puff, blobs, bolt, flash, shock, chips, motes, pillar, rune, slashAt, cross4, smoke, flames, cracks, spikes, spinBlades, flurry, crest, wisps, feathers,
+  GOLD, FIRE, ICE, WHITE, EARTH, DUST, BLOOD, ZAP, SHADE, VENOM, HEAL, GALE, SEA, CLOUD, AMBER, STAR, NIGHT, LEAF };
+const SHOTS = {}, LINKS = {};
+for (const make of [fighter, painter, bard]) if (make) { const M = make(BRUSH); Object.assign(LOOK, M.look); Object.assign(SHOTS, M.shot); Object.assign(LINKS, M.link); }
+
 /* ----- 게임이 쓰는 함수 ----- */
 export const fxTime = (look) => (LOOK[look] || LOOK.burst).d;
 export const fallOf = (look) => !!LOOK[look]?.fall;
@@ -222,7 +233,8 @@ export function drawFx(ctx, f, part, x, y, unit) {
 // 날아가는 것. look이 없으면 직업의 기본 공격
 export function drawShot(ctx, s, x, y, tx, ty, time) {
   g = ctx; const a = Math.atan2(ty - y, tx - x), c = tone(s.col), k = Math.cos(a), v = Math.sin(a);
-  if (s.look === '화염구' || s.look === '타오르는 숨결' || s.look === '태초의 불') { blobs(Array.from({ length: 8 }, (_, i) => [x - k * i * 2.4 + Math.sin(time * 30 + i) * 0.7, y - v * i * 2.4 - i * 0.35, 5.6 - i * 0.62]), FIRE, 1); disc(x + k, y + v, 1.6, '#fff'); }
+  if (SHOTS[s.look]) SHOTS[s.look]({ x, y, a, c, time });
+  else if (s.look === '화염구' || s.look === '타오르는 숨결' || s.look === '태초의 불') { blobs(Array.from({ length: 8 }, (_, i) => [x - k * i * 2.4 + Math.sin(time * 30 + i) * 0.7, y - v * i * 2.4 - i * 0.35, 5.6 - i * 0.62]), FIRE, 1); disc(x + k, y + v, 1.6, '#fff'); }
   else if (s.look === '얼음창') { stroke(x - k * 15, y - v * 15, x + k * 9, y + v * 9, 6, ICE); for (let i = 1; i < 6; i++) { al(1 - i / 6); star(x - k * i * 5 + (rnd(i + Math.floor(time * 20)) - 0.5) * 7, y - v * i * 5 + (rnd(i * 3) - 0.5) * 6, 1.5, ICE[4]); } al(1); }
   else if (s.look === '강철 화살' || s.look === '회오리 화살' || s.look === '벼락 화살' || s.look === 'arrow') { const big = s.look !== 'arrow'; for (let i = 0; i < (big ? 3 : 1); i++) { al(0.5); line(x - k * 9, y - v * 9 + (i - (big ? 1 : 0)) * 2, x - k * (big ? 26 : 16), y - v * (big ? 26 : 16) + (i - (big ? 1 : 0)) * 2, big ? WHITE[4] : c[4]); } al(1); arrow(x, y, a); if (big) stroke(x - k * 3, y - v * 3, x + k * 8, y + v * 8, 4, WHITE); }
   else if (s.look === '신성타격' || s.look === '빛의 낙인' || s.look === '축복받은 창') { for (let i = 5; i > 0; i--) { al(1 - i / 6); disc(x - k * i * 3.4, y - v * i * 3.4, 3.4 - i * 0.5, GOLD[3]); } al(1); star(x, y, 7 + Math.sin(time * 40), GOLD[4]); disc(x, y, 2.5, '#fff'); }
@@ -232,7 +244,8 @@ export function drawShot(ctx, s, x, y, tx, ty, time) {
 // 두 곳을 잇는 효과: 번개, 영혼, 돌진 자국
 export function drawLink(ctx, f, x, y, x2, y2) {
   g = ctx; const k = f.a / f.d, c = tone(f.col);
-  if (f.look === 'dash') { for (let i = -2; i <= 2; i++) { const o = 1 - Math.abs(i) * 0.25, s = k * 0.8; al((1 - k) * o); stroke(x + (x2 - x) * s, y + (y2 - y) * s + i * 3.4, x2, y2 + i * 2.4, 4 * o, c); } }
+  if (LINKS[f.look]) LINKS[f.look]({ x, y, x2, y2, k, c, a: f.a, q: f.q || 0 });
+  else if (f.look === 'dash') { for (let i = -2; i <= 2; i++) { const o = 1 - Math.abs(i) * 0.25, s = k * 0.8; al((1 - k) * o); stroke(x + (x2 - x) * s, y + (y2 - y) * s + i * 3.4, x2, y2 + i * 2.4, 4 * o, c); } }
   else if (f.look === '영혼 착취' || f.look === '명계의 사슬') { const n = 9; for (let i = 0; i < n; i++) { const t = 1 - ((k * 1.1 + i / n) % 1), w = Math.sin(t * Math.PI * 2 + i) * 5; al(1 - k * 0.7); puff(x + (x2 - x) * t, y + (y2 - y) * t + w, 3.2 - i * 0.2, c); } al(1 - k); bolt(x, y, x2, y2, c, 3, 0.4); }
   else if (f.look === '칼날 던지기') { al((1 - k) * 0.6); stroke(x + (x2 - x) * k * 0.6, y + (y2 - y) * k * 0.6, x2, y2, 2, c); al(1); knife(x + (x2 - x) * ease(k), y + (y2 - y) * ease(k), Math.atan2(y2 - y, x2 - x)); }
   else if (f.look === '바람길 사격' || f.look === '갈라지는 돌풍') { for (const o of [-3, 0, 3]) { al((1 - k) * (o ? 0.6 : 1)); stroke(x + (x2 - x) * k * 0.6, y + (y2 - y) * k * 0.6 + o, x2, y2 + o * 0.4, o ? 2 : 3.6, GALE); } al(1 - k); arrow(x + (x2 - x) * ease(k), y + (y2 - y) * ease(k), Math.atan2(y2 - y, x2 - x)); }

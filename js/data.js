@@ -19,6 +19,7 @@
 // link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
 // skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / bonus 전직 즉시 받는 능력치
 // first 1차 전직(갈래 없음) / jobs 2차 전직의 두 갈래 / next 3차부터 이어지는 전직(갈래 없음). 전직 레벨은 TIER_LV
+import { JOBS } from './jobs/index.js';
 export const CLASSES = {
   warrior: {
     name: '전사', role: '근접 · 방어', desc: '높은 체력과 방어력으로 적 한가운데서 버티며 싸운다.',
@@ -193,7 +194,7 @@ export const CLASSES = {
             { name: '소리 없는 숨', lv: 125, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
             { name: '꼬리 무는 그림자', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
-      { name: '레인저', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
+      { name: '레인저', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', shot: 'arrow', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
         grow: { hp: 0.87, mp: 1.89 },
         bonus: [['range', 'flat', 2.9]],
         skills: [
@@ -443,7 +444,8 @@ export const CLASSES = {
     ],
   },
 };
-export const CLASS_IDS = Object.keys(CLASSES);
+for (const J of JOBS) CLASSES[J.id] = J.cls;   // 나중에 더한 직업(js/jobs/)
+export const CLASS_IDS = Object.keys(CLASSES);   // 직업 번호 순서
 export const TIER_LV = [0, 20, 50, 80, 120];   // 차수마다의 전직 레벨. 0은 처음 직업, 1차는 갈래 없음, 2차(FORK)에서만 두 갈래로 나뉘고 그 뒤는 일직선
 export const FORK = 2;               // 갈래가 나뉘는 차수
 export const LINK_T = 6;             // 연계를 이어 쓸 수 있는 시간(초)
@@ -1129,3 +1131,10 @@ export const CODEX_PAGES = [
 ];
 const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
 export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 두목은 그 종류로 센다
+
+/* ===== 나중에 더한 직업 ===== */
+// 직업마다의 자료(js/jobs/)를 위의 표에 나눠 넣는다
+for (const J of JOBS) {
+  SHOP.weapon[J.id] = J.shop.base; SHOP.jobWeapon[J.id] = J.shop.jobs; GEAR.weapon.k[J.id] = J.weaponK;
+  GEAR_NAME[J.id] = J.gear; OFFHAND[J.id] = J.off; JOB_WEAPON[J.id] = J.arms; Object.assign(BUFF_SHORT, J.buffs);
+}

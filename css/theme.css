@@ -226,6 +226,7 @@
 .chips{display:flex;flex-wrap:wrap;gap:4px} .chips span{padding:3px 8px;font-size:12px;background:#e3c27a14;border:1px solid var(--rule);white-space:nowrap} .chips .off{opacity:.4}
 /* 캐릭터 칸 */
 .swap{min-height:44px;padding:0 16px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-weight:600;color:var(--gold)}
+.cards.jobs{display:flex;gap:8px} .jobs .card{flex:1 1 0;min-width:0;align-items:center;text-align:center;padding:12px 4px;gap:4px} .jobs .card canvas{width:72px;height:99px} .jobs .card em{line-height:1.35} .about{min-height:3em} .about b{color:var(--gold)}
 .goRow{display:flex;gap:10px;margin-top:auto} .goRow .go{flex:1;margin:0}
 .slotHead{display:flex;align-items:center;justify-content:space-between} #slots .cards{flex:1} #slots .card{justify-content:center;align-items:center;text-align:center}
 #slots .card canvas{width:72px;height:99px} .card.empty i{font-style:normal;font-size:34px;line-height:1;color:var(--bronze)} .card.empty b{color:var(--dim)}

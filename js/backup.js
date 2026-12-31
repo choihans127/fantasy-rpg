@@ -1,5 +1,5 @@
 // 저장 데이터를 파일로 내보내고 불러온다. 이름이 PRE로 시작하는 저장은 모두 담으므로, 새 저장을 더해도 이름만 맞추면 여기는 고칠 것이 없다.
-import { jobOf, GRADES } from './data.js';
+import { CLASSES, jobOf, GRADES } from './data.js';
 import { FIELDS, VERSION, SLOT_MAX, keyOf, upgrade } from './save.js';
 import { ask } from './ask.js';
 const PRE = 'fantasy-rpg-', APP = 'fantasy-rpg', MAX = 5e6;
@@ -25,7 +25,7 @@ export function unpack(text) {
   return { t: f.t, data, heroes };
 }
 function hero(raw) {   // 지금 형식으로 바꿔 보고, 게임이 켜지지 않을 만한 것은 막는다. 파일에는 원래 형식 그대로 둔다
-  if (raw.v > VERSION) bad('더 새로운 버전의 게임에서 만든 파일입니다. 게임을 업데이트한 뒤 다시 불러오세요.');
+  if (raw.v > VERSION || (typeof raw.cls === 'string' && !CLASSES[raw.cls])) bad('더 새로운 버전의 게임에서 만든 파일입니다. 게임을 업데이트한 뒤 다시 불러오세요.');
   try {
     const s = upgrade(structuredClone(raw)), num = ['lv', 'exp', 'gold', 'stage', 'best', 'pts', 'sp', 'job', 'tier', 'tower'];
     const ok = FIELDS.every(k => s[k] !== undefined) && num.every(k => Number.isFinite(s[k])) && s.lv >= 1 && s.stage >= 1
