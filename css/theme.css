@@ -311,6 +311,17 @@
 .cxCard canvas{width:96px;height:72px;image-rendering:pixelated} .cxCard b{font-size:12.5px;line-height:1.3;word-break:keep-all;white-space:nowrap} .cxCard small{font-size:11px;color:var(--dim);white-space:nowrap} .cxCard em{font-style:normal;font-weight:600;color:var(--good)}
 .cxStar{display:flex;gap:4px;height:10px;align-items:center} .cxStar u{width:7px;height:7px;transform:rotate(45deg);background:#0008;box-shadow:0 0 0 1px #7d6233} .cxStar u.on{background:var(--goldFill)}
 .cxCard p{width:100%;height:4px;margin:2px 0 0;background:#0008} .cxCard s{display:block;height:100%;max-width:100%;background:var(--goldFill)} .cxCard i{font-style:normal;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+/* 봉인된 신전과 권능석 */
+.tpHow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .tpHow div{padding:7px 10px;background:linear-gradient(90deg,#e3c27a1a,#e3c27a05);border-bottom:1px solid var(--rule)} .tpHow b{display:flex;justify-content:space-between;font-family:var(--serif);font-size:13px;color:var(--gold)} .tpHow i{font:600 12px var(--font);color:var(--text)} .tpHow small{font-size:11px;color:var(--dim);word-break:keep-all}
+.list.tpList div{grid-template-columns:92px 1fr auto} .tpList span b{font-family:var(--serif);font-size:16px} .tpList small b{font-weight:600}
+.sheet .tpPow{float:right;min-height:34px;padding:0 12px;font-size:12px;color:var(--gold)}
+.powDot{display:inline-block;width:7px;height:7px;margin-left:4px;transform:rotate(45deg);vertical-align:1px;box-shadow:0 0 0 1px #000}
+.gWinIn .powBox{flex:none!important} .powBox small b{font-weight:600;font-family:inherit}
+.gWinIn .powWrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.gWinIn .powGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px} .gWinIn .powGrid button{position:relative;min-height:0;aspect-ratio:1;padding:0;border:1.5px solid var(--g);background:#0006;clip-path:none} .powGrid img{width:100%;height:100%;display:block;image-rendering:pixelated} .powGrid .no{opacity:.32} .gWinIn .powGrid button[aria-pressed="true"]{opacity:1;outline:2px solid var(--gold);outline-offset:1px}
+.powGrid span{position:absolute;right:0;bottom:0;padding:0 4px;font-size:11px;line-height:15px;background:#000b;color:var(--text)} .powGrid i{position:absolute;left:0;top:0;padding:0 4px;font:700 11px/15px var(--font);background:var(--gold);color:var(--on)}
+.gWinIn .powCard{display:flex;flex-direction:column;gap:7px} .powCard small{font-size:12px;line-height:1.45;word-break:keep-all} .gWinIn .powHead{display:flex;gap:10px;align-items:center} .powHead .powIc{width:46px;height:46px;flex:none;image-rendering:pixelated;border:1.5px solid var(--g)} .powHead small{display:block;color:var(--dim)} .powCard b{font-family:var(--serif)} .powOn small{display:block;color:var(--dim)} .powOn small b{font-family:var(--font);font-weight:600} .powCard>button{min-height:42px} .powNote{color:var(--dim)} .gWinIn .powCard .gb button{padding:0 4px;font-size:12px}
+.gWinIn .powCard .powHead{display:flex} .gWinIn .powCard .powHead>div,.gWinIn .powCard .powOn{display:block}
 
 /* 의상 창 */
 .gWinIn .robes{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}

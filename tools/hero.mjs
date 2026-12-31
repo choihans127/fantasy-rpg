@@ -2,7 +2,7 @@
 import * as D from '../js/data.js';
 import * as I from '../js/items.js';
 // 그 레벨쯤 키웠을 페어리와 길드 연구
-export const GROW = (lv) => ({ fairy: [lv < 65 ? 1 : lv < 100 ? 2 : 3, Math.round(lv * 0.5)], lab: Math.round(lv / 8) });
+export const GROW = (lv) => ({ fairy: [lv < 65 ? 1 : lv < 100 ? 2 : 3, Math.round(lv * 0.5)], lab: Math.round(lv / 8), pow: lv < 60 ? -1 : lv < 80 ? 1 : lv < 110 ? 2 : 3 });   // pow: 권능석 등급. 없으면 -1
 // 낄 각인석: 부를 때 rune=이름,이름 runelv=레벨을 적으면 열린 칸만큼 앞에서부터 낀다. 적지 않으면 없이 싸운다
 const RN = (process.argv.find(x => x.startsWith('rune=')) || '').slice(5).split(',').filter(Boolean), RL = +(process.argv.find(x => x.startsWith('runelv=')) || 'runelv=3').slice(7);
 function rune(s) { const on = D.RUNE.at.map((v, i) => s.lv >= v && RN[i] || null); s.rune = { own: Object.fromEntries(on.filter(Boolean).map(id => [id, [RL, 0]])), on, dust: 0, seen: 4 }; for (const id of on) if (id && D.RUNES[id].skill) { const [a, z] = D.slotsFor(D.runeSkill(id)), i = s.bar.findIndex((v, k) => !v && k >= a && k < z); s.bar[i < 0 ? z - 1 : i] = D.runeKey(id); } return s; }   // 칸이 가득하면 맨 뒤의 것을 내린다
@@ -12,7 +12,8 @@ export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } 
   const all = D.allSkills(cls, job, tier).reverse(); for (const s of all) sk[s.id] = 1; sp -= all.length; for (const s of all) while (sp > 0 && sk[s.id] < 5) { sk[s.id]++; sp--; }
   const eq = I.newEq(); for (const p of D.PLACES) eq[p.id] = I.makeItem(cls, p.slot, lv, gr, lv, job); const e = I.newEnh(); for (const k in e) e[k] = Math.floor(D.ENH.cap(lv) * enh);
   const act = all.filter(s => s.kind === 'a'), fill = (l, n) => Array.from({ length: n }, (_, i) => l[i]?.id || null), bar = [...fill(act.filter(s => !D.isBuff(s)), D.SLOTS), ...fill(act.filter(D.isBuff), D.BUFFS)];
-  return rune({ v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: EL, own: { [EL]: GROW(lv).fairy } } });
+  const pow = D.newPow(), pg = bare ? -1 : GROW(lv).pow; if (pg >= 0) { pow.on[0] = ['thunder', pg]; if (lv >= D.POW.at[1]) pow.on[1] = ['ward', pg]; }
+  return rune({ pow, tp: D.newTemple(), day: D.newDay(), title: '', fit: '', v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: EL, own: { [EL]: GROW(lv).fairy } } });
 }
 // 도감: 그 레벨까지 지나온 지역마다 몬스터 3단계, 보스 2단계까지 채웠다고 본다. C: js/codex.js, CX: none(없음) 또는 full(모두 끝까지)
 let cx = 0;
