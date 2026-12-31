@@ -17,6 +17,7 @@ export const G = {
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
   fairy: newFairy(),   // 페어리(js/fairy.js)
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 진행
+  fit: '',   // 입은 의상(js/fit.js). ''이면 전직 차수의 옷
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
 const rnd = (a, b) => a + Math.random() * (b - a);

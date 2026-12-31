@@ -1129,3 +1129,16 @@ export const CODEX_PAGES = [
 ];
 const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
 export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 두목은 그 종류로 센다
+
+/* ===== 의상 ===== */
+// 능력치 없이 겉모습만 바꾸는 옷. 얻은 의상은 모든 캐릭터가 함께 쓰고(js/fit.js), 입는 것은 캐릭터마다 고른다(G.fit)
+// who: 2차 갈래마다의 이름. 그림은 tools/sprites/outfits.mjs(fit-의상-직업-갈래). how: 얻는 방법, price: 상점 값(G)
+export const FITS = {
+  white: { name: '화이트', how: '업적', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '하얀 해골', 'cleric:0': '천사', 'cleric:1': '빛의 성기사' } },
+  black: { name: '블랙', how: '주간 레이드', who: { 'warrior:0': '흑기사', 'warrior:1': '불타는 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '푸른 불꽃', 'mage:1': '박쥐 날개', 'cleric:0': '검은 날개', 'cleric:1': '검은 황금' } },
+  hanbok: { name: '한복', how: '일일 임무', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '저승사자', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포' } },
+  suit: { name: '정장', how: '보스 연속전', who: { 'warrior:0': '예복', 'warrior:1': '털 코트', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '밤의 귀족', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도' } },
+  love: { name: '발렌타인', how: '상점', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사' } },
+};
+const FIT_JOB = { warrior: 1 };   // 2차 전직 전에 입는 갈래의 옷. 적지 않으면 0. 드는 무기가 같은 쪽으로 고른다
+export const fitJob = (s) => `${s.cls}:${s.job >= 0 ? s.job : FIT_JOB[s.cls] || 0}`;

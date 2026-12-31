@@ -137,7 +137,8 @@
 /* 장비 칸 11개를 캐릭터 둘레에 몸의 위치대로 놓고, 그 아래에 가방을 칸으로 늘어놓는다 */
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:5px;
   grid-template-areas:"ear1 helm helm ear2" "armor body body glove" "weapon body body off" "ring1 legs boots ring2"}
-.slots .body{grid-area:body;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;background:radial-gradient(50% 60% at 50% 60%,#e3c27a33,transparent)}
+.sheet .slots .body{grid-area:body;position:relative;min-width:0;min-height:0;padding:0;border:0;overflow:hidden;background:radial-gradient(50% 60% at 50% 60%,#e3c27a33,transparent)}
+.slots .body canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated} .slots .body span{position:absolute;right:4px;bottom:4px;padding:2px 9px;font-size:11px;color:var(--gold);background:#000a;border:1px solid #7d6233}
 .sheet .slots .slot{min-width:0;min-height:0;overflow:hidden;padding:4px 7px 4px 5px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:7px;align-items:center;text-align:left;font-size:12px;line-height:1.25;border:1px solid #7d623366;border-left:2px solid var(--g,#7d623366);background:linear-gradient(90deg,#e3c27a1a,#e3c27a05)}
 .slot img,.slot u{width:36px;height:36px;image-rendering:pixelated;border:1px solid var(--g,#7d623366)} .slot u{background:#0006}
 .slot span{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)} .slot .gn,.slot .no{font-size:11px;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .slot .no{color:var(--dim);font-weight:400}
@@ -304,3 +305,9 @@
 .cxCard canvas{width:96px;height:72px;image-rendering:pixelated} .cxCard b{font-size:12.5px;line-height:1.3;word-break:keep-all;white-space:nowrap} .cxCard small{font-size:11px;color:var(--dim);white-space:nowrap} .cxCard em{font-style:normal;font-weight:600;color:var(--good)}
 .cxStar{display:flex;gap:4px;height:10px;align-items:center} .cxStar u{width:7px;height:7px;transform:rotate(45deg);background:#0008;box-shadow:0 0 0 1px #7d6233} .cxStar u.on{background:var(--goldFill)}
 .cxCard p{width:100%;height:4px;margin:2px 0 0;background:#0008} .cxCard s{display:block;height:100%;max-width:100%;background:var(--goldFill)} .cxCard i{font-style:normal;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+/* 의상 창 */
+.fits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.fit{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;text-align:center;border:1px solid #7d623366;background:linear-gradient(#e3c27a1a,#e3c27a05)} .fit.on{border-color:var(--gold)} .fit.no canvas{opacity:.75}
+.fit canvas{width:100%;height:92px;object-fit:contain;image-rendering:pixelated} .fit b{font-size:12px;color:var(--gold)} .fit small{font-size:11px;line-height:1.3;color:var(--dim);word-break:keep-all}
+.sheet .fit button{width:100%;min-height:36px;padding:0 2px;font-size:12px;white-space:nowrap}

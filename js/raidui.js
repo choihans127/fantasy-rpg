@@ -2,7 +2,7 @@
 import { G, team, takeLead, meter } from './game.js';
 import { RAID, SETS, SET_GRADE, SET_MYTH, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, jobOf, bothWord } from './data.js';
 import { raid, crew, ready, doneThisWeek, bestTier, startRaid, assign, trade, nameOf } from './raid.js';
-import { portrait, heroKey } from './sprites.js';
+import { portraitOf } from './sprites.js';
 import { lookOf } from './items.js';
 import { gradeName, setList } from './gearui.js';
 import { lootBtn } from './lootui.js';
@@ -15,7 +15,7 @@ const num = (n) => Math.round(n).toLocaleString();
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const kindName = (k) => k === 'weapon' ? '무기(양손)' : SLOT_NAME[k];
 const pieceName = (it) => `<b style="color:${SETS[it.set].col}">${SETS[it.set].name} ${kindName(it.kind)}</b>`;
-const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.className = cls; portrait(c, heroKey(s.cls, s.job, s.tier), 'face'); return c; };
+const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.className = cls; portraitOf(c, s, 'face'); return c; };
 
 let fresh = false;   // 방금 싸우고 나왔으면 피해 기록을 위쪽에 보여 준다
 let tier = 0, want = { set: '', kind: 'weapon' }, drawn = '';   // 고른 난이도와 조각으로 바꿀 세트 장비
@@ -33,7 +33,7 @@ function meterBox(box) {
 }
 export function raidPane(box) {
   const C = crew(), l = ready(), week = raidWeek(), B = raidBoss(week), S = SETS[B.set], done = doneThisWeek(); tier ||= bestTier(); want.set ||= B.set;
-  const key = JSON.stringify([C.map(s => s && [s.lv, s.job, s.tier, s.eq.weapon?.name]), week, done, tier, want, raid.loot, raid.frag, raid.last, raid.meter, fresh]); if (key === drawn && box.firstChild) return; drawn = key; box.innerHTML = '';
+  const key = JSON.stringify([C.map(s => s && [s.lv, s.job, s.tier, s.fit, s.eq.weapon?.name]), week, done, tier, want, raid.loot, raid.frag, raid.last, raid.meter, fresh]); if (key === drawn && box.firstChild) return; drawn = key; box.innerHTML = '';
   raid.loot.forEach((it, n) => {   // 주인을 정하지 않은 세트 장비가 있으면 가장 먼저
     const d = el('div', 'rLoot', `<div>${pieceName(it)}<small>누구에게 줄까요? 받는 캐릭터의 직업에 맞는 장비가 됩니다.</small></div>`);
     d.append(givers((i, s) => ask('이 캐릭터에게 줄까요?', `${SETS[it.set].name} ${kindName(it.kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(n, i); toast('가방에 넣었습니다', 1.5); raidPane(box); }))); box.append(d);
@@ -42,7 +42,7 @@ export function raidPane(box) {
   go.textContent = done ? '이번 주 완료' : l.length < RAID.min ? `${RAID.min}명부터` : !mine ? `레벨 ${RAID.lv} 필요` : `${l.length}명 출발`; go.disabled = done || l.length < RAID.min || !mine;
   go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top); if (fresh) meterBox(box);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
-    const ok = s && s.lv >= RAID.lv, d = el('div', ok ? 'ok' : ''); if (s) { const c = document.createElement('canvas'); portrait(c, heroKey(s.cls, s.job, s.tier), 'full', lookOf(s.eq.weapon)); d.append(c); }
+    const ok = s && s.lv >= RAID.lv, d = el('div', ok ? 'ok' : ''); if (s) { const c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s.eq.weapon)); d.append(c); }
     d.append(el('span', '', s ? `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}` : '빈칸'), el('small', '', !s ? '설정 탭에서 만들기' : ok ? '참가' : `레벨 ${RAID.lv}부터`)); crewBox.append(d);
   }); box.append(crewBox);
   const T = el('div', 'segs rTier'); for (const t of RAID.tiers) { const b = el('button', '', `Lv.${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => { tier = t; raidPane(box); }; T.append(b); } box.append(el('h3', '', '보스 레벨'), T);
