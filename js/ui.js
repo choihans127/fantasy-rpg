@@ -1,16 +1,19 @@
 // 화면 위 정보창과 조작부
 import { G, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
-import { portrait, heroKey } from './sprites.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
 import { initGear, gearPane, closeWin } from './gearui.js';
 import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
+import { ownFit } from './fit.js';
+import { askFit } from './fitui.js';
 import { slotNow } from './save.js';
 import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
 import { codexPane, resetCodex } from './codexui.js';
+import { runePane, resetRune } from './runeui.js';
 import { elemPane } from './dungeonui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
 import { dayReadyCount, featReadyCount } from './quest.js';
@@ -19,9 +22,9 @@ import { trialPane, trialFrame } from './trialui.js';
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 // 왼쪽 탭과 그 안의 창. 강해지는 것은 성장, 던전류는 도전(js/trialui.js)에 모은다. 새 창은 index.html의 growSeg와 pane○○, 아래 PANES에 더한다
-const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill'], Trial: ['Trial'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
-const SEGS = { Grow: 'growSeg', Quest: 'questSeg' };   // 묶음 안의 창을 고르는 줄. 보이는 창의 맨 위로 옮겨 다닌다
-const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Trial: () => trialPane(), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
+const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill', 'Rune'], Trial: ['Trial'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
+const SEGS = { Grow: 'growSeg', Skill: 'skillSeg', Quest: 'questSeg' };   // 묶음 안의 창을 고르는 줄. 보이는 창의 맨 위로 옮겨 다닌다
+const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Rune: () => runePane($('gRune')), Trial: () => trialPane(), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
 let toastT = 0, holdT = 0;
@@ -59,7 +62,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   list.forEach((s, i) => {
     const b = el('button', 'card' + (s ? '' : ' empty')); b.setAttribute('aria-pressed', i === now);
     if (s) {
-      const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portrait(cv, heroKey(s.cls, s.job, s.tier), 'full', lookOf(s.eq.weapon));
+      const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portraitOf(cv, s, 'full', lookOf(s.eq.weapon));
       b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${j.name}</b><span>Lv.${s.lv}</span><small>전투력</small><span>${num(mightOf(s))}</span>${i === now ? '<em>플레이 중</em>' : ''}</div>`);
       b.onclick = done(i === now ? onClose : () => onPick(i));
     } else { b.innerHTML = '<i>+</i><small>새 캐릭터</small>'; b.onclick = done(() => onNew(i)); }
@@ -68,7 +71,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); mt = null; $('mtPop').hidden = $('drop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetRune(); mt = null; $('mtPop').hidden = $('drop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게
@@ -77,18 +80,18 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   if (ready) return resetView(); ready = true;
   $('hud').hidden = false;
   for (let i = SLOTS; i < SLOTS + BUFFS; i++) $('s' + i).onclick = () => { const s = skillOf(G.bar[i]); if (s) tip(`${s.name}: ${toggleBuff(s.id) ? '저절로 씁니다' : '쓰지 않습니다'}`); };
-  for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else if (!busy()) { $('menu').hidden = false; tab('Skill'); } };
+  for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else if (!busy()) { $('menu').hidden = false; tab('Skill', true); } };
   $('auto').onclick = () => { G.auto = !G.auto; hud(); };
   $('chal').onclick = () => challenge();
   $('menuBtn').onclick = () => { if (busy()) return;   // 전직할 수 있으면 전직 버튼으로, 새로 찍을 것이 생겼으면 그 탭을, 아니면 마지막에 보던 탭을 연다
     const fresh = G.pts + G.sp > seen, can = ownSkills().some(s => !learnBlock(s)); seen = G.pts + G.sp; place = ''; $('menu').hidden = false;
-    if (canJob()) { pick = 'job0'; armJob = -1; tab('Skill'); $('tree').querySelector('.jobBtn').scrollIntoView({ block: 'start' }); } else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill'); else { showOn(); menu(); }
+    if (canJob()) { pick = 'job0'; armJob = -1; tab('Skill', true); $('tree').querySelector('.jobBtn').scrollIntoView({ block: 'start' }); } else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill', true); else { showOn(); menu(); }
   };
   $('fsBtn').onclick = async () => {   // 전체화면 + 가로 고정 (지원하지 않는 환경에서는 조용히 넘어간다)
     try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch { /* 미지원 */ }
   };
-  const tab = (name) => {   // name: 창 이름 또는 묶음 이름(마지막에 본 창을 연다)
-    if (GROUPS[name]) name = lastIn[name] || GROUPS[name][0];
+  const tab = (name, exact) => {   // name: 창 이름 또는 묶음 이름(마지막에 본 창을 연다). exact: 묶음과 이름이 같은 창(Skill)을 그대로 연다
+    if (GROUPS[name] && !exact) name = lastIn[name] || GROUPS[name][0];
     const group = Object.keys(GROUPS).find(k => GROUPS[k].includes(name)); lastIn[group] = shown = name; place = '';
     for (const p in PANES) $('pane' + p).hidden = p !== name;
     for (const g in GROUPS) $('tab' + g).setAttribute('aria-pressed', g === group);
@@ -96,7 +99,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
     showOn(); menu();
   };
   for (const g in GROUPS) $('tab' + g).onclick = () => tab(g);
-  for (const k in SEGS) for (const b of $(SEGS[k]).children) b.onclick = () => tab(b.dataset.v);
+  for (const k in SEGS) for (const b of $(SEGS[k]).children) b.onclick = () => tab(b.dataset.v, true);
   openTab = (name, view) => { if (G.party) return; $('menu').hidden = false; tab(name); if (view) trialPane(view); };
   initGear(); initLoot();
   portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
@@ -145,7 +148,7 @@ export function hud() {
   $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); if (i >= SLOTS) { const off = !!s && G.mute.includes(s.id); b.hidden = !s; b.classList.toggle('off', off); if (s) b.setAttribute('aria-label', `${s.name} ${off ? '꺼짐' : '자동'}`); } b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
-  showMight(); portrait($('face'), heroKey(G.cls, G.job, G.tier), 'face');
+  showMight(); portraitOf($('face'), G, 'face');
   for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').classList.toggle('none', !G.bag.hp); $('potMp').classList.toggle('none', !G.bag.mp);
   const left = G.pts + G.sp; seen = Math.min(seen, left);
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
@@ -197,6 +200,8 @@ function shop() {
     for (const n of [1, 10]) add(`${n}개 ${num(it.price * n)} G`, G.gold >= it.price * n, () => buyItem(k, n));
     d.append(row); $('shopU').append(d);
   }
+  $('shopF').innerHTML = '';
+  for (const k in FITS) if (FITS[k].price) shopRow($('shopF'), `${FITS[k].name} 의상`, '모든 캐릭터가 입을 수 있고 능력치는 바뀌지 않습니다', ownFit(k) ? '가짐' : `${num(FITS[k].price)} G`, !ownFit(k) && G.gold >= FITS[k].price, () => askFit(k));
 }
 /* ----- 스킬트리 화면: 왼쪽은 나무, 오른쪽은 고른 것의 설명 ----- */
 let pick = '0a0', armJob = -1;   // pick: 고른 스킬 id 또는 'job0' / 'job1'(다음 전직. 갈래가 없으면 job0), 'job0:2a0'은 그 전직의 스킬 미리 보기. armJob: 한 번 더 누르면 전직할 갈래

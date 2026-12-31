@@ -56,6 +56,7 @@
     </div>
     <div class="pots"><button id="potHp"><i class="ic"><canvas></canvas><u></u></i><b></b></button><button id="potMp"><i class="ic"><canvas></canvas><u></u></i><b></b></button></div>
     <div class="xp" id="xpBar"><i id="xp"></i><span id="xpt"></span></div>
+    <div class="fps" id="fps" aria-hidden="true" hidden></div>
     <div class="tip" id="tip" role="status" hidden></div>
   </div>
 
@@ -82,6 +83,7 @@
         </div>
       </div>
       <div class="pane" id="paneSkill" hidden>
+        <div class="segs" id="skillSeg"><button data-v="Skill">스킬트리</button><button data-v="Rune">각인석</button></div>
         <div class="treeWrap"><div class="treeCol" id="tree"></div><div class="detail" id="detail"></div></div>
       </div>
       <div class="pane" id="paneTrial" hidden>
@@ -93,6 +95,7 @@
         <div class="gView" id="tRush" hidden></div>
         <div class="gView" id="tRaid" hidden></div>
       </div>
+      <div class="pane" id="paneRune" hidden><div class="gView" id="gRune"></div></div>
       <div class="pane" id="paneElem" hidden><div class="gView" id="gElem"></div></div>
       <div class="pane" id="paneFairy" hidden><div class="gView" id="gFairy"></div></div>
       <div class="pane" id="paneLab" hidden><div class="gView" id="gLab"></div></div>
@@ -103,6 +106,7 @@
       <div class="pane" id="paneShop" hidden>
         <div class="purse" id="purse"></div>
         <h3>물약 · 주문서</h3><div class="list" id="shopU"></div>
+        <h3>의상</h3><div class="list" id="shopF"></div>
         <h3>장비</h3><div class="segs" id="sOnly"></div><div class="list" id="shopW"></div>
       </div>
       <div class="pane" id="paneSet" hidden>
@@ -110,6 +114,10 @@
         <div class="list">
           <div class="shop"><b>캐릭터 바꾸기</b><small>다른 칸의 캐릭터로 플레이하거나 새로 만듭니다</small><button id="toSlots">바꾸기</button></div>
           <div class="shop"><b>처음부터 다시</b><small>지금 캐릭터만 지우고 새로 시작합니다</small><button class="danger" id="reset">지우기</button></div>
+        </div>
+        <h3>화면</h3>
+        <div class="list">
+          <div class="shop"><b>fps 표시</b><small>1초에 화면을 몇 번 그리는지 왼쪽 아래에 보여 줍니다</small><button id="fpsBtn" aria-pressed="false">꺼짐</button></div>
         </div>
         <h3>저장 데이터</h3>
         <div class="list">

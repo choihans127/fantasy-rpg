@@ -1,7 +1,8 @@
 // 장비 탭과 드롭 알림
 import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, enhance, enhCost, canEnhance } from './game.js';
 import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, RAID, modText } from './data.js';
-import { portrait, heroKey } from './sprites.js';
+import { portraitOf, lookKey } from './sprites.js';
+import { fitCards } from './fitui.js';
 import { power, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
 import { ask } from './ask.js';
 import { save } from './save.js';
@@ -57,11 +58,11 @@ export function initGear() {
 }
 const placeName = (id) => PLACES.find(p => p.id === id).name;
 const enhTag = (id) => G.enh[id] ? `<i class="en">+${G.enh[id]}</i>` : '';
-// 가운데 서 있는 캐릭터. 직업이나 손에 든 무기가 바뀔 때만 다시 그린다
-const body = document.createElement('canvas'); body.className = 'body'; let bodyOf = '';
+// 가운데 서 있는 캐릭터. 직업이나 의상, 손에 든 무기가 바뀔 때만 다시 그린다
+const body = document.createElement('button'), doll = document.createElement('canvas'); body.className = 'body'; body.append(doll, Object.assign(document.createElement('span'), { textContent: '의상' })); body.onclick = () => openWin({ fit: true }); let bodyOf = '';
 function drawBody() {
-  const key = heroKey(G.cls, G.job, G.tier), arm = lookOf(G.eq.weapon); if (bodyOf === key + arm) return body;
-  bodyOf = key + arm; portrait(body, key, 'full', arm); return body;
+  const key = lookKey(G), arm = lookOf(G.eq.weapon); if (bodyOf === key + arm) return body;
+  bodyOf = key + arm; portraitOf(doll, G, 'full', arm); return body;
 }
 function tile({ id, name }) {
   const it = G.eq[id], b = document.createElement('button'); b.className = 'slot' + (it && it.g === MYTHIC ? ' mythCard' : ''); b.style.gridArea = id;
@@ -77,7 +78,7 @@ function cell(it, now) {
   b.onclick = () => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = bestPlace(it); openWin({ it }); }; return b;
 }
 /* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
-let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기 / { pow } 권능석
+let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기 / { fit } 의상 / { pow } 권능석
 function openWin(w) { win = w; winAt = Date.now(); drawWin(); }
 export const openPow = () => { sel = 'weapon'; openWin({ pow: true }); };
 export function closeWin() { win = null; $('gWin').hidden = true; }
@@ -85,7 +86,7 @@ const btn = (text, fn, cls = '') => { const b = document.createElement('button')
 const col = (title, ...kids) => { const d = document.createElement('div'), h = document.createElement('em'); d.className = 'winCol'; h.textContent = title; d.append(h, ...kids); return d; };
 function drawWin() {
   if (win && win.it && !G.inv.includes(win.it)) win = null;   // 팔았거나 착용했다
-  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
+  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.fit) return drawFits(); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
   const { it } = win, now = G.eq[sel], slot = PLACES.find(p => p.id === sel).slot, foot = document.createElement('div'), cols = document.createElement('div'); foot.className = 'gb'; cols.className = 'winCols';
   if (it) {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
@@ -103,6 +104,7 @@ function drawWin() {
   }
   foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(cols, foot);
 }
+function drawFits() { const foot = document.createElement('div'); foot.className = 'gb'; foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(...fitCards(), foot); }
 /* ----- 약한 장비 한꺼번에 팔기: 어느 등급까지 팔지 고르고, 그 선택은 기기에 기억한다 ----- */
 const UPTO = 'fantasy-rpg-sell', TOP = MYTHIC - 1;
 let upTo = 2; try { const v = JSON.parse(localStorage.getItem(UPTO)); if (Number.isInteger(v) && v >= 0 && v <= TOP) upTo = v; } catch { /* 저장 불가 환경 */ }

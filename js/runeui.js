@@ -1,0 +1,62 @@
+// "스킬 · 전직" 탭의 각인석 창. 왼쪽은 끼운 칸과 돌 목록, 오른쪽은 고른 돌의 설명. 규칙은 js/rune.js와 game.js의 wearRune, 수치는 data.js의 RUNE·RUNES
+import { G, say, mpOf, skillOf, putSkill, wearRune, runeAct, runeMight, might } from './game.js';
+import { RUNE, RUNES, SLOTS, BUFFS, UP_AT, isBuff, runeKey, runeSkill, runeText, upText } from './data.js';
+import { runeSlots, runeLv, runeLeft, runeCost, raiseRune, grindRune, tradeRune } from './rune.js';
+import { iconUrl } from './icons.js';
+import { ask } from './ask.js';
+import { save } from './save.js';
+
+const IDS = Object.keys(RUNES), num = (n) => Math.round(n).toLocaleString();
+const el = (tag, cls = '', html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+const img = (id) => `<img alt="" src="${iconUrl(RUNES[id].name)}">`;
+let pick = IDS[0], mode = '', msg = '', key = '';   // pick: 고른 돌. mode: 'slot' 바꿔 낄 각인석 칸을 고르는 중, 'bar' 각인 스킬을 올릴 스킬 칸을 고르는 중. msg: 방금 한 일
+export const resetRune = () => { pick = IDS[0]; mode = msg = key = ''; };
+const barOf = (id) => isBuff(RUNES[id].skill) ? Array.from({ length: BUFFS }, (_, i) => SLOTS + i) : [5, 2, 3, 4, 1, 0];   // 공격 칸은 전투 화면과 같은 자리
+const lost = (id) => !!RUNES[id].skill && G.rune.on.includes(id) && !G.bar.includes(runeKey(id));   // 끼웠지만 스킬 칸에 없는 각인 스킬
+
+export function runePane(box) {
+  const now = JSON.stringify([G.rune, G.lv, G.cls, G.job, G.tier, G.bar, pick, mode, msg]); if (now === key && box.firstChild) return; key = now;
+  const redo = () => runePane(box), act = (fn, note = '') => { mode = ''; if (fn() === false) return redo(); msg = note; save(G); redo(); };
+  const open = runeSlots(G), on = G.rune.on, L = el('div', 'treeCol'), D = el('div', 'detail'), wear = (i) => act(() => { const r = wearRune(pick, i); if (r && lost(pick)) mode = 'bar'; return r; }, '끼웠습니다.');
+  // 끼운 칸
+  const row = el('div', 'rnSlots' + (mode === 'slot' ? ' arm' : ''));
+  RUNE.at.forEach((lv, i) => {
+    const id = i < open ? on[i] : null, b = el('button', id ? 'own' : '', `<i>${id ? img(id) : ''}</i><span>${id ? `<b>${RUNES[id].name}</b><small>${runeLv(G, id)}레벨</small>${lost(id) ? '<small>칸에 없음</small>' : ''}` : i < open ? '<b>빈칸</b>' : `<small>레벨 ${lv}에 열림</small>`}</span>`);
+    b.disabled = i >= open; b.setAttribute('aria-pressed', !!id && id === pick); b.onclick = () => { if (mode === 'slot') return wear(i); if (id) { pick = id; mode = msg = ''; redo(); } else if (runeLv(G, pick) && !on.includes(pick)) wear(i); }; row.append(b);
+  });
+  L.append(el('div', 'spLeft', `<span>각인석 조각 <b>${G.rune.dust}</b></span><small>조각 ${RUNE.trade}개로 원하는 각인석 1개</small>`), row);
+  for (const [name, list] of [['각인 스킬', IDS.filter(id => RUNES[id].skill)], ['각인 효과', IDS.filter(id => !RUNES[id].skill)]]) {
+    const grid = el('div', 'rnGrid');
+    for (const id of list) {
+      const v = runeLv(G, id), c = runeCost(G, id), b = el('button', `${v ? 'own' : ''}${on.includes(id) ? ' in' : ''}`, `<i>${img(id)}</i><span>${RUNES[id].name}</span><small>${!v ? '없음' : `${v}레벨${c === null ? '' : ` · ${runeLeft(G, id)}/${c}`}`}</small>`);
+      if (c !== null && runeLeft(G, id) >= c) b.classList.add('can'); b.setAttribute('aria-pressed', id === pick); b.onclick = () => { pick = id; mode = msg = ''; redo(); }; grid.append(b);
+    }
+    L.append(el('div', 'tHead', `<h3>${name}</h3>`), grid);
+  }
+  // 고른 돌
+  const id = pick, R = RUNES[id], v = runeLv(G, id), at = on.indexOf(id), s = runeSkill(id, Math.max(1, v)), c = runeCost(G, id), btn = (t, can, fn, cls = '') => { const b = el('button', cls, t); b.disabled = !can; b.onclick = fn; return b; };
+  D.append(el('div', 'dHead rnHead', `<i>${img(id)}</i><b>${R.name}</b>`));
+  if (mode === 'bar') {
+    const pad = el('div', 'pad'); D.append(el('p', '', '이 스킬을 올릴 칸을 누르세요. 그 칸의 스킬과 바뀝니다.'), pad);
+    for (const i of barOf(id)) { const o = skillOf(G.bar[i]), b = el('button', 'slot' + (o?.rune === id ? ' me' : ''), `<i class="ic">${o ? `<img alt="" src="${iconUrl(o.name)}">` : ''}</i><span>${o ? o.name : '빈칸'}</span>`); b.onclick = () => act(() => o?.rune !== id && putSkill(runeKey(id), i), '스킬 칸에 올렸습니다.'); pad.append(b); }
+    D.append(btn('나중에', true, () => { mode = ''; redo(); }, 'main')); box.replaceChildren(wrap(L, D)); return;
+  }
+  D.append(el('small', '', `${s ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${mpOf(s)} · ${s.cd}초` : '효과 · 항상 적용'} · ${v}/${RUNE.max}`), el('p', '', (v ? '' : '1레벨: ') + say(runeText(id, Math.max(1, v)))));
+  if (v && v < RUNE.max) D.append(el('p', 'next', `다음 레벨: ${say(runeText(id, v + 1))}`));
+  if (s) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${v >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
+  if (v) {   // 이 돌이 전투력을 얼마나 바꾸는지. 빈칸이 없으면 칸마다 바꿨을 때를 끼운 칸 고르기에서 본다
+    const free = on.findIndex((x, i) => !x && i < open), base = might(), d = at >= 0 ? base - runeMight(on.map(x => x === id ? null : x)) : free >= 0 ? runeMight(on.map((x, i) => i === free ? id : x)) - base : null;
+    if (d !== null) D.append(el('small', 'rnMt', `${at >= 0 ? '끼운 효과' : '끼우면'} 전투력 <b class="${d < 0 ? 'down' : ''}">${d < 0 ? '−' : '+'}${num(Math.abs(d))}</b>`));
+    if (mode === 'slot') D.append(el('p', 'rnMsg', '왼쪽 위에서 바꿔 낄 칸을 누르세요.')); else if (msg) D.append(el('p', 'rnMsg', msg)); else if (lost(id)) D.append(el('p', 'rnMsg', '스킬 칸에 없어서 쓰지 않습니다.'));
+    D.append(at >= 0 ? btn('빼기', true, () => act(() => wearRune(null, at), '뺐습니다.'), 'main') : btn(!open ? `레벨 ${RUNE.at[0]}부터` : mode === 'slot' ? '취소' : free >= 0 ? '끼우기' : '바꿔 끼우기', open, () => { if (free >= 0) return wear(free); mode = mode ? '' : 'slot'; msg = ''; redo(); }, 'main'));
+    const row = el('div', 'dBtns'); D.append(row);
+    if (at >= 0 && s) row.append(btn(lost(id) ? '칸에 올리기' : '칸 옮기기', true, () => { mode = 'bar'; msg = ''; redo(); }));
+    if (c !== null) row.append(btn(`강화 (${runeLeft(G, id)}/${c})`, runeLeft(G, id) >= c, () => act(() => runeAct(() => raiseRune(G, id)), `${v + 1}레벨이 되었습니다.`), 'rnUp'));
+  } else D.append(el('p', 'rnMsg', msg || '아직 얻지 못했습니다.'));
+  const two = el('div', 'dBtns');
+  if (v < RUNE.max) two.append(btn(`조각으로<br>1개 얻기`, G.rune.dust >= RUNE.trade, () => act(() => runeAct(() => tradeRune(G, id)), '1개를 얻었습니다.')));
+  if (runeLeft(G, id)) two.append(btn('남는 돌을<br>조각으로', true, () => ask('남는 돌을 조각으로 바꿀까요?', `${R.name} 각인석의 남는 돌 ${runeLeft(G, id)}개가 조각 ${runeLeft(G, id)}개가 됩니다.\n지금 레벨은 그대로입니다. 되돌릴 수 없습니다.`, '바꾸기', () => act(() => grindRune(G, id) > 0, '조각으로 바꿨습니다.'))));
+  if (two.firstChild) D.append(two);
+  box.replaceChildren(wrap(L, D), el('p', 'tNote', `지역 보스(${RUNE.boss.stage}단계부터)에서 낮은 확률로 나옵니다. 같은 돌을 모으면 강화할 수 있고, 언제든 바꿔 끼울 수 있습니다.`));
+}
+const wrap = (...x) => { const w = el('div', 'treeWrap'); w.append(...x); return w; };

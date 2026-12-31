@@ -129,10 +129,11 @@ import { LAB, FAIRY, fairyMul } from '../js/data.js';
   console.log('페어리 하나의 누적 골드(등급 포함) / 한 번 공격의 배율: ' + FAIRY.hit.map((_, g) => { const L = (g + 1) * FAIRY.perG; return `Lv.${L} ${man(sum(n => n < 2 ? 0 : FAIRY.cost(n), L) + FAIRY.up.gold.slice(0, g).reduce((a, b) => a + b, 0))} ×${fairyMul(g, L).toFixed(2)}`; }).join('  ')); }
 
 // 버프의 두 글자 이름이 빠지거나 겹치지 않는지
-import { CLASS_IDS as IDS, allSkills as skillsOf, isBuff, BUFF_SHORT, SHOP as STORE } from '../js/data.js';
+import { RUNES, runeSkill, CLASS_IDS as IDS, allSkills as skillsOf, isBuff, BUFF_SHORT, SHOP as STORE } from '../js/data.js';
 {
   const need = new Set(Object.values(STORE.use).filter(u => u.buff).map(u => u.name));
   for (const c of IDS) for (const j of [0, 1]) for (const s of skillsOf(c, j, 4)) if (s.kind === 'a' && (isBuff(s) || s.fx.guard || (s.up || []).some(u => u.guard))) need.add(s.name);
+  for (const id in RUNES) { const s = runeSkill(id); if (s && (isBuff(s) || s.up.some(u => u.guard))) need.add(s.name); }
   const names = [...need].map(n => BUFF_SHORT[n]), miss = [...need].filter(n => BUFF_SHORT[n]?.length !== 2), same = names.filter((n, i) => n && names.indexOf(n) !== i);
   if (miss.length || same.length) console.log(`!! 버프 두 글자 이름(BUFF_SHORT) 빠짐: ${miss.join(', ') || '없음'} / 겹침: ${same.join(', ') || '없음'}`); else console.log(`버프 두 글자 이름 ${need.size}개 확인`);
 }
