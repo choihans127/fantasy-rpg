@@ -3,10 +3,11 @@
 //   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'mon:slime:mini'(두목), 'mon:slime:boss'(지역 보스), 'map:0'(지역 나무·바위) ...
 //   state : { back(뒷모습), action('idle'|'walk'|'attack'), frame(0,1..), flash(피격 흰색), t(시간), p(공격 진행 0~1) }
 import { CLASSES } from './data.js';
-import { SHEETS } from './sheets.js';
+import { SHEETS, WEAPONS } from './sheets.js';
 import { ramp } from './ramp.js';
 
-export const heroKey = (cls, job) => 'hero:' + cls + (job >= 0 ? ':' + job : '');
+// adv: 2차 뒤로 전직한 횟수. 'hero:warrior:0:1' = 3차. 그림이 없는 차수는 바로 앞 차수의 그림을 쓴다
+export const heroKey = (cls, job, adv = 0) => 'hero:' + cls + (job >= 0 ? ':' + job + (adv > 0 ? ':' + adv : '') : '');
 const cache = new Map();
 const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율
@@ -16,7 +17,16 @@ export const loadSheets = () => Promise.all(Object.entries(SHEETS).map(([key, in
   const im = new Image(); im.onload = () => { registerSheet(key, im, info); ok(); }; im.onerror = ok; im.src = info.src;   // 못 받으면 코드로 그린 그림을 쓴다
 })));
 const FPS = { idle: 5, walk: 12, move: 7 }, TINT = '#c800c8', EDGE = 22 << 16 | 15 << 8 | 30;
-const sheetOf = (key) => sheets[key] || (key.startsWith('hero:') ? sheets[key.split(':').slice(0, 2).join(':')] : null);
+const sheetOf = (key) => { while (!sheets[key] && key.startsWith('hero:') && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, n => n - 1) : key.slice(0, key.lastIndexOf(':')); return sheets[key]; };
+// 착용한 무기 그림. 필요할 때 하나씩 받아 온다. 받는 동안에는 들고 있던 무기를 그대로 보여 준다
+const arms = {}, held = {};
+function armOf(key, n) {
+  while (!WEAPONS[key] && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, v => v - 1) : key.slice(0, key.lastIndexOf(':'));
+  const src = WEAPONS[key]?.[n], base = sheets[key]; if (!src || !base) return null;
+  const a = arms[src] ||= { ...base, looks: {}, img: Object.assign(new Image(), { src }) };
+  if (a.img.complete && a.img.naturalWidth) held[key] = a; return held[key] || null;
+}
+export const loadArm = (key, n) => { armOf(key, n); const a = arms[WEAPONS[key]?.[n]]; return a ? a.img.decode().catch(() => {}) : Promise.resolve(); };
 // 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림
 function look(sh, tint, flash) {
   const id = (sh.tint ? tint : '') + (flash ? '!' : ''); if (!id) return sh.img;
@@ -38,9 +48,11 @@ function cell(sh, st, tint) {
 export const topOf = (key) => sheetOf(key)?.top ?? null;
 export const hasArt = (key) => !!sheetOf(key);
 // 얼굴(face)이나 전신(full)을 캔버스에 꽉 차게 그린다
-export function portrait(cv, key, part) {
+// arm: 함께 그릴 무기 디자인 번호(직업 그림만)
+export function portrait(cv, key, part, arm) {
   const sh = sheetOf(key), [x, y, w, h] = sh?.[part] || (part === 'face' ? [2, 4, 12, 12] : [0, 0, 16, 22]); cv.width = w; cv.height = h;
   cv.getContext('2d').drawImage(sh ? sh.img : sprite(key).img, -x, -y);
+  if (arm !== undefined && sh) loadArm(key, arm).then(() => { const a = armOf(key, arm); if (a) cv.getContext('2d').drawImage(a.img, -x, -y); });
 }
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -96,12 +108,15 @@ export function sprite(key, st = {}, tint = '') {
   if (!s) { s = build(key, { action: 'idle', frame: 0, ...st }, tint); cache.set(k, s); }
   return s;
 }
+// st.arm: 손에 든 무기의 디자인 번호(js/items.js의 lookOf)
 export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
   x = Math.round(x); y = Math.round(y);
   const sh = sheetOf(key);
   if (sh) {   // 두목·보스 그림은 이미 큰 크기로 그려져 있어 scale을 쓰지 않는다
     const s = cell(sh, st, tint), k = s.k; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(s.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k); ctx.restore(); return;
+    ctx.drawImage(s.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
+    const a = st.arm === undefined ? null : armOf(key, st.arm); if (a) ctx.drawImage(a.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
+    ctx.restore(); return;
   }
   const s = sprite(key, st, tint), w = s.img.width * scale, h = s.img.height * scale;
   if (flip) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(s.img, -s.ax * scale, y - s.ay * scale, w, h); ctx.restore(); }

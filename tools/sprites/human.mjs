@@ -1,5 +1,5 @@
 // 사람 모양 캐릭터(직업, 고블린, 해골, 인간형 보스)의 공통 모형과 자세
-import { add, sub, mul, mix, norm, len, ap, mm, ry, rx, rz, basis, ik, cone, ell, box, tri, skirt, carve } from './engine.mjs';
+import { add, sub, mul, mix, norm, len, ap, mm, ry, rx, rz, basis, ik, cone, ell, box, tri, skirt, carve, count, tagFrom } from './engine.mjs';
 const PI = Math.PI, NV = [0, Math.sin(20 * PI / 180), Math.cos(20 * PI / 180)];
 const trimIf = (f) => q => f(q) ? { mat: 'gold' } : null;
 
@@ -47,7 +47,8 @@ export const human = (c) => (o) => {
     if (s > 0) X.hl = h; else X.hr = h;
   }
   Object.assign(X, { dir, B, sp, tip: sp(20), hrT: hr });
-  c.weapon?.(X); c.off?.(X);
+  c.weapon?.(X); c.gear?.(X);
+  if (o.wp) { const n = count(); o.wp.make(X); tagFrom(n); }   // 캐릭터가 착용한 무기(weapons.mjs)
   // 머리
   const H = c.headMat || 'skin';
   cone(at([0, 8, 0]), hc, 1.6 * bk, 1.6 * bk, H);
@@ -91,23 +92,7 @@ export const halo = (X) => { const { hv, Hd, sparks } = X; for (let i = 0; i < 1
 export const horns = (mat = 'bone', L = 1) => ({ hv }) => { for (const s of [-1, 1]) { cone(hv([s * 7.4, 5.4, 0]), hv([s * 12 * L, 8, -.6]), 2.3 * L, 1.8 * L, mat); cone(hv([s * 12 * L, 8, -.6]), hv([s * 13.6 * L, 14 * L, .6]), 1.8 * L, .3, mat); } };
 
 /* ----- 무기 ----- */
-const flat = (q, a) => ({ y: q[1], s: Math.abs(q[0]) < .75 && q[1] < a ? -.27 : q[0] > 0 ? .12 : -.08 });
-export const greatsword = (BL = 25, wd = 2.7) => (X) => { const { sp, B, I } = X; cone(sp(-4), sp(2), .8, .8, 'leather'); ell(sp(-4.8), [1.35, 1.35, 1.35], I, 'gold'); box(sp(2.6), [wd * 1.55, .6, .5], B, .5, 'gold'); ell(sp(2.6), [1.5, 1.5, 1.4], B, 'ruby');
-  box(sp(3.5 + BL / 2), [wd, BL / 2, .25], B, .3, 'blade', q => flat(q, BL / 2 - 4), .08); box(sp(3.5 + BL + 2.3), [wd * .49, 2.6, .2], B, .3, 'blade', q => flat(q, -9), .88); X.tip = sp(BL + 6.6); };
-export const shield = (r = 1) => (X) => { const { hl, T, o } = X, F = mm(T, ry(o.back ? .5 : .12)), c = add(hl, ap(F, [.8, -.4, 2])); ell(c, [5.6 * r, 7 * r, 1.5], F, 'steel', q => { const a = Math.hypot(q[0] / 5.6 / r, q[1] / 7 / r); return a > .8 ? { mat: 'gold' } : Math.abs(q[0]) < .9 || Math.abs(q[1] - 1) < .9 ? { mat: 'steel', s: .12 } : { mat: 'cloth' }; }); ell(add(c, ap(F, [0, 1, 1.3])), [1.6, 1.6, 1.1], F, 'gold'); };
-const dagger = (X, h, d, tip) => { const B = basis(d, norm(add(NV, [.35, .1, 0]))), q0 = t => add(h, mul(d, t)); cone(q0(-2.2), q0(1.4), .7, .7, 'leather'); box(q0(1.9), [2.2, .4, .4], B, .4, 'gold'); box(q0(6.6), [1.35, 4.4, .2], B, .3, 'blade', q => ({ s: q[0] > 0 ? .1 : -.16 }), .25); box(q0(12), [.55, 1.6, .15], B, .3, 'blade', null, .85); if (tip) X.tip = q0(14); };
-export const daggers = (X) => { dagger(X, X.hr, X.dir, true); dagger(X, X.hl, ap(X.T, norm(X.o.blade2 || [.55, -.25, .6]))); };
-export const staff = (kind) => (X) => { const { sp, I, B, o, sparks } = X, g = o.cast || 0; cone(sp(-10), sp(13), .8, .9, kind === 'dark' ? 'dark' : 'wood'); ell(sp(-10), [1.1, 1.1, 1.1], I, 'gold'); ell(sp(11.5), [1.5, 1.2, 1.5], B, 'gold');
-  const top = sp(16.4), r = 2.5 + g * .8;
-  if (kind === 'dark') { ell(top, [3.4, 3.2, 3.2], X.Hd, 'bone', q => q[2] > 1 && Math.abs(Math.abs(q[0]) - 1.3) < .8 && Math.abs(q[1] - .1) < .9 ? { mat: 'glow' } : null); box(add(top, [0, -3, .6]), [1.4, .8, 1.2], X.Hd, .5, 'bone'); for (const s of [-1, 1]) cone(add(top, ap(X.Hd, [s * 2.6, 1.6, 0])), add(top, ap(X.Hd, [s * 5.4, 5.6, 0])), 1, .3, 'bone'); }
-  else if (kind === 'sun') { ell(top, [r, r, r], B, 'glow'); for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2, b = (i + 1) / 16 * PI * 2, p = t => add(top, ap(B, [Math.cos(t) * 4.8, Math.sin(t) * 4.8, 0])); cone(p(a), p(b), .8, .8, 'gold'); if (i % 4 === 0) cone(p(a), add(top, ap(B, [Math.cos(a) * 7.6, Math.sin(a) * 7.6, 0])), 1.1, .2, 'gold'); } }
-  else { ell(top, [r, r * 1.15, r], B, 'glow'); for (const s of [-1, 1]) { cone(sp(12), add(sp(15), mul(B[0], s * 3.7)), .9, .9, 'gold'); cone(add(sp(15), mul(B[0], s * 3.7)), add(sp(19.4), mul(B[0], s * 2.8)), .9, .3, 'gold'); } if (kind === 'fire') { cone(top, add(top, [-1.2, 6.4, 0]), 2.3, .3, 'glow'); cone(add(top, [1, 0, 0]), add(top, [1.8, 4.6, 0]), 1.6, .3, 'glow'); } }
-  if (g) sparks.push([top, X.c.spark || ['#ffffff', '#bfeaff', '#62b8ff'], 12 + g * 9, 7 + g * 2.4, g * 3]); X.tip = top; };
-export const bow = (X) => { const { hr: hl, hl: hr, T, o, at } = X, f = ap(T, [0, 0, 1]), u = ap(T, norm(o.back ? [-.2, 1, 0] : [.2, 1, 0])), P0 = (a) => add(hr, add(mul(u, Math.sin(a) * 12.5), mul(f, (Math.cos(a) - 1) * 6.4))), N = 8, A = 1.25;
-  for (let i = 0; i < N; i++) { const a = -A + i / N * 2 * A, b = -A + (i + 1) / N * 2 * A; cone(P0(a), P0(b), 1.2, 1.2, i === 3 || i === 4 ? 'leather' : 'wood'); } for (const s of [-1, 1]) ell(P0(s * A), [1.3, 1.3, 1.3], T, 'gold');
-  const nock = o.draw ? hl : mix(P0(-A), P0(A), .5); cone(P0(-A), nock, .32, .32, 'white'); cone(nock, P0(A), .32, .32, 'white'); if (o.draw) { const d = norm(sub(hr, nock)), e = add(hr, mul(d, 4.5)); cone(nock, e, .5, .5, 'wood'); cone(e, add(e, mul(d, 3)), 1.2, .2, 'steel'); cone(nock, add(nock, mul(d, 2)), 1.1, .9, 'ruby'); } X.tip = hr; };
 export const quiver = ({ at, T }) => { cone(at([3.5, 1, -4]), at([-3.6, 9, -4.6]), 2, 2.3, 'leather'); for (const [x, z] of [[-4.6, -4.2], [-3.4, -5.4], [-5, -5.4]]) cone(at([x + .4, 9, z]), at([x - 1, 13, z]), .5, 1, 'ruby'); };
-export const hammer = (X) => { const { sp, B, I } = X; cone(sp(-4), sp(14), .85, .85, 'wood'); ell(sp(-4.6), [1.3, 1.3, 1.3], I, 'gold'); box(sp(15.5), [5.4, 2.6, 2.4], B, .7, 'steel', q => Math.abs(q[0]) > 4.2 ? { mat: 'gold' } : Math.abs(q[0]) < 1.2 ? { mat: 'gold' } : null); ell(add(sp(15.5), mul(B[2], 3)), [1.4, 1.4, .8], B, 'glow'); X.tip = sp(20); };
 export const club = (X) => { const { sp, B } = X; cone(sp(-2.5), sp(6), .9, 1.5, 'wood'); cone(sp(6), sp(14), 1.7, 3, 'wood', q => Math.abs(q[1] - .35) < .1 ? { mat: 'dark' } : null); for (const [t, s] of [[9, 1], [12, -1], [13.5, 1]]) cone(add(sp(t), mul(B[0], s * 2)), add(sp(t + .6), mul(B[0], s * 4.6)), 1, .2, 'bone'); X.tip = sp(17); };
 export const rusty = (X) => { const { sp, B } = X; cone(sp(-3), sp(1.6), .75, .75, 'leather'); box(sp(2), [2.8, .5, .4], B, .4, 'dark'); box(sp(10), [1.6, 7.6, .2], B, .3, 'blade', q => ({ s: (q[0] > 0 ? .05 : -.2) - (Math.sin(q[1] * 2.1) > .7 ? .2 : 0) }), .2); X.tip = sp(18); };
 
@@ -117,8 +102,8 @@ const HOLD = {   // 무기별로 손의 위치와 방향: i=서기, w=걷기에�
   sword: { hr: [-7.4, 1.4, 3], hl: [6.6, 1.2, 1.8], blade: [-.8, -.2, .35], bk: { blade: [-.8, -.12, .25] } },
   guard: { hr: [-7.4, 1.4, 3], hl: [5.4, 3.4, 4.4], blade: [-.8, -.2, .35], bk: { blade: [-.8, -.12, .25] }, fixL: 1 },
   daggers: { hr: [-7.6, 2.4, 2.6], hl: [6.8, 2.2, 3.4], blade: [-.75, -.45, .3], bk: { blade: [-.85, .1, .3], blade2: [.8, -.2, .2] } },
-  staff: { hr: [-9.8, 3, 3.4], hl: [6.2, 1.8, 2.2], blade: [-.42, 1, .02], bk: { blade: [-.28, 1, 0] } },
-  bow: { hr: [-6.6, 1.6, 2], hl: [10, 3.6, 4], blade: [0, 1, 0], bk: { hl: [8.6, 3.4, 2] }, fixL: 1 },
+  staff: { hr: [-10.6, 3, 2.6], hl: [6.2, 1.8, 2.2], blade: [-.72, 1, -.1], bk: { blade: [-.5, 1, 0] } },
+  bow: { hr: [-6.6, 1.6, 2], hl: [11.4, 3.6, 3.6], blade: [0, 1, 0], bk: { hl: [9.4, 3.4, 2] }, fixL: 1 },
   club: { hr: [-7.8, 3.4, 3], hl: [6.8, 2.4, 2.6], blade: [-.55, .8, -.1], bk: { blade: [-.75, .7, 0] } },
 };
 const idle = (i, h) => { const b = [0, -.3, -.7, -.3][i]; return { hip: [0, 13 + b * .5, 0], twist: -.1, lean: .02, hy: -.48, hp: .02, fl: [2.7, 0, 1.6], fr: [-2.9, 0, -1.4], hr: add(h.hr, [0, b * .6, 0]), hl: add(h.hl, [0, b * .6, 0]), blade: h.blade, blade2: h.blade2, cape: [0, b, -.3 * i], ph: i * .7, sway: .1 * i, flut: [0, .5, 1, .5][i] }; };

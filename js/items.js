@@ -58,6 +58,8 @@ export function power(it) {
   return ((it.atk || 0) + (it.def || 0) + (it.hp || 0) / 11) * (1 + o);
 }
 export const sellPrice = (it) => Math.round(GEAR.sell(it.lv) * GRADES[it.g].sell);
+// 캐릭터가 손에 든 모습의 디자인 번호(tools/sprites/weapons.mjs의 DESIGNS). Normal은 레벨에 따라 낡은 것, 강철, 명품이고 Rare부터는 등급마다 하나씩
+export const lookOf = (it) => !it ? 0 : it.g > 0 ? it.g + 2 : it.lv < 8 ? 0 : it.lv < (it.wt ? 28 : 16) ? 1 : 2;
 const optOf = (s) => OPTS.find(o => o[0] === s) || ACC_OPTS.find(o => o[0] === s);
 export function itemMods(it, src) {
   const m = []; if (!it) return m;

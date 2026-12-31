@@ -49,7 +49,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/sheets.js` | 그림 파일 목록. `tools/sprites/make.mjs`가 만든다 |
 | `js/fx.js` | 스킬·타격·보스 기술 효과 그림. 새 스킬의 모양은 `LOOK`에 이름으로 더한다 |
 | `js/ground.js`, `js/ramp.js` | 지역별 바닥 칠하기, 색 단계 만들기 |
-| `img/` | 캐릭터, 몬스터, 나무·바위 도트 그림 |
+| `img/` | 캐릭터, 몬스터, 나무·바위 도트 그림. `img/w/`는 직업 모습에 겹쳐 그리는 무기 그림(디자인 8가지) |
 | `tools/sprites/` | 그림을 만드는 도구. `node tools/sprites/make.mjs` |
 | `js/icons.js` | 스킬 아이콘. `registerIcon`으로 그림 파일 교체 가능 |
 | `js/ui.js` | 정보창, 조이스틱, 스킬 버튼, 메뉴 |

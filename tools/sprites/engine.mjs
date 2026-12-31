@@ -39,6 +39,7 @@ export const ik = (a, b, l1, l2, hint) => { // 어깨 a, 손 b 사이의 팔꿈�
 // --- 도형 ---
 let P = [];
 export const begin = () => { P = []; };
+export const count = () => P.length, tagFrom = (n) => { for (let i = n; i < P.length; i++) { P[i].wpn = 1; P[i].mat = 'w:' + P[i].mat; const d = P[i].dec; if (d) P[i].dec = q => { const v = d(q); return v?.mat ? { ...v, mat: 'w:' + v.mat } : v; }; } };   // n번째 조각부터 무기로 표시한다
 export const last = () => P[P.length - 1];
 export const cone = (a, b, ra, rb, mat, dec) => { const ab = sub(b, a), L2 = dot(ab, ab); P.push({ mat, dec, c: mix(a, b, .5), R: Math.sqrt(L2) / 2 + Math.max(ra, rb), f: p => { const q = sub(p, a), t = Math.max(0, Math.min(1, dot(q, ab) / L2)); return len(sub(q, mul(ab, t))) - ra - (rb - ra) * t; }, loc: p => { const q = sub(p, a); return [0, dot(q, ab) / L2, 0]; } }); };
 const locf = (c, m) => p => { const q = sub(p, c); return [dot(q, m[0]), dot(q, m[1]), dot(q, m[2])]; };
@@ -64,13 +65,17 @@ const U = [0, Math.cos(PITCH), -Math.sin(PITCH)], NV = [0, Math.sin(PITCH), Math
 let W, H, AX, AY, K;
 const proj = p => [AX + p[0] * K, AY - dot(p, U) * K, dot(p, NV)];
 const LIGHT = norm([-.5, .85, .62]), HALF = norm(add(LIGHT, NV));
+// 재질 이름이 'w:'로 시작하면 무기. 무기 색표(wp.ramp)를 먼저 찾는다
+const baseMat = m => m.startsWith('w:') ? m.slice(2) : m;
 // spec: { w, h, ax, ay, k(확대), ramp, model, eyes }
-export function render(spec, o) {
-  ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; const RAMP = { ...RAMPS, ...spec.ramp };
+// o.wp: 들고 있는 무기 { make, ramp, trail, spark }. base: 무기 없이 그린 같은 장면의 hits. 주면 무기 둘레만 다시 계산한다
+export function render(spec, o, base0 = null) {
+  ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; const own = { ...RAMPS, ...spec.ramp }, RAMP = new Proxy(own, { get: (t, m) => typeof m === 'string' && m.startsWith('w:') ? o.wp?.ramp?.[m.slice(2)] || t[m.slice(2)] : t[m] });
   begin(); const M = spec.model(o), hits = new Array(W * SS * H * SS).fill(null), prims = P;
-  const scr = prims.map(p => proj(p.c));
+  const scr = prims.map(p => proj(p.c)), wps = prims.map((p, i) => p.wpn ? i : -1).filter(i => i >= 0);
   for (let y = 0; y < H * SS; y++) for (let x = 0; x < W * SS; x++) {
     const sx = (x + .5) / SS, sy = (y + .5) / SS, act = [];
+    if (base0 && !wps.some(i => (sx - scr[i][0]) ** 2 + (sy - scr[i][1]) ** 2 < ((prims[i].R + 4.2) * K) ** 2)) { hits[y * W * SS + x] = base0[y * W * SS + x]; continue; }
     for (let i = 0; i < prims.length; i++) { const dx = sx - scr[i][0], dy = sy - scr[i][1]; if (dx * dx + dy * dy < ((prims[i].R + .6) * K) ** 2) act.push(prims[i]); }
     if (!act.length) continue;
     const base = add([(sx - AX) / K, 0, 0], mul(U, (AY - sy) / K)); let t = 60, best = null;
@@ -80,18 +85,18 @@ export function render(spec, o) {
     const m = best, e = .12, n = norm([0, 1, 2].map(i => { const a = [...p], b = [...p]; a[i] += e; b[i] -= e; return m.f(a) - m.f(b); }));
     // 주변이 막힌 정도(그늘)
     let ao = 0; for (const h of [1.5, 3.5]) { const d = map(add(p, mul(n, h))); ao += Math.max(0, h - d) / h; }
-    const dc = m.dec ? m.dec(m.loc(p)) : null, mat = dc?.mat || m.mat, metal = mat === 'steel' || mat === 'gold' || mat === 'blade' || mat === 'dark' || mat === 'metal2';
+    const dc = m.dec ? m.dec(m.loc(p)) : null, full = dc?.mat || m.mat, mat = baseMat(full), metal = mat === 'steel' || mat === 'gold' || mat === 'blade' || mat === 'dark' || mat === 'metal2';
     let s = .2 + .62 * Math.max(0, dot(n, LIGHT)) + .1 * n[1] - ao * .2 + (dc?.s || 0);
     if (metal) s += .5 * Math.max(0, dot(n, HALF)) ** 18 * .8 - .06; if (mat === 'skin') s = .42 + s * .55; if (mat === 'blade') s = .74 + (dc?.s || 0) + .012 * (dc?.y || 0);
     if (mat === 'glow') s = .55 + .42 * n[2] + (dc?.s || 0); if (mat === 'jelly') s = .3 + s * .62 + .4 * Math.max(0, dot(n, HALF)) ** 30;
-    hits[y * W * SS + x] = { mat, s, t };
+    hits[y * W * SS + x] = { mat: full, s, t };
   }
   // 도트로 줄이기: 칸마다 가장 많은 재질 하나만 남긴다
   const px = new Array(W * H).fill(null);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const c = {}; let n = 0; for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) { const h = hits[(y * SS + j) * W * SS + x * SS + i]; if (!h) continue; n++; const g = c[h.mat] ||= { n: 0, s: 0, t: 0 }; g.n++; g.s += h.s; g.t += h.t; }
-    if (n < SS * SS * .42) continue; for (const k in c) if (THIN.has(k)) c[k].n *= 1.25;
-    const [mat, g] = Object.entries(c).sort((a, b) => b[1].n - a[1].n)[0], q = g.n / (THIN.has(mat) ? 1.25 : 1);
+    if (n < SS * SS * .42) continue; for (const k in c) if (THIN.has(baseMat(k))) c[k].n *= 1.25;
+    const [mat, g] = Object.entries(c).sort((a, b) => b[1].n - a[1].n)[0], q = g.n / (THIN.has(baseMat(mat)) ? 1.25 : 1);
     px[y * W + x] = { mat, l: Math.max(mat === 'hair' ? 1 : 0, Math.min(5, Math.floor(g.s / q * 6))), t: g.t / q * K };
   }
   const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? null : px[y * W + x], out = new Uint8ClampedArray(W * H * 4);
@@ -119,17 +124,19 @@ export function render(spec, o) {
   }
   // 휘두른 자국
   if (o.trail) {
-    const [from, k] = o.trail, a = spec.model(from), b = M, N = 240;
+    const [from, k] = o.trail, a = spec.model({ ...from, wp: o.wp }), b = M, N = 240;
     const R1 = len(sub(b.tip, b.sp(0))), hrA = a.sp(0), hrB = b.sp(0), dA = norm(sub(a.tip, hrA)), dB = norm(sub(b.tip, hrB)), via = o.via ? ap(ry(o.yaw), norm(o.via)) : null;
     const cov = new Map(); for (let i = 0; i <= N; i++) { const t = i / N; if (t < k) continue; let d = via ? norm(add(add(mul(dA, (1 - t) ** 2), mul(via, 2 * t * (1 - t) * 1.2)), mul(dB, t * t))) : norm(mix(dA, dB, t)); const h = mix(hrA, hrB, t);
       for (let r = R1 * (.42 + .42 * (1 - t)); r < R1; r += .3 / K) { const q = proj(add(h, mul(d, r))), id = Math.floor(q[1]) * W + Math.floor(q[0]); const v = (t - k) / (1 - k) * .75 + (r / R1 - .42) / .58 * .4; if (!(cov.get(id) > v)) cov.set(id, v); } }
-    const C = (spec.trail || ['#d66040', '#f8b054', '#ffe8a0', '#ffffff']).map(hex);
+    const C = (o.wp?.trail || spec.trail || ['#d66040', '#f8b054', '#ffe8a0', '#ffffff']).map(hex);
     for (const [id, v] of cov) { const x = id % W, y = id / W | 0; if (x < 0 || x >= W || out[id * 4 + 3]) continue; if (v < .35 && (x + y) % 2) continue; set(x, y, C[Math.min(3, Math.floor(v * 3.6))]); }
   }
   // 빛 조각 (주문, 불씨)
   for (const [v, c, n, rad, sd] of M.sparks || []) { const [cx, cy] = proj(v); for (let i = 0; i < n; i++) { const a = i * 2.4 + sd, r = rad * K * (.45 + .55 * ((i * .618 + sd * .37) % 1)), x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r); if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue; const q = at(x, y); if (q && q.t / K > dot(v, NV)) continue; set(x, y, hex(c[i % c.length])); if (i % 3 === 0) { set(x + 1, y, hex(c[0])); set(x, y + 1, hex(c[0])); } } }
-  return out;
+  out.hits = hits; return out;
 }
+// 몸만 그린 그림 a와 무기까지 그린 그림 b에서 달라진 도트만 남긴다
+export function diff(a, b) { const o = new Uint8ClampedArray(b.length); for (let i = 0; i < b.length; i += 4) if (b[i + 3] && (!a[i + 3] || a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2])) for (let j = 0; j < 4; j++) o[i + j] = b[i + j]; return o; }
 export function png(w, h, rgba) {
   const raw = Buffer.alloc((w * 4 + 1) * h); for (let y = 0; y < h; y++) rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
   const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), o = Buffer.alloc(8 + b.length); o.writeUInt32BE(d.length); b.copy(o, 4); o.writeUInt32BE(zlib.crc32(b), 4 + b.length); return o; };
