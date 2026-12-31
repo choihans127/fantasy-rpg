@@ -1,21 +1,22 @@
 // 밸런스 점검표: node tools/balance.mjs
 // 2차 갈래마다 한 표. 스킬포인트는 절반을 패시브에 앞에서부터 찍었다고 보고, 장비는 넣지 않는다.
 // 포인트를 직업 추천 비율대로 찍었다고 보고, 같은 레벨 몬스터를 몇 대에 잡고 몇 대를 버티는지 본다.
-import { CLASSES, monStat, expNeed, derive, POINTS_PER_LV, JOB_LV, NEXT_LV, SP_JOB, SP_PER_LV, SKILL_MAX, tierSkills, passiveMods } from '../js/data.js';
+import { CLASSES, lapPow, monStat, expNeed, derive, POINTS_PER_LV, TIER_LV, FORK, SP_JOB, SP_PER_LV, SKILL_MAX, tierSkills, passiveMods } from '../js/data.js';
 const red = (d, def, K) => Math.max(1, d * K / (K + def));
+const tierAt = (L) => TIER_LV.filter(v => L >= v).length - 1;   // 그 레벨에서 할 수 있는 전직을 모두 했다고 본다
 function passives(id, job, L) {
-  const adv = job < 0 ? 0 : NEXT_LV.filter(v => L >= v).length;
-  let left = Math.floor(((L - 1) * SP_PER_LV + (job >= 0 ? SP_JOB : 0) + adv * SP_JOB) / 2); const sk = {};
-  for (const tier of [3, 2, 1].filter(t => t < 3 || adv)) for (const s of tierSkills(id, job, tier)) if (s.kind === 'p' && L >= s.lv) { const n = Math.min(left, SKILL_MAX); sk[s.id] = n; left -= n; }
-  return passiveMods(id, job, sk, adv);
+  const top = tierAt(L); let left = Math.floor(((L - 1) * SP_PER_LV + top * SP_JOB) / 2); const sk = {};
+  for (let tier = top; tier >= 0; tier--) for (const s of tierSkills(id, job, tier)) if (s.kind === 'p' && L >= s.lv) { const n = Math.min(left, SKILL_MAX); sk[s.id] = n; left -= n; }
+  return passiveMods(id, job, sk, top);
 }
 for (const [id, c] of Object.entries(CLASSES)) for (const branch of [0, 1]) {
   console.log(`\n${c.name} → ${c.jobs[branch].name}  (레벨 = 스테이지, 추천 분배)`);
   console.log('    Lv  체력  공격  잡는타수 버티는타수 레벨업(마리)');
-  for (const L of [1, 5, 10, 20, 30, 40, 50, 60]) {
+  for (const L of [1, 5, 10, 20, 30, 40, 50, 60, 80, 100, 120, 121, 180, 240]) {
     const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
     for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
-    const s = derive(id, L, a), mods = passives(id, L >= JOB_LV ? branch : -1, L), m = monStat(L);
+    const s = derive(id, L, a), mods = passives(id, tierAt(L) >= FORK ? branch : -1, L), m = monStat(L);
+    m.hp *= lapPow(L); m.atk *= lapPow(L);
     for (const k in s) { let flat = 0, pct = 0; for (const x of mods) if (x.stat === k) { if (x.kind === 'flat') flat += x.value; else pct += x.value; } s[k] = (s[k] + flat) * (1 + pct); }
     const kill = Math.ceil(m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, 40 + L * 2)), live = Math.ceil(s.hp / red(m.atk, s.def, 30 + L * 2) / (1 - s.dodge));
     console.log([L, Math.round(s.hp), Math.round(s.atk), kill, live, Math.ceil(expNeed(L) / m.exp)].map(v => String(v).padStart(6)).join(''));
@@ -55,14 +56,14 @@ for (const [id, c] of Object.entries(CLASSES)) {
 // 스킬 추가 효과의 영향: 5레벨 스킬 한 번의 피해가 추가 효과(up) 덕분에 몇 % 느는지. 지속 피해는 끝까지, 받는 피해 증가는 기본 공격 기준으로 본다.
 import { fxAt } from '../js/data.js';
 console.log('\n5레벨 스킬 한 번의 피해: 추가 효과 없이 → 있을 때 (공격력 배수, 치명타 포함. 범위와 대상 수는 한 명 기준)');
-for (const c of Object.values(CLASSES)) for (const [who, src] of [[c.name, c], ...c.jobs.flatMap(j => [j, ...j.next]).map(j => [j.name, j])]) {
+for (const c of Object.values(CLASSES)) for (const [who, src] of [[c.name, c], [c.first.name, c.first], ...c.jobs.flatMap(j => [j, ...j.next]).map(j => [j.name, j])]) {
   const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return (f.mul * (f.type === 'chain' ? 1 : f.n || 1) + (f.vuln ? f.vuln * f.vulnT / c.base.aspd : 0)) * cr + (f.dot || 0) * (f.dotT || 0); };
   console.log(who.padEnd(6), src.skills.filter(s => s.fx.mul && s.fx.type !== 'summon').map(s => { const a = dmg(fxAt({ ...s, up: null }, 5)), b = dmg(fxAt(s, 5)); return `${s.name} ${a.toFixed(1)} → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)`; }).join('  '));
 }
 
-// 2차 직업 무기의 고유 성능: 같은 등급 1차 무기를 들었을 때를 100으로 본 공격 성능과 버티는 힘 (Lv.30 Rare)
+// 2차 직업 무기의 고유 성능: 같은 등급 기본 무기를 들었을 때를 100으로 본 공격 성능과 버티는 힘 (Lv.30 Rare)
 import { JOB_WEAPON } from '../js/data.js';
-console.log('\n직업 무기 고유 성능 (1차 무기 = 100, Lv.30, 피해 절반은 스킬)');
+console.log('\n직업 무기 고유 성능 (기본 무기 = 100, Lv.30, 피해 절반은 스킬)');
 for (const [id, c] of Object.entries(CLASSES)) c.jobs.forEach((j, n) => {
   const L = 30, a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y), W = JOB_WEAPON[id][n];
   for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
@@ -72,8 +73,8 @@ for (const [id, c] of Object.entries(CLASSES)) c.jobs.forEach((j, n) => {
   console.log(j.name.padEnd(6), W.name.padEnd(8), `공격 ${Math.round(dmg(W.k, t) / dmg(1, {}) * 100)}  버티기 ${Math.round(ehp(t) / ehp({}) * 100)}`);
 });
 
-// 연계의 영향: 5레벨 3차 스킬을 따로 쓸 때와 순서대로 이어 쓸 때의 한 번 피해 (대상 한 명, 연계 패시브 제외)
-console.log('\n3차 연계: 따로 쓸 때 → 이어 쓸 때');
+// 연계의 영향: 5레벨 3차와 4차 스킬을 따로 쓸 때와 순서대로 이어 쓸 때의 한 번 피해 (대상 한 명, 연계 패시브 제외)
+console.log('\n3차와 4차 연계: 따로 쓸 때 → 이어 쓸 때');
 for (const c of Object.values(CLASSES)) for (const j of c.jobs) for (const n of j.next) {
   const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return f.mul * (f.type === 'chain' ? 1 : f.n || 1) * cr + (f.dot || 0) * (f.dotT || 0); };
   console.log(n.name.padEnd(6), n.skills.map(s => { const a = dmg(fxAt(s, 5)), b = dmg(fxAt(s, 5, true)); return `${s.name} ${a.toFixed(1)}${s.link ? ` → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)` : ''}`; }).join('  '));
@@ -100,7 +101,24 @@ for (const s of [1, 4, 5, 9, 13, 17, 21]) { const lv = DUNGEON.lv + (s - 1) * DU
 import { TOWER, towerLv, towerPow, towerBoss, towerReward } from '../js/data.js';
 console.log('\n무한의 탑: 층 / 몬스터 레벨 / 체력 배율 / 공격 배율 / 골드 / 경험치(레벨업의 %)');
 for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  두목', '  지역 보스'][towerBoss(f)]}`); }
-// 길드 연구소와 페어리: 끝까지 올리는 데 드는 골드. 자동 사냥으로 버는 골드는 처음부터 더해 대략 50레벨 110만, 80레벨 530만, 120레벨 2,000만(추적: tools/pace.cjs에 골드를 더해 잼)
+// 장비 11칸: 모두 같은 레벨, 같은 등급으로 끼고 칸을 한도까지 강화했을 때의 잡는 타수와 버티는 타수 (추천 분배, 패시브 제외, 옵션은 평균)
+// 첫 칸은 무기와 갑옷만 끼고 강화하지 않은 것으로, 칸이 늘어 얼마나 세졌는지 비교하는 기준이다
+import { PLACES, ENH } from '../js/data.js';
+import { itemMods } from '../js/items.js';
+console.log('\n장비 11칸: 잡는타수/버티는타수 (무기·갑옷만 Normal | 11칸 Normal | 11칸 Normal + 강화 한도 | 11칸 Epic + 강화 | 11칸 Mythic + 강화)');
+for (const [id, c] of Object.entries(CLASSES)) for (const L of [10, 30, 60]) {
+  const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y), m = monStat(L), N = 200;
+  for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
+  const set = (places, g, enh) => { let kill = 0, live = 0; for (let i = 0; i < N; i++) {
+    const s = derive(id, L, a), mods = places.flatMap(p => itemMods(makeItem(id, p.slot, L, g), 'eq', enh));
+    for (const k in s) { let flat = 0, pct = 0; for (const x of mods) if (x.stat === k) { if (x.kind === 'flat') flat += x.value; else pct += x.value; } s[k] = (s[k] + flat) * (1 + pct); }
+    kill += m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, 40 + L * 2); live += s.hp / red(m.atk, s.def, 30 + L * 2); } return `${(kill / N).toFixed(1)}/${(live / N).toFixed(0)}`.padStart(9); };
+  const two = PLACES.filter(p => p.id === 'weapon' || p.id === 'armor'), cap = ENH.cap(L);
+  console.log(`${c.name} Lv.${L}`.padEnd(12), set(two, 0, 0), set(PLACES, 0, 0), set(PLACES, 0, cap), set(PLACES, 2, cap), set(PLACES, 5, cap));
+}
+console.log('\n칸 강화: 레벨별 한도와 11칸을 모두 한도까지 올리는 데 드는 강화석');
+console.log([20, 40, 60, 80, 100, 120].map(L => { let n = 0; for (let i = 1; i <= ENH.cap(L); i++) n += ENH.cost(i); return `Lv.${L} +${ENH.cap(L)} ${n * PLACES.length}개`; }).join('  '));
+// 길드 연구소와 페어리: 끝까지 올리는 데 드는 골드. 자동 사냥으로 버는 골드는 처음부터 더해 대략 30레벨 2만, 50레벨 7만, 80레벨 59만, 100레벨 280만, 120레벨 1,000만(node tools/pace.cjs의 G)
 import { LAB, FAIRY, fairyMul } from '../js/data.js';
 { const sum = (f, n) => Array.from({ length: n }, (_, i) => f(i + 1)).reduce((a, b) => a + b, 0), man = (v) => Math.round(v / 1000) / 10 + '만';
   console.log('\n연구 하나의 누적 골드: ' + [5, 10, 15, 20, 25, 30].map(n => `${n}단계 ${man(sum(LAB.cost, n))}`).join('  '));

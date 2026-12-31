@@ -1,6 +1,6 @@
 // "도전" 탭과 사냥터 밖 전투의 위쪽 표시줄. 새 도전을 더할 때는 index.html의 tSeg에 버튼, VIEWS에 그리는 함수를 넣는다
 import { G, leaveRun } from './game.js';
-import { TOWER, GRADES, MONSTERS, regionOf, bossOf, towerLv, towerBoss, towerReward } from './data.js';
+import { TOWER, GRADES, MONSTERS, regionOf, lapName, bossOf, towerLv, towerBoss, towerReward } from './data.js';
 import { startTower, towerOpen } from './tower.js';
 import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
 import { stopDungeon } from './dungeon.js';
@@ -46,7 +46,7 @@ function towerPane(box) {
   const key = [G.lv, G.tower, G.run?.name].join(); if (key === drawn && box.firstChild) return; drawn = key;
   const f = G.tower + 1, open = towerOpen(), b = document.createElement('button');
   box.innerHTML = `<div class="tTop"><div><small>최고 기록</small><b>${G.tower ? G.tower + '층' : '없음'}</b></div>
-    <div class="tNext"><b>${f}층</b> <span>몬스터 Lv.${towerLv(f)}</span><small>${foes(f)} · 제한 시간 ${towerBoss(f) ? TOWER.bossLimit : TOWER.limit}초</small><small>${regionOf(towerLv(f)).mons.map(k => MONSTERS[k].name).join(', ')}</small><small>보상 ${prize(f)}</small></div></div>
+    <div class="tNext"><b>${f}층</b> <span>몬스터 Lv.${towerLv(f)}</span><small>${foes(f)} · 제한 시간 ${towerBoss(f) ? TOWER.bossLimit : TOWER.limit}초</small><small>${regionOf(towerLv(f)).mons.map(k => lapName(MONSTERS[k].name, towerLv(f))).join(', ')}</small><small>보상 ${prize(f)}</small></div></div>
     <h3>다음 층 보상</h3><div class="list tList">${Array.from({ length: 10 }, (_, i) => f + 1 + i).map(n => `<div class="${towerBoss(n) ? 'big' : ''}"><span>${n}층 <i>Lv.${towerLv(n)}</i></span><small>${foes(n)}</small><small>${prize(n)}</small></div>`).join('')}</div>
     <p class="tNote">깨면 바로 다음 층으로 올라갑니다. 보상은 층마다 한 번 받습니다. 쓰러지거나 시간이 다 되어도 잃는 것은 없고, 원래 사냥터로 돌아갑니다. 도전 횟수는 제한이 없습니다.</p>`;
   b.className = 'tGo'; b.disabled = !open || !!G.run; b.textContent = !open ? `레벨 ${TOWER.lv}에 열립니다` : G.run ? '도전 중' : `${f}층 도전`;

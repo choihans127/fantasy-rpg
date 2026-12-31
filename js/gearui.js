@@ -1,20 +1,21 @@
 // 장비 탭과 드롭 알림
-import { G, wear, sellItem, weakItems, toggleLock, preview } from './game.js';
-import { GRADES, MYTHIC, GEAR } from './data.js';
-import { power, GEAR_SLOTS, sellPrice, mainText, traitText, optText, fxText } from './items.js';
+import { G, wear, sellItem, weakItems, toggleLock, preview, enhance, enhCost, canEnhance } from './game.js';
+import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH } from './data.js';
+import { portrait, heroKey } from './sprites.js';
+import { power, placeFor, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText } from './items.js';
 import { ask } from './ask.js';
+import { gearIcon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const SLOT = { weapon: '무기', armor: '방어구', acc: '장신구' };
 export const gradeName = (it) => `<b class="gn ${it.g === MYTHIC ? 'myth' : ''}" style="--g:${GRADES[it.g].col}">${it.name}</b>`;
 
 const fxHtml = (it) => fxText(it).map(t => `<small class="sp">◆ ${t}</small>`).join('');
-const traitHtml = (it) => it.wt ? `<small class="tr">${traitText(it)}</small>` : '';
+const traitHtml = (it) => traitText(it) ? `<small class="tr">${traitText(it)}</small>` : '';
 // 착용하면 달라지는 수치. [이름, 수치, 퍼센트로 적을지, 낮을수록 좋은지]
 const DIFF = [['공격력', 'atk'], ['방어력', 'def'], ['체력', 'hp'], ['마나', 'mp'], ['치명타', 'crit', 1], ['공격 간격', 'aspd', 2, 1], ['치명타 피해', 'cdmg', 1], ['스킬 피해', 'sdmg', 1], ['재사용 감소', 'cdr', 1], ['흡혈', 'ls', 1], ['마나 회복', 'mpr', 1], ['사거리', 'range', 3], ['골드', 'gold', 1], ['경험치', 'exp', 1]];
-function diffHtml(it, now) {
-  const to = preview({ gear: it });
+function diffHtml(it, now, place) {
+  const to = preview({ gear: it, place });
   const l = DIFF.map(([n, k, u, low]) => {
     const d = to[k] - now[k], v = u === 1 ? +(d * 100).toFixed(1) : u ? +d.toFixed(2) : Math.round(d); if (!v) return '';
     return `<i class="${(d > 0) !== !!low ? 'up' : 'down'}">${n} ${v > 0 ? '+' : '−'}${num2(Math.abs(v))}${u === 1 ? '%' : u === 2 ? '초' : u === 3 ? '칸' : ''}</i>`;
@@ -30,34 +31,85 @@ function sell(it) {
   if (it.g < SURE) return sellItem(it);
   ask('장비를 팔까요?', `${GRADES[it.g].name} ${it.name}\n${num(sellPrice(it))} G를 받습니다. 되돌릴 수 없습니다.`, '팔기', () => sellItem(it), true);
 }
-let only = '';   // 부위 골라 보기
-function card(it, btns, diff, cmp = '') {
+let sel = 'weapon', all = true;   // 고른 장비 칸, 가방을 모두 볼지 고른 칸의 부위만 볼지
+function card(it, cmp = '') {
   const d = document.createElement('div'); d.className = 'gear' + (it.g === MYTHIC ? ' mythCard' : ''); d.style.setProperty('--g', GRADES[it.g].col);
-  d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${mainText(it)}${diff || ''}</small>${traitHtml(it)}${it.opts.length ? `<small class="op">${optText(it)}</small>` : ''}${fxHtml(it)}${cmp}`;
-  if (btns.length) { const b = document.createElement('div'); b.className = 'gb'; for (const [t, fn] of btns) { const x = document.createElement('button'); x.textContent = t; x.onclick = fn; x.disabled = !fn; b.append(x); } b.append(lockBtn(it)); d.append(b); }
+  d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${mainText(it)}</small>${traitHtml(it)}${it.opts.length ? `<small class="op">${optText(it)}</small>` : ''}${fxHtml(it)}${cmp}`;
   return d;
 }
+const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];   // 등급마다 그림 바탕색
+const pic = (it) => `<img src="${gearIcon(it, G.cls, BG[it.g])}" alt="">`;
+const ROW = 10;   // 가방 한 줄의 칸 수(css의 #inv와 같게)
 const none = (t) => { const d = document.createElement('div'); d.className = 'off'; d.textContent = t; return d; };
 
 export function initGear() {
   $('sellWeak').onclick = () => { const l = weakItems(); ask(`약한 장비 ${l.length}개를 팔까요?`, `착용한 것보다 약한 Epic 이하 장비를 모두 팔아 ${num(l.reduce((a, it) => a + sellPrice(it), 0))} G를 받습니다.\n잠근 장비는 팔지 않습니다.`, '모두 팔기', () => l.forEach(sellItem), true); };
-  for (const b of $('gOnly').children) b.onclick = () => { only = b.dataset.s; gearPane(); };
+  for (const b of $('gOnly').children) b.onclick = () => { all = !b.dataset.s; gearPane(); };
+  $('gWin').onclick = (e) => { if (e.target === $('gWin') && Date.now() - winAt > 400) closeWin(); };   // 연달아 누른 두 번째 터치로 닫히지 않게
+}
+const placeName = (id) => PLACES.find(p => p.id === id).name;
+const enhTag = (id) => G.enh[id] ? `<i class="en">+${G.enh[id]}</i>` : '';
+// 가운데 서 있는 캐릭터. 직업이나 손에 든 무기가 바뀔 때만 다시 그린다
+const body = document.createElement('canvas'); body.className = 'body'; let bodyOf = '';
+function drawBody() {
+  const key = heroKey(G.cls, G.job, G.tier), arm = lookOf(G.eq.weapon); if (bodyOf === key + arm) return body;
+  bodyOf = key + arm; portrait(body, key, 'full', arm); return body;
+}
+function tile({ id, name }) {
+  const it = G.eq[id], b = document.createElement('button'); b.className = 'slot' + (it && it.g === MYTHIC ? ' mythCard' : ''); b.style.gridArea = id;
+  if (it) b.style.setProperty('--g', GRADES[it.g].col);
+  b.innerHTML = `${it ? pic(it) : '<u></u>'}<div><span>${name}${enhTag(id)}</span>${it ? gradeName(it) : '<b class="no">없음</b>'}</div>`;
+  b.onclick = () => { sel = id; openWin({ worn: true }); }; return b;
+}
+// 가방의 아이템 한 칸
+function cell(it) {
+  const b = document.createElement('button'), up = power(it) > power(G.eq[placeFor(G.eq, it)]); b.className = 'cell' + (it.g === MYTHIC ? ' mythCard' : ''); b.style.setProperty('--g', GRADES[it.g].col);
+  b.setAttribute('aria-label', `${GRADES[it.g].name} ${it.name}${up ? ', 더 강함' : ''}${it.lock ? ', 잠김' : ''}`);
+  b.innerHTML = `${pic(it)}<span>Lv.${it.lv}</span>${up ? '<i class="up">▲</i>' : ''}${it.lock ? '<i class="lock"></i>' : ''}`;
+  b.onclick = () => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = placeFor(G.eq, it); openWin({ it }); }; return b;
+}
+/* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
+let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel)
+function openWin(w) { win = w; winAt = Date.now(); drawWin(); }
+export function closeWin() { win = null; $('gWin').hidden = true; }
+const btn = (text, fn, cls = '') => { const b = document.createElement('button'); b.textContent = text; b.className = cls; b.disabled = !fn; b.onclick = fn; return b; };
+const col = (title, ...kids) => { const d = document.createElement('div'), h = document.createElement('em'); d.className = 'winCol'; h.textContent = title; d.append(h, ...kids); return d; };
+function drawWin() {
+  if (win && win.it && !G.inv.includes(win.it)) win = null;   // 팔았거나 착용했다
+  $('gWin').hidden = !win; if (!win) return;
+  const { it } = win, now = G.eq[sel], slot = PLACES.find(p => p.id === sel).slot, foot = document.createElement('div'), cols = document.createElement('div'); foot.className = 'gb'; cols.className = 'winCols';
+  if (it) {
+    const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
+    if (same.length > 1) for (const p of same) { const b = btn(p.name, () => { sel = p.id; drawWin(); }); b.setAttribute('aria-pressed', p.id === sel); pick.append(b); }
+    cols.append(col('고른 장비', card(it, diffHtml(it, preview(), sel))), col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다'), ...(same.length > 1 ? [pick] : [])));
+    foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn('잠김') : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), lockBtn(it));
+  } else {
+    const n = G.inv.filter(x => x.slot === slot).length;
+    cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox()));
+    foot.append(btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
+  }
+  foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(cols, foot);
+}
+function enhBox() {
+  const n = G.enh[sel], cap = ENH.cap(G.lv), full = n >= cap, pc = (v) => Math.round(v * ENH.per * 100) + '%', e = document.createElement('div'); e.className = 'enh';
+  e.innerHTML = `<div><b>${placeName(sel)} +${n}</b><em>한도 +${cap}</em></div><small>낀 장비의 기본 수치 +${pc(n)}${full ? '' : ` → <i class="up">+${pc(n + 1)}</i>`}. 장비를 바꿔도 남습니다.</small><small class="have">가진 강화석 <b>${num(G.bag.stone)}개</b></small>`;
+  e.append(btn(full ? `Lv.${(cap + 1) * ENH.every}에 +${cap + 1} 열림` : `강화 (강화석 ${enhCost(sel)}개)`, canEnhance(sel) ? () => enhance(sel) : null, 'main')); return e;
 }
 export function gearPane() {
-  for (const b of $('gOnly').children) b.setAttribute('aria-pressed', b.dataset.s === only);
-  $('worn').replaceChildren(...GEAR_SLOTS.map(s => G.eq[s] ? card(G.eq[s], []) : none(`${SLOT[s]} 없음`)));
+  for (const b of $('gOnly').children) b.setAttribute('aria-pressed', !b.dataset.s === all);
+  const slot = PLACES.find(p => p.id === sel).slot, only = all ? '' : slot;
+  $('worn').replaceChildren(drawBody(), ...PLACES.map(tile));
+  $('gOnly').children[1].textContent = `${SLOT[slot]}만`;
   $('invLabel').textContent = `가방 ${G.inv.length}/${GEAR.bagMax}`;
-  const stats = preview(), list = G.inv.filter(it => !only || it.slot === only).sort((a, b) => b.g - a.g || power(b) - power(a));
-  $('inv').replaceChildren(...(list.length ? list.map(it => {
-    const now = power(G.eq[it.slot]), up = power(it) > now;
-    return card(it, [['착용', () => wear(it)], it.lock ? ['잠김', null] : [`판매 ${num(sellPrice(it))} G`, () => sell(it)]], up ? ' <i class="up">▲ 더 강함</i>' : '', diffHtml(it, stats));
-  }) : [none(only && G.inv.length ? `가방에 ${SLOT[only]}가 없습니다` : '두목과 보스를 잡으면 장비가 나옵니다')]));
+  const list = G.inv.filter(it => !only || it.slot === only).sort((a, b) => b.g - a.g || power(b) - power(a)), blank = () => { const d = document.createElement('div'); d.className = 'cell'; return d; };
+  $('inv').replaceChildren(...list.map(cell), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank));
+  drawWin();
   $('sellWeak').disabled = !weakItems().length;
 }
 let dropT = 0;
 export function showDrop(it, note) {
   const el = $('drop'), my = it.g === MYTHIC; el.className = 'drop' + (my ? ' mythDrop' : ''); el.style.setProperty('--g', GRADES[it.g].col);
-  el.innerHTML = `<em>${GRADES[it.g].name}</em>${gradeName(it)}<small>${mainText(it)}</small>${it.slot === 'acc' && it.opts.length ? `<small>${optText(it)}</small>` : ''}${fxHtml(it)}${note ? `<small>${note}</small>` : ''}`;
+  el.innerHTML = `<em>${GRADES[it.g].name}</em>${gradeName(it)}<small>${mainText(it)}</small>${isAcc(it.slot) && it.opts.length ? `<small>${optText(it)}</small>` : ''}${fxHtml(it)}${note ? `<small>${note}</small>` : ''}`;
   el.hidden = false; clearTimeout(dropT); dropT = setTimeout(() => { el.hidden = true; }, my ? 6000 : 3200);
   if (my) { const f = $('flash'); f.hidden = false; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; setTimeout(() => { f.hidden = true; }, 1200); }
 }

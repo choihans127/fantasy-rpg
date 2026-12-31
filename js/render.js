@@ -1,7 +1,7 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { G } from './game.js';
 import { iso, N, TW, TH } from './world.js';
-import { draw, heroKey, topOf, hasArt, needArt } from './sprites.js';
+import { draw, heroKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraBuff, marks, ailments } from './fx.js';
 import { MYTHIC, GRADES, ELEMENTS } from './data.js';
@@ -65,7 +65,7 @@ export function render() {
       shadow(x, y, 10 * sc);
       if (sc > 2 && m.x + m.y > h.x + h.y && Math.hypot(m.x - h.x, m.y - h.y) < 2.2) ctx.globalAlpha = 0.7;   // 큰 보스가 내 캐릭터를 가리면 비쳐 보이게
       const key = 'mon:' + m.art + (m.def2 ? ':boss' : m.boss ? ':mini' : ''), hi = topOf(key), fly = hi === null ? m.fly * sc : m.fly * 0.5, hitT = m.cdm - m.acd;   // 때린 직후와 기술 준비 중에는 공격 동작
-      draw(ctx, key, { back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 }, x, y - fly, m.flip, sc, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
+      draw(ctx, key, { lap: m.lap, back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 }, x, y - fly, m.flip, sc, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
       const top = y - (hi ?? (m.art === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
       ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
       ctx.fillStyle = m.boss ? '#f0c24b' : '#e0524a'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(0, Math.round(bw * m.hp / m.max)), 2);
@@ -80,13 +80,13 @@ export function render() {
     if (h.buffs.length) auraBuff(ctx, x, y, G.time, '#ffd060');
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
-    draw(ctx, heroKey(G.cls, G.job, G.adv), { arm: lookOf(G.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
+    draw(ctx, heroKey(G.cls, G.job, G.tier), { arm: lookOf(G.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (myth) mythOrbs(x, y, G.time, true);
   } });
   if (pal && !h.dead && G.fairy.own[pal.id]) {   // 페어리: 등급이 높을수록 둘레에 빛 조각이 많다
-    const p = pal, g = G.fairy.own[p.id][0], key = `fairy:${p.id}:${g}`; needArt(key);
+    const p = pal, g = G.fairy.own[p.id][0], key = `fairy:${p.id}:${g}`;
     if (hasArt(key)) list.push({ d: p.x + p.y, f: () => {
       const [x, y] = P(p.x, p.y), z = y - 13 + Math.sin(G.time * 2.6) * 1.8; shadow(x, y, 6);
       for (let i = 0; i < 2 + g * 2; i++) { const k = (G.time * 0.6 + i * 0.37) % 1; ctx.globalAlpha = 0.9 * (1 - k); ctx.fillStyle = i % 3 ? ELEMENTS[p.id].col : g > 1 ? GRADES[g].col : '#fff'; ctx.fillRect(Math.round((x + Math.sin(i * 5.3 + G.time) * (6 + g)) * 2) / 2, Math.round((z + 2 - k * 6 + (i % 4) * 2.5 - 8) * 2) / 2, i % 2 ? 0.5 : 1, i % 2 ? 0.5 : 1); }

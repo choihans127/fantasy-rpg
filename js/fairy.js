@@ -21,6 +21,7 @@ export function raiseGrade(id) {
 }
 
 /* ----- 따라다니기와 공격 ----- */
+export const resetFairy = () => { pal = null; };   // 캐릭터를 바꿀 때
 export let pal = null;   // 화면에 떠 있는 페어리 { id, x, y, acd, swing, flip, back }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export function fairyTick(dt) {

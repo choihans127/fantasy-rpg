@@ -1,7 +1,13 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
 import { newGems, newFairy } from './data.js';
-import { shopItem, addSpecial, toJobWeapon } from './items.js';
-const KEY = 'fantasy-rpg-save', VERSION = 11;
+import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
+const KEY = 'fantasy-rpg-save', VERSION = 13;
+// 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
+const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
+function splitGear(it) {
+  for (const [a, b] of RENAME[it.slot] || []) if (it.name.endsWith(a)) it.name = it.name.slice(0, -a.length) + b;
+  if (it.slot === 'acc') it.slot = it.name.endsWith('귀걸이') ? 'ear' : 'ring';
+}
 const MIGRATE = {
   // 1 → 2: 골드 강화를 없애고 레벨업 포인트로 바꿈. 지금 레벨만큼 포인트를 돌려준다.
   1: (s) => { const { up, ...r } = s; return { ...r, v: 2, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: (s.lv - 1) * 5 }; },
@@ -24,19 +30,40 @@ const MIGRATE = {
   8: (s) => ({ ...s, v: 9, tower: 0 }),
   // 9 → 10: 요일 던전. 속성석, 속성 힘, 던전 기록 추가
   9: (s) => ({ ...s, v: 10, gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' } }),
-  // 10 → 11: 페어리 추가
-  10: (s) => ({ ...s, v: 11, fairy: newFairy() }),
+  // 10 → 11: 장비 칸을 11개로 늘리고 칸 강화와 강화석을 추가. 가진 장비의 등급, 수치, 옵션, 잠금은 그대로 둔다
+  10: (s) => {
+    const { acc, ...eq } = s.eq;
+    for (const it of [eq.weapon, acc, ...s.inv]) if (it) splitGear(it);
+    return { ...s, v: 11, eq: { ...newEq(), ...eq, ...(acc ? { [acc.slot + 1]: acc } : {}) }, enh: newEnh(), bag: { ...s.bag, stone: s.bag.stone || 0 } };
+  },
+  // 11 → 12: 전직을 20·50·80·120레벨의 1~4차로 바꿈. 처음 직업의 스킬 id는 1x에서 0x로 옮긴다.
+  // 이미 갈래를 고른 캐릭터는 레벨이 모자라도 갈래와 차수, 배운 스킬을 그대로 두고, 건너뛴 1차의 스킬포인트 3을 준다.
+  11: ({ adv, ...s }) => {
+    const id = (k) => k && k.replace(/^1/, '0'), own = s.job >= 0;
+    return { ...s, v: 12, tier: own ? 2 + adv : 0, sk: Object.fromEntries(Object.entries(s.sk).map(([k, n]) => [id(k), n])), bar: s.bar.map(id), sp: s.sp + (own ? 3 : 0) };
+  },
+  // 12 → 13: 페어리 추가
+  12: (s) => ({ ...s, v: 13, fairy: newFairy() }),
 };
-const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'inv', 'hunt', 'bag', 'job', 'adv', 'sk', 'sp', 'bar', 'tower', 'gem', 'elem', 'dg', 'fairy'];
+const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'gem', 'elem', 'dg', 'fairy'];
 
-export function load() {
+/* ----- 캐릭터 칸 -----
+   칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */
+export const SLOT_MAX = 4;
+const NOW = 'fantasy-rpg-slot', keyOf = (i) => i ? `${KEY}-${i + 1}` : KEY;
+let slot = 0; try { slot = Math.min(SLOT_MAX - 1, Math.max(0, +localStorage.getItem(NOW) || 0)); } catch { /* 저장 불가 환경 */ }
+export const slotNow = () => slot;   // 지금 플레이하는 칸
+export function useSlotNo(i) { slot = i; try { localStorage.setItem(NOW, i); } catch { /* 저장 불가 환경 */ } }
+export const slots = () => Array.from({ length: SLOT_MAX }, (_, i) => load(i));   // 칸마다 저장된 캐릭터. 빈칸은 null
+
+export function load(i = slot) {
   try {
-    let s = JSON.parse(localStorage.getItem(KEY)); if (!s || !s.cls) return null;
+    let s = JSON.parse(localStorage.getItem(keyOf(i))); if (!s || !s.cls) return null;
     for (let v = s.v || 1; v < VERSION; v++) s = MIGRATE[v](s);
     return s;
   } catch { return null; }
 }
 export function save(G) {
-  try { const s = { v: VERSION, t: Date.now() }; for (const k of FIELDS) s[k] = G[k]; localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* 저장 불가 환경 */ }
+  try { const s = { v: VERSION, t: Date.now() }; for (const k of FIELDS) s[k] = G[k]; localStorage.setItem(keyOf(slot), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ }
 }
-export function wipe() { try { localStorage.removeItem(KEY); } catch { /* 무시 */ } }
+export function wipe(i = slot) { try { localStorage.removeItem(keyOf(i)); } catch { /* 무시 */ } }

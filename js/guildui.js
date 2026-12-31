@@ -4,7 +4,7 @@ import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, REGIONS, REGION_EL, fairyN
 import { labLv, labCost } from './guild.js';
 import { fairyOpen, fairyOf, maxLv, callFairy, takeFairy, lvCost, raiseLv, gradeNeed, raiseGrade } from './fairy.js';
 import { gemHave, mergeGems } from './dungeon.js';
-import { needArt, draw } from './sprites.js';
+import { getArt, draw } from './sprites.js';
 import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +15,7 @@ const node = (tag, cls, html = '') => { const e = document.createElement(tag); e
 const btn = (html, can, fn, cls = '') => { const b = node('button', cls, html); b.disabled = !can; b.onclick = () => { if (fn() !== false) save(G); }; return b; };   // 골드를 쓰면 바로 저장한다. 길드 연구는 따로 저장되어 어긋나면 안 된다
 
 export function initGuild() { for (const b of $('uSeg').children) b.onclick = () => { view = b.dataset.v; guildPane(); $('paneGuild').scrollTop = 0; }; }
+export const resetGuild = () => { view = 'Lab'; pick = 'fire'; };   // 캐릭터를 바꿀 때
 export function guildPane() {
   for (const b of $('uSeg').children) { const on = b.dataset.v === view; b.setAttribute('aria-pressed', on); $('u' + b.dataset.v).hidden = !on; }
   VIEWS[view]($('u' + view));
@@ -36,7 +37,7 @@ function labPane(box) {
 }
 
 /* ----- 페어리 ----- */
-const face = (cv, id, g, dim) => { cv.width = 48; cv.height = 42; const key = `fairy:${id}:${g}`; needArt(key).then(() => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.scale(2, 2);   // 그림 한 칸이 게임에서는 절반 크기라 두 배로 그리면 도트가 맞는다
+const face = (cv, id, g, dim) => { cv.width = 48; cv.height = 42; const key = `fairy:${id}:${g}`; getArt(key).then(() => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.scale(2, 2);   // 그림 한 칸이 게임에서는 절반 크기라 두 배로 그리면 도트가 맞는다
   if (dim) c.filter = 'brightness(.25)'; draw(c, key, { t: 0 }, 12, 20); }); };
 const help = (id, g) => FAIRIES[id].text.replace('#', id === 'wind' || id === 'earth' ? FAIRIES[id].v[g] : pc(FAIRIES[id].v[g]));
 const el = (id) => `<b style="color:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;

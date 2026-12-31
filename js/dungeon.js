@@ -38,6 +38,7 @@ function spec(D, quiet) {   // quiet: 돌파 알림이 바로 앞에 떠 있어 
 /* ----- 자동으로 이어 돌기 ----- */
 let queue = null;   // 도는 중인 던전 id. 'all'이면 오늘 열린 던전을 차례로 모두
 const nextOf = () => queue ? DUNGEONS.find(D => (queue === 'all' || queue === D.id) && !quit.has(D.id) && triesLeft(D)) : null;
+export function resetDungeon() { queue = null; cap = {}; quit.clear(); }   // 캐릭터를 바꾸면 앞 캐릭터가 돌던 던전을 잇지 않는다
 const finish = () => { if (queue === 'all') emit('dungeonDone'); queue = null; };
 export function startDungeon(id = 'all') {
   if (!dungeonOpen() || G.run || G.hero.dead) return false;
