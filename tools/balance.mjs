@@ -118,3 +118,8 @@ for (const [id, c] of Object.entries(CLASSES)) for (const L of [10, 30, 60]) {
 }
 console.log('\n칸 강화: 레벨별 한도와 11칸을 모두 한도까지 올리는 데 드는 강화석');
 console.log([20, 40, 60, 80, 100, 120].map(L => { let n = 0; for (let i = 1; i <= ENH.cap(L); i++) n += ENH.cost(i); return `Lv.${L} +${ENH.cap(L)} ${n * PLACES.length}개`; }).join('  '));
+// 길드 연구소와 페어리: 끝까지 올리는 데 드는 골드. 자동 사냥으로 버는 골드는 처음부터 더해 대략 30레벨 2만, 50레벨 7만, 80레벨 59만, 100레벨 280만, 120레벨 1,000만(node tools/pace.cjs의 G)
+import { LAB, FAIRY, fairyMul } from '../js/data.js';
+{ const sum = (f, n) => Array.from({ length: n }, (_, i) => f(i + 1)).reduce((a, b) => a + b, 0), man = (v) => Math.round(v / 1000) / 10 + '만';
+  console.log('\n연구 하나의 누적 골드: ' + [5, 10, 15, 20, 25, 30].map(n => `${n}단계 ${man(sum(LAB.cost, n))}`).join('  '));
+  console.log('페어리 하나의 누적 골드(등급 포함) / 한 번 공격의 배율: ' + FAIRY.hit.map((_, g) => { const L = (g + 1) * FAIRY.perG; return `Lv.${L} ${man(sum(n => n < 2 ? 0 : FAIRY.cost(n), L) + FAIRY.up.gold.slice(0, g).reduce((a, b) => a + b, 0))} ×${fairyMul(g, L).toFixed(2)}`; }).join('  ')); }
