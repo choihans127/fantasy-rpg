@@ -53,7 +53,7 @@ const PLACES_OF = {
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
     const day = v === 'day', tabs = [['일일 임무', 'day', day], ['업적', 'feat', !day]];
     return day ? { title: '일일 임무', sub: '캐릭터마다 하루 한 번', tabs, lines: [], steps: [...DAILY.list.map(Q => [questText(Q, Q.n), prizeText(Q.r, G.lv)]), ['모두 끝내면', prizeText(DAILY.all, G.lv)]], note: '장비는 나오지 않습니다. 골드는 받을 때의 레벨을 따릅니다.' }
-      : { title: '업적', sub: '네 캐릭터가 함께 쌓음', tabs, lines: [], steps: FEAT.list.flatMap(F => F.at.map((n, i) => [questText(F, n), prizeText(featPrize(F, i), G.lv)])), note: '장비는 나오지 않습니다. 강화석과 골드는 캐릭터 모두가 받고, 레이드 조각은 함께 씁니다. 골드는 받는 캐릭터의 레벨을 따릅니다.' };
+      : { title: '업적', sub: '모든 캐릭터가 함께 쌓음', tabs, lines: [], steps: FEAT.list.flatMap(F => F.at.map((n, i) => [questText(F, n), prizeText(featPrize(F, i), G.lv)])), note: '장비는 나오지 않습니다. 강화석과 골드는 캐릭터 모두가 받고, 레이드 조각은 함께 씁니다. 골드는 받는 캐릭터의 레벨을 따릅니다.' };
   } },
 };
 

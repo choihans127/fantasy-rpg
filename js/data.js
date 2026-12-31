@@ -1022,7 +1022,7 @@ export const DUNGEONS = [
 export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화 스킬이 동료에게 가는 비율
 // 저장된 캐릭터를 불러 모아 싸운다. 보스는 월요일마다 RAID_BOSSES 순서로 바뀌고, 한 주에 한 번 이길 수 있다. 지는 것은 횟수에 들지 않는다
 export const RAID = {
-  lv: 50, min: 2,                 // 참가할 수 있는 레벨과 가장 적은 인원
+  lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
   tiers: [50, 60, 70, 80, 90, 100, 110, 120],   // 고를 수 있는 난이도 = 보스 레벨
   limit: 180, hp: (lv) => 135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013, atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율
   gold: 60, stone: (lv) => 30 + (lv - 50), gear: [0, 0, 50, 32, 15, 3],   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석, 자기 직업 장비 하나의 등급 비율
@@ -1108,8 +1108,30 @@ export const fairyMul = (g, lv) => FAIRY.hit[g] * (1 + FAIRY.hitLv * (lv - 1));
 export const bigAt = (id, g) => Object.fromEntries(Object.entries(FAIRIES[id].big).map(([k, v]) => [k, Array.isArray(v) ? v[g] : v]));   // 그 등급의 큰 기술
 export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니는 속성, own: 속성 → [등급, 레벨]
 
+/* ===== 몬스터 도감 ===== */
+// 많이 잡을수록 단계가 오르고, 단계마다 능력이 조금씩 영구히 오른다. 모든 캐릭터가 함께 쌓고 함께 받는다(저장: js/codex.js)
+// at: 종류마다 단계가 오르는 처치 수. 셋째 줄부터 던전 몬스터, 던전 보스, 레이드 보스 / gain: 자리마다 한 단계에 오르는 능력 [수치 이름, 더하는 방식, 값, 이름]
+// 모두 채우면 공격력 16%, 체력 15.5%, 방어력과 치명타 피해 12%, 골드 7%, 경험치 3.5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
+// 걸리는 시간: 이미 센 캐릭터가 한 지역에서 자동 사냥하면 몬스터 셋을 끝까지 채우는 데 1시간쯤, 보스는 20분쯤
+// away: 자리를 비운 동안 6초에 한 마리씩 잡은 것 중 도감에 세는 비율(골드와 경험치도 절반만 받는다). seed: 도감이 생기기 전에 지나온 지역마다 몬스터 종류별로 쳐 주는 처치 수(보스는 1)
+export const CODEX = {
+  away: 0.5, seed: 10,
+  at: { mon: [10, 50, 200, 800, 2500], boss: [1, 5, 20, 60, 150], dmon: [10, 30, 80, 160, 300], dboss: [1, 3, 8, 16, 30], raid: [1, 2, 3, 4, 5] },
+  gain: { mon: [['atk', 'pct', 0.001, '공격력'], ['hp', 'pct', 0.001, '체력'], ['def', 'pct', 0.001, '방어력']], boss: [['cdmg', 'flat', 0.001, '치명타 피해']],
+    dmon: [['gold', 'flat', 0.002, '골드'], ['exp', 'flat', 0.001, '경험치']], dboss: [['hp', 'pct', 0.001, '체력']], raid: [['atk', 'pct', 0.002, '공격력']] },
+};
+// 도감의 쪽: 지역, 던전, 레이드. 지역과 던전을 새로 더하면 저절로 들어온다. list의 id가 처치 수를 저장하는 이름이라 순서를 바꾸면 기록이 섞인다(보스는 'b지역 번호')
+const inBook = (id, type, i, o, B) => ({ id, type, gain: CODEX.gain[type][i % CODEX.gain[type].length], name: o.name, art: `mon:${B ? `${B.art || MONSTERS[B.kind].art}:boss` : o.art}`, tint: o.hue || o.tint });
+export const CODEX_PAGES = [
+  ...REGIONS.map((R, i) => ({ id: 'z' + i, tab: 'z' + Math.floor(i / 6), name: R.name, lv: i * BOSS_EVERY + 1, boss: (i + 1) * BOSS_EVERY, list: [...R.mons.map((k, n) => inBook(k, 'mon', n, MONSTERS[k])), inBook('b' + i, 'boss', 0, BOSSES[i], BOSSES[i])] })),
+  ...DUNGEONS.map(D => ({ id: D.id, tab: 'Dungeon', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
+  { id: 'raid', tab: 'Raid', name: '주간 레이드', list: RAID_BOSSES.map(B => inBook('r-' + B.set, 'raid', 0, B, B)) },
+];
+const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
+export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 두목은 그 종류로 센다
+
 /* ===== 일일 임무와 업적 ===== */
-// 보상 r: gold 내 레벨 몬스터 n마리 몫의 골드, stone 강화석, hp·mp 물약, frag 레이드 조각(네 캐릭터 공용이라 한 번만 준다)
+// 보상 r: gold 내 레벨 몬스터 n마리 몫의 골드, stone 강화석, hp·mp 물약, frag 레이드 조각(모든 캐릭터 공용이라 한 번만 준다)
 // 일일 임무: 캐릭터마다 따로, 휴대폰 시각 자정에 새로 시작한다. n: 목표, lv: 열리는 레벨. id는 game.js의 tally가 세는 이름이다
 // 하루에 모두 받는 강화석(15개)은 강화석 던전 하루 몫의 절반쯤으로 맞췄다
 export const DAILY = {
@@ -1124,7 +1146,7 @@ export const DAILY = {
   all: { gold: 80, stone: 5 },   // 열린 임무를 모두 끝내면
 };
 // 업적: 모든 캐릭터가 함께 쌓고, 강화석과 골드는 받을 때 있는 캐릭터 모두에게 준다. at: 단계마다의 목표
-// 앞의 여덟은 가장 높은 기록, 나머지는 지금까지 센 수(js/feats.js). 단계 보상은 FEAT.stone이나 FEAT.gold의 같은 순서 값이고, frag가 있으면 레이드 조각을 더 준다
+// 앞의 아홉은 가장 높은 기록, 나머지는 지금까지 센 수(js/feats.js). 단계 보상은 FEAT.stone이나 FEAT.gold의 같은 순서 값이고, frag가 있으면 레이드 조각을 더 준다
 // title: [칭호 이름, 받는 단계, 고르면 오르는 능력]. 얻은 칭호는 모든 캐릭터가 쓸 수 있고, 캐릭터마다 하나를 골라 머리 위에 단다
 // 새 종류의 보상(의상 등)은 featPrize에 값을 더하고, 주는 방법을 js/quest.js의 ONCE에, 적는 글을 js/questui.js의 prizeText에 더한다. 일일 임무의 r과 all에도 같은 종류를 쓸 수 있다
 export const FEAT = {
@@ -1138,6 +1160,7 @@ export const FEAT = {
     { id: 'enh', name: '장인의 손길', text: '한 캐릭터의 장비 칸 강화 합계 +#', at: [10, 40, 90, 150, 220], r: 'gold', title: ['무쇠를 다루는 손', 3, [['def', 'pct', 0.05]]] },
     { id: 'lab', name: '학자의 등불', text: '길드 연구 합계 #단계', at: [5, 20, 50, 100, 180], r: 'gold', title: ['꺼지지 않는 등불', 3, [['cdmg', 'flat', 0.05]]] },
     { id: 'fairy', name: '페어리의 벗', text: '# 페어리 키우기', at: [2, 3, 4, 5, 6], word: (n) => GRADES[n - 1].name, r: 'gold', title: ['페어리의 벗', 3, [['mpr', 'flat', 0.1]]] },   // 등급 번호 + 1. 0은 아직 없음
+    { id: 'codex', name: '걸어 다니는 도감', text: '몬스터 도감 단계 합계 #', at: [20, 80, 180, 320, 500], r: 'gold', title: ['모든 것을 본 눈', 3, [['crit', 'flat', 0.02]]] },
     { id: 'crew', name: '네 개의 깃발', text: `레벨 ${RAID.lv} 이상 캐릭터 #명`, at: [1, 2, 3, 4], r: 'gold', frag: [0, 2, 3, 5], title: ['네 깃발의 주인', 4, [['hp', 'pct', 0.05]]] },
     { id: 'kill', name: '사냥꾼', text: '몬스터 #마리 처치', at: [1000, 5000, 20000, 60000, 150000], r: 'stone', title: ['들판의 사냥꾼', 3, [['crit', 'flat', 0.02]]] },
     { id: 'boss', name: '우두머리 사냥꾼', text: '두목이나 보스 #마리 처치', at: [20, 100, 300, 800, 2000], r: 'stone', title: ['우두머리의 천적', 3, [['cdmg', 'flat', 0.06]]] },

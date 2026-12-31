@@ -9,6 +9,7 @@ import { fairyTick } from './fairy.js';
 import { autoTick, resetAuto } from './auto.js';
 import { resetQuest, questTick, questEvent } from './quest.js';
 import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
+import { saveCodex } from './codex.js';
 import { saveFile, openFile } from './backup.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
@@ -22,6 +23,7 @@ new ResizeObserver(fit).observe(app); fit();
 // 지금 싸우는 곳과 다음 지역의 그림을 받아 둔다. 탑과 던전에 있는 동안에는 돌아갈 사냥터의 그림도 남긴다
 let artAt = '';
 const art = (stage, R) => { const k = (R ? R.key + R.lv : '') + '/' + Math.floor((stage - 1) / 5); if (k === artAt) return; artAt = k; return R ? useArt(artOfRun(R), artOf(stage)) : useArt(artOf(stage), artOf(stage + 5)); };
+const keep = () => { save(G); saveCodex(); };
 let running = false, looping = false, last = 0, saveT = 0;
 function begin({ gift, ...data }, away) {
   start(data);
@@ -29,8 +31,8 @@ function begin({ gift, ...data }, away) {
   if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
   const n = newResets(); if (n) setTimeout(() => resetToast(n), 300 + (away >= 60 ? 4100 : 0) + (gift ? 5100 : 0));
   resetDungeon(); resetAuto(); initTrial(); resetQuest();
-  initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { save(G); return saveFile(); }, onImport: importFile });
-  running = true; save(G); if (!looping) { looping = true; requestAnimationFrame(loop); }
+  initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { keep(); return saveFile(); }, onImport: importFile });
+  running = true; keep(); if (!looping) { looping = true; requestAnimationFrame(loop); }
 }
 const tell = (msg) => document.getElementById('toast').hidden && (toast(msg, msg.includes('\n') ? 3.4 : 1.8), true);   // 다른 알림이 떠 있으면 기다린다
 const resetToast = (n) => toast(`스킬 초기화권 ${n}장을 받았습니다\n메뉴의 스킬 탭에서 쓸 수 있습니다`, 4);
@@ -63,11 +65,11 @@ function loop(t) {
     const n = newResets(); if (n) resetToast(n);
     G.events.length = 0; hud();
   }
-  saveT += dt; if (saveT > 5) { saveT = 0; save(G); }
+  saveT += dt; if (saveT > 5) { saveT = 0; keep(); }
   requestAnimationFrame(loop);
 }
-document.addEventListener('visibilitychange', () => { if (running && document.hidden) save(G); });
-addEventListener('pagehide', () => { if (running) save(G); });
+document.addEventListener('visibilitychange', () => { if (running && document.hidden) keep(); });
+addEventListener('pagehide', () => { if (running) keep(); });
 // 던전·탑·레이드, 두목전은 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
 initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 

@@ -32,7 +32,7 @@ export function featPane(box) {
     list.append(card(F.name, `${g}/${max}단계`, `${questText(F, F.at[i])}${F.word || end ? '' : ` · 지금 <em>${num(v)}</em>`}`, v, F.at[i], end ? '모든 단계를 이뤘습니다' : prizeText(featPrize(F, i), G.lv), btn(end ? '완료' : r ? r > 1 ? `받기 (${r})` : '받기' : '진행 중', r ? go(F.id) : null), end));
   }
   box.replaceChildren(top(`<b>업적 ${sum}/${all}</b><small>${k ? `모든 캐릭터 <em>${up(k)}</em>` : '아직 효과가 없습니다'}${next <= all ? ` · ${next}개를 받으면 ${up(k + 1)}` : ''}</small>`, btn(n ? `모두 받기 (${n})` : '받을 보상 없음', n ? go() : null)), list,
-    node('p', 'tNote', '업적은 네 캐릭터가 함께 쌓습니다. 강화석과 골드는 지금 있는 캐릭터 모두가 저마다 받고, 레이드 조각은 함께 씁니다. 캐릭터를 지워도 업적은 남습니다.'));
+    node('p', 'tNote', '업적은 모든 캐릭터가 함께 쌓습니다. 강화석과 골드는 지금 있는 캐릭터 모두가 저마다 받고, 레이드 조각은 함께 씁니다. 캐릭터를 지워도 업적은 남습니다.'));
 }
 // 칭호: 얻은 것 중 하나를 골라 단다. 얻은 칭호는 모든 캐릭터가 쓴다
 let titleKey = '';

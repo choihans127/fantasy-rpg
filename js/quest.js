@@ -3,6 +3,7 @@ import { G, tally, relab, wearTitle, reward, emit } from './game.js';
 import { DAILY, FEAT, RAID, SET_GRADE, featPrize, monStat, newDay } from './data.js';
 import { feats, total, record, featVal, featGot, saveFeats } from './feats.js';
 import { lab } from './guild.js';
+import { ENTRIES, lvOf } from './codex.js';
 import { today } from './dungeon.js';
 import { give, addFrag, raid } from './raid.js';
 import { slots, slotNow, save } from './save.js';
@@ -65,7 +66,7 @@ function seed(all) {
 let rest = 0, nextAt = 0, told = 0, dayTold = 0, news = [];   // rest: 쉬는 캐릭터 중 레이드에 나갈 수 있는 수, told: 이미 알린 업적 단계, dayTold: 이미 알린 임무, news: 차례를 기다리는 알림
 const reached = () => FEAT.list.reduce((a, F) => a + featAt(F), 0), dones = () => DAILY.list.filter(dayDone).length;
 function check() {
-  look(G); record('crew', rest + (G.lv >= RAID.lv ? 1 : 0)); record('lab', Object.values(lab).reduce((a, b) => a + b, 0));
+  look(G); record('crew', rest + (G.lv >= RAID.lv ? 1 : 0)); record('lab', Object.values(lab).reduce((a, b) => a + b, 0)); record('codex', ENTRIES.reduce((a, e) => a + lvOf(e), 0));
 }
 export function resetQuest() {   // 캐릭터를 시작하거나 바꿀 때
   const all = slots().map((s, i) => i === slotNow() ? G : s), others = all.filter((s, i) => s && i !== slotNow());
