@@ -2,14 +2,15 @@
 import { G, leaveRun } from './game.js';
 import { TOWER, GRADES, MONSTERS, regionOf, bossOf, towerLv, towerBoss, towerReward } from './data.js';
 import { startTower, towerOpen } from './tower.js';
-import { dungeonPane, dungeonEvent } from './dungeonui.js';
+import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
 import { stopDungeon } from './dungeon.js';
+import { huntPane } from './huntui.js';
 import { toast, closeMenu } from './ui.js';
 import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const VIEWS = { Tower: towerPane, Dungeon: dungeonPane };
+const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Hunt: huntPane };
 let view = 'Dungeon';
 
 export function initTrial() {
@@ -18,6 +19,7 @@ export function initTrial() {
 }
 export function trialPane() {
   for (const b of $('tSeg').children) { const on = b.dataset.v === view; b.setAttribute('aria-pressed', on); $('t' + b.dataset.v).hidden = !on; }
+  const n = dungeonLeft(); $('tSeg').querySelector('[data-v=Dungeon]').textContent = n ? `요일 던전 · ${n}번 남음` : '요일 던전'; $('tSeg').querySelector('[data-v=Tower]').textContent = G.tower ? `무한의 탑 · ${G.tower}층` : '무한의 탑';
   VIEWS[view]($('t' + view));
 }
 // 매 프레임: 남은 적과 남은 시간

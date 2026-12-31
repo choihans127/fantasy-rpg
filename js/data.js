@@ -649,10 +649,12 @@ export const REGION_EL = {
 };
 export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으면 undefined(약점 없음)
 // 속성 힘: 속성석으로 올린다. 그 속성에 약한 몬스터에게 주는 피해가 단계마다 up만큼 는다
-export const ELEM = { max: 10, up: 0.02, cost: (next) => 3 * next };
+// 속성석은 1~5등급. 속성 힘은 per단계마다 한 등급 높은 속성석이 든다(1~2단계 1등급, …, 9~10단계 5등급). 낮은 등급 merge개는 위 등급 1개와 같다
+export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
+export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
-export const DUNGEON = { lv: 20, stepLv: 5, hp: 1.3, atk: 1.1, tries: { day: 3, sun: 1, stone: 2 }, count: 20, limit: 180, exp: 20, expCap: 0.1, gold: 40, gem: (lv) => 5 + Math.floor(lv / 20), stone: (lv) => 8 + Math.floor(lv / 10) };
+export const DUNGEON = { lv: 20, stepLv: 5, hp: 1.3, atk: 1.1, tries: { day: 3, sun: 1, stone: 2 }, count: 20, limit: 180, exp: 20, expCap: 0.1, gold: 40, gem: (step) => 5 + (step - 1) % 4, gemGrade: (step) => Math.min(ELEM.grades, 1 + Math.floor((step - 1) / 4)), stone: (lv) => 8 + Math.floor(lv / 10) };
 Object.assign(MONSTERS, {
   dFire1: { name: '불꽃 정령', art: 'wisp', tint: '#ff8a3a', hp: 0.85, atk: 0.9, spd: 1.8, fly: 6, shot: { r: 3.6, col: '#ffb060' } },
   dFire2: { name: '화로 임프', art: 'imp', tint: '#d8402a', hp: 1.0, atk: 1.1, spd: 2.2 },

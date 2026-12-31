@@ -21,7 +21,7 @@ export function stepOf(D) {
   return Math.max(1, Math.min(cap[D.id] ?? Infinity, Math.max(fit, (G.dg.best[D.id] || 0) + 1)));
 }
 export function dungeonReward(D, step) {   // 골드와 경험치는 내 레벨까지만 쳐 준다
-  const lv = stepLv(step), m = monStat(Math.min(lv, G.lv)); return { gold: Math.round(m.gold * DUNGEON.gold), exp: Math.round(Math.min(m.exp * DUNGEON.exp, expNeed(G.lv) * DUNGEON.expCap)), n: D.id === 'stone' ? DUNGEON.stone(lv) : DUNGEON.gem(lv) };
+  const lv = stepLv(step), m = monStat(Math.min(lv, G.lv)); return { gold: Math.round(m.gold * DUNGEON.gold), exp: Math.round(Math.min(m.exp * DUNGEON.exp, expNeed(G.lv) * DUNGEON.expCap)), n: D.id === 'stone' ? DUNGEON.stone(lv) : DUNGEON.gem(step), g: D.id === 'stone' ? 0 : DUNGEON.gemGrade(step) };   // g: 속성석 등급
 }
 function spec(D, quiet) {   // quiet: 돌파 알림이 바로 앞에 떠 있어 시작을 따로 알리지 않는다
   const step = stepOf(D), lv = stepLv(step); if (!quiet) emit('dungeonStart', { D, step });
@@ -29,7 +29,7 @@ function spec(D, quiet) {   // quiet: 돌파 알림이 바로 앞에 떠 있어 
     mons: D.mons, count: DUNGEON.count, boss: D.boss, late: true, limit: DUNGEON.limit, loot: false,
     clear: () => {
       const r = dungeonReward(D, step), n = usedToday(); n[D.id] = (n[D.id] || 0) + 1; G.dg.best[D.id] = Math.max(G.dg.best[D.id] || 0, step);
-      if (D.id === 'stone') G.bag.stone = (G.bag.stone || 0) + r.n; else G.gem[D.id] += r.n;
+      if (D.id === 'stone') G.bag.stone = (G.bag.stone || 0) + r.n; else G.gem[D.id][r.g - 1] += r.n;
       emit('dungeonClear', { D, step, ...r }); reward({ gold: r.gold, exp: r.exp }); refill(1);
       const next = nextOf(); if (!next) finish(); return next && spec(next, true);
     },
@@ -53,8 +53,18 @@ export function dungeonTick() {
   const D = nextOf(); if (!D) return finish();
   refill(1); enterRun(spec(D));
 }
-export const elemCost = (id) => ELEM.cost(G.elem[id] + 1);
+/* ----- 속성 힘 ----- */
+export const elemNeed = (id) => { const next = G.elem[id] + 1; return next > ELEM.max ? null : { g: ELEM.grade(next), n: ELEM.cost(next) }; };   // 다음 단계에 드는 속성석의 등급과 개수
+export const gemHave = (id, g) => G.gem[id].reduce((a, n, i) => i < g - 1 ? a : a + n * ELEM.merge ** (i - g + 1), 0);   // g등급으로 쓸 수 있는 개수. 높은 등급은 쪼개서 쓴다
 export function raiseElem(id) {
-  if (G.elem[id] >= ELEM.max || G.gem[id] < elemCost(id)) return false;
-  G.gem[id] -= elemCost(id); G.elem[id]++; emit('hud'); return true;
+  const c = elemNeed(id), B = G.gem[id]; if (!c || gemHave(id, c.g) < c.n) return false;
+  const split = (i) => { if (!B[i + 1]) split(i + 1); B[i + 1]--; B[i] += ELEM.merge; };
+  while (B[c.g - 1] < c.n) split(c.g - 1);
+  B[c.g - 1] -= c.n; G.elem[id]++; emit('hud'); return true;
+}
+// 다음 단계에 드는 등급보다 낮은 속성석을 합쳐 올린다. dry: 합칠 것이 있는지만 본다
+export function mergeGems(id, dry) {
+  const c = elemNeed(id), B = G.gem[id]; let did = false; if (!c) return false;
+  for (let i = 0; i < c.g - 1; i++) { const m = Math.floor(B[i] / ELEM.merge); if (!m) continue; if (dry) return true; B[i] -= m * ELEM.merge; B[i + 1] += m; did = true; }
+  if (did) emit('hud'); return did;
 }
