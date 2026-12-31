@@ -17,6 +17,8 @@
 - 그림: 큰 머리 비율의 세밀한 도트(큰 눈, 어두운 외곽선, 여러 단계 음영, 큰 무기). 새 직업·몬스터·지역도 이 느낌을 따른다.
   `tools/sprites/`의 모형을 고치고 `node tools/sprites/make.mjs [이름]`으로 `img/`와 `js/sheets.js`를 다시 만든다(그림 파일을 손으로 고치지 않는다). `--preview 파일.png`로 먼저 볼 수 있다.
   `js/sprites.js`의 `registerSheet` 구조를 유지한다. 바닥은 `js/ground.js`가 칠한다.
+- 몬스터: 5레벨마다 새 지역과 새 몬스터 3종. `js/data.js`의 `MONSTERS`(이름, 색, 배율, 특징)와 `REGIONS`의 `mons`에 적는다. 모형 하나를 색과 특징만 바꿔 여러 몬스터로 쓸 수 있다.
+  새 모형은 `tools/sprites/beasts.mjs`에 만들고 `cast.mjs`에 일반·두목·보스로 등록한다. 새 지역은 `REGIONS`, `BOSSES`, `cast.mjs`의 지역 목록에 같은 순서로 더한다.
 - 직업 모습: 전직 차수가 오를수록 옷과 장식이 화려해진다(4차, 5차도 `tools/sprites/cast.mjs`에 `이름-갈래-2`처럼 더한다). 손에 든 무기는 차수가 아니라 착용한 장비의 종류와 등급을 따른다. 무기 모양은 `tools/sprites/weapons.mjs`, 고르는 규칙은 `js/items.js`의 `lookOf`.
 - 스킬 효과: `js/fx.js`의 `LOOK`에 스킬 이름으로 모양을 적는다. 새 스킬을 더하면 여기에도 더한다(없으면 기본 폭발로 보인다). 전투 화면 가운데에는 버튼을 두지 않는다.
 - 되돌릴 수 없는 일(전체 삭제, Epic 이상 판매)은 `js/ask.js`의 `ask()`로 먼저 묻는다. 메뉴는 누르고 있는 동안 다시 그리지 않는다(`js/ui.js`의 `held`).

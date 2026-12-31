@@ -97,10 +97,9 @@ function build(key, st, tint) {
   const [type, id, job] = key.split(':'), j = job === undefined ? null : CLASSES[id].jobs[job];
   if (type === 'pet') { const c = mk(16, 22); human(c.getContext('2d'), { ...BASEPAL, s: '#e8e2d0', h: '#e8e2d0', c: '#cfc8b4', d: '#a89f8a', b: '#a89f8a', e: '#b06aff' }, st, id); return { img: c, ax: 8, ay: 21 }; }
   if (type === 'hero') { const c = mk(16, 22); human(c.getContext('2d'), { ...BASEPAL, ...CLASSES[id].pal, ...j?.pal }, st, j?.weapon || id); return { img: c, ax: 8, ay: 21 }; }
-  if (id === 'goblin' || id === 'frost') { const c = mk(16, 22); human(c.getContext('2d'), { ...BASEPAL, s: tint || '#7ab04a', h: tint || '#7ab04a', c: '#7a5a3a', d: '#5a4028', b: '#3a2a1a', e: '#c02020' }, st, 'goblin'); return { img: c, ax: 8, ay: 21 }; }
-  if (id === 'slime') { const c = mk(12, 9); rows(c.getContext('2d'), st.frame % 2 ? SLIME2 : SLIME, { o: '#1a1420', e: '#1a1420', m: tint || '#58c46a', w: '#ffffffaa' }, 0, 0, st.flash); return { img: c, ax: 6, ay: 9 }; }
+  if (['goblin', 'frost', 'lizard', 'imp', 'knight', 'skel'].includes(id)) { const c = mk(16, 22); human(c.getContext('2d'), { ...BASEPAL, s: tint || '#7ab04a', h: tint || '#7ab04a', c: '#7a5a3a', d: '#5a4028', b: '#3a2a1a', e: '#c02020' }, st, 'goblin'); return { img: c, ax: 8, ay: 21 }; }
   if (id === 'bat') { const c = mk(12, 8); rows(c.getContext('2d'), st.frame % 2 ? BAT2 : BAT, { o: '#1a1420', e: '#ffd040', m: tint || '#7a5aa8' }, 0, 0, st.flash); return { img: c, ax: 6, ay: 8 }; }
-  return { img: mk(1, 1), ax: 0, ay: 0 };
+  { const c = mk(12, 9); rows(c.getContext('2d'), st.frame % 2 ? SLIME2 : SLIME, { o: '#1a1420', e: '#1a1420', m: tint || '#58c46a', w: '#ffffffaa' }, 0, 0, st.flash); return { img: c, ax: 6, ay: 9 }; }   // 나머지는 슬라임 모양으로
 }
 export function sprite(key, st = {}, tint = '') {
   const k = `${key}|${st.back ? 1 : 0}|${st.action || 'idle'}|${st.frame || 0}|${st.flash ? 1 : 0}|${tint}`;
