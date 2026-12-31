@@ -110,6 +110,12 @@ const ICONS = {
   '성벽 체질': ['#3a4458', ['wall'], ['heart']], '되받는 방패': ['#2c3a5a', ['thorns', '#9ac4ff'], ['shield', '#6a7a9a', '#dfe8f4']], '전열 유지': ['#24406a', ['cycle', '#9ac4ff'], ['shield', '#4a7ac8', '#a8ccff']],
   '상처 벌리기': ['#4a0c14', ['claws', '#ff4a4a'], ['drop', '#d02a3a', '#ff9a9a', 5, 6]], '피의 소용돌이': ['#5a1018', ['swirl', '#e03a3a', '#ffb0b0'], ['axe']], '붉은 종말': ['#3a0808', ['rays', '#ff5a3a'], ['skull', '#ffb0a0', '#ff2a2a']],
   '끓는 피': ['#6a1410', ['flame', '#e0301a', '#ff9a5a'], ['drop']], '전장의 굶주림': ['#4a1a10', ['fangs'], ['axe']], '광란의 흐름': ['#5a1a14', ['cycle', '#ff6a4a'], ['fist']],
+  '내려찍기': ['#6a3018', ['crack'], ['swordDown', '#ffc06a']], '땅울림': ['#4a3420', ['ring', '#c89a60'], ['crack']], '숨 고르기': ['#24504a', ['wind'], ['heart']],
+  '굳센 근육': ['#4a3a24', ['arm'], ['up']], '무기 단련': ['#4a3424', ['flame'], ['sword']], '빈틈 찾기': ['#4a2420', ['target', '#ffc06a'], ['sword']],
+  '성문 강타': ['#24406a', ['rays', '#d4e6ff'], ['shield', '#6a9ae0', '#e4f0ff']], '무너지는 성벽': ['#3a3444', ['wall'], ['crack', '#4a4a5a', '#d4e6ff']], '천년 요새': ['#1c3060', ['dome', '#d4e6ff'], ['wall']],
+  '요새의 심장': ['#2c3c5a', ['wall', '#5a7ab0', '#a8c8f0'], ['heart']], '가시 성벽': ['#34304a', ['wall'], ['thorns', '#d4e6ff']], '물러섬 없는 행진': ['#2c4a7a', ['cycle', '#d4e6ff'], ['boot']],
+  '핏빛 도약': ['#4a0c14', ['speed', '#ff4a4a'], ['axe', '#d84a50', '#ffc0c0']], '적월 난무': ['#30080c', ['orb', '#d02a2a', '#ff9a8a'], ['claws', '#ffb0a0']], '전장의 종언': ['#4a0808', ['rays', '#ff3a3a'], ['swordDown', '#ff5a4a', '#ffd0c0']],
+  '투신의 피': ['#5a1010', ['drop'], ['up', '#ff8a6a']], '핏빛 갑주': ['#3a0c14', ['armor', '#b03038', '#ff9a8a'], ['up', '#ff8a6a']], '멎지 않는 북소리': ['#5a1414', ['cycle', '#ff3a3a'], ['horn']],
   // 도적
   급소찌르기: ['#5a1c2c', ['target'], ['dagger']], 연속베기: ['#24483a', ['claws', '#8ae07a']], 그림자걸음: ['#2a2444', ['speed', '#a88aff'], ['boot', '#4a3a6a', '#8a78b8']], 칼날폭풍: ['#1c4a44', ['swirl', '#8af0c8'], ['fan']],
   '예리한 감각': ['#3a4a1c', ['eye', '#7ab83a']], '단검 숙련': ['#3a3a24', ['dagger'], ['up']], '가벼운 발': ['#24504a', ['boot'], ['wing']], '재빠른 손': ['#3a4458', ['speed', '#b8d4ff'], ['fist']],
@@ -120,6 +126,12 @@ const ICONS = {
   '밤의 눈': ['#1c1a38', ['eye', '#8a5ae0']], '깊은 상처': ['#3a1030', ['claws', '#e04a7a'], ['drop']], '그림자 이음': ['#241a3a', ['cycle', '#a06aff'], ['dagger', '#8a6ac8', '#e0c8ff']],
   '회오리 화살': ['#1c4a3c', ['swirl', '#a8f0c0'], ['arrow']], '바람길 사격': ['#24504a', ['wind'], ['arrow']], '폭풍의 눈': ['#1c3a44', ['rain'], ['eye', '#4ac0a0']],
   '바람 읽기': ['#2c5044', ['wind'], ['leaf']], '폭풍 활시위': ['#24443a', ['rays', '#a8f0c0'], ['bow']], 순풍: ['#1c4a3c', ['cycle', '#a8f0c0'], ['wing']],
+  '발목 긋기': ['#4a2030', ['slash', '#a8e8a0'], ['boot']], '독 단지': ['#1c3a1c', ['orb', '#6a4a30', '#c89a60'], ['poison']], '칼날 던지기': ['#24443a', ['speed', '#a8e8a0'], ['fan']],
+  '밝은 귀': ['#2c4a3a', ['waves', '#a8e8a0'], ['hood', '#3a6a4a', '#d0ffc0']], '추격 본능': ['#3a4a1c', ['speed', '#d0e88a'], ['eye', '#7ab83a']], '급소 공부': ['#4a3a24', ['book', '#4a6a3a', '#8aa87a'], ['target']],
+  '월식 걸음': ['#14102c', ['orb', '#e0d8a0'], ['boot', '#4a3a6a', '#9a5aff']], '빛을 벤 자리': ['#24184a', ['rays', '#e8d8ff'], ['slash', '#9a5aff']], '그림자 장례': ['#100c20', ['dome', '#9a5aff'], ['fan', '#8a6ac8', '#e0c8ff']],
+  '월식의 눈': ['#14102c', ['rays', '#9a5aff'], ['eye', '#5a2ac0', '#ffe07a']], '소리 없는 숨': ['#1c1a38', ['wind', '#8a78c8'], ['hood', '#3a3458', '#c8b8ff']], '꼬리 무는 그림자': ['#1c1438', ['cycle', '#9a5aff'], ['hood', '#4a4468', '#c8b8ff']],
+  '벼락 화살': ['#1c3a5a', ['arrow'], ['bolt', '#ffe04a', '#ffffff']], '갈라지는 돌풍': ['#1c4a50', ['wind', '#8ae8e0'], ['fan']], '하늘을 덮는 화살': ['#1c2c50', ['rays', '#8ae8e0'], ['rain', '#8ae8e0']],
+  '먹구름의 눈': ['#24344a', ['arcs'], ['eye', '#3a9ac8']], '질긴 시위': ['#2c4a50', ['bow'], ['bolt', '#8ae8e0']], '몰아치는 바람': ['#1c4a50', ['cycle', '#8ae8e0'], ['arrow']],
   // 마법사
   화염구: ['#5a1c10', ['fireball']], 얼음창: ['#143a5a', ['ice']], 연쇄번개: ['#3a3464', ['arcs'], ['bolt']], 운석: ['#3a1420', ['rock']],
   '마력 확장': ['#1c2c6a', ['rays', '#7ab4ff'], ['orb', '#3a7ae0']], '지팡이 숙련': ['#34285a', ['staff'], ['up']], 명상: ['#24305a', ['book', '#4a5ac0', '#7a88d0']], '마법 갑옷': ['#2c2464', ['robe', '#6a5ad0', '#b8acff']],
@@ -131,6 +143,12 @@ const ICONS = {
   '불의 인장': ['#4a1c14', ['curse', '#ff7a2a', '#ffe07a'], ['flame']], '서리의 인장': ['#143a5a', ['curse', '#7ac8ff', '#e4f6ff'], ['ice']], '원소 순환': ['#30304a', ['cycle', '#ffd27a'], ['tri']],
   '망자의 손아귀': ['#201430', ['ring', '#8a6ad0'], ['fist', '#a8b89a', '#d8e8c8']], '원혼 폭풍': ['#281444', ['swirl', '#9a5aff', '#e0c8ff'], ['ghost', '#d8c0ff', '#ffffff']], '저승의 문': ['#180c28', ['dome', '#b06aff'], ['skull']],
   '망령의 힘': ['#241038', ['ghost'], ['up']], '영혼의 그릇': ['#241a3a', ['orb', '#8a4ae0'], ['drop', '#a06aff', '#e8d0ff', 1, 3]], '끝없는 원한': ['#2a1040', ['cycle', '#b06aff'], ['skull', '#ece4d0', '#ff4a8a']],
+  '마력탄': ['#24306a', ['speed', '#9ab8ff'], ['orb', '#5a7ae0']], '서리 고리': ['#1c4468', ['ring', '#bfe8ff'], ['snow']], '마력 보호막': ['#24306a', ['dome', '#9ab8ff'], ['orb', '#5a7ae0']],
+  '깊은 샘': ['#1c3460', ['ring', '#7ab4ff'], ['drop', '#4a8ae0', '#c8e4ff']], '주문 연마': ['#34285a', ['book', '#4a5ac0', '#7a88d0'], ['up']], '고요한 집중': ['#2c2464', ['halo', '#9ab8ff'], ['eye', '#5a7ae0']],
+  '태초의 불': ['#5a1408', ['rays', '#ffe07a'], ['flame', '#ff5a1a', '#ffe07a']], '만년설': ['#1c3a6a', ['snow'], ['ice']], '별무리 낙하': ['#1c1848', ['rain', '#ffe6a0'], ['star']],
+  '만상의 이치': ['#30305a', ['rays', '#ffe6a0'], ['tri']], '마르지 않는 마력': ['#1c2c6a', ['cycle', '#7ab4ff'], ['orb', '#5a8ae0']], '돌고 도는 별': ['#2c2850', ['cycle', '#ffe6a0'], ['star']],
+  '명계의 사슬': ['#1c1438', ['arcs', '#a08aff'], ['skull', '#ece4d0', '#7a5aff']], '혼불 행렬': ['#141c40', ['flame', '#4a6ae0', '#b8d0ff'], ['ghost', '#a8c0ff', '#ffffff']], '망자의 왕좌': ['#140c28', ['rays', '#7a5aff'], ['bones'], ['skull', '#ece4d0', '#ff4a8a']],
+  '명계의 부름': ['#1c1438', ['waves', '#a08aff'], ['skull']], '혼의 갑옷': ['#241c48', ['robe', '#5a4ac0', '#b8acff'], ['ghost']], '끊이지 않는 행렬': ['#1c1840', ['cycle', '#8ab0ff'], ['ghost', '#a8c0ff', '#ffffff']],
   // 성직자
   신성타격: ['#5a4a1c', ['rays'], ['star']], 치유: ['#1c4a2c', ['plus']], 축복: ['#5a4a2c', ['halo'], ['hands']], 심판: ['#4a3c1c', ['beam']],
   기도: ['#34406a', ['hands']], '철퇴 숙련': ['#4a3a24', ['mace'], ['up']], '신앙의 힘': ['#2c4a3a', ['halo'], ['heart', '#5ad070', '#d0ffd8']], '굳은 믿음': ['#4a3024', ['book', '#a03a3a', '#c8a878'], ['cross']],
@@ -142,6 +160,12 @@ const ICONS = {
   '따스한 손길': ['#5a3a34', ['hands'], ['heart', '#ff8a8a', '#ffe0e0']], '빛의 샘': ['#24406a', ['ring', '#cfe0ff'], ['drop', '#5ab4ff', '#e4f6ff']], '새벽 찬가': ['#3c4a7a', ['cycle', '#ffe88a'], ['book', '#5a6ac0', '#a8b0e0']],
   '서광 돌파': ['#5a4a1c', ['speed', '#ffe88a'], ['mace']], '빛의 고리': ['#4a3c14', ['swirl', '#ffe07a'], ['cross']], '태양 내리치기': ['#6a4410', ['rays', '#ffd65a'], ['swordDown', '#ffe88a']],
   '서광의 검': ['#4a3c24', ['sword', '#ffe07a'], ['up']], '빛나는 갑주': ['#4a4430', ['rays'], ['armor', '#e0c060', '#fff6c0']], '맹세의 고리': ['#4a3c1c', ['cycle', '#ffe07a'], ['cross']],
+  '빛의 낙인': ['#5a4420', ['curse', '#ffe07a', '#ffffff'], ['cross']], '빛무리': ['#4a4420', ['rain', '#ffe8b0'], ['orb', '#ffe07a']], '수련의 기도': ['#4a3c34', ['rays'], ['hands']],
+  '맑은 마음': ['#24406a', ['halo'], ['drop', '#5ab4ff', '#e4f6ff']], '빛의 수련': ['#4a3c24', ['rays'], ['fist']], '굳센 신심': ['#4a3a2c', ['halo'], ['armor', '#d8c890', '#fff6c0']],
+  '축복받은 창': ['#5a4a34', ['wings'], ['swordDown', '#fff0b0']], '빛의 성가': ['#3c4a7a', ['waves', '#fff2c8'], ['book', '#c89a3a', '#ffe88a']], '하늘문': ['#4a5a9a', ['beam', '#fff6d8'], ['dome', '#ffe07a']],
+  '천상의 화음': ['#4a4a7a', ['halo'], ['horn']], '은빛 성배': ['#2c3c6a', ['rays', '#dfe8f4'], ['drop', '#c8d8f0', '#ffffff']], '끝없는 찬송': ['#3c4a7a', ['cycle', '#fff2c8'], ['wings']],
+  '일출 돌격': ['#6a3c10', ['dome', '#ffb83a'], ['sword', '#f0c84a', '#fff6c0']], '불타는 왕관': ['#5a2410', ['flame'], ['halo', '#ffe07a']], '정오의 심판': ['#7a4a10', ['rays', '#fff0a0'], ['orb', '#ffc040']],
+  '태양의 검': ['#5a3410', ['orb', '#ffb83a', '#fff0a0'], ['sword', '#ffe07a']], '한낮의 갑주': ['#5a4014', ['orb', '#ffb83a'], ['armor', '#e0c060', '#fff6c0']], '지지 않는 해': ['#5a3c14', ['cycle', '#ffb83a'], ['orb', '#ffc040']],
 };
 export const hasIcon = (name) => !!(given[name] || ICONS[name]);
 function build(name) { return render(ICONS[name] || ['#3b3350', ['star']]); }

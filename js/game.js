@@ -1,12 +1,12 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems } from './data.js';
+import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems } from './data.js';
 import { rollDrop, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods } from './items.js';
 import { fxTime, fallOf } from './fx.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
 export const G = {
   cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 }, potT: 0,
-  job: -1, adv: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 2차 뒤로 전직한 횟수, 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
+  job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~4), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 입장, 오늘은 저절로 들어가지 않을 날짜
@@ -47,16 +47,16 @@ export function recommend(n) {
 /* ----- 스킬트리와 전직 ----- */
 let skillMap = {};   // 지금 직업으로 볼 수 있는 스킬 (id → 스킬)
 export const skillOf = (id) => skillMap[id];
-export const jobInfo = () => jobOf(G.cls, G.job, G.adv);
-export const canJob = () => G.job < 0 ? G.lv >= JOB_LV : G.lv >= NEXT_LV[G.adv];   // 다음 전직을 할 수 있는지. 더 없으면 false
+export const jobInfo = () => jobOf(G.cls, G.job, G.tier);
+export const canJob = () => G.lv >= TIER_LV[G.tier + 1];   // 다음 전직을 할 수 있는지. 더 없으면 false
 function applySkills() {
-  skillMap = Object.fromEntries(allSkills(G.cls, G.job, G.adv).map(s => [s.id, s]));
-  dropMods('skill'); for (const m of passiveMods(G.cls, G.job, G.sk, G.adv)) G.hero.mods.push({ src: 'skill', ...m });
+  skillMap = Object.fromEntries(allSkills(G.cls, G.job, G.tier).map(s => [s.id, s]));
+  dropMods('skill'); for (const m of passiveMods(G.cls, G.job, G.sk, G.tier)) G.hero.mods.push({ src: 'skill', ...m });
 }
 // 지금 못 배우는 이유. 배울 수 있으면 빈 문자열
 export function learnBlock(s) {
   if ((G.sk[s.id] || 0) >= SKILL_MAX) return '최고 레벨';
-  if (G.lv < s.lv) return `레벨 ${s.lv}부터`;
+  if (!G.sk[s.id] && G.lv < s.lv) return `레벨 ${s.lv}부터`;
   if (s.prev && (G.sk[s.prev] || 0) < s.need) return `${skillMap[s.prev].name} ${s.need}레벨 필요`;
   return G.sp > 0 ? '' : '스킬포인트 부족';
 }
@@ -79,9 +79,9 @@ export function putSkill(id, i) {
   const at = G.bar.indexOf(id); if (at >= 0) G.bar[at] = G.bar[i];
   G.bar[i] = id; emit('hud'); return true;
 }
-export function chooseJob(j) {   // j: 2차에서 고른 갈래. 3차부터는 쓰지 않는다
-  if (!canJob() || (G.job < 0 && !CLASSES[G.cls].jobs[j])) return false;
-  keepPools(() => { if (G.job < 0) G.job = j; else G.adv++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, G.eq.off, ...G.inv]) toJob(it, G.cls, G.job); applyGear(); });
+export function chooseJob(j) {   // j: 2차에서 고른 갈래. 다른 차수에서는 쓰지 않는다
+  const fork = G.tier + 1 === FORK; if (!canJob() || (fork && !CLASSES[G.cls].jobs[j])) return false;
+  keepPools(() => { if (fork) G.job = j; G.tier++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, G.eq.off, ...G.inv]) toJob(it, G.cls, G.job); applyGear(); });
   const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp'); h.swing = 0.25;
   show('job', h, { r: 3, col: jobInfo().fx }); emit('job', { name: jobInfo().name }); return true;
 }
@@ -154,7 +154,7 @@ function addBuff(name, t, vals) {   // 같은 이름은 겹치지 않고 새로 
   for (const k of ['atk', 'def', 'crit', 'aspd', 'ls']) if (vals[k]) h.mods.push({ src: 'buff', tag: name, stat: k, kind: k === 'crit' || k === 'ls' ? 'flat' : 'pct', value: k === 'aspd' ? 1 / (1 + vals[k]) - 1 : vals[k] });
 }
 const after = (sec, fn) => G.timers.push({ t: sec, fn });   // 게임 시간으로 세는 예약. 단계가 바뀌면 사라진다
-function levelUps() { let n = 0; const was = canJob(), low = G.lv < TOWER.lv; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (low && G.lv >= TOWER.lv) emit('trialOpen'); if (!was && canJob()) emit('jobReady', { tier: G.job < 0 ? 2 : G.adv + 3 }); return n; }
+function levelUps() { let n = 0; const was = canJob(), low = G.lv < TOWER.lv; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (low && G.lv >= TOWER.lv) emit('trialOpen'); if (!was && canJob()) emit('jobReady', { tier: G.tier + 1 }); return n; }
 // 방어력 K만큼이면 피해가 절반. 방어를 아무리 쌓아도 0이 되지 않는다.
 const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 

@@ -1,7 +1,7 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
 import { newGems } from './data.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
-const KEY = 'fantasy-rpg-save', VERSION = 11;
+const KEY = 'fantasy-rpg-save', VERSION = 12;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -36,8 +36,14 @@ const MIGRATE = {
     for (const it of [eq.weapon, acc, ...s.inv]) if (it) splitGear(it);
     return { ...s, v: 11, eq: { ...newEq(), ...eq, ...(acc ? { [acc.slot + 1]: acc } : {}) }, enh: newEnh(), bag: { ...s.bag, stone: s.bag.stone || 0 } };
   },
+  // 11 → 12: 전직을 20·50·80·120레벨의 1~4차로 바꿈. 처음 직업의 스킬 id는 1x에서 0x로 옮긴다.
+  // 이미 갈래를 고른 캐릭터는 레벨이 모자라도 갈래와 차수, 배운 스킬을 그대로 두고, 건너뛴 1차의 스킬포인트 3을 준다.
+  11: ({ adv, ...s }) => {
+    const id = (k) => k && k.replace(/^1/, '0'), own = s.job >= 0;
+    return { ...s, v: 12, tier: own ? 2 + adv : 0, sk: Object.fromEntries(Object.entries(s.sk).map(([k, n]) => [id(k), n])), bar: s.bar.map(id), sp: s.sp + (own ? 3 : 0) };
+  },
 };
-const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'adv', 'sk', 'sp', 'bar', 'tower', 'gem', 'elem', 'dg'];
+const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'gem', 'elem', 'dg'];
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */

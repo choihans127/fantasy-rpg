@@ -17,7 +17,8 @@
 // up: 스킬이 UP_AT(3, 5)레벨이 될 때 fx에 더해지는 값. 설명은 upText가 만든다
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
 // link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
-// skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / jobs 2차 전직의 두 갈래(bonus: 전직 즉시 받는 능력치) / next 3차부터 이어지는 전직(갈래 없음)
+// skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / bonus 전직 즉시 받는 능력치
+// first 1차 전직(갈래 없음) / jobs 2차 전직의 두 갈래 / next 3차부터 이어지는 전직(갈래 없음). 전직 레벨은 TIER_LV
 export const CLASSES = {
   warrior: {
     name: '전사', role: '근접 · 방어', desc: '높은 체력과 방어력으로 적 한가운데서 버티며 싸운다.',
@@ -36,54 +37,90 @@ export const CLASSES = {
       { name: '갑옷 숙련', lv: 8, mods: [['def', 'pct', 0.05]] },
       { name: '전투 호흡', lv: 12, mods: [['regen', 'flat', 0.002], ['mpr', 'pct', 0.05]] },
     ],
+    first: { name: '투사', role: '근접 · 돌파', desc: '온갖 싸움터를 거치며 무기와 몸을 함께 다듬었다.', fx: '#ffc06a',
+      bonus: [['hp', 'pct', 0.08], ['atk', 'pct', 0.03]],
+      skills: [
+        { name: '내려찍기', lv: 20, cd: 5, mp: 14, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 2.9, stun: 1 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.15 }] },
+        { name: '땅울림', lv: 26, cd: 9, mp: 20, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.3, mul: 2.4, slow: 2 }, up: [{ r: 0.4 }, { stun: 0.7 }] },
+        { name: '숨 고르기', lv: 34, cd: 18, mp: 22, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.22 }, up: [{ guard: 0.2, guardT: 6 }, { pct: 0.08 }] },
+      ],
+      passives: [
+        { name: '굳센 근육', lv: 20, mods: [['hp', 'pct', 0.04]] },
+        { name: '무기 단련', lv: 24, mods: [['atk', 'pct', 0.03]] },
+        { name: '빈틈 찾기', lv: 30, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
+      ] },
     jobs: [
       { name: '기사', role: '방어 · 반격', desc: '단단한 방패로 버티며, 맞을 때마다 되받아친다.', pal: { h: '#dfe6f0', c: '#3f66b0', d: '#28417a' }, fx: '#9ac4ff',
         bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
-          { name: '방패 강타', lv: 20, cd: 6, mp: 16, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 2.8, stun: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
-          { name: '수호의 방패', lv: 24, cd: 18, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
-          { name: '응징의 일격', lv: 30, cd: 12, mp: 30, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 2.4, mul: 3.4, stun: 1 }, up: [{ r: 0.4 }, { slow: 3 }] },
+          { name: '방패 강타', lv: 50, cd: 6, mp: 16, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 2.8, stun: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
+          { name: '수호의 방패', lv: 56, cd: 18, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
+          { name: '응징의 일격', lv: 64, cd: 12, mp: 30, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 2.4, mul: 3.4, stun: 1 }, up: [{ r: 0.4 }, { slow: 3 }] },
         ],
         passives: [
-          { name: '철벽', lv: 20, mods: [['def', 'pct', 0.05]] },
-          { name: '반격', lv: 23, mods: [['thorns', 'flat', 0.15]] },
-          { name: '불굴', lv: 27, mods: [['hp', 'pct', 0.04], ['regen', 'flat', 0.001]] },
+          { name: '철벽', lv: 50, mods: [['def', 'pct', 0.05]] },
+          { name: '반격', lv: 54, mods: [['thorns', 'flat', 0.15]] },
+          { name: '불굴', lv: 60, mods: [['hp', 'pct', 0.04], ['regen', 'flat', 0.001]] },
         ],
         next: [{ name: '성벽지기', role: '방어 · 제압', desc: '돌진으로 적을 묶고 성벽처럼 버티며 주변을 무너뜨린다.', fx: '#bcd8ff',
           bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.15]],
           skills: [
-            { name: '방벽 돌진', lv: 40, cd: 12, mp: 20, desc: '적에게 돌진해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 3.6, stun: 1.5 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
-            { name: '무쇠 파동', lv: 44, cd: 12, mp: 24, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 3.2, slow: 3 }, up: [{ r: 0.4 }, { guard: 0.2, guardT: 6 }], link: [{ mul: 0.4 }, { stun: 1 }] },
-            { name: '성채의 심판', lv: 50, cd: 14, mp: 32, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3, mul: 4.8 }, up: [{ r: 0.4 }, { slow: 3 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
+            { name: '방벽 돌진', lv: 80, cd: 12, mp: 20, desc: '적에게 돌진해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 3.6, stun: 1.5 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
+            { name: '무쇠 파동', lv: 88, cd: 12, mp: 24, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 3.2, slow: 3 }, up: [{ r: 0.4 }, { guard: 0.2, guardT: 6 }], link: [{ mul: 0.4 }, { stun: 1 }] },
+            { name: '성채의 심판', lv: 98, cd: 14, mp: 32, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3, mul: 4.8 }, up: [{ r: 0.4 }, { slow: 3 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
           ],
           passives: [
-            { name: '성벽 체질', lv: 40, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.03]] },
-            { name: '되받는 방패', lv: 43, mods: [['thorns', 'flat', 0.1]] },
-            { name: '전열 유지', lv: 47, mods: [['link', 'flat', 0.06]] },
+            { name: '성벽 체질', lv: 80, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.03]] },
+            { name: '되받는 방패', lv: 85, mods: [['thorns', 'flat', 0.1]] },
+            { name: '전열 유지', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '요새군주', role: '방어 · 진압', desc: '스스로 움직이는 요새가 되어 전장을 짓누른다.', fx: '#d4e6ff',
+          bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.12], ['atk', 'pct', 0.03]],
+          skills: [
+            { name: '성문 강타', lv: 120, cd: 12, mp: 28, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 5.4, stun: 1.5 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.5 }] },
+            { name: '무너지는 성벽', lv: 128, cd: 12, mp: 32, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 4.2, slow: 3 }, up: [{ r: 0.4 }, { guard: 0.25, guardT: 8 }], link: [{ mul: 0.4 }, { stun: 1 }] },
+            { name: '천년 요새', lv: 140, cd: 14, mp: 42, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3.3, mul: 6.2 }, up: [{ r: 0.3 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { guard: 0.4, guardT: 8 }] },
+          ],
+          passives: [
+            { name: '요새의 심장', lv: 120, mods: [['hp', 'pct', 0.04], ['def', 'pct', 0.03]] },
+            { name: '가시 성벽', lv: 125, mods: [['thorns', 'flat', 0.1]] },
+            { name: '물러섬 없는 행진', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '광전사', role: '광역 · 흡혈', desc: '방어를 버리고 휘몰아치며, 준 피해로 체력을 채운다.', pal: { h: '#7a2a2a', c: '#8a3a2a', d: '#4a1c18' }, fx: '#ff7a5a',
         bonus: [['atk', 'pct', 0.08], ['ls', 'flat', 0.02]],
         skills: [
-          { name: '피의 일격', lv: 20, cd: 5, mp: 16, desc: '{mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'hit', mul: 3.2, ls: 0.25 }, up: [{ crit: 0.15 }, { ls: 0.1 }] },
-          { name: '대지 가르기', lv: 24, cd: 8, mp: 24, desc: '넓은 주변에 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 2.6, slow: 3 }, up: [{ r: 0.4 }, { dot: 0.25, dotT: 3 }] },
-          { name: '광폭화', lv: 30, cd: 24, mp: 30, desc: '{dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 12, atk: 0.3, aspd: 0.2 }, up: [{ dur: 3 }, { ls: 0.03 }] },
+          { name: '피의 일격', lv: 50, cd: 5, mp: 16, desc: '{mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'hit', mul: 3.2, ls: 0.25 }, up: [{ crit: 0.15 }, { ls: 0.1 }] },
+          { name: '대지 가르기', lv: 56, cd: 8, mp: 24, desc: '넓은 주변에 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 2.6, slow: 3 }, up: [{ r: 0.4 }, { dot: 0.25, dotT: 3 }] },
+          { name: '광폭화', lv: 64, cd: 24, mp: 30, desc: '{dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 12, atk: 0.3, aspd: 0.2 }, up: [{ dur: 3 }, { ls: 0.03 }] },
         ],
         passives: [
-          { name: '분노', lv: 20, mods: [['atk', 'pct', 0.03]] },
-          { name: '피의 갈증', lv: 23, mods: [['ls', 'flat', 0.008]] },
-          { name: '난폭함', lv: 27, mods: [['sdmg', 'flat', 0.04]] },
+          { name: '분노', lv: 50, mods: [['atk', 'pct', 0.03]] },
+          { name: '피의 갈증', lv: 54, mods: [['ls', 'flat', 0.008]] },
+          { name: '난폭함', lv: 60, mods: [['sdmg', 'flat', 0.04]] },
         ],
         next: [{ name: '혈투사', role: '광역 · 폭주', desc: '상처를 벌리고 피의 소용돌이로 무리를 삼킨다.', fx: '#ff5a4a',
           bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.01]],
           skills: [
-            { name: '상처 벌리기', lv: 40, cd: 12, mp: 20, desc: '{mul}% 피해로 {n}번 연속 공격, {dotT}초 동안 초당 {dot}% 출혈', fx: { type: 'hit', mul: 1.3, n: 3, dot: 0.3, dotT: 4 }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
-            { name: '피의 소용돌이', lv: 44, cd: 12, mp: 24, desc: '따라다니는 소용돌이가 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 0.95, n: 4, gap: 0.35 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ n: 2 }, { ls: 0.04 }] },
-            { name: '붉은 종말', lv: 50, cd: 14, mp: 32, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3.2, mul: 5.4 }, up: [{ crit: 0.15 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { ls: 0.06 }] },
+            { name: '상처 벌리기', lv: 80, cd: 12, mp: 20, desc: '{mul}% 피해로 {n}번 연속 공격, {dotT}초 동안 초당 {dot}% 출혈', fx: { type: 'hit', mul: 1.3, n: 3, dot: 0.3, dotT: 4 }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
+            { name: '피의 소용돌이', lv: 88, cd: 12, mp: 24, desc: '따라다니는 소용돌이가 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 0.95, n: 4, gap: 0.35 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ n: 2 }, { ls: 0.04 }] },
+            { name: '붉은 종말', lv: 98, cd: 14, mp: 32, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3.2, mul: 5.4 }, up: [{ crit: 0.15 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { ls: 0.06 }] },
           ],
           passives: [
-            { name: '끓는 피', lv: 40, mods: [['atk', 'pct', 0.03]] },
-            { name: '전장의 굶주림', lv: 43, mods: [['killHp', 'flat', 0.008], ['killMp', 'flat', 0.008]] },
-            { name: '광란의 흐름', lv: 47, mods: [['link', 'flat', 0.06]] },
+            { name: '끓는 피', lv: 80, mods: [['atk', 'pct', 0.03]] },
+            { name: '전장의 굶주림', lv: 85, mods: [['killHp', 'flat', 0.008], ['killMp', 'flat', 0.008]] },
+            { name: '광란의 흐름', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '적월투신', role: '광역 · 파괴', desc: '붉은 달 아래 멈추지 않고, 쓰러뜨릴수록 거세진다.', fx: '#ff3a3a',
+          bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.01], ['hp', 'pct', 0.05]],
+          skills: [
+            { name: '핏빛 도약', lv: 120, cd: 12, mp: 28, desc: '적에게 뛰어들어 {mul}% 피해, {dotT}초 동안 초당 {dot}% 출혈', fx: { type: 'dash', mul: 5.0, dot: 0.4, dotT: 4 }, up: [{ crit: 0.15 }, { vuln: 0.12, vulnT: 5 }] },
+            { name: '적월 난무', lv: 128, cd: 12, mp: 32, desc: '따라다니는 칼바람이 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 1.05, n: 5, gap: 0.3 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ n: 2 }, { ls: 0.03 }] },
+            { name: '전장의 종언', lv: 140, cd: 14, mp: 42, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3.4, mul: 6.8 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { ls: 0.05 }] },
+          ],
+          passives: [
+            { name: '투신의 피', lv: 120, mods: [['atk', 'pct', 0.03]] },
+            { name: '핏빛 갑주', lv: 125, mods: [['ls', 'flat', 0.005], ['def', 'pct', 0.03]] },
+            { name: '멎지 않는 북소리', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
     ],
   },
@@ -104,54 +141,90 @@ export const CLASSES = {
       { name: '가벼운 발', lv: 8, mods: [['dodge', 'flat', 0.02], ['spd', 'pct', 0.02]] },
       { name: '재빠른 손', lv: 12, mods: [['aspd', 'pct', -0.02]] },
     ],
+    first: { name: '추격꾼', role: '근접 · 추적', desc: '한번 노린 적은 놓치지 않는다. 독과 칼로 발을 묶는다.', fx: '#a8e8a0',
+      bonus: [['crit', 'flat', 0.01], ['hp', 'pct', 0.1], ['dodge', 'flat', 0.03]],
+      skills: [
+        { name: '발목 긋기', lv: 20, cd: 5, mp: 14, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'hit', mul: 3.0, slow: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { dot: 0.25, dotT: 3 }] },
+        { name: '독 단지', lv: 26, cd: 10, mp: 20, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 독', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 1.6, dot: 0.35, dotT: 4, col: '#8ae05a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
+        { name: '칼날 던지기', lv: 34, cd: 9, mp: 24, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 4, mul: 2.6 }, up: [{ n: 1 }, { crit: 0.15 }] },
+      ],
+      passives: [
+        { name: '밝은 귀', lv: 20, mods: [['dodge', 'flat', 0.01], ['crit', 'flat', 0.005]] },
+        { name: '추격 본능', lv: 24, mods: [['spd', 'pct', 0.02], ['atk', 'pct', 0.01]] },
+        { name: '급소 공부', lv: 30, mods: [['cdmg', 'flat', 0.02], ['ls', 'flat', 0.002]] },
+      ] },
     jobs: [
       { name: '암살자', role: '치명타 · 은신', desc: '모습을 감추고 급소만 노려 큰 피해를 준다.', pal: { h: '#3a2a4a', c: '#2e2638', d: '#1c1626' }, fx: '#d08aff',
         bonus: [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.1], ['hp', 'pct', 0.15], ['dodge', 'flat', 0.1]],
         skills: [
-          { name: '그림자 베기', lv: 20, cd: 6, mp: 18, desc: '적 곁으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'dash', mul: 3.4, crit: 0.3 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.2 }] },
-          { name: '은신', lv: 24, cd: 20, mp: 20, desc: '{stealth}초 동안 모습을 감추고, {dur}초 동안 치명타 확률 {crit}% 상승', fx: { type: 'buff', dur: 8, crit: 0.2, stealth: 4 }, up: [{ stealth: 1 }, { crit: 0.1 }] },
-          { name: '천 개의 칼날', lv: 30, cd: 12, mp: 32, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.75, n: 8 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }] },
+          { name: '그림자 베기', lv: 50, cd: 6, mp: 18, desc: '적 곁으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'dash', mul: 3.4, crit: 0.3 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.2 }] },
+          { name: '은신', lv: 56, cd: 20, mp: 20, desc: '{stealth}초 동안 모습을 감추고, {dur}초 동안 치명타 확률 {crit}% 상승', fx: { type: 'buff', dur: 8, crit: 0.2, stealth: 4 }, up: [{ stealth: 1 }, { crit: 0.1 }] },
+          { name: '천 개의 칼날', lv: 64, cd: 12, mp: 32, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.75, n: 8 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }] },
         ],
         passives: [
-          { name: '치명적인 급소', lv: 20, mods: [['cdmg', 'flat', 0.06]] },
-          { name: '독 바른 칼', lv: 23, mods: [['venom', 'flat', 0.05]] },
-          { name: '암살 본능', lv: 27, mods: [['crit', 'flat', 0.01], ['spd', 'pct', 0.02]] },
+          { name: '치명적인 급소', lv: 50, mods: [['cdmg', 'flat', 0.06]] },
+          { name: '독 바른 칼', lv: 54, mods: [['venom', 'flat', 0.05]] },
+          { name: '암살 본능', lv: 60, mods: [['crit', 'flat', 0.01], ['spd', 'pct', 0.02]] },
         ],
         next: [{ name: '밤그림자', role: '치명타 · 연격', desc: '어둠에서 파고들어 숨 쉴 틈 없이 급소를 벤다.', fx: '#b07aff',
           bonus: [['crit', 'flat', 0.02], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '어둠 찌르기', lv: 40, cd: 11, mp: 20, desc: '적 곁으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'dash', mul: 4.0, crit: 0.3 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 1 }] },
-            { name: '그믐 난무', lv: 44, cd: 12, mp: 26, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.8, n: 7 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '달을 삼킨 칼', lv: 50, cd: 14, mp: 34, desc: '대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 5.0, crit: 0.2 }, up: [{ r: 0.4 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+            { name: '어둠 찌르기', lv: 80, cd: 11, mp: 20, desc: '적 곁으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'dash', mul: 4.0, crit: 0.3 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 1 }] },
+            { name: '그믐 난무', lv: 88, cd: 12, mp: 26, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.8, n: 7 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
+            { name: '달을 삼킨 칼', lv: 98, cd: 14, mp: 34, desc: '대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 5.0, crit: 0.2 }, up: [{ r: 0.4 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
           ],
           passives: [
-            { name: '밤의 눈', lv: 40, mods: [['crit', 'flat', 0.01], ['dodge', 'flat', 0.01]] },
-            { name: '깊은 상처', lv: 43, mods: [['cdmg', 'flat', 0.04]] },
-            { name: '그림자 이음', lv: 47, mods: [['link', 'flat', 0.06]] },
+            { name: '밤의 눈', lv: 80, mods: [['crit', 'flat', 0.01], ['dodge', 'flat', 0.01]] },
+            { name: '깊은 상처', lv: 85, mods: [['cdmg', 'flat', 0.04]] },
+            { name: '그림자 이음', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '월식자객', role: '치명타 · 암습', desc: '달이 가려진 찰나에 다가와 빛보다 먼저 벤다.', fx: '#9a5aff',
+          bonus: [['crit', 'flat', 0.02], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
+          skills: [
+            { name: '월식 걸음', lv: 120, cd: 11, mp: 28, desc: '적 곁으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'dash', mul: 5.2, crit: 0.3 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
+            { name: '빛을 벤 자리', lv: 128, cd: 12, mp: 34, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.95, n: 8 }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
+            { name: '그림자 장례', lv: 140, cd: 14, mp: 44, desc: '대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 6.4, crit: 0.2 }, up: [{ r: 0.4 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+          ],
+          passives: [
+            { name: '월식의 눈', lv: 120, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
+            { name: '소리 없는 숨', lv: 125, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
+            { name: '꼬리 무는 그림자', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '레인저', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
         bonus: [['range', 'flat', 2.9]],
         skills: [
-          { name: '강철 화살', lv: 20, cd: 4, mp: 14, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 2.5, slow: 1.5 }, up: [{ vuln: 0.1, vulnT: 4 }, { dot: 0.15, dotT: 3 }] },
-          { name: '폭발 덫', lv: 24, cd: 9, mp: 22, desc: '적 앞에 덫을 놓는다. 밟으면 범위 {mul}% 피해, {stun}초 기절', fx: { type: 'trap', r: 1.6, mul: 2.2, stun: 1 }, up: [{ r: 0.4 }, { stun: 0.5 }] },
-          { name: '화살비', lv: 30, cd: 13, mp: 34, desc: '넓은 범위에 {mul}% 피해가 {n}번 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 0.7, n: 4, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }] },
+          { name: '강철 화살', lv: 50, cd: 4, mp: 14, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 2.5, slow: 1.5 }, up: [{ vuln: 0.1, vulnT: 4 }, { dot: 0.15, dotT: 3 }] },
+          { name: '폭발 덫', lv: 56, cd: 9, mp: 22, desc: '적 앞에 덫을 놓는다. 밟으면 범위 {mul}% 피해, {stun}초 기절', fx: { type: 'trap', r: 1.6, mul: 2.2, stun: 1 }, up: [{ r: 0.4 }, { stun: 0.5 }] },
+          { name: '화살비', lv: 64, cd: 13, mp: 34, desc: '넓은 범위에 {mul}% 피해가 {n}번 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 0.7, n: 4, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }] },
         ],
         passives: [
-          { name: '활 숙련', lv: 20, mods: [['atk', 'pct', 0.03]] },
-          { name: '매의 눈', lv: 23, mods: [['range', 'flat', 0.15], ['crit', 'flat', 0.01]] },
-          { name: '속사', lv: 27, mods: [['aspd', 'pct', -0.025]] },
+          { name: '활 숙련', lv: 50, mods: [['atk', 'pct', 0.03]] },
+          { name: '매의 눈', lv: 54, mods: [['range', 'flat', 0.15], ['crit', 'flat', 0.01]] },
+          { name: '속사', lv: 60, mods: [['aspd', 'pct', -0.025]] },
         ],
         next: [{ name: '바람추적자', role: '원거리 · 폭풍', desc: '바람을 실은 화살로 적을 몰아 폭풍 속에 가둔다.', fx: '#a8f0c0',
           bonus: [['atk', 'pct', 0.03], ['spd', 'pct', 0.05], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '회오리 화살', lv: 40, cd: 11, mp: 20, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 3.8, slow: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.7 }] },
-            { name: '바람길 사격', lv: 44, cd: 12, mp: 26, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 5, mul: 3.2 }, up: [{ crit: 0.1 }, { dot: 0.25, dotT: 4 }], link: [{ mul: 0.4 }, { n: 2 }] },
-            { name: '폭풍의 눈', lv: 50, cd: 14, mp: 34, desc: '넓은 범위에 {mul}% 피해가 {n}번 몰아친다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.85, n: 6, gap: 0.25 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ mul: 0.5 }, { stun: 0.5 }] },
+            { name: '회오리 화살', lv: 80, cd: 11, mp: 20, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 3.8, slow: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.7 }] },
+            { name: '바람길 사격', lv: 88, cd: 12, mp: 26, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 5, mul: 3.2 }, up: [{ crit: 0.1 }, { dot: 0.25, dotT: 4 }], link: [{ mul: 0.4 }, { n: 2 }] },
+            { name: '폭풍의 눈', lv: 98, cd: 14, mp: 34, desc: '넓은 범위에 {mul}% 피해가 {n}번 몰아친다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.85, n: 6, gap: 0.25 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ mul: 0.5 }, { stun: 0.5 }] },
           ],
           passives: [
-            { name: '바람 읽기', lv: 40, mods: [['crit', 'flat', 0.01], ['range', 'flat', 0.1]] },
-            { name: '폭풍 활시위', lv: 43, mods: [['atk', 'pct', 0.03]] },
-            { name: '순풍', lv: 47, mods: [['link', 'flat', 0.06]] },
+            { name: '바람 읽기', lv: 80, mods: [['crit', 'flat', 0.01], ['range', 'flat', 0.1]] },
+            { name: '폭풍 활시위', lv: 85, mods: [['atk', 'pct', 0.03]] },
+            { name: '순풍', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '폭풍사수', role: '원거리 · 뇌우', desc: '번개를 시위에 걸고 하늘을 화살로 덮는다.', fx: '#8ae8e0',
+          bonus: [['atk', 'pct', 0.04], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
+          skills: [
+            { name: '벼락 화살', lv: 120, cd: 11, mp: 28, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'proj', mul: 5.0, stun: 0.7 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
+            { name: '갈라지는 돌풍', lv: 128, cd: 12, mp: 34, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 6, mul: 4.2 }, up: [{ n: 2 }, { slow: 2 }], link: [{ mul: 0.4 }, { dot: 0.4, dotT: 4 }] },
+            { name: '하늘을 덮는 화살', lv: 140, cd: 14, mp: 44, desc: '넓은 범위에 {mul}% 피해가 {n}번 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 0.95, n: 7, gap: 0.25 }, up: [{ r: 0.3 }, { slow: 2 }], link: [{ mul: 0.5 }, { stun: 0.5 }] },
+          ],
+          passives: [
+            { name: '먹구름의 눈', lv: 120, mods: [['crit', 'flat', 0.01], ['range', 'flat', 0.08]] },
+            { name: '질긴 시위', lv: 125, mods: [['atk', 'pct', 0.03]] },
+            { name: '몰아치는 바람', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
     ],
   },
@@ -172,54 +245,90 @@ export const CLASSES = {
       { name: '명상', lv: 8, mods: [['mpr', 'pct', 0.1]] },
       { name: '마법 갑옷', lv: 12, mods: [['def', 'pct', 0.05], ['hp', 'pct', 0.03]] },
     ],
+    first: { name: '마도사', role: '원거리 · 마력', desc: '날것의 마력을 다듬어 쏘고, 두르고, 터뜨린다.', fx: '#9ab8ff',
+      bonus: [['atk', 'pct', 0.03], ['mp', 'pct', 0.1], ['hp', 'pct', 0.05]],
+      skills: [
+        { name: '마력탄', lv: 20, cd: 4, mp: 18, desc: '{mul}% 피해', fx: { type: 'proj', mul: 3.2, col: '#9ab8ff' }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
+        { name: '서리 고리', lv: 26, cd: 10, mp: 26, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.4, mul: 2.4, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { stun: 0.7 }] },
+        { name: '마력 보호막', lv: 34, cd: 18, mp: 30, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 7 }, up: [{ dur: 2 }, { guard: 0.25, guardT: 7 }] },
+      ],
+      passives: [
+        { name: '깊은 샘', lv: 20, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
+        { name: '주문 연마', lv: 24, mods: [['sdmg', 'flat', 0.03]] },
+        { name: '고요한 집중', lv: 30, mods: [['atk', 'pct', 0.03]] },
+      ] },
     jobs: [
       { name: '원소술사', role: '광역 원소 마법', desc: '불과 얼음, 번개를 넓게 퍼부어 무리를 쓸어 낸다.', pal: { h: '#c85a30', c: '#a84a2a', d: '#6a2c1c' }, fx: '#ffb25a',
         bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.08]],
         skills: [
-          { name: '용암 분출', lv: 20, cd: 7, mp: 24, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 2.6, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
-          { name: '빙하 폭풍', lv: 24, cd: 12, mp: 30, desc: '범위에 {mul}% 피해가 {n}번, 맞은 적은 느려짐', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
-          { name: '천둥 사슬', lv: 30, cd: 13, mp: 38, desc: '최대 {n}명에게 번지는 {mul}% 피해, {stun}초 기절', fx: { type: 'chain', n: 8, mul: 3.4, stun: 1, col: '#fff27a' }, up: [{ n: 2 }, { stun: 0.5 }] },
+          { name: '용암 분출', lv: 50, cd: 7, mp: 24, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 2.6, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
+          { name: '빙하 폭풍', lv: 56, cd: 12, mp: 30, desc: '범위에 {mul}% 피해가 {n}번, 맞은 적은 느려짐', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
+          { name: '천둥 사슬', lv: 64, cd: 13, mp: 38, desc: '최대 {n}명에게 번지는 {mul}% 피해, {stun}초 기절', fx: { type: 'chain', n: 8, mul: 3.4, stun: 1, col: '#fff27a' }, up: [{ n: 2 }, { stun: 0.5 }] },
         ],
         passives: [
-          { name: '원소 친화', lv: 20, mods: [['sdmg', 'flat', 0.04]] },
-          { name: '마력 순환', lv: 23, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
-          { name: '빠른 영창', lv: 27, mods: [['cdr', 'flat', 0.025]] },
+          { name: '원소 친화', lv: 50, mods: [['sdmg', 'flat', 0.04]] },
+          { name: '마력 순환', lv: 54, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
+          { name: '빠른 영창', lv: 60, mods: [['cdr', 'flat', 0.025]] },
         ],
         next: [{ name: '원소현자', role: '광역 · 원소 순환', desc: '불, 얼음, 번개를 차례로 이어 원소의 힘을 끌어올린다.', fx: '#ffd27a',
           bonus: [['atk', 'pct', 0.04], ['mp', 'pct', 0.1]],
           skills: [
-            { name: '타오르는 숨결', lv: 40, cd: 11, mp: 34, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', proj: true, r: 1.9, mul: 3.0, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
-            { name: '서리 결박', lv: 44, cd: 12, mp: 38, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 3.2, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ vuln: 0.2, vulnT: 6 }, { stun: 1 }] },
-            { name: '하늘 벼락', lv: 50, cd: 14, mp: 46, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 8, mul: 4.8, col: '#fff27a' }, up: [{ crit: 0.15 }, { stun: 1 }], link: [{ mul: 0.5 }, { n: 2 }] },
+            { name: '타오르는 숨결', lv: 80, cd: 11, mp: 34, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', proj: true, r: 1.9, mul: 3.0, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
+            { name: '서리 결박', lv: 88, cd: 12, mp: 38, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 3.2, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ vuln: 0.2, vulnT: 6 }, { stun: 1 }] },
+            { name: '하늘 벼락', lv: 98, cd: 14, mp: 46, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 8, mul: 4.8, col: '#fff27a' }, up: [{ crit: 0.15 }, { stun: 1 }], link: [{ mul: 0.5 }, { n: 2 }] },
           ],
           passives: [
-            { name: '불의 인장', lv: 40, mods: [['sdmg', 'flat', 0.04]] },
-            { name: '서리의 인장', lv: 43, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
-            { name: '원소 순환', lv: 47, mods: [['link', 'flat', 0.06]] },
+            { name: '불의 인장', lv: 80, mods: [['sdmg', 'flat', 0.04]] },
+            { name: '서리의 인장', lv: 85, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
+            { name: '원소 순환', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '만상현자', role: '광역 · 천체', desc: '원소의 끝에서 하늘의 이치를 읽고 별을 끌어내린다.', fx: '#ffe6a0',
+          bonus: [['atk', 'pct', 0.04], ['sdmg', 'flat', 0.04], ['mp', 'pct', 0.1]],
+          skills: [
+            { name: '태초의 불', lv: 120, cd: 11, mp: 44, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', proj: true, r: 2.1, mul: 4.0, dot: 0.5, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
+            { name: '만년설', lv: 128, cd: 12, mp: 50, desc: '범위에 {mul}% 피해가 {n}번, 맞은 적은 느려짐', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 0.85, n: 5, gap: 0.3, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { slow: 2 }], link: [{ vuln: 0.2, vulnT: 6 }, { stun: 0.7 }] },
+            { name: '별무리 낙하', lv: 140, cd: 14, mp: 60, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 6.2, col: '#ffe6a0' }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { dot: 0.5, dotT: 4 }] },
+          ],
+          passives: [
+            { name: '만상의 이치', lv: 120, mods: [['sdmg', 'flat', 0.04]] },
+            { name: '마르지 않는 마력', lv: 125, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
+            { name: '돌고 도는 별', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '흑마법사', role: '저주 · 소환', desc: '저주로 적을 약하게 만들고 해골을 불러 함께 싸운다.', pal: { h: '#2a2438', c: '#3a2a52', d: '#201630' }, fx: '#b06aff',
         bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.1]],
         skills: [
-          { name: '쇠약의 저주', lv: 20, cd: 9, mp: 22, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가, 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 0.8, vuln: 0.15, vulnT: 6, dot: 0.35, dotT: 6, col: '#b06aff' }, up: [{ r: 0.4 }, { slow: 3 }] },
-          { name: '해골 소환', lv: 24, cd: 24, mp: 36, desc: '{dur}초 동안 {mul}% 피해로 싸우는 해골 {n}마리를 부른다', fx: { type: 'summon', n: 2, dur: 20, mul: 0.7 }, up: [{ dur: 4 }, { slow: 1 }] },
-          { name: '영혼 착취', lv: 30, cd: 12, mp: 34, desc: '최대 {n}명에게 {mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'chain', n: 6, mul: 2.8, ls: 0.08, col: '#d08aff' }, up: [{ n: 2 }, { vuln: 0.1, vulnT: 4 }] },
+          { name: '쇠약의 저주', lv: 50, cd: 9, mp: 22, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가, 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 0.8, vuln: 0.15, vulnT: 6, dot: 0.35, dotT: 6, col: '#b06aff' }, up: [{ r: 0.4 }, { slow: 3 }] },
+          { name: '해골 소환', lv: 56, cd: 24, mp: 36, desc: '{dur}초 동안 {mul}% 피해로 싸우는 해골 {n}마리를 부른다', fx: { type: 'summon', n: 2, dur: 20, mul: 0.7 }, up: [{ dur: 4 }, { slow: 1 }] },
+          { name: '영혼 착취', lv: 64, cd: 12, mp: 34, desc: '최대 {n}명에게 {mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'chain', n: 6, mul: 2.8, ls: 0.08, col: '#d08aff' }, up: [{ n: 2 }, { vuln: 0.1, vulnT: 4 }] },
         ],
         passives: [
-          { name: '어둠의 힘', lv: 20, mods: [['atk', 'pct', 0.03]] },
-          { name: '영혼 수확', lv: 23, mods: [['killHp', 'flat', 0.006], ['killMp', 'flat', 0.006]] },
-          { name: '깊은 저주', lv: 27, mods: [['dotUp', 'flat', 0.1]] },
+          { name: '어둠의 힘', lv: 50, mods: [['atk', 'pct', 0.03]] },
+          { name: '영혼 수확', lv: 54, mods: [['killHp', 'flat', 0.006], ['killMp', 'flat', 0.006]] },
+          { name: '깊은 저주', lv: 60, mods: [['dotUp', 'flat', 0.1]] },
         ],
         next: [{ name: '망령술사', role: '저주 · 원혼', desc: '망자의 손으로 적을 붙들고 원혼의 문을 연다.', fx: '#9a5aff',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '망자의 손아귀', lv: 40, cd: 11, mp: 34, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 3.0, slow: 3, col: '#8a6ad0' }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
-            { name: '원혼 폭풍', lv: 44, cd: 12, mp: 38, desc: '범위에 {mul}% 피해가 {n}번 휘몰아친다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.35, col: '#c79aff' }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-            { name: '저승의 문', lv: 50, cd: 14, mp: 46, desc: '넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.2, dot: 0.4, dotT: 5, col: '#b06aff' }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+            { name: '망자의 손아귀', lv: 80, cd: 11, mp: 34, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 3.0, slow: 3, col: '#8a6ad0' }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
+            { name: '원혼 폭풍', lv: 88, cd: 12, mp: 38, desc: '범위에 {mul}% 피해가 {n}번 휘몰아친다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.35, col: '#c79aff' }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
+            { name: '저승의 문', lv: 98, cd: 14, mp: 46, desc: '넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.2, dot: 0.4, dotT: 5, col: '#b06aff' }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
           ],
           passives: [
-            { name: '망령의 힘', lv: 40, mods: [['atk', 'pct', 0.03]] },
-            { name: '영혼의 그릇', lv: 43, mods: [['hp', 'pct', 0.03], ['killMp', 'flat', 0.006]] },
-            { name: '끝없는 원한', lv: 47, mods: [['link', 'flat', 0.06]] },
+            { name: '망령의 힘', lv: 80, mods: [['atk', 'pct', 0.03]] },
+            { name: '영혼의 그릇', lv: 85, mods: [['hp', 'pct', 0.03], ['killMp', 'flat', 0.006]] },
+            { name: '끝없는 원한', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '명계술사', role: '저주 · 명계', desc: '명계의 왕좌를 불러내 산 자와 죽은 자를 함께 다스린다.', fx: '#7a5aff',
+          bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
+          skills: [
+            { name: '명계의 사슬', lv: 120, cd: 11, mp: 44, desc: '최대 {n}명에게 번지는 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'chain', n: 7, mul: 3.8, slow: 3, col: '#a08aff' }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
+            { name: '혼불 행렬', lv: 128, cd: 12, mp: 50, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.3, col: '#8ab0ff' }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
+            { name: '망자의 왕좌', lv: 140, cd: 14, mp: 60, desc: '넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.4, dot: 0.5, dotT: 5, col: '#7a5aff' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+          ],
+          passives: [
+            { name: '명계의 부름', lv: 120, mods: [['atk', 'pct', 0.03]] },
+            { name: '혼의 갑옷', lv: 125, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
+            { name: '끊이지 않는 행렬', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
     ],
   },
@@ -240,84 +349,125 @@ export const CLASSES = {
       { name: '신앙의 힘', lv: 8, mods: [['heal', 'pct', 0.05]] },
       { name: '굳은 믿음', lv: 12, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.03]] },
     ],
+    first: { name: '수도사', role: '원거리 · 수련', desc: '몸과 마음을 닦아 빛을 더 오래, 더 멀리 비춘다.', fx: '#ffe8b0',
+      bonus: [['heal', 'pct', 0.08], ['hp', 'pct', 0.06], ['atk', 'pct', 0.03]],
+      skills: [
+        { name: '빛의 낙인', lv: 20, cd: 6, mp: 16, desc: '{mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가', fx: { type: 'proj', mul: 2.6, vuln: 0.1, vulnT: 4, col: '#fff2a8' }, up: [{ slow: 2 }, { dot: 0.25, dotT: 4 }] },
+        { name: '빛무리', lv: 26, cd: 11, mp: 26, desc: '범위에 {mul}% 피해가 {n}번 내린다', fx: { type: 'aoe', at: 'target', r: 2, mul: 0.75, n: 4, gap: 0.35, col: '#ffe8b0' }, up: [{ n: 1 }, { slow: 1.5 }] },
+        { name: '수련의 기도', lv: 34, cd: 22, mp: 24, desc: '{dur}초 동안 방어력 {def}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 10, def: 0.2, aspd: 0.15 }, up: [{ dur: 3 }, { crit: 0.08 }] },
+      ],
+      passives: [
+        { name: '맑은 마음', lv: 20, mods: [['mpr', 'pct', 0.06]] },
+        { name: '빛의 수련', lv: 24, mods: [['atk', 'pct', 0.03]] },
+        { name: '굳센 신심', lv: 30, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.03]] },
+      ] },
     jobs: [
       { name: '사제', role: '치유 · 보호막', desc: '보호막과 치유로 쓰러지지 않고 빛으로 심판한다.', pal: { h: '#f4f0ff', c: '#dfe4ff', d: '#a0a8d8' }, fx: '#cfe0ff',
         bonus: [['heal', 'pct', 0.15], ['mp', 'pct', 0.15]],
         skills: [
-          { name: '빛의 장막', lv: 20, cd: 16, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
-          { name: '성스러운 파동', lv: 24, cd: 9, mp: 28, desc: '주변에 {mul}% 피해를 주고 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 2.4, pct: 0.1 }, up: [{ r: 0.4 }, { pct: 0.05 }] },
-          { name: '천상의 빛', lv: 30, cd: 13, mp: 38, desc: '넓은 범위에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 3.8, stun: 1, col: '#ffffff' }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 4 }] },
+          { name: '빛의 장막', lv: 50, cd: 16, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
+          { name: '성스러운 파동', lv: 56, cd: 9, mp: 28, desc: '주변에 {mul}% 피해를 주고 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 2.4, pct: 0.1 }, up: [{ r: 0.4 }, { pct: 0.05 }] },
+          { name: '천상의 빛', lv: 64, cd: 13, mp: 38, desc: '넓은 범위에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 3.8, stun: 1, col: '#ffffff' }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 4 }] },
         ],
         passives: [
-          { name: '자비', lv: 20, mods: [['heal', 'pct', 0.05]] },
-          { name: '신성 집중', lv: 23, mods: [['sdmg', 'flat', 0.04], ['atk', 'pct', 0.02]] },
-          { name: '신의 가호', lv: 27, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
+          { name: '자비', lv: 50, mods: [['heal', 'pct', 0.05]] },
+          { name: '신성 집중', lv: 54, mods: [['sdmg', 'flat', 0.04], ['atk', 'pct', 0.02]] },
+          { name: '신의 가호', lv: 60, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
         ],
         next: [{ name: '새벽사제', role: '치유 · 광휘', desc: '새벽빛으로 상처를 씻고 어둠을 몰아낸다.', fx: '#e8f0ff',
           bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.05], ['mp', 'pct', 0.1]],
           skills: [
-            { name: '여명의 빛', lv: 40, cd: 11, mp: 30, desc: '범위 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 3.4, col: '#fff2c8' }, up: [{ slow: 2 }, { vuln: 0.1, vulnT: 4 }] },
-            { name: '은총의 비', lv: 44, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.85, n: 4, gap: 0.35, pct: 0.1, col: '#cfe0ff' }, up: [{ n: 1 }, { pct: 0.05 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
-            { name: '첫 새벽', lv: 50, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 4.8, stun: 1, col: '#ffffff' }, up: [{ r: 0.3 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { guard: 0.3, guardT: 8 }] },
+            { name: '여명의 빛', lv: 80, cd: 11, mp: 30, desc: '범위 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 3.4, col: '#fff2c8' }, up: [{ slow: 2 }, { vuln: 0.1, vulnT: 4 }] },
+            { name: '은총의 비', lv: 88, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.85, n: 4, gap: 0.35, pct: 0.1, col: '#cfe0ff' }, up: [{ n: 1 }, { pct: 0.05 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
+            { name: '첫 새벽', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 4.8, stun: 1, col: '#ffffff' }, up: [{ r: 0.3 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { guard: 0.3, guardT: 8 }] },
           ],
           passives: [
-            { name: '따스한 손길', lv: 40, mods: [['heal', 'pct', 0.05], ['atk', 'pct', 0.02]] },
-            { name: '빛의 샘', lv: 43, mods: [['mpr', 'pct', 0.06], ['mp', 'pct', 0.04]] },
-            { name: '새벽 찬가', lv: 47, mods: [['link', 'flat', 0.06]] },
+            { name: '따스한 손길', lv: 80, mods: [['heal', 'pct', 0.05], ['atk', 'pct', 0.02]] },
+            { name: '빛의 샘', lv: 85, mods: [['mpr', 'pct', 0.06], ['mp', 'pct', 0.04]] },
+            { name: '새벽 찬가', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '여명대사제', role: '치유 · 천상', desc: '하늘문을 열어 빛과 노래로 싸움을 끝낸다.', fx: '#fff6d8',
+          bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.05], ['mp', 'pct', 0.1]],
+          skills: [
+            { name: '축복받은 창', lv: 120, cd: 11, mp: 40, desc: '{mul}% 피해', fx: { type: 'proj', mul: 5.2, col: '#fff2c8' }, up: [{ vuln: 0.12, vulnT: 5 }, { slow: 2 }] },
+            { name: '빛의 성가', lv: 128, cd: 12, mp: 46, desc: '범위에 {mul}% 피해가 {n}번, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 1.1, n: 4, gap: 0.35, pct: 0.1, col: '#cfe0ff' }, up: [{ n: 1 }, { pct: 0.05 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
+            { name: '하늘문', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 3, mul: 6.2, stun: 1, col: '#ffffff' }, up: [{ r: 0.3 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { guard: 0.35, guardT: 8 }] },
+          ],
+          passives: [
+            { name: '천상의 화음', lv: 120, mods: [['heal', 'pct', 0.05], ['atk', 'pct', 0.02]] },
+            { name: '은빛 성배', lv: 125, mods: [['mpr', 'pct', 0.06], ['hp', 'pct', 0.02]] },
+            { name: '끝없는 찬송', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
         bonus: [['range', 'flat', -2.75], ['atk', 'pct', 0.12], ['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
-          { name: '성스러운 강타', lv: 20, cd: 5, mp: 16, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 3.2, stun: 1 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
-          { name: '신성 지대', lv: 24, cd: 11, mp: 28, desc: '따라다니는 빛이 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.2, mul: 0.8, n: 5, gap: 0.6 }, up: [{ n: 1 }, { slow: 1.5 }] },
-          { name: '빛의 돌격', lv: 30, cd: 11, mp: 32, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.4, stun: 1.5 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 4 }] },
+          { name: '성스러운 강타', lv: 50, cd: 5, mp: 16, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 3.2, stun: 1 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
+          { name: '신성 지대', lv: 56, cd: 11, mp: 28, desc: '따라다니는 빛이 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.2, mul: 0.8, n: 5, gap: 0.6 }, up: [{ n: 1 }, { slow: 1.5 }] },
+          { name: '빛의 돌격', lv: 64, cd: 11, mp: 32, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.4, stun: 1.5 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 4 }] },
         ],
         passives: [
-          { name: '성검', lv: 20, mods: [['atk', 'pct', 0.03]] },
-          { name: '신성한 갑옷', lv: 23, mods: [['def', 'pct', 0.05]] },
-          { name: '빛의 보답', lv: 27, mods: [['ls', 'flat', 0.006], ['hp', 'pct', 0.02]] },
+          { name: '성검', lv: 50, mods: [['atk', 'pct', 0.03]] },
+          { name: '신성한 갑옷', lv: 54, mods: [['def', 'pct', 0.05]] },
+          { name: '빛의 보답', lv: 60, mods: [['ls', 'flat', 0.006], ['hp', 'pct', 0.02]] },
         ],
         next: [{ name: '서광기사', role: '근접 · 광휘', desc: '빛을 두르고 뛰어들어 태양처럼 내리친다.', fx: '#ffd65a',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
           skills: [
-            { name: '서광 돌파', lv: 40, cd: 11, mp: 26, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.2, stun: 1 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 4 }] },
-            { name: '빛의 고리', lv: 44, cd: 12, mp: 30, desc: '따라다니는 고리가 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 0.9, n: 4, gap: 0.4 }, up: [{ n: 1 }, { slow: 1.5 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
-            { name: '태양 내리치기', lv: 50, cd: 14, mp: 38, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 5.0, stun: 1 }, up: [{ r: 0.4 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
+            { name: '서광 돌파', lv: 80, cd: 11, mp: 26, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.2, stun: 1 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 4 }] },
+            { name: '빛의 고리', lv: 88, cd: 12, mp: 30, desc: '따라다니는 고리가 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 0.9, n: 4, gap: 0.4 }, up: [{ n: 1 }, { slow: 1.5 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
+            { name: '태양 내리치기', lv: 98, cd: 14, mp: 38, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 5.0, stun: 1 }, up: [{ r: 0.4 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
           ],
           passives: [
-            { name: '서광의 검', lv: 40, mods: [['atk', 'pct', 0.03]] },
-            { name: '빛나는 갑주', lv: 43, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.02]] },
-            { name: '맹세의 고리', lv: 47, mods: [['link', 'flat', 0.06]] },
+            { name: '서광의 검', lv: 80, mods: [['atk', 'pct', 0.03]] },
+            { name: '빛나는 갑주', lv: 85, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.02]] },
+            { name: '맹세의 고리', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '태양기사', role: '근접 · 태양', desc: '한낮의 태양을 갑옷에 두르고 어둠을 태운다.', fx: '#ffb83a',
+          bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
+          skills: [
+            { name: '일출 돌격', lv: 120, cd: 11, mp: 34, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 5.2, stun: 1 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 5 }] },
+            { name: '불타는 왕관', lv: 128, cd: 12, mp: 40, desc: '따라다니는 불꽃이 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 0.95, n: 5, gap: 0.4 }, up: [{ n: 1 }, { slow: 1.5 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
+            { name: '정오의 심판', lv: 140, cd: 14, mp: 50, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 3.1, mul: 6.2, stun: 1 }, up: [{ r: 0.3 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
+          ],
+          passives: [
+            { name: '태양의 검', lv: 120, mods: [['atk', 'pct', 0.03]] },
+            { name: '한낮의 갑주', lv: 125, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.02]] },
+            { name: '지지 않는 해', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
     ],
   },
 };
 export const CLASS_IDS = Object.keys(CLASSES);
-export const JOB_LV = 20;            // 2차 전직 레벨. 갈래는 여기서 한 번만 나뉘고 3차부터는 일직선이다
-export const NEXT_LV = [40];         // 3차부터의 전직 레벨. jobs의 next와 같은 순서
+export const TIER_LV = [0, 20, 50, 80, 120];   // 차수마다의 전직 레벨. 0은 처음 직업, 1차는 갈래 없음, 2차(FORK)에서만 두 갈래로 나뉘고 그 뒤는 일직선
+export const FORK = 2;               // 갈래가 나뉘는 차수
 export const LINK_T = 6;             // 연계를 이어 쓸 수 있는 시간(초)
-// 지금 직업 정보. adv: 2차 뒤로 전직한 횟수(1이면 3차)
-export const jobOf = (cls, job, adv = 0) => { const j = CLASSES[cls].jobs[job]; return j ? adv ? { ...j, ...j.next[adv - 1] } : j : CLASSES[cls]; };
+// 한 차수의 직업 자료. 0 처음 직업 / 1 first / 2 고른 갈래 / 3부터 갈래의 next
+export const tierOf = (cls, job, tier) => { const c = CLASSES[cls], j = c.jobs[job]; return tier === 0 ? c : tier === 1 ? c.first : tier === FORK ? j : j?.next[tier - FORK - 1]; };
+// 지금 직업 정보. 앞 차수의 값 위에 새 차수의 값을 덮는다
+export const jobOf = (cls, job, tier) => Object.assign({}, ...Array.from({ length: tier + 1 }, (_, i) => tierOf(cls, job, i)));
+
+// 이름 뒤에 붙는 '로/으로'. 받침이 있으면(ㄹ 빼고) 으로
+export const ro = (s) => { const n = (s.charCodeAt(s.length - 1) - 0xac00) % 28; return s + (n > 0 && n !== 8 ? '으로' : '로'); };
 
 /* ----- 스킬트리 -----
-   스킬 id = 차수 + a(액티브)/p(패시브) + 순번. 예) '1a0' 1차 첫 액티브, '2p2' 2차 셋째 패시브, '3a0' 3차 첫 액티브 */
+   스킬 id = 차수 + a(액티브)/p(패시브) + 순번. 예) '0a0' 처음 직업의 첫 액티브, '2p2' 2차 셋째 패시브 */
 export const SKILL_MAX = 5;          // 스킬 레벨 상한
 export const SP_PER_LV = 1;          // 레벨업마다 받는 스킬포인트
 export const SP_JOB = 3;             // 전직할 때 받는 스킬포인트
 export const SLOTS = 6;              // 화면에 올리는 액티브 칸 수
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
-const PREV_NEED = { 1: [0, 1, 2, 3], 2: [0, 2, 3], 3: [0, 2, 3] };   // 배우는 데 필요한 바로 앞 스킬의 레벨
+const PREV_NEED = [[0, 1, 2, 3], ...Array(4).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln'];   // 스킬 레벨에 따라 커지는 값
 const PERCENT = [...SCALED, 'crit', 'ls'];
 
-// 한 차수의 스킬 목록. 2차부터는 고른 갈래(job)의 것
+// 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
-  const j = CLASSES[cls].jobs[job], src = tier === 1 ? CLASSES[cls] : tier === 2 ? j : j?.next[tier - 3]; if (!src) return [];
+  const src = tierOf(cls, job, tier); if (!src) return [];
   const list = (kind, arr) => arr.map((s, i) => ({ ...s, id: tier + kind + i, kind, tier, need: PREV_NEED[tier][i], prev: i ? tier + kind + (i - 1) : null }));
   return [...list('a', src.skills), ...list('p', src.passives)];
 }
-export const allSkills = (cls, job, adv = 0) => Array.from({ length: 2 + adv }, (_, i) => tierSkills(cls, job, i + 1)).flat();
+export const allSkills = (cls, job, upto) => Array.from({ length: upto + 1 }, (_, i) => tierSkills(cls, job, i)).flat();
 export function fxAt(s, rank, linked) {   // 스킬 레벨을 반영한 효과. linked: 연계로 이어 쓴 경우
   const f = { ...s.fx }, k = 1 + RANK_UP * (Math.max(1, rank) - 1);
   for (const n of SCALED) if (f[n]) f[n] *= k;
@@ -348,9 +498,9 @@ function plusText(u, f) {
   if (u.pct) return `체력 회복 +${p(u.pct)}%`;
   return '';
 }
-export function passiveMods(cls, job, sk, adv = 0) {   // 전직 보너스와 배운 패시브를 능력치 수정 목록으로
-  const out = [CLASSES[cls].jobs[job], ...(CLASSES[cls].jobs[job]?.next.slice(0, adv) || [])].flatMap(j => j?.bonus || []).map(([stat, kind, value]) => ({ stat, kind, value }));
-  for (const s of allSkills(cls, job, adv)) if (s.kind === 'p' && sk[s.id]) for (const [stat, kind, v] of s.mods) out.push({ stat, kind, value: v * sk[s.id] });
+export function passiveMods(cls, job, sk, tier) {   // 전직 보너스와 배운 패시브를 능력치 수정 목록으로
+  const out = Array.from({ length: tier + 1 }, (_, i) => tierOf(cls, job, i)?.bonus || []).flat().map(([stat, kind, value]) => ({ stat, kind, value }));
+  for (const s of allSkills(cls, job, tier)) if (s.kind === 'p' && sk[s.id]) for (const [stat, kind, v] of s.mods) out.push({ stat, kind, value: v * sk[s.id] });
   return out;
 }
 const STAT_TEXT = {
@@ -489,17 +639,17 @@ export const stageLabel = (stage) => {
 // 상점. 무기: [이름, 필요 레벨, 공격력, 값] / 방어구: [이름, 필요 레벨, 방어력, 체력, 값]
 export const SHOP = {
   weapon: {
-    warrior: [['낡은 검', 1, 4, 150], ['강철 검', 8, 12, 900], ['기사의 대검', 16, 26, 3500]],
-    thief: [['녹슨 단검', 1, 4, 150], ['강철 단검', 8, 11, 900], ['그림자 칼날', 16, 24, 3500]],
-    mage: [['나무 지팡이', 1, 5, 150], ['수정 지팡이', 8, 14, 900], ['별빛 지팡이', 16, 30, 3500]],
-    cleric: [['나무 철퇴', 1, 4, 150], ['은 철퇴', 8, 11, 900], ['새벽의 철퇴', 16, 23, 3500]],
+    warrior: [['낡은 검', 1, 4, 150], ['강철 검', 8, 12, 900], ['기사의 대검', 16, 26, 3500], ['서리강철 대검', 28, 42, 12000], ['용맹의 대검', 38, 56, 20000]],
+    thief: [['녹슨 단검', 1, 4, 150], ['강철 단검', 8, 11, 900], ['그림자 칼날', 16, 24, 3500], ['까치독 단검', 28, 39, 12000], ['밤이슬 단검', 38, 52, 20000]],
+    mage: [['나무 지팡이', 1, 5, 150], ['수정 지팡이', 8, 14, 900], ['별빛 지팡이', 16, 30, 3500], ['달무리 지팡이', 28, 48, 12000], ['하늘못 지팡이', 38, 65, 20000]],
+    cleric: [['나무 철퇴', 1, 4, 150], ['은 철퇴', 8, 11, 900], ['새벽의 철퇴', 16, 23, 3500], ['종지기의 철퇴', 28, 38, 12000], ['순백의 철퇴', 38, 51, 20000]],
   },
   // 2차 전직 뒤에는 위 목록 대신 직업 무기를 판다. 순서는 CLASSES의 jobs와 같다
   jobWeapon: {
-    warrior: [[['파수꾼의 기사검', 20, 28, 6000], ['성문지기의 기사검', 28, 38, 12000]], [['핏빛 양손대검', 20, 36, 6000], ['산을 가르는 양손대검', 28, 49, 12000]]],
-    thief: [[['그믐 암살검', 20, 28, 6000], ['까마귀 암살검', 28, 38, 12000]], [['사냥꾼의 활', 20, 28, 6000], ['매깃 장궁', 28, 38, 12000]]],
-    mage: [[['불씨 지팡이', 20, 35, 6000], ['폭풍눈 지팡이', 28, 47, 12000]], [['금 간 해골 지팡이', 20, 35, 6000], ['속삭이는 해골 지팡이', 28, 47, 12000]]],
-    cleric: [[['순례자의 홀', 20, 27, 6000], ['은종 홀', 28, 37, 12000]], [['수련 기사의 전투 망치', 20, 27, 6000], ['백은 전투 망치', 28, 37, 12000]]],
+    warrior: [[['파수꾼의 기사검', 20, 28, 6000], ['성문지기의 기사검', 28, 38, 12000], ['백금 기사검', 50, 67, 32000], ['대장군의 기사검', 64, 85, 52000]], [['핏빛 양손대검', 20, 36, 6000], ['산을 가르는 양손대검', 28, 49, 12000], ['노을빛 양손대검', 50, 86, 32000], ['거인의 양손대검', 64, 109, 52000]]],
+    thief: [[['그믐 암살검', 20, 28, 6000], ['까마귀 암살검', 28, 38, 12000], ['서리달 암살검', 50, 68, 32000], ['칠흑 암살검', 64, 86, 52000]], [['사냥꾼의 활', 20, 28, 6000], ['매깃 장궁', 28, 38, 12000], ['고목 장궁', 50, 68, 32000], ['천리 장궁', 64, 86, 52000]]],
+    mage: [[['불씨 지팡이', 20, 35, 6000], ['폭풍눈 지팡이', 28, 47, 12000], ['세 갈래 원소 지팡이', 50, 84, 32000], ['하늘불 지팡이', 64, 107, 52000]], [['금 간 해골 지팡이', 20, 35, 6000], ['속삭이는 해골 지팡이', 28, 47, 12000], ['검은 해골 지팡이', 50, 84, 32000], ['왕의 해골 지팡이', 64, 107, 52000]]],
+    cleric: [[['순례자의 홀', 20, 27, 6000], ['은종 홀', 28, 37, 12000], ['백합 홀', 50, 66, 32000], ['대성당의 홀', 64, 83, 52000]], [['수련 기사의 전투 망치', 20, 27, 6000], ['백은 전투 망치', 28, 37, 12000], ['성벽 전투 망치', 50, 66, 32000], ['광휘의 전투 망치', 64, 83, 52000]]],
   },
   armor: [['천 옷', 1, 2, 20, 120], ['가죽 갑옷', 8, 6, 60, 800], ['사슬 갑옷', 16, 13, 140, 3200], ['강철 갑옷', 28, 21, 236, 9000], ['왕실 갑옷', 44, 32, 364, 20000], ['영웅담의 갑옷', 64, 46, 524, 42000]],
   // 나머지 부위: [이름 앞에 붙는 말, 레벨, 값]. 이름 뒤는 직업별 부위 이름이고 수치는 GEAR의 같은 레벨 Normal과 같다

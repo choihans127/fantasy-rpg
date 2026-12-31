@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, stat, cast, castWhy, potWhy, preview, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, JOB_LV, NEXT_LV, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, power, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -40,7 +40,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   list.forEach((s, i) => {
     const b = el('button', 'card' + (s ? '' : ' empty')); b.setAttribute('aria-pressed', i === now);
     if (s) {
-      const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.adv); portrait(cv, heroKey(s.cls, s.job, s.adv), 'full', lookOf(s.eq.weapon));
+      const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portrait(cv, heroKey(s.cls, s.job, s.tier), 'full', lookOf(s.eq.weapon));
       b.append(cv); b.insertAdjacentHTML('beforeend', `<b>Lv.${s.lv} ${j.name}</b><small>최고 기록 ${stageLabel(s.best)}</small><small>${num(s.gold)} G</small><em>${i === now ? '플레이 중' : '눌러서 플레이'}</em>`);
       b.onclick = done(i === now ? onClose : () => onPick(i));
     } else { b.innerHTML = `<i>+</i><b>빈칸</b><small>새 캐릭터 만들기</small>`; b.onclick = done(() => onNew(i)); }
@@ -49,7 +49,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '1a0'; armJob = -1; place = ''; drawn = ''; seen = 0; $('drop').hidden = true; $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; $('drop').hidden = true; $('menu').hidden = true; G.joy.on = false; hud(); }
 
 let ready = false;
 export function initHud({ onReset, onSlots }) {
@@ -58,9 +58,9 @@ export function initHud({ onReset, onSlots }) {
   for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else { $('menu').hidden = false; tab('Skill'); } };
   $('auto').onclick = () => { G.auto = !G.auto; hud(); };
   $('chal').onclick = () => challenge();
-  $('menuBtn').onclick = () => {   // 새로 찍을 것이 생겼으면 그 탭을, 아니면 마지막에 보던 탭을 연다
+  $('menuBtn').onclick = () => {   // 전직할 수 있으면 전직 버튼으로, 새로 찍을 것이 생겼으면 그 탭을, 아니면 마지막에 보던 탭을 연다
     const fresh = G.pts + G.sp > seen, can = ownSkills().some(s => !learnBlock(s)); seen = G.pts + G.sp; place = ''; $('menu').hidden = false;
-    if (canJob()) tab('Skill'); else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill'); else menu();
+    if (canJob()) { pick = 'job0'; armJob = -1; tab('Skill'); $('tree').querySelector('.jobBtn').scrollIntoView({ block: 'start' }); } else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill'); else menu();
   };
   $('fsBtn').onclick = async () => {   // 전체화면 + 가로 고정 (지원하지 않는 환경에서는 조용히 넘어간다)
     try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch { /* 미지원 */ }
@@ -101,7 +101,7 @@ export function hud() {
   $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
-  portrait($('face'), heroKey(G.cls, G.job, G.adv), 'face');
+  portrait($('face'), heroKey(G.cls, G.job, G.tier), 'face');
   for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').classList.toggle('none', !G.bag.hp); $('potMp').classList.toggle('none', !G.bag.mp);
   const left = G.pts + G.sp; seen = Math.min(seen, left);
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
@@ -149,7 +149,7 @@ function shop() {
   }
 }
 /* ----- 스킬트리 화면: 왼쪽은 나무, 오른쪽은 고른 것의 설명 ----- */
-let pick = '1a0', armJob = -1;   // pick: 고른 스킬 id 또는 'job0' / 'job1' / 'next'(다음 전직), armJob: 한 번 더 누르면 전직할 갈래
+let pick = '0a0', armJob = -1;   // pick: 고른 스킬 id 또는 'job0' / 'job1'(다음 전직. 갈래가 없으면 job0), 'job0:2a0'은 그 전직의 스킬 미리 보기. armJob: 한 번 더 누르면 전직할 갈래
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 function skillRow(box, label, list, preview) {
   const row = el('div', 'trow', `<h4>${label}</h4>`);
@@ -161,7 +161,7 @@ function skillRow(box, label, list, preview) {
   });
   box.append(row);
 }
-const ownSkills = () => allSkills(G.cls, G.job, G.adv);   // 지금 직업으로 볼 수 있는 스킬
+const ownSkills = () => allSkills(G.cls, G.job, G.tier);   // 지금 직업으로 볼 수 있는 스킬
 /* 스킬 칸 고르기: 지금 올려 둔 칸을 전투 화면과 같은 자리에 보여 주고, 누른 칸에 바로 올린다 */
 const PAD = [5, 2, 3, 4, 1, 0];   // 전투 화면의 배치 (윗줄, 아랫줄)
 let place = '', placeMsg = '';    // place: 칸을 고르는 중인 스킬 id
@@ -179,40 +179,33 @@ let drawn = '';
 function skillPane() {
   if (place !== pick) place = '';
   // 바뀐 것이 없으면 다시 그리지 않는다. 사냥 중에 다시 그리면 누르고 있던 버튼이 사라져 터치가 씹힌다
-  const now = JSON.stringify([G.cls, G.lv, G.job, G.adv, G.sk, G.sp, G.bar, pick, armJob, place, placeMsg]); if (now === drawn) return; drawn = now;
+  const now = JSON.stringify([G.cls, G.lv, G.job, G.tier, G.sk, G.sp, G.bar, pick, armJob, place, placeMsg]); if (now === drawn) return; drawn = now;
   const c = CLASSES[G.cls], T = $('tree'), D = $('detail'); T.innerHTML = ''; D.innerHTML = '';
   const rows = (tier, job, preview) => { const l = tierSkills(G.cls, job, tier); skillRow(T, '액티브', l.filter(s => s.kind === 'a'), preview); skillRow(T, '패시브', l.filter(s => s.kind === 'p'), preview); };
-  T.append(el('h3', '', `1차 ${c.name}<b>남은 스킬포인트 ${G.sp}</b>`)); rows(1, -1);
-  if (G.job >= 0) { T.append(el('h3', '', `2차 ${c.jobs[G.job].name}`)); rows(2, G.job); }
-  else c.jobs.forEach((j, i) => {
-    const b = el('button', 'jobBtn' + (canJob() ? ' can' : ''), `<b>2차 ${j.name}</b><small>${j.role}</small>`); b.setAttribute('aria-pressed', pick === 'job' + i);
-    b.onclick = () => { pick = 'job' + i; armJob = -1; menu(); }; T.append(b); rows(2, i, `job${i}:`);
+  for (let t = 0; t <= G.tier; t++) { T.append(el('h3', '', `${t ? t + '차 ' : ''}${tierOf(G.cls, G.job, t).name}${t ? '' : `<b>남은 스킬포인트 ${G.sp}</b>`}`)); rows(t, G.job); }
+  const tier = G.tier + 1, fork = tier === FORK, next = tier in TIER_LV ? fork ? c.jobs : [tierOf(G.cls, G.job, tier)] : [];   // 다음 전직
+  next.forEach((j, i) => {
+    const b = el('button', 'jobBtn' + (canJob() ? ' can' : ''), `<b>${tier}차 ${j.name}</b><small>${j.role}</small>`); b.setAttribute('aria-pressed', pick === 'job' + i);
+    b.onclick = () => { pick = 'job' + i; armJob = -1; menu(); }; T.append(b); rows(tier, fork ? i : G.job, `job${i}:`);
   });
-  const nj = c.jobs[G.job]?.next[G.adv], nt = G.adv + 3;   // 다음 전직과 그 차수
-  for (let i = 0; i < G.adv; i++) { T.append(el('h3', '', `${i + 3}차 ${c.jobs[G.job].next[i].name}`)); rows(i + 3, G.job); }
-  if (nj) {
-    const b = el('button', 'jobBtn' + (canJob() ? ' can' : ''), `<b>${nt}차 ${nj.name}</b><small>${nj.role}</small>`); b.setAttribute('aria-pressed', pick === 'next');
-    b.onclick = () => { pick = 'next'; armJob = -1; menu(); }; T.append(b); rows(nt, G.job, 'next:');
-  }
-  const m = /^(?:job(\d)|next)(?::(.+))?$/.exec(pick), i = m?.[1] === undefined ? G.job : +m[1], tier = m?.[1] === undefined ? nt : 2;   // 미리 보는 전직의 갈래와 차수
-  const j = !m ? null : tier === 2 ? c.jobs[i] : nj;
-  if (m && (!j || (tier === 2) !== (G.job < 0))) { pick = '1a0'; return skillPane(); }
+  const m = /^job(\d)(?::(.+))?$/.exec(pick), i = m && fork ? +m[1] : G.job, j = m && next[m[1]];   // 미리 보는 전직의 갈래와 직업
+  if (m ? !j || (m[2] && m[2][0] != tier) : !skillOf(pick)) { pick = '0a0'; return skillPane(); }
   if (m && !m[2]) {
     D.append(el('b', '', j.name), el('p', '', j.desc), el('small', '', `전직하면 바로: ${modText(j.bonus)}, 스킬포인트 +${SP_JOB}`));
-    const b = el('button', 'main', canJob() ? armJob === i ? '한 번 더 누르면 전직합니다' : `${j.name}로 전직` : `레벨 ${tier === 2 ? JOB_LV : NEXT_LV[G.adv]}에 전직`); b.disabled = !canJob();
-    b.onclick = () => { if (armJob === i) { armJob = -1; pick = tier + 'a0'; chooseJob(i); } else armJob = i; menu(); };
-    D.append(b); if (tier === 2) D.append(el('small', '', '갈래는 한 번 고르면 바꿀 수 없습니다.')); return;
+    const n = +m[1], b = el('button', 'main', canJob() ? armJob === n ? '한 번 더 누르면 전직합니다' : `${ro(j.name)} 전직` : `레벨 ${TIER_LV[tier]}에 전직`); b.disabled = !canJob();
+    b.onclick = () => { if (armJob === n) { armJob = -1; pick = tier + 'a0'; chooseJob(n); } else armJob = n; menu(); };
+    D.append(b); if (fork) D.append(el('small', '', '갈래는 한 번 고르면 바꿀 수 없습니다.')); return;
   }
   const s = m ? tierSkills(G.cls, i, tier).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   if (place) return slotPad(D, s);
   D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `액티브 · 마나 ${s.mp} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + describe(s, r)));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${describe(s, r + 1)}`));
   if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${upText(s, i)}</li>`).join('')));
-  if (s.kind === 'a' && s.tier > 2) {
+  if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link)) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
     D.append(el('div', 'linkBox', `<b>연계</b>${s.link ? `<p>${pv.name} 뒤 ${LINK_T}초 안에 쓰면 ${linkText(s)}</p>` : ''}${nx ? `<p>다음으로 이어지는 스킬: ${nx.name}</p>` : ''}`));
   }
-  if (m) { D.append(el('small', '', `${j.name}로 전직하면 배울 수 있습니다.`)); return; }
+  if (m) { D.append(el('small', '', `${ro(j.name)} 전직하면 배울 수 있습니다.`)); return; }
   const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; D.append(b);
   if (s.kind === 'a' && r) {
     const on = G.bar.includes(s.id), row = el('div', 'dBtns'), e = el('button', '', on ? '칸 옮기기' : '스킬 칸에 올리기'); e.onclick = () => openPad(s); row.append(e);

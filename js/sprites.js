@@ -6,8 +6,8 @@ import { CLASSES } from './data.js';
 import { SHEETS, WEAPONS } from './sheets.js';
 import { ramp } from './ramp.js';
 
-// adv: 2차 뒤로 전직한 횟수. 'hero:warrior:0:1' = 3차. 그림이 없는 차수는 바로 앞 차수의 그림을 쓴다
-export const heroKey = (cls, job, adv = 0) => 'hero:' + cls + (job >= 0 ? ':' + job + (adv > 0 ? ':' + adv : '') : '');
+// tier: 전직 차수. 처음 직업 'hero:warrior', 1차 'hero:warrior:t1', 2차 'hero:warrior:0', 3차 'hero:warrior:0:1', 4차 'hero:warrior:0:2'. 그림이 없는 차수는 바로 앞 차수의 그림을 쓴다
+export const heroKey = (cls, job, tier = 0) => 'hero:' + cls + (tier < 2 ? tier ? ':t1' : '' : ':' + job + (tier > 2 ? ':' + (tier - 2) : ''));
 const cache = new Map();
 const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율

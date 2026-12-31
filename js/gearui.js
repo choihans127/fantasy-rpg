@@ -52,7 +52,7 @@ const enhTag = (id) => G.enh[id] ? `<i class="en">+${G.enh[id]}</i>` : '';
 // 가운데 서 있는 캐릭터. 직업이나 손에 든 무기가 바뀔 때만 다시 그린다
 const body = document.createElement('canvas'); body.className = 'body'; let bodyOf = '';
 function drawBody() {
-  const key = heroKey(G.cls, G.job, G.adv), arm = lookOf(G.eq.weapon); if (bodyOf === key + arm) return body;
+  const key = heroKey(G.cls, G.job, G.tier), arm = lookOf(G.eq.weapon); if (bodyOf === key + arm) return body;
   bodyOf = key + arm; portrait(body, key, 'full', arm); return body;
 }
 function tile({ id, name }) {
