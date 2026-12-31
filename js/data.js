@@ -1107,3 +1107,25 @@ export const fairyName = (id, g) => FAIRIES[id].names[g] + ' 페어리';
 export const fairyMul = (g, lv) => FAIRY.hit[g] * (1 + FAIRY.hitLv * (lv - 1));
 export const bigAt = (id, g) => Object.fromEntries(Object.entries(FAIRIES[id].big).map(([k, v]) => [k, Array.isArray(v) ? v[g] : v]));   // 그 등급의 큰 기술
 export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니는 속성, own: 속성 → [등급, 레벨]
+
+/* ===== 몬스터 도감 ===== */
+// 많이 잡을수록 단계가 오르고, 단계마다 능력이 조금씩 영구히 오른다. 모든 캐릭터가 함께 쌓고 함께 받는다(저장: js/codex.js)
+// at: 종류마다 단계가 오르는 처치 수. 셋째 줄부터 던전 몬스터, 던전 보스, 레이드 보스 / gain: 자리마다 한 단계에 오르는 능력 [수치 이름, 더하는 방식, 값, 이름]
+// 모두 채우면 공격력 16%, 체력 15.5%, 방어력과 치명타 피해 12%, 골드 7%, 경험치 3.5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
+// 걸리는 시간: 이미 센 캐릭터가 한 지역에서 자동 사냥하면 몬스터 셋을 끝까지 채우는 데 1시간쯤, 보스는 20분쯤
+// away: 자리를 비운 동안 6초에 한 마리씩 잡은 것 중 도감에 세는 비율(골드와 경험치도 절반만 받는다). seed: 도감이 생기기 전에 지나온 지역마다 몬스터 종류별로 쳐 주는 처치 수(보스는 1)
+export const CODEX = {
+  away: 0.5, seed: 10,
+  at: { mon: [10, 50, 200, 800, 2500], boss: [1, 5, 20, 60, 150], dmon: [10, 30, 80, 160, 300], dboss: [1, 3, 8, 16, 30], raid: [1, 2, 3, 4, 5] },
+  gain: { mon: [['atk', 'pct', 0.001, '공격력'], ['hp', 'pct', 0.001, '체력'], ['def', 'pct', 0.001, '방어력']], boss: [['cdmg', 'flat', 0.001, '치명타 피해']],
+    dmon: [['gold', 'flat', 0.002, '골드'], ['exp', 'flat', 0.001, '경험치']], dboss: [['hp', 'pct', 0.001, '체력']], raid: [['atk', 'pct', 0.002, '공격력']] },
+};
+// 도감의 쪽: 지역, 던전, 레이드. 지역과 던전을 새로 더하면 저절로 들어온다. list의 id가 처치 수를 저장하는 이름이라 순서를 바꾸면 기록이 섞인다(보스는 'b지역 번호')
+const inBook = (id, type, i, o, B) => ({ id, type, gain: CODEX.gain[type][i % CODEX.gain[type].length], name: o.name, art: `mon:${B ? `${B.art || MONSTERS[B.kind].art}:boss` : o.art}`, tint: o.hue || o.tint });
+export const CODEX_PAGES = [
+  ...REGIONS.map((R, i) => ({ id: 'z' + i, tab: 'z' + Math.floor(i / 6), name: R.name, lv: i * BOSS_EVERY + 1, boss: (i + 1) * BOSS_EVERY, list: [...R.mons.map((k, n) => inBook(k, 'mon', n, MONSTERS[k])), inBook('b' + i, 'boss', 0, BOSSES[i], BOSSES[i])] })),
+  ...DUNGEONS.map(D => ({ id: D.id, tab: 'Dungeon', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
+  { id: 'raid', tab: 'Raid', name: '주간 레이드', list: RAID_BOSSES.map(B => inBook('r-' + B.set, 'raid', 0, B, B)) },
+];
+const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
+export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 두목은 그 종류로 센다

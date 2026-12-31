@@ -10,14 +10,15 @@ import { ask } from './ask.js';
 import { slotNow } from './save.js';
 import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
+import { codexPane, resetCodex } from './codexui.js';
 import { elemPane } from './dungeonui.js';
 import { trialPane, trialFrame } from './trialui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 // 왼쪽 탭과 그 안의 창. 강해지는 것은 성장, 던전류는 도전(js/trialui.js)에 모은다. 새 창은 index.html의 growSeg와 pane○○, 아래 PANES에 더한다
-const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab'], Skill: ['Skill'], Trial: ['Trial'], Shop: ['Shop'], Set: ['Set'] };
-const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Skill: () => skillPane(), Trial: () => trialPane(), Shop: () => shop(), Set: () => {} };
+const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill'], Trial: ['Trial'], Shop: ['Shop'], Set: ['Set'] };
+const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Trial: () => trialPane(), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
 let toastT = 0, holdT = 0;
@@ -64,7 +65,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); mt = null; $('mtPop').hidden = $('drop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); mt = null; $('mtPop').hidden = $('drop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게
@@ -105,7 +106,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) setTimeout(() => { held = false; if (dirty && !M.hidden) menu(); }, 80); }, true);   // 누름(click)이 처리된 다음에
   M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
-  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', () => { for (const k in folds) if (k.startsWith(slotNow() + ':')) delete folds[k]; onReset(); }, true);
+  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구, 몬스터 도감은 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', () => { for (const k in folds) if (k.startsWith(slotNow() + ':')) delete folds[k]; onReset(); }, true);
   $('toSlots').onclick = () => { M.hidden = true; onSlots(); };
   $('saveOut').onclick = () => { $('saveMsg').textContent = `휴대폰의 다운로드 폴더에 저장합니다: ${onExport()}`; };
   $('saveIn').onclick = onImport;

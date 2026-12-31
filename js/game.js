@@ -1,7 +1,8 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, CODEX } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
+import { codexMods, countKill, count } from './codex.js';
 import { fxTime, fallOf } from './fx.js';
 import { FIELDS } from './save.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
@@ -164,10 +165,16 @@ export function chooseJob(j) {   // j: 2차에서 고른 갈래. 다른 차수�
   show('job', h, { r: 3, col: jobInfo().fx }); emit('job', { name: jobInfo().name }); return true;
 }
 /* ----- 길드 연구 ----- */
-function applyLab() { dropMods('lab'); for (const m of labMods()) G.hero.mods.push({ src: 'lab', ...m }); }
+function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods()]) G.hero.mods.push({ src: 'lab', ...m }); }
 export function research(id) {
   const c = labCost(id); if (c === null || G.gold < c) return false;
   keepPools(() => { G.gold -= c; lab[id] = labLv(id) + 1; applyLab(); }); saveGuild(); emit('hud'); return true;
+}
+// 도감: 화면, 뒤에서 도는 던전과 탑, 레이드에서 잡은 것을 모두 센다. 단계가 오르면 싸우고 있는 모든 캐릭터가 바로 받는다
+function book(m) {
+  const up = countKill(m); if (!up) return;
+  if (G.party) for (const p of G.party) as(p, () => { if (p.hero.dead) applyLab(); else keepPools(applyLab); });
+  else front(() => { if (G.hero.dead) applyLab(); else keepPools(applyLab); G.fx.push({ t: 'txt', x: G.hero.x, y: G.hero.y, z: 46, s: `도감 ${up.e.name} ${up.lv}단계`, col: '#f0d890', a: 0, d: 1.6 }); emit('hud'); });
 }
 /* ----- 상점과 소지품 ----- */
 function applyGear() {
@@ -410,7 +417,7 @@ export function reward({ gold = 0, exp = 0, item = null }) {
   const up = front(() => { G.gold += gold; G.exp += exp; const n = levelUps(); if (n) leveled(); if (item) gain(item); emit('hud'); return n; }); if (up && inBack) refill(1);
 }
 function kill(m) {
-  G.mons.splice(G.mons.indexOf(m), 1); G.gold += Math.round(m.gold * (1 + stat('gold'))); G.exp += Math.round(m.exp * (1 + stat('exp')));
+  book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += Math.round(m.gold * (1 + stat('gold'))); G.exp += Math.round(m.exp * (1 + stat('exp')));
   if (!G.hero.dead) for (const k of ['hp', 'mp']) G.hero[k] = Math.min(stat(k), G.hero[k] + stat(k) * stat(k === 'hp' ? 'killHp' : 'killMp'));
   if (m.gold) G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 24, s: '+' + Math.round(m.gold * (1 + stat('gold'))) + 'G', col: '#f0c24b', a: 0, d: 0.9 });
   show('die', m);
@@ -662,6 +669,7 @@ export function update(dt) {
 export function offlineReward(sec) {
   sec = Math.min(sec, 8 * 3600); if (sec < 60) return null;
   const s = monStat(Math.max(1, G.stage)), kills = sec / 6, gold = Math.round(kills * s.gold * 0.5), exp = Math.round(kills * s.exp * 0.5);
+  const l = monsOf(Math.max(1, G.stage)); if (l.map(k => count(k, Math.floor(kills * CODEX.away / l.length))).some(Boolean)) keepPools(applyLab);
   G.gold += gold; G.exp += exp; levelUps();
   return { sec, gold, exp };
 }
