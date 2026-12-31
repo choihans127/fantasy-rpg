@@ -1,0 +1,38 @@
+import { G, start, update, offlineReward } from './game.js';
+import { initRender, resize, render } from './render.js';
+import { startScreen, initHud, hud, frame, toast } from './ui.js';
+import { load, save, wipe } from './save.js';
+
+const app = document.getElementById('app');
+initRender(document.getElementById('cv'), document.getElementById('tv'));
+const fit = () => { const r = app.getBoundingClientRect(); if (r.width && r.height) resize(Math.round(r.width), Math.round(r.height)); };
+new ResizeObserver(fit).observe(app); fit();
+
+let running = false, last = 0, saveT = 0;
+function begin(data, away) {
+  start(data);
+  if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
+  initHud({ onReset: () => { running = false; wipe(); location.reload(); } });
+  running = true; requestAnimationFrame(loop);
+}
+function loop(t) {
+  if (!running) return;
+  const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+  update(dt); render(); frame();
+  if (G.events.length) {
+    for (const e of G.events) {
+      if (e.type === 'dead') toast('쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.4);
+      if (e.type === 'clear') toast('단계 돌파!', 1.2);
+      if (e.type === 'boss') toast('두목 등장', 1.2);
+    }
+    G.events.length = 0; hud();
+  }
+  saveT += dt; if (saveT > 5) { saveT = 0; save(G); }
+  requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange', () => { if (running && document.hidden) save(G); });
+addEventListener('pagehide', () => { if (running) save(G); });
+
+const s = load();
+if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000);
+else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, up: { atk: 0, hp: 0, def: 0 } }, 0));
