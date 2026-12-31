@@ -2,12 +2,13 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say } from './game.js';
-import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss } from './data.js';
+import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, DAILY, FEAT, questText, featPrize } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, lootInfo, mainText, traitText } from './items.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier } from './raid.js';
 import { gearIcon } from './icons.js';
 import { matText } from './trialui.js';
+import { prizeText } from './questui.js';
 
 const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLocaleString();
 const el = (tag, cls = '', html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -48,6 +49,11 @@ const PLACES_OF = {
     return { title: raidBoss(raidWeek()).name, sub: `이번 주 보스 · Lv.${lv}`, prev: RAID.tiers[i - 1], next: RAID.tiers[i + 1], tabs: RAID.tiers.map(t => [t, t, t === lv]), loot: raidLoot(lv, G.lv),
       lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="color:${S.col}">${S.name}</b> 세트 장비`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `레이드 조각 ${RAID.frag(lv)}개 (${RAID.swap}개로 원하는 세트 장비와 교환)`]],
       note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다.' };
+  } },
+  Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
+    const day = v === 'day', tabs = [['일일 임무', 'day', day], ['업적', 'feat', !day]];
+    return day ? { title: '일일 임무', sub: '캐릭터마다 하루 한 번', tabs, lines: [], steps: [...DAILY.list.map(Q => [questText(Q, Q.n), prizeText(Q.r, G.lv)]), ['모두 끝내면', prizeText(DAILY.all, G.lv)]], note: '장비는 나오지 않습니다. 골드는 받을 때의 레벨을 따릅니다.' }
+      : { title: '업적', sub: '네 캐릭터가 함께 쌓음', tabs, lines: [], steps: FEAT.list.flatMap(F => F.at.map((n, i) => [questText(F, n), prizeText(featPrize(F, i), G.lv)])), note: '장비는 나오지 않습니다. 강화석과 골드는 캐릭터 모두가 받고, 레이드 조각은 함께 씁니다. 골드는 받는 캐릭터의 레벨을 따릅니다.' };
   } },
 };
 

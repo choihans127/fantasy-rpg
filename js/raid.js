@@ -26,7 +26,7 @@ export function startRaid(lv) {
 }
 const note = (R, win) => { raid.meter = { win, lv: R.lv, name: R.boss.name, ...R.meter }; saveRaid(raid); };
 // 칸 i의 캐릭터에게 준다. 쉬는 캐릭터는 저장에 바로 넣는다
-function give(i, { gold = 0, stone = 0, items = [] }) {
+export function give(i, { gold = 0, stone = 0, items = [] }) {
   if (i === slotNow()) { G.bag.stone += stone; reward({ gold }); items.forEach(stow); save(G); return; }
   const s = load(i); if (!s) return; s.gold += gold; s.bag.stone += stone; s.inv.push(...items); put(i, s);
 }
@@ -41,6 +41,7 @@ function won(lv, ids, week) {
   raid.week = week; raid.frag += frag; raid.last = { rows, gold, stone, hit, frag }; saveRaid(raid);
   emit('raidWin', {});
 }
+export function addFrag(n) { raid.frag += n; saveRaid(raid); }
 const giveSet = (i, { set, kind, lv }) => { const s = crew()[i]; give(i, { items: makeSet(set, kind, s.cls, s.job, Math.min(lv, s.lv)) }); };
 // 나온 세트 장비의 주인을 정한다
 export function assign(n, i) { const it = raid.loot[n]; if (!it || !crew()[i]) return; raid.loot.splice(n, 1); saveRaid(raid); giveSet(i, it); }

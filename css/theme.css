@@ -197,9 +197,9 @@
 .list div.useRow{display:flex;flex-direction:column;gap:3px} .useRow span{display:flex;justify-content:space-between} .useRow span b{color:var(--gold);font-weight:600;font-size:12px} .useRow span i{font-style:normal;color:var(--gold);font-size:12px;margin:0 auto 0 8px} .useRow small{text-align:left;max-width:none}
 .list .useRow .gb{padding:4px 0 0;background:none;border:0;gap:6px} .sheet .useRow .gb button{flex:1 1 auto;white-space:nowrap} .sheet .useRow .gb button:not(:disabled){color:var(--gold)}
 /* 도전 탭과 탑·던전 표시줄 */
-#tSeg button,#growSeg button{flex:1;min-height:42px}
+#tSeg button,#growSeg button,#questSeg button{flex:1;min-height:42px}
 #menu{isolation:isolate}   /* 위에 붙어 있는 창 버튼이 장비 정보나 얻는 것 창을 덮지 않게 */
-#tSeg,#growSeg{position:sticky;top:-10px;z-index:3;margin:-10px 0 0;padding:10px 0 6px;background:#1b1e2b}   /* 아래로 넘겨도 다른 창으로 바로 갈 수 있게 */
+#tSeg,#growSeg,#questSeg{position:sticky;top:-10px;z-index:3;margin:-10px 0 0;padding:10px 0 6px;background:#1b1e2b}   /* 아래로 넘겨도 다른 창으로 바로 갈 수 있게 */
 .tTop{display:grid;grid-template-columns:88px 1fr 128px;gap:12px;align-items:center;padding:10px 12px;background:linear-gradient(90deg,#e3c27a26,#e3c27a05);border-bottom:1px solid var(--bronze)}
 .tTop small{display:block;color:var(--dim);line-height:1.5;word-break:keep-all} .tTop b{font-family:var(--serif)} .tTop>div>b{font-size:20px;color:var(--gold)} .tTop small b{font-family:var(--font);font-weight:600}
 .sheet .tGo{min-height:52px;padding:0 8px;font-family:var(--serif);font-weight:700;font-size:15px;clip-path:var(--cut)} .sheet .tGo:not(:disabled){background:var(--goldFill);color:var(--on);border:0}
@@ -294,3 +294,8 @@
 .gWinIn .bulk{display:grid;grid-template-columns:minmax(0,1fr);gap:10px} .bulk .gt{justify-content:space-between;align-items:baseline} .gWinIn .bulk .gt b{color:var(--gold);font-size:16px} .bulk .gt em{font-style:normal;color:var(--dim)} .bulk>small{color:var(--dim);word-break:keep-all}
 .gWinIn .bulk .segs button{min-width:0;min-height:72px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.45} .gWinIn .bulk .segs{gap:5px} .gWinIn .bulk .segs button b{font-family:inherit;font-size:11px;color:var(--g)} .bulk .segs button small{font-size:11px;color:var(--dim)}
 .gWinIn .bulk .segs button.in{opacity:1;background:linear-gradient(#e3c27a33,#e3c27a0d);border-color:#7d6233} .gWinIn .bulk .segs button[aria-pressed="true"]{border-color:var(--gold)}
+
+/* 일일 임무와 업적. 받을 보상이 있으면 메뉴 버튼과 탭에 빨간 점이 붙는다 */
+.gift::after{content:"";position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:#e5483f;box-shadow:0 0 0 1.5px #0d0f16} .sheet .tabs button{position:relative} .sheet .tabs .gift::after{right:9px;top:calc(50% - 20px)}
+.qTop{display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:center;padding:8px 12px;background:linear-gradient(90deg,#e3c27a26,#e3c27a05);border-bottom:1px solid var(--bronze)} .qTop b{font-family:var(--serif);font-size:16px;color:var(--gold)} .qTop small{display:block;color:var(--dim);font-size:12px;line-height:1.5;word-break:keep-all} .qTop em{font-style:normal;font-weight:600;color:var(--good)}
+.sheet .lab.q{grid-template-columns:minmax(0,1fr) 78px} .lab.q small{white-space:normal;word-break:keep-all;line-height:1.4} .lab.q .pz{color:var(--gold)} .sheet .lab.q button{grid-row:1/5} .lab.q.off{opacity:.55}

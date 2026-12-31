@@ -1,8 +1,8 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS } from './data.js';
+import { newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay } from './data.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 18;
+export const VERSION = 19;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -63,8 +63,10 @@ const MIGRATE = {
     const rest = own.filter(k => !isBuff(k) && !bar.includes(k.id)).map(k => k.id);
     return { ...s, v: 18, mute: [], bar: [...bar.map(id => buffs.includes(id) ? rest.pop() || null : id), ...Array.from({ length: BUFFS }, (_, i) => buffs[i] || null)] };
   },
+  // 18 → 19: 일일 임무와 칭호
+  18: (s) => ({ ...s, v: 19, day: newDay(), title: '' }),
 };
-export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute'];
+export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title'];
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */
@@ -83,9 +85,11 @@ export function load(i = slot) {
     return s && s.cls ? upgrade(s) : null;
   } catch { return null; }
 }
+export const onSave = [];   // 캐릭터와 함께 저장할 공용 기록의 저장 함수
 export function save(G) {
   if (G.party) return;   // 레이드 중에는 G에 다른 캐릭터가 들어 있을 수 있다
   try { const s = { v: VERSION, t: Date.now() }; for (const k of FIELDS) s[k] = G[k]; localStorage.setItem(keyOf(slot), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ }
+  for (const f of onSave) f();
 }
 export function put(i, s) { try { localStorage.setItem(keyOf(i), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ } }   // 쉬는 캐릭터의 저장을 고친다. 자리를 비운 시각(t)은 그대로 둔다
 const RAID_KEY = 'fantasy-rpg-raid';   // 네 캐릭터가 함께 쓰는 레이드 기록
