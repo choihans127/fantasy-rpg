@@ -242,6 +242,7 @@ Object.assign(LOOK, runes(BRUSH));
 
 /* ----- 게임이 쓰는 함수 ----- */
 export const fxTime = (look) => (LOOK[look] || LOOK.burst).d;
+export const drawn = (look) => !!LOOK[look];   // 자기 모양이 있는지
 export const fallOf = (look) => !!LOOK[look]?.fall;
 export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭터 곁에 보이는 준비 동작의 시간(초). 없으면 0
 export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가지 않고 쓴 자리에 남는지

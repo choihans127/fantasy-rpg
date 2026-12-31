@@ -5,7 +5,7 @@ import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
 import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance } from './rune.js';
 import { codexMods, countKill, count } from './codex.js';
-import { fxTime, fallOf, castOf, stays } from './fx.js';
+import { fxTime, fallOf, castOf, stays, drawn } from './fx.js';
 import { FIELDS } from './save.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
@@ -589,10 +589,10 @@ export const around = (p, r) => G.mons.filter(m => dist(m, p) <= r);
 function face(t) { const h = G.hero, dx = t.x - h.x, dy = t.y - h.y; if (Math.abs(dx - dy) > 0.05) h.flip = dx - dy < 0; h.back = dx + dy < -0.05; }
 // 치유, 보호막, 강화는 함께 싸우는 동료에게도 PARTY_SHARE만큼 간다
 export const help = (fn) => { if (G.party) for (const p of G.party) if (p !== cur && !p.hero.dead) as(p, fn); };
-function mend(pct, own = true) {
-  if (own) help(() => mend(pct * PARTY_SHARE, false));
+function mend(pct, own = true, look = '치유') {
+  if (own) help(() => mend(pct * PARTY_SHARE, false, look));
   const h = G.hero, amt = stat('hp') * pct * stat('heal'); h.hp = Math.min(stat('hp'), h.hp + amt);
-  show('치유', h, { follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 });
+  show(look, h, { follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 });
 }
 // 범위 타격. f.n이 있으면 gap초 간격으로 여러 번 터진다(p가 주인공이면 따라다닌다)
 function burst(p, f, col) { blast(p, f, col); for (let n = 1; n < (f.n || 1); n++) after(n * f.gap, () => G.hero.dead || blast(p, f, col, n)); }
@@ -625,7 +625,7 @@ export function cast(id) {
   const hits = f.burst ? h.hits : 0; if (hits) for (const k of ['mul', 'pct']) if (f[k]) f[k] *= 1 + f.burst * hits;   // 모은 연타를 터뜨린다
   const blood = bloodFor(f); if (blood) f.mul *= 1 + f.bloodUp;
   const col = f.col || jobInfo().fx, reach = Math.max(stat('range') * 1.25, 1.6);
-  if (f.type === 'heal') { mend(f.pct); if (s.rune) show(s.name, h, { r: 1.4, follow: true }); }
+  if (f.type === 'heal') { mend(f.pct, true, !s.rune && drawn(s.name) ? s.name : undefined); if (s.rune) show(s.name, h, { r: 1.4, follow: true }); }
   else if (f.type === 'buff') { if (f.song) for (const k in BUFF_KEYS) if (f[k]) f[k] *= 1 + stat('song'); addBuff(s.name, f.dur, f); help(() => addBuff(s.name, f.dur, { song: f.song, ...Object.fromEntries(Object.keys(BUFF_KEYS).map(k => [k, (f[k] || 0) * PARTY_SHARE])) }, h)); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; if (f.pct) mend(f.pct); burst(h, f, col); }
   else if (f.type === 'shield') { const own = shieldOf(f), give = f.by && own * PARTY_SHARE; h.shield = own; h.shieldT = f.dur; help(() => { const q = G.hero; q.shield = Math.max(q.shield, give || stat('hp') * f.pct * PARTY_SHARE); q.shieldT = f.dur; }); show(s.name, h, { r: 1.4, col, follow: true }); }
