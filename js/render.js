@@ -4,9 +4,9 @@ import { G, team } from './game.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, drawShard, marks, ailments } from './fx.js';
+import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
-import { MYTHIC, GRADES, ELEMENTS, POWERS } from './data.js';
+import { MYTHIC, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
@@ -84,6 +84,7 @@ export function render() {
     const myth = Object.values(C.eq).some(e => e && e.g === MYTHIC);
     if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
     if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
+    if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;

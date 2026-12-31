@@ -14,6 +14,7 @@
 // 타격 스킬 공통 덧붙임: stun 기절(초) / slow 느려짐(초) / dot 초당 피해 배율 + dotT(초)
 //  / vuln 받는 피해 증가 + vulnT(초) / ls 준 피해의 일부를 체력으로 / aoe의 n, gap: 여러 번 터짐 / aoe의 pct: 시전하면 체력 회복
 //  / guard 방어력 상승 + guardT(초): 치유와 보호막에 덧붙는다
+//  / burst: 쌓인 연타(CLASSES의 hits)를 모두 써서, 연타 하나마다 mul과 pct가 이 비율만큼 커진다
 // up: 스킬이 UP_AT(3, 5)레벨이 될 때 fx에 더해지는 값. 설명은 upText가 만든다
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
 // link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
@@ -480,7 +481,7 @@ export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 �
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(4).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln'];   // 스킬 레벨에 따라 커지는 값
-const PERCENT = [...SCALED, 'crit', 'ls'];
+const PERCENT = [...SCALED, 'crit', 'ls', 'burst'];
 
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
@@ -514,6 +515,7 @@ function plusText(u, f) {
   if (u.r) return `범위 +${u.r}칸`;
   if (u.dur) return `지속 시간 +${u.dur}초`;
   if (u.stealth) return `모습을 감추는 시간 +${u.stealth}초`;
+  if (u.burst) return `연타 하나마다 +${p(u.burst)}%`;
   if (u.crit) return `치명타 확률 +${p(u.crit)}%`;
   if (u.ls) return f.ls ? `체력 흡수 +${p(u.ls)}%` : `준 피해의 ${p(u.ls)}%만큼 체력 회복`;
   if (u.pct) return `체력 회복 +${p(u.pct)}%`;
