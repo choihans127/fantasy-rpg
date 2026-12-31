@@ -8,6 +8,7 @@ import { ask } from './ask.js';
 import { save } from './save.js';
 import { gearIcon } from './icons.js';
 import { raid, raise, canRaise } from './raid.js';
+import { powBox, powWin, powTag } from './powui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
@@ -66,7 +67,7 @@ function drawBody() {
 function tile({ id, name }) {
   const it = G.eq[id], b = document.createElement('button'); b.className = 'slot' + (it && it.g === MYTHIC ? ' mythCard' : ''); b.style.gridArea = id;
   if (it) b.style.setProperty('--g', GRADES[it.g].col);
-  b.innerHTML = `${it ? pic(it) : '<u></u>'}<div><span>${name}${enhTag(id)}</span>${it ? gradeName(it) : '<b class="no">없음</b>'}</div>`;
+  b.innerHTML = `${it ? pic(it) : '<u></u>'}<div><span>${name}${enhTag(id)}${id === 'weapon' ? powTag() : ''}</span>${it ? gradeName(it) : '<b class="no">없음</b>'}</div>`;
   b.onclick = () => { sel = id; openWin({ worn: true }); }; return b;
 }
 // 가방의 아이템 한 칸
@@ -77,14 +78,15 @@ function cell(it, now) {
   b.onclick = () => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = bestPlace(it); openWin({ it }); }; return b;
 }
 /* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
-let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기 / { fit } 의상
+let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기 / { fit } 의상 / { pow } 권능석
 function openWin(w) { win = w; winAt = Date.now(); drawWin(); }
+export const openPow = () => { sel = 'weapon'; openWin({ pow: true }); };
 export function closeWin() { win = null; $('gWin').hidden = true; }
 const btn = (text, fn, cls = '') => { const b = document.createElement('button'); b.textContent = text; b.className = cls; b.disabled = !fn; b.onclick = fn; return b; };
 const col = (title, ...kids) => { const d = document.createElement('div'), h = document.createElement('em'); d.className = 'winCol'; h.textContent = title; d.append(h, ...kids); return d; };
 function drawWin() {
   if (win && win.it && !G.inv.includes(win.it)) win = null;   // 팔았거나 착용했다
-  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.fit) return drawFits();
+  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.fit) return drawFits(); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
   const { it } = win, now = G.eq[sel], slot = PLACES.find(p => p.id === sel).slot, foot = document.createElement('div'), cols = document.createElement('div'); foot.className = 'gb'; cols.className = 'winCols';
   if (it) {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
@@ -93,7 +95,7 @@ function drawWin() {
     foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn('잠김') : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), lockBtn(it));
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
-    cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox()));
+    cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox(), ...(sel === 'weapon' ? [powBox(openPow)] : [])));
     if (now?.set && now.g === SET_GRADE) {
       const c = RAID.up(now.slot);
       foot.append(btn(`Mythic으로 올리기 (조각 ${raid.frag}/${c})`, canRaise(now) ? () => ask('Mythic으로 올릴까요?', `${now.name}\n레이드 조각 ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { raise(now); gearPane(); }) : null));

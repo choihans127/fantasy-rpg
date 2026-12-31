@@ -8,21 +8,23 @@ import { stopDungeon } from './dungeon.js';
 import { autoEvent, last } from './auto.js';
 import { huntPane } from './huntui.js';
 import { rushPane, rushEvent } from './rushui.js';
+import { templePane, templeEvent } from './templeui.js';
 import { raidPane, raidEvent } from './raidui.js';
+import { powsText } from './powui.js';
 import { lootBtn } from './lootui.js';
 import { toast, closeMenu } from './ui.js';
 import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Hunt: huntPane, Rush: rushPane, Raid: raidPane };
+const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Temple: templePane, Hunt: huntPane, Rush: rushPane, Raid: raidPane };
 let view = 'Dungeon';
 
 export function initTrial() {
   $('runOut').onclick = () => {
     if (G.run?.id === 'rush') return quitRush();
     const id = G.run?.id, dg = id === 'dungeon'; if (dg) stopDungeon();
-    if (dg ? G.dg.auto : id === 'tower' && G.tw.auto) toast(`${dg ? '던전' : '탑'}에서 나왔습니다\n남은 것은 뒤에서 이어서 돕니다`, 2.6); leaveRun();
+    const B = { dungeon: ['던전', G.dg], temple: ['신전', G.tp], tower: ['탑', G.tw] }[id]; if (B?.[1].auto) toast(`${B[0]}에서 나왔습니다\n남은 것은 뒤에서 이어서 돕니다`, 2.6); leaveRun();
   };
   for (const b of $('tSeg').children) b.onclick = () => { view = b.dataset.v; trialPane(); $('paneTrial').scrollTop = 0; };
 }
@@ -45,20 +47,21 @@ export function trialFrame() {
   if (performance.now() >= nextAt) { nextAt = performance.now() + 250; const t = G.party ? '' : backText(), b = $('runNext'); if (b.textContent !== t) b.textContent = t; b.hidden = !t; b.classList.toggle('on', !!backRun()); }
   if (!R) return;
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, s = Math.max(0, Math.ceil(R.left));
-  put('runName', R.name); put('runLeft', R.wait > 0 ? '돌파!' : G.boss || (R.boss && !R.late) ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`); put('runT', mmss(s));
+  put('runName', R.name); put('runLeft', R.wait > 0 ? '돌파!' : R.info ? R.info() : G.boss || (R.boss && !R.late) ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`); put('runT', mmss(s));
   $('runT').classList.toggle('low', s <= 10 && !(R.wait > 0));
 }
 // 뒤에서 돌아 얻은 것. L은 js/auto.js의 log
 export function gotText(L) {
   const G5 = Object.entries(L.gem), sum = G5.reduce((a, [, n]) => a + n, 0);
-  const mats = [L.stone && `강화석 ${L.stone}개`, sum && (G5.length < 3 ? G5.map(([k, n]) => `${k.slice(-1)}등급 ${ELEMENTS[k.slice(0, -1)].name}의 속성석 ${n}개`).join(' · ') : `속성석 ${sum}개`), L.items && `장비 ${L.items}개`].filter(Boolean);
-  return `${L.id === 'tower' ? `무한의 탑 ${L.n}개 층을 올라 ${L.f}층 돌파` : `요일 던전 ${L.n}번 완료`}\n${num(L.gold)} G · 경험치 ${num(L.exp)}${mats.length ? '\n' + mats.join(' · ') : ''}`;
+  const mats = [L.stone && `강화석 ${L.stone}개`, sum && (G5.length < 3 ? G5.map(([k, n]) => `${k.slice(-1)}등급 ${ELEMENTS[k.slice(0, -1)].name}의 속성석 ${n}개`).join(' · ') : `속성석 ${sum}개`), L.items && `장비 ${L.items}개`, L.pow.length && powsText(L.pow)].filter(Boolean);
+  return `${L.id === 'temple' ? `봉인된 신전 ${L.n}번 완료 · 가장 높은 등급 ${L.g.id}` : L.id === 'tower' ? `무한의 탑 ${L.n}개 층을 올라 ${L.f}층 돌파` : `요일 던전 ${L.n}번 완료`}\n${num(L.gold)} G · 경험치 ${num(L.exp)}${mats.length ? '\n' + mats.join(' · ') : ''}`;
 }
 export function trialEvent(e) {
   autoEvent(e); if (e.type === 'autoDone') toast(gotText(e.log), 4, true);
   dungeonEvent(e);
   raidEvent(e);
   rushEvent(e);
+  templeEvent(e);
   if (e.type === 'trialOpen') toast('무한의 탑이 열렸습니다\n' + (G.tw.auto ? '사냥하는 동안 뒤에서 저절로 오릅니다' : '메뉴의 도전 탭에서 들어가세요'), 4);
   if (e.back && /^tower/.test(e.type)) return save(G);
   if (e.type === 'towerStart') toast(`${e.f}층`, 1);
