@@ -100,3 +100,8 @@ for (const s of [1, 4, 5, 9, 13, 17, 21]) { const lv = DUNGEON.lv + (s - 1) * DU
 import { TOWER, towerLv, towerPow, towerBoss, towerReward } from '../js/data.js';
 console.log('\n무한의 탑: 층 / 몬스터 레벨 / 체력 배율 / 공격 배율 / 골드 / 경험치(레벨업의 %)');
 for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  두목', '  지역 보스'][towerBoss(f)]}`); }
+// 길드 연구소와 페어리: 끝까지 올리는 데 드는 골드. 자동 사냥으로 버는 골드는 처음부터 더해 대략 50레벨 110만, 80레벨 530만, 120레벨 2,000만(추적: tools/pace.cjs에 골드를 더해 잼)
+import { LAB, FAIRY, fairyMul } from '../js/data.js';
+{ const sum = (f, n) => Array.from({ length: n }, (_, i) => f(i + 1)).reduce((a, b) => a + b, 0), man = (v) => Math.round(v / 1000) / 10 + '만';
+  console.log('\n연구 하나의 누적 골드: ' + [5, 10, 15, 20, 25, 30].map(n => `${n}단계 ${man(sum(LAB.cost, n))}`).join('  '));
+  console.log('페어리 하나의 누적 골드(등급 포함) / 한 번 공격의 배율: ' + FAIRY.hit.map((_, g) => { const L = (g + 1) * FAIRY.perG; return `Lv.${L} ${man(sum(n => n < 2 ? 0 : FAIRY.cost(n), L) + FAIRY.up.gold.slice(0, g).reduce((a, b) => a + b, 0))} ×${fairyMul(g, L).toFixed(2)}`; }).join('  ')); }

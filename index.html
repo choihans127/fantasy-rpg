@@ -55,7 +55,7 @@
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabGuild" aria-pressed="false">길드</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div></div>
       <div class="pane" id="paneChar">
         <div class="cGrid">
           <div class="cL"><div class="stats" id="stats"></div><button class="danger" id="reset">처음부터 다시 시작</button></div>
@@ -77,6 +77,11 @@
         <div class="gView" id="tDungeon"></div>
         <div class="gView" id="tTower"></div>
         <div class="gView" id="tHunt"></div>
+      </div>
+      <div class="pane" id="paneGuild" hidden>
+        <div class="segs" id="uSeg"><button data-v="Lab">길드 연구소</button><button data-v="Fairy">페어리</button></div>
+        <div class="gView" id="uLab"></div>
+        <div class="gView" id="uFairy"></div>
       </div>
       <div class="pane" id="paneShop" hidden>
         <div class="purse" id="purse"></div>

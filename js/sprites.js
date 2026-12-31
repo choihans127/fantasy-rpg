@@ -13,7 +13,9 @@ const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율
 //   줄 순서: 6줄 = 앞(서기, 걷기, 공격), 뒤(서기, 걷기, 공격) / 4줄 = 앞(움직임, 공격), 뒤(움직임, 공격) / 1줄 = frame 번호 그대로
 export function registerSheet(key, img, info) { sheets[key] = { k: 0.5, ...info, img, looks: {} }; cache.clear(); }
-export const loadSheets = () => Promise.all(Object.entries(SHEETS).map(([key, info]) => new Promise(ok => {
+const later = {};   // 페어리 그림은 종류가 많아 보일 때 하나씩 받는다
+export function needArt(key) { if (sheets[key] || !SHEETS[key]) return Promise.resolve(); return later[key] ||= new Promise(ok => { const im = new Image(); im.onload = () => { registerSheet(key, im, SHEETS[key]); ok(); }; im.onerror = ok; im.src = SHEETS[key].src; }); }
+export const loadSheets = () => Promise.all(Object.entries(SHEETS).filter(([key]) => !key.startsWith('fairy:')).map(([key, info]) => new Promise(ok => {
   const im = new Image(); im.onload = () => { registerSheet(key, im, info); ok(); }; im.onerror = ok; im.src = info.src;   // 못 받으면 코드로 그린 그림을 쓴다
 })));
 const FPS = { idle: 5, walk: 12, move: 7 }, TINT = '#c800c8', EDGE = 22 << 16 | 15 << 8 | 30;

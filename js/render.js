@@ -1,10 +1,11 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { G } from './game.js';
 import { iso, N, TW, TH } from './world.js';
-import { draw, heroKey, topOf, hasArt } from './sprites.js';
+import { draw, heroKey, topOf, hasArt, needArt } from './sprites.js';
 import { Q } from './ground.js';
 import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraBuff, marks, ailments } from './fx.js';
-import { MYTHIC } from './data.js';
+import { MYTHIC, GRADES, ELEMENTS } from './data.js';
+import { pal } from './fairy.js';
 import { lookOf } from './items.js';
 
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
@@ -84,6 +85,14 @@ export function render() {
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (myth) mythOrbs(x, y, G.time, true);
   } });
+  if (pal && !h.dead && G.fairy.own[pal.id]) {   // 페어리: 등급이 높을수록 둘레에 빛 조각이 많다
+    const p = pal, g = G.fairy.own[p.id][0], key = `fairy:${p.id}:${g}`; needArt(key);
+    if (hasArt(key)) list.push({ d: p.x + p.y, f: () => {
+      const [x, y] = P(p.x, p.y), z = y - 13 + Math.sin(G.time * 2.6) * 1.8; shadow(x, y, 6);
+      for (let i = 0; i < 2 + g * 2; i++) { const k = (G.time * 0.6 + i * 0.37) % 1; ctx.globalAlpha = 0.9 * (1 - k); ctx.fillStyle = i % 3 ? ELEMENTS[p.id].col : g > 1 ? GRADES[g].col : '#fff'; ctx.fillRect(Math.round((x + Math.sin(i * 5.3 + G.time) * (6 + g)) * 2) / 2, Math.round((z + 2 - k * 6 + (i % 4) * 2.5 - 8) * 2) / 2, i % 2 ? 0.5 : 1, i % 2 ? 0.5 : 1); }
+      ctx.globalAlpha = 1; draw(ctx, key, { back: p.back, action: p.swing > 0 ? 'attack' : 'walk', t: G.time, p: 1 - p.swing / 0.4 }, x, z, p.flip);
+    } });
+  }
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
 
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'up');

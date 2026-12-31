@@ -6,6 +6,7 @@ import { weapon } from './weapons.mjs';
 import * as M from './monsters.mjs';
 import * as B from './beasts.mjs';
 import { scenery } from './scenery.mjs';
+import { FAIRY_SPECS } from './fairies.mjs';
 const { human, poses } = H, both = (...f) => (X) => f.forEach(g => g(X)), all = both;
 const HERO = { w: 128, h: 108, ax: 60, ay: 86 };
 // wk: 드는 무기 종류(weapons.mjs의 KIND). 몸 그림에는 무기가 없고, 무기 그림은 디자인마다 따로 만들어 겹친다
@@ -108,5 +109,7 @@ export const SPECS = {
   'skel': mon('mon:skel', { ...MON, ...bony, head: both(M.skullHead, B.kettle), gear: B.shield(.9), k: .95, top: 25 }, ['club', 'slash', 0], { cap: TINT, steel: TINT, eye: R('#ff6a4a') }),
   'skel-mini': mon('mon:skel:mini', { ...MON, ...bony, head: both(M.skullHead, B.kettle, H.horns('bone', .9)), gear: B.shield(1), bulk: 1.15, k: 1.7, cape: 'cloth', capeLen: 12, top: 46 }, ['club', 'slash', 0], { cap: TINT, steel: TINT, cloth: R('#5a3a5a'), eye: R('#ff6a4a') }),
   'boss-skel': mon('mon:skel:boss', { ...MON, ...bony, head: both(M.skullHead, B.boneCrown), bulk: 1.45, arm: 1.15, armR: 1.2, leg: 1.1, k: 2.15, pauldron: 1.3, pauldronMat: 'steel', scarf: 'fur', cape: 'cloth', capeLen: 15, weapon: B.greatsword(26, 3.2), top: 64 }, ['sword', 'slash', 1], { cloth: R('#4a2a6a'), steel: R('#6a6488'), fur: R('#8a7aa0'), blade: R('#8ae0b0'), eye: R('#6affb0') }, ['#1a5a4a', '#3ac08a', '#a0ffd0', '#ffffff']),
+  // 페어리: fairy-속성-등급(0 Normal ~ 5 Mythic)
+  ...FAIRY_SPECS,
 };
 export { weapon };

@@ -1,10 +1,11 @@
 import { G, weakHere, start, update, offlineReward } from './game.js';
 import { initRender, resize, render } from './render.js';
-import { MONSTERS, ELEMENTS, newGems, regionOf } from './data.js';
+import { MONSTERS, ELEMENTS, newGems, newFairy, regionOf } from './data.js';
 import { startScreen, initHud, hud, frame, toast } from './ui.js';
 import { showDrop } from './gearui.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick } from './dungeon.js';
+import { fairyTick } from './fairy.js';
 import { load, save, wipe } from './save.js';
 import { loadSheets } from './sprites.js';
 
@@ -24,7 +25,7 @@ function begin(data, away) {
 function loop(t) {
   if (!running) return;
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-  dungeonTick(); update(dt); render(); frame();
+  dungeonTick(); update(dt); fairyTick(dt); render(); frame();
   if (G.events.length) {
     for (const e of G.events) {
       if (e.type === 'region' && !G.events.some(x => x.type === 'dead')) toast(`${regionOf(G.stage).name}\n${regionOf(G.stage).mons.map(k => MONSTERS[k].name).join(' · ')}${weakHere() ? `\n약점 속성: ${ELEMENTS[weakHere()].name}` : ''}`, 2.4);
@@ -49,4 +50,4 @@ const s = load();
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000);
 else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null, acc: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 },
   job: -1, adv: 0, sk: { '1a0': 1 }, sp: 0, bar: ['1a0', null, null, null, null, null], tower: 0,
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' } }, 0));
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' }, fairy: newFairy() }, 0));

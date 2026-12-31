@@ -1,7 +1,7 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { newGems } from './data.js';
+import { newGems, newFairy } from './data.js';
 import { shopItem, addSpecial, toJobWeapon } from './items.js';
-const KEY = 'fantasy-rpg-save', VERSION = 10;
+const KEY = 'fantasy-rpg-save', VERSION = 11;
 const MIGRATE = {
   // 1 → 2: 골드 강화를 없애고 레벨업 포인트로 바꿈. 지금 레벨만큼 포인트를 돌려준다.
   1: (s) => { const { up, ...r } = s; return { ...r, v: 2, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: (s.lv - 1) * 5 }; },
@@ -24,8 +24,10 @@ const MIGRATE = {
   8: (s) => ({ ...s, v: 9, tower: 0 }),
   // 9 → 10: 요일 던전. 속성석, 속성 힘, 던전 기록 추가
   9: (s) => ({ ...s, v: 10, gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' } }),
+  // 10 → 11: 페어리 추가
+  10: (s) => ({ ...s, v: 11, fairy: newFairy() }),
 };
-const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'inv', 'hunt', 'bag', 'job', 'adv', 'sk', 'sp', 'bar', 'tower', 'gem', 'elem', 'dg'];
+const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'inv', 'hunt', 'bag', 'job', 'adv', 'sk', 'sp', 'bar', 'tower', 'gem', 'elem', 'dg', 'fairy'];
 
 export function load() {
   try {
