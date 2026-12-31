@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
-import { G, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -176,7 +176,7 @@ export function frame() {
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); b.classList.toggle('on', on > 0); b.querySelector('u').style.height = s && !on ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < mpOf(s)); b.classList.toggle('chain', linked(s)); }
   const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
   for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr], v = t > 0 ? `남은 시간 ${clock(t)}` : ''; if (e.textContent !== v) e.textContent = v; }
-  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + (G.combo ? `<span class="lk">연계 ${Math.ceil(G.combo.t)}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
+  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(G.combo.t)}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
 }
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
 function shopRow(box, name, desc, label, can, fn) {
@@ -240,6 +240,8 @@ function foldBtn(t, open, name) {
   const b = el('button', 'fold', open ? '−' : '+'); b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', `${name} 스킬 ${open ? '접기' : '펴기'}`);
   b.onclick = () => { folds[foldKey(t)] = !open; try { localStorage.setItem(FOLD, JSON.stringify(folds)); } catch { /* 무시 */ } menu(); }; return b;
 }
+const traitChip = () => { const t = traitNow(); return t?.on ? `<span class="tr">${t.name} ${t.n}</span>` : ''; };
+const traitBox = (t) => el('div', 'linkBox trait', `<b>특성 · ${t.name}</b><p>${say(giftText(t))}</p>`);
 let drawn = '';
 function skillPane() {
   if (place !== pick) place = '';
@@ -255,7 +257,7 @@ function skillPane() {
   for (let t = 0; t <= G.tier; t++) {
     const l = tierSkills(G.cls, G.job, t), sum = l.reduce((a, s) => a + (G.sk[s.id] || 0), 0), max = l.length * SKILL_MAX, name = `${t ? t + '차' : '기본'} ${tierOf(G.cls, G.job, t).name}`, open = isOpen(t, sum < max);
     const h = el('div', 'tHead', `<h3>${name}</h3><small>${sum === max ? '모두 배움' : `${sum}/${max}`}</small>`), b = foldBtn(t, open, name); h.append(b); h.onclick = (e) => { if (e.target !== b) b.click(); };
-    T.append(h); if (open) rows(t, G.job);
+    T.append(h); if (t === FORK && trait()) T.append(traitBox(trait())); if (open) rows(t, G.job);
   }
   const tier = G.tier + 1, fork = tier === FORK, next = tier in TIER_LV ? fork ? c.jobs : [tierOf(G.cls, G.job, tier)] : [];   // 다음 전직
   next.forEach((j, i) => {
@@ -266,7 +268,8 @@ function skillPane() {
   const m = /^job(\d)(?::(.+))?$/.exec(pick), i = m && fork ? +m[1] : G.job, j = m && next[m[1]];   // 미리 보는 전직의 갈래와 직업
   if (m ? !j || (m[2] && m[2][0] != tier) : !skillOf(pick)) { pick = '0a0'; return skillPane(); }
   if (m && !m[2]) {
-    D.append(el('b', '', j.name), el('p', '', j.desc), el('small', '', `전직하면 바로: ${say(modText(j.bonus))}, 스킬포인트 +${SP_JOB}`));
+    D.append(el('b', '', j.name), el('p', '', j.desc)); if (fork && j.trait) D.append(traitBox(j.trait));
+    D.append(el('small', '', `전직하면 바로: ${say(modText(j.bonus))}, 스킬포인트 +${SP_JOB}`));
     const n = +m[1], b = el('button', 'main', canJob() ? armJob === n ? '한 번 더 누르면 전직합니다' : `${ro(j.name)} 전직` : `레벨 ${TIER_LV[tier]}에 전직`); b.disabled = !canJob();
     b.onclick = () => { if (armJob === n) { armJob = -1; pick = tier + 'a0'; chooseJob(n); } else armJob = n; menu(); };
     D.append(b); if (fork) D.append(el('small', '', '갈래는 한 번 고르면 바꿀 수 없습니다.')); return;
