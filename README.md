@@ -80,10 +80,11 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/render.js` | 화면 그리기 |
 | `js/sprites.js` | 그림 공급. `registerSheet`로 그림 파일 교체 가능 |
 | `js/sheets.js` | 그림 파일 목록. `tools/sprites/make.mjs`가 만든다 |
-| `js/fx.js` | 스킬·타격·보스 기술 효과 그림. 새 스킬의 모양은 `LOOK`에 이름으로 더한다 |
+| `js/fx.js` | 효과를 그리는 붓과 함수, 보스 기술·페어리·권능석의 효과 |
+| `js/fx-fine.js`, `js/fine/` | 스킬 효과 그림. 직업마다 한 파일, 모두가 함께 쓰는 것은 `common.js`, 그리는 부품은 `kit.js` |
 | `js/dots.js` | 스킬 효과를 메모리에 모아 찍어 한 장으로 옮기는 판(빠르게 그리기) |
-| `js/fps.js` | fps 표시(설정에서 켜고 끔) |
-| `js/jobs/` | 나중에 더한 직업. 직업마다 자료와 아이콘(`이름.js`), 스킬 효과(`이름-fx.js`)를 한곳에 적는다. 그림 모형은 `tools/sprites/jobs/` |
+| `js/fps.js` | fps 표시와 "가벼운 효과"(설정에서 켜고 끔) |
+| `js/jobs/` | 나중에 더한 직업. 직업마다 자료와 아이콘을 `이름.js` 한곳에 적는다(스킬 효과는 `js/fine/`). 그림 모형은 `tools/sprites/jobs/` |
 | `js/ground.js`, `js/ramp.js` | 지역별 바닥 칠하기, 색 단계 만들기 |
 | `img/` | 캐릭터, 몬스터, 나무·바위 도트 그림. `img/w/`는 직업 모습에 겹쳐 그리는 무기 그림(디자인 8가지) |
 | `tools/sprites/beasts.mjs`, `beasts2.mjs` | 몬스터 모형(1~60레벨: 버섯, 늑대, 골렘, 용 / 61레벨부터: 게, 뱀, 식충꽃, 미노타우로스, 태엽 병정) |

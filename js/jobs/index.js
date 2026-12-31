@@ -1,7 +1,7 @@
 // 나중에 더한 직업들. 직업마다 자기 파일에 자료를 모두 적고, 여기서 번호 순서로 모은다(전사 0, 도적 1, 마법사 2, 성직자 3 다음).
 // 저장에는 id(G.cls)가 남으니 나온 뒤에는 id를 바꾸지 않는다. 다른 모듈을 불러오지 않는 자료 파일로 둔다
 //   id      저장에 남는 이름
-//   cls     js/data.js의 CLASSES 한 칸과 같은 모양. shot: 원거리 기본 공격의 모양(fx 파일의 shot 이름)
+//   cls     js/data.js의 CLASSES 한 칸과 같은 모양. shot: 원거리 기본 공격의 모양(js/fine/의 shot 이름)
 //   weaponK 무기 공격력 배율(GEAR.weapon.k)
 //   shop    { base 상점 무기, jobs: [갈래마다의 직업 무기] }  (SHOP.weapon, SHOP.jobWeapon)
 //   gear    부위 이름과 Mythic 이름(GEAR_NAME)
