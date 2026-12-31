@@ -270,6 +270,7 @@ function skillPane() {
   D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${mpOf(s)} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${say(describe(s, r + 1))}`));
   if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
+  if (s.fx?.song) D.append(el('small', '', '연주는 레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주가 여럿이면 가장 센 하나만 듣습니다.'));
   if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link)) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
     D.append(el('div', 'linkBox', `<b>연계</b>${s.link ? `<p>${pv.name} 뒤 ${LINK_T}초 안에 쓰면 ${linkText(s)}</p>` : ''}${nx ? `<p>다음으로 이어지는 스킬: ${nx.name}</p>` : ''}`));

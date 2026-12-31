@@ -1,2 +1,166 @@
-// 음유시인의 자료(직업 번호 6). 모양은 js/jobs/index.js에 적혀 있다. null이면 아직 없는 직업이라 게임에 나오지 않는다
-export default null;
+// 음유시인의 자료(직업 번호 6). 모양은 js/jobs/index.js에 적혀 있다. 원거리 마법 직업이고 연주로 모두를 돕는다
+// 연주(fx의 song)는 동료에게도 간다. 같은 능력치를 올리는 연주는 가장 센 하나만 들어서, 음유시인이 여럿이어도 겹쳐 세지지 않는다
+const GOLD = '#e0b040', WINE = '#c8384e', ROSE = '#ffb0a8', TEAL = '#3aa8a0', MINT = '#b8fff0', SEA = '#6ac8d8', FOAM = '#e8ffff', MOON = '#a8c4ff', PALE = '#f0f6ff', STAR = '#c8b0ff', AMBER = '#ffb04a', CREAM = '#fff0b8';
+export default {
+  id: 'bard',
+  cls: {
+    name: '음유시인', magic: true, role: '원거리 · 연주', desc: '노래로 자신과 동료를 북돋우고, 음표를 날려 싸운다.', shot: 'bard-note',
+    pal: { h: '#2f8a8a', c: '#3a9a9a', d: '#1f5a5e', b: '#6a4a2a' }, fx: '#8af0d8',
+    base: { hp: 165, mp: 110, atk: 15, def: 4, range: 4.2, aspd: 0.8, spd: 3.4, crit: 0.12 },
+    attr: { str: 2, con: 5, dex: 8, int: 9, wis: 5 }, atkBy: { int: 0.64, dex: 0.24 }, rec: { int: 3, dex: 1, con: 1 }, grow: { hp: 0.86, mp: 1.55, cost: 0.055 },
+    skills: [
+      { name: '튕긴 음표', lv: 1, cd: 3, mp: 8, desc: '음표를 날려 {mul}% 피해', fx: { type: 'proj', mul: 2.4 }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
+      { name: '용기의 노래', lv: 3, cd: 18, mp: 16, desc: '연주: {dur}초 동안 공격력 {atk}% 상승', fx: { type: 'buff', song: 1, dur: 20, atk: 0.12 }, up: [{ crit: 0.03 }, { atk: 0.02 }] },
+      { name: '메아리', lv: 6, cd: 7, mp: 14, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 4, mul: 1.8 }, up: [{ n: 1 }, { slow: 2 }] },
+      { name: '큰 울림', lv: 10, cd: 12, mp: 24, desc: '대상 주변에 소리를 터뜨려 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.0 }, up: [{ r: 0.3 }, { stun: 0.7 }] },
+    ],
+    passives: [
+      { name: '맑은 음감', lv: 2, mods: [['crit', 'flat', 0.01]] },
+      { name: '현 고르기', lv: 5, mods: [['atk', 'pct', 0.03]] },
+      { name: '긴 호흡', lv: 8, mods: [['mpr', 'pct', 0.06], ['hp', 'pct', 0.02]] },
+      { name: '발장단', lv: 12, mods: [['aspd', 'pct', -0.015], ['spd', 'pct', 0.01]] },
+    ],
+    first: { name: '유랑악사', role: '원거리 · 유랑', desc: '길 위에서 익힌 가락으로 적을 흔들고 숨을 고른다.', fx: '#b8a0ff',
+      bonus: [['atk', 'pct', 0.03], ['hp', 'pct', 0.08], ['mp', 'pct', 0.06]],
+      skills: [
+        { name: '불협화음', lv: 20, cd: 8, mp: 20, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 1.8, vuln: 0.12, vulnT: 6, col: '#c08aff' }, up: [{ r: 0.3 }, { slow: 2 }] },
+        { name: '소나기 선율', lv: 26, cd: 11, mp: 26, desc: '범위에 {mul}% 피해가 {n}번 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2, mul: 0.8, n: 4, gap: 0.3 }, up: [{ n: 1 }, { dot: 0.2, dotT: 4 }] },
+        { name: '쉼표의 위로', lv: 34, cd: 14, mp: 24, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.24 }, up: [{ guard: 0.15, guardT: 6 }, { pct: 0.06 }] },
+      ],
+      passives: [
+        { name: '떠돌이의 다리', lv: 20, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
+        { name: '손끝의 굳은살', lv: 24, mods: [['atk', 'pct', 0.03]] },
+        { name: '넓은 음역', lv: 30, mods: [['song', 'flat', 0.02]] },
+      ] },
+    jobs: [
+      { name: '전투 악사', role: '연주 · 강화', desc: '행진곡으로 모두를 몰아치게 하고 적의 기세를 꺾는다.', pal: { h: '#c03a4a', c: '#b83248', d: '#6e1c2c' }, fx: '#ffb05a',
+        grow: { hp: 0.92, mp: 1.45, cost: 0.05 },
+        bonus: [['atk', 'pct', 0.04], ['crit', 'flat', 0.03], ['hp', 'pct', 0.06]],
+        skills: [
+          { name: '전장의 북소리', lv: 50, cd: 7, mp: 24, desc: '대상 주변에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.8, stun: 0.7 }, up: [{ r: 0.3 }, { crit: 0.15 }] },
+          { name: '질주의 행진곡', lv: 56, cd: 18, mp: 26, desc: '연주: {dur}초 동안 공격 속도 {aspd}%, 치명타 확률 {crit}% 상승', fx: { type: 'buff', song: 1, dur: 20, aspd: 0.1, crit: 0.04 }, up: [{ aspd: 0.03 }, { crit: 0.02 }] },
+          { name: '위압의 선율', lv: 64, cd: 12, mp: 36, desc: '넓은 범위에 {mul}% 피해, {weakT}초 동안 적의 공격력 {weak}% 감소', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.6, weak: 0.1, weakT: 10 }, up: [{ r: 0.3 }, { slow: 3 }] },
+        ],
+        passives: [
+          { name: '날 선 가락', lv: 50, mods: [['sdmg', 'flat', 0.04]] },
+          { name: '군악의 박자', lv: 54, mods: [['song', 'flat', 0.02], ['atk', 'pct', 0.01]] },
+          { name: '행군의 다리', lv: 60, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.03]] },
+        ],
+        next: [{ name: '전장의 지휘자', role: '연주 · 지휘', desc: '지휘 한 번에 북과 나팔이 함께 적진을 울린다.', fx: '#ffa04a',
+          bonus: [['atk', 'pct', 0.03], ['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
+          skills: [
+            { name: '돌격 신호', lv: 80, cd: 11, mp: 30, desc: '{mul}% 피해', fx: { type: 'proj', mul: 3.9 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.7 }] },
+            { name: '천둥 합주', lv: 88, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번 울린다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { stun: 0.5 }] },
+            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.6 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+          ],
+          passives: [
+            { name: '지휘봉의 끝', lv: 80, mods: [['atk', 'pct', 0.03]] },
+            { name: '모두의 후렴', lv: 85, mods: [['song', 'flat', 0.02]] },
+            { name: '이어지는 악장', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '영웅담의 악장', role: '연주 · 전설', desc: '노래한 싸움이 전설이 되고, 전설이 다시 싸움을 이끈다.', fx: '#ff8a3a',
+          bonus: [['atk', 'pct', 0.03], ['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
+          skills: [
+            { name: '선봉의 나팔', lv: 120, cd: 11, mp: 40, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 6, mul: 4.4 }, up: [{ vuln: 0.12, vulnT: 5 }, { n: 2 }] },
+            { name: '만군의 행군', lv: 128, cd: 12, mp: 46, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.8, n: 6, gap: 0.27 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { stun: 0.5 }] },
+            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.6 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+          ],
+          passives: [
+            { name: '전설의 음색', lv: 120, mods: [['atk', 'pct', 0.03]] },
+            { name: '만인의 합창', lv: 125, mods: [['song', 'flat', 0.02]] },
+            { name: '끝나지 않는 서사', lv: 132, mods: [['link', 'flat', 0.05]] },
+          ] }] },
+      { name: '치유 악사', role: '연주 · 회복', desc: '하프를 뜯어 상처를 아물게 하고 잔잔한 물결로 밀어낸다.', pal: { h: '#9ac8d8', c: '#dcecec', d: '#8ab8c0' }, fx: '#a0f0e8',
+        grow: { hp: 0.82, mp: 1.65, cost: 0.055 },
+        bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.1], ['mp', 'pct', 0.1]],
+        skills: [
+          { name: '은빛 물결', lv: 50, cd: 7, mp: 24, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.8, slow: 2 }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 5 }] },
+          { name: '생명의 노래', lv: 56, cd: 18, mp: 26, desc: '연주: {dur}초 동안 1초마다 체력 {regen}% 회복, 방어력 {def}% 상승', fx: { type: 'buff', song: 1, dur: 20, regen: 0.01, def: 0.12 }, up: [{ def: 0.05 }, { regen: 0.003 }] },
+          { name: '위안의 화음', lv: 64, cd: 12, mp: 36, desc: '넓은 범위에 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.5, pct: 0.08 }, up: [{ r: 0.3 }, { pct: 0.04 }] },
+        ],
+        passives: [
+          { name: '고요한 울림', lv: 50, mods: [['heal', 'pct', 0.05]] },
+          { name: '물빛 현', lv: 54, mods: [['sdmg', 'flat', 0.04], ['atk', 'pct', 0.02]] },
+          { name: '잔잔한 숨결', lv: 60, mods: [['mpr', 'pct', 0.05], ['song', 'flat', 0.02]] },
+        ],
+        next: [{ name: '달빛 가객', role: '연주 · 달빛', desc: '달빛에 줄을 매어 밤새 상처 입은 이들을 지킨다.', fx: '#a8d0ff',
+          bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.06], ['hp', 'pct', 0.06]],
+          skills: [
+            { name: '달빛 가락', lv: 80, cd: 11, mp: 30, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 4.4, slow: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
+            { name: '밤바다의 노래', lv: 88, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 1.0, n: 4, gap: 0.35, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
+            { name: '보름달 합창', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 5.2 }, up: [{ r: 0.3 }, { stun: 0.7 }], link: [{ mul: 0.5 }, { weak: 0.1, weakT: 8 }] },
+          ],
+          passives: [
+            { name: '달의 음색', lv: 80, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
+            { name: '밤을 새운 연습', lv: 85, mods: [['mpr', 'pct', 0.05], ['song', 'flat', 0.02]] },
+            { name: '차오르는 달', lv: 92, mods: [['link', 'flat', 0.06]] },
+          ] },
+        { name: '별노래 현자', role: '연주 · 별', desc: '별자리를 악보 삼아 하늘과 함께 노래한다.', fx: '#c8b8ff',
+          bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.06], ['hp', 'pct', 0.06]],
+          skills: [
+            { name: '별똥 가락', lv: 120, cd: 11, mp: 40, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 6, mul: 5.0 }, up: [{ vuln: 0.12, vulnT: 5 }, { slow: 2 }] },
+            { name: '은하수의 노래', lv: 128, cd: 12, mp: 46, desc: '범위에 {mul}% 피해가 {n}번, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 1.1, n: 5, gap: 0.3, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
+            { name: '잠든 하늘의 합창', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 6.4 }, up: [{ r: 0.3 }, { stun: 0.7 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+          ],
+          passives: [
+            { name: '별자리 악보', lv: 120, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
+            { name: '하늘의 공명', lv: 125, mods: [['song', 'flat', 0.02], ['hp', 'pct', 0.02]] },
+            { name: '돌아오는 후렴', lv: 132, mods: [['link', 'flat', 0.05]] },
+          ] }] },
+    ],
+  },
+  weaponK: 0.86,
+  shop: {
+    base: [['닳은 류트', 1, 4, 150], ['단풍나무 류트', 8, 12, 900], ['장터의 류트', 16, 26, 3500], ['은줄 류트', 28, 42, 12000], ['궁정 류트', 38, 56, 20000]],
+    jobs: [
+      [['행군 전투 류트', 20, 30, 6000], ['징 박은 전투 류트', 28, 41, 12000], ['붉은 깃발 전투 류트', 50, 73, 32000], ['개선문의 전투 류트', 64, 93, 52000]],
+      [['버드나무 하프', 20, 30, 6000], ['이슬 맺힌 하프', 28, 41, 12000], ['백조 하프', 50, 73, 32000], ['달무지개 하프', 64, 93, 52000]],
+    ],
+  },
+  gear: { weapon: '류트', helm: '깃털 모자', armor: '유랑 예복', glove: '손가락장갑', legs: '무도 각반', boots: '여행 장화', myth: { weapon: '첫 노래를 품은 류트', armor: '천 번의 갈채를 입은 옷' } },
+  off: { base: ['악보집', 'tome', '마지막 장이 빈 악보'], jobs: [['신호 나팔', 'strike', '성문을 연 나팔'], ['은방울', 'tome', '새벽이슬의 방울']] },
+  arms: [
+    { name: '전투 류트', myth: '함성을 기억하는 현', k: 1, mods: [['crit', 'flat', 0.04]] },
+    { name: '하프', myth: '달이 잠든 하프', k: 1, mods: [['heal', 'pct', 0.12]] },
+  ],
+  buffs: { '용기의 노래': '용기', '쉼표의 위로': '쉼표', '질주의 행진곡': '질주', '생명의 노래': '생명' },
+  // 악보, 악기 조각은 아래 glyphs에 있다
+  icons: {
+    '튕긴 음표': ['#1e4a4a', ['speed', TEAL], ['note', MINT, '#ffffff']], '용기의 노래': ['#5a3a14', ['rays', CREAM], ['lute']], 메아리: ['#1e4452', ['waves', TEAL], ['note', FOAM]], '큰 울림': ['#1a4a48', ['dome', TEAL], ['notes', MINT]],
+    '맑은 음감': ['#24504e', ['eye', TEAL]], '현 고르기': ['#4a3420', ['lute'], ['up', CREAM]], '긴 호흡': ['#1e4452', ['swirl', '#8ad8d0'], ['drop', '#4aa0f0', '#c8e8ff']], 발장단: ['#4a3a20', ['speed', CREAM], ['boot']],
+    불협화음: ['#3a1e52', ['bolt', '#c08aff'], ['note', '#e8c8ff']], '소나기 선율': ['#2a2a5a', ['noteRain', STAR, PALE]], '쉼표의 위로': ['#1e4a3a', ['heart', '#5ad08a', '#d0ffd8'], ['note', '#ffffff']],
+    '떠돌이의 다리': ['#3a3420', ['boot'], ['up', MINT]], '손끝의 굳은살': ['#4a2c20', ['fist'], ['up', CREAM]], '넓은 음역': ['#2c2a52', ['staff5', STAR], ['notes', CREAM]],
+    // 전투 악사, 전장의 지휘자, 영웅담의 악장
+    '전장의 북소리': ['#5a1c1c', ['waves', AMBER], ['drum']], '질주의 행진곡': ['#5a2a14', ['speed', AMBER], ['notes', CREAM]], '위압의 선율': ['#421428', ['rage', WINE], ['note', ROSE]],
+    '날 선 가락': ['#4a1c28', ['slash', ROSE], ['note', '#ffffff']], '군악의 박자': ['#4a2a1c', ['drum'], ['up', CREAM]], '행군의 다리': ['#3c2430', ['boot'], ['shield', WINE, ROSE]],
+    '돌격 신호': ['#6a2a14', ['speed', CREAM], ['horn']], '천둥 합주': ['#3a2a4a', ['drum'], ['bolt']], '승리의 총주': ['#6a3a10', ['rays', CREAM], ['notes', AMBER, '#ffffff']],
+    '지휘봉의 끝': ['#4a2020', ['baton'], ['up', CREAM]], '모두의 후렴': ['#4a2a1c', ['cycle', AMBER], ['notes', CREAM]], '이어지는 악장': ['#4a1c28', ['cycle', ROSE], ['score']],
+    '선봉의 나팔': ['#6a3010', ['arcs', CREAM], ['horn']], '만군의 행군': ['#4a2014', ['crack', '#5a4030', AMBER], ['drum']], '영웅 교향': ['#6a1c1c', ['rays', AMBER], ['lute', WINE, ROSE]],
+    '전설의 음색': ['#5a3010', ['star'], ['note', '#ffffff']], '만인의 합창': ['#4a2a1c', ['dome', AMBER], ['notes', CREAM]], '끝나지 않는 서사': ['#5a2414', ['cycle', AMBER], ['score']],
+    // 치유 악사, 달빛 가객, 별노래 현자
+    '은빛 물결': ['#1e4a5a', ['swirl', SEA], ['note', '#ffffff']], '생명의 노래': ['#1e4a34', ['plus'], ['note', CREAM]], '위안의 화음': ['#1c4450', ['harp'], ['drop', '#6ae0a0', '#ffffff']],
+    '고요한 울림': ['#1e4452', ['bell'], ['waves', SEA]], '물빛 현': ['#1c3c5a', ['harp'], ['up', FOAM]], '잔잔한 숨결': ['#1e4a52', ['swirl', '#8ad8e8'], ['bell']],
+    '달빛 가락': ['#1c2850', ['moon'], ['note', PALE]], '밤바다의 노래': ['#14284a', ['swirl', '#5a90e0'], ['moon']], '보름달 합창': ['#20305a', ['orb', '#e8ecff'], ['notes', '#7a94e0', MOON]],
+    '달의 음색': ['#20305a', ['moon'], ['up', PALE]], '밤을 새운 연습': ['#1c2444', ['moon'], ['score']], '차오르는 달': ['#1c2850', ['cycle', MOON], ['moon']],
+    '별똥 가락': ['#2a1e5a', ['arcs', STAR], ['star', '#ffe08a', '#ffffff']], '은하수의 노래': ['#1e1848', ['noteRain', '#a8c4ff', '#ffe08a']], '잠든 하늘의 합창': ['#241a52', ['dome', STAR], ['harp']],
+    '별자리 악보': ['#241a52', ['staff5', '#8a80d8'], ['star', '#ffe08a', '#ffffff']], '하늘의 공명': ['#2a2060', ['rays', STAR], ['bell']], '돌아오는 후렴': ['#2a1e5a', ['cycle', STAR], ['note', CREAM]],
+  },
+  glyphs: {
+    note: (d, c = '#e8f4ff', l = '#ffffff') => { d.D(9, 17, 3.4, c, 2.8); d.R(8, 15, 2, 1, l); d.R(11, 5, 2, 12, c); d.L(13, 5, 17, 9, c, 2); d.R(17, 10, 1, 3, c); d.R(11, 5, 1, 9, l); },
+    notes: (d, c = '#e8f4ff', l = '#ffffff') => { d.D(6, 18, 2.8, c, 2.3); d.D(16, 16, 2.8, c, 2.3); d.R(8, 7, 2, 11, c); d.R(18, 5, 2, 11, c); d.L(8, 6, 19, 4, c, 3); d.L(9, 6, 18, 4, l); d.R(5, 17, 2, 1, l); d.R(15, 15, 2, 1, l); },
+    lute: (d, c = '#b0703a', l = '#f0c880') => { d.L(12, 11, 18, 5, '#6a4428', 2); d.L(18, 3, 20, 5, GOLD, 2); d.D(8, 15, 5.4, c); d.D(11, 12, 3.4, c); d.D(8, 15, 3.8, l); d.D(9, 14, 1.4, '#3a2418'); d.L(6, 17, 18, 5, '#fff6dc'); },
+    harp: (d, c = '#d8b050', l = '#fff0b8') => { d.A(13, 9, 8, 190, 350, c, 2, 5); d.L(5, 8, 7, 20, c, 2); d.L(20, 9, 8, 20, c, 2); d.L(6, 9, 8, 19, l); for (const [x, y, b] of [[9, 7, 18], [12, 6, 16], [15, 6, 13]]) d.L(x, y, x, b, '#ffffff'); d.D(5, 7, 1.6, '#6ad0e0'); },
+    drum: (d, c = '#b83248', l = '#ff9a8a') => { d.R(5, 9, 14, 9, c); d.D(12, 18, 7, c, 2); d.R(5, 9, 2, 9, l); for (const x of [6, 10, 14]) { d.L(x, 11, x + 2, 17, GOLD); d.L(x + 2, 17, x + 4, 11, GOLD); } d.D(12, 9, 7.4, '#f4e6c8', 2.4); d.L(3, 2, 9, 8, '#c89058', 2); d.L(20, 2, 14, 8, '#c89058', 2); },
+    bell: (d, c = '#c8d8e8', l = '#ffffff') => { d.R(11, 3, 2, 3, GOLD); d.D(12, 10, 5, c); d.R(7, 10, 11, 5, c); d.R(5, 15, 15, 3, c); d.R(5, 17, 15, 1, '#7a90b0'); d.L(9, 8, 8, 14, l); d.D(12, 19, 1.8, GOLD); },
+    score: (d) => { d.R(4, 5, 16, 14, '#f4ecd8'); d.R(4, 5, 2, 14, '#c8a870'); for (const y of [8, 11, 14, 17]) d.R(7, y, 12, 1, '#a89880'); for (const [x, y] of [[8, 13], [12, 10], [16, 12]]) { d.R(x, y, 2, 2, '#2a2438'); d.R(x + 2, y - 4, 1, 5, '#2a2438'); } },
+    staff5: (d, c) => { for (let i = 0; i < 5; i++) d.A(12, 34 + i * 3, 30, 245, 295, c, 1); },
+    noteRain: (d, c, l) => { for (const [x, y, k] of [[4, 9, c], [11, 14, l], [18, 8, c], [7, 21, l], [19, 19, c]]) { d.D(x, y, 2, k, 1.7); d.R(x + 1, y - 6, 1, 6, k); d.R(x + 2, y - 6, 2, 1, k); } },
+    baton: (d) => { d.L(8, 15, 19, 4, '#fff6dc', 2); d.L(4, 19, 8, 15, '#8a4a30', 3); d.R(18, 3, 3, 3, GOLD); d.A(12, 12, 9, 200, 260, CREAM, 1); },
+    plume: (d, c, l) => { d.D(12, 11, 7.4, c, 4.6); d.R(5, 13, 15, 3, c); d.D(9, 9, 3, l, 1.4); d.R(4, 15, 17, 2, GOLD); d.L(15, 13, 21, 3, '#f8f4e8', 3); d.L(16, 12, 21, 4, '#d8d0c0'); },
+    moon: (d, c = '#ffe8a0', l = '#fffbe0') => { d.A(11, 12, 9, 40, 320, c, 4); d.A(11, 12, 9, 110, 250, l, 1); },
+  },
+  gearArt: {
+    cloth: ['#2f8482', '#8ad8cc'], arms: [['lute'], ['lute', '#b83248', '#ffb890'], ['harp']], offs: [['score'], ['horn'], ['bell']],
+    head: ['plume', '#2f8482', '#8ad8cc'], body: ['robe', '#2f8482', '#8ad8cc'],
+  },
+};

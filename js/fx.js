@@ -276,5 +276,6 @@ export function auraBuff(ctx, x, y, t, col) { g = ctx; const c = tone(col); al(0
 export function marks(ctx, m, x, top, bw, t) {   // 몬스터 머리 위와 몸의 이상 상태
   g = ctx; if (m.stun > 0) for (let i = 0; i < 3; i++) { const a = t * 5 + i / 3 * TAU; star(x + Math.cos(a) * 7, top - 3 + Math.sin(a) * 2.4, 2.5, ZAP[4]); }
   if (m.vuln > 0) { const X = H(x + bw / 2 + 4); for (let j = 0; j < 3; j++) { line(X - 2 + j * 0.5, top - 1 + j, X + 2 - j * 0.5, top - 1 + j, SHADE[4]); } }
+  if (m.weak > 0) { const X = H(x - bw / 2 - 4); line(X, top - 4, X, top, BLOOD[4], 1); for (let j = 0; j < 3; j++) line(X - 2 + j, top + j - 0.5, X + 2 - j, top + j - 0.5, BLOOD[4]); }   // 공격력이 약해짐
 }
 export function ailments(ctx, m, x, y, w, t) { g = ctx; for (const d of m.dots) { const c = /독/.test(d.name || '') ? VENOM : /화염|용암|숨결|태초|정오/.test(d.name || '') ? FIRE : tone('#b060ff'), hot = c === FIRE; for (let i = 0; i < 4; i++) { const k = (t * 1.1 + i * 0.27 + m.ph) % 1; al(1 - k * 0.7); puff(x + Math.sin(i * 2.6 + m.ph) * w * 0.4, y - 2 - k * w, (hot ? 2.2 : 1.6) * (1 - k * 0.6), c, 1); } } if (m.slow > 0) for (let i = 0; i < 4; i++) { const a = i * 1.7 + m.ph; shard(x + Math.cos(a) * w * 0.42, y + Math.sin(a) * w * 0.14 + 1, 3 + i % 2 * 2, 1, Math.cos(a) * 0.3, ICE); } al(1); }

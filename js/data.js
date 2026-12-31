@@ -16,6 +16,7 @@
 //  / guard 방어력 상승 + guardT(초): 치유와 보호막에 덧붙는다
 // up: 스킬이 UP_AT(3, 5)레벨이 될 때 fx에 더해지는 값. 설명은 upText가 만든다
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
+// song: 연주. 다른 강화처럼 동료에게 PARTY_SHARE만큼 가고, 연주끼리는 능력치마다 가장 센 것만 듣는다 / weak: weakT초 동안 적의 공격력이 약해지는 비율
 // link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
 // skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / bonus 전직 즉시 받는 능력치
 // first 1차 전직(갈래 없음) / jobs 2차 전직의 두 갈래 / next 3차부터 이어지는 전직(갈래 없음). 전직 레벨은 TIER_LV
@@ -478,7 +479,8 @@ export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(4).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
-const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln'];   // 스킬 레벨에 따라 커지는 값
+export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
+const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak'];   // 스킬 레벨에 따라 커지는 값
 const PERCENT = [...SCALED, 'crit', 'ls'];
 
 // 한 차수의 스킬 목록
@@ -506,6 +508,8 @@ function plusText(u, f) {
   if (u.dot) return `${u.dotT}초 동안 초당 ${p(u.dot)}% 피해`;
   if (u.dotT) return `지속 피해 시간 +${u.dotT}초`;
   if (u.vuln) return `${u.vulnT}초 동안 적이 받는 피해 ${p(u.vuln)}% 증가`;
+  if (u.weak) return `${u.weakT}초 동안 적의 공격력 ${p(u.weak)}% 감소`;
+  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복']]) if (u[k]) return `${n} +${pc(u[k])}%`;
   if (u.guard) return `${u.guardT}초 동안 방어력 ${p(u.guard)}% 상승`;
   if (u.stun) return more('stun', '기절 시간', '초') || `${u.stun}초 기절`;
   if (u.slow) return more('slow', '느려지는 시간', '초') || (f.type === 'summon' ? `해골에게 맞은 적이 ${u.slow}초 동안 느려짐` : `${u.slow}초 동안 느려짐`);
@@ -526,13 +530,13 @@ export function passiveMods(cls, job, sk, tier) {   // 전직 보너스와 배�
 const STAT_TEXT = {
   atk: '공격력 +#%', def: '방어력 +#%', hp: '최대 체력 +#%', mp: '최대 마나 +#%', crit: '치명타 확률 +#%', cdmg: '치명타 피해 +#%', aspd: '공격 간격 #%', spd: '이동 속도 +#%',
   mpr: '마나 회복 +#%', heal: '회복량 +#%', regen: '초당 체력 회복 +#%', dodge: '회피 확률 +#%', ls: '준 피해의 #%만큼 체력 회복', sdmg: '스킬 피해 +#%', cdr: '재사용 시간 -#%',
-  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', link: '연계로 쓴 스킬 피해 +#%',
+  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', link: '연계로 쓴 스킬 피해 +#%', song: '연주 효과 +#%',
 };
 const pc = (v) => String(Math.round(v * 1000) / 10);
 export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', (k === 'aspd' && v > 0 ? '+' : '') + pc(v * rank))).join(', ');
 export function describe(s, rank) {
   if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
-  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? Math.round(f[k] * 100) : f[k]);
+  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? k === 'regen' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]);
 }
 export const KILLS_PER_STAGE = 8;   // 보스가 나오는 처치 수
 // 사냥터의 몬스터. count: 한 번에 있는 수, pack: 한 무리의 수(최소, 최대), back: 쓰러진 뒤 다음 무리가 나오기까지(초), chase: 한꺼번에 덤비는 수(15단계 아래, 30단계 아래, 그 뒤. 가까운 순서이고 나머지는 제자리에서 어슬렁거린다), near: 나타나는 거리의 한도(칸)
@@ -683,7 +687,7 @@ export function derive(cls, lv, a, job, tier) {
     atk, hp: b.hp + g.hp * (14 * a.con + 6 * (lv - 1)), mp: b.mp + g.mp * (5 * a.wis + 3 * a.int + 2 * (lv - 1)),
     def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + manaOf(cls).wis * a.wis, range: b.range, spd: b.spd,
-    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, link: 0,   // 패시브로 올리는 수치
+    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, link: 0, song: 0,   // 패시브로 올리는 수치
   };
 }
 
@@ -981,7 +985,7 @@ export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으
 export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
-export const MIGHT = { k: 6, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2 } };
+export const MIGHT = { k: 6, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3, song: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2 } };
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
