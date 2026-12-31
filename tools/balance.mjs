@@ -78,3 +78,14 @@ for (const c of Object.values(CLASSES)) for (const j of c.jobs) for (const n of 
   const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return f.mul * (f.type === 'chain' ? 1 : f.n || 1) * cr + (f.dot || 0) * (f.dotT || 0); };
   console.log(n.name.padEnd(6), n.skills.map(s => { const a = dmg(fxAt(s, 5)), b = dmg(fxAt(s, 5, true)); return `${s.name} ${a.toFixed(1)}${s.link ? ` → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)` : ''}`; }).join('  '));
 }
+
+// 몬스터마다: 같은 레벨 전사(추천 분배, 맨손)가 잡는 타수, 초당 받는 피해(체력의 %), 특징
+import { MONSTERS, REGIONS, SHOT_CD, AILMENT } from '../js/data.js';
+console.log('\n몬스터별 (지역 가운데 단계, 전사 기준): 잡는타수 / 한 마리가 초당 깎는 체력 % / 특징');
+REGIONS.forEach((R, i) => {
+  const L = i * 5 + 3, c = CLASSES.warrior, a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
+  for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
+  const s = derive('warrior', L, a), m = monStat(L);
+  console.log(`${R.name} (Lv.${i * 5 + 1}~${i * 5 + 5})  ` + R.mons.map(k => { const K = MONSTERS[k], hits = m.hp * K.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def * (K.def || 1), 40 + L * 2), hit = red(m.atk * K.atk, s.def, 30 + L * 2) / (K.shot ? SHOT_CD : 1.2) + (K.venom ? red(m.atk * K.atk * AILMENT.venom, s.def, 30 + L * 2) : 0);
+    return `${K.name} ${hits.toFixed(1)}/${(hit / s.hp * 100).toFixed(1)}%${['shot', 'venom', 'chill', 'charge'].filter(t => K[t]).map(t => ({ shot: ' 원거리', venom: ' 독', chill: ' 둔화', charge: ' 돌진' })[t]).join('')}`; }).join('  |  '));
+});

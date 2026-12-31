@@ -1,5 +1,6 @@
 import { G, start, update, offlineReward } from './game.js';
 import { initRender, resize, render } from './render.js';
+import { MONSTERS, regionOf } from './data.js';
 import { startScreen, initHud, hud, frame, toast } from './ui.js';
 import { showDrop } from './gearui.js';
 import { load, save, wipe } from './save.js';
@@ -23,6 +24,7 @@ function loop(t) {
   update(dt); render(); frame();
   if (G.events.length) {
     for (const e of G.events) {
+      if (e.type === 'region' && !G.events.some(x => x.type === 'dead')) toast(`${regionOf(G.stage).name}\n${regionOf(G.stage).mons.map(k => MONSTERS[k].name).join(' · ')}`, 2.2);
       if (e.type === 'dead') toast('쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.4);
       if (e.type === 'clear' && !G.events.some(x => x.type === 'drop')) toast(e.hunt ? '보스 처치!' : '단계 돌파!', 1.2);
       if (e.type === 'drop') { showDrop(e.item, e.note); save(G); }

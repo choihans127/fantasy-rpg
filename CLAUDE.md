@@ -17,6 +17,8 @@
 - 그림: 큰 머리 비율의 세밀한 도트(큰 눈, 어두운 외곽선, 여러 단계 음영, 큰 무기). 새 직업·몬스터·지역도 이 느낌을 따른다.
   `tools/sprites/`의 모형을 고치고 `node tools/sprites/make.mjs [이름]`으로 `img/`와 `js/sheets.js`를 다시 만든다(그림 파일을 손으로 고치지 않는다). `--preview 파일.png`로 먼저 볼 수 있다.
   `js/sprites.js`의 `registerSheet` 구조를 유지한다. 바닥은 `js/ground.js`가 칠한다.
+- 몬스터: 5레벨마다 새 지역과 새 몬스터 3종. `js/data.js`의 `MONSTERS`(이름, 색, 배율, 특징)와 `REGIONS`의 `mons`에 적는다. 모형 하나를 색과 특징만 바꿔 여러 몬스터로 쓸 수 있다.
+  새 모형은 `tools/sprites/beasts.mjs`에 만들고 `cast.mjs`에 일반·두목·보스로 등록한다. 새 지역은 `REGIONS`, `BOSSES`, `cast.mjs`의 지역 목록에 같은 순서로 더한다.
 - 스킬 효과: `js/fx.js`의 `LOOK`에 스킬 이름으로 모양을 적는다. 새 스킬을 더하면 여기에도 더한다(없으면 기본 폭발로 보인다). 전투 화면 가운데에는 버튼을 두지 않는다.
 
 ## 아직 정해지지 않은 것

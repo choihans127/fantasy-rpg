@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
+import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
 import { GEAR_SLOTS, rollDrop, shopItem, shopList, toJobWeapon, power, sellPrice, itemMods } from './items.js';
 import { fxTime, fallOf } from './fx.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
@@ -136,20 +136,22 @@ export function start(save) {
 let worldKey = '';
 function loadStage(fresh) {
   const key = Math.floor((G.stage - 1) / 5) + '';
-  if (key !== worldKey || fresh) { worldKey = key; G.world = makeWorld(regionOf(G.stage), +key + 1); Object.assign(G.hero, G.world.start); }
+  if (key !== worldKey || fresh) { const moved = worldKey && key !== worldKey; worldKey = key; G.world = makeWorld(regionOf(G.stage), +key + 1); Object.assign(G.hero, G.world.start); if (moved && !G.hunt) emit('region'); }
+  G.hero.ven = 0; G.hero.chill = 0;
   G.mons = []; G.shots = []; G.zones = []; G.timers = []; G.traps = []; for (const p of G.pets) { p.x = G.hero.x; p.y = G.hero.y; } G.kills = 0; G.boss = null;
   for (let i = 0; i < 7; i++) spawn();
   emit('stage');
 }
+const pickMon = () => { const L = monsOf(G.stage); return L[Math.random() * L.length | 0]; };
 function spawn(boss, near) {
-  const w = G.world, R = w.region, h = G.hero; let x, y, n = 0;
+  const w = G.world, h = G.hero; let x, y, n = 0;
   do { const c = w.free[Math.random() * w.free.length | 0]; x = (c % N) + 0.5; y = ((c / N) | 0) + 0.5; n++; }
   while ((near ? Math.hypot(x - near.x, y - near.y) > 2.5 : Math.hypot(x - h.x, y - h.y) < 4 || Math.hypot(x - h.x, y - h.y) > (boss ? 7 : 11)) && n < 200);
   const b = boss ? (isBossStage(G.stage) ? 2 : 1) : 0, B = b === 2 ? bossOf(G.stage) : null, S = b ? (B ? BOSS_STAT.boss : BOSS_STAT.mini) : { hp: 1, atk: 1, exp: 1, gold: 1, hit: 1.05, size: 1 };   // boss: 1 두목, 2 지역 보스
-  const kind = B ? B.kind : R.mons[Math.random() * R.mons.length | 0], K = MONSTERS[kind], s = monStat(G.stage);
-  const m = { kind, name: B ? B.name : (b ? '두목 ' : '') + K.name, def2: B, hit: S.hit, size: S.size, scd: 3, sk: 0, x, y, boss: b, lv: G.stage, max: Math.round(s.hp * K.hp * S.hp), atk: s.atk * K.atk * S.atk, def: s.def,
+  const kind = B ? B.kind : pickMon(), K = MONSTERS[kind], s = monStat(G.stage);
+  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : (b ? '두목 ' : '') + K.name, def2: B, hit: S.hit, size: S.size, scd: 3, sk: 0, x, y, boss: b, lv: G.stage, max: Math.round(s.hp * K.hp * S.hp), atk: s.atk * K.atk * S.atk, def: s.def * (K.def || 1),
     exp: s.exp * S.exp, gold: s.gold * S.gold, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, slow: 0, root: 0, vuln: 0, vulnV: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
-    tint: B ? B.tint : R.tint[Math.random() * R.tint.length | 0] };
+    tint: B ? B.tint : K.tint };
   m.hp = m.max; G.mons.push(m); if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }
 }
 // 지역 보스의 기술. 바닥에 원을 먼저 보여 주고 wait초 뒤에 터진다.
@@ -231,19 +233,32 @@ function kill(m) {
   after(0.6, () => { if (G.mons.length < 7 + (G.boss ? 1 : 0)) spawn(); });
   emit('hud');
 }
+// 몬스터의 공격에 붙는 이상 상태. 보호막이나 회피로 막은 공격에는 걸리지 않는다
+function ail(m, note) {
+  const h = G.hero, A = AILMENT;
+  if (m.tr.venom) { if (!(h.ven > 0)) note('중독', '#a0e04a'); h.ven = A.venomT; h.venA = m.atk * A.venom; h.venN = h.venN > 0 ? h.venN : 1; }
+  if (m.tr.chill) { if (!(h.chill > 0)) note('둔화', '#9ae4ff'); h.chill = A.chillT; }
+}
+function updateAil(dt) {
+  const h = G.hero; h.chill = Math.max(0, h.chill - dt); if (!(h.ven > 0)) return;
+  h.ven -= dt; h.venN -= dt; if (h.venN > 0) return; h.venN = 1;
+  const d = Math.min(Math.ceil(h.hp) - 1, reduce(h.venA, stat('def'), 30 + G.stage * 2)); if (d <= 0) return;
+  h.hp -= d; G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 22, s: '-' + d, col: '#a0e04a', a: 0, d: 0.6 });
+}
+const pace = () => stat('spd') * (G.hero.chill > 0 ? 1 - AILMENT.chill : 1);
 function heroHit(m) {
   const h = G.hero; if (h.dead) return;
   const note = (s, col) => G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 22, s, col, a: 0, d: 0.6 });
   if (Math.random() < stat('dodge')) { note('회피', '#b6f27a'); return; }
   let d = reduce(m.atk * rnd(0.85, 1.15), stat('def'), 30 + G.stage * 2);
   if (h.shield > 0) { const b = Math.min(h.shield, d); h.shield -= b; d = Math.round(d - b); if (d <= 0) note('막음', '#9ac4ff'); }
-  h.hp -= d;
+  h.hp -= d; if (m.tr && d > 0) ail(m, note);
   if (d > 0) { note('-' + d, '#ff6a5a'); G.shake = Math.max(G.shake, 0.12); }
   if (h.hp <= 0) {
-    h.hp = 0; h.dead = 2.5; h.buffs = []; h.shield = 0; h.stealth = 0; G.pets = []; G.combo = null; dropMods('buff');
+    h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.stealth = 0; G.pets = []; G.combo = null; dropMods('buff');
     if (G.hunt) { G.hunt = false; G.stage = Math.max(1, G.best - 1); } else G.stage = Math.max(1, G.stage - (G.boss ? 0 : 1));
     G.push = false; emit('dead');
-  } else if (stat('thorns') > 0) hurt(m, stat('thorns'), { proc: true });
+  } else if (stat('thorns') > 0) hurt(m.src || m, stat('thorns'), { proc: true });
 }
 
 /* ----- 스킬 ----- */
@@ -337,12 +352,12 @@ export function update(dt) {
   h.acd -= dt; h.swing = Math.max(0, h.swing - dt); G.gcd -= dt;
 
   const t = target(), range = stat('range'); let d = t ? dist(t, h) : 99; h.moving = false;
-  if (G.joy.on) { const j = G.joy; h.moving = move(h, j.x + 2 * j.y, 2 * j.y - j.x, stat('spd'), dt); }   // 화면 방향 → 맵 방향
+  if (G.joy.on) { const j = G.joy; h.moving = move(h, j.x + 2 * j.y, 2 * j.y - j.x, pace(), dt); }   // 화면 방향 → 맵 방향
   else if (G.auto && t && d > range * 0.9) {
     h.pathT -= dt;
     if (clearLine(G.world, h.x, h.y, t.x, t.y)) h.step = t;
     else if (h.pathT <= 0 || !h.step) { h.pathT = 0.25; h.step = nextStep(G.world, h.x, h.y, t.x, t.y); }
-    if (h.step) h.moving = move(h, h.step.x - h.x, h.step.y - h.y, stat('spd'), dt);
+    if (h.step) h.moving = move(h, h.step.x - h.x, h.step.y - h.y, pace(), dt);
   }
   if (t && d <= range && !h.moving) {
     face(t);
@@ -371,7 +386,7 @@ export function update(dt) {
   for (const p of G.pets) updatePet(p, dt);
   G.pets = G.pets.filter(p => p.t > 0);
 
-  updateZones(dt); if (h.dead) return;
+  updateZones(dt); updateAil(dt); if (h.dead) return;
   for (const m of [...G.mons]) {   // 반격이나 지속 피해로 도중에 쓰러질 수 있어 복사본을 돈다
     for (const x of m.dots) { x.t -= dt; x.n -= dt; if (x.n <= 0) { x.n += 1; hurt(m, x.mul, { tick: true, col: x.col }); if (m.hp <= 0) break; } }
     if (m.hp <= 0 || !G.mons.includes(m)) continue;
@@ -382,8 +397,15 @@ export function update(dt) {
     if (m.root > 0) { m.root -= dt; continue; }   // 기술을 준비하는 동안 멈춘다
     if (m.def2 && h.stealth <= 0 && dm < 7 && (m.scd -= dt) <= 0) { m.scd = m.def2.cd; bossSkill(m); continue; }
     if (h.stealth <= 0 && dm < (m.boss ? 30 : 5.5)) {
-      if (dm > hit * 0.85) move(m, h.x - m.x, h.y - m.y, sp, dt);
-      if (dm <= hit && m.acd <= 0) { m.acd = 1.2; heroHit(m); }
+      const T = m.tr, shot = !m.def2 && T.shot, reach = shot && dm <= shot.r && clearLine(G.world, m.x, m.y, h.x, h.y) ? shot.r : hit;
+      m.chg -= dt; m.dash = Math.max(0, m.dash - dt);
+      if (T.charge && !m.def2 && m.chg <= 0 && dm > CHARGE.min && dm < CHARGE.max && clearLine(G.world, m.x, m.y, h.x, h.y)) { m.chg = CHARGE.cd; m.root = CHARGE.wait; m.dash = CHARGE.t; m.acd = 0; continue; }   // 웅크리기 → 돌진
+      if (dm > reach * 0.85) move(m, h.x - m.x, h.y - m.y, m.dash > 0 ? CHARGE.spd * (m.slow > 0 ? 0.4 : 1) : sp, dt);
+      if (dm <= reach && m.acd <= 0) {
+        m.acd = m.cdm = reach > hit ? SHOT_CD : 1.2; m.flip = (h.x - m.x) - (h.y - m.y) < 0; m.back = (h.x - m.x) + (h.y - m.y) < -0.05;
+        if (reach > hit) G.shots.push({ x: m.x, y: m.y, t: h, col: shot.col, look: '', spd: 7, hit: () => heroHit(m) });
+        else if (m.dash > 0) { m.dash = 0; heroHit({ ...m, atk: m.atk * CHARGE.mul, src: m }); } else heroHit(m);
+      }
     } else {
       m.wt -= dt; if (m.wt <= 0) { m.wt = rnd(1.5, 4); m.wx = m.x + rnd(-2, 2); m.wy = m.y + rnd(-2, 2); }
       if (Math.hypot(m.wx - m.x, m.wy - m.y) > 0.2) move(m, m.wx - m.x, m.wy - m.y, sp * 0.4, dt);
