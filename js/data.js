@@ -1319,11 +1319,11 @@ export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날
 // 능력치 없이 겉모습만 바꾸는 옷. 얻은 의상은 모든 캐릭터가 함께 쓰고(js/fit.js), 입는 것은 캐릭터마다 고른다(G.fit)
 // who: 2차 갈래마다의 이름. 그림은 tools/sprites/outfits.mjs(fit-의상-직업-갈래). price: 상점 값(G). 값이 없는 것은 js/fit.js의 GOAL을 채우면 얻는다
 export const FITS = {
-  white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '하얀 해골', 'cleric:0': '천사', 'cleric:1': '빛의 성기사' } },
-  black: { name: '블랙', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤의 왕관', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양' } },
-  hanbok: { name: '한복', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포' } },
-  suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '밤의 귀족', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도' } },
-  love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사' } },
+  white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '하얀 해골', 'cleric:0': '천사', 'cleric:1': '빛의 성기사', 'fighter:0': '백호 도복', 'fighter:1': '구름 신선', 'painter:0': '흰 꽃의 화가', 'painter:1': '두루미', 'bard:0': '은빛 군악대장', 'bard:1': '달빛 나비' } },
+  black: { name: '블랙', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤의 왕관', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양', 'fighter:0': '검은 표범', 'fighter:1': '검은 용의 도사', 'painter:0': '검은 장미', 'painter:1': '먹구름 갓', 'bard:0': '밤의 록 스타', 'bard:1': '검은 나비' } },
+  hanbok: { name: '한복', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포', 'fighter:0': '택견꾼', 'fighter:1': '연꽃 도인', 'painter:0': '전모 쓴 아씨', 'painter:1': '정자관 화원', 'bard:0': '상모꾼', 'bard:1': '소리꾼' } },
+  suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '밤의 귀족', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도', 'fighter:0': '걷어 올린 소매', 'fighter:1': '긴 예복과 안경', 'painter:0': '챙 넓은 모자', 'painter:1': '목도리와 긴 코트', 'bard:0': '재즈 밴드', 'bard:1': '연주회 드레스' } },
+  love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사', 'fighter:0': '챔피언', 'fighter:1': '솜사탕 도사', 'painter:0': '장미 꽃다발', 'painter:1': '연애편지 배달부', 'bard:0': '세레나데', 'bard:1': '사탕 요정' } },
 };
 const FIT_JOB = { warrior: 1 };   // 2차 전직 전에 입는 갈래의 옷. 적지 않으면 0. 드는 무기가 같은 쪽으로 고른다
 export const fitJob = (s) => `${s.cls}:${s.job >= 0 ? s.job : FIT_JOB[s.cls] || 0}`;
