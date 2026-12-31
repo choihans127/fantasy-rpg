@@ -103,14 +103,14 @@ function drawWin() {
 }
 /* ----- 약한 장비 한꺼번에 팔기: 어느 등급까지 팔지 고르고, 그 선택은 기기에 기억한다 ----- */
 const UPTO = 'fantasy-rpg-sell', TOP = MYTHIC - 1;
-let upTo = 2; try { const d = JSON.parse(localStorage.getItem(UPTO)), v = d?.g ?? d; if (Number.isInteger(v) && v >= 0 && v <= TOP) upTo = v; if (d !== null) localStorage.setItem(UPTO, JSON.stringify({ g: upTo })); } catch { /* 저장 불가 환경 */ }
+let upTo = 2; try { const v = JSON.parse(localStorage.getItem(UPTO)); if (Number.isInteger(v) && v >= 0 && v <= TOP) upTo = v; } catch { /* 저장 불가 환경 */ }
 const gold = (l) => l.reduce((a, it) => a + sellPrice(it), 0);
 function drawBulk() {
   const every = weakItems(TOP), l = every.filter(it => it.g <= upTo), box = document.createElement('div'), segs = document.createElement('div'), foot = document.createElement('div'); box.className = 'bulk'; segs.className = 'segs'; foot.className = 'gb';
   for (let g = 0; g <= TOP; g++) {
     const own = every.filter(it => it.g === g), b = document.createElement('button'), on = g <= upTo; b.className = on ? 'in' : ''; b.style.setProperty('--g', GRADES[g].col); b.setAttribute('aria-pressed', g === upTo); b.setAttribute('aria-label', `${GRADES[g].name}까지 팔기, ${own.length}개 ${num(gold(own))} G`);
     b.innerHTML = `<b>${GRADES[g].name}</b><span>${own.length}개</span><small>${num(gold(own))} G</small>`;
-    b.onclick = () => { upTo = g; try { localStorage.setItem(UPTO, JSON.stringify({ g })); } catch { /* 무시 */ } drawBulk(); }; segs.append(b);
+    b.onclick = () => { upTo = g; try { localStorage.setItem(UPTO, g); } catch { /* 무시 */ } drawBulk(); }; segs.append(b);
   }
   box.innerHTML = `<div class="gt"><b>약한 장비 팔기</b><em>${GRADES[upTo].name}까지</em></div>`; box.append(segs);
   box.insertAdjacentHTML('beforeend', '<small>끼어도 전투력이 오르지 않는 장비만 팝니다. 잠근 장비, 세트 장비, Mythic은 팔지 않습니다.</small>');
