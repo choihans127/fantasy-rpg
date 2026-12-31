@@ -1,7 +1,7 @@
 // "얻는 것" 창: 사냥터의 두목과 지역 보스, 요일 던전, 무한의 탑, 주간 레이드에서 나오는 것과 확률.
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
-import { G } from './game.js';
+import { G, say } from './game.js';
 import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, raidBoss } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, lootInfo, mainText, traitText } from './items.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
@@ -78,8 +78,8 @@ function gear(L) {
     const { it } = lootInfo(G.cls, G.job, s, g, L), b = btn(`<img src="${gearIcon(it, G.cls, BG[g])}" alt=""><span>${SLOT_NAME[s]}<i>${pct(rate(g) * share(s))}</i></span>`, () => { slot = s; draw(); }, g === MYTHIC ? 'mythCard' : '', s === slot);
     b.style.setProperty('--g', GRADES[g].col); grid.append(b);
   }
-  const { it, opts, fx } = lootInfo(G.cls, G.job, slot, g, L), trait = traitText(it), list = (t, o, sep) => o.n ? `<small class="op"><b>${t} ${o.n}개</b> (아래 중 무작위)<br>${o.list.join(sep)}</small>` : '';
-  const card = el('div', 'gear' + (g === MYTHIC ? ' mythCard' : ''), `<div class="gt"><b class="gn ${g === MYTHIC ? 'myth' : ''}">${it.name}</b><em>${GRADES[g].name} · Lv.${it.lv} ${SLOT_NAME[slot]}</em></div><small>${mainText(it)}</small>${trait ? `<small class="tr">${trait}</small>` : ''}${list('옵션', opts, ' · ')}${list('특수 효과', fx, '<br>')}${opts.n ? '' : '<small class="op">추가 옵션 없음</small>'}`);
+  const { it, opts, fx } = lootInfo(G.cls, G.job, slot, g, L), trait = say(traitText(it)), list = (t, o, sep) => o.n ? `<small class="op"><b>${t} ${o.n}개</b> (아래 중 무작위)<br>${say(o.list.join(sep))}</small>` : '';
+  const card = el('div', 'gear' + (g === MYTHIC ? ' mythCard' : ''), `<div class="gt"><b class="gn ${g === MYTHIC ? 'myth' : ''}">${it.name}</b><em>${GRADES[g].name} · Lv.${it.lv} ${SLOT_NAME[slot]}</em></div><small>${say(mainText(it))}</small>${trait ? `<small class="tr">${trait}</small>` : ''}${list('옵션', opts, ' · ')}${list('특수 효과', fx, '<br>')}${opts.n ? '' : '<small class="op">추가 옵션 없음</small>'}`);
   card.style.setProperty('--g', GRADES[g].col);
   const row = el('div', 'lRow'); row.append(grid, card);
   return [el('p', 'lChance', `장비 1개가 나올 확률 <b>${pct(L.chance)}</b>`), gs, row];

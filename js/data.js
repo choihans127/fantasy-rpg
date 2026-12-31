@@ -229,7 +229,7 @@ export const CLASSES = {
     ],
   },
   mage: {
-    name: '마법사', role: '원거리 · 광역', desc: '체력은 약하지만 멀리서 강력한 광역 마법을 쓴다.',
+    name: '마법사', magic: true, role: '원거리 · 광역', desc: '체력은 약하지만 멀리서 강력한 광역 마법을 쓴다.',
     pal: { h: '#6a48c0', c: '#4c3aa6', d: '#30246e', b: '#3a2a4a' }, fx: '#7ad0ff',
     base: { hp: 130, mp: 140, atk: 19, def: 3, range: 4.6, aspd: 0.9, spd: 3.1, crit: 0.1 },
     attr: { str: 2, con: 4, dex: 5, int: 12, wis: 6 }, atkBy: { int: 1.1, wis: 0.1 }, rec: { int: 3, wis: 1, con: 1 },
@@ -333,7 +333,7 @@ export const CLASSES = {
     ],
   },
   cleric: {
-    name: '성직자', role: '원거리 · 회복', desc: '스스로 치유하고 축복을 걸어 오래 버티며 싸운다.',
+    name: '성직자', magic: true, role: '원거리 · 회복', desc: '스스로 치유하고 축복을 걸어 오래 버티며 싸운다.',
     pal: { h: '#e8c85a', c: '#ece8dc', d: '#b9b39a', b: '#7a6a4a' }, fx: '#fff2a8',
     base: { hp: 180, mp: 120, atk: 15, def: 5, range: 4.0, aspd: 0.85, spd: 3.1, crit: 0.08 },
     attr: { str: 4, con: 6, dex: 4, int: 7, wis: 10 }, atkBy: { wis: 0.75, int: 0.35 }, rec: { wis: 3, con: 1, int: 1 },
@@ -634,13 +634,18 @@ export const LV_GAP = { free: 2, give: 0.04, take: 0.18, min: 0.2 };
 export const gapOf = (heroLv, monLv) => Math.max(0, monLv - heroLv - LV_GAP.free);
 
 // 능력치 다섯 가지. 레벨이 오를 때마다 POINTS_PER_LV만큼 받아 직접 찍는다.
+// 마지막은 직업과 상관없는 효과. 공격력(마법력)에 드는지는 직업의 atkBy를 보고 attrText가 앞에 붙인다
 export const ATTRS = [
-  ['str', 'STR', '힘', '물리 공격력'],
+  ['str', 'STR', '힘', ''],
   ['con', 'CON', '체질', '체력, 방어력'],
   ['dex', 'DEX', '민첩', '치명타, 공격 속도'],
-  ['int', 'INT', '지능', '마법 공격력, 마나'],
+  ['int', 'INT', '지능', '마나'],
   ['wis', 'WIS', '지혜', '마나, 마나 회복, 회복량'],
 ];
+export const attrText = (cls, k) => [CLASSES[cls].atkBy[k] && '공격력', ATTRS.find(a => a[0] === k)[3]].filter(Boolean).join(', ') || '이 직업에는 효과 없음';
+// 마법으로 싸우는 직업(magic)에게는 공격력을 마법력이라고 보여 준다. 이름만 다르고 계산은 같다. 자료에는 늘 '공격력'으로 적고 화면에 낼 때 바꾼다
+export const atkWord = (cls, text) => CLASSES[cls].magic ? text.replaceAll('공격력', '마법력') : text;
+export const bothWord = (text) => text.replaceAll('공격력', '공격력·마법력');   // 모든 캐릭터가 함께 쓰는 곳(연구소, 레이드)
 export const POINTS_PER_LV = 5;
 // 찍은 포인트(a)와 레벨에서 실제 전투 수치를 계산한다. 직업마다 공격력에 반영되는 능력치(atkBy)가 다르다.
 export function derive(cls, lv, a) {

@@ -1,5 +1,5 @@
 // 장비 탭과 드롭 알림
-import { G, wear, sellItem, weakItems, toggleLock, preview, might, better, enhance, enhCost, canEnhance } from './game.js';
+import { G, say, wear, sellItem, weakItems, toggleLock, preview, might, better, enhance, enhCost, canEnhance } from './game.js';
 import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, RAID, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { power, placeFor, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
@@ -13,17 +13,17 @@ export const gradeName = (it) => `<b class="gn ${it.g === MYTHIC ? 'myth' : ''}"
 
 const fxHtml = (it) => fxText(it).map(t => `<small class="sp">◆ ${t}</small>`).join('');
 // 세트: 지금 낀 개수와 다음 효과. full이면 5단계를 모두 보여 준다
-export const setList = (id, n = 0, m = 0) => `<ul class="setFx">${SET_AT.map((a, i) => `<li class="${m >= a ? 'on up' : n >= a ? 'on' : ''}"><b>${a}개</b><span>${modText(setTier(id, i, m >= a))}${m >= a ? ' <i>Mythic</i>' : ''}</span></li>`).join('')}</ul>`;
+export const setList = (id, n = 0, m = 0, word = say) => `<ul class="setFx">${SET_AT.map((a, i) => `<li class="${m >= a ? 'on up' : n >= a ? 'on' : ''}"><b>${a}개</b><span>${word(modText(setTier(id, i, m >= a)))}${m >= a ? ' <i>Mythic</i>' : ''}</span></li>`).join('')}</ul>`;
 const setHtml = (it, full) => { if (!it.set) return ''; const S = SETS[it.set], n = setCount(G.eq, it.set), m = setCount(G.eq, it.set, MYTHIC), i = SET_AT.findIndex(a => a > n);
-  return `<small class="set" style="color:${S.col}">${S.name} 세트 ${n}/10${full && m ? ` (Mythic ${m})` : ''}${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${modText(S.fx[i])}`}</small>` + (full ? setList(it.set, n, m) : ''); };
-const traitHtml = (it) => traitText(it) ? `<small class="tr">${traitText(it)}</small>` : '';
+  return `<small class="set" style="color:${S.col}">${S.name} 세트 ${n}/10${full && m ? ` (Mythic ${m})` : ''}${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${say(modText(S.fx[i]))}`}</small>` + (full ? setList(it.set, n, m) : ''); };
+const traitHtml = (it) => traitText(it) ? `<small class="tr">${say(traitText(it))}</small>` : '';
 // 착용하면 달라지는 수치. [이름, 수치, 퍼센트로 적을지, 낮을수록 좋은지]
 const DIFF = [['공격력', 'atk'], ['방어력', 'def'], ['체력', 'hp'], ['마나', 'mp'], ['치명타', 'crit', 1], ['공격 간격', 'aspd', 2, 1], ['치명타 피해', 'cdmg', 1], ['스킬 피해', 'sdmg', 1], ['재사용 감소', 'cdr', 1], ['흡혈', 'ls', 1], ['마나 회복', 'mpr', 1], ['사거리', 'range', 3], ['골드', 'gold', 1], ['경험치', 'exp', 1]];
 function diffHtml(it, now, place) {
   const to = preview({ gear: it, place });
   const l = DIFF.map(([n, k, u, low]) => {
     const d = to[k] - now[k], v = u === 1 ? +(d * 100).toFixed(1) : u ? +d.toFixed(2) : Math.round(d); if (!v) return '';
-    return `<i class="${(d > 0) !== !!low ? 'up' : 'down'}">${n} ${v > 0 ? '+' : '−'}${num2(Math.abs(v))}${u === 1 ? '%' : u === 2 ? '초' : u === 3 ? '칸' : ''}</i>`;
+    return `<i class="${(d > 0) !== !!low ? 'up' : 'down'}">${say(n)} ${v > 0 ? '+' : '−'}${num2(Math.abs(v))}${u === 1 ? '%' : u === 2 ? '초' : u === 3 ? '칸' : ''}</i>`;
   }).join('');
   const p = might({ gear: it, place }) - might();
   return `<small class="cmp"><b class="mt ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">전투력 ${p ? (p > 0 ? '▲ ' : '▼ ') + num(Math.abs(p)) : '그대로'}</b><span>착용하면</span>${l || '수치 변화 없음'}</small>`;
@@ -40,7 +40,7 @@ function sell(it) {
 let sel = 'weapon', all = true;   // 고른 장비 칸, 가방을 모두 볼지 고른 칸의 부위만 볼지
 function card(it, cmp = '') {
   const d = document.createElement('div'); d.className = 'gear' + (it.g === MYTHIC ? ' mythCard' : ''); d.style.setProperty('--g', GRADES[it.g].col);
-  d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${mainText(it)}</small>${traitHtml(it)}${it.opts.length ? `<small class="op">${optText(it)}</small>` : ''}${fxHtml(it)}${setHtml(it, !cmp)}${cmp}`;
+  d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${say(mainText(it))}</small>${traitHtml(it)}${it.opts.length ? `<small class="op">${say(optText(it))}</small>` : ''}${fxHtml(it)}${setHtml(it, !cmp)}${cmp}`;
   return d;
 }
 const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];   // 등급마다 그림 바탕색
@@ -119,7 +119,7 @@ export function gearPane() {
 let dropT = 0;
 export function showDrop(it, note) {
   const el = $('drop'), my = it.g === MYTHIC; el.className = 'drop' + (my ? ' mythDrop' : ''); el.style.setProperty('--g', GRADES[it.g].col);
-  el.innerHTML = `<em>${GRADES[it.g].name}</em>${gradeName(it)}<small>${mainText(it)}</small>${isAcc(it.slot) && it.opts.length ? `<small>${optText(it)}</small>` : ''}${fxHtml(it)}${note ? `<small>${note}</small>` : ''}`;
+  el.innerHTML = `<em>${GRADES[it.g].name}</em>${gradeName(it)}<small>${say(mainText(it))}</small>${isAcc(it.slot) && it.opts.length ? `<small>${say(optText(it))}</small>` : ''}${fxHtml(it)}${note ? `<small>${note}</small>` : ''}`;
   el.hidden = false; clearTimeout(dropT); dropT = setTimeout(() => { el.hidden = true; }, my ? 6000 : 3200);
   if (my) { const f = $('flash'); f.hidden = false; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; setTimeout(() => { f.hidden = true; }, 1200); }
 }

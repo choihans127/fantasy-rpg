@@ -1,6 +1,6 @@
 // "성장" 탭의 연구소와 페어리. 규칙은 game.js의 research와 js/fairy.js, 수치는 data.js의 LAB·FAIRY·FAIRIES
-import { G, research } from './game.js';
-import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, REGIONS, REGION_EL, fairyName, fairyMul } from './data.js';
+import { G, say, research } from './game.js';
+import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, REGIONS, REGION_EL, fairyName, fairyMul, bothWord } from './data.js';
 import { labLv, labCost } from './guild.js';
 import { fairyOpen, fairyOf, maxLv, callFairy, takeFairy, lvCost, raiseLv, gradeNeed, raiseGrade } from './fairy.js';
 import { gemHave, mergeGems } from './dungeon.js';
@@ -25,7 +25,7 @@ export function labPane(box) {
   const key = LAB.list.map(r => labLv(r.id)).join(); if (key === labKey && box.firstChild) return purse(box); labKey = key;
   const list = node('div', 'labs');
   for (const r of LAB.list) {
-    const n = labLv(r.id), c = labCost(r.id), d = node('div', 'lab', `<b>${r.name}<i>${n}/${LAB.max}</i></b><small>${r.text} <em>+${pc(r.up * n)}%</em>${c === null ? '' : ` → +${pc(r.up * (n + 1))}%`}</small><u><s style="width:${n / LAB.max * 100}%"></s></u>`);
+    const n = labLv(r.id), c = labCost(r.id), d = node('div', 'lab', `<b>${r.name}<i>${n}/${LAB.max}</i></b><small>${bothWord(r.text)} <em>+${pc(r.up * n)}%</em>${c === null ? '' : ` → +${pc(r.up * (n + 1))}%`}</small><u><s style="width:${n / LAB.max * 100}%"></s></u>`);
     d.append(c === null ? btn('완료', false) : pay(btn(`연구하기<br>${num(c)} G`, true, () => research(r.id)), c)); list.append(d);
   }
   box.replaceChildren(node('h3', '', '길드 연구소<i class="uGold"></i>'), node('p', 'tNote', '골드로 연구하면 능력이 영구히 오릅니다. 모든 캐릭터가 함께 받고, 새로 만드는 캐릭터도 받습니다.'), list); purse(box);
@@ -38,7 +38,7 @@ const help = (id, g) => FAIRIES[id].text.replace('#', id === 'wind' || id === 'e
 const el = (id) => `<b style="color:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
 let fairyKey = '';
 export function fairyPane(box) {
-  const key = JSON.stringify([pick, G.fairy, G.gem, fairyOpen()]); if (key === fairyKey && box.firstChild) return purse(box); fairyKey = key;
+  const key = JSON.stringify([G.cls, pick, G.fairy, G.gem, fairyOpen()]); if (key === fairyKey && box.firstChild) return purse(box); fairyKey = key;
   const row = node('div', 'fRow'), foe = Object.keys(ELEMENTS).find(k => ELEMENTS[k].weak === pick);
   for (const id in ELEMENTS) {
     const f = fairyOf(id), g = f ? f[0] : 0, b = node('button', 'fPick', `<canvas></canvas><span>${el(id)} ${f ? 'Lv.' + f[1] : '없음'}</span>${G.fairy.on === id ? '<em>동행</em>' : ''}`);
@@ -46,7 +46,7 @@ export function fairyPane(box) {
   }
   const f = fairyOf(pick), g = f ? f[0] : 0, lv = f ? f[1] : 1, main = node('div', 'fMain'), info = node('div', 'fInfo'), acts = node('div', 'fActs');
   info.innerHTML = `<b style="color:${GRADES[g].col}">${fairyName(pick, g)}</b><small>${GRADES[g].name} · Lv.${lv}/${maxLv(g)}</small>
-    <p>${FAIRY.cd}초마다 공격력의 <b>${Math.round(fairyMul(g, lv) * 100)}%</b> 피해</p><p>${help(pick, g)}</p>
+    <p>${FAIRY.cd}초마다 ${say('공격력')}의 <b>${Math.round(fairyMul(g, lv) * 100)}%</b> 피해</p><p>${help(pick, g)}</p>
     <p>${el(foe)} 속성 몬스터에게 주는 피해 <b>+${pc(FAIRY.weak[g])}%</b></p><small>${REGIONS.filter(R => REGION_EL[R.name] === foe).map(R => R.name).join(', ')}</small>`;
   const big = node('canvas', 'fBig'); face(big, pick, g);
   if (!f) acts.append(fairyOpen() ? pay(btn(`부르기<br>${num(FAIRY.call)} G`, true, () => callFairy(pick), 'main'), FAIRY.call) : btn(`레벨 ${FAIRY.lv}부터`, false));
