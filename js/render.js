@@ -5,7 +5,7 @@ import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
+import { drawFx, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
 import { MYTHIC, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
@@ -63,7 +63,7 @@ export function render() {
   ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
 
   const UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y); drawFx(part === 'dn' ? low : high, f, part, x, y, UNIT); };
-  for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
+  fxFrame(G.time); for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
   for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
   for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
   low.flush(ctx);

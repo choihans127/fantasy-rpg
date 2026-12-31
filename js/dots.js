@@ -1,32 +1,49 @@
 // 스킬 효과용 도트 판. 효과 하나가 작은 사각형 수천 개라서 캔버스에 하나씩 그리면 느리다. 메모리에 모두 찍은 뒤 그림 한 장으로 옮긴다.
-// js/fx.js의 붓이 캔버스 대신 그대로 쓴다: fillStyle, globalAlpha, fillRect만 있다. 한 점은 캔버스의 한 점(게임 단위의 1/q)이다
+// js/fx.js의 붓이 캔버스 대신 그대로 쓴다: fillStyle, globalAlpha, fillRect와, 그림을 통째로 옮기는 stamp, paste만 있다. 한 점은 캔버스의 한 점(게임 단위의 1/q)이다
 const cols = new Map(), probe = document.createElement('canvas').getContext('2d');
 function parse(c) {   // 색 이름 → [투명도 0~1, 0xBBGGRR]
   let v = cols.get(c); if (v) return v;
   probe.fillStyle = '#000'; probe.fillStyle = c; const s = probe.fillStyle, n = s[0] === '#' ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)) : s.match(/[\d.]+/g).map(Number);
   v = [n[3] ?? 1, n[2] << 16 | n[1] << 8 | n[0]]; cols.set(c, v); return v;
 }
-export function dots() {
-  const cv = document.createElement('canvas'), out = cv.getContext('2d'); let img = null, px = null, w = 0, h = 0, q = 1, ca = 1, rgb = 0, last = '', x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
+const pals = new WeakMap(), palOf = (cs) => { let p = pals.get(cs); if (!p) { p = Uint32Array.from(cs, c => parse(c)[1]); pals.set(cs, p); } return p; };   // 색 목록 → 숫자. 목록은 한 번 만들어 계속 쓰는 것이어야 한다
+// 두 색을 겹친다. a: 위 색의 진하기 0~255
+const over = (d, c, a) => { const o = a + (d >>> 24) * (255 - a) / 255, k = a / o, B = d >> 16 & 255, G = d >> 8 & 255, R = d & 255; return (o + 0.5 << 24 | B + ((c >> 16 & 255) - B) * k + 0.5 << 16 | G + ((c >> 8 & 255) - G) * k + 0.5 << 8 | R + ((c & 255) - R) * k + 0.5) >>> 0; };
+export function dots(plain) {   // plain: 캔버스 없이 메모리만. 효과 하나를 따로 찍어 두었다가 paste로 옮길 때 쓴다
+  const cv = plain ? {} : document.createElement('canvas'), out = plain ? null : cv.getContext('2d'); let img = null, px = null, w = 0, h = 0, q = 1, ca = 1, rgb = 0, last = '', x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
   return {
     globalAlpha: 1,
     set fillStyle(c) { if (c !== last) { last = c; [ca, rgb] = parse(c); } },
-    resize(W, H, Q) { q = Q; w = cv.width = W * Q; h = cv.height = H * Q; img = out.createImageData(w, h); px = new Uint32Array(img.data.buffer); x0 = y0 = 1e9; x1 = y1 = 0; },
+    resize(W, H, Q) { q = Q; w = cv.width = W * Q; h = cv.height = H * Q; if (out) { img = out.createImageData(w, h); px = new Uint32Array(img.data.buffer); } else px = new Uint32Array(w * h); x0 = y0 = 1e9; x1 = y1 = 0; },
     fillRect(x, y, dx, dy) {
-      const l = Math.max(0, Math.round(x * q)), t = Math.max(0, Math.round(y * q)), r = Math.min(w, Math.round((x + dx) * q)), b = Math.min(h, Math.round((y + dy) * q)); if (l >= r || t >= b) return;
+      const l = Math.max(0, x * q + 0.5 | 0), t = Math.max(0, y * q + 0.5 | 0), r = Math.min(w, (x + dx) * q + 0.5 | 0), b = Math.min(h, (y + dy) * q + 0.5 | 0); if (l >= r || t >= b) return;
       const a = Math.round(this.globalAlpha * ca * 255); if (a <= 0) return;
       if (l < x0) x0 = l; if (t < y0) y0 = t; if (r > x1) x1 = r; if (b > y1) y1 = b;
       const c = (a << 24 | rgb) >>> 0;
+      if (a === 255) { for (let j = t; j < b; j++) for (let i = j * w + l, e = i + r - l; i < e; i++) px[i] = c; return; }
       for (let j = t; j < b; j++) for (let i = j * w + l, e = i + r - l; i < e; i++) {
-        const d = px[i]; if (a === 255 || !d) { px[i] = c; continue; }
+        const d = px[i]; if (!d) { px[i] = c; continue; }
         const o = a + (d >>> 24) * (255 - a) / 255, k = a / o, B = d >> 16 & 255, G = d >> 8 & 255, R = d & 255;   // 이미 찍힌 색 위에 비치게 겹친다
         px[i] = (o + 0.5 << 24 | B + ((rgb >> 16) - B) * k + 0.5 << 16 | G + ((rgb >> 8 & 255) - G) * k + 0.5 << 8 | R + ((rgb & 255) - R) * k + 0.5) >>> 0;
       }
     },
+    // 색 번호로 된 그림을 찍는다. d: 칸마다 색 번호 + 1(0은 빈칸), 한 줄은 n칸, m줄. (x, y)는 왼쪽 위
+    stamp(x, y, n, m, d, cs) {
+      const X = Math.round(x * q), Y = Math.round(y * q), l = Math.max(0, -X), r = Math.min(n, w - X), t = Math.max(0, -Y), b = Math.min(m, h - Y), a = Math.round(this.globalAlpha * 255); if (l >= r || t >= b || a <= 0) return;
+      x0 = Math.min(x0, X + l); y0 = Math.min(y0, Y + t); x1 = Math.max(x1, X + r); y1 = Math.max(y1, Y + b); const P = palOf(cs), A = a << 24;
+      for (let j = t; j < b; j++) for (let i = j * n + l, e = j * n + r, o = (Y + j) * w + X + l; i < e; i++, o++) { const k = d[i]; if (k) px[o] = a === 255 || !px[o] ? (A | P[k - 1]) >>> 0 : over(px[o], P[k - 1], a); }
+    },
+    get box() { return { px, w, x0, y0, x1, y1 }; },
+    clear() { for (let j = y0; j < y1; j++) px.fill(0, j * w + x0, j * w + x1); x0 = y0 = 1e9; x1 = y1 = 0; },
+    paste(D, x, y) {   // 다른 판 D에 찍힌 것을 (x, y)만큼 옮겨 겹친다
+      const s = D.box, X = Math.round(x * q), Y = Math.round(y * q), l = Math.max(s.x0, -X), r = Math.min(s.x1, w - X), t = Math.max(s.y0, -Y), b = Math.min(s.y1, h - Y); if (l >= r || t >= b) return;
+      x0 = Math.min(x0, X + l); y0 = Math.min(y0, Y + t); x1 = Math.max(x1, X + r); y1 = Math.max(y1, Y + b);
+      for (let j = t; j < b; j++) for (let i = j * s.w + l, e = j * s.w + r, o = (Y + j) * w + X + l; i < e; i++, o++) { const c = s.px[i]; if (c) px[o] = c >>> 24 === 255 || !px[o] ? c : over(px[o], c, c >>> 24); }
+    },
     flush(ctx) {   // 찍은 것을 옮기고 비운다
       const W = x1 - x0, H = y1 - y0; if (W <= 0) return;
       out.putImageData(img, 0, 0, x0, y0, W, H); ctx.globalAlpha = 1; ctx.drawImage(cv, x0, y0, W, H, x0 / q, y0 / q, W / q, H / q);
-      for (let j = y0; j < y1; j++) px.fill(0, j * w + x0, j * w + x1); x0 = y0 = 1e9; x1 = y1 = 0;
+      this.clear();
     },
   };
 }
