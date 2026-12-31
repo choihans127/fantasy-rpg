@@ -29,9 +29,9 @@ function armOf(key, n) {
 export const loadArm = (key, n) => { armOf(key, n); const a = arms[WEAPONS[key]?.[n]]; return a ? a.img.decode().catch(() => {}) : Promise.resolve(); };
 // 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림
 function look(sh, tint, flash) {
-  const id = (sh.tint ? tint : '') + (flash ? '!' : ''); if (!id) return sh.img;
+  const hue = !sh.tint && tint.includes('(') ? tint : '', id = (sh.tint ? tint : hue) + (flash ? '!' : ''); if (!id) return sh.img;   // hue: 색이 정해진 보스 그림을 돌려 쓰는 CSS filter
   if (!sh.looks[id]) {
-    const c = mk(sh.img.width, sh.img.height), g = c.getContext('2d'); g.drawImage(sh.img, 0, 0);
+    const c = mk(sh.img.width, sh.img.height), g = c.getContext('2d'); if (hue) g.filter = hue; g.drawImage(sh.img, 0, 0); g.filter = 'none';
     const d = g.getImageData(0, 0, c.width, c.height), p = d.data, to = sh.tint && tint ? ramp(tint) : [], map = new Map(ramp(TINT).map((v, i) => [v[0] << 16 | v[1] << 8 | v[2], to[i]]));
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const v = p[i] << 16 | p[i + 1] << 8 | p[i + 2], c2 = map.get(v), n = !flash ? c2 : v === EDGE ? null : (c2 || [p[i], p[i + 1], p[i + 2]]).map(q => q + (255 - q) * 0.7); if (n) { p[i] = n[0]; p[i + 1] = n[1]; p[i + 2] = n[2]; } }
     g.putImageData(d, 0, 0); sh.looks[id] = c;

@@ -1,0 +1,60 @@
+// 요일 던전과 속성 힘. 수치는 data.js의 DUNGEON·DUNGEONS·ELEM, 전투 공간은 game.js의 enterRun
+import { G, enterRun, reward, refill, emit } from './game.js';
+import { DUNGEON, DUNGEONS, ELEM, REGIONS, monStat, expNeed } from './data.js';
+
+export const dungeonOpen = () => G.lv >= DUNGEON.lv;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };   // 휴대폰 시각으로 자정에 바뀐다
+const weekday = () => new Date().getDay();
+export const openToday = (D, day = weekday()) => D.day === undefined || day === 0 || D.day === day;
+export const triesOf = (D, day = weekday()) => D.day === undefined ? DUNGEON.tries.stone : day === 0 ? DUNGEON.tries.sun : DUNGEON.tries.day;
+const usedToday = () => { const k = today(); if (G.dg.day !== k) { G.dg.day = k; G.dg.n = {}; cap = {}; quit.clear(); } return G.dg.n; };
+export const triesLeft = (D) => openToday(D) ? Math.max(0, triesOf(D) - (usedToday()[D.id] || 0)) : 0;
+
+/* ----- 단계: 깨면 다음 단계로 오르고, 못 깨면 한 단계 내려서 남은 횟수를 돈다 ----- */
+let cap = {};             // 오늘 못 깬 단계의 바로 아래. 게임을 다시 켜거나 레벨이 오르면 다시 도전한다
+const quit = new Set();   // 1단계도 못 깨서 그만둔 던전
+let capLv = 0;
+export const stepLv = (step) => DUNGEON.lv + (step - 1) * DUNGEON.stepLv;
+export function stepOf(D) {
+  if (capLv !== G.lv) { capLv = G.lv; cap = {}; quit.clear(); }
+  const fit = Math.floor((Math.min(G.lv, G.best) - DUNGEON.lv) / DUNGEON.stepLv) + 1;   // 내 레벨에 맞는 단계. 처음 와도 1단계부터 오르지 않게
+  return Math.max(1, Math.min(cap[D.id] ?? Infinity, Math.max(fit, (G.dg.best[D.id] || 0) + 1)));
+}
+export function dungeonReward(D, step) {   // 골드와 경험치는 내 레벨까지만 쳐 준다
+  const lv = stepLv(step), m = monStat(Math.min(lv, G.lv)); return { gold: Math.round(m.gold * DUNGEON.gold), exp: Math.round(Math.min(m.exp * DUNGEON.exp, expNeed(G.lv) * DUNGEON.expCap)), n: D.id === 'stone' ? DUNGEON.stone(lv) : DUNGEON.gem(lv) };
+}
+function spec(D, quiet) {   // quiet: 돌파 알림이 바로 앞에 떠 있어 시작을 따로 알리지 않는다
+  const step = stepOf(D), lv = stepLv(step); if (!quiet) emit('dungeonStart', { D, step });
+  return { id: 'dungeon', name: `${D.name} ${step}단계`, lv, hp: DUNGEON.hp, atk: DUNGEON.atk, region: { ...REGIONS[D.base], ...D.look, name: D.name, art: D.base, el: D.id === 'stone' ? null : D.id }, key: 'dungeon-' + D.id, seed: 700 + DUNGEONS.indexOf(D),
+    mons: D.mons, count: DUNGEON.count, boss: D.boss, late: true, limit: DUNGEON.limit, loot: false,
+    clear: () => {
+      const r = dungeonReward(D, step), n = usedToday(); n[D.id] = (n[D.id] || 0) + 1; G.dg.best[D.id] = Math.max(G.dg.best[D.id] || 0, step);
+      if (D.id === 'stone') G.bag.stone = (G.bag.stone || 0) + r.n; else G.gem[D.id] += r.n;
+      emit('dungeonClear', { D, step, ...r }); reward({ gold: r.gold, exp: r.exp }); refill(1);
+      const next = nextOf(); if (!next) finish(); return next && spec(next, true);
+    },
+    fail: (why) => { cap[D.id] = step - 1; if (step === 1) quit.add(D.id); emit('dungeonEnd', { D, step, why }); } };
+}
+/* ----- 자동으로 이어 돌기 ----- */
+let queue = null;   // 도는 중인 던전 id. 'all'이면 오늘 열린 던전을 차례로 모두
+const nextOf = () => queue ? DUNGEONS.find(D => (queue === 'all' || queue === D.id) && !quit.has(D.id) && triesLeft(D)) : null;
+const finish = () => { if (queue === 'all') emit('dungeonDone'); queue = null; };
+export function startDungeon(id = 'all') {
+  if (!dungeonOpen() || G.run || G.hero.dead) return false;
+  if (id === 'all') quit.clear(); else quit.delete(id);
+  queue = id; const D = nextOf(); if (!D) { queue = null; return false; }
+  G.dg.skip = ''; refill(1); return enterRun(spec(D));
+}
+export function stopDungeon() { queue = null; G.dg.skip = today(); }   // 직접 나갔으면 오늘은 저절로 들어가지 않는다
+// 매 프레임: 쓰러진 뒤 이어 가기와, "자동 입장"이 켜져 있으면 사냥 중에 저절로 들어가기
+export function dungeonTick() {
+  if (G.run || G.hero.dead || !dungeonOpen()) return;
+  if (!queue) { if (!G.dg.auto || !G.auto || G.boss || G.hunt || G.joy.on || G.dg.skip === today()) return; queue = 'all'; if (!nextOf()) { queue = null; return; } }
+  const D = nextOf(); if (!D) return finish();
+  refill(1); enterRun(spec(D));
+}
+export const elemCost = (id) => ELEM.cost(G.elem[id] + 1);
+export function raiseElem(id) {
+  if (G.elem[id] >= ELEM.max || G.gem[id] < elemCost(id)) return false;
+  G.gem[id] -= elemCost(id); G.elem[id]++; emit('hud'); return true;
+}

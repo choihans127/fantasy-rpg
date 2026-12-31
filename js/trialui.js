@@ -2,16 +2,18 @@
 import { G, leaveRun } from './game.js';
 import { TOWER, GRADES, MONSTERS, regionOf, bossOf, towerLv, towerBoss, towerReward } from './data.js';
 import { startTower, towerOpen } from './tower.js';
+import { dungeonPane, dungeonEvent } from './dungeonui.js';
+import { stopDungeon } from './dungeon.js';
 import { toast, closeMenu } from './ui.js';
 import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const VIEWS = { Tower: towerPane };
-let view = 'Tower';
+const VIEWS = { Tower: towerPane, Dungeon: dungeonPane };
+let view = 'Dungeon';
 
 export function initTrial() {
-  $('runOut').onclick = () => leaveRun();
+  $('runOut').onclick = () => { if (G.run?.id === 'dungeon') stopDungeon(); leaveRun(); };
   for (const b of $('tSeg').children) b.onclick = () => { view = b.dataset.v; trialPane(); $('paneTrial').scrollTop = 0; };
 }
 export function trialPane() {
@@ -26,6 +28,7 @@ export function trialFrame() {
   $('runT').classList.toggle('low', s <= 10 && !(R.wait > 0));
 }
 export function trialEvent(e) {
+  dungeonEvent(e);
   if (e.type === 'trialOpen') toast('무한의 탑이 열렸습니다\n메뉴의 도전 탭에서 들어가세요', 4);
   if (e.type === 'towerStart') toast(`${e.f}층`, 1);
   if (e.type === 'towerClear') { toast(`${e.f}층 돌파!\n${num(e.gold)} G · 경험치 ${num(e.exp)}`, 1.7); save(G); }
