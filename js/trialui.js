@@ -11,6 +11,7 @@ import { riftWay } from './rift.js';
 import { huntPane } from './huntui.js';
 import { rushPane, rushEvent } from './rushui.js';
 import { templePane, templeEvent } from './templeui.js';
+import { raidRest, raidAuto } from './raid.js';
 import { raidPane, raidEvent } from './raidui.js';
 import { powsText } from './powui.js';
 import { lootBtn } from './lootui.js';
@@ -41,8 +42,8 @@ export function trialPane(v) {
 const mmss = (s) => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
 // 뒤에서 도는 자동 진행을 작게 알리는 말. 탑이 막혀 기다리는 중이면 남은 시간
 function backText() {
-  const R = backRun(); if (R) return `자동 진행 중 · ${R.name} · ${R.wait > 0 ? '돌파!' : mmss(Math.max(0, Math.ceil(R.left)))}`;
-  const w = towerOpen() && G.tw.auto && towerRest(); return w ? `탑 ${w.f}층에서 막힘 · ${w.m}분 뒤 다시 도전` : '';
+  const R = backRun(); if (R) return `자동 진행 중 · ${R.name} · ${R.wait > 0 ? (R.party && !R.won ? '전멸' : '돌파!') : mmss(Math.max(0, Math.ceil(R.left)))}`;
+  const w = towerOpen() && G.tw.auto && towerRest(); if (w) return `탑 ${w.f}층에서 막힘 · ${w.m}분 뒤 다시 도전`; const m = raidAuto() ? raidRest() : 0; return m ? `레이드 쉬는 중 · ${m}분 뒤 다시 도전` : '';
 }
 // 매 프레임: 직접 들어간 곳의 남은 적과 남은 시간, 뒤에서 도는 자동 진행
 let nextAt = 0;

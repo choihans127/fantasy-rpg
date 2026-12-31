@@ -1,5 +1,5 @@
 // 주간 레이드: 저장된 캐릭터를 불러 모아 함께 싸운다. 수치는 data.js의 RAID, 함께 싸우는 규칙은 game.js의 파티
-import { G, enterRun, leaveRun, reward, stow, refit, emit, mightOf } from './game.js';
+import { G, enterRun, leaveRun, reward, stow, stowFor, refit, emit, mightOf, backRun, stopBack } from './game.js';
 import { RAID, SET_GRADE, SET_KINDS, SETS, raidWeek, freeWeek, raidBoss, monStat, jobOf } from './data.js';
 import { makeSet, raiseSet, raidLoot, rollLoot } from './items.js';
 import { lab } from './guild.js';
@@ -7,7 +7,8 @@ import { codexMods } from './codex.js';
 import { featMods } from './feats.js';
 import { SLOT_MAX, keyOf, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
-// 모든 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 보상, meter 지난 전투에서 저마다 준 피해, pick 데려가기로 고른 칸 번호(고른 적이 없으면 null) }
+// 모든 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 보상, meter 지난 전투에서 저마다 준 피해, pick 데려가기로 고른 칸 번호(고른 적이 없으면 null),
+// auto 자동 반복 { on, lv 보스 레벨, 켠 뒤로 n 이긴 횟수, sets 나온 세트 장비, frag 받은 조각, lost 이어서 진 { n 횟수, p 그때 파티 전투력, t 시각 } } }
 export const raid = loadRaid();
 // 칸마다의 캐릭터. 빈칸은 null. 도전 탭이 자주 다시 그려져서, 저장이 그대로면 읽어 둔 것을 다시 쓴다(보기만 하고 고치지 않는다)
 const kept = [];
@@ -37,27 +38,46 @@ export function raidSpec(lv, week = raidWeek()) {
 export function startRaid(lv) {
   const ids = picked().sort((a, b) => a - b);   // 플레이 중인 캐릭터의 레벨이 모자라면 비어 있다
   if (doneThisWeek() || G.party || G.hero.dead || ids.length < RAID.min) return false;
-  save(G); const week = raidWeek();   // 싸우는 동안 월요일이 되어도 들어온 주의 레이드로 친다
-  const list = ids.map(i => i === slotNow() ? G : load(i));
+  save(G); if (backRun()?.id === 'raid') stopBack();   // 뒤에서 돌던 판은 멈추고 화면에서 싸운다
   if (G.run) leaveRun();   // 탑이나 요일 던전에 있으면 나온다. 뒤에서 돌던 자동 진행은 멈췄다가 레이드가 끝난 뒤 이어진다
-  return enterRun({ ...raidSpec(lv, week), party: { list, home: ids.indexOf(slotNow()) }, clear: (R) => { note(R, true); won(lv, ids, week); }, fail: (why, R) => { note(R, false); emit('raidEnd', { why }); } });
+  return enterRun(partySpec(lv, ids));
+}
+function partySpec(lv, ids, back = false) {   // back: 화면 뒤에서 도는 판
+  const week = raidWeek(), list = ids.map(i => i === slotNow() ? G : load(i));   // 싸우는 동안 월요일이 되어도 들어온 주의 레이드로 친다
+  return { ...raidSpec(lv, week), party: { list, home: ids.indexOf(slotNow()) },
+    clear: (R) => { note(R, true); won(lv, ids, week, back); }, fail: (why, R) => { note(R, false); if (back) lose(ids); emit('raidEnd', { why, back }); } };
+}
+/* ----- 자동 반복(js/auto.js): 고른 캐릭터와 보스 레벨로 끌 때까지 되풀이한다. 한 주에 한 번인 주에는 이기고 나면 다음 월요일을 기다린다 ----- */
+const partyPow = (ids) => ids.reduce((a, i) => a + powerOf(i), 0);
+function lose(ids) { const A = raid.auto; A.lost = { n: (A.lost?.n || 0) + 1, p: partyPow(ids), t: Date.now() }; saveRaid(raid); }
+export function raidRest() {   // 이어서 져서 쉬는 중이면 남은 분. 아니면 0
+  const L = raid.auto.lost; if (!L || L.n < RAID.tries || partyPow(picked()) >= L.p * (1 + RAID.retry)) return 0;
+  const m = Math.ceil((L.t - Date.now()) / 6e4 + RAID.again); return m > RAID.again ? 0 : Math.max(0, m);
+}
+export const raidAuto = () => raid.auto.on && !doneThisWeek() && picked().length >= RAID.min;   // 켜져 있고 갈 수 있는지
+export const raidReady = () => raidAuto() && !raidRest();
+export const raidNext = () => raidReady() ? partySpec(raid.auto.lv, picked().sort((a, b) => a - b), true) : null;
+export function setAuto(on, lv) {   // 켜고 끄거나 보스 레벨을 바꾼다. 켤 때마다 센 것을 새로 시작한다
+  const A = raid.auto; if (on && !A.on) Object.assign(A, { n: 0, sets: 0, frag: 0 }); if (A.lv !== lv && backRun()?.id === 'raid') stopBack();
+  Object.assign(A, { on, lv, lost: null }); saveRaid(raid);
 }
 const note = (R, win) => { raid.meter = { win, lv: R.lv, name: R.boss.name, ...R.meter }; saveRaid(raid); };
 // 칸 i의 캐릭터에게 준다. 쉬는 캐릭터는 저장에 바로 넣는다
 export function give(i, { gold = 0, stone = 0, items = [] }) {
   if (i === slotNow()) { G.bag.stone += stone; reward({ gold }); items.forEach(stow); save(G); return; }
-  const s = load(i); if (!s) return; s.gold += gold; s.bag.stone += stone; s.inv.push(...items); put(i, s);
+  const s = load(i); if (!s) return; s.gold += gold; s.bag.stone += stone; stowFor(s, items); put(i, s);
 }
-function won(lv, ids, week) {
+function won(lv, ids, week, back) {
   const gold = monStat(lv).gold * RAID.gold, stone = RAID.stone(lv), rows = [];
   for (const i of ids) {
-    const s = i === slotNow() ? G : load(i), item = rollLoot(s.cls, raidLoot(lv, s.lv), s.job);
+    const s = i === slotNow() ? G : load(i); if (!s) continue; const item = rollLoot(s.cls, raidLoot(lv, s.lv), s.job);
     give(i, { gold, stone, items: [item] }); rows.push({ who: nameOf(s), item });
   }
   const set = raidBoss(week).set, hit = Math.random() < RAID.chance(lv), frag = hit ? 0 : RAID.frag(lv);
   if (hit) raid.loot.push({ set, kind: SET_KINDS[Math.random() * SET_KINDS.length | 0], lv });
-  raid.week = week; raid.frag += frag; raid.last = { rows, gold, stone, hit, frag }; saveRaid(raid);
-  emit('raidWin', {});
+  raid.week = week; raid.frag += frag; raid.last = { rows, gold, stone, hit, frag };
+  if (back) { const A = raid.auto; A.n++; A.sets += hit ? 1 : 0; A.frag += frag; A.lost = null; }
+  saveRaid(raid); emit('raidWin', { back });
 }
 export function addFrag(n) { raid.frag += n; saveRaid(raid); }
 const giveSet = (i, { set, kind, lv }) => { const s = crew()[i]; give(i, { items: makeSet(set, kind, s.cls, s.job, Math.min(lv, s.lv)) }); };

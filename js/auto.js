@@ -1,26 +1,31 @@
-// 자동 진행: 시공의 틈, 요일 던전, 봉인된 신전, 무한의 탑을 화면 뒤에서 돌린다. 화면의 캐릭터는 하던 사냥을 계속한다. 뒤에서 도는 전투 공간은 game.js의 enterBack
+// 자동 진행: 시공의 틈, 요일 던전, 봉인된 신전, 주간 레이드, 무한의 탑을 화면 뒤에서 돌린다. 화면의 캐릭터는 하던 사냥을 계속한다. 뒤에서 도는 전투 공간은 game.js의 enterBack
 import { G, update, enterBack, backTick, backRun, stopBack, emit } from './game.js';
 import { dungeonNext, dungeonBusy } from './dungeon.js';
 import { towerNext } from './tower.js';
 import { riftNext, riftReady } from './rift.js';
 import { templeNext } from './temple.js';
+import { raid, raidNext, raidReady } from './raid.js';
+import { RAID } from './data.js';
 import { fairyTick } from './fairy.js';
 
-let log = null, nextAt = 0;   // log: 이번에 이어서 돈 결과 { id, n 깬 횟수, f 마지막으로 깬 층, gold, exp, stone, gem: { 'fire2': 개수 }, pow: 얻은 권능석 [[종류, 등급]], g: 신전의 가장 높은 등급, items, runes 각인석 id들 }
+let log = null, nextAt = 0, turn = 0, did = '';   // turn: 탑이 이어서 오른 시간, did: 마지막으로 돈 곳. 레이드와 탑이 번갈아 돌게 한다
+// log: 이번에 이어서 돈 결과 { id, n 깬 횟수, f 마지막으로 깬 층, gold, exp, stone, gem: { 'fire2': 개수 }, pow: 얻은 권능석 [[종류, 등급]], g: 신전의 가장 높은 등급, items, runes 각인석 id들 }
 export let last = {};   // 곳마다의 지난 결과(log와 같은 모양)
-export function resetAuto() { log = null; last = {}; nextAt = 0; stopBack(); }   // 캐릭터를 바꾸면 앞 캐릭터가 돌던 것을 잇지 않는다
-const on = (id) => ({ rift: G.rift, dungeon: G.dg, temple: G.tp, tower: G.tw })[id].auto;
+export function resetAuto() { log = null; last = {}; nextAt = 0; turn = 0; did = ''; stopBack(); }   // 캐릭터를 바꾸면 앞 캐릭터가 돌던 것을 잇지 않는다
+const on = (id) => ({ rift: G.rift, dungeon: G.dg, temple: G.tp, tower: G.tw, raid: { auto: raid.auto.on } })[id].auto;
 const rift = () => G.rift.auto && G.run?.id !== 'rift';
-// 다음에 뒤에서 돌 곳. 곧 닫히는 틈이 먼저, 그다음이 던전, 신전, 탑의 차례이고, 직접 싸우고 있는 곳은 뺀다
-const next = () => (rift() && riftNext()) || (G.dg.auto && G.run?.id !== 'dungeon' && !dungeonBusy() && dungeonNext()) || (G.tp.auto && G.run?.id !== 'temple' && templeNext()) || (G.tw.auto && G.run?.id !== 'tower' && towerNext()) || null;
+const tower = () => G.tw.auto && G.run?.id !== 'tower' && towerNext();
+// 다음에 뒤에서 돌 곳. 곧 닫히는 틈이 먼저, 그다음이 던전, 신전의 차례이고, 레이드와 탑은 번갈아 돈다. 직접 싸우고 있는 곳은 뺀다
+const next = () => (rift() && riftNext()) || (G.dg.auto && G.run?.id !== 'dungeon' && !dungeonBusy() && dungeonNext()) || (G.tp.auto && G.run?.id !== 'temple' && templeNext()) || (did === 'raid' && tower()) || raidNext() || tower() || null;
 export function autoTick(dt) {   // 매 프레임
   if (G.party) return;   // 레이드에는 이 캐릭터도 나가 있으니 끝날 때까지 멈춘다
   const R = backRun(); if (R && !on(R.id)) stopBack();
   if (R && R.id !== 'rift' && R.wait > 0 && R.next && rift() && riftReady()) R.next = null;   // 틈이 열리면 지금 층이나 단계까지만 돌고 틈부터 간다
+  if (R?.id === 'tower' && (turn += dt) > RAID.turn && R.wait > 0 && R.next) { turn = 0; if (raidReady()) R.next = null; }   // 탑이 오래 오르면 레이드에 차례를 넘긴다
   if (!backRun()) {
     if ((nextAt -= dt) > 0) return; nextAt = 1;
     const spec = next(); if (log && spec?.id !== log.id) { last[log.id] = log; emit('autoDone', { log }); log = null; }
-    if (!spec) return; enterBack(spec);
+    if (!spec) return; did = spec.id; turn = 0; enterBack(spec);
   }
   backTick(() => { update(dt); fairyTick(dt); });
 }
