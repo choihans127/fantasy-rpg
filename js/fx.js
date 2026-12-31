@@ -256,6 +256,17 @@ export function drawTrap(ctx, p, x, y, time) {
   g = ctx; disc(x, y, 8, INK, 4); disc(x, y - 0.5, 7, '#6b7893', 3.4); disc(x, y - 0.5, 5.4, '#232840', 2.6); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; shard(x + Math.cos(a) * 6.4, y + Math.sin(a) * 3.1, 3, 0.9, -Math.cos(a) * 0.3, WHITE); }
   const on = p.arm <= 0 && time * 3 % 1 < 0.5; disc(x, y - 1.5, 2, INK); disc(x, y - 1.5, 1.5, on ? FIRE[5] : BLOOD[3]);
 }
+// 사냥터에 열린 시공의 틈: 세로로 찢어진 빛, 안쪽의 어둠과 별, 빨려 드는 조각
+export function drawRift(ctx, x, y, time, col) {
+  g = ctx; const c = tone(col), Y = y - 20, w = 6.5 + Math.sin(time * 2.2) * 0.8, H = 19;
+  al(0.3); disc(x, y, 14, c[2], 6); al(0.8); hoop(x, y, 13, 5.5, 0.6, c[4], time * 0.8, time * 0.8 + 4.4, 7); hoop(x, y, 10, 4.2, 0.5, c[5], -time * 1.3, -time * 1.3 + 3, 5);
+  for (const [k, a, q] of [[1.7, 0.18, c[3]], [1.35, 0.4, c[4]], [1.12, 1, c[5]], [0.86, 1, '#0a0618']]) {   // 바깥 빛부터 안쪽 어둠까지
+    al(a); g.fillStyle = q; for (let j = -H * 2; j <= H * 2; j++) { const v = j / (H * 2), e = w * k * Math.pow(1 - Math.abs(v), 0.8) + (Math.abs(v) < 0.96 ? 0 : -1), s = Math.sin(v * 9 + 1) * 1.6 + Math.sin(v * 21 + time * 3) * 0.5; if (e > 0.2) g.fillRect(x + s - e, Y + j / 2, e * 2, 0.5); }
+  }
+  for (let i = 0; i < 9; i++) { const v = ((i * 0.37 + time * 0.12) % 1) * 1.4 - 0.7, e = w * 0.6 * (1 - Math.abs(v)); al(0.5 + 0.5 * Math.sin(time * 4 + i * 2)); g.fillStyle = i % 3 ? WHITE : c[4]; g.fillRect(Math.round((x + Math.sin(v * 9 + 1) * 1.6 + Math.sin(i * 5.1) * e) * 2) / 2, Math.round((Y + v * H) * 2) / 2, i % 4 ? 0.5 : 1, i % 4 ? 0.5 : 1); }
+  for (let i = 0; i < 10; i++) { const k = 1 - (time * 0.45 + i * 0.31) % 1, a = i * 2.4 + k * 2.6, r = 5 + k * 17; al(1 - k); g.fillStyle = i % 2 ? c[5] : c[4]; g.fillRect(x + Math.cos(a) * r, Y + Math.sin(a) * r * 0.9, 1, i % 3 ? 1 : 1.5); }
+  al(1);
+}
 // 바닥 경고 원: 안쪽이 다 차면 터진다
 export function drawZone(ctx, x, y, rx, k, col, safe) {   // safe: 들어가야 하는 원. 붉은색 대신 초록색
   g = ctx; const c = tone(col), R = tone(safe ? '#3fd86a' : '#ff4a30'); al(0.24); disc(x, y, rx, R[3], rx / 2); al(0.42); disc(x, y, rx * k, c[3], rx * k / 2); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, rx * 0.93, rx * 0.465, 0.5, R[3], 0, TAU, 5); if (k > 0.05) hoop(x, y, rx * k, rx * k / 2, 0.5, c[5]);

@@ -1,10 +1,11 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { titleOf } from './feats.js';
 import { G, team } from './game.js';
+import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, heroKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, marks, ailments } from './fx.js';
+import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, marks, ailments } from './fx.js';
 import { MYTHIC, GRADES, ELEMENTS } from './data.js';
 import { lookOf } from './items.js';
 
@@ -38,6 +39,15 @@ function mythOrbs(x, y, t, front) {   // 몸 뒤쪽과 앞쪽으로 나눠 그�
   ctx.globalAlpha = 1;
 }
 
+// 사냥터에 열린 시공의 틈. 열릴 때 주인공 가까운 빈자리에 생기고, 닫힐 때까지 그 자리에 있다
+let rift = null;
+function riftAt() {
+  const S = riftSeen(), w = G.world, h = G.hero; if (!S) return rift = null;
+  if (rift?.w !== w || rift.no !== S.no) { let b = 1e9; rift = { w, no: S.no, col: S.D.col, x: h.x, y: h.y }; for (const c of w.free) { const x = c % N + 0.5, y = (c / N | 0) + 0.5, d = Math.hypot(x - h.x - 1, y - h.y + 3); if (d < b) { b = d; rift.x = x; rift.y = y; } } }
+  return rift;
+}
+export function hitRift(px, py) { if (!rift) return false; const [x, y] = P(rift.x, rift.y); return Math.abs(px / SC - x) < 14 && py / SC > y - 44 && py / SC < y + 8; }   // 화면의 이 점(CSS 픽셀)이 틈 위인지
+
 export function render() {
   const w = G.world, h = G.hero; if (!w) return;
   const [hx, hy] = iso(h.x, h.y), sh = G.shake * 4;
@@ -58,6 +68,7 @@ export function render() {
       if (o.k === 'tree' && o.x + o.y > h.x + h.y && Math.abs(x - W / 2) < 18 && y - H / 2 < 44) ctx.globalAlpha = 0.45;   // 나무가 내 캐릭터를 가리면 비쳐 보이게
       draw(ctx, w.art, { frame: o.v }, x, y); ctx.globalAlpha = 1;
     } }); }
+  const rf = riftAt(); if (rf) { const [x, y] = P(rf.x, rf.y); if (x > -30 && x < W + 30 && y > -10 && y < H + 60) list.push({ d: rf.x + rf.y, f: () => drawRift(ctx, x, y, G.time, rf.col) }); }
   for (const m of G.mons) {
     const [x, y] = P(m.x, m.y); if (x < -30 || x > W + 30 || y < -10 || y > H + 80) continue;
     list.push({ d: m.x + m.y, f: () => {

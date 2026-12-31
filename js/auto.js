@@ -1,18 +1,21 @@
-// 자동 진행: 요일 던전과 무한의 탑을 화면 뒤에서 돌린다. 화면의 캐릭터는 하던 사냥을 계속한다. 뒤에서 도는 전투 공간은 game.js의 enterBack
+// 자동 진행: 시공의 틈, 요일 던전, 무한의 탑을 화면 뒤에서 돌린다. 화면의 캐릭터는 하던 사냥을 계속한다. 뒤에서 도는 전투 공간은 game.js의 enterBack
 import { G, update, enterBack, backTick, backRun, stopBack, emit } from './game.js';
 import { dungeonNext, dungeonBusy } from './dungeon.js';
 import { towerNext } from './tower.js';
+import { riftNext, riftReady } from './rift.js';
 import { fairyTick } from './fairy.js';
 
-let log = null, nextAt = 0;   // log: 이번에 이어서 돈 결과 { id, n 깬 횟수, f 마지막으로 깬 층, gold, exp, stone, gem: { 'fire2': 개수 }, items }
+let log = null, nextAt = 0;   // log: 이번에 이어서 돈 결과 { id, n 깬 횟수, f 마지막으로 깬 층, gold, exp, stone, gem: { 'fire2': 개수 }, items, runes 각인석 id들 }
 export let last = {};   // 곳마다의 지난 결과(log와 같은 모양)
 export function resetAuto() { log = null; last = {}; nextAt = 0; stopBack(); }   // 캐릭터를 바꾸면 앞 캐릭터가 돌던 것을 잇지 않는다
-const on = (id) => id === 'dungeon' ? G.dg.auto : G.tw.auto;
-// 다음에 뒤에서 돌 곳. 던전이 먼저이고, 직접 싸우고 있는 곳은 뺀다
-const next = () => (G.dg.auto && G.run?.id !== 'dungeon' && !dungeonBusy() && dungeonNext()) || (G.tw.auto && G.run?.id !== 'tower' && towerNext()) || null;
+const on = (id) => ({ dungeon: G.dg, tower: G.tw, rift: G.rift })[id].auto;
+const rift = () => G.rift.auto && G.run?.id !== 'rift';
+// 다음에 뒤에서 돌 곳. 곧 닫히는 틈이 먼저, 그다음이 던전이고, 직접 싸우고 있는 곳은 뺀다
+const next = () => (rift() && riftNext()) || (G.dg.auto && G.run?.id !== 'dungeon' && !dungeonBusy() && dungeonNext()) || (G.tw.auto && G.run?.id !== 'tower' && towerNext()) || null;
 export function autoTick(dt) {   // 매 프레임
   if (G.party) return;   // 레이드에는 이 캐릭터도 나가 있으니 끝날 때까지 멈춘다
   const R = backRun(); if (R && !on(R.id)) stopBack();
+  if (R && R.id !== 'rift' && R.wait > 0 && R.next && rift() && riftReady()) R.next = null;   // 틈이 열리면 지금 층이나 단계까지만 돌고 틈부터 간다
   if (!backRun()) {
     if ((nextAt -= dt) > 0) return; nextAt = 1;
     const spec = next(); if (log && spec?.id !== log.id) { last[log.id] = log; emit('autoDone', { log }); log = null; }
@@ -21,10 +24,11 @@ export function autoTick(dt) {   // 매 프레임
   backTick(() => { update(dt); fairyTick(dt); });
 }
 export function autoEvent(e) {   // 뒤에서 깬 것을 모아 두었다가 한 번에 알린다
-  if (!e.back || (e.type !== 'dungeonClear' && e.type !== 'towerClear')) return;
-  const id = e.type === 'towerClear' ? 'tower' : 'dungeon'; log ||= { id, n: 0, f: 0, gold: 0, exp: 0, stone: 0, gem: {}, items: 0 };
+  if (!e.back || !/^(dungeon|tower|rift)Clear$/.test(e.type)) return;
+  const id = e.type.slice(0, -5); log ||= { id, n: 0, f: 0, gold: 0, exp: 0, stone: 0, gem: {}, items: 0, runes: [] };
   const gem = (k, g, n) => { log.gem[k + g] = (log.gem[k + g] || 0) + n; };
   log.n++; log.gold += e.gold; log.exp += e.exp;
-  if (id === 'tower') { log.f = e.f; if (e.item) log.items++; if (e.mats) { log.stone += e.mats.stone; for (const k in e.mats.gem) gem(k, e.mats.g, e.mats.gem[k]); } }
+  if (id === 'rift') { log.f = e.step; log.runes.push(...e.runes); }
+  else if (id === 'tower') { log.f = e.f; if (e.item) log.items++; if (e.mats) { log.stone += e.mats.stone; for (const k in e.mats.gem) gem(k, e.mats.g, e.mats.gem[k]); } }
   else if (e.D.id === 'stone') log.stone += e.n; else gem(e.D.id, e.g, e.n);
 }

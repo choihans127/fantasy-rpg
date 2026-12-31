@@ -1020,6 +1020,38 @@ export const DUNGEONS = [
   { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
     boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
 ];
+/* ===== 시공의 틈 ===== */
+// 휴대폰 시각으로 짝수 시마다 open분 동안 열린다. 열릴 때마다 RIFTS를 차례로 돌고, 한 번 열릴 때 한 번 깬다. 못 깨면 열려 있는 동안 다시 들어갈 수 있다
+// 하루 day번 몫의 각인석이 쌓이고(최대 max번), 깰 때 몫을 use번까지 한꺼번에 쓴다. 그래서 하루에 두 번만 깨도 그날 몫을 다 받고, 며칠 쉬어도 밀리지 않는다. 틈이 닫혀 있어도 하루 force번은 열 수 있다
+// 깊이: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율. 고치면 node tools/rift.mjs로 본다
+export const RIFT = {
+  lv: 50, every: 120, open: 30,   // 열리는 레벨, 간격(분), 열려 있는 시간(분)
+  day: 3, max: 9, use: 2, force: 1,
+  stepLv: 5, hp: 3.5, atk: 2.2, grow: 0.1, count: 14, limit: 180,   // hp, atk: 같은 레벨 몬스터에 곱하는 배율. 한 깊이마다 grow만큼 더한다(riftPow)
+  per: 2, luck: (step) => Math.min(1, 0.4 + 0.04 * (step - 1)),   // 각인석: 몫 하나마다 per개, 몫이 없어도 luck의 확률로 1개 더
+  gold: 60, exp: 30, expCap: 0.1,   // 같은 레벨 몬스터 몇 마리분인지. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
+};
+Object.assign(MONSTERS, {
+  rClock1: { name: '되감긴 병정', art: 'clockwork', tint: '#6a78c0', hp: 1.05, atk: 1.1, spd: 1.9, def: 1.3 },
+  rClock2: { name: '멎은 초의 조각', art: 'shard', tint: '#e0b850', hp: 0.9, atk: 0.9, spd: 1.8, fly: 5, shot: { r: 3.8, col: '#ffe08a' } },
+  rGrove1: { name: '뿌리 뽑힌 고목', art: 'treant', tint: '#9a5ac8', hp: 1.2, atk: 1.1, spd: 1.4, chill: 1 },
+  rGrove2: { name: '거꾸로 뜬 해파리', art: 'jelly', tint: '#5ac8a0', hp: 0.95, atk: 0.9, spd: 1.8, fly: 4, venom: 1, shot: { r: 3.8, col: '#a0ffd0' } },
+  rStar1: { name: '떨어진 별의 조각', art: 'shard', tint: '#7a5ae0', hp: 1.0, atk: 1.0, spd: 2.2, fly: 5, charge: 1 },
+  rStar2: { name: '밤을 두른 비룡', art: 'drake', tint: '#3a5ac0', hp: 1.05, atk: 1.1, spd: 2.2, shot: { r: 4, col: '#8ac0ff' } },
+});
+// 모양은 DUNGEONS와 같다. el: 몬스터와 수호자의 속성, col: 화면에서 쓰는 색
+export const RIFTS = [
+  { id: 'clock', name: '멈춘 시계탑', el: 'light', col: '#ffd87a', base: 17, look: { g1: '#4e4a78', g2: '#565284', sp: '#3e3a62', dirt: '#8a7a5a', stone: '#8c88a8', water: '#5a4ac0', edge: '#2a2448', sky: '#0c0820', flowers: ['#ffd87a', '#b0a0ff'] }, mons: ['rClock1', 'rClock2'],
+    boss: { name: '멈춘 시간의 파수꾼', tag: '파수꾼의', kind: 'rClock1', art: 'dial', tint: '#4a5a80', col: '#8af0ff', cd: 3.8, skills: [{ t: 'slam', r: 3, wait: 1.1, mul: 1.6 }, { t: 'leap', r: 2, wait: 0.9, mul: 1.6 }, { t: 'rain', n: 6, r: 1.2, wait: 1, mul: 1.4 }] } },
+  { id: 'grove', name: '거꾸로 자란 숲', el: 'earth', col: '#b88aff', base: 8, look: { g1: '#3a4a6a', g2: '#425474', sp: '#2e3c58', dirt: '#6a4a78', stone: '#7a7498', water: '#8a3ab0', edge: '#241a38', sky: '#0a0618', flowers: ['#e08aff', '#8affd0'] }, mons: ['rGrove1', 'rGrove2'],
+    boss: { name: '틈에 뿌리내린 눈', tag: '틈새눈의', kind: 'rGrove2', art: 'eyeball', tint: '#4a3a6a', hue: 'hue-rotate(70deg) saturate(1.5)', col: '#e08aff', cd: 4, skills: [{ t: 'rain', n: 7, r: 1.2, wait: 1.1, mul: 1.4 }, { t: 'summon', n: 2 }, { t: 'slam', r: 2.8, wait: 1.1, mul: 1.6 }] } },
+  { id: 'star', name: '별이 새는 벼랑', el: 'dark', col: '#8ab4ff', base: 22, look: { g1: '#2e3464', g2: '#363c70', sp: '#242a52', dirt: '#5a4a88', stone: '#6a6e9a', water: '#2a90d0', edge: '#1a1636', sky: '#04040f', flowers: ['#fff0a0', '#8af0ff'] }, mons: ['rStar1', 'rStar2'],
+    boss: { name: '깨진 별의 심장', tag: '별심장의', kind: 'rStar1', art: 'shard', tint: '#5a4ac8', col: '#7af0ff', cd: 3.8, skills: [{ t: 'rain', n: 7, r: 1.3, wait: 1, mul: 1.5 }, { t: 'leap', r: 1.9, wait: 0.9, mul: 1.6 }, { t: 'summon', n: 2 }] } },
+];
+export const riftLv = (step) => RIFT.lv + (step - 1) * RIFT.stepLv;
+export const riftPow = (step) => 1 + RIFT.grow * (step - 1);
+export const newRift = () => ({ auto: true, no: 0, day: 0, have: RIFT.day, use: 0, best: 0 });   // 자동 진행, 마지막으로 깬 틈의 번호, 몫을 채운 날, 남은 몫, 닫힌 틈을 연 날, 깬 최고 깊이
+
 /* ===== 보스 연속전 ===== */
 // 이미 잡은 지역 보스를 처음 지역부터 쉬지 않고 이어서 잡는다. 다 잡으면 처음 보스부터 다시 나온다. 보스는 내 레벨에 맞춰지고 하나 잡을 때마다 세진다
 // 기록은 모든 캐릭터가 함께 쓴다(js/rush.js). 보상은 잡은 순서마다 한 주에 한 번(gold, stone)과, 처음으로 mile의 배수까지 잡았을 때 한 번(rushFirst)
@@ -1129,8 +1161,8 @@ export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니�
 
 /* ===== 몬스터 도감 ===== */
 // 많이 잡을수록 단계가 오르고, 단계마다 능력이 조금씩 영구히 오른다. 모든 캐릭터가 함께 쌓고 함께 받는다(저장: js/codex.js)
-// at: 종류마다 단계가 오르는 처치 수. 셋째 줄부터 던전 몬스터, 던전 보스, 레이드 보스 / gain: 자리마다 한 단계에 오르는 능력 [수치 이름, 더하는 방식, 값, 이름]
-// 모두 채우면 공격력 16%, 체력 15.5%, 방어력과 치명타 피해 12%, 골드 7%, 경험치 3.5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
+// at: 종류마다 단계가 오르는 처치 수. 셋째부터 던전과 시공의 틈의 몬스터, 보스, 레이드 보스 / gain: 자리마다 한 단계에 오르는 능력 [수치 이름, 더하는 방식, 값, 이름]
+// 모두 채우면 공격력 16%, 체력 17%, 방어력과 치명타 피해 12%, 골드 10%, 경험치 5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
 // 걸리는 시간: 이미 센 캐릭터가 한 지역에서 자동 사냥하면 몬스터 셋을 끝까지 채우는 데 1시간쯤, 보스는 20분쯤
 // away: 자리를 비운 동안 6초에 한 마리씩 잡은 것 중 도감에 세는 비율(골드와 경험치도 절반만 받는다). seed: 도감이 생기기 전에 지나온 지역마다 몬스터 종류별로 쳐 주는 처치 수(보스는 1)
 export const CODEX = {
@@ -1144,9 +1176,10 @@ const inBook = (id, type, i, o, B) => ({ id, type, gain: CODEX.gain[type][i % CO
 export const CODEX_PAGES = [
   ...REGIONS.map((R, i) => ({ id: 'z' + i, tab: 'z' + Math.floor(i / 6), name: R.name, lv: i * BOSS_EVERY + 1, boss: (i + 1) * BOSS_EVERY, list: [...R.mons.map((k, n) => inBook(k, 'mon', n, MONSTERS[k])), inBook('b' + i, 'boss', 0, BOSSES[i], BOSSES[i])] })),
   ...DUNGEONS.map(D => ({ id: D.id, tab: 'Dungeon', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
+  ...RIFTS.map(D => ({ id: 'rift-' + D.id, tab: 'Rift', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('t-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
   { id: 'raid', tab: 'Raid', name: '주간 레이드', list: RAID_BOSSES.map(B => inBook('r-' + B.set, 'raid', 0, B, B)) },
 ];
-const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
+const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), ...RIFTS.map(D => [D.boss.tag, 't-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
 export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 두목은 그 종류로 센다
 
 /* ===== 나중에 더한 직업 ===== */
@@ -1191,6 +1224,7 @@ export const FEAT = {
     { id: 'kill', name: '사냥꾼', text: '몬스터 #마리 처치', at: [1000, 5000, 20000, 60000, 150000], r: 'stone', title: ['들판의 사냥꾼', 3, [['crit', 'flat', 0.02]]] },
     { id: 'boss', name: '우두머리 사냥꾼', text: '두목이나 보스 #마리 처치', at: [20, 100, 300, 800, 2000], r: 'stone', title: ['우두머리의 천적', 3, [['cdmg', 'flat', 0.06]]] },
     { id: 'dungeon', name: '던전의 주인', text: '요일 던전 #번 완료', at: [5, 30, 100, 250, 500], r: 'stone', title: ['던전을 비추는 자', 3, [['cdr', 'flat', 0.02]]] },
+    { id: 'rift', name: '틈을 닫는 자', text: '시공의 틈 #번 닫기', at: [3, 15, 50, 120, 250], r: 'stone', title: ['시간을 꿰맨 자', 3, [['cdr', 'flat', 0.02]]] },
     { id: 'raid', name: '함께 싸우는 자들', text: '주간 레이드 #번 승리', at: [1, 3, 8, 15, 30], r: 'gold', frag: [2, 3, 5, 5, 10], title: ['굳센 맹우', 3, [['dodge', 'flat', 0.02]]] },
     { id: 'legend', name: '전설 수집가', text: 'Legendary 이상 장비 #개 얻기', at: [1, 5, 20, 50, 120], r: 'gold', title: ['전설을 모으는 자', 3, [['atk', 'pct', 0.03]]] },
     { id: 'daily', name: '성실한 모험가', text: '하루 임무를 모두 끝낸 날 #일', at: [1, 7, 30, 60, 100], r: 'stone', title: ['성실한 모험가', 2, [['hp', 'pct', 0.03]]] },
@@ -1199,3 +1233,4 @@ export const FEAT = {
 export const questText = (Q, n) => Q.text.replace('#', Q.word ? Q.word(n) : n.toLocaleString());
 export const featPrize = (F, i) => ({ [F.r]: FEAT[F.r][i], ...(F.frag?.[i] ? { frag: F.frag[i] } : {}), ...(F.title?.[1] === i + 1 ? { title: F.title[0] } : {}) });   // 업적 F의 i번째 단계 보상
 export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날짜, 임무마다 센 수, 보상을 받은 임무
+
