@@ -117,6 +117,28 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   .card canvas{width:48px;height:66px}
   .toast{top:22%}
 }
+/* 장비 등급. --g는 등급 색 */
+.gears{display:flex;flex-direction:column;gap:6px}
+.gears .off{background:var(--ink);padding:7px 9px;color:var(--dim)}
+.gear{background:var(--ink);border-left:3px solid var(--g);padding:7px 9px;display:flex;flex-direction:column;gap:4px;line-height:1.4}
+.gt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.gt em{font-style:normal;font-size:11px;color:var(--g);flex:none}
+.gn{font-weight:normal;color:var(--g)}
+.gear small{font-size:11px;color:var(--text)} .gear .op{color:var(--dim);word-break:keep-all}
+.gear .up{font-style:normal;color:var(--xp)}
+.gb{display:flex;gap:6px;margin-top:2px} .gb button{flex:1;padding:7px 4px}
+.rates small{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;flex:1;max-width:none} .rates span{flex:none} .rates b{font-weight:normal}
+.myth{background:linear-gradient(90deg,#ff4f7a,#ffd36a,#ff8a4a,#ff4f7a) 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:myth 2.4s linear infinite}
+.mythCard{box-shadow:inset 0 0 14px #ff4f7a66}
+@keyframes myth{to{background-position:-200% 0}}
+.boss{text-shadow:1px 0 #14111c,-1px 0 #14111c,0 1px #14111c,0 -1px #14111c}
+.drop{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:#14111cf2;border:2px solid var(--g);padding:7px 16px;pointer-events:none;white-space:nowrap}
+.drop em{font-style:normal;font-size:10px;color:var(--g)} .drop b{font-size:14px} .drop small{font-size:11px;color:var(--dim)}
+.mythDrop{box-shadow:0 0 26px #ff4f7a;padding:9px 24px} .mythDrop b{font-size:18px}
+.flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff2c8,#ff4f7a);animation:flash 1.2s ease-out both}
+@keyframes flash{from{opacity:.85}to{opacity:0}}
+@media (orientation:landscape){.toast{top:34%}}
+@media (prefers-reduced-motion:reduce){.myth{animation:none}.flash{display:none}}
 /* 스킬트리 */
 .sheet.wide .sheetIn{width:min(740px,100%)}
 .treeWrap{display:flex;gap:12px;align-items:flex-start}
