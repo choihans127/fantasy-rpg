@@ -2,6 +2,7 @@
 import { G } from './game.js';
 import { DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from './data.js';
 import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
+import { lootBtn } from './lootui.js';
 import { draw, getArt } from './sprites.js';
 import { toast, closeMenu } from './ui.js';
 import { save } from './save.js';
@@ -20,7 +21,7 @@ export function dungeonPane(box) {
     const step = stepOf(D), r = dungeonReward(D, step), left = triesLeft(D), E = ELEMENTS[D.id], d = div('dg', `<canvas width="64" height="64"></canvas><div><b>${D.name}</b><small>${step}단계 · Lv.${stepLv(step)}${G.dg.best[D.id] ? ` · ${G.dg.best[D.id]}단계까지 깸` : ''}</small><small>${E ? `${el(D.id)} 속성 · 약점 ${el(E.weak)}` : '속성 없음'}</small><small>${prizeName(D, r.g)} <b>${r.n}개</b></small><small>${num(r.gold)} G · 경험치 ${num(r.exp)}</small></div>`);
     d.style.setProperty('--e', E ? E.col : '#a8c8ff'); face(d.querySelector('canvas'), D);
     const b = btn(!open ? `레벨 ${DUNGEON.lv}에 열림` : G.run ? '도전 중' : left ? `입장 ${left}/${triesOf(D, day)}` : '오늘은 끝', open && left && !G.run, () => { if (startDungeon(D.id)) closeMenu(); });
-    b.className = 'tGo'; d.append(b); cards.append(d);
+    b.className = 'tGo'; d.append(lootBtn('Dungeon', D.id), b); cards.append(d);
   }
   const auto = div('dAuto', `<div class="chips">${DUNGEONS.filter(D => openToday(D, day)).map(D => `<span class="${triesLeft(D) ? '' : 'off'}">${ELEMENTS[D.id] ? el(D.id) : '<b>강화석</b>'} ${triesLeft(D)}/${triesOf(D, day)}</span>`).join('')}</div>`), sw = btn(`자동 입장 ${G.dg.auto ? 'ON' : 'OFF'}`, true, () => { G.dg.auto = !G.dg.auto; G.dg.skip = ''; dungeonPane(box); }), all = btn('모두 돌기', open && !G.run && DUNGEONS.some(triesLeft), () => { if (startDungeon()) closeMenu(); });
   sw.setAttribute('aria-pressed', G.dg.auto); all.className = 'tGo'; auto.append(sw, all);

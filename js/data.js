@@ -913,9 +913,10 @@ export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ?
 export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1);
 export const towerZone = (f) => Math.floor((f - 1) / 10);
 export const towerRegion = (f) => TOWER_FLOORS[towerZone(f) % TOWER_FLOORS.length];
+export const towerGear = (f) => [null, TOWER.gear.mini, TOWER.gear.big][towerBoss(f)];   // 장비 등급 비율. 보통 층은 null
 export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 높아도 내 레벨까지만 쳐 준다
   const b = towerBoss(f), k = b ? TOWER.bossK : 1, m = monStat(Math.min(towerLv(f), lv));
-  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: b ? TOWER.gear[b === 2 ? 'big' : 'mini'] : null };
+  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: towerGear(f) };
 }
 export const isBossStage = (stage) => stage % BOSS_EVERY === 0;
 export const bossOf = (stage) => { const B = BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length]; return { ...B, name: lapName(B.name, stage) }; };
