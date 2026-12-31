@@ -6,6 +6,7 @@ import { showDrop } from './gearui.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
 import { fairyTick } from './fairy.js';
+import { fitTick } from './fit.js';
 import { autoTick, resetAuto } from './auto.js';
 import { resetQuest, questTick, questEvent } from './quest.js';
 import { load, save, wipe, slots, slotNow, useSlotNo, newer } from './save.js';
@@ -55,12 +56,12 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune() });
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune(), fit: '' });
 function loop(t) {
   fpsTick(t);
   if (!running) { last = t; return void requestAnimationFrame(loop); }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-  dungeonTick(); update(dt); fairyTick(dt); autoTick(dt); questTick(dt, tell); render(); frame();
+  dungeonTick(); update(dt); fairyTick(dt); autoTick(dt); questTick(dt, tell); fitTick(dt, tell); render(); frame();
   if (G.events.length) {
     if (G.events.some(e => e.type === 'stage')) art(G.stage, G.run);
     for (const e of G.events) {

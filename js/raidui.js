@@ -2,7 +2,7 @@
 import { G, team, takeLead, meter } from './game.js';
 import { RAID, SETS, SET_GRADE, SET_MYTH, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, jobOf, bothWord } from './data.js';
 import { raid, crew, picked, togglePick, powerOf, doneThisWeek, bestTier, startRaid, assign, trade, nameOf } from './raid.js';
-import { portrait, heroKey } from './sprites.js';
+import { portraitOf } from './sprites.js';
 import { lookOf } from './items.js';
 import { gradeName, setList } from './gearui.js';
 import { lootBtn } from './lootui.js';
@@ -15,7 +15,7 @@ const num = (n) => Math.round(n).toLocaleString();
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const kindName = (k) => k === 'weapon' ? '무기(양손)' : SLOT_NAME[k];
 const pieceName = (it) => `<b style="color:${SETS[it.set].col}">${SETS[it.set].name} ${kindName(it.kind)}</b>`;
-const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.className = cls; portrait(c, heroKey(s.cls, s.job, s.tier), 'face'); return c; };
+const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.className = cls; portraitOf(c, s, 'face'); return c; };
 
 let fresh = false;   // 방금 싸우고 나왔으면 피해 기록을 위쪽에 보여 준다
 let tier = 0, want = { set: '', kind: 'weapon' }, drawn = '';   // 고른 난이도와 조각으로 바꿀 세트 장비
@@ -43,7 +43,7 @@ export function raidPane(box) {
   go.textContent = done ? '이번 주 완료' : !mine ? `레벨 ${RAID.lv} 필요` : l.length < RAID.min ? `${RAID.min}명부터` : `${l.length}명 출발`; go.disabled = done || l.length < RAID.min || !mine;
   go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top); if (fresh) meterBox(box);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
-    if (!s) return; const me = i === slotNow(), ok = s.lv >= RAID.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portrait(c, heroKey(s.cls, s.job, s.tier), 'full', lookOf(s.eq.weapon));
+    if (!s) return; const me = i === slotNow(), ok = s.lv >= RAID.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s.eq.weapon));
     b.setAttribute('aria-pressed', on); b.disabled = !ok; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${num(pow[i])}</b>`), el('small', '', !ok ? `레벨 ${RAID.lv}부터` : me ? '플레이 중' : on ? '참가' : '쉼'));
     b.onclick = () => { if (me) toast('플레이 중인 캐릭터는 꼭 함께 갑니다', 1.8); else if (!togglePick(i)) toast(`${RAID.max}명까지 갈 수 있습니다. 먼저 한 명을 빼세요`, 1.8); raidPane(box); }; crewBox.append(b);
   }); box.append(el('h3', '', `데려갈 캐릭터 ${l.length}/${RAID.max} <small>눌러서 넣고 뺍니다. 숫자는 전투력</small>`), crewBox);

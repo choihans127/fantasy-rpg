@@ -23,9 +23,9 @@ export default {
     first: { name: '유랑악사', role: '원거리 · 유랑', desc: '길 위에서 익힌 가락으로 적을 흔들고 숨을 고른다.', fx: '#b8a0ff',
       bonus: [['atk', 'pct', 0.03], ['hp', 'pct', 0.08], ['mp', 'pct', 0.06]],
       skills: [
-        { name: '불협화음', lv: 20, cd: 8, mp: 20, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 1.8, vuln: 0.12, vulnT: 6, col: '#c08aff' }, up: [{ r: 0.3 }, { slow: 2 }] },
+        { name: '불협화음', lv: 20, cd: 8, mp: 20, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 1.8, vuln: 0.08, vulnT: 6, col: '#c08aff' }, up: [{ r: 0.3 }, { slow: 2 }] },
         { name: '소나기 선율', lv: 26, cd: 11, mp: 26, desc: '범위에 {mul}% 피해가 {n}번 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2, mul: 0.8, n: 4, gap: 0.3 }, up: [{ n: 1 }, { dot: 0.2, dotT: 4 }] },
-        { name: '쉼표의 위로', lv: 34, cd: 14, mp: 24, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.24 }, up: [{ guard: 0.15, guardT: 6 }, { pct: 0.06 }] },
+        { name: '쉼표의 위로', lv: 34, cd: 14, mp: 24, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.2 }, up: [{ guard: 0.15, guardT: 6 }, { pct: 0.06 }] },
       ],
       passives: [
         { name: '떠돌이의 다리', lv: 20, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
@@ -34,12 +34,12 @@ export default {
       ] },
     jobs: [
       { name: '전투 악사', role: '연주 · 강화', desc: '행진곡으로 모두를 몰아치게 하고 적의 기세를 꺾는다.', pal: { h: '#c03a4a', c: '#b83248', d: '#6e1c2c' }, fx: '#ffb05a',
-        grow: { hp: 0.92, mp: 1.45, cost: 0.05 },
-        bonus: [['atk', 'pct', 0.04], ['crit', 'flat', 0.03], ['hp', 'pct', 0.06]],
+        grow: { hp: 0.86, mp: 1.45, cost: 0.05 },
+        bonus: [['crit', 'flat', 0.03], ['hp', 'pct', 0.06]],
         skills: [
-          { name: '전장의 북소리', lv: 50, cd: 7, mp: 24, desc: '대상 주변에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.8, stun: 0.7 }, up: [{ r: 0.3 }, { crit: 0.15 }] },
+          { name: '전장의 북소리', lv: 50, cd: 7, mp: 24, desc: '대상 주변에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.5, stun: 0.7 }, up: [{ r: 0.3 }, { crit: 0.15 }] },
           { name: '질주의 행진곡', lv: 56, cd: 18, mp: 26, desc: '연주: {dur}초 동안 공격 속도 {aspd}%, 치명타 확률 {crit}% 상승', fx: { type: 'buff', song: 1, dur: 20, aspd: 0.1, crit: 0.04 }, up: [{ aspd: 0.03 }, { crit: 0.02 }] },
-          { name: '위압의 선율', lv: 64, cd: 12, mp: 36, desc: '넓은 범위에 {mul}% 피해, {weakT}초 동안 적의 공격력 {weak}% 감소', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.6, weak: 0.1, weakT: 10 }, up: [{ r: 0.3 }, { slow: 3 }] },
+          { name: '위압의 선율', lv: 64, cd: 12, mp: 36, desc: '넓은 범위에 {mul}% 피해, {weakT}초 동안 적의 공격력 {weak}% 감소', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.2, weak: 0.07, weakT: 10 }, up: [{ r: 0.3 }, { slow: 3 }] },
         ],
         passives: [
           { name: '날 선 가락', lv: 50, mods: [['sdmg', 'flat', 0.04]] },
@@ -47,11 +47,11 @@ export default {
           { name: '행군의 다리', lv: 60, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.03]] },
         ],
         next: [{ name: '전장의 지휘자', role: '연주 · 지휘', desc: '지휘 한 번에 북과 나팔이 함께 적진을 울린다.', fx: '#ffa04a',
-          bonus: [['atk', 'pct', 0.03], ['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
+          bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '돌격 신호', lv: 80, cd: 11, mp: 30, desc: '{mul}% 피해', fx: { type: 'proj', mul: 3.9 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.7 }] },
-            { name: '천둥 합주', lv: 88, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번 울린다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { stun: 0.5 }] },
-            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.6 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '돌격 신호', lv: 80, cd: 11, mp: 30, desc: '{mul}% 피해', fx: { type: 'proj', mul: 3.6 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.7 }] },
+            { name: '천둥 합주', lv: 88, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번 울린다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.68, n: 5, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.3 }, { stun: 0.5 }] },
+            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.2 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '지휘봉의 끝', lv: 80, mods: [['atk', 'pct', 0.03]] },
@@ -59,11 +59,11 @@ export default {
             { name: '이어지는 악장', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
         { name: '영웅담의 악장', role: '연주 · 전설', desc: '노래한 싸움이 전설이 되고, 전설이 다시 싸움을 이끈다.', fx: '#ff8a3a',
-          bonus: [['atk', 'pct', 0.03], ['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
+          bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '선봉의 나팔', lv: 120, cd: 11, mp: 40, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 6, mul: 4.4 }, up: [{ vuln: 0.12, vulnT: 5 }, { n: 2 }] },
-            { name: '만군의 행군', lv: 128, cd: 12, mp: 46, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.8, n: 6, gap: 0.27 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { stun: 0.5 }] },
-            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.6 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '선봉의 나팔', lv: 120, cd: 11, mp: 40, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 6, mul: 3.8 }, up: [{ vuln: 0.12, vulnT: 5 }, { n: 2 }] },
+            { name: '만군의 행군', lv: 128, cd: 12, mp: 46, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.7, n: 6, gap: 0.27 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { stun: 0.5 }] },
+            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 4.8 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '전설의 음색', lv: 120, mods: [['atk', 'pct', 0.03]] },
