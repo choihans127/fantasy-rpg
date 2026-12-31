@@ -10,7 +10,7 @@ const pals = new WeakMap(), palOf = (cs) => { let p = pals.get(cs); if (!p) { p 
 // 두 색을 겹친다. a: 위 색의 진하기 0~255
 const over = (d, c, a) => { const o = a + (d >>> 24) * (255 - a) / 255, k = a / o, B = d >> 16 & 255, G = d >> 8 & 255, R = d & 255; return (o + 0.5 << 24 | B + ((c >> 16 & 255) - B) * k + 0.5 << 16 | G + ((c >> 8 & 255) - G) * k + 0.5 << 8 | R + ((c & 255) - R) * k + 0.5) >>> 0; };
 export function dots(plain) {   // plain: 캔버스 없이 메모리만. 효과 하나를 따로 찍어 두었다가 paste로 옮길 때 쓴다
-  const cv = plain ? {} : document.createElement('canvas'), out = plain ? null : cv.getContext('2d'); let img = null, px = null, w = 0, h = 0, q = 1, ca = 1, rgb = 0, last = '', x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
+  const cv = plain ? {} : document.createElement('canvas'), out = plain ? null : cv.getContext('2d'); let img = null, px = null, w = 0, h = 0, q = 1, ca = 1, rgb = 0, last = '', shown = null, x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
   return {
     globalAlpha: 1,
     set fillStyle(c) { if (c !== last) { last = c; [ca, rgb] = parse(c); } },
@@ -20,6 +20,7 @@ export function dots(plain) {   // plain: 캔버스 없이 메모리만. 효과 
       const a = Math.round(this.globalAlpha * ca * 255); if (a <= 0) return;
       if (l < x0) x0 = l; if (t < y0) y0 = t; if (r > x1) x1 = r; if (b > y1) y1 = b;
       const c = (a << 24 | rgb) >>> 0;
+      if (r - l === 1 && b - t === 1) { const o = t * w + l; px[o] = a === 255 || !px[o] ? c : over(px[o], rgb, a); return; }   // 한 점짜리가 가장 많다
       if (a === 255) { for (let j = t; j < b; j++) for (let i = j * w + l, e = i + r - l; i < e; i++) px[i] = c; return; }
       for (let j = t; j < b; j++) for (let i = j * w + l, e = i + r - l; i < e; i++) {
         const d = px[i]; if (!d) { px[i] = c; continue; }
@@ -41,9 +42,10 @@ export function dots(plain) {   // plain: 캔버스 없이 메모리만. 효과 
       for (let j = t; j < b; j++) for (let i = j * s.w + l, e = j * s.w + r, o = (Y + j) * w + X + l; i < e; i++, o++) { const c = s.px[i]; if (c) px[o] = c >>> 24 === 255 || !px[o] ? c : over(px[o], c, c >>> 24); }
     },
     flush(ctx) {   // 찍은 것을 옮기고 비운다
-      const W = x1 - x0, H = y1 - y0; if (W <= 0) return;
+      const W = x1 - x0, H = y1 - y0; shown = null; if (W <= 0) return; shown = [x0, y0, W, H];
       out.putImageData(img, 0, 0, x0, y0, W, H); ctx.globalAlpha = 1; ctx.drawImage(cv, x0, y0, W, H, x0 / q, y0 / q, W / q, H / q);
       this.clear();
     },
+    again(ctx, x, y) { if (shown) { const [l, t, W, H] = shown; ctx.globalAlpha = 1; ctx.drawImage(cv, l, t, W, H, l / q + Math.round(x * q) / q, t / q + Math.round(y * q) / q, W / q, H / q); } },   // 지난번에 옮긴 그림을 (x, y)만큼 밀어 한 번 더 쓴다
   };
 }

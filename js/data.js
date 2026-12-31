@@ -1137,7 +1137,7 @@ export function templePay(g, lv) { const m = monStat(lv); return { gold: Math.ro
 // 오른손 칸에 끼우는 돌. 무기를 바꿔도 남고 언제든 바꿔 낄 수 있다. 공격이나 스킬이 맞을 때 chance 확률로 터지고, 돌마다 gap초에 한 번까지만 터진다. 같은 종류를 둘 끼울 수는 없다
 // at: 자리가 열리는 레벨, merge: 이만큼 합치면 한 등급 위의 돌 하나, worth[등급]: 전투력에서 공격이나 버티는 힘(guard: true)이 느는 비율
 export const POW = { at: [60, 100], chance: 0.12, gap: 2, merge: 3, worth: [0.04, 0.055, 0.075, 0.095, 0.12, 0.15] };
-// 배열은 등급마다의 값(Normal → Mythic). text의 {이름}에 %로 들어간다(초와 개수는 그대로). 규칙은 js/game.js의 POWER, 모양은 js/fx.js의 같은 이름, 그림은 js/icons.js의 powIcon
+// 배열은 등급마다의 값(Normal → Mythic). text의 {이름}에 %로 들어간다(초와 개수는 그대로). 규칙은 js/game.js의 POWER, 모양은 js/fine/extra.js의 같은 이름, 그림은 js/icons.js의 powIcon
 // 무기의 특수 효과(번개는 셋에게 튐, 화염은 한 명에게 화상, 서리는 느려짐)나 페어리의 큰 기술과 겹치지 않게 만든다
 export const POWERS = {
   thunder: { name: '천벌', col: '#ffe45a', text: '하늘에서 벼락이 내리꽂혀 한 명에게 {mul}% 피해, {stun}초 기절', mul: [1.2, 1.55, 2, 2.5, 3.1, 3.8], stun: [0.4, 0.5, 0.6, 0.7, 0.8, 1] },
@@ -1223,7 +1223,7 @@ export const FAIRY = {
   big: { cd: 25, first: 6, late: 8, worth: 6 },
   up: { gem: [5, 8, 10, 12, 15], gold: [3000, 20000, 80000, 300000, 1200000] },
 };
-// big: 속성마다 하나인 큰 기술. mul: 평소 공격 피해의 몇 배, r: 범위, 배열은 등급마다의 값. text의 {이름}에 값이 들어간다(mul은 공격력의 %). 규칙은 js/fairy.js의 BIG, 모양은 js/fx.js
+// big: 속성마다 하나인 큰 기술. mul: 평소 공격 피해의 몇 배, r: 범위, 배열은 등급마다의 값. text의 {이름}에 값이 들어간다(mul은 공격력의 %). 규칙은 js/fairy.js의 BIG, 모양은 js/fine/extra.js
 // 속성마다 다른 도움. v: 등급마다의 값, fx: 공격에 붙는 효과(js/fairy.js의 strike가 쓴다)
 export const FAIRIES = {
   fire: { text: '3초 동안 초당 #% 화상', v: [0.08, 0.11, 0.14, 0.17, 0.2, 0.25], names: ['불씨', '등불', '화롯불', '들불', '용암', '태양을 품은'],
