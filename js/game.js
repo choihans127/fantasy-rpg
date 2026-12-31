@@ -1,8 +1,9 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, SET_GRADE, newDay, newRift, CODEX } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, SET_GRADE, newDay, newRift, CODEX, RUNES, newRune, runeKey } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
+import { wornSkills, wornMods, rollRune, giveRune, runeSlots, runeLv, runeChance } from './rune.js';
 import { codexMods, countKill, count } from './codex.js';
 import { fxTime, fallOf } from './fx.js';
 import { FIELDS } from './save.js';
@@ -19,6 +20,7 @@ export const G = {
   fairy: newFairy(),   // 페어리(js/fairy.js)
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 진행
   rift: newRift(),   // 시공의 틈(js/rift.js)
+  rune: newRune(),   // 각인석(js/rune.js)
   day: newDay(), title: '',   // 일일 임무(js/quest.js), 단 칭호(업적의 id)
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
@@ -39,7 +41,7 @@ function as(p, fn) { if (!p || !G.party || p === cur) return fn(); const was = c
 export const each = (fn) => { if (!G.party) return fn(); for (const p of G.party) if (!p.hero.dead) as(p, fn); };
 const heroes = () => G.party ? G.party.map(p => p.hero).filter(h => !h.dead) : G.hero.dead ? [] : [G.hero];
 export const team = () => G.party ? G.party.map(p => p === cur ? G : p) : [G];   // 그리기용. 파티원 모두를 G와 같은 모양으로
-const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, stealth: 0, rock: 0, rockT: 0, dmg: 0 });   // rock: 페어리의 바위 갑옷이 줄이는 피해, rockT: 남은 시간, dmg: 레이드에서 준 피해의 합
+const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, stealth: 0, rock: 0, rockT: 0, reviveT: 0, dmg: 0 });   // reviveT: 불씨 각인이 다시 살아날 때까지 남은 시간, rock: 페어리의 바위 갑옷이 줄이는 피해, rockT: 남은 시간, dmg: 레이드에서 준 피해의 합
 // list: 칸마다의 저장 내용(칸 번호 순서). home: 지금 플레이하는 캐릭터의 순서. 이 캐릭터만 G에서 그대로 가져온다
 function gather(list, home) {
   G.party = list.map((s, i) => ({ ...s, i, home: i === home })); cur = G.lead = G.party[home];
@@ -88,9 +90,9 @@ export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, ge
 export function might(o = {}) {
   const s = preview(o), F = G.fairy.own[G.fairy.on], n = Object.keys(ELEMENTS).length, more = (w) => Object.entries(w).reduce((a, [k, v]) => a + s[k] * v, 1);
   const proc = ((o.gear && (o.place || placeFor(G.eq, o.gear)) === 'weapon' ? o.gear : G.eq.weapon)?.fx || []).reduce((a, [id, v]) => a + (EFFECTS[id].proc ? v * EFFECTS[id].score : 0), 0);
-  const weak = (Object.values(G.elem).reduce((a, b) => a + b, 0) * ELEM.up + (F ? FAIRY.weak[F[0]] : 0)) / n, active = Object.entries(G.sk).reduce((a, [id, lv]) => a + (id[1] === 'a' ? lv : 0), 0);
+  const weak = (Object.values(G.elem).reduce((a, b) => a + b, 0) * ELEM.up + (F ? FAIRY.weak[F[0]] : 0)) / n, ranks = [...Object.entries(G.sk), ...wornSkills(G).map(s => [s.id, s.rank])], active = ranks.reduce((a, [id, lv]) => a + (id[1] === 'a' ? lv : skillMap[id]?.rune ? lv + MIGHT.rune : 0), 0);
   const out = s.atk * (1 + Math.min(1, s.crit) * (s.cdmg - 1)) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * (1 / FAIRY.cd + FAIRY.big.worth / FAIRY.big.cd) : 0)) * (1 + weak) * more(MIGHT.out) * (s.mp * s.mpr) ** MIGHT.mana;
-  const wall = Object.entries(G.sk).reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
+  const wall = ranks.reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
   const live = (s.hp + wall) * (1 + s.def / (30 + G.lv * 2)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
 }
@@ -122,13 +124,14 @@ export function recommend(n) {
 /* ----- 스킬트리와 전직 ----- */
 let skillMap = {};   // 지금 직업으로 볼 수 있는 스킬 (id → 스킬)
 export const skillOf = (id) => skillMap[id];
+const rankOf = (id) => skillMap[id]?.rank || G.sk[id] || 0;   // 스킬 레벨. 각인 스킬은 각인석의 레벨
 export const mpOf = (s) => costAt(s, G.cls, G.lv, G.job, G.tier);   // 지금 이 스킬에 드는 마나
 const shieldOf = (f) => f.by ? stat(f.by) * f.pct : stat('hp') * f.pct * stat('heal');
 export const jobInfo = () => jobOf(G.cls, G.job, G.tier);
 export const canJob = () => G.lv >= TIER_LV[G.tier + 1];   // 다음 전직을 할 수 있는지. 더 없으면 false
 function applySkills() {
-  skillMap = Object.fromEntries(allSkills(G.cls, G.job, G.tier).map(s => [s.id, s]));
-  dropMods('skill'); for (const m of passiveMods(G.cls, G.job, G.sk, G.tier)) G.hero.mods.push({ src: 'skill', ...m });
+  skillMap = Object.fromEntries([...allSkills(G.cls, G.job, G.tier), ...wornSkills(G)].map(s => [s.id, s]));
+  dropMods('skill'); for (const m of [...passiveMods(G.cls, G.job, G.sk, G.tier), ...wornMods(G)]) G.hero.mods.push({ src: 'skill', ...m });
 }
 // 지금 못 배우는 이유. 배울 수 있으면 빈 문자열
 export function learnBlock(s) {
@@ -153,7 +156,7 @@ export const spentSp = () => Object.values(G.sk).reduce((a, b) => a + b, 0) - 1;
 export function resetSkills() {
   if (G.party || resetsLeft() < 1 || spentSp() < 1) return false;
   G.rst.used++; G.sp += spentSp(); G.sk = { [FREE]: 1 };
-  G.bar = G.bar.map(id => id === FREE ? id : null); if (!G.bar.includes(FREE)) G.bar[0] = FREE; G.mute = [];
+  G.bar = G.bar.map(id => id === FREE || skillMap[id]?.rune ? id : null); if (!G.bar.includes(FREE)) { const i = G.bar.indexOf(null); if (i < SLOTS && i >= 0) G.bar[i] = FREE; } G.mute = [];
   G.combo = null; G.pets = []; applySkills();
   const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp'));
   emit('hud'); return true;
@@ -161,13 +164,13 @@ export function resetSkills() {
 // 스킬 칸에 올리고 내린다. 칸이 가득 차 있으면 false
 export function equip(id) {
   const at = G.bar.indexOf(id), [a, z] = slotsFor(skillMap[id]), free = G.bar.findIndex((v, i) => !v && i >= a && i < z);
-  if (at >= 0) G.bar[at] = null; else if (free >= 0 && G.sk[id]) G.bar[free] = id; else return false;
+  if (at >= 0) G.bar[at] = null; else if (free >= 0 && rankOf(id)) G.bar[free] = id; else return false;
   emit('hud'); return true;
 }
 // 고른 칸(i)에 올린다. 그 칸에 있던 스킬은 내려가고, 이미 다른 칸에 있던 스킬이면 두 칸을 맞바꾼다
 export const toggleBuff = (id) => { G.mute = G.mute.includes(id) ? G.mute.filter(x => x !== id) : [...G.mute, id]; emit('hud'); return !G.mute.includes(id); };   // 이 버프를 저절로 쓸지. 켜졌으면 true
 export function putSkill(id, i) {
-  if (!G.sk[id] || skillMap[id]?.kind !== 'a' || !(i in G.bar)) return false; const [a, z] = slotsFor(skillMap[id]); if (i < a || i >= z) return false;
+  if (!rankOf(id) || skillMap[id]?.kind !== 'a' || !(i in G.bar)) return false; const [a, z] = slotsFor(skillMap[id]); if (i < a || i >= z) return false;
   const at = G.bar.indexOf(id); if (at >= 0) G.bar[at] = G.bar[i];
   G.bar[i] = id; emit('hud'); return true;
 }
@@ -176,6 +179,29 @@ export function chooseJob(j) {   // j: 2차에서 고른 갈래. 다른 차수�
   keepPools(() => { if (fork) G.job = j; G.tier++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, G.eq.off, ...G.inv]) toJob(it, G.cls, G.job); applyGear(); });
   const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp'); h.swing = 0.25;
   show('job', h, { r: 3, col: jobInfo().fx }); emit('job', { name: jobInfo().name }); return true;
+}
+/* ----- 각인석 -----
+   각인 스킬은 낀 동안만 skillMap에 있고, 나머지는 배운 스킬과 똑같이 칸에 올려 쓴다 */
+function reruned() {   // 낀 돌이나 레벨이 바뀐 뒤: 없어진 각인 스킬을 칸에서 내리고, 그 자리는 배우고도 못 올린 스킬로 채운다(높은 차수부터)
+  keepPools(applySkills); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp'));
+  G.bar.forEach((id, i) => {
+    if (!id || skillMap[id]) return; G.bar[i] = null; if (G.combo?.id === id) G.combo = null;
+    const s = Object.values(skillMap).reverse().find(s => s.kind === 'a' && rankOf(s.id) && !G.bar.includes(s.id) && slotsFor(s)[0] <= i && i < slotsFor(s)[1]); if (s) G.bar[i] = s.id;
+  });
+  emit('hud');
+}
+export const runeAct = (fn) => { const r = fn(); if (r) reruned(); return r; };   // 레벨이 바뀌는 일(js/rune.js의 raiseRune 등)은 이것으로 감싼다
+// 각인석을 i번 칸에 끼운다. id가 null이면 뺀다. 이미 다른 칸에 있으면 두 칸을 바꾼다. 각인 스킬은 빈 스킬 칸이 있으면 바로 올라간다
+export function wearRune(id, i) {
+  if (G.party || !(i < runeSlots(G)) || (id && !runeLv(G, id))) return false; const on = G.rune.on, at = id ? on.indexOf(id) : -1; if (at === i) return false;
+  if (at >= 0) on[at] = on[i]; on[i] = id;
+  if (id && RUNES[id].skill && at < 0) { applySkills(); G.mute = G.mute.filter(x => x !== runeKey(id)); const gone = G.bar.findIndex((v, k) => v && !skillMap[v] && slotsFor(skillMap[runeKey(id)])[0] <= k && k < slotsFor(skillMap[runeKey(id)])[1]); if (gone >= 0) G.bar[gone] = runeKey(id); else equip(runeKey(id)); }   // 빠지는 각인 스킬이 있으면 그 자리를 물려받는다
+  reruned(); return true;
+}
+export function runeMight(on) { const was = G.rune.on; G.rune.on = on; applySkills(); try { return might(); } finally { G.rune.on = was; applySkills(); } }   // 이렇게 끼면 전투력이 얼마인지
+// 무작위 각인석 n개를 화면의 캐릭터가 받는다. 뽑은 id들을 돌려준다. quiet: 알림은 부르는 쪽이 띄운다
+export function gainRunes(n = 1, quiet = false) {
+  const ids = Array.from({ length: n }, rollRune); front(() => { for (const id of ids) giveRune(G, id); if (!quiet) emit('rune', { ids }); emit('hud'); }); return ids;
 }
 /* ----- 길드 연구 ----- */
 function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods(), ...featMods(), ...titleMods(G.title)]) G.hero.mods.push({ src: 'lab', ...m }); }
@@ -392,7 +418,7 @@ const elemUp = () => { const w = weakHere(); return w ? ELEM.up * (G.elem[w] || 
 export function hurt(m, mul, o = {}) {
   if (m.hp <= 0 || !G.mons.includes(m)) return;   // 이미 쓰러졌거나 지난 단계의 몬스터
   const h = G.hero, crit = !o.tick && Math.random() < stat('crit') + (o.crit || 0);
-  const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()) * Math.max(LV_GAP.min, 1 - lvGap() * LV_GAP.give), m.def, 40 + foeLv() * 2);
+  const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()) * (m.boss ? 1 + stat('giant') : 1) * Math.max(LV_GAP.min, 1 - lvGap() * LV_GAP.give), m.def, 40 + foeLv() * 2);
   if (G.party) { h.dmg += Math.min(d, m.hp); G.run.first ||= G.run.left; }   // 남은 체력보다 넘치게 때린 만큼은 세지 않는다
   m.hp -= d; if (o.stun) m.stun = Math.max(m.stun, o.stun * (m.boss ? (G.party ? 0.2 : 0.5) : 1)); if (o.slow) m.slow = Math.max(m.slow, o.slow);   // 두목은 기절이 절반. 레이드에서는 넷이 번갈아 묶어 둘 수 없게 더 짧다
   if (o.taunt && G.party && !o.tick) { if (m.foc !== h) call(h, '도발', '#ffb45a'); m.foc = h; m.focT = m.tnt = G.time + o.taunt; }   // 도발: 마지막에 쓴 캐릭터를 노린다. 레이드에서만 뜻이 있다
@@ -438,13 +464,13 @@ function kill(m) {
   book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += Math.round(m.gold * (1 + stat('gold'))); G.exp += Math.round(m.exp * (1 + stat('exp')));
   if (!G.hero.dead) for (const k of ['hp', 'mp']) G.hero[k] = Math.min(stat(k), G.hero[k] + stat(k) * stat(k === 'hp' ? 'killHp' : 'killMp'));
   if (m.gold) G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 24, s: '+' + Math.round(m.gold * (1 + stat('gold'))) + 'G', col: '#f0c24b', a: 0, d: 0.9 });
-  show('die', m);
+  show('die', m); const pop = stat('blast'), at = { x: m.x, y: m.y }; if (pop > 0) after(0.08, () => { show('연쇄 폭발', at, { r: 1.8, col: '#ff9a4a' }); for (const q of around(at, 1.8)) hurt(q, pop, { proc: true }); });   // 각인 효과: 터진 것이 또 쓰러뜨리면 이어서 터진다
   if (levelUps()) leveled();
   if (G.run) { if (m.boss) G.boss = null; if (m.boss || (!G.mons.length && !G.run.boss)) runCleared(); else if (!G.mons.length && !G.boss) spawn(true); emit('hud'); return; }
   if (m.boss) {
     const it = rollLoot(G.cls, stageLoot(G.stage, G.lv, m.boss === 2), G.job); G.boss = null;
     if (!G.hunt) { G.stage++; G.best = Math.max(G.best, G.stage); }
-    emit('clear', { hunt: G.hunt }); loadStage(); if (it) gain(it); return;
+    const st = m.lv; emit('clear', { hunt: G.hunt }); loadStage(); if (it) gain(it); if (m.boss === 2 && Math.random() < runeChance(st, G.lv)) gainRunes(1); return;
   }
   G.kills++;
   if (G.push && G.kills >= KILLS_PER_STAGE && !G.boss) spawn(true);
@@ -472,6 +498,9 @@ function heroHit(m) {
   if (h.shield > 0) { const b = Math.min(h.shield, d); h.shield -= b; d = Math.round(d - b); if (d <= 0) note('막음', '#9ac4ff'); }
   h.hp -= d; if (m.tr && d > 0) ail(m, note);
   if (d > 0) { note('-' + d, '#ff6a5a'); G.shake = Math.max(G.shake, 0.12); }
+  if (h.hp <= 0 && !(h.reviveT > 0) && stat('revive') > 0) {   // 각인 효과: 쓰러지지 않고 버틴다
+    h.hp = stat('hp') * stat('revive'); h.reviveT = RUNES.ember.cd; h.ven = 0; show('꺼지지 않는 불씨', h, { r: 1.6, follow: true }); call(h, '되살아남', '#ffb45a'); return;
+  }
   if (h.hp <= 0) {
     h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.rockT = 0; h.stealth = 0; G.pets = []; G.combo = null; dropMods('buff');
     if (G.party) { h.dead = 1; call(h, '쓰러짐', '#ff6a5a'); if (!heroes().length) { G.run.wait = 2; G.zones = []; } return; }
@@ -519,8 +548,8 @@ export function buffLeft(s) {
   const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? h.shield > 0 ? h.shieldT : 0 : t === 'summon' ? G.pets[0]?.t || 0 : 0;
 }
 export function cast(id) {
-  const s = skillMap[id], h = G.hero; if (!s || !G.sk[id] || h.dead || G.cd[id] > 0 || h.mp < mpOf(s)) return false;
-  const link = linked(s), f = { ...fxAt(s, G.sk[id], link), skill: true, name: s.name }, t = target(); if (link) f.mul *= 1 + stat('link');
+  const s = skillMap[id], h = G.hero; if (!s || !rankOf(id) || h.dead || G.cd[id] > 0 || h.mp < mpOf(s)) return false;
+  const link = linked(s), f = { ...fxAt(s, rankOf(id), link), skill: true, name: s.name }, t = target(); if (link) f.mul *= 1 + stat('link');
   const col = f.col || jobInfo().fx, reach = Math.max(stat('range') * 1.25, 1.6);
   if (f.type === 'heal') mend(f.pct);
   else if (f.type === 'buff') { addBuff(s.name, f.dur, f); help(() => addBuff(s.name, f.dur, Object.fromEntries(['atk', 'def', 'crit', 'aspd', 'ls'].map(k => [k, (f[k] || 0) * PARTY_SHARE])))); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
@@ -542,7 +571,8 @@ export function cast(id) {
   const n = link ? G.combo.n + 1 : 1;
   if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }
   if (nextLink(id)) G.combo = { id, t: LINK_T, n }; else if (link) G.combo = null;
-  G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; tally('skill'); emit('cast', { name: s.name }); return true;
+  const echo = !isBuff(s) && Math.random() < stat('echo'); if (echo) { show('메아리', h, { r: 1.3, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: '메아리', col: '#9ae4ff', a: 0, d: 0.8 }); }
+  G.cd[id] = echo ? 0 : s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; tally('skill'); emit('cast', { name: s.name }); return true;
 }
 
 // 방금 cast가 실패한 이유
@@ -579,7 +609,7 @@ function heroTick(dt) {
   for (const b of h.buffs) { b.t -= dt; if (b.t <= 0) h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === b.name)); }
   h.buffs = h.buffs.filter(b => b.t > 0);
   for (const k in G.scr) if (G.scr[k] > 0 && (G.scr[k] = Math.max(0, G.scr[k] - dt)) === 0) applyScr();
-  h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0; h.rockT = Math.max(0, h.rockT - dt);
+  h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0; h.rockT = Math.max(0, h.rockT - dt); h.reviveT = Math.max(0, h.reviveT - dt);
   h.stealth = Math.max(0, h.stealth - dt); G.potT = Math.max(0, G.potT - dt);
   if (auto) { if (h.hp < stat('hp') * 0.35) useItem('hp'); if (h.mp < stat('mp') * 0.15) useItem('mp'); }   // 자동일 때는 물약도 알아서 마신다
   if (G.combo && (G.combo.t -= dt) <= 0) G.combo = null;
@@ -604,7 +634,7 @@ function heroTick(dt) {
       if (f.taunt && G.party && !linked(s) && t.foc === h && t.tnt > G.time + 1) continue;   // 이미 나를 노리고 있으면 도발이 끊길 때까지 아껴 둔다
       if (f.type === 'heal' && h.hp > stat('hp') * 0.6 && !(G.party && G.party.some(p => !p.hero.dead && p.hero.hp < p.hero.max * 0.6))) continue;
       if (f.type === 'buff' && (d > 5 || buffLeft(s) > 1)) continue;   // 끊기기 직전에 다시 쓴다
-      if (f.type === 'shield' && (f.by ? d > 6 : d > 3 || h.shield > 0)) continue;   // 마나로 만드는 보호막은 남아 있어도 새로 채운다
+      if (f.type === 'shield' && (f.by === 'mp' ? d > 6 : d > 3 || h.shield > 0)) continue;   // 마나로 만드는 보호막은 남아 있어도 새로 채운다
       if (f.type === 'summon' && (d > 8 || G.pets.length)) continue;
       if (f.type === 'trap' && G.traps.length > 1) continue;
       if (f.type === 'dash' && range > 2) continue;   // 원거리 직업은 일부러 붙지 않는다

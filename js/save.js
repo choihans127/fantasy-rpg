@@ -1,5 +1,5 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRift } from './data.js';
+import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift } from './data.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
 export const VERSION = 21;
@@ -65,10 +65,12 @@ const MIGRATE = {
   },
   // 18 → 19: 일일 임무와 칭호
   18: (s) => ({ ...s, v: 19, day: newDay(), title: '' }),
+  // 19 → 20: 각인석. 이미 50레벨을 넘었으면 열린 칸만큼 조각을 받는다(rune.js의 newRuneSlots)
+  19: (s) => ({ ...s, v: 20, rune: newRune() }),
   // 20 → 21: 시공의 틈. 이미 키운 캐릭터도 첫날 몫부터 받는다
   20: (s) => ({ ...s, v: 21, rift: newRift() }),
 };
-export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rift'];
+export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'rift'];
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */

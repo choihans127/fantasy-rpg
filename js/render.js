@@ -6,14 +6,17 @@ import { iso, N, TW, TH } from './world.js';
 import { draw, heroKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, marks, ailments } from './fx.js';
+import { dots } from './dots.js';
 import { MYTHIC, GRADES, ELEMENTS } from './data.js';
 import { lookOf } from './items.js';
 
+const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
+let inked = true;   // 글자용 캔버스에 지울 것이 있는지
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
 export function initRender(canvas, textCanvas) { cv = canvas; ctx = cv.getContext('2d'); tv = textCanvas; tx = tv.getContext('2d'); }
 export function resize(cssW, cssH) {
   SC = Math.max(2, Math.round(Math.min(cssW, cssH) / 200)); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
-  cv.width = W * Q; cv.height = H * Q; cv.style.width = W * SC + 'px'; cv.style.height = H * SC + 'px';
+  cv.width = W * Q; cv.height = H * Q; low.resize(W, H, Q); high.resize(W, H, Q); cv.style.width = W * SC + 'px'; cv.style.height = H * SC + 'px';
   DPR = Math.min(3, window.devicePixelRatio || 1); tv.width = cssW * DPR; tv.height = cssH * DPR; tv.style.width = cssW + 'px'; tv.style.height = cssH + 'px';
 }
 const P = (x, y, z = 0) => { const [a, b] = iso(x, y); return [a - camX + W / 2, b - camY + H * 0.5 - z]; };
@@ -56,10 +59,11 @@ export function render() {
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
 
-  const UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y); drawFx(ctx, f, part, x, y, UNIT); };
+  const UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y); drawFx(part === 'dn' ? low : high, f, part, x, y, UNIT); };
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
-  for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(ctx, p, x, y, G.time); }
-  for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(ctx, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
+  for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
+  for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
+  low.flush(ctx);
   const list = [];
   for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:skeleton', { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y, p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
@@ -112,16 +116,17 @@ export function render() {
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
 
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'up');
-  for (const s of G.shots) { const [x, y] = P(s.x, s.y, 11), [x2, y2] = P(s.t.x, s.t.y, 9); drawShot(ctx, s, x, y, x2, y2, G.time); }
-  for (const z of G.zones) if (z.fall) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); drawFall(ctx, x, y, z.col, z.src.def2?.fire); }
-  tx.clearRect(0, 0, tv.width, tv.height); tx.textAlign = 'center'; tx.lineJoin = 'round';
+  for (const s of G.shots) { const [x, y] = P(s.x, s.y, 11), [x2, y2] = P(s.t.x, s.t.y, 9); drawShot(high, s, x, y, x2, y2, G.time); }
+  for (const z of G.zones) if (z.fall) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); drawFall(high, x, y, z.col, z.src.def2?.fire); }
+  for (const f of G.fx) if (f.t === 'line') { const [x, y] = P(f.x, f.y, 11), [x2, y2] = P(f.x2, f.y2, 9); drawLink(high, f, x, y, x2, y2); }
+  high.flush(ctx);
+  if (inked) tx.clearRect(0, 0, tv.width, tv.height); inked = false; tx.textAlign = 'center'; tx.lineJoin = 'round';
   for (const C of team()) {   // 칭호: 캐릭터 머리 위
-    const s = !C.hero.dead && titleOf(C); if (!s) continue; const [x, y] = P(C.hero.x, C.hero.y), q = SC * DPR; tx.font = `${11 * DPR}px Galmuri11, monospace`; tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.fillStyle = '#ffd36a'; tx.globalAlpha = C.hero.stealth > 0 ? 0.5 : 1;
+    const s = !C.hero.dead && titleOf(C); if (!s) continue; inked = true; const [x, y] = P(C.hero.x, C.hero.y), q = SC * DPR; tx.font = `${11 * DPR}px Galmuri11, monospace`; tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.fillStyle = '#ffd36a'; tx.globalAlpha = C.hero.stealth > 0 ? 0.5 : 1;
     tx.strokeText(s, x * q, (y - 36) * q); tx.fillText(s, x * q, (y - 36) * q); tx.globalAlpha = 1;
   }
   for (const f of G.fx) {
     const k = f.a / f.d;
-    if (f.t === 'line') { const [x, y] = P(f.x, f.y, 11), [x2, y2] = P(f.x2, f.y2, 9); drawLink(ctx, f, x, y, x2, y2); }
     if (f.t === 'beam') {   // 드롭 빛기둥. 등급 색으로, Mythic은 더 굵고 오래 간다
       const [x, y] = P(h.x, h.y), o = Math.min(1, k * 8) * (k > 0.7 ? (1 - k) / 0.3 : 1), w0 = (f.myth ? 13 : 5) + Math.sin(f.a * 18) * 1.5;
       for (const [w1, al, col] of [[w0 * 2, 0.22, f.col], [w0, 0.45, f.myth ? MC[1] : f.col], [w0 * 0.35, 0.95, '#fff']]) { ctx.globalAlpha = al * o; ctx.fillStyle = col; ctx.fillRect(Math.round(x - w1 / 2), 0, Math.max(1, Math.round(w1)), Math.max(0, Math.round(y))); }
@@ -135,7 +140,7 @@ export function render() {
       ctx.globalAlpha = 1;
     }
     if (f.t === 'txt') {
-      const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.big ? 15 : 12) * DPR, q = SC * DPR;
+      inked = true; const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.big ? 15 : 12) * DPR, q = SC * DPR;
       tx.font = `${px}px Galmuri11, monospace`; tx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
       tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.strokeText(f.s, x * q, y * q); tx.fillStyle = f.col; tx.fillText(f.s, x * q, y * q); tx.globalAlpha = 1;
     }

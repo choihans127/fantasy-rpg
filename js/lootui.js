@@ -4,6 +4,7 @@
 import { G, say } from './game.js';
 import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, RIFT, RUNES, riftLv, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
+import { runeChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier } from './raid.js';
 import { riftStep, riftReward, riftNow, riftOf, riftOpen } from './rift.js';
@@ -30,7 +31,7 @@ const PLACES_OF = {
     return { title: big ? bossOf(s).name : lapName(`${regionOf(s).name} 두목`, s), sub: `Lv.${s} · ${stageLabel(s)}`,
       prev: first > 1 ? to(first - BOSS_EVERY) : null, next: first + BOSS_EVERY <= last ? to(first + BOSS_EVERY) : null,
       tabs: [['두목', mini, !big], ['지역 보스', first + BOSS_EVERY - 1, big]], loot: stageLoot(s, G.lv, big),
-      lines: [[big ? '지역 보스' : '두목', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
+      lines: [[big ? '지역 보스' : '두목', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], ...(big && runeChance(s, G.lv) ? [['각인석', `${pct(runeChance(s, G.lv))} · ${Object.keys(RUNES).length}종 중 무작위 1개`]] : []), [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
       note: '일반 몬스터는 장비를 떨어뜨리지 않습니다.' };
   } },
   Dungeon: { name: '요일 던전', now: () => (DUNGEONS.find(D => D.day === new Date().getDay()) || DUNGEONS[0]).id, view: (id) => {

@@ -11,6 +11,7 @@ import { slotNow } from './save.js';
 import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
 import { codexPane, resetCodex } from './codexui.js';
+import { runePane, resetRune } from './runeui.js';
 import { elemPane } from './dungeonui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
 import { dayReadyCount, featReadyCount } from './quest.js';
@@ -19,9 +20,9 @@ import { trialPane, trialFrame } from './trialui.js';
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 // 왼쪽 탭과 그 안의 창. 강해지는 것은 성장, 던전류는 도전(js/trialui.js)에 모은다. 새 창은 index.html의 growSeg와 pane○○, 아래 PANES에 더한다
-const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill'], Trial: ['Trial'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
-const SEGS = { Grow: 'growSeg', Quest: 'questSeg' };   // 묶음 안의 창을 고르는 줄. 보이는 창의 맨 위로 옮겨 다닌다
-const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Trial: () => trialPane(), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
+const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill', 'Rune'], Trial: ['Trial'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
+const SEGS = { Grow: 'growSeg', Skill: 'skillSeg', Quest: 'questSeg' };   // 묶음 안의 창을 고르는 줄. 보이는 창의 맨 위로 옮겨 다닌다
+const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Rune: () => runePane($('gRune')), Trial: () => trialPane(), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
 let toastT = 0, holdT = 0;
@@ -69,7 +70,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); mt = null; $('mtPop').hidden = $('drop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetRune(); mt = null; $('mtPop').hidden = $('drop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게
@@ -78,18 +79,18 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   if (ready) return resetView(); ready = true;
   $('hud').hidden = false;
   for (let i = SLOTS; i < SLOTS + BUFFS; i++) $('s' + i).onclick = () => { const s = skillOf(G.bar[i]); if (s) tip(`${s.name}: ${toggleBuff(s.id) ? '저절로 씁니다' : '쓰지 않습니다'}`); };
-  for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else if (!busy()) { $('menu').hidden = false; tab('Skill'); } };
+  for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else if (!busy()) { $('menu').hidden = false; tab('Skill', true); } };
   $('auto').onclick = () => { G.auto = !G.auto; hud(); };
   $('chal').onclick = () => challenge();
   $('menuBtn').onclick = () => { if (busy()) return;   // 전직할 수 있으면 전직 버튼으로, 새로 찍을 것이 생겼으면 그 탭을, 아니면 마지막에 보던 탭을 연다
     const fresh = G.pts + G.sp > seen, can = ownSkills().some(s => !learnBlock(s)); seen = G.pts + G.sp; place = ''; $('menu').hidden = false;
-    if (canJob()) { pick = 'job0'; armJob = -1; tab('Skill'); $('tree').querySelector('.jobBtn').scrollIntoView({ block: 'start' }); } else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill'); else { showOn(); menu(); }
+    if (canJob()) { pick = 'job0'; armJob = -1; tab('Skill', true); $('tree').querySelector('.jobBtn').scrollIntoView({ block: 'start' }); } else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill', true); else { showOn(); menu(); }
   };
   $('fsBtn').onclick = async () => {   // 전체화면 + 가로 고정 (지원하지 않는 환경에서는 조용히 넘어간다)
     try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch { /* 미지원 */ }
   };
-  const tab = (name) => {   // name: 창 이름 또는 묶음 이름(마지막에 본 창을 연다)
-    if (GROUPS[name]) name = lastIn[name] || GROUPS[name][0];
+  const tab = (name, exact) => {   // name: 창 이름 또는 묶음 이름(마지막에 본 창을 연다). exact: 묶음과 이름이 같은 창(Skill)을 그대로 연다
+    if (GROUPS[name] && !exact) name = lastIn[name] || GROUPS[name][0];
     const group = Object.keys(GROUPS).find(k => GROUPS[k].includes(name)); lastIn[group] = shown = name; place = '';
     for (const p in PANES) $('pane' + p).hidden = p !== name;
     for (const g in GROUPS) $('tab' + g).setAttribute('aria-pressed', g === group);
@@ -97,7 +98,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
     showOn(); menu();
   };
   for (const g in GROUPS) $('tab' + g).onclick = () => tab(g);
-  for (const k in SEGS) for (const b of $(SEGS[k]).children) b.onclick = () => tab(b.dataset.v);
+  for (const k in SEGS) for (const b of $(SEGS[k]).children) b.onclick = () => tab(b.dataset.v, true);
   openTab = (name, view) => { if (G.party) return; $('menu').hidden = false; tab(name); if (view) trialPane(view); };
   initGear(); initLoot();
   portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');

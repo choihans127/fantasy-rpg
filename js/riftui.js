@@ -14,7 +14,7 @@ const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLoca
 const node = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const two = (n) => String(n).padStart(2, '0'), clock = (t) => { const d = new Date(t); return `${two(d.getHours())}:${two(d.getMinutes())}`; }, mmss = (s) => `${s / 60 | 0}:${two(s % 60)}`;
 // 뽑힌 각인석을 이름마다 묶는다
-export const runeText = (l) => { const n = {}; for (const id of l) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, k]) => RUNES[id].name + (k > 1 ? ` ${k}개` : '')).join(', '); };
+export const runeNames = (l) => { const n = {}; for (const id of l) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, k]) => RUNES[id].name + (k > 1 ? ` ${k}개` : '')).join(', '); };
 export const riftPrize = (r) => `각인석 ${r.n ? `<b>${r.n}개</b> · ${pc(r.luck)}% 확률로 1개 더` : `${pc(r.luck)}% 확률로 1개`}`;
 
 export function initRift() { const go = () => openTab('Trial', 'Rift'); $('riftBtn').onclick = go; $('cv').onclick = (e) => { const r = $('cv').getBoundingClientRect(); if (hitRift(e.clientX - r.left, e.clientY - r.top)) go(); }; }   // 사냥터에 보이는 틈을 눌러도 열린다
@@ -45,6 +45,6 @@ export function riftPane(box) {
 export function riftEvent(e) {
   if (e.type === 'riftStart') toast(`${e.D.name} 깊이 ${e.step}\n약점 속성: ${ELEMENTS[ELEMENTS[e.D.el].weak].name}`, 2);
   if (e.back) return void (e.type === 'riftClear' && save(G));   // 뒤에서 돈 것은 끝난 뒤에 알린다(js/trialui.js의 autoDone)
-  if (e.type === 'riftClear') { toast(`틈을 닫았습니다!\n${e.runes.length ? `각인석: ${runeText(e.runes)}\n` : ''}${num(e.gold)} G · 경험치 ${num(e.exp)}`, 3.4); save(G); }
+  if (e.type === 'riftClear') { toast(`틈을 닫았습니다!\n${e.runes.length ? `각인석: ${runeNames(e.runes)}\n` : ''}${num(e.gold)} G · 경험치 ${num(e.exp)}`, 3.4); save(G); }
   if (e.type === 'riftEnd') toast(`${e.D.name} 깊이 ${e.step} 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '쓰러졌습니다'} · ${e.step > 1 ? '한 단계 얕은 곳으로 다시 들어갈 수 있습니다' : '몫은 줄지 않았습니다'}`, 3);
 }

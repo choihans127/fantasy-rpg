@@ -6,7 +6,7 @@ import { quitRush } from './rush.js';
 import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
 import { stopDungeon } from './dungeon.js';
 import { autoEvent, last } from './auto.js';
-import { riftPane, riftEvent, riftFrame, initRift, runeText } from './riftui.js';
+import { riftPane, riftEvent, riftFrame, initRift, runeNames } from './riftui.js';
 import { riftWay } from './rift.js';
 import { huntPane } from './huntui.js';
 import { rushPane, rushEvent } from './rushui.js';
@@ -56,7 +56,7 @@ export function trialFrame() {
 // 뒤에서 돌아 얻은 것. L은 js/auto.js의 log
 export function gotText(L) {
   const G5 = Object.entries(L.gem), sum = G5.reduce((a, [, n]) => a + n, 0);
-  const mats = [L.stone && `강화석 ${L.stone}개`, sum && (G5.length < 3 ? G5.map(([k, n]) => `${k.slice(-1)}등급 ${ELEMENTS[k.slice(0, -1)].name}의 속성석 ${n}개`).join(' · ') : `속성석 ${sum}개`), L.items && `장비 ${L.items}개`, L.runes.length && `각인석: ${runeText(L.runes)}`].filter(Boolean);
+  const mats = [L.stone && `강화석 ${L.stone}개`, sum && (G5.length < 3 ? G5.map(([k, n]) => `${k.slice(-1)}등급 ${ELEMENTS[k.slice(0, -1)].name}의 속성석 ${n}개`).join(' · ') : `속성석 ${sum}개`), L.items && `장비 ${L.items}개`, L.runes.length && `각인석: ${runeNames(L.runes)}`].filter(Boolean);
   return `${L.id === 'rift' ? `시공의 틈 깊이 ${L.f} 닫음` : L.id === 'tower' ? `무한의 탑 ${L.n}개 층을 올라 ${L.f}층 돌파` : `요일 던전 ${L.n}번 완료`}\n${num(L.gold)} G · 경험치 ${num(L.exp)}${mats.length ? '\n' + mats.join(' · ') : ''}`;
 }
 export function trialEvent(e) {
