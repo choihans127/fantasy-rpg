@@ -16,7 +16,7 @@ export function startScreen(onPick) {
   let pick = null; $('start').hidden = false; $('cards').innerHTML = '';
   for (const id of CLASS_IDS) {
     const c = CLASSES[id], b = document.createElement('button'); b.className = 'card'; b.setAttribute('aria-pressed', 'false');
-    const cv = document.createElement('canvas'); portrait(cv, 'hero:' + id, 'full');
+    const cv = document.createElement('canvas'); portrait(cv, 'hero:' + id, 'full', 1);
     b.append(cv); b.insertAdjacentHTML('beforeend', `<b>${c.name}</b><em>${c.role}</em><small>${c.desc}</small><small>전직 ▸ ${c.jobs.map(j => j.name).join(' · ')}</small>`);
     b.onclick = () => { pick = id; for (const x of $('cards').children) x.setAttribute('aria-pressed', x === b); $('go').disabled = false; };
     $('cards').append(b);
@@ -65,7 +65,7 @@ export function hud() {
   $('chal').hidden = (G.push && !G.hunt) || !!G.boss; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
-  portrait($('face'), heroKey(G.cls, G.job), 'face');
+  portrait($('face'), heroKey(G.cls, G.job, G.adv), 'face');
   for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').disabled = !G.bag.hp; $('potMp').disabled = !G.bag.mp;
   const left = G.pts + G.sp;
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
