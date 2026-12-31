@@ -37,7 +37,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .xp i{display:block;height:100%;background:var(--xp)}
 .joy{position:absolute;left:18px;bottom:32px;width:116px;height:116px;border-radius:50%;background:#ffffff1c;border:2px solid #ffffff55;touch-action:none}
 .joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#ffffff66;border:2px solid #fff;pointer-events:none}
-.skills{position:absolute;right:12px;bottom:28px;width:180px;height:156px;pointer-events:none}
+.skills{position:absolute;right:12px;bottom:28px;width:206px;height:162px;pointer-events:none}
 .skills button{pointer-events:auto}
 .sk{position:absolute;width:58px;height:58px;border-radius:50%;font-size:11px;background:#221d30e6;border:2px solid var(--gold);overflow:hidden;padding:0;word-break:keep-all;line-height:1.15;touch-action:manipulation}
 .sk u{position:absolute;left:0;right:0;bottom:0;background:#000c;height:0;pointer-events:none}
@@ -45,8 +45,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .sk.locked{border-color:var(--line);color:var(--dim)}
 .sk.nomp{border-color:var(--mp)}
 #s0{right:0;bottom:0;width:70px;height:70px;font-size:12px}
-#s1{right:78px;bottom:0} #s2{right:64px;bottom:64px} #s3{right:0;bottom:78px}
-#auto{position:absolute;right:126px;bottom:130px;width:54px;height:28px;border-radius:14px;font-size:10px;border:2px solid var(--line);background:#14111ce6;color:var(--dim);touch-action:manipulation}
+#s1{right:78px;bottom:0} #s2{right:64px;bottom:64px} #s3{right:0;bottom:78px} #s4{right:142px;bottom:0} #s5{right:128px;bottom:64px}
+#auto{position:absolute;right:66px;bottom:130px;width:54px;height:28px;border-radius:14px;font-size:10px;border:2px solid var(--line);background:#14111ce6;color:var(--dim);touch-action:manipulation}
 #auto[aria-pressed="true"]{border-color:var(--xp);color:var(--xp)}
 .toast{position:absolute;left:50%;top:32%;transform:translateX(-50%);width:max-content;max-width:86%;background:#14111cf2;border:2px solid var(--gold);padding:12px 16px;text-align:center;line-height:1.7;white-space:pre-line;pointer-events:none}
 .sheet{position:absolute;inset:0;background:#000a;display:flex;align-items:flex-end}
@@ -114,3 +114,23 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   .card canvas{width:48px;height:66px}
   .toast{top:22%}
 }
+/* 스킬트리 */
+.sheet.wide .sheetIn{width:min(740px,100%)}
+.treeWrap{display:flex;gap:12px;align-items:flex-start}
+.treeCol{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.treeCol h3{display:flex;justify-content:space-between;color:var(--text)}
+.treeCol h3 b{font-weight:normal;color:var(--gold)}
+.trow{display:flex;align-items:center}
+.trow h4{font-weight:normal;font-size:11px;color:var(--dim);width:44px;flex:none}
+.sheet .node{width:94px;height:48px;padding:2px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.15;color:var(--dim);touch-action:manipulation}
+.node.p{border-radius:14px}
+.node em{font-style:normal;font-size:10px;font-variant-numeric:tabular-nums}
+.sheet .node.own{color:var(--text);background:#2d2740}
+.sheet .node.can{border-color:var(--xp)}
+.sheet .node[aria-pressed="true"],.sheet .jobBtn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.link{width:12px;height:2px;background:var(--line);flex:none} .link.on{background:var(--xp)}
+.sheet .jobBtn{display:flex;justify-content:space-between;align-items:center;margin-top:6px;min-height:40px;text-align:left}
+.jobBtn b{font-weight:normal} .jobBtn small{color:var(--dim)} .sheet .jobBtn.can{border-color:var(--xp)}
+.detail{width:204px;flex:none;position:sticky;top:0;background:var(--ink);border:2px solid var(--line);padding:11px;display:flex;flex-direction:column;gap:9px;line-height:1.5}
+.detail b{font-weight:normal;font-size:15px;color:var(--gold)} .detail small{color:var(--dim);font-size:11px} .detail .next{color:var(--xp)}
+.detail button{min-height:42px;padding:6px} .detail .main:not(:disabled){border-color:var(--gold);color:var(--gold)}

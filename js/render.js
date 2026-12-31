@@ -1,7 +1,7 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { G } from './game.js';
 import { iso, N, TW, TH } from './world.js';
-import { draw } from './sprites.js';
+import { draw, heroKey } from './sprites.js';
 
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
 export function initRender(canvas, textCanvas) { cv = canvas; ctx = cv.getContext('2d'); tv = textCanvas; tx = tv.getContext('2d'); }
@@ -28,7 +28,11 @@ export function render() {
     if (f.fill) { ctx.globalAlpha = (1 - k) * 0.35; ctx.fillStyle = f.col; ctx.fill(); }
     ctx.globalAlpha = 1;
   }
+  for (const p of G.traps) {   // 바닥의 덫
+    const [x, y] = P(p.x, p.y); ctx.fillStyle = '#1a1420'; ctx.fillRect(x - 6 | 0, y - 3 | 0, 12, 6); ctx.fillStyle = p.arm > 0 ? '#8a7a5a' : p.col; ctx.fillRect(x - 5 | 0, y - 2 | 0, 10, 4); ctx.fillStyle = '#1a1420'; ctx.fillRect(x - 2 | 0, y - 1 | 0, 4, 2);
+  }
   const list = [];
+  for (const p of G.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:skeleton', { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2 }, x, y, p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -20 || x > W + 20 || y < -10 || y > H + 40) continue; const s = w[o.k]; list.push({ d: o.x + o.y, f: () => ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)) }); }
   for (const m of G.mons) {
     const [x, y] = P(m.x, m.y); if (x < -30 || x > W + 30 || y < -10 || y > H + 60) continue;
@@ -39,6 +43,7 @@ export function render() {
       const top = y - (m.kind === 'goblin' ? 21 : 12) * sc - m.fly * sc - 4, bw = 14 * sc;
       ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
       ctx.fillStyle = m.boss ? '#f0c24b' : '#e0524a'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(0, Math.round(bw * m.hp / m.max)), 2);
+      if (m.vuln > 0 || m.dots.length) { ctx.fillStyle = '#b06aff'; ctx.fillRect(Math.round(x + bw / 2 + 1), Math.round(top), 2, 2); }
       if (m.stun > 0) { ctx.fillStyle = '#fff27a'; ctx.fillRect(Math.round(x - 3 + Math.sin(G.time * 10) * 3), Math.round(top - 4), 2, 2); }
     } });
   }
@@ -46,7 +51,9 @@ export function render() {
     const [x, y] = P(h.x, h.y), lunge = h.swing > 0 ? (h.flip ? -2 : 2) : 0;
     shadow(x, y, 10);
     if (h.buffs.length) { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 6); ctx.strokeStyle = '#fff2a8'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); ctx.globalAlpha = 1; }
-    draw(ctx, 'hero:' + G.cls, { back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2 }, x + lunge, y, h.flip);
+    if (h.shield > 0) { ctx.globalAlpha = 0.25; ctx.fillStyle = '#9ac4ff'; ellipse(x, y - 9, 11, 14); ctx.fill(); ctx.globalAlpha = 0.8; ctx.strokeStyle = '#cfe4ff'; ctx.lineWidth = 1; ctx.stroke(); }
+    ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
+    draw(ctx, heroKey(G.cls, G.job), { back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
   } });
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
 
