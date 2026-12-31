@@ -14,7 +14,7 @@ export const DESIGNS = [
   D('#ffc45a', '#f0a02a', '#ff5a2a', '#ffe27a', '#d88a34', '#a04a24', ['#d8501a', '#ff9a2a', '#ffe07a', '#ffffff']),
   D('#5e1838', '#ff6a90', '#ff2a5a', '#ff6a9a', '#5c2444', '#4a1c34', ['#a0103a', '#ff3a6a', '#ff9ab8', '#fff0f4']),
 ];
-const face = (d) => basis(d, norm(add(NV, [.35, .1, 0])));
+export const face = (d) => basis(d, norm(add(NV, [.35, .1, 0])));
 // 칼날의 명암과 가운데 빛줄기
 const edge = (n, h) => q => (n >= 6 && Math.abs(q[0]) < .72 && q[1] < h * .72) || (n === 4 && Math.abs(q[0]) < .6 && Math.abs(q[1]) < h * .5) ? { mat: 'glow', s: .15 } : { y: q[1], s: (Math.abs(q[0]) < .75 && q[1] < h - 4 ? -.27 : q[0] > 0 ? .12 : -.08) - (n === 0 && Math.sin(q[1] * 2.3 + q[0]) > .55 ? .22 : 0) };
 // 손잡이 위의 날밑: c 가운데, w 너비
@@ -28,7 +28,7 @@ function guard(c, w, B, n) {
   if (n === 7) { ell(c, [2, 2, 1.8], I, 'glow'); for (const s of [-1, 1]) { cone(p(s * w * .7, 0), p(s * (w + 2.8), 4.8), 1.3, .2, 'gold'); cone(p(s * w * .7, 0), p(s * (w + 2.6), -2.8), 1.1, .2, 'gold'); } }
 }
 // 칼: h 손 위치, d 방향, L 날 길이, w 날 너비, g 손잡이 길이
-function blade(h, d, L, w, n, g = 4) {
+export function blade(h, d, L, w, n, g = 4) {
   const B = face(d), q = t => add(h, mul(d, t)), side = (t, x) => add(q(t), mul(B[0], x)), wd = w * (n === 0 ? .85 : n >= 6 ? 1.15 : 1);
   cone(q(-g), q(2), .8, .8, 'leather'); ell(q(-g - .8), [1.25, 1.25, 1.25], B, n > 3 ? 'ruby' : 'gold'); guard(q(2.6), wd * 1.5, B, n);
   box(q(3.4 + L / 2), [wd, L / 2, .25], B, .3, 'blade', edge(n, L / 2), n === 5 ? -.16 : .08);
@@ -37,7 +37,7 @@ function blade(h, d, L, w, n, g = 4) {
   if (n === 6) for (const s of [-1, 1]) cone(side(3.4 + L * .12, s * wd * .8), side(3.4 + L * .34, s * (wd + 2.4)), 1.3, .2, 'blade');
   return q(4.6 + L + wd * 1.4);
 }
-const glint = (X, p, n, dz, r = 5) => { if (n >= 5) X.sparks.push([p, dz.spark, n - 3, r, (X.o.ph || 0) + 1]); };   // Elite 이상은 둘레에 빛 조각이 돈다
+export const glint = (X, p, n, dz, r = 5) => { if (n >= 5) X.sparks.push([p, dz.spark, n - 3, r, (X.o.ph || 0) + 1]); };   // Elite 이상은 둘레에 빛 조각이 돈다
 const sword = (L, w) => (X, n, dz) => { X.tip = blade(X.hrT, X.dir, L + (n >= 6 ? 1.5 : 0), w, n); glint(X, mix(X.hrT, X.tip, .7), n, dz, 6); };
 const shield = (r = 1) => (X, n) => {
   const { hl, T, o } = X, F = mm(T, ry(o.back ? .5 : .12)), c = add(hl, ap(F, [.8, -.4, 2])), at = v => add(c, ap(F, v)), W = 5.6 * r, H = (n > 2 ? 7.6 : 7) * r;

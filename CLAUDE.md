@@ -53,6 +53,9 @@
 - 골드의 쓸 곳: 길드 연구소(`LAB`)와 페어리(`FAIRY`, `FAIRIES`). 연구는 `js/guild.js`가 캐릭터와 따로 저장해 모든 캐릭터가 함께 받는다. 페어리는 캐릭터마다 따로 키운다. 등급은 장비와 같은 6단계, 속성은 던전과 같은 6가지.
   페어리의 큰 기술은 `FAIRIES`의 `big`(수치)과 `js/fairy.js`의 `BIG`(규칙), `js/fx.js`의 같은 이름(모양, `n`이 등급)에 있다. 저절로 쓰고, 좋은 때를 `FAIRY.big.late`초까지 기다린다. 보스는 끌려오지 않고 레이드에서는 회복이 준다. 레이드 세기는 `node tools/raid.mjs fairy=속성`으로 확인한다.
   페어리 그림은 `tools/sprites/fairies.mjs`(이름은 `fairy-속성-등급`)이고, 보일 때 하나씩 받는다(`js/sprites.js`의 `getArt`).
+- 새 직업: 자료는 `js/jobs/이름.js`(직업, 스킬, 상점 무기, 장비 이름, 무기 종류, 버프 이름, 아이콘), 스킬 효과는 `js/jobs/이름-fx.js`, 모습과 무기 그림은 `tools/sprites/jobs/이름.mjs`에 모두 적는다. `js/data.js`와 `js/icons.js`가 이 자료를 자기 표에 합친다. 형식은 `js/jobs/index.js`에 있다. 이 직업들의 수치는 `js/jobs/이름.js`에서 고친다.
+  직업 번호는 전사 0, 도적 1, 마법사 2, 성직자 3, 격투가 4, 화공 5, 음유시인 6이고 저장에는 영어 이름(id)이 남는다. 둘 다 바꾸지 않는다. 직업 수를 숫자로 적지 말고 `CLASS_IDS`를 돈다.
+  `js/sheets.js`가 합치다 충돌하면 `node tools/sprites/make.mjs --list`로 다시 쓴다(그림은 그대로). 레이드는 `node tools/raid.mjs team=fighter,thief,mage,cleric`처럼 네 명을 골라 돌린다.
 
 ## 아직 정해지지 않은 것
 
