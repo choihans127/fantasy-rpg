@@ -44,6 +44,14 @@
 .toast{background:linear-gradient(90deg,#0b0d1400,#0b0d14f2 18%,#0b0d14f2 82%,#0b0d1400);border:0;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);padding:12px 56px;font-size:14px;color:var(--gold)}
 .drop{border-width:1px;background:linear-gradient(#171a25f2,#0c0e15f2);padding:7px 22px}
 
+/* 새 버전 알림. 메뉴를 보는 동안에는 가리지 않게 숨긴다 */
+.upd{position:absolute;left:50%;top:60px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border:1px solid var(--gold);background:linear-gradient(#171a25f2,#0c0e15f2);white-space:nowrap;font-size:13px}
+.upd span{margin-right:6px;color:var(--gold);font-family:var(--serif);font-weight:700}
+.upd button{min-height:40px;padding:0 14px;border:0;background:none;color:var(--dim);font-size:13px}
+.upd #updGo{background:var(--goldFill);color:var(--on);font-weight:700;clip-path:var(--cut)} .upd #updGo:disabled{opacity:.5}
+.sheet:not([hidden])~.upd{display:none}
+.start:not([hidden])~.upd{left:auto;right:max(24px,env(safe-area-inset-right));top:10px;transform:none}
+
 /* ----- 메뉴 창: 왼쪽 세로 탭 + 오른쪽 내용. 내용만 스크롤된다 ----- */
 .sheet{background:linear-gradient(90deg,#0004,#000b)}
 .sheet .sheetIn,.sheet.wide .sheetIn{width:min(654px,calc(100% - 100px));flex-direction:row;gap:0;padding:0;overflow:hidden;border:0;border-left:1px solid var(--gold);background:radial-gradient(120% 90% at 60% 0,#232636,var(--ink) 70%);box-shadow:inset 3px 0 0 var(--ink),inset 4px 0 0 #7d623388}
