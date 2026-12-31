@@ -299,6 +299,7 @@ export function auraHits(ctx, x, y, n, max, t, col) {
 export function auraBuff(ctx, x, y, t, col) { g = ctx; const c = tone(col); al(0.75); hoop(x, y, 12, 6, 0.5, c[3]); hoop(x, y, 12, 6, 1, c[5], t * 2 % TAU, t * 2 % TAU + 1); hoop(x, y, 12, 6, 1, c[5], (t * 2 + Math.PI) % TAU, (t * 2 + Math.PI) % TAU + 1); for (let i = 0; i < 6; i++) { const k = (t * 0.8 + i * 0.37) % 1, X = x + Math.cos(i * 2.4) * 11; al(1 - k); g.fillStyle = c[4]; g.fillRect(H(X), H(y - k * 24), 0.5, 3); } al(1); }
 export function marks(ctx, m, x, top, bw, t) {   // 몬스터 머리 위와 몸의 이상 상태
   g = ctx; if (m.stun > 0) for (let i = 0; i < 3; i++) { const a = t * 5 + i / 3 * TAU; star(x + Math.cos(a) * 7, top - 3 + Math.sin(a) * 2.4, 2.5, ZAP[4]); }
+  if (m.paint) for (let i = 0; i < m.paint; i++) { const X = x - 6 + i * 3, c = ['#ff5a7a', '#ffc83a', '#6ad05a', '#3ab8e8', '#c07aff'][i]; disc(X, top + 5, 1.6, INK); disc(X, top + 5, 1.1, c); }   // 쌓인 색
   if (m.vuln > 0) { const X = H(x + bw / 2 + 4); for (let j = 0; j < 3; j++) { line(X - 2 + j * 0.5, top - 1 + j, X + 2 - j * 0.5, top - 1 + j, SHADE[4]); } }
   if (m.weak > 0) { const X = H(x - bw / 2 - 4); line(X, top - 4, X, top, BLOOD[4], 1); for (let j = 0; j < 3; j++) line(X - 2 + j, top + j - 0.5, X + 2 - j, top + j - 0.5, BLOOD[4]); }   // 공격력이 약해짐
 }
