@@ -10,7 +10,9 @@ const gap = () => installed && !document.fullscreenElement && screen.width > scr
 async function enter() { try { await root.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { /* 미지원 */ } }
 async function leave() { try { await document.exitFullscreen(); } catch { /* 이미 나감 */ } }
 
+let ready = false;   // 캐릭터를 바꾸면 initHud가 다시 불리지만 한 번만 건다
 export function initFull(button, row, rowBtn) {
+  if (ready) return; ready = true;
   let armed = true;   // 직접 빠져나오면 앱을 다시 볼 때까지 저절로 채우지 않는다
   const show = () => {
     root.classList.toggle('installed', installed); root.classList.toggle('gap', gap());
