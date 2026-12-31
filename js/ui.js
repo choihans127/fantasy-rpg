@@ -37,6 +37,7 @@ export function initHud({ onReset }) {
   const tab = (name) => { for (const t of TABS) { $('pane' + t).hidden = t !== name; $('tab' + t).setAttribute('aria-pressed', t === name); } $('menu').classList.toggle('wide', name === 'Skill'); menu(); };
   for (const t of TABS) $('tab' + t).onclick = () => tab(t);
   initGear();
+  portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
   $('potHp').onclick = () => useItem('hp'); $('potMp').onclick = () => useItem('mp');
   $('rec').onclick = () => allocateRec();
   // 창 바깥(게임 화면)을 누르면 닫힌다. 창 안에서 누른 채 밖으로 끌고 나온 것은 닫기로 치지 않는다
@@ -65,7 +66,7 @@ export function hud() {
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
   portrait($('face'), heroKey(G.cls, G.job), 'face');
-  $('potHp').innerHTML = `체력<br>${G.bag.hp}`; $('potMp').innerHTML = `마나<br>${G.bag.mp}`; $('potHp').disabled = !G.bag.hp; $('potMp').disabled = !G.bag.mp;
+  for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').disabled = !G.bag.hp; $('potMp').disabled = !G.bag.mp;
   const left = G.pts + G.sp;
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
   $('tabSkill').textContent = canJob() ? '스킬 · 전직!' : G.sp ? `스킬 · 전직 +${G.sp}` : '스킬 · 전직';
