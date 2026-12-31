@@ -6,10 +6,11 @@ import { iconUrl } from './icons.js';
 import { shopItem, shopList, power, traitText } from './items.js';
 import { initGear, gearPane } from './gearui.js';
 import { ask } from './ask.js';
+import { trialPane, trialFrame } from './trialui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const TABS = ['Char', 'Skill', 'Gear', 'Shop'];   // index.html의 tab○○, pane○○
+const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Shop'];   // index.html의 tab○○, pane○○
 let toastT = 0;
 export function toast(msg, sec = 2.2) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000); }
 
@@ -72,10 +73,11 @@ export function initHud({ onReset }) {
 }
 
 // 가끔 바뀌는 것
+export const closeMenu = () => { $('menu').hidden = true; };
 export function hud() {
-  $('nm').textContent = `Lv.${G.lv} ${jobInfo().name}`; $('stage').textContent = stageLabel(G.stage); $('gold').textContent = num(G.gold) + ' G';
-  $('prog').textContent = G.boss ? (G.boss.boss === 2 ? '지역 보스' : '두목 등장') : G.push ? `${G.hunt ? '보스 사냥' : '처치'} ${Math.min(G.kills, KILLS_PER_STAGE)}/${KILLS_PER_STAGE}` : '반복 사냥 중';
-  $('chal').hidden = (G.push && !G.hunt) || !!G.boss; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
+  $('nm').textContent = `Lv.${G.lv} ${jobInfo().name}`; $('stage').textContent = G.run ? G.run.name : stageLabel(G.stage); $('gold').textContent = num(G.gold) + ' G';
+  $('prog').textContent = G.run ? `몬스터 Lv.${G.run.lv}` : G.boss ? (G.boss.boss === 2 ? '지역 보스' : '두목 등장') : G.push ? `${G.hunt ? '보스 사냥' : '처치'} ${Math.min(G.kills, KILLS_PER_STAGE)}/${KILLS_PER_STAGE}` : '반복 사냥 중';
+  $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
   portrait($('face'), heroKey(G.cls, G.job, G.adv), 'face');
@@ -93,6 +95,7 @@ export function frame() {
   $('hpt').textContent = `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}` : ''}`; $('mpt').textContent = `${Math.floor(h.mp)}/${Math.round(mmp)}`;
   $('xp').style.width = G.exp / expNeed(G.lv) * 100 + '%';
   if (G.boss) $('bosshp').style.width = Math.max(0, G.boss.hp / G.boss.max * 100) + '%';
+  trialFrame();
   const sec = (b, t) => { const e = b.querySelector('em'), v = t > 0 ? String(Math.ceil(t)) : ''; if (e.textContent !== v) e.textContent = v; };
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
   for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); sec(b, s ? G.cd[s.id] : 0); b.querySelector('u').style.height = s ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < s.mp); b.classList.toggle('chain', linked(s)); }
@@ -196,6 +199,7 @@ function menu() {
   if (!$('paneShop').hidden) return shop();
   if (!$('paneGear').hidden) return gearPane();
   if (!$('paneSkill').hidden) return skillPane();
+  if (!$('paneTrial').hidden) return trialPane();
   charPane();
 }
 /* ----- 능력치: 먼저 나눠 보고 "적용"을 눌러야 찍힌다 ----- */
