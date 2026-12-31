@@ -125,6 +125,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .gt em{font-style:normal;font-size:11px;color:var(--g);flex:none}
 .gn{font-weight:normal;color:var(--g)}
 .gear small{font-size:11px;color:var(--text)} .gear .op{color:var(--dim);word-break:keep-all}
+.gear .sp,.drop .sp{color:var(--g);word-break:keep-all}
 .gear .up{font-style:normal;color:var(--xp)}
 .gb{display:flex;gap:6px;margin-top:2px} .gb button{flex:1;padding:7px 4px}
 .rates small{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;flex:1;max-width:none} .rates span{flex:none} .rates b{font-weight:normal}
