@@ -191,7 +191,8 @@
 .list div.useRow{display:flex;flex-direction:column;gap:3px} .useRow span{display:flex;justify-content:space-between} .useRow span b{color:var(--gold);font-weight:600;font-size:12px} .useRow small{text-align:left;max-width:none}
 .list .useRow .gb{padding:4px 0 0;background:none;border:0;gap:6px} .sheet .useRow .gb button:not(:disabled){color:var(--gold)}
 /* 도전 탭과 탑·던전 표시줄 */
-#tSeg button{flex:1;min-height:42px}
+#tSeg button,#growSeg button{flex:1;min-height:42px}
+#tSeg,#growSeg{position:sticky;top:-10px;z-index:3;margin:-10px 0 0;padding:10px 0 6px;background:#1b1e2b}   /* 아래로 넘겨도 다른 창으로 바로 갈 수 있게 */
 .tTop{display:grid;grid-template-columns:88px 1fr 128px;gap:12px;align-items:center;padding:10px 12px;background:linear-gradient(90deg,#e3c27a26,#e3c27a05);border-bottom:1px solid var(--bronze)}
 .tTop small{display:block;color:var(--dim);line-height:1.5;word-break:keep-all} .tTop b{font-family:var(--serif)} .tTop>div>b{font-size:20px;color:var(--gold)} .tTop small b{font-family:var(--font);font-weight:600}
 .sheet .tGo{min-height:52px;padding:0 8px;font-family:var(--serif);font-weight:700;font-size:15px;clip-path:var(--cut)} .sheet .tGo:not(:disabled){background:var(--goldFill);color:var(--on);border:0}
@@ -249,7 +250,7 @@
 .sheet .lootBtn{min-height:44px;padding:0 8px;font-size:12px;color:var(--gold)} .list div.shop:has(.lootBtn){grid-template-columns:1fr auto auto} .list div.shop .lootBtn{min-width:58px;grid-column:2} .list div.shop .lootBtn+button{grid-column:3} .dg .lootBtn{grid-column:1} .dg .lootBtn+.tGo{grid-column:2}
 .tTop .tBtns{display:grid;gap:6px}
 /* 길드 탭: 연구소, 페어리 */
-#uSeg button{flex:1;min-height:42px} .sheet h3 .uGold{float:right;font:600 13px var(--font);color:var(--text);font-variant-numeric:tabular-nums}
+.sheet h3 .uGold{float:right;font:600 13px var(--font);color:var(--text);font-variant-numeric:tabular-nums}
 .labs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .lab{display:grid;grid-template-columns:1fr 96px;gap:3px 8px;align-items:center;padding:8px 8px 8px 12px;background:linear-gradient(90deg,#e3c27a1a,#e3c27a05);border-bottom:1px solid var(--rule)}
 .lab b{font-family:var(--serif);font-size:14px} .lab b i{font:400 12px var(--font);color:var(--dim);margin-left:8px} .lab small{white-space:nowrap;color:var(--dim);font-size:12px} .lab em{font-style:normal;font-weight:600;color:var(--good)}

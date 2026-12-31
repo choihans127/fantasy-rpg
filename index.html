@@ -57,8 +57,9 @@
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabGuild" aria-pressed="false">길드</button><button id="tabShop" aria-pressed="false">상점 · 가방</button><button id="tabSet" aria-pressed="false">설정</button></div></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabGrow" aria-pressed="true">성장</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabShop" aria-pressed="false">상점</button><button id="tabSet" aria-pressed="false">설정</button></div></div>
       <div class="pane" id="paneChar">
+        <div class="segs" id="growSeg"><button data-v="Char">능력치</button><button data-v="Gear">장비</button><button data-v="Elem">속성</button><button data-v="Fairy">페어리</button><button data-v="Lab">연구소</button></div>
         <div class="cGrid">
           <div class="cL"><div class="stats" id="stats"></div></div>
           <div class="cR"><div class="cHead"><h3 id="ptsLabel">능력치</h3><button id="rec">추천대로 나누기</button><button id="ptNo" hidden>취소</button><button id="ptOk" hidden>적용</button></div><div class="ups" id="ups"></div></div>
@@ -81,11 +82,9 @@
         <div class="gView" id="tHunt"></div>
         <div class="gView" id="tRaid" hidden></div>
       </div>
-      <div class="pane" id="paneGuild" hidden>
-        <div class="segs" id="uSeg"><button data-v="Lab">길드 연구소</button><button data-v="Fairy">페어리</button></div>
-        <div class="gView" id="uLab"></div>
-        <div class="gView" id="uFairy"></div>
-      </div>
+      <div class="pane" id="paneElem" hidden><div class="gView" id="gElem"></div></div>
+      <div class="pane" id="paneFairy" hidden><div class="gView" id="gFairy"></div></div>
+      <div class="pane" id="paneLab" hidden><div class="gView" id="gLab"></div></div>
       <div class="pane" id="paneShop" hidden>
         <div class="purse" id="purse"></div>
         <h3>물약 · 주문서</h3><div class="list" id="shopU"></div>

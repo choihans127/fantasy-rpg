@@ -9,12 +9,17 @@ import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
 import { slotNow } from './save.js';
 import { partyFrame } from './raidui.js';
-import { initGuild, guildPane, resetGuild, showOn } from './guildui.js';
+import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
+import { elemPane } from './dungeonui.js';
 import { trialPane, trialFrame } from './trialui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Guild', 'Shop', 'Set'];   // index.html의 tab○○, pane○○
+// 왼쪽 탭과 그 안의 창. 강해지는 것은 성장, 던전류는 도전(js/trialui.js)에 모은다. 새 창은 index.html의 growSeg와 pane○○, 아래 PANES에 더한다
+const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab'], Skill: ['Skill'], Trial: ['Trial'], Shop: ['Shop'], Set: ['Set'] };
+const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Skill: () => skillPane(), Trial: () => trialPane(), Shop: () => shop(), Set: () => {} };
+const lastIn = {};     // 묶음마다 마지막에 본 창
+let shown = 'Char';    // 지금 보이는 창
 let toastT = 0;
 export function toast(msg, sec = 2.2) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000); }
 
@@ -72,10 +77,18 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   $('fsBtn').onclick = async () => {   // 전체화면 + 가로 고정 (지원하지 않는 환경에서는 조용히 넘어간다)
     try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch { /* 미지원 */ }
   };
-  const tab = (name) => { place = ''; for (const t of TABS) { $('pane' + t).hidden = t !== name; $('tab' + t).setAttribute('aria-pressed', t === name); } showOn(); menu(); };
-  for (const t of TABS) $('tab' + t).onclick = () => tab(t);
+  const tab = (name) => {   // name: 창 이름 또는 묶음 이름(마지막에 본 창을 연다)
+    if (GROUPS[name]) name = lastIn[name] || GROUPS[name][0];
+    const group = Object.keys(GROUPS).find(k => GROUPS[k].includes(name)); lastIn[group] = shown = name; place = '';
+    for (const p in PANES) $('pane' + p).hidden = p !== name;
+    for (const g in GROUPS) $('tab' + g).setAttribute('aria-pressed', g === group);
+    if (group === 'Grow') { $('pane' + name).prepend($('growSeg')); for (const b of $('growSeg').children) b.setAttribute('aria-pressed', b.dataset.v === name); }
+    showOn(); menu();
+  };
+  for (const g in GROUPS) $('tab' + g).onclick = () => tab(g);
+  for (const b of $('growSeg').children) b.onclick = () => tab(b.dataset.v);
   openTab = (name, view) => { if (G.party) return; $('menu').hidden = false; tab(name); if (view) trialPane(view); };
-  initGear(); initLoot(); initGuild();
+  initGear(); initLoot();
   portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
   for (const [b, k] of [['potHp', 'hp'], ['potMp', 'mp']]) $(b).onclick = () => { if (!useItem(k)) tip(potWhy(k)); };
   document.querySelectorAll('.sk .ic,.pots .ic').forEach(x => x.append(document.createElement('em')));   // 남은 초
@@ -116,7 +129,7 @@ export function hud() {
   const left = G.pts + G.sp; seen = Math.min(seen, left);
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
   $('tabSkill').textContent = canJob() ? '스킬 · 전직!' : G.sp ? `스킬 · 전직 +${G.sp}` : '스킬 · 전직';
-  $('tabChar').textContent = G.pts ? `캐릭터 +${G.pts}` : '캐릭터';
+  $('tabGrow').textContent = G.pts ? `성장 +${G.pts}` : '성장'; $('growSeg').firstElementChild.textContent = G.pts ? `능력치 +${G.pts}` : '능력치';
   if (!$('menu').hidden) { if (held) dirty = true; else menu(); }
 }
 let xpLv = 0;
@@ -239,13 +252,7 @@ function skillPane() {
   }
 }
 function menu() {
-  dirty = false;
-  if (!$('paneShop').hidden) return shop();
-  if (!$('paneGear').hidden) return gearPane();
-  if (!$('paneSkill').hidden) return skillPane();
-  if (!$('paneTrial').hidden) return trialPane();
-  if (!$('paneGuild').hidden) return guildPane();
-  charPane();
+  dirty = false; PANES[shown]();
 }
 /* ----- 능력치: 먼저 나눠 보고 "적용"을 눌러야 찍힌다 ----- */
 let draft = {};   // 아직 적용하지 않은 포인트

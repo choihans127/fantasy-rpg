@@ -1,4 +1,4 @@
-// "길드" 탭: 길드 연구소와 페어리. 규칙은 game.js의 research와 js/fairy.js, 수치는 data.js의 LAB·FAIRY·FAIRIES
+// "성장" 탭의 연구소와 페어리. 규칙은 game.js의 research와 js/fairy.js, 수치는 data.js의 LAB·FAIRY·FAIRIES
 import { G, research } from './game.js';
 import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, REGIONS, REGION_EL, fairyName, fairyMul } from './data.js';
 import { labLv, labCost } from './guild.js';
@@ -9,25 +9,19 @@ import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString(), pc = (v) => +(v * 100).toFixed(1);
-const VIEWS = { Lab: labPane, Fairy: fairyPane };
-let view = 'Lab', pick = 'fire';
+let pick = 'fire';
 const node = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const btn = (html, can, fn, cls = '') => { const b = node('button', cls, html); b.disabled = !can; b.onclick = () => { if (fn() !== false) save(G); }; return b; };   // 골드를 쓰면 바로 저장한다. 길드 연구는 따로 저장되어 어긋나면 안 된다
 
-export function initGuild() { for (const b of $('uSeg').children) b.onclick = () => { view = b.dataset.v; showOn(); guildPane(); $('paneGuild').scrollTop = 0; }; }
 export const showOn = () => { if (G.fairy.on) pick = G.fairy.on; };   // 창을 열 때는 데리고 다니는 페어리부터 보인다
-export const resetGuild = () => { view = 'Lab'; pick = 'fire'; };   // 캐릭터를 바꿀 때
-export function guildPane() {
-  for (const b of $('uSeg').children) { const on = b.dataset.v === view; b.setAttribute('aria-pressed', on); $('u' + b.dataset.v).hidden = !on; }
-  VIEWS[view]($('u' + view));
-}
+export const resetGuild = () => { pick = 'fire'; };   // 캐릭터를 바꿀 때
 // 가진 골드만 바뀌면 다시 그리지 않고 숫자와 버튼만 고친다. 사냥 중에는 골드가 계속 바뀐다
 const purse = (box) => { box.querySelector('.uGold').textContent = num(G.gold) + ' G'; for (const b of box.querySelectorAll('[data-g]')) b.disabled = G.gold < +b.dataset.g || !!b.dataset.no; };
 const pay = (b, gold, no) => { b.dataset.g = gold; if (no) b.dataset.no = 1; return b; };
 
 /* ----- 연구소 ----- */
 let labKey = '';
-function labPane(box) {
+export function labPane(box) {
   const key = LAB.list.map(r => labLv(r.id)).join(); if (key === labKey && box.firstChild) return purse(box); labKey = key;
   const list = node('div', 'labs');
   for (const r of LAB.list) {
@@ -43,7 +37,7 @@ const face = (cv, id, g, dim) => { cv.width = 48; cv.height = 42; const key = `f
 const help = (id, g) => FAIRIES[id].text.replace('#', id === 'wind' || id === 'earth' ? FAIRIES[id].v[g] : pc(FAIRIES[id].v[g]));
 const el = (id) => `<b style="color:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
 let fairyKey = '';
-function fairyPane(box) {
+export function fairyPane(box) {
   const key = JSON.stringify([pick, G.fairy, G.gem, fairyOpen()]); if (key === fairyKey && box.firstChild) return purse(box); fairyKey = key;
   const row = node('div', 'fRow'), foe = Object.keys(ELEMENTS).find(k => ELEMENTS[k].weak === pick);
   for (const id in ELEMENTS) {
