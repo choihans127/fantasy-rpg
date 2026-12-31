@@ -1,6 +1,6 @@
 // 각인석의 자료. 직업 계열(CLASSES의 id)마다 8종: 스킬이 생기는 돌 4, 효과가 붙는 돌 4. 같은 계열의 두 갈래는 같은 돌을 쓴다
-// 자료만 두고 다른 모듈을 불러오지 않는다. 칸과 강화의 수치는 data.js의 RUNE, 규칙은 rune.js, 모양은 runes-fx.js, 화면은 runeui.js
-//   skill  각인 스킬: CLASSES의 스킬과 같은 모양이고 스킬 칸에 들어간다. 각인석 레벨이 스킬 레벨이라 3·5레벨에 up이 열린다. 이름은 runes-fx.js의 모양 이름과 같다
+// 자료만 두고 다른 모듈을 불러오지 않는다. 칸과 강화의 수치는 data.js의 RUNE, 규칙은 rune.js, 모양은 fine/runes.js, 화면은 runeui.js
+//   skill  각인 스킬: CLASSES의 스킬과 같은 모양이고 스킬 칸에 들어간다. 각인석 레벨이 스킬 레벨이라 3·5레벨에 up이 열린다. 이름은 fine/runes.js의 모양 이름과 같다
 //   mods   각인 효과: [능력치, 방식, 1레벨의 값, 레벨마다 더하는 값]. text의 {0}은 mods의 첫째 값(%)
 //   buff   버프로 쓰거나 방어력을 올리는 스킬의 두 글자 이름(BUFF_SHORT)
 //   icon   아이콘(js/icons.js의 ICONS와 같은 모양)

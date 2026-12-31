@@ -12,7 +12,7 @@ import { lookOf } from './items.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
 let inked = true;   // 글자용 캔버스에 지울 것이 있는지
-let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
+let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0, lowX = 0, lowY = 0, highX = 0, highY = 0, seen = null;
 export function initRender(canvas, textCanvas) { cv = canvas; ctx = cv.getContext('2d'); tv = textCanvas; tx = tv.getContext('2d'); }
 export function resize(cssW, cssH) {
   SC = Math.max(2, Math.round(Math.min(cssW, cssH) / 200)); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
@@ -62,11 +62,12 @@ export function render() {
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
 
-  const UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y); drawFx(part === 'dn' ? low : high, f, part, x, y, UNIT); };
-  fxFrame(G.time); for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
-  for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
-  for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
-  low.flush(ctx);
+  let turn = fxFrame(G.time); if (seen !== w) { seen = w; turn = 0; }   // 찍지 않는 판은 지난번 그림을 화면이 움직인 만큼 밀어 쓴다
+  const lowOn = turn !== 2, highOn = turn !== 1, UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y), dn = part === 'dn'; drawFx((dn ? lowOn : highOn) ? dn ? low : high : null, f, part, x, y, UNIT); };
+  for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
+  if (lowOn) for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
+  if (lowOn) for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
+  if (lowOn) { low.flush(ctx); lowX = camX; lowY = camY; } else low.again(ctx, lowX - camX, lowY - camY);
   const list = [];
   for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
   for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y - (p.fly || 0), p.flip); } });
@@ -123,10 +124,10 @@ export function render() {
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
 
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'up');
-  for (const s of G.shots) { const [x, y] = P(s.x, s.y, 11), [x2, y2] = P(s.t.x, s.t.y, 9); drawShot(high, s, x, y, x2, y2, G.time); }
-  for (const z of G.zones) if (z.fall) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); drawFall(high, x, y, z.col, z.src.def2?.fire); }
-  for (const f of G.fx) if (f.t === 'line') { const [x, y] = P(f.x, f.y, 11), [x2, y2] = P(f.x2, f.y2, 9); drawLink(high, f, x, y, x2, y2); }
-  high.flush(ctx);
+  if (highOn) for (const s of G.shots) { const [x, y] = P(s.x, s.y, 11), [x2, y2] = P(s.t.x, s.t.y, 9); drawShot(high, s, x, y, x2, y2, G.time); }
+  if (highOn) for (const z of G.zones) if (z.fall) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); drawFall(high, x, y, z.col, z.src.def2?.fire, G.time); }
+  if (highOn) for (const f of G.fx) if (f.t === 'line') { const [x, y] = P(f.x, f.y, 11), [x2, y2] = P(f.x2, f.y2, 9); drawLink(high, f, x, y, x2, y2); }
+  if (highOn) { high.flush(ctx); highX = camX; highY = camY; } else high.again(ctx, highX - camX, highY - camY);
   if (inked) tx.clearRect(0, 0, tv.width, tv.height); inked = false; tx.textAlign = 'center'; tx.lineJoin = 'round';
   for (const C of team()) {   // 칭호: 캐릭터 머리 위
     const s = !C.hero.dead && titleOf(C); if (!s) continue; inked = true; const [x, y] = P(C.hero.x, C.hero.y), q = SC * DPR; tx.font = `${11 * DPR}px Galmuri11, monospace`; tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.fillStyle = '#ffd36a'; tx.globalAlpha = C.hero.stealth > 0 ? 0.5 : 1;

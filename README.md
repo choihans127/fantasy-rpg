@@ -81,7 +81,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/render.js` | 화면 그리기 |
 | `js/sprites.js` | 그림 공급. `registerSheet`로 그림 파일 교체 가능 |
 | `js/sheets.js` | 그림 파일 목록. `tools/sprites/make.mjs`가 만든다 |
-| `js/fx.js` | 효과를 그리는 붓과 함수, 보스 기술·페어리·권능석의 효과 |
+| `js/fx.js` | 효과를 그리는 붓과 함수, 몸에 붙는 상태와 바닥 경고 |
 | `js/fx-fine.js`, `js/fine/` | 스킬 효과 그림. 직업마다 한 파일, 모두가 함께 쓰는 것은 `common.js`, 그리는 부품은 `kit.js` |
 | `js/dots.js` | 스킬 효과를 메모리에 모아 찍어 한 장으로 옮기는 판(빠르게 그리기) |
 | `js/fps.js` | fps 표시와 "가벼운 효과"(설정에서 켜고 끔) |
@@ -97,7 +97,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `css/theme.css` | 금장 판타지 디자인(색, 글꼴, 테두리, 창 배치). `style.css` 위에 덮어쓴다 |
 | `css/scale.css` | 글씨와 화면 요소의 전체 크기(`--ui`). 게임 그림 크기는 바뀌지 않는다 |
 | `js/guild.js`, `js/guildui.js` | 길드 연구 저장(캐릭터와 따로), 성장 탭의 연구소와 페어리 화면 |
-| `js/runes.js`, `js/runes-fx.js` | 계열마다의 각인석 자료와 각인 스킬의 그림 |
+| `js/runes.js`, `js/fine/runes.js` | 계열마다의 각인석 자료와 각인석 효과의 그림 |
 | `js/rune.js`, `js/runeui.js` | 각인석의 규칙(모으기, 강화, 조각)과 스킬 탭의 각인석 화면 |
 | `js/codex.js`, `js/codexui.js` | 몬스터 도감의 처치 수 저장(캐릭터와 따로)과 효과, 성장 탭의 도감 화면 |
 | `js/fairy.js` | 페어리 부르기·키우기, 따라다니며 돕기 |
