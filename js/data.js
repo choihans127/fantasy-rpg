@@ -132,3 +132,54 @@ export const SHOP = {
     defS: { name: '수호의 주문서', desc: '60초 동안 방어력 40% 상승', price: 80, buff: { def: 0.4 } },
   },
 };
+
+/* ===== 장비 등급, 보스, 드롭 ===== */
+// mul: 기본 수치 배율, opts: 추가 옵션 개수, sell: 판매가 배율
+export const GRADES = [
+  { id: 'normal', name: 'Normal', col: '#cfc9ba', mul: 1, opts: 0, sell: 1, pre: '평범한' },
+  { id: 'rare', name: 'Rare', col: '#5fb0ff', mul: 1.15, opts: 1, sell: 2, pre: '빛나는' },
+  { id: 'epic', name: 'Epic', col: '#bd84ff', mul: 1.3, opts: 2, sell: 4, pre: '영웅의' },
+  { id: 'elite', name: 'Elite', col: '#3fe0a8', mul: 1.5, opts: 3, sell: 8, pre: '맹세의' },
+  { id: 'legendary', name: 'Legendary', col: '#ffae3a', mul: 1.7, opts: 4, sell: 20 },   // 이름 앞에 보스의 이름표가 붙는다
+  { id: 'mythic', name: 'Mythic', col: '#ff4f7a', mul: 2, opts: 5, sell: 60 },           // 직업별 고유 이름과 전용 이펙트
+];
+export const MYTHIC = 5;
+// 장비 기본 수치(Normal 기준). 상점 장비와 비슷한 선에 맞춘다.
+export const GEAR = {
+  weapon: { base: (lv) => ({ atk: 3 + 1.4 * lv }), k: { warrior: 1, thief: 0.93, mage: 1.15, cleric: 0.9 } },
+  armor: { base: (lv) => ({ def: 1.5 + 0.7 * lv, hp: 12 + 8 * lv }) },
+  sell: (lv) => 10 + 4 * lv,
+  bagMax: 30,
+};
+export const GEAR_NAME = {
+  warrior: { weapon: '대검', armor: '판금 갑옷', myth: ['여명을 가른 대검', '무너지지 않는 성벽'] },
+  thief: { weapon: '단검', armor: '가죽 갑옷', myth: ['달 없는 밤의 송곳니', '그늘을 입은 자'] },
+  mage: { weapon: '지팡이', armor: '로브', myth: ['별의 심장', '일곱 하늘의 로브'] },
+  cleric: { weapon: '철퇴', armor: '제의', myth: ['첫 기도의 종', '꺼지지 않는 성의'] },
+};
+// 추가 옵션: [수치 이름, 표시, 최소, 최대, 방식]. 같은 옵션은 한 장비에 한 번만 붙는다.
+export const OPTS = [
+  ['atk', '공격력', 0.03, 0.06, 'pct'], ['def', '방어력', 0.04, 0.09, 'pct'], ['hp', '최대 체력', 0.04, 0.08, 'pct'],
+  ['mp', '최대 마나', 0.05, 0.12, 'pct'], ['crit', '치명타 확률', 0.01, 0.03, 'flat'], ['aspd', '공격 간격', -0.05, -0.02, 'pct'],
+];
+// 드롭: chance 확률로 하나가 나오고, 등급은 weights 비율(Normal → Mythic)로 정한다.
+export const DROPS = {
+  mini: { chance: 0.3, weights: [50, 33, 13, 3.4, 0.5, 0.1] },   // 매 단계 두목
+  boss: { chance: 0.75, weights: [0, 58, 27, 11, 3.4, 0.6] },    // 5단계마다 나오는 지역 보스
+};
+export const BOSS_EVERY = 5;
+// 두목·보스 배율. hit: 근접 공격이 닿는 거리(칸), size: 그림 크기
+export const BOSS_STAT = {
+  mini: { hp: 8, atk: 1.7, exp: 6, gold: 10, hit: 1.5, size: 2 },
+  boss: { hp: 12, atk: 1.8, exp: 12, gold: 25, hit: 1.9, size: 3 },
+};
+// 지역 보스(REGIONS와 같은 순서). skills는 번갈아 쓴다. 바닥에 표시된 원을 벗어나면 피해를 받지 않는다.
+//  slam: 자기 주변 내려찍기 / leap: 내 자리로 뛰어들기 / rain: 내 주변 n곳에 떨어뜨리기 / summon: 부하 n마리
+export const BOSSES = [
+  { name: '늪을 삼킨 왕슬라임', tag: '늪왕의', kind: 'slime', tint: '#3fbf8a', col: '#6ae8a8', cd: 5, skills: [{ t: 'slam', r: 2.6, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] },
+  { name: '숲그늘 대족장', tag: '숲그늘의', kind: 'goblin', tint: '#9a5ad0', col: '#c88aff', cd: 4.5, skills: [{ t: 'leap', r: 1.8, wait: 1.0, mul: 1.6 }, { t: 'slam', r: 2.4, wait: 1.1, mul: 1.5 }] },
+  { name: '잿불 날개', tag: '잿불의', kind: 'bat', tint: '#e0482a', col: '#ff8a3a', cd: 4.5, skills: [{ t: 'rain', n: 4, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'leap', r: 1.6, wait: 0.9, mul: 1.6 }] },
+  { name: '서리 군주', tag: '서리왕의', kind: 'goblin', tint: '#8ad8f0', col: '#bfe8ff', cd: 4, skills: [{ t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'slam', r: 2.8, wait: 1.2, mul: 1.7 }, { t: 'summon', n: 2 }] },
+];
+export const isBossStage = (stage) => stage % BOSS_EVERY === 0;
+export const bossOf = (stage) => BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length];

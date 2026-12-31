@@ -1,6 +1,7 @@
 import { G, start, update, offlineReward } from './game.js';
 import { initRender, resize, render } from './render.js';
 import { startScreen, initHud, hud, frame, toast } from './ui.js';
+import { showDrop } from './gearui.js';
 import { load, save, wipe } from './save.js';
 
 const app = document.getElementById('app');
@@ -22,8 +23,9 @@ function loop(t) {
   if (G.events.length) {
     for (const e of G.events) {
       if (e.type === 'dead') toast('쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.4);
-      if (e.type === 'clear') toast('단계 돌파!', 1.2);
-      if (e.type === 'boss') toast('두목 등장', 1.2);
+      if (e.type === 'clear') toast(e.hunt ? '보스 처치!' : '단계 돌파!', 1.2);
+      if (e.type === 'drop') { showDrop(e.item, e.note); save(G); }
+      if (e.type === 'boss') toast(e.big ? `지역 보스\n${e.name}` : '두목 등장', e.big ? 2 : 1.2);
     }
     G.events.length = 0; hud();
   }
@@ -35,4 +37,4 @@ addEventListener('pagehide', () => { if (running) save(G); });
 
 const s = load();
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000);
-else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: -1, armor: -1 }, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 } }, 0));
+else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 } }, 0));

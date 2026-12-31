@@ -39,11 +39,13 @@
     <div class="xp"><i id="xp"></i></div>
   </div>
 
+  <div class="flash" id="flash" hidden></div>
   <div class="toast" id="toast" hidden></div>
+  <div class="drop" id="drop" hidden></div>
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div><button id="menuClose">닫기</button></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div><button id="menuClose">닫기</button></div>
       <div class="pane" id="paneChar">
       <div class="stats" id="stats"></div>
       <h3 id="ptsLabel">능력치</h3>
@@ -54,6 +56,13 @@
       <h3>전직</h3>
       <div class="list" id="tree"></div>
       <button class="danger" id="reset">처음부터 다시 시작</button>
+      </div>
+      <div class="pane" id="paneGear" hidden>
+        <h3>착용 중</h3><div class="gears" id="worn"></div>
+        <h3 id="invLabel">가방</h3><div class="gears" id="inv"></div>
+        <button id="sellWeak">약한 장비 팔기 (Epic 이하)</button>
+        <h3>보스 사냥</h3><div class="list" id="huntList"></div>
+        <h3>장비가 나올 확률</h3><div class="list rates" id="rates"></div>
       </div>
       <div class="pane" id="paneShop" hidden>
         <div class="purse" id="purse"></div>
