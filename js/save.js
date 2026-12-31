@@ -1,5 +1,5 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay } from './data.js';
+import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay } from './data.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
 export const VERSION = 19;
@@ -82,9 +82,11 @@ export function upgrade(s) { for (let v = s.v || 1; v < VERSION; v++) s = MIGRAT
 export function load(i = slot) {
   try {
     const s = JSON.parse(localStorage.getItem(keyOf(i)));
-    return s && s.cls ? upgrade(s) : null;
+    return s && CLASSES[s.cls] ? upgrade(s) : null;
   } catch { return null; }
 }
+// 이 버전에 없는 직업이나 더 새로운 형식의 캐릭터가 든 칸. 비어 보이지만 덮어쓰면 안 된다(업데이트가 덜 된 채로 켰을 때)
+export function newer(i) { try { const s = JSON.parse(localStorage.getItem(keyOf(i))); return !!s?.cls && !CLASSES[s.cls]; } catch { return false; } }
 export const onSave = [];   // 캐릭터와 함께 저장할 공용 기록의 저장 함수
 export function save(G) {
   if (G.party) return;   // 레이드 중에는 G에 다른 캐릭터가 들어 있을 수 있다

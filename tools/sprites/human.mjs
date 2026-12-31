@@ -98,7 +98,7 @@ export const rusty = (X) => { const { sp, B } = X; cone(sp(-3), sp(1.6), .75, .7
 
 /* ----- 자세 ----- */
 export const FRONT = .74, BACK = PI - .74;
-const HOLD = {   // 무기별로 손의 위치와 방향: i=서기, w=걷기에서 덧붙는 값
+export const HOLD = {   // 무기별로 손의 위치와 방향: i=서기, w=걷기에서 덧붙는 값
   sword: { hr: [-7.4, 1.4, 3], hl: [6.6, 1.2, 1.8], blade: [-.8, -.2, .35], bk: { blade: [-.8, -.12, .25] } },
   guard: { hr: [-7.4, 1.4, 3], hl: [5.4, 3.4, 4.4], blade: [-.8, -.2, .35], bk: { blade: [-.8, -.12, .25] }, fixL: 1 },
   daggers: { hr: [-7.6, 2.4, 2.6], hl: [6.8, 2.2, 3.4], blade: [-.75, -.45, .3], bk: { blade: [-.85, .1, .3], blade2: [.8, -.2, .2] } },
@@ -111,7 +111,7 @@ const walk = (i, h) => { const a = i / 8 * PI * 2, s = Math.sin(a), c = Math.cos
   return { hip: [0, 12.7 + Math.abs(c) - .3, 0], twist: -s * .2, lean: .14, hy: -.42, hp: .02, fl: L, fr: R, hr: add(h.hr, [.2, .6 + Math.abs(s) * .4, -1.2 + s * 1.5]), hl: h.fixL ? add(h.hl, [0, .4, 0]) : [6.2, 2.6, 1.2 - s * 3.6], blade: add(h.blade, [0, .06, -.4 + s * .08]), blade2: h.blade2, cape: [s * .8, 4 + c * .8, -5 - Math.abs(c)], bow: .1, ph: a, sway: s * 1.4, flut: 2 + c * 1.4 }; };
 const LEG = [{ hip: [0, 12.4, -.8], twist: -.5, lean: -.04, hy: 0, fl: [2.4, 0, 2.8], fr: [-3, 0, -2.8], cape: [1, .5, -1], sway: -.5, flut: 0 }, { hip: [0, 13, 0], twist: -.35, lean: -.12, hy: -.1, fl: [2.4, 0, 3.4], fr: [-2.8, 0, -3], cape: [0, .5, -3], sway: -.8, flut: -.5, shout: 1 }, { hip: [0, 11.7, 2.4], twist: .2, lean: .22, hy: -.5, hp: -.08, fl: [2.6, 0, 5.4], fr: [-2.8, 0, -3.6], cape: [0, 6, -7], bow: -.5, sway: 1, flut: 4, shout: 1 }, { hip: [0, 11.4, 2.6], twist: .35, lean: .26, hy: -.6, hp: -.08, fl: [2.6, 0, 5.4], fr: [-2.8, 0, -3.8], cape: [0, 5, -6], bow: 0, sway: .8, flut: 3, shout: 1 }, { hip: [0, 12.3, 1.2], twist: .1, lean: .12, hy: -.48, fl: [2.6, 0, 4], fr: [-2.8, 0, -2.6], cape: [0, 2, -3], sway: .3, flut: 1.5 }];
 const HL = [[6, 3, 4], [6.4, 4, 4], [5.4, 3.4, 3], [6, 3, 2], [6.4, 2, 2]];
-const ATK = {
+export const ATK = {
   slash: { f: [{ hr: [-7.6, 9.2, 3], blade: [-.6, .8, -.35] }, { hr: [-8.4, 13, 2.6], blade: [-.25, .95, -.5] }, { hr: [-1.6, 4.4, 7.6], blade: [.25, 0, 1] }, { hr: [-.4, 2.6, 7.2], blade: [.55, -.35, .8] }, { hr: [-3.4, 2.8, 6.6], blade: [.1, -.15, .95] }],
     b: [{ blade: [.3, .85, -.35] }, { blade: [.35, .95, -.2] }, { hr: [-6.4, 5.4, 5.6], hy: .1, blade: [-.75, .1, .6] }, { hr: [-6.4, 3.4, 5.2], hy: .1, blade: [-.85, -.3, .45] }, { hr: [-6.4, 3, 5], hy: .1, blade: [-.8, .3, .4] }], trail: 1 },
   stab: { f: [{ hr: [-8, 7, -1], blade: [-.7, .5, -.4] }, { hr: [-8.4, 9, 1], blade: [-.5, .9, .2] }, { hr: [-1, 5.4, 8.4], blade: [.45, -.1, .9], blade2: [.7, -.3, -.4] }, { hr: [0, 3.4, 8], blade: [.7, -.4, .6], blade2: [.5, .7, .4] }, { hr: [-4, 3, 6], blade: [-.1, -.3, .9] }],

@@ -41,12 +41,12 @@ let seen = 0;                      // 메뉴를 마지막으로 열었을 때 �
 export function startScreen(onPick, onBack, onImport) {   // onBack: 다른 캐릭터가 있을 때만 준다. 없으면 그 자리에 불러오기를 둔다(새 휴대폰, 데이터를 지운 뒤)
   $('startLoad').hidden = !!onBack; $('startLoad').onclick = onImport;
   $('back').hidden = !onBack; $('back').onclick = () => { $('start').hidden = true; onBack(); };
-  let pick = null; $('start').hidden = false; $('cards').innerHTML = '';
+  let pick = null; $('start').hidden = false; $('about').textContent = '직업을 누르면 설명이 나옵니다.'; $('cards').innerHTML = '';
   for (const id of CLASS_IDS) {
     const c = CLASSES[id], b = document.createElement('button'); b.className = 'card'; b.setAttribute('aria-pressed', 'false');
     const cv = document.createElement('canvas'); portrait(cv, 'hero:' + id, 'full', 1);
-    b.append(cv); b.insertAdjacentHTML('beforeend', `<b>${c.name}</b><em>${c.role}</em><small>${c.desc}</small><small>전직 ▸ ${c.jobs.map(j => j.name).join(' · ')}</small>`);
-    b.onclick = () => { pick = id; for (const x of $('cards').children) x.setAttribute('aria-pressed', x === b); $('go').disabled = false; };
+    b.append(cv); b.insertAdjacentHTML('beforeend', `<b>${c.name}</b><em>${c.role}</em>`);
+    b.onclick = () => { pick = id; for (const x of $('cards').children) x.setAttribute('aria-pressed', x === b); $('go').disabled = false; $('about').innerHTML = `<b>${c.name}</b> ${c.desc}<br>50레벨 전직: ${c.jobs.map(j => `<b>${j.name}</b> ${j.role}`).join(' / ')}`; };
     $('cards').append(b);
   }
   $('go').disabled = true;
