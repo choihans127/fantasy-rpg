@@ -21,6 +21,7 @@ export const G = {
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 진행
   rune: newRune(),   // 각인석(js/rune.js)
   day: newDay(), title: '',   // 일일 임무(js/quest.js), 단 칭호(업적의 id)
+  fit: '',   // 입은 의상(js/fit.js). ''이면 전직 차수의 옷
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
 const rnd = (a, b) => a + Math.random() * (b - a);

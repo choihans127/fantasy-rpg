@@ -2,7 +2,7 @@
 import { titleOf } from './feats.js';
 import { G, team } from './game.js';
 import { iso, N, TW, TH } from './world.js';
-import { draw, heroKey, topOf, hasArt } from './sprites.js';
+import { draw, lookKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, auraHits, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
@@ -87,7 +87,7 @@ export function render() {
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
-    draw(ctx, heroKey(C.cls, C.job, C.tier), { arm: lookOf(C.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
+    draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'up');

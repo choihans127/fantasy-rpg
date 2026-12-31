@@ -71,6 +71,7 @@ const baseMat = m => m.startsWith('w:') ? m.slice(2) : m;
 // o.wp: 들고 있는 무기 { make, ramp, trail, spark }. base: 무기 없이 그린 같은 장면의 hits. 주면 무기 둘레만 다시 계산한다
 export function render(spec, o, base0 = null) {
   ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; const own = { ...RAMPS, ...spec.ramp }, RAMP = new Proxy(own, { get: (t, m) => typeof m === 'string' && m.startsWith('w:') ? o.wp?.ramp?.[m.slice(2)] || t[m.slice(2)] : t[m] });
+  const EDGE = spec.edge && hex(spec.edge);   // edge: 바깥 테두리 색. 새까만 옷이 어두운 맵에 묻히지 않게 할 때만 준다
   begin(); const M = spec.model(o), hits = new Array(W * SS * H * SS).fill(null), prims = P;
   const scr = prims.map(p => proj(p.c)), wps = prims.map((p, i) => p.wpn ? i : -1).filter(i => i >= 0);
   for (let y = 0; y < H * SS; y++) for (let x = 0; x < W * SS; x++) {
@@ -105,7 +106,7 @@ export function render(spec, o, base0 = null) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = at(x, y); if (!p) continue; const ns = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].filter(q => q && q.mat === p.mat); if (ns.length >= 3 && ns.every(q => q.l !== p.l)) p.l = ns[0].l; }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = at(x, y), nb = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
-    if (!p) { if (nb.some(q => q)) set(x, y, [22, 15, 30]); continue; }
+    if (!p) { if (nb.some(q => q)) set(x, y, EDGE && !nb.some(q => q?.mat.startsWith('w:')) ? EDGE : [22, 15, 30]); continue; }
     let l = p.l; const f = nb.filter(q => q && q.t - p.t > (p.mat === 'hair' ? 1.1 : p.mat === 'leaf' || p.mat === 'snow' ? 1.6 : 1.9)); if (f.length) l = Math.max(0, l - 2); 
     set(x, y, f.some(q => q.t - p.t > 4.5) && l < 2 ? RAMP[p.mat][0] : RAMP[p.mat][l]);
   }
