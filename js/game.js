@@ -183,15 +183,22 @@ export function enhance(place) {
   if (!canEnhance(place)) return false;
   keepPools(() => { G.bag.stone -= enhCost(place); G.enh[place]++; applyGear(); }); emit('hud'); return true;
 }
-// 가방에 넣기. 가득 차면 잠그지 않은 것 중 가장 낮은 등급의 약한 장비부터 판다. 모두 잠겨 있으면 팔지 않는다.
+// 저절로 팔거나 한꺼번에 팔아도 되는 장비. 잠근 것, 세트, Mythic은 안 된다
+const loose = (it) => !it.lock && !it.set && it.g < MYTHIC;
+// 가방에 넣기. 가득 차면 팔아도 되는 것 중 가장 낮은 등급의 약한 장비부터 판다. 그런 것이 없으면 팔지 않고 칸을 넘겨 담는다.
 function stash(it) {
   G.inv.push(it); if (G.inv.length <= GEAR.bagMax) return null;
-  const free = G.inv.filter(x => !x.lock); if (!free.length) return null;
+  const free = G.inv.filter(loose); if (!free.length) return null;
   const worst = free.reduce((a, b) => (b.g - a.g || power(b) - power(a)) < 0 ? b : a); sellItem(worst); return worst;
 }
 export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
 const worn = (it) => G.eq[placeFor(G.eq, it)];   // 이 장비와 바꿔 낄, 지금 낀 장비
-export const weakItems = () => { const now = might(); return G.inv.filter(it => !it.lock && it.g <= 2 && power(it) <= power(worn(it)) && !better(it, undefined, now)); };   // 지금 것보다 약한 Epic 이하. 잠근 것은 뺀다
+export const weakItems = (g) => { const now = might(); return G.inv.filter(it => loose(it) && it.g <= g && power(it) <= power(worn(it)) && !better(it, undefined, now)); };   // 지금 것보다 약한, 등급 g 이하의 장비
+// 여러 개를 한꺼번에 판다. 그사이 착용했거나 잠근 것은 건너뛴다
+export function sellAll(l) {
+  const go = new Set(l.filter(it => loose(it) && G.inv.includes(it)));
+  for (const it of go) G.gold += sellPrice(it); G.inv = G.inv.filter(it => !go.has(it)); emit('hud'); return go.size;
+}
 export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
