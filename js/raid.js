@@ -1,26 +1,43 @@
 // 주간 레이드: 저장된 캐릭터를 불러 모아 함께 싸운다. 수치는 data.js의 RAID, 함께 싸우는 규칙은 game.js의 파티
-import { G, enterRun, leaveRun, reward, stow, refit, emit } from './game.js';
+import { G, enterRun, leaveRun, reward, stow, refit, emit, mightOf } from './game.js';
 import { RAID, SET_GRADE, SET_KINDS, SETS, raidWeek, freeWeek, raidBoss, monStat, jobOf } from './data.js';
 import { makeSet, raiseSet, raidLoot, rollLoot } from './items.js';
-import { slots, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
+import { lab } from './guild.js';
+import { codexMods } from './codex.js';
+import { SLOT_MAX, keyOf, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
-// 네 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 보상, meter 지난 전투에서 저마다 준 피해 }
+// 모든 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 보상, meter 지난 전투에서 저마다 준 피해, pick 데려가기로 고른 칸 번호(고른 적이 없으면 null) }
 export const raid = loadRaid();
-export const crew = () => slots().map((s, i) => i === slotNow() ? G : s);   // 칸마다의 캐릭터. 빈칸은 null
-export const ready = () => crew().filter(s => s && s.lv >= RAID.lv);
+// 칸마다의 캐릭터. 빈칸은 null. 도전 탭이 자주 다시 그려져서, 저장이 그대로면 읽어 둔 것을 다시 쓴다(보기만 하고 고치지 않는다)
+const kept = [];
+const peek = (i) => { let raw = null; try { raw = localStorage.getItem(keyOf(i)); } catch { /* 저장 불가 환경 */ } if (kept[i]?.raw !== raw) kept[i] = { raw, s: load(i) }; return kept[i]; };
+export const crew = () => Array.from({ length: SLOT_MAX }, (_, i) => i === slotNow() ? G : peek(i).s);
+export function powerOf(i) {
+  if (i === slotNow()) return mightOf(G); const k = peek(i), l = JSON.stringify([lab, codexMods()]);   // 모든 캐릭터가 함께 받는 것이 바뀌면 다시 계산한다
+  if (k.lab !== l) Object.assign(k, { lab: l, p: mightOf(k.s) }); return k.p;
+}
+/* 데려갈 캐릭터: 플레이 중인 캐릭터는 늘 들어가고, 나머지는 고른 순서대로 RAID.max명까지. 고른 적이 없으면 레벨이 높은 순서로 채운다 */
+export function picked(C = crew()) {
+  const ok = (i) => C[i]?.lv >= RAID.lv, me = slotNow(), l = raid.pick || C.map((_, i) => i).filter(ok).sort((a, b) => C[b].lv - C[a].lv);
+  return ok(me) ? [me, ...l.filter(i => i !== me && ok(i))].slice(0, RAID.max) : [];
+}
+export function togglePick(i) {   // 자리가 없으면 false
+  const l = picked(), on = l.includes(i); if (i === slotNow() || (!on && l.length >= RAID.max)) return false;
+  raid.pick = on ? l.filter(x => x !== i) : [...l, i]; saveRaid(raid); return true;
+}
 export const doneThisWeek = () => raid.week === raidWeek() && !freeWeek();
 export const nameOf = (s) => `Lv.${s.lv} ${jobOf(s.cls, s.job, s.tier).name}`;
-export function bestTier() { const l = ready(), a = l.reduce((x, s) => x + s.lv, 0) / (l.length || 1); return RAID.tiers.filter(t => t <= a).pop() || RAID.tiers[0]; }
+export function bestTier() { const C = crew(), l = picked(C).map(i => C[i]), a = l.reduce((x, s) => x + s.lv, 0) / (l.length || 1); return RAID.tiers.filter(t => t <= a).pop() || RAID.tiers[0]; }
 
 export function raidSpec(lv, week = raidWeek()) {
   const B = raidBoss(week);
   return { id: 'raid', name: '주간 레이드', lv, hp: RAID.hp(lv) * (B.hp?.(lv) ?? 1), atk: RAID.atk(lv), region: B.floor, key: 'raid' + B.set, seed: 950, mons: B.mons, count: 0, boss: B, limit: RAID.limit, loot: false };
 }
 export function startRaid(lv) {
-  if (doneThisWeek() || G.party || G.hero.dead || ready().length < RAID.min) return false;
+  const ids = picked().sort((a, b) => a - b);   // 플레이 중인 캐릭터의 레벨이 모자라면 비어 있다
+  if (doneThisWeek() || G.party || G.hero.dead || ids.length < RAID.min) return false;
   save(G); const week = raidWeek();   // 싸우는 동안 월요일이 되어도 들어온 주의 레이드로 친다
-  const list = [], ids = []; crew().forEach((s, i) => { if (s && s.lv >= RAID.lv) { list.push(s); ids.push(i); } });
-  if (!ids.includes(slotNow())) return false;   // 플레이 중인 캐릭터도 레벨이 되어야 한다
+  const list = ids.map(i => i === slotNow() ? G : load(i));
   if (G.run) leaveRun();   // 탑이나 요일 던전에 있으면 나온다. 뒤에서 돌던 자동 진행은 멈췄다가 레이드가 끝난 뒤 이어진다
   return enterRun({ ...raidSpec(lv, week), party: { list, home: ids.indexOf(slotNow()) }, clear: (R) => { note(R, true); won(lv, ids, week); }, fail: (why, R) => { note(R, false); emit('raidEnd', { why }); } });
 }

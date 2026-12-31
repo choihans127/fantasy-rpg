@@ -42,12 +42,12 @@ function gather(list, home) {
   for (const p of G.party) {
     Object.assign(p, { hero: freshHero(), cd: {}, combo: null, gcd: 0, potT: 0, pets: [], auto: true, bag: { ...p.bag }, scr: { ...p.scr }, map: skillMap }); p.hero.who = p; if (p === cur) for (const k of MINE) G[k] = p[k];
   }
-  for (const p of G.party) as(p, () => { applyGear(); applySkills(); applyLab(); applyScr(); G.hero.hp = stat('hp'); G.hero.mp = stat('mp'); });
+  for (const p of G.party) as(p, () => { suit(); G.hero.hp = stat('hp'); G.hero.mp = stat('mp'); });
 }
 // 원래 캐릭터로 돌아온다. 레이드에서 쓴 물약과 주문서, 그동안 흐른 주문서 시간은 줄지 않는다
 function disband() {
   if (!G.party) return; if (G.run) G.run.meter = meter(); const home = G.party.find(p => p.home); if (home !== cur) swap(home);
-  G.party = G.lead = cur = null; G.bag = home.bagWas; G.scr = home.scrWas; G.pets = []; G.hero = freshHero(); applyGear(); applySkills(); applyLab(); applyScr(); refill(1);
+  G.party = G.lead = cur = null; G.bag = home.bagWas; G.scr = home.scrWas; G.pets = []; G.hero = freshHero(); suit(); refill(1);
 }
 // 조작할 캐릭터를 바꾼다. 놓아둔 캐릭터는 스스로 싸운다
 export function takeLead(i) {
@@ -88,6 +88,14 @@ export function might(o = {}) {
   const wall = Object.entries(G.sk).reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
   const live = (s.hp + wall) * (1 + s.def / (30 + G.lv * 2)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
+}
+// 캐릭터를 G에 넣었을 때 늘 붙는 능력치를 모두 계산한다. 새 출처를 더하면 여기에 넣는다. 그래야 레이드의 동료와 캐릭터 목록의 전투력에도 들어간다
+function suit() { applyGear(); applySkills(); applyLab(); applyScr(); }
+// 저장된 다른 캐릭터의 전투력. 잠깐 G에 넣고 같은 식으로 계산한다. 연구소처럼 함께 쓰는 것이 바뀌어도 어긋나지 않게 저장해 두지 않는다
+export function mightOf(s) {
+  if (s === G) return might();
+  const was = { hero: G.hero }, map = skillMap; for (const k of FIELDS) { was[k] = G[k]; G[k] = s[k]; } G.hero = freshHero();
+  try { suit(); return might(); } finally { Object.assign(G, was); skillMap = map; }
 }
 // 지금 낀 것과 바꾸면 전투력이 오르는지. 가방의 ▲ 표시, 저절로 착용하기, 상점이 모두 이것을 쓴다
 // 끼었을 때 전투력이 가장 높아지는 칸. 반지와 귀걸이는 두 칸을 모두 대 본다. at: 살펴볼 칸
@@ -264,7 +272,7 @@ const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 /* ----- 시작 / 스테이지 ----- */
 export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 앞 캐릭터의 전투 상태가 남지 않게 비운다
   Object.assign(G, { cd: {}, pets: [], fx: [], events: [], combo: null, gcd: 0, potT: 0, shake: 0, run: null, party: null, lead: null }, save); procAt = {}; cur = null; back = null; G.hero = freshHero();
-  applyGear(); applySkills(); applyLab(); applyScr(); loadStage(true);
+  suit(); loadStage(true);
   G.hero.hp = stat('hp'); G.hero.mp = stat('mp');
 }
 let worldKey = '';
