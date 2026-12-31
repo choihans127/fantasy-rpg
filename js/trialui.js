@@ -1,0 +1,54 @@
+// "도전" 탭과 사냥터 밖 전투의 위쪽 표시줄. 새 도전을 더할 때는 index.html의 tSeg에 버튼, VIEWS에 그리는 함수를 넣는다
+import { G, leaveRun } from './game.js';
+import { TOWER, GRADES, MONSTERS, regionOf, lapName, bossOf, towerLv, towerBoss, towerReward } from './data.js';
+import { startTower, towerOpen } from './tower.js';
+import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
+import { stopDungeon } from './dungeon.js';
+import { huntPane } from './huntui.js';
+import { toast, closeMenu } from './ui.js';
+import { save } from './save.js';
+
+const $ = (id) => document.getElementById(id);
+const num = (n) => Math.round(n).toLocaleString();
+const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Hunt: huntPane };
+let view = 'Dungeon';
+
+export function initTrial() {
+  $('runOut').onclick = () => { if (G.run?.id === 'dungeon') stopDungeon(); leaveRun(); };
+  for (const b of $('tSeg').children) b.onclick = () => { view = b.dataset.v; trialPane(); $('paneTrial').scrollTop = 0; };
+}
+export function trialPane() {
+  for (const b of $('tSeg').children) { const on = b.dataset.v === view; b.setAttribute('aria-pressed', on); $('t' + b.dataset.v).hidden = !on; }
+  const n = dungeonLeft(); $('tSeg').querySelector('[data-v=Dungeon]').textContent = n ? `요일 던전 · ${n}번 남음` : '요일 던전'; $('tSeg').querySelector('[data-v=Tower]').textContent = G.tower ? `무한의 탑 · ${G.tower}층` : '무한의 탑';
+  VIEWS[view]($('t' + view));
+}
+// 매 프레임: 남은 적과 남은 시간
+export function trialFrame() {
+  const R = G.run; $('run').hidden = !R; if (!R) return;
+  const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, s = Math.max(0, Math.ceil(R.left));
+  put('runName', R.short || R.name); put('runLeft', R.wait > 0 ? '돌파!' : G.boss || (R.boss && !R.late) ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`); put('runT', `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`);
+  $('runT').classList.toggle('low', s <= 10 && !(R.wait > 0));
+}
+export function trialEvent(e) {
+  dungeonEvent(e);
+  if (e.type === 'trialOpen') toast('무한의 탑이 열렸습니다\n메뉴의 도전 탭에서 들어가세요', 4);
+  if (e.type === 'towerStart') toast(`${e.f}층`, 1);
+  if (e.type === 'towerClear') { toast(`${e.f}층 돌파!\n${num(e.gold)} G · 경험치 ${num(e.exp)}`, 1.7); save(G); }
+  if (e.type === 'towerEnd') { toast(`${e.f}층 도전 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '쓰러졌습니다'} · 최고 기록 ${G.tower}층`, 3); save(G); }
+}
+
+/* ----- 무한의 탑 ----- */
+const foes = (f) => { const b = towerBoss(f); return b === 2 ? `지역 보스 ${bossOf(towerLv(f)).name}` : b ? `두목과 부하 ${TOWER.guards}마리` : `몬스터 ${TOWER.count}마리`; };
+const least = (w) => GRADES[w.findIndex(v => v > 0)];
+const prize = (f) => { const r = towerReward(f, G.lv); return `${num(r.gold)} G · 경험치 ${num(r.exp)}${r.gear ? ` · <b style="color:${least(r.gear).col}">${least(r.gear).name} 이상 장비</b>` : ''}`; };
+let drawn = '';
+function towerPane(box) {
+  const key = [G.lv, G.tower, G.run?.name].join(); if (key === drawn && box.firstChild) return; drawn = key;
+  const f = G.tower + 1, open = towerOpen(), b = document.createElement('button');
+  box.innerHTML = `<div class="tTop"><div><small>최고 기록</small><b>${G.tower ? G.tower + '층' : '없음'}</b></div>
+    <div class="tNext"><b>${f}층</b> <span>몬스터 Lv.${towerLv(f)}</span><small>${foes(f)} · 제한 시간 ${towerBoss(f) ? TOWER.bossLimit : TOWER.limit}초</small><small>${regionOf(towerLv(f)).mons.map(k => lapName(MONSTERS[k].name, towerLv(f))).join(', ')}</small><small>보상 ${prize(f)}</small></div></div>
+    <h3>다음 층 보상</h3><div class="list tList">${Array.from({ length: 10 }, (_, i) => f + 1 + i).map(n => `<div class="${towerBoss(n) ? 'big' : ''}"><span>${n}층 <i>Lv.${towerLv(n)}</i></span><small>${foes(n)}</small><small>${prize(n)}</small></div>`).join('')}</div>
+    <p class="tNote">깨면 바로 다음 층으로 올라갑니다. 보상은 층마다 한 번 받습니다. 쓰러지거나 시간이 다 되어도 잃는 것은 없고, 원래 사냥터로 돌아갑니다. 도전 횟수는 제한이 없습니다.</p>`;
+  b.className = 'tGo'; b.disabled = !open || !!G.run; b.textContent = !open ? `레벨 ${TOWER.lv}에 열립니다` : G.run ? '도전 중' : `${f}층 도전`;
+  b.onclick = () => { if (startTower()) closeMenu(); }; box.querySelector('.tTop').append(b);
+}

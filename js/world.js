@@ -5,7 +5,7 @@ import { paintGround } from './ground.js';
 
 export const N = 36, TW = 32, TH = 16;
 export const iso = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
-const GRASS = 0, GRASS2 = 1, DIRT = 2, STONE = 3, WATER = 4;
+const GRASS = 0, GRASS2 = 1, DIRT = 2, STONE = 3, WATER = 4, VOID = 9;   // VOID: 바닥이 없는 허공(region.disc)
 
 function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -19,17 +19,18 @@ export function makeWorld(region, seed) {
   };
   const tiles = new Uint8Array(N * N), solid = new Uint8Array(N * N), objs = [], mid = N / 2;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const n = noise(x, y), near = Math.hypot(x - mid, y - mid) < 4, i = y * N + x;
+    const n = noise(x, y), away = Math.hypot(x + 0.5 - mid, y + 0.5 - mid), near = Math.hypot(x - mid, y - mid) < 4, i = y * N + x;
     let t = (x + y) % 2 ? GRASS : GRASS2;
     if (n > 0.72) t = DIRT; else if (n < region.water_ && !near) t = WATER;
-    if (t !== WATER && r() < 0.03) t = STONE;
-    tiles[i] = t; if (t === WATER) solid[i] = 1;
+    if (region.disc) t = away < region.disc ? STONE : VOID; else if (t !== WATER && r() < 0.03) t = STONE;
+    tiles[i] = t; if (t >= WATER) solid[i] = 1; if (t === VOID) continue;
     if (t !== WATER && !near) {
       const q = r();
       if (q < region.trees) { objs.push({ x: x + 0.5, y: y + 0.5, k: 'tree' }); solid[i] = 1; }
       else if (q < region.trees + region.rocks) { objs.push({ x: x + 0.5, y: y + 0.5, k: 'rock' }); solid[i] = 1; }
     }
   }
+  if (region.disc) for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4, x = (mid + Math.cos(a) * (region.disc - 1.6)) | 0, y = (mid + Math.sin(a) * (region.disc - 1.6)) | 0; objs.push({ x: x + 0.5, y: y + 0.5, k: 'tree', v: 0 }); solid[y * N + x] = 1; }   // 둥글게 세운 기둥
   // 중앙에서 걸어서 닿는 칸만 몬스터가 나오게 한다
   const reach = new Uint8Array(N * N), q = [mid * N + mid]; reach[q[0]] = 1;
   for (let h = 0; h < q.length; h++) {
@@ -41,9 +42,9 @@ export function makeWorld(region, seed) {
     }
   }
   // 나무와 바위의 생김새, 길을 막지 않는 작은 장식
-  const dr = rng(seed * 31 + 7); for (const o of objs) o.v = o.k === 'tree' ? dr() * 3 | 0 : 3 + (dr() * 2 | 0);
+  const dr = rng(seed * 31 + 7); for (const o of objs) if (o.v === undefined) o.v = o.k === 'tree' ? dr() * 3 | 0 : 3 + (dr() * 2 | 0);
   for (let i = 0; i < N * N; i++) if (tiles[i] < 2 && !solid[i] && dr() < 0.05) objs.push({ x: i % N + 0.2 + dr() * 0.6, y: (i / N | 0) + 0.2 + dr() * 0.6, k: 'deco', v: 5 + (dr() * 3 | 0) });
-  const w = { region, art: 'map:' + REGIONS.indexOf(region), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
+  const w = { region, art: 'map:' + (region.art ?? REGIONS.indexOf(region)), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
   w.tree = tree(region.leaf); w.rock = rock(region.stone);
   w.img = paintGround(w, N, TW, TH, r);
   return w;

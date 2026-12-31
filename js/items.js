@@ -1,22 +1,36 @@
 // 장비 만들기: 등급 뽑기, 수치 계산, 이름. 화면이나 게임 상태를 건드리지 않아 node에서도 돌아간다.
 // 장비 = { slot, name, lv, g(등급 번호), atk?, def?, hp?, mp?, opts: [[수치 이름, 값]], fx?: [[특수 효과 이름, 값]], wt?: [직업, 2차 갈래] }
-// slot: weapon 무기 / armor 방어구 / acc 장신구
-import { GRADES, GEAR, GEAR_NAME, ACC_NAME, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, MYTHIC, SHOP, bossOf, modText } from './data.js';
+// slot: 부위(data.js의 SLOT_NAME). 끼는 칸(PLACES)은 11개이고 반지와 귀걸이는 칸이 둘이다
+import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, MYTHIC, SHOP, bossOf, modText } from './data.js';
 
-export const GEAR_SLOTS = ['weapon', 'armor', 'acc'];
+export const GEAR_SLOTS = Object.keys(DROP_SLOT);   // 장비 부위 9종
+export const isAcc = (slot) => slot === 'ring' || slot === 'ear';
+export const placesOf = (slot) => PLACES.filter(p => p.slot === slot).map(p => p.id);
+export const newEq = () => Object.fromEntries(PLACES.map(p => [p.id, null]));
+export const newEnh = () => Object.fromEntries(PLACES.map(p => [p.id, 0]));
+// 새 장비를 낄 칸: 빈 칸이 있으면 빈 칸, 없으면 더 약한 것을 낀 칸
+export const placeFor = (eq, it) => placesOf(it.slot).reduce((a, b) => power(eq[b]) < power(eq[a]) ? b : a);
+const offOf = (cls, job) => OFFHAND[cls].jobs[job] || OFFHAND[cls].base;
+const mythName = (cls, slot, job) => slot === 'off' ? offOf(cls, job)[2] : GEAR_NAME[cls].myth[slot] || MYTH_NAME[slot];
+const pick = (l) => l[Math.random() * l.length | 0];
+// 부위의 기본 수치에 등급 배율까지 곱한 값
+function baseStats(cls, slot, lv, g, job) {
+  const base = slot === 'off' ? OFF_BASE[offOf(cls, job)[1]](lv) : GEAR[slot].base(lv), k = (GEAR[slot].k || {})[cls] || 1;
+  return Object.fromEntries(Object.entries(base).map(([s, v]) => [s, Math.max(1, Math.round(v * k * GRADES[g].mul))]));
+}
 export function rollGrade(weights, r = Math.random()) {
   r *= weights.reduce((a, b) => a + b);
   for (let i = 0; i < weights.length; i++) { if (r < weights[i]) return i; r -= weights[i]; }
   return 0;
 }
 export function makeItem(cls, slot, lv, g, stage = lv, job = -1) {
-  const G = GRADES[g], N = GEAR_NAME[cls], base = GEAR[slot].base(lv), k = (GEAR[slot].k || {})[cls] || 1;
-  const it = { slot, lv, g, opts: [], name: g === MYTHIC ? N.myth[GEAR_SLOTS.indexOf(slot)] : `${G.pre || bossOf(stage).tag} ${slot === 'acc' ? ACC_NAME[Math.random() * ACC_NAME.length | 0] : N[slot]}` };
-  for (const s in base) it[s] = Math.max(1, Math.round(base[s] * k * G.mul));
-  const pool = [...(slot === 'acc' ? ACC_OPTS : OPTS)];
+  const G = GRADES[g], name = isAcc(slot) ? pick(ACC_NAME[slot]) : slot === 'off' ? offOf(cls, job)[0] : GEAR_NAME[cls][slot], ok = GEAR[slot].opt || 1;
+  const it = { slot, lv, g, opts: [], name: g === MYTHIC ? mythName(cls, slot, job) : `${G.pre || bossOf(stage).tag} ${name}`, ...baseStats(cls, slot, lv, g, job) };
+  if (slot === 'off' && job >= 0) it.wt = [cls, job];
+  const pool = [...(isAcc(slot) ? ACC_OPTS : OPTS)];
   for (let i = 0; i < (slot === 'weapon' ? Math.min(G.opts, SPECIAL.basic) : G.opts); i++) {
     const [s, , lo, hi] = pool.splice(Math.random() * pool.length | 0, 1)[0];
-    it.opts.push([s, Math.round((lo + Math.random() * (hi - lo)) * 1000) / 1000]);
+    it.opts.push([s, Math.round((lo + Math.random() * (hi - lo)) * ok * 1000) / 1000]);
   }
   return addSpecial(toJobWeapon(it, cls, job));
 }
@@ -27,8 +41,16 @@ export function toJobWeapon(it, cls, job) {
   it.name = it.g === MYTHIC ? W.myth : it.name.endsWith(' ' + old) && !G.pre ? it.name.slice(0, -old.length) + W.name : `${G.pre || bossOf(it.lv).tag} ${W.name}`;
   it.atk = Math.max(1, Math.round(it.atk * W.k)); it.wt = [cls, job]; return it;
 }
-const traitMods = (it) => it.wt ? JOB_WEAPON[it.wt[0]][it.wt[1]].mods : [];
-export const traitText = (it) => it.wt ? modText(traitMods(it)) : '';
+// 전직할 때 가진 장비를 새 직업에 맞춘다. 왼손은 드는 것이 달라지면 기본 수치도 그 종류의 것으로 바뀐다
+export function toJob(it, cls, job) {
+  if (!it || it.slot !== 'off' || it.wt || job < 0) return toJobWeapon(it, cls, job);
+  const old = OFFHAND[cls].base[0], name = offOf(cls, job)[0];
+  it.name = it.g === MYTHIC ? mythName(cls, 'off', job) : it.name.endsWith(' ' + old) ? it.name.slice(0, -old.length) + name : name;
+  for (const s of ['atk', 'def', 'hp', 'mp']) delete it[s];
+  Object.assign(it, baseStats(cls, 'off', it.lv, it.g, job)); it.wt = [cls, job]; return it;
+}
+const traitMods = (it) => it.wt && it.slot === 'weapon' ? JOB_WEAPON[it.wt[0]][it.wt[1]].mods : [];
+export const traitText = (it) => it.wt && it.slot === 'weapon' ? modText(traitMods(it)) : '';
 // Epic 이상 무기에 특수 효과를 붙인다. 이미 있으면 그대로 둔다. 예전 무기는 둘째 기본 옵션부터 특수 효과로 바뀐다.
 export function addSpecial(it) {
   if (!it || it.slot !== 'weapon' || it.fx || GRADES[it.g].opts <= SPECIAL.basic) return it;
@@ -45,25 +67,27 @@ export function rollDrop(cls, stage, heroLv, big, job = -1) {
   const slot = GEAR_SLOTS[rollGrade(GEAR_SLOTS.map(k => DROP_SLOT[k]))];
   return makeItem(cls, slot, Math.min(stage, heroLv), rollGrade(d.weights), stage, job);
 }
-export const shopList = (cls, slot, job = -1) => slot === 'armor' ? SHOP.armor : job >= 0 ? SHOP.jobWeapon[cls][job] : SHOP.weapon[cls];
+export const shopList = (cls, slot, job = -1) => slot === 'armor' ? SHOP.armor : slot !== 'weapon' ? SHOP.parts : job >= 0 ? SHOP.jobWeapon[cls][job] : SHOP.weapon[cls];
 export function shopItem(cls, slot, i, job = -1) {
   const s = shopList(cls, slot, job)[i]; if (!s) return null;
+  if (slot !== 'weapon' && slot !== 'armor') return { slot, name: `${s[0]} ${isAcc(slot) ? ACC_NAME[slot][0] : slot === 'off' ? offOf(cls, job)[0] : GEAR_NAME[cls][slot]}`, lv: s[1], g: 0, opts: [], ...baseStats(cls, slot, s[1], 0, job), ...(slot === 'off' && job >= 0 ? { wt: [cls, job] } : {}) };
   return { slot, name: s[0], lv: s[1], g: 0, opts: [], ...(slot === 'weapon' ? { atk: s[2], ...(job >= 0 ? { wt: [cls, job] } : {}) } : { def: s[2], hp: s[3] }) };
 }
 // 더 좋은 장비인지 비교하는 점수. 같은 부위끼리만 비교한다.
 export function power(it) {
   if (!it) return 0;
   const o = it.opts.reduce((a, [, v]) => a + Math.abs(v), 0) + (it.fx || []).reduce((a, [id, v]) => a + v * EFFECTS[id].score, 0);
-  if (it.slot === 'acc') return (it.hp + it.mp) / 11 * (1 + 3 * o);   // 장신구는 옵션의 비중이 크다
-  return ((it.atk || 0) + (it.def || 0) + (it.hp || 0) / 11) * (1 + o);
+  if (isAcc(it.slot)) return (it.hp + it.mp) / 11 * (1 + 3 * o);   // 반지와 귀걸이는 옵션의 비중이 크다
+  return ((it.atk || 0) + (it.def || 0) + ((it.hp || 0) + (it.mp || 0)) / 11) * (1 + o);
 }
 export const sellPrice = (it) => Math.round(GEAR.sell(it.lv) * GRADES[it.g].sell);
 // 캐릭터가 손에 든 모습의 디자인 번호(tools/sprites/weapons.mjs의 DESIGNS). Normal은 레벨에 따라 낡은 것, 강철, 명품이고 Rare부터는 등급마다 하나씩
 export const lookOf = (it) => !it ? 0 : it.g > 0 ? it.g + 2 : it.lv < 8 ? 0 : it.lv < (it.wt ? 28 : 16) ? 1 : 2;
 const optOf = (s) => OPTS.find(o => o[0] === s) || ACC_OPTS.find(o => o[0] === s);
-export function itemMods(it, src) {
+// enh: 끼운 칸의 강화 단계. 기본 수치에만 적용된다
+export function itemMods(it, src, enh = 0) {
   const m = []; if (!it) return m;
-  for (const s of ['atk', 'def', 'hp', 'mp']) if (it[s]) m.push({ src, stat: s, kind: 'flat', value: it[s] });
+  for (const s of ['atk', 'def', 'hp', 'mp']) if (it[s]) m.push({ src, stat: s, kind: 'flat', value: it[s] * (1 + ENH.per * enh) });
   for (const [stat, kind, value] of traitMods(it)) m.push({ src, stat, kind, value });
   for (const [s, v] of it.opts) m.push({ src, stat: s, kind: optOf(s)[4], value: v });
   for (const [id, v] of it.fx || []) if (EFFECTS[id].mod) m.push({ src, stat: id, kind: 'flat', value: v });
