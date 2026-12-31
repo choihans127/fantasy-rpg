@@ -1,10 +1,10 @@
 // 화면 위 정보창과 조작부
 import { G, stat, cast, castWhy, potWhy, preview, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, JOB_LV, NEXT_LV, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { CLASSES, CLASS_IDS, jobOf, JOB_LV, NEXT_LV, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
-import { shopItem, shopList, power, traitText, lookOf } from './items.js';
-import { initGear, gearPane } from './gearui.js';
+import { shopItem, shopList, power, placeFor, mainText, traitText, lookOf } from './items.js';
+import { initGear, gearPane, closeWin } from './gearui.js';
 import { ask } from './ask.js';
 import { trialPane, trialFrame } from './trialui.js';
 
@@ -74,7 +74,7 @@ export function initHud({ onReset, onSlots }) {
   initPoints();
   // 창 바깥(게임 화면)을 누르면 닫힌다. 창 안에서 누른 채 밖으로 끌고 나온 것은 닫기로 치지 않는다
   const M = $('menu'); let outside = false;
-  M.addEventListener('pointerdown', () => { held = true; }, true);
+  for (const w of [M, $('gWin')]) w.addEventListener('pointerdown', () => { held = true; }, true);
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) setTimeout(() => { held = false; if (dirty && !M.hidden) menu(); }, 80); }, true);   // 누름(click)이 처리된 다음에
   M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
@@ -88,7 +88,7 @@ export function initHud({ onReset, onSlots }) {
   Z.addEventListener('pointermove', (e) => { if (Z.hasPointerCapture(e.pointerId)) mv(e); });
   Z.addEventListener('pointerup', end); Z.addEventListener('pointercancel', end);
   const keys = {}, kj = () => { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); G.joy.on = !!(x || y); G.joy.x = x; G.joy.y = y; };
-  addEventListener('keydown', (e) => { if (!$('start').hidden || !$('slots').hidden) return; if (e.key === 'Escape') { if ($('ask').hidden) M.hidden = true; else $('ask').hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
+  addEventListener('keydown', (e) => { if (!$('start').hidden || !$('slots').hidden) return; if (e.key === 'Escape') { if (!$('ask').hidden) $('ask').hidden = true; else if (!$('gWin').hidden) closeWin(); else M.hidden = true; } keys[e.key] = 1; kj(); if (e.key >= '1' && e.key <= String(SLOTS)) useSlot(G.bar[+e.key - 1]); });
   addEventListener('keyup', (e) => { keys[e.key] = 0; kj(); });
   hud();
 }
@@ -130,15 +130,16 @@ function shopRow(box, name, desc, label, can, fn) {
   const d = document.createElement('div'), b = document.createElement('button'); d.className = 'shop';
   d.innerHTML = `<span>${name}</span><small>${desc}</small>`; b.textContent = label; b.disabled = !can; b.onclick = fn; d.append(b); box.append(d);
 }
+let shopSlot = 'weapon';   // 상점에서 보고 있는 부위
 function shop() {
   $('purse').textContent = `가진 돈 ${num(G.gold)} G`;
-  for (const id of ['shopW', 'shopA', 'shopU']) $(id).innerHTML = '';
-  const gear = (box, slot, list, text) => list.forEach((it, i) => {
-    const price = it[it.length - 1], now = G.eq[slot], own = !!now && now.g === 0 && now.name === it[0], old = !own && power(shopItem(G.cls, slot, i, G.job)) <= power(now);
-    shopRow(box, it[0], `${text(it, i)} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
+  for (const id of ['shopW', 'shopU']) $(id).innerHTML = '';
+  const gear = (box, slot, list) => list.forEach((it, i) => {
+    const price = it[it.length - 1], item = shopItem(G.cls, slot, i, G.job), now = G.eq[placeFor(G.eq, item)], own = !!now && now.g === 0 && now.name === item.name, old = !own && power(item) <= power(now), tr = traitText(item);
+    shopRow(box, item.name, `${mainText(item)}${tr ? `, ${tr}` : ''} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
   });
-  gear($('shopW'), 'weapon', shopList(G.cls, 'weapon', G.job), (it, i) => { const t = traitText(shopItem(G.cls, 'weapon', i, G.job)); return `공격력 +${it[2]}${t ? `, ${t}` : ''}`; });
-  gear($('shopA'), 'armor', SHOP.armor, (it) => `방어력 +${it[2]}, 체력 +${it[3]}`);
+  $('sOnly').replaceChildren(...Object.entries(SLOT_NAME).map(([k, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === shopSlot); b.onclick = () => { shopSlot = k; shop(); }; return b; }));
+  gear($('shopW'), shopSlot, shopList(G.cls, shopSlot, G.job));
   for (const k in SHOP.use) {
     const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}<b>${G.bag[k]}개 있음</b></span><small>${it.desc}</small>`), row = el('div', 'gb');
     const add = (t, can, fn) => { const x = el('button', '', t); x.disabled = !can; x.onclick = fn; row.append(x); };

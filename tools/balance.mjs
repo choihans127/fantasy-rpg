@@ -100,3 +100,20 @@ for (const s of [1, 4, 5, 9, 13, 17, 21]) { const lv = DUNGEON.lv + (s - 1) * DU
 import { TOWER, towerLv, towerPow, towerBoss, towerReward } from '../js/data.js';
 console.log('\n무한의 탑: 층 / 몬스터 레벨 / 체력 배율 / 공격 배율 / 골드 / 경험치(레벨업의 %)');
 for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  두목', '  지역 보스'][towerBoss(f)]}`); }
+// 장비 11칸: 모두 같은 레벨, 같은 등급으로 끼고 칸을 한도까지 강화했을 때의 잡는 타수와 버티는 타수 (추천 분배, 패시브 제외, 옵션은 평균)
+// 첫 칸은 무기와 갑옷만 끼고 강화하지 않은 것으로, 칸이 늘어 얼마나 세졌는지 비교하는 기준이다
+import { PLACES, ENH } from '../js/data.js';
+import { itemMods } from '../js/items.js';
+console.log('\n장비 11칸: 잡는타수/버티는타수 (무기·갑옷만 Normal | 11칸 Normal | 11칸 Normal + 강화 한도 | 11칸 Epic + 강화 | 11칸 Mythic + 강화)');
+for (const [id, c] of Object.entries(CLASSES)) for (const L of [10, 30, 60]) {
+  const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y), m = monStat(L), N = 200;
+  for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
+  const set = (places, g, enh) => { let kill = 0, live = 0; for (let i = 0; i < N; i++) {
+    const s = derive(id, L, a), mods = places.flatMap(p => itemMods(makeItem(id, p.slot, L, g), 'eq', enh));
+    for (const k in s) { let flat = 0, pct = 0; for (const x of mods) if (x.stat === k) { if (x.kind === 'flat') flat += x.value; else pct += x.value; } s[k] = (s[k] + flat) * (1 + pct); }
+    kill += m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, 40 + L * 2); live += s.hp / red(m.atk, s.def, 30 + L * 2); } return `${(kill / N).toFixed(1)}/${(live / N).toFixed(0)}`.padStart(9); };
+  const two = PLACES.filter(p => p.id === 'weapon' || p.id === 'armor'), cap = ENH.cap(L);
+  console.log(`${c.name} Lv.${L}`.padEnd(12), set(two, 0, 0), set(PLACES, 0, 0), set(PLACES, 0, cap), set(PLACES, 2, cap), set(PLACES, 5, cap));
+}
+console.log('\n칸 강화: 레벨별 한도와 11칸을 모두 한도까지 올리는 데 드는 강화석');
+console.log([20, 40, 60, 80, 100, 120].map(L => { let n = 0; for (let i = 1; i <= ENH.cap(L); i++) n += ENH.cost(i); return `Lv.${L} +${ENH.cap(L)} ${n * PLACES.length}개`; }).join('  '));

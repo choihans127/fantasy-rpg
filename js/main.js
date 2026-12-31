@@ -6,6 +6,7 @@ import { showDrop } from './gearui.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
 import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
+import { newEq, newEnh } from './items.js';
 import { loadSheets } from './sprites.js';
 
 const app = document.getElementById('app');
@@ -27,7 +28,7 @@ function choose() { slotScreen(slots(), running ? slotNow() : -1, { onPick: play
 function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하던 캐릭터가 그대로다
   startScreen((cls) => { if (running) save(G); useSlotNo(i); begin(newHero(cls), 0); }, slots().some(Boolean) ? choose : null);
 }
-const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null, acc: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 },
+const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, adv: 0, sk: { '1a0': 1 }, sp: 0, bar: ['1a0', null, null, null, null, null], tower: 0,
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' } });
 function loop(t) {

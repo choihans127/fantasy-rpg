@@ -84,6 +84,16 @@ const G = {
   target: (d, c = '#ff5a5a') => { d.A(12, 12, 9.5, 0, 360, c, 2); d.D(12, 12, 2, c); for (const [x, y, w, h] of [[11, 0, 2, 6], [11, 18, 2, 6], [0, 11, 6, 2], [18, 11, 6, 2]]) d.R(x, y, w, h, c); },
   wind: (d, c = '#c8f0e0') => { d.L(2, 8, 15, 8, c, 2); d.A(15, 5, 4, -160, 90, c, 2); d.L(1, 13, 18, 13, c, 2); d.L(4, 18, 12, 18, c, 2); d.A(12, 20, 2.5, -90, 90, c, 1); },
   up: (d, c = '#8aff8a') => { d.M(['...m...', '..mmm..', '.mmmmm.', 'mmmmmmm', '..mmm..', '..mmm..', '..mmm..'], 16, 1, { m: c }); },
+  // 장비 부위
+  helmet: (d, c = STEEL, l = WHITE) => { d.D(12, 10, 7, c); d.R(5, 10, 14, 9, c); d.R(7, 6, 2, 9, l); d.R(9, 11, 9, 2, OUT); d.R(12, 13, 2, 6, OUT); d.R(11, 2, 3, 8, GOLD); },
+  hat: (d, c, l) => { for (let i = 0; i < 13; i++) d.R(12 - i / 2.4, 4 + i, 1 + i / 1.2, 1, c); d.R(10, 8, 2, 8, l); d.R(6, 15, 12, 2, GOLD); d.D(12, 18, 9.5, c, 2); },
+  crown: (d, c = GOLD, l = '#fff6c0') => { d.R(5, 12, 14, 7, c); for (const x of [5, 11, 17]) d.R(x, 6, 2, 7, c); d.R(5, 13, 14, 1, l); d.R(11, 4, 2, 2, WHITE); d.R(11, 15, 2, 3, '#5ab4ff'); },
+  glove: (d, c, l) => { for (let i = 0; i < 4; i++) d.R(7 + i * 3, 4 + (i === 0 || i === 3 ? 1 : 0), 2, 8, c); d.R(7, 9, 11, 7, c); d.L(4, 10, 7, 14, c, 2); d.R(8, 10, 2, 5, l); d.R(7, 16, 11, 4, GOLD); },
+  legs: (d, c, l) => { d.R(6, 4, 12, 5, c); d.R(6, 8, 5, 12, c); d.R(13, 8, 5, 12, c); d.R(7, 5, 1, 14, l); d.R(14, 9, 1, 10, l); d.R(6, 4, 12, 2, GOLD); d.R(7, 13, 3, 2, GOLD); d.R(14, 13, 3, 2, GOLD); },
+  band: (d, c = GOLD, l = '#ff6a7a') => { d.A(12, 14, 7, 0, 360, c, 2); d.A(12, 14, 7, 180, 250, '#fff6c0', 1); d.D(12, 6, 3, l); d.R(11, 4, 1, 2, WHITE); },
+  earring: (d, c = GOLD, l = '#5ad0c0') => { d.A(12, 7, 4, 0, 360, c, 1); d.R(11, 11, 2, 3, c); d.D(12, 17, 3.4, l, 4); d.R(10, 15, 1, 3, WHITE); },
+  quiver: (d) => { for (const x of [9, 12, 15]) { d.R(x, 2, 1, 8, '#d8c08a'); d.R(x - 1, 2, 3, 3, '#e04a50'); } d.R(8, 8, 9, 13, WOOD); d.R(9, 9, 2, 11, '#b8804a'); d.R(8, 10, 9, 2, GOLD); d.R(8, 18, 9, 1, GOLD); },
+  cup: (d, c = GOLD, l = '#fff6c0') => { d.R(6, 4, 12, 7, c); d.D(12, 10, 5.5, c, 4); d.R(11, 13, 3, 5, c); d.R(7, 18, 10, 2, c); d.R(7, 5, 2, 6, l); d.R(11, 7, 3, 3, '#d02a3a'); },
   ring: (d, c, l = WHITE) => { d.A(12, 18, 11, 0, 360, c, 2, 4.5); d.A(12, 18, 11, 200, 340, l, 1, 4.5); },
   leaf: (d) => { d.R(15, 17, 5, 3, '#4a9a4a'); d.R(17, 15, 4, 4, '#7ad06a'); },
 };
@@ -134,8 +144,9 @@ const ICONS = {
   '서광의 검': ['#4a3c24', ['sword', '#ffe07a'], ['up']], '빛나는 갑주': ['#4a4430', ['rays'], ['armor', '#e0c060', '#fff6c0']], '맹세의 고리': ['#4a3c1c', ['cycle', '#ffe07a'], ['cross']],
 };
 export const hasIcon = (name) => !!(given[name] || ICONS[name]);
-function build(name) {
-  const [bg, ...parts] = ICONS[name] || ['#3b3350', ['star']], c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+function build(name) { return render(ICONS[name] || ['#3b3350', ['star']]); }
+function render([bg, ...parts]) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, S, S); g.fillStyle = '#ffffff1c'; g.fillRect(0, 0, S, 9); g.fillStyle = '#00000038'; g.fillRect(0, 18, S, 6);
   for (const [k, ...a] of parts) {   // 조각마다 테두리를 둘러야 겹쳐도 구분된다
     const d = pad(); G[k](d, ...a);
@@ -146,3 +157,14 @@ function build(name) {
 }
 // 화면에 넣을 그림 주소. 한 번 그린 것은 다시 쓴다
 export const iconUrl = (name) => given[name]?.src || (made[name] ||= build(name));
+
+/* ----- 장비 그림: 부위와 직업으로 모양을, 등급으로 바탕색을 정한다 ----- */
+const CLOTH = { warrior: ['#8a98b0', '#dfe8f4'], thief: ['#6a5040', '#a88460'], mage: ['#5a4aa0', '#9a8ae0'], cleric: ['#d8d0b8', '#ffffff'] };
+const ARMS = { warrior: [['sword'], ['sword'], ['sword', '#c86a5a', '#ffb0a0']], thief: [['dagger'], ['dagger', '#8a7ac0', '#d8c8ff'], ['bow']], mage: [['staff'], ['staff'], ['staff', '#b06aff']], cleric: [['mace'], ['cross'], ['mace', STEEL, WHITE]] };
+const OFFS = { warrior: [['shield', '#5a6a8a', '#a8b8d0'], ['shield', '#3a5aa0', '#8ab0ff'], ['fist', '#8a8a98', '#d0d0dc']], thief: [['dagger'], ['dagger', '#8a7ac0', '#d8c8ff'], ['quiver']], mage: [['book', '#4a6ac0', '#6a5a4a'], ['orb', '#ff8a4a'], ['book', '#6a2a8a', '#8a3a5a']], cleric: [['book', '#c09a3a', '#8a6a4a'], ['cup'], ['shield', '#c8c0a8', '#ffffff']] };
+const HEAD = { warrior: 'helmet', thief: 'hood', mage: 'hat', cleric: 'crown' };
+export function gearIcon(it, cls, bg) {
+  const [c, l] = CLOTH[cls], n = it.wt ? it.wt[1] + 1 : 0, s = it.slot;
+  const p = s === 'weapon' ? ARMS[cls][n] : s === 'off' ? OFFS[cls][n] : s === 'helm' ? (cls === 'cleric' ? ['crown'] : [HEAD[cls], c, l]) : s === 'armor' ? [cls === 'mage' || cls === 'cleric' ? 'robe' : 'armor', c, l] : s === 'ring' ? ['band'] : s === 'ear' ? ['earring'] : [s === 'boots' ? 'boot' : s, c, l];
+  return made[`${s} ${cls} ${n} ${bg}`] ||= render([bg, p]);
+}
