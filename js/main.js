@@ -1,11 +1,11 @@
 import { G, weakHere, start, update, offlineReward } from './game.js';
 import { initRender, resize, render } from './render.js';
 import { MONSTERS, ELEMENTS, newGems, regionOf } from './data.js';
-import { startScreen, initHud, hud, frame, toast } from './ui.js';
+import { startScreen, slotScreen, initHud, hud, frame, toast } from './ui.js';
 import { showDrop } from './gearui.js';
 import { initTrial, trialEvent } from './trialui.js';
-import { dungeonTick } from './dungeon.js';
-import { load, save, wipe } from './save.js';
+import { dungeonTick, resetDungeon } from './dungeon.js';
+import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
 import { loadSheets } from './sprites.js';
 
 const app = document.getElementById('app');
@@ -13,16 +13,25 @@ initRender(document.getElementById('cv'), document.getElementById('tv'));
 const fit = () => { const r = app.getBoundingClientRect(); if (r.width && r.height) resize(Math.round(r.width), Math.round(r.height)); };
 new ResizeObserver(fit).observe(app); fit();
 
-let running = false, last = 0, saveT = 0;
+let running = false, looping = false, last = 0, saveT = 0;
 function begin(data, away) {
   start(data);
   if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
-  initTrial();
-  initHud({ onReset: () => { running = false; wipe(); location.reload(); } });
-  running = true; requestAnimationFrame(loop);
+  resetDungeon(); initTrial();
+  initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); } });
+  running = true; save(G); if (!looping) { looping = true; requestAnimationFrame(loop); }
 }
+/* ----- 캐릭터 칸 ----- */
+function play(i) { if (running) save(G); useSlotNo(i); const s = load(); begin(s, (Date.now() - (s.t || Date.now())) / 1000); }
+function choose() { slotScreen(slots(), running ? slotNow() : -1, { onPick: play, onNew: create, onClose: () => {} }); }
+function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하던 캐릭터가 그대로다
+  startScreen((cls) => { if (running) save(G); useSlotNo(i); begin(newHero(cls), 0); }, slots().some(Boolean) ? choose : null);
+}
+const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null, acc: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 },
+  job: -1, adv: 0, sk: { '1a0': 1 }, sp: 0, bar: ['1a0', null, null, null, null, null], tower: 0,
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' } });
 function loop(t) {
-  if (!running) return;
+  if (!running) { last = t; return void requestAnimationFrame(loop); }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
   dungeonTick(); update(dt); render(); frame();
   if (G.events.length) {
@@ -46,7 +55,4 @@ addEventListener('pagehide', () => { if (running) save(G); });
 
 await loadSheets();
 const s = load();
-if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000);
-else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null, acc: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 },
-  job: -1, adv: 0, sk: { '1a0': 1 }, sp: 0, bar: ['1a0', null, null, null, null, null], tower: 0,
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' } }, 0));
+if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000); else if (slots().some(Boolean)) choose(); else create(0);

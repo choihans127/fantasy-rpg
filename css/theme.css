@@ -196,3 +196,9 @@
 .dAuto{display:grid;grid-template-columns:1fr 112px 112px;gap:8px;align-items:center} .dAuto small{color:var(--dim);font-size:12px;line-height:1.5;word-break:keep-all} .sheet .dAuto button{min-height:44px;padding:0} .sheet .dAuto button[aria-pressed="true"]{color:var(--gold)}
 .app:has(.run:not([hidden])) .drop{top:54px} .app:has(.run:not([hidden])):has(.drop:not([hidden])) .toast{top:46%}
 .chips{display:flex;flex-wrap:wrap;gap:4px} .chips span{padding:3px 8px;font-size:12px;background:#e3c27a14;border:1px solid var(--rule);white-space:nowrap} .chips .off{opacity:.4}
+/* 캐릭터 칸 */
+.swap{min-height:44px;padding:0 16px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-weight:600;color:var(--gold)}
+.goRow{display:flex;gap:10px;margin-top:auto} .goRow .go{flex:1;margin:0}
+.slotHead{display:flex;align-items:center;justify-content:space-between} #slots .cards{flex:1} #slots .card{justify-content:center;align-items:center;text-align:center}
+#slots .card canvas{width:72px;height:99px} .card.empty i{font-style:normal;font-size:34px;line-height:1;color:var(--bronze)} .card.empty b{color:var(--dim)}
+.cBtns{display:grid;grid-template-columns:1fr auto;gap:6px} .cBtns .swap{padding:0 6px}
