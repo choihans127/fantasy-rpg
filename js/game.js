@@ -104,10 +104,10 @@ export function might(o = {}) {
 // 캐릭터를 G에 넣었을 때 늘 붙는 능력치를 모두 계산한다. 새 출처를 더하면 여기에 넣는다. 그래야 레이드의 동료와 캐릭터 목록의 전투력에도 들어간다
 function suit() { applyGear(); applySkills(); applyLab(); applyScr(); }
 // 저장된 다른 캐릭터의 전투력. 잠깐 G에 넣고 같은 식으로 계산한다. 연구소처럼 함께 쓰는 것이 바뀌어도 어긋나지 않게 저장해 두지 않는다
-export function mightOf(s) {
-  if (s === G) return might();
+export const mightOf = (s) => s === G ? might() : withChar(s, () => might());
+function withChar(s, fn) {
   const was = { hero: G.hero }, map = skillMap; for (const k of FIELDS) { was[k] = G[k]; G[k] = s[k]; } G.hero = freshHero();
-  try { suit(); return might(); } finally { Object.assign(G, was); skillMap = map; }
+  try { suit(); return fn(); } finally { Object.assign(G, was); skillMap = map; }
 }
 // 지금 낀 것과 바꾸면 전투력이 오르는지. 가방의 ▲ 표시, 저절로 착용하기, 상점이 모두 이것을 쓴다
 // 끼었을 때 전투력이 가장 높아지는 칸. 반지와 귀걸이는 두 칸을 모두 대 본다. at: 살펴볼 칸
@@ -226,7 +226,7 @@ export function research(id) {
 function book(m) {
   const up = countKill(m); if (!up) return;
   if (G.party) for (const p of G.party) as(p, () => { if (p.hero.dead) applyLab(); else keepPools(applyLab); });
-  else front(() => { if (G.hero.dead) applyLab(); else keepPools(applyLab); G.fx.push({ t: 'txt', x: G.hero.x, y: G.hero.y, z: 46, s: `도감 ${up.e.name} ${up.lv}단계`, col: '#f0d890', a: 0, d: 1.6 }); emit('hud'); });
+  if (!G.party || inBack) front(() => { if (G.hero.dead) applyLab(); else keepPools(applyLab); G.fx.push({ t: 'txt', x: G.hero.x, y: G.hero.y, z: 46, s: `도감 ${up.e.name} ${up.lv}단계`, col: '#f0d890', a: 0, d: 1.6 }); emit('hud'); });
 }
 /* ----- 상점과 소지품 ----- */
 function applyGear() {
@@ -272,6 +272,8 @@ function gain(it) {
 }
 export function refit() { keepPools(applyGear); emit('hud'); }   // 낀 장비의 수치가 바뀌었을 때
 export function stow(it) { if (it.g >= SET_GRADE) tally('legend'); stash(it); emit('hud'); }   // 바로 끼지 않고 가방에 넣는다
+// 쉬는 캐릭터(저장 내용 s)의 가방에 넣는다. 가득 찼을 때 파는 규칙은 화면의 캐릭터와 같다
+export function stowFor(s, items) { withChar(s, () => { items.forEach(stash); s.inv = G.inv; s.gold = G.gold; }); }
 // 이미 잡은 지역 보스를 되풀이해서 잡는다. 단계는 올라가지 않는다.
 export function hunt(stage) { if (G.hero.dead || !isBossStage(stage) || stage >= G.best) return; G.run = null; G.hunt = true; G.push = true; G.stage = stage; loadStage(); }
 export function endHunt() { if (G.hero.dead) return; G.run = null; G.hunt = false; G.push = true; G.stage = G.best; loadStage(); }
@@ -342,31 +344,37 @@ function loadStage(fresh) {
 const REST = 1.8;   // 끝내고 다음으로 넘어가기까지 쉬는 시간(초)
 export const foeLv = () => G.run ? G.run.lv : G.stage;   // 지금 싸우는 몬스터의 레벨
 export function enterRun(spec) { if (G.hero.dead) return false; if (spec.party) gather(spec.party.list, spec.party.home); G.run = { ...spec, left: spec.limit, wait: 0 }; loadStage(); return true; }
-export function leaveRun() { if (!G.run) return; if (inBack) { G.run = null; G.mons = []; return; } disband(); if (G.hero.dead) return; G.run = null; loadStage(); }
+export function leaveRun() { if (!G.run) return; if (inBack) { if (G.party) unparty(); G.run = null; G.mons = []; return; } disband(); if (G.hero.dead) return; G.run = null; loadStage(); }
 export const refill = (k) => { const h = G.hero; for (const s of ['hp', 'mp']) h[s] = Math.min(stat(s), h[s] + stat(s) * k); };
 function runCleared() { const R = G.run; R.wait = REST; G.zones = []; G.shots = []; G.mons.splice(0); G.hero.ven = 0; if (G.party) R.won = true; else R.next = R.clear(); }
 function updateRun(dt) {   // 단계가 바뀌었으면 true
   const R = G.run; if (!R) return false;
-  if (R.wait > 0) { R.wait -= dt; if (R.wait > 0) return false; if (G.party) { leaveRun(); if (R.won) R.clear(R); else R.fail('dead', R); return true; } if (!R.next || !enterRun(R.next)) leaveRun(); return true; }
+  if (R.wait > 0) { R.wait -= dt; if (R.wait > 0) return false; if (G.party) { leaveRun(); front(() => R.won ? R.clear(R) : R.fail('dead', R)); return true; } if (!R.next || !enterRun(R.next)) leaveRun(); return true; }
   R.left -= dt; if (R.left > 0) { R.tick?.(dt); return false; }
-  leaveRun(); R.fail('time', R); return true;
+  const P = G.party; leaveRun(); if (P) front(() => R.fail('time', R)); else R.fail('time', R); return true;
 }
 /* ----- 뒤에서 도는 전투(자동 던전과 탑, js/auto.js) -----
    같은 규칙을 한 벌의 전투 상태로 한 번 더 돌린다. 도는 동안만 그 상태를 G에 갈아 끼우고 곧바로 되돌리니, 화면의 전투와 체력, 재사용 시간, 몬스터가 섞이지 않는다.
-   레벨, 장비, 스킬은 같은 것을 쓴다. 물약과 주문서는 들어갈 때 가진 만큼 쓰는 것으로 치고 실제로는 줄지 않는다. 전투 상태를 새로 더하면 SIDE에 넣는다 */
+   레벨, 장비, 스킬은 같은 것을 쓴다. 물약과 주문서는 들어갈 때 가진 만큼 쓰는 것으로 치고 실제로는 줄지 않는다. 전투 상태를 새로 더하면 SIDE에 넣는다
+   레이드도 뒤에서 돈다. 그때는 파티(back.P)를 따로 두고, 화면의 캐릭터가 저장하는 것(FIELDS)과 스킬도 도는 동안만 치워 둔다. 파티는 들어갈 때의 장비와 스킬로 끝까지 싸운다 */
 const SIDE = ['kills', 'world', 'hero', 'mons', 'shots', 'zones', 'fx', 'cd', 'timers', 'traps', 'pets', 'gcd', 'time', 'boss', 'shake', 'run', 'events', 'combo', 'potT', 'joy'];
 let back = null, inBack = false, was = null;   // back: 뒤에서 도는 전투의 상태. was: 그동안 치워 둔 화면의 전투 상태
 export const backRun = () => back?.run || null;
 export const stopBack = () => { back = null; };
 function goBack() {
-  was = { worldKey, procAt, auto: G.auto, scr: G.scr, hp: G.bag.hp, mp: G.bag.mp }; for (const k of SIDE) { was[k] = G[k]; G[k] = back[k]; }
-  ({ worldKey, procAt } = back); G.auto = true; G.scr = { ...G.scr }; G.bag.hp = back.pot.hp; G.bag.mp = back.pot.mp; inBack = true;
+  was = { mine: Object.fromEntries(FIELDS.map(k => [k, G[k]])), map: skillMap, worldKey, procAt, auto: G.auto, scr: G.scr, hp: G.bag.hp, mp: G.bag.mp }; for (const k of SIDE) { was[k] = G[k]; G[k] = back[k]; }
+  ({ worldKey, procAt } = back); inBack = true;
+  if (back.P) { ({ party: G.party, lead: G.lead, cur } = back.P); for (const k of FIELDS) G[k] = cur[k]; skillMap = cur.map; return; }
+  G.auto = true; G.scr = { ...G.scr }; G.bag.hp = back.pot.hp; G.bag.mp = back.pot.mp;
   G.hero.mods = [...was.hero.mods.filter(m => m.src !== 'buff'), ...G.hero.mods.filter(m => m.src === 'buff')];   // 그사이 바뀐 장비와 스킬을 따른다
 }
 function goFront() {
+  back.P = G.party && { party: G.party, lead: G.lead, cur }; if (G.party) { for (const k of MINE) cur[k] = G[k]; cur.map = skillMap; ownBack(); }
   for (const k of SIDE) { back[k] = G[k]; G[k] = was[k]; } Object.assign(back, { worldKey, procAt, pot: { hp: G.bag.hp, mp: G.bag.mp } });
   ({ worldKey, procAt } = was); G.auto = was.auto; G.scr = was.scr; G.bag.hp = was.hp; G.bag.mp = was.mp; inBack = false;
 }
+const ownBack = () => { Object.assign(G, was.mine, { party: null, lead: null }); skillMap = was.map; cur = null; };   // G를 화면의 캐릭터로 되돌린다
+function unparty() { G.run.meter = meter(); ownBack(); G.hero = freshHero(); G.pets = []; }   // 뒤에서 돌던 레이드가 끝났을 때
 const front = (fn) => { if (!inBack) return fn(); goFront(); try { return fn(); } finally { goBack(); } };   // 보상과 레벨업은 화면의 캐릭터가 받는다
 export function enterBack(spec) {
   back = { kills: 0, world: null, hero: freshHero(), mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0, run: null, events: [], combo: null, potT: 0, joy: { on: false, x: 0, y: 0 }, worldKey: '', procAt: {}, pot: { ...G.bag } };
