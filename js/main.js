@@ -12,6 +12,7 @@ import { load, save, wipe, slots, slotNow, useSlotNo, newer } from './save.js';
 import { saveCodex } from './codex.js';
 import { saveFile, openFile } from './backup.js';
 import { ask } from './ask.js';
+import { initFps, fpsTick } from './fps.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
@@ -49,6 +50,7 @@ const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '' });
 function loop(t) {
+  fpsTick(t);
   if (!running) { last = t; return void requestAnimationFrame(loop); }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
   dungeonTick(); update(dt); fairyTick(dt); autoTick(dt); questTick(dt, tell); render(); frame();
@@ -75,6 +77,7 @@ addEventListener('pagehide', () => { if (running) keep(); });
 // 던전·탑·레이드, 두목전은 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
 initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 
+initFps();
 const s = load();
 await Promise.all([loadSheets(), art(s?.stage || 1)]);
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000); else if (slots().some(Boolean)) choose(); else create(0);

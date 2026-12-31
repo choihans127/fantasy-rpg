@@ -73,6 +73,8 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/sprites.js` | 그림 공급. `registerSheet`로 그림 파일 교체 가능 |
 | `js/sheets.js` | 그림 파일 목록. `tools/sprites/make.mjs`가 만든다 |
 | `js/fx.js` | 스킬·타격·보스 기술 효과 그림. 새 스킬의 모양은 `LOOK`에 이름으로 더한다 |
+| `js/dots.js` | 스킬 효과를 메모리에 모아 찍어 한 장으로 옮기는 판(빠르게 그리기) |
+| `js/fps.js` | fps 표시(설정에서 켜고 끔) |
 | `js/jobs/` | 나중에 더한 직업. 직업마다 자료와 아이콘(`이름.js`), 스킬 효과(`이름-fx.js`)를 한곳에 적는다. 그림 모형은 `tools/sprites/jobs/` |
 | `js/ground.js`, `js/ramp.js` | 지역별 바닥 칠하기, 색 단계 만들기 |
 | `img/` | 캐릭터, 몬스터, 나무·바위 도트 그림. `img/w/`는 직업 모습에 겹쳐 그리는 무기 그림(디자인 8가지) |
