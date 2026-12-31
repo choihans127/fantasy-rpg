@@ -60,9 +60,14 @@ export function paintGround(w, N, TW, TH, r) {
     }
   }
   // 3) 가장자리 절벽
-  for (let x = 0; x < W; x++) {
+  for (let x = 0; x < W && !R.disc; x++) {
     const e = Math.ceil(N * TH * Q - Math.abs(x + 0.5 - X0) * TH / TW), base = N * TH * Q / 2; if (e <= base) continue;
     const left = x < X0; for (let k = 0; k < CLIFF; k++) { const y = e + k; if (y >= H) break; const f = at(fine, x, k * 2), m = at(mid, x, k * 6), i = y * W + x; px[i] = k < 2 ? E[0] : k > CLIFF - 3 ? E[0] : E[Math.max(0, (left ? 3 : 2) - (m + f * 0.5 > 0.85 ? 1 : 0) - (k > 15 ? 1 : 0) + (f > 0.72 ? 1 : 0))]; }
+  }
+  if (R.disc) for (let x = 0; x < W; x++) for (let y = 0, k = CLIFF; y < H; y++) {   // 허공에 뜬 바닥: 바닥이 끝나는 곳마다 아래로 절벽
+    const i = y * W + x; if (type[i] !== OUT) { k = 0; continue; } if (k >= CLIFF) continue;
+    const m = at(mid, x, k * 6) + at(fine, x, k * 2) * 0.5; if (k > CLIFF * (0.45 + m * 0.4)) { k = CLIFF; continue; }
+    px[i] = E[k < 2 ? 0 : Math.max(0, (x < X0 ? 3 : 2) + (m > 0.9 ? 1 : 0) - (k / 9 | 0))]; k++;
   }
   // 4) 풀포기, 조약돌, 꽃
   const stamp = (rows, x, y, pal) => rows.forEach((s, j) => { for (let i = 0; i < s.length; i++) if (s[i] !== '.') { const o = (y + j) * W + x + i; if (type[o] < STONE) px[o] = pal[s[i]]; } });

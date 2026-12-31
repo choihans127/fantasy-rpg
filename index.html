@@ -28,6 +28,7 @@
         <div class="bar"><i id="mp"></i><span id="mpt"></span></div></div>
     </div>
     <div class="info"><b id="stage"></b><span id="prog"></span><span class="gold" id="gold"></span></div>
+    <div class="run" id="run" hidden><b id="runName"></b><span id="runLeft"></span><em id="runT"></em><button id="runOut">나가기</button></div>
     <div class="boss" id="boss" hidden><span id="bossnm"></span><div class="bar"><i id="bosshp"></i></div></div>
     <button class="chal" id="chal" hidden>두목에게 도전</button>
     <div class="buffs" id="buffs"></div>
@@ -55,7 +56,7 @@
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div></div>
       <div class="pane" id="paneChar">
         <div class="cGrid">
           <div class="cL"><div class="stats" id="stats"></div><button class="danger" id="reset">처음부터 다시 시작</button></div>
@@ -76,6 +77,10 @@
       </div>
       <div class="pane" id="paneSkill" hidden>
         <div class="treeWrap"><div class="treeCol" id="tree"></div><div class="detail" id="detail"></div></div>
+      </div>
+      <div class="pane" id="paneTrial" hidden>
+        <div class="segs" id="tSeg"><button data-v="Tower">무한의 탑</button></div>
+        <div class="gView" id="tTower"></div>
       </div>
       <div class="pane" id="paneShop" hidden>
         <div class="purse" id="purse"></div>

@@ -89,3 +89,8 @@ REGIONS.forEach((R, i) => {
   console.log(`${R.name} (Lv.${i * 5 + 1}~${i * 5 + 5})  ` + R.mons.map(k => { const K = MONSTERS[k], hits = m.hp * K.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def * (K.def || 1), 40 + L * 2), hit = red(m.atk * K.atk, s.def, 30 + L * 2) / (K.shot ? SHOT_CD : 1.2) + (K.venom ? red(m.atk * K.atk * AILMENT.venom, s.def, 30 + L * 2) : 0);
     return `${K.name} ${hits.toFixed(1)}/${(hit / s.hp * 100).toFixed(1)}%${['shot', 'venom', 'chill', 'charge'].filter(t => K[t]).map(t => ({ shot: ' 원거리', venom: ' 독', chill: ' 둔화', charge: ' 돌진' })[t]).join('')}`; }).join('  |  '));
 });
+
+// 무한의 탑: 층마다 몬스터 레벨, 사냥터 몬스터에 곱하는 배율, 처음 깰 때 보상 (내 레벨 = 몬스터 레벨일 때 레벨업 필요량의 %)
+import { TOWER, towerLv, towerPow, towerBoss, towerReward } from '../js/data.js';
+console.log('\n무한의 탑: 층 / 몬스터 레벨 / 체력 배율 / 공격 배율 / 골드 / 경험치(레벨업의 %)');
+for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  두목', '  지역 보스'][towerBoss(f)]}`); }

@@ -609,5 +609,29 @@ export const BOSSES = [
   { name: '빙벽의 늑대왕', tag: '늑대왕의', kind: 'icewolf', tint: '#7ac0f0', col: '#bfe8ff', cd: 3.4, skills: [{ t: 'leap', r: 1.8, wait: 0.8, mul: 1.6 }, { t: 'leap', r: 1.8, wait: 0.8, mul: 1.6 }, { t: 'summon', n: 2 }, { t: 'rain', n: 6, r: 1.2, wait: 1.0, mul: 1.5 }] },
   { name: '심연의 고룡', tag: '고룡의', kind: 'drake', fire: true, tint: '#ff4a5a', col: '#ff6a4a', cd: 3.5, skills: [{ t: 'rain', n: 7, r: 1.3, wait: 1.0, mul: 1.6 }, { t: 'slam', r: 3.2, wait: 1.2, mul: 1.8 }, { t: 'leap', r: 2.0, wait: 0.9, mul: 1.7 }] },
 ];
+/* ===== 무한의 탑 ===== */
+// 층마다 몬스터 레벨이 1씩 오른다. 보상은 층마다 처음 깰 때 한 번만 준다(되풀이해서 벌 수 없게).
+export const TOWER = {
+  lv: 50,                         // 열리는 레벨. 1층 몬스터의 레벨이기도 하다
+  count: 12, limit: 60,           // 보통 층: 이만큼을 제한 시간(초) 안에 모두 잡는다
+  mini: 5, big: 10, bossLimit: 90, guards: 4,   // 5층마다 두목, 10층마다 지역 보스. 부하 수
+  hp: 1.3, atk: 1.15, grow: 0.25,   // 같은 레벨 사냥터 몬스터에 곱하는 배율. 층이 오를수록 √층에 비례해 더 세진다(towerPow)
+  heal: 0.4,                      // 층을 깨면 회복하는 체력과 마나
+  gold: 30, exp: 15, expCap: 0.05,   // 보상: 그 층 몬스터 n마리 몫. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
+  bossK: 2,                       // 두목 층과 보스 층의 골드·경험치 배율
+  gear: { mini: [0, 70, 24, 5, 0.9, 0.1], big: [0, 0, 70, 23, 6, 1] },   // 두목 층과 보스 층의 장비 등급 비율(Normal → Mythic). 반드시 하나 나온다
+};
+// 탑의 바닥: 허공에 뜬 둥근 돌바닥. 10층마다 색이 바뀐다. art: 바위 그림을 빌려 올 지역 번호
+const towerFloor = (g, stone, edge, sky) => ({ name: '무한의 탑', disc: 9.5, art: 9, g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
+const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06')];
+export const towerLv = (f) => TOWER.lv + f - 1;
+export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 두목, 2 지역 보스
+export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1);
+export const towerZone = (f) => Math.floor((f - 1) / 10);
+export const towerRegion = (f) => TOWER_FLOORS[towerZone(f) % TOWER_FLOORS.length];
+export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 높아도 내 레벨까지만 쳐 준다
+  const b = towerBoss(f), k = b ? TOWER.bossK : 1, m = monStat(Math.min(towerLv(f), lv));
+  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: b ? TOWER.gear[b === 2 ? 'big' : 'mini'] : null };
+}
 export const isBossStage = (stage) => stage % BOSS_EVERY === 0;
 export const bossOf = (stage) => BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length];

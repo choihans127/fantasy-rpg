@@ -21,6 +21,7 @@
   새 모형은 `tools/sprites/beasts.mjs`에 만들고 `cast.mjs`에 일반·두목·보스로 등록한다. 새 지역은 `REGIONS`, `BOSSES`, `cast.mjs`의 지역 목록에 같은 순서로 더한다.
 - 직업 모습: 전직 차수가 오를수록 옷과 장식이 화려해진다(4차, 5차도 `tools/sprites/cast.mjs`에 `이름-갈래-2`처럼 더한다). 손에 든 무기는 차수가 아니라 착용한 장비의 종류와 등급을 따른다. 무기 모양은 `tools/sprites/weapons.mjs`, 고르는 규칙은 `js/items.js`의 `lookOf`.
 - 스킬 효과: `js/fx.js`의 `LOOK`에 스킬 이름으로 모양을 적는다. 새 스킬을 더하면 여기에도 더한다(없으면 기본 폭발로 보인다). 전투 화면 가운데에는 버튼을 두지 않는다.
+- 사냥터 밖의 전투(무한의 탑, 던전): `js/game.js`의 `enterRun(spec)`으로 들어가고 `G.run`에 상태를 둔다. `G.stage`는 건드리지 않으니, 싸우는 몬스터의 레벨은 `foeLv()`로 읽는다. 화면은 메뉴의 도전 탭(`js/trialui.js`)에 더한다. 탑의 수치는 `js/data.js`의 `TOWER`.
 - 되돌릴 수 없는 일(전체 삭제, Epic 이상 판매)은 `js/ask.js`의 `ask()`로 먼저 묻는다. 메뉴는 누르고 있는 동안 다시 그리지 않는다(`js/ui.js`의 `held`).
 
 ## 아직 정해지지 않은 것
