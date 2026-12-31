@@ -72,3 +72,10 @@ export const frostHead = (X) => { const { hv, Hd, at, lock, o } = X;
 export const totem = (X) => { const { sp, B, Hd } = X; cone(sp(-6), sp(13), 1.1, 1.5, 'wood', q => Math.abs(q[1] - .62) < .05 || Math.abs(q[1] - .8) < .05 ? { mat: 'fur' } : null); const c = sp(17); ell(c, [4.6, 4.8, 4.4], B, 'bone', q => q[2] > 1.4 && Math.abs(Math.abs(q[0]) - 1.8) < 1 && Math.abs(q[1] - .4) < 1.1 ? { mat: 'glow' } : null); for (const s of [-1, 1]) { cone(add(c, mul(B[0], s * 3.6)), add(c, add(mul(B[0], s * 8), mul(B[1], 3.6))), 1.6, .3, 'bone'); cone(sp(12.4), add(sp(10), mul(B[0], s * 4)), .9, 1.5, 'leaf'); } cone(sp(20.6), sp(25), 1.5, .2, 'bone'); X.tip = sp(24); };
 export const iceBlade = (X) => { const { sp, B, I } = X; cone(sp(-5), sp(2), 1, 1, 'dark'); ell(sp(-5.8), [1.6, 1.6, 1.6], I, 'ice'); for (const s of [-1, 1]) cone(sp(2.4), add(sp(5), mul(B[0], s * 6)), 1.6, .4, 'steel'); ell(sp(2.8), [1.8, 1.8, 1.8], B, 'glow');
   box(sp(15), [2.7, 11, .5], B, .4, 'ice', q => ({ s: Math.abs(q[0]) < .6 ? .22 : q[0] > 0 ? .06 : -.14 }), .1); box(sp(28.4), [1.32, 2.8, .4], B, .4, 'ice', q => ({ s: q[0] > 0 ? .1 : -.1 }), .88); for (const [t, s] of [[9, 1], [14, -1], [19, 1], [23, -1]]) cone(add(sp(t), mul(B[0], s * 2)), add(sp(t + 3.6), mul(B[0], s * 5.6)), 1.4, .2, 'ice'); X.tip = sp(31); };
+
+/* ----- 물약: 둥근 유리병, 금테, 코르크 ----- */
+export const potion = () => { const I = ry(0);
+  ell([0, 9.4, 0], [10.4, 9.6, 9], I, 'jelly', q => q[1] > 5.6 ? { mat: 'glass', s: -.12 } : q[1] > 4.3 ? { mat: 'foam', s: .12 } : null);
+  cone([0, 17, 0], [0, 21.6, 0], 3.6, 3.4, 'glass'); cone([-2.6, 18.6, 1], [2.6, 18.6, 1], 2.5, 2.5, 'gold'); ell([0, 22.4, 0], [4.8, 1.3, 4.4], I, 'gold'); cone([0, 23, 0], [0, 26, 0], 3, 3.2, 'wood');
+  for (const [x, y, r] of [[-5.4, 13, 1.5], [-6.7, 9.6, .9], [3.4, 6.2, .9], [5, 9, .6]]) ell([x, y, Math.sqrt(Math.max(1, 80 - x * x - (y - 9.4) ** 2)) - .2], [r, r * 1.3, .8], I, 'white', () => ({ s: .4 }));
+  return { Hd: I, hv: v => v }; };

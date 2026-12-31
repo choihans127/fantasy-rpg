@@ -3,6 +3,7 @@ import { G } from './game.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, heroKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
+import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraBuff, marks, ailments } from './fx.js';
 import { MYTHIC } from './data.js';
 
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
@@ -43,20 +44,10 @@ export function render() {
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
 
-  for (const f of G.fx) if (f.t === 'ring') {   // 바닥 효과
-    const [x, y] = P(f.x, f.y), k = f.a / f.d, rx = f.r * TW / 2 * 1.42 * (0.35 + 0.65 * k);
-    ctx.globalAlpha = 1 - k; ctx.strokeStyle = f.col; ctx.lineWidth = 2; ellipse(x, y, rx, rx / 2); ctx.stroke();
-    if (f.fill) { ctx.globalAlpha = (1 - k) * 0.35; ctx.fillStyle = f.col; ctx.fill(); }
-    ctx.globalAlpha = 1;
-  }
-  for (const p of G.traps) {   // 바닥의 덫
-    const [x, y] = P(p.x, p.y); ctx.fillStyle = '#1a1420'; ctx.fillRect(x - 6 | 0, y - 3 | 0, 12, 6); ctx.fillStyle = p.arm > 0 ? '#8a7a5a' : p.col; ctx.fillRect(x - 5 | 0, y - 2 | 0, 10, 4); ctx.fillStyle = '#1a1420'; ctx.fillRect(x - 2 | 0, y - 1 | 0, 4, 2);
-  }
-  for (const z of G.zones) {   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
-    const [x, y] = P(z.x, z.y), k = z.t / z.d, rx = z.r * TW / 2 * 1.42;
-    ctx.globalAlpha = 0.25; ctx.fillStyle = '#ff3a2a'; ellipse(x, y, rx, rx / 2); ctx.fill(); ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ff5a3a'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.globalAlpha = 0.4; ctx.fillStyle = z.col; ellipse(x, y, rx * k, rx * k / 2); ctx.fill(); ctx.globalAlpha = 1;
-  }
+  const UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow ? h : f, [x, y] = P(o.x, o.y); drawFx(ctx, f, part, x, y, UNIT); };
+  for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
+  for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(ctx, p, x, y, G.time); }
+  for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(ctx, x, y, z.r * UNIT, z.t / z.d, z.col); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
   const list = [];
   for (const p of G.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:skeleton', { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y, p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
@@ -76,8 +67,7 @@ export function render() {
       const top = y - (hi ?? (m.kind === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
       ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
       ctx.fillStyle = m.boss ? '#f0c24b' : '#e0524a'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(0, Math.round(bw * m.hp / m.max)), 2);
-      if (m.vuln > 0 || m.dots.length) { ctx.fillStyle = '#b06aff'; ctx.fillRect(Math.round(x + bw / 2 + 1), Math.round(top), 2, 2); }
-      if (m.stun > 0) { ctx.fillStyle = '#fff27a'; ctx.fillRect(Math.round(x - 3 + Math.sin(G.time * 10) * 3), Math.round(top - 4), 2, 2); }
+      ailments(ctx, m, x, y - fly, 14 * sc, G.time); marks(ctx, m, x, top, bw, G.time);
     } });
   }
   if (!h.dead) list.push({ d: h.x + h.y + 0.01, f: () => {
@@ -85,22 +75,22 @@ export function render() {
     shadow(x, y, 10);
     const myth = Object.values(G.eq).some(e => e && e.g === MYTHIC);
     if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
-    if (h.buffs.length) { ctx.globalAlpha = 0.5 + 0.3 * Math.sin(G.time * 6); ctx.strokeStyle = '#fff2a8'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); ctx.globalAlpha = 1; }
-    if (h.shield > 0) { ctx.globalAlpha = 0.25; ctx.fillStyle = '#9ac4ff'; ellipse(x, y - 9, 11, 14); ctx.fill(); ctx.globalAlpha = 0.8; ctx.strokeStyle = '#cfe4ff'; ctx.lineWidth = 1; ctx.stroke(); }
+    if (h.buffs.length) auraBuff(ctx, x, y, G.time, '#ffd060');
+    if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
     draw(ctx, heroKey(G.cls, G.job), { back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
+    if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (myth) mythOrbs(x, y, G.time, true);
   } });
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
 
-  for (const s of G.shots) { const [x, y] = P(s.x, s.y, 9); ctx.fillStyle = s.col; ctx.fillRect(x - 2 | 0, y - 2 | 0, 4, 4); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1 | 0, y - 1 | 0, 2, 2); }
-  for (const z of G.zones) if (z.fall) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); ctx.fillStyle = z.col; ctx.fillRect(x - 3 | 0, y - 9 | 0, 6, 9); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1 | 0, y - 3 | 0, 3, 3); }
+  for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'up');
+  for (const s of G.shots) { const [x, y] = P(s.x, s.y, 11), [x2, y2] = P(s.t.x, s.t.y, 9); drawShot(ctx, s, x, y, x2, y2, G.time); }
+  for (const z of G.zones) if (z.fall) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); drawFall(ctx, x, y, z.col, z.src.kind === 'bat'); }
   tx.clearRect(0, 0, tv.width, tv.height); tx.textAlign = 'center'; tx.lineJoin = 'round';
   for (const f of G.fx) {
     const k = f.a / f.d;
-    if (f.t === 'spark') { const [x, y] = P(f.x, f.y, f.z), d = 2 + k * 5 | 0; ctx.fillStyle = '#fff'; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) ctx.fillRect(x + a * d | 0, y + b * d | 0, 2, 2); }
-    if (f.t === 'line') { const [x, y] = P(f.x, f.y, 9), [x2, y2] = P(f.x2, f.y2, 9); ctx.globalAlpha = 1 - k; ctx.strokeStyle = f.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo((x + x2) / 2 + 3, (y + y2) / 2 - 3); ctx.lineTo(x2, y2); ctx.stroke(); ctx.globalAlpha = 1; }
-    if (f.t === 'fall') { const [x, y] = P(f.x, f.y, (1 - k) * 120); ctx.fillStyle = f.col; ctx.fillRect(x - 3 | 0, y - 8 | 0, 6, 8); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1 | 0, y - 3 | 0, 3, 3); }
+    if (f.t === 'line') { const [x, y] = P(f.x, f.y, 11), [x2, y2] = P(f.x2, f.y2, 9); drawLink(ctx, f, x, y, x2, y2); }
     if (f.t === 'beam') {   // 드롭 빛기둥. 등급 색으로, Mythic은 더 굵고 오래 간다
       const [x, y] = P(h.x, h.y), o = Math.min(1, k * 8) * (k > 0.7 ? (1 - k) / 0.3 : 1), w0 = (f.myth ? 13 : 5) + Math.sin(f.a * 18) * 1.5;
       for (const [w1, al, col] of [[w0 * 2, 0.22, f.col], [w0, 0.45, f.myth ? MC[1] : f.col], [w0 * 0.35, 0.95, '#fff']]) { ctx.globalAlpha = al * o; ctx.fillStyle = col; ctx.fillRect(Math.round(x - w1 / 2), 0, Math.max(1, Math.round(w1)), Math.max(0, Math.round(y))); }

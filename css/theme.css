@@ -8,7 +8,6 @@
   --cut:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);
   --oct:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);
   --full:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4'/%3E%3C/svg%3E");
-  --flask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M7 0h8v3h-1v5c4 1 7 4 7 8 0 5-4 8-10 8S1 21 1 16c0-4 3-7 7-8V3H7z'/%3E%3C/svg%3E");
 }
 .who b,.info b,.menuBtn,#auto,.chal,.boss,.toast,.sheet .tabs button,.sheet h3,.detail b,.start h1,.card b,.go,.gn,.drop b{font-family:var(--serif);font-weight:700}
 
@@ -21,17 +20,20 @@
 .who .bar{width:136px;height:13px;margin-left:3px;border-color:#000;transform:skewX(-18deg)}
 .bar i{box-shadow:inset 0 4px 0 #ffffff2e}
 .who .bar span{transform:skewX(18deg);font-size:9.5px;font-weight:600;line-height:11px}
-.menuBtn,.fsBtn,.pots button,#auto{border:1.5px solid transparent;background:var(--frame);border-radius:3px}
+.menuBtn,.fsBtn,#auto{border:1.5px solid transparent;background:var(--frame);border-radius:3px}
 .menuBtn{width:78px;height:38px;padding:0;font-size:12px;color:var(--gold)}
 .menuBtn.has,#auto[aria-pressed="true"],.chal{background:var(--goldFill);color:var(--on);border:0}
 .chal{clip-path:var(--cut);font-size:13px;padding:9px 20px}
 .fsBtn{width:44px;height:38px;padding:0;right:calc(max(10px,env(safe-area-inset-right)) + 86px)}
 .fsBtn::before{content:"";display:block;width:16px;height:16px;margin:auto;background:currentColor;-webkit-mask:var(--full) center/contain no-repeat;mask:var(--full) center/contain no-repeat}
 #auto{right:76px;width:64px;height:30px;white-space:nowrap}
-.pots button{position:relative;width:74px;height:44px;padding:0 0 0 26px;font-size:12px}
-.pots button::before{content:"";position:absolute;left:8px;top:9px;width:22px;height:24px;background:var(--hp);-webkit-mask:var(--flask) center/contain no-repeat;mask:var(--flask) center/contain no-repeat}
-.pots #potMp{border-color:transparent} .pots #potMp::before{background:var(--mp)}
-.pots button:disabled{border-color:transparent} .pots button:disabled::before{background:#55524a}
+.pots{position:absolute;right:calc(max(22px,env(safe-area-inset-right)) + 9px);top:128px;display:flex;flex-direction:column;pointer-events:none}   /* 메뉴와 스킬 사이의 오른쪽 가장자리 */
+.pots button{position:relative;width:50px;height:48px;padding:0;display:grid;place-items:center;background:none;border:0;touch-action:manipulation;pointer-events:auto}
+.pots .ic{width:38px;height:38px} .pots .ic canvas{position:absolute;left:4px;top:1px;width:30px;height:34px;image-rendering:pixelated}
+.pots u{position:absolute;left:3px;right:3px;bottom:3px;max-height:calc(100% - 6px);background:#000b;height:0}
+.pots b{position:absolute;right:1px;bottom:1px;min-width:18px;padding:0 4px;box-sizing:border-box;background:#0d0f16;border:1px solid var(--gold);border-radius:2px;color:var(--text);font-size:11px;line-height:14px;text-align:center;font-variant-numeric:tabular-nums}
+.pots button:active .ic{transform:scale(.94)} .pots button:disabled .ic{background:#5c5342} .pots button:disabled canvas{filter:grayscale(1) brightness(.55)} .pots button:disabled b{border-color:#5c5342;color:var(--dim)}
+@media (max-height:400px){.pots{top:auto;bottom:168px;right:calc(max(22px,env(safe-area-inset-right)) + 142px);flex-direction:row}}   /* 낮은 화면: 자동 버튼 왼쪽 */
 .ic{border:0;border-radius:0;clip-path:var(--oct);background:linear-gradient(160deg,#f6e0a6,#7d6233 50%,#e3c27a)}
 .ic::before{content:"";position:absolute;inset:2.5px;clip-path:var(--oct);background:#10121b}
 .ic img{width:46px;height:46px;margin:-23px;clip-path:var(--oct)} #s0 img{width:58px;height:58px;margin:-29px}
