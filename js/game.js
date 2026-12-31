@@ -11,10 +11,10 @@ export const G = {
   job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~4), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   party: null, lead: null,   // 레이드에서 함께 싸우는 캐릭터들과 그중 지금 조작하는 캐릭터. 평소에는 null
-  tw: { auto: true, skip: 0, stuck: null },   // 탑 자동 도전: 켰는지, 직접 나가서 쉬는 동안의 끝 시각(ms), 막혔을 때의 { f 층, lv 레벨, p 전투력, t 시각 }
+  tw: { auto: true, stuck: null },   // 탑 자동 진행: 켰는지, 막혔을 때의 { f 층, lv 레벨, p 전투력, t 시각 }
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
   fairy: newFairy(),   // 페어리(js/fairy.js)
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: 0 },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 입장, 직접 나가서 쉬는 동안의 끝 시각(ms)
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 진행
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -222,14 +222,14 @@ const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 
 /* ----- 시작 / 스테이지 ----- */
 export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 앞 캐릭터의 전투 상태가 남지 않게 비운다
-  Object.assign(G, { cd: {}, pets: [], fx: [], events: [], combo: null, gcd: 0, potT: 0, shake: 0, run: null, party: null, lead: null }, save); procAt = {}; cur = null; G.hero = freshHero();
+  Object.assign(G, { cd: {}, pets: [], fx: [], events: [], combo: null, gcd: 0, potT: 0, shake: 0, run: null, party: null, lead: null }, save); procAt = {}; cur = null; back = null; G.hero = freshHero();
   applyGear(); applySkills(); applyLab(); applyScr(); loadStage(true);
   G.hero.hp = stat('hp'); G.hero.mp = stat('mp');
 }
 let worldKey = '';
 function loadStage(fresh) {
   const R = G.run, zone = Math.floor((G.stage - 1) / 5), key = R ? R.key : zone + '';
-  if (key !== worldKey || fresh) { const moved = worldKey && !isNaN(worldKey) && key !== worldKey; worldKey = key; G.world = makeWorld(R ? R.region : regionOf(G.stage), R ? R.seed : zone + 1); Object.assign(G.hero, G.world.start); if (moved && !G.hunt && !R) emit('region'); }
+  if (key !== worldKey || fresh) { const moved = worldKey && !isNaN(worldKey) && key !== worldKey; worldKey = key; G.world = makeWorld(R ? R.region : regionOf(G.stage), R ? R.seed : zone + 1, inBack); Object.assign(G.hero, G.world.start); if (moved && !G.hunt && !R) emit('region'); }
   G.hero.ven = 0; G.hero.chill = 0;
   G.mons = []; G.shots = []; G.zones = []; G.timers = []; G.traps = []; for (const p of G.pets) { p.x = G.hero.x; p.y = G.hero.y; } G.kills = 0; G.boss = null;
   for (let i = 0; i < (R ? R.count : 7); i++) spawn();
@@ -245,7 +245,7 @@ function loadStage(fresh) {
 const REST = 1.8;   // 끝내고 다음으로 넘어가기까지 쉬는 시간(초)
 export const foeLv = () => G.run ? G.run.lv : G.stage;   // 지금 싸우는 몬스터의 레벨
 export function enterRun(spec) { if (G.hero.dead) return false; if (spec.party) gather(spec.party.list, spec.party.home); G.run = { ...spec, left: spec.limit, wait: 0 }; loadStage(); return true; }
-export function leaveRun() { if (!G.run) return; disband(); if (G.hero.dead) return; G.run = null; loadStage(); }
+export function leaveRun() { if (!G.run) return; if (inBack) { G.run = null; G.mons = []; return; } disband(); if (G.hero.dead) return; G.run = null; loadStage(); }
 export const refill = (k) => { const h = G.hero; for (const s of ['hp', 'mp']) h[s] = Math.min(stat(s), h[s] + stat(s) * k); };
 function runCleared() { const R = G.run; R.wait = REST; G.zones = []; G.shots = []; G.mons.splice(0); G.hero.ven = 0; if (G.party) R.won = true; else R.next = R.clear(); }
 function updateRun(dt) {   // 단계가 바뀌었으면 true
@@ -253,6 +253,32 @@ function updateRun(dt) {   // 단계가 바뀌었으면 true
   if (R.wait > 0) { R.wait -= dt; if (R.wait > 0) return false; if (G.party) { leaveRun(); if (R.won) R.clear(); else R.fail('dead'); return true; } if (!R.next || !enterRun(R.next)) leaveRun(); return true; }
   R.left -= dt; if (R.left > 0) return false;
   leaveRun(); R.fail('time'); return true;
+}
+/* ----- 뒤에서 도는 전투(자동 던전과 탑, js/auto.js) -----
+   같은 규칙을 한 벌의 전투 상태로 한 번 더 돌린다. 도는 동안만 그 상태를 G에 갈아 끼우고 곧바로 되돌리니, 화면의 전투와 체력, 재사용 시간, 몬스터가 섞이지 않는다.
+   레벨, 장비, 스킬은 같은 것을 쓴다. 물약과 주문서는 들어갈 때 가진 만큼 쓰는 것으로 치고 실제로는 줄지 않는다. 전투 상태를 새로 더하면 SIDE에 넣는다 */
+const SIDE = ['kills', 'world', 'hero', 'mons', 'shots', 'zones', 'fx', 'cd', 'timers', 'traps', 'pets', 'gcd', 'time', 'boss', 'shake', 'run', 'events', 'combo', 'potT', 'joy'];
+let back = null, inBack = false, was = null;   // back: 뒤에서 도는 전투의 상태. was: 그동안 치워 둔 화면의 전투 상태
+export const backRun = () => back?.run || null;
+export const stopBack = () => { back = null; };
+function goBack() {
+  was = { worldKey, procAt, auto: G.auto, scr: G.scr, hp: G.bag.hp, mp: G.bag.mp }; for (const k of SIDE) { was[k] = G[k]; G[k] = back[k]; }
+  ({ worldKey, procAt } = back); G.auto = true; G.scr = { ...G.scr }; G.bag.hp = back.pot.hp; G.bag.mp = back.pot.mp; inBack = true;
+  G.hero.mods = [...was.hero.mods.filter(m => m.src !== 'buff'), ...G.hero.mods.filter(m => m.src === 'buff')];   // 그사이 바뀐 장비와 스킬을 따른다
+}
+function goFront() {
+  for (const k of SIDE) { back[k] = G[k]; G[k] = was[k]; } Object.assign(back, { worldKey, procAt, pot: { hp: G.bag.hp, mp: G.bag.mp } });
+  ({ worldKey, procAt } = was); G.auto = was.auto; G.scr = was.scr; G.bag.hp = was.hp; G.bag.mp = was.mp; inBack = false;
+}
+const front = (fn) => { if (!inBack) return fn(); goFront(); try { return fn(); } finally { goBack(); } };   // 보상과 레벨업은 화면의 캐릭터가 받는다
+export function enterBack(spec) {
+  back = { kills: 0, world: null, hero: freshHero(), mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0, run: null, events: [], combo: null, potT: 0, joy: { on: false, x: 0, y: 0 }, worldKey: '', procAt: {}, pot: { ...G.bag } };
+  backTick(() => { refill(1); enterRun(spec); }); emit('hud');
+}
+export function backTick(fn) {
+  if (!back) return; goBack(); try { fn(); } finally { goFront(); }
+  for (const e of back.events) if (/^(dungeon|tower)/.test(e.type)) emit(e.type, { ...e, back: true });   // 전투 중의 알림은 버리고 결과만 넘긴다
+  back.events.length = 0; if (!back.run) back = null;
 }
 const lvGap = () => G.run ? 0 : gapOf(G.lv, G.stage);   // 레벨 차이 불이익은 사냥터에만 있다. 탑과 던전은 자기 배율로 세기를 맞춘다
 const pickMon = () => { const L = G.run ? G.run.mons : monsOf(G.stage); return L[Math.random() * L.length | 0]; };
@@ -338,7 +364,9 @@ function leveled() {
   show('level', h, { follow: true }); emit('levelup');
 }
 // 처치 말고 다른 곳에서 받는 보상
-export function reward({ gold = 0, exp = 0, item = null }) { G.gold += gold; G.exp += exp; if (levelUps()) leveled(); if (item) gain(item); emit('hud'); }
+export function reward({ gold = 0, exp = 0, item = null }) {
+  const up = front(() => { G.gold += gold; G.exp += exp; const n = levelUps(); if (n) leveled(); if (item) gain(item); emit('hud'); return n; }); if (up && inBack) refill(1);
+}
 function kill(m) {
   G.mons.splice(G.mons.indexOf(m), 1); G.gold += Math.round(m.gold * (1 + stat('gold'))); G.exp += Math.round(m.exp * (1 + stat('exp')));
   if (!G.hero.dead) for (const k of ['hp', 'mp']) G.hero[k] = Math.min(stat(k), G.hero[k] + stat(k) * stat(k === 'hp' ? 'killHp' : 'killMp'));
@@ -380,7 +408,7 @@ function heroHit(m) {
   if (h.hp <= 0) {
     h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.stealth = 0; G.pets = []; G.combo = null; dropMods('buff');
     if (G.party) { h.dead = 1; call(h, '쓰러짐', '#ff6a5a'); if (!heroes().length) { G.run.wait = 2; G.zones = []; } return; }
-    if (G.run) { const R = G.run; G.run = null; emit('dead', { run: true }); R.fail('dead'); return; }   // 사냥터의 단계는 그대로 둔다
+    if (G.run) { const R = G.run; G.run = null; if (inBack) G.mons = []; emit('dead', { run: true }); R.fail('dead'); return; }   // 사냥터의 단계는 그대로 둔다
     const at = G.stage;
     if (G.hunt) { G.hunt = false; G.stage = Math.max(1, G.best - 1); } else G.stage = Math.max(1, G.stage - (G.boss ? 0 : 1 + Math.floor(gapOf(G.lv, at) / 3)));   // 레벨보다 많이 앞서 있으면 더 내려간다
     const gap = gapOf(G.lv, at) > 0; G.push = false; emit('dead', { gap });

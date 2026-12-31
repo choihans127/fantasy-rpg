@@ -950,7 +950,6 @@ export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (ne
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
 export const MIGHT = { k: 6, skill: 0.01, mana: 0.1, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2 } };
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
-export const QUIT_REST = 5;   // 탑이나 던전에서 직접 나가면 나온 곳만 이만큼(분) 쉬고 다시 저절로 들어간다
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
 export const DUNGEON = { lv: 20, stepLv: 5, hp: 1.3, atk: 1.1, tries: { day: 3, sun: 1, stone: 2 }, count: 20, limit: 180, exp: 20, expCap: 0.1, gold: 40, gem: (step) => 5 + (step - 1) % 4, gemGrade: (step) => Math.min(ELEM.grades, 1 + Math.floor((step - 1) / 4)), stone: (lv) => 8 + Math.floor(lv / 10) };

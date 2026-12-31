@@ -1,7 +1,9 @@
 // "도전" 탭의 요일 던전 화면(오늘 열린 던전, 요일표)과 "성장" 탭의 속성 화면
-import { G } from './game.js';
-import { QUIT_REST, DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from './data.js';
-import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, dungeonWait, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
+import { G, backRun } from './game.js';
+import { last } from './auto.js';
+import { gotText } from './trialui.js';
+import { DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from './data.js';
+import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
 import { lootBtn } from './lootui.js';
 import { draw, getArt } from './sprites.js';
 import { toast, closeMenu } from './ui.js';
@@ -15,22 +17,24 @@ const h3 = (t) => { const e = document.createElement('h3'); e.innerHTML = t; ret
 const btn = (t, can, fn) => { const b = document.createElement('button'); b.textContent = t; b.disabled = !can; b.onclick = fn; return b; };
 let drawn = '', elemKey = '';
 export function dungeonPane(box) {
-  const why = dungeonOpen() && dungeonLeft() ? dungeonWait() : '';
-  const day = new Date().getDay(), key = JSON.stringify([day, why, G.lv, G.dg, !!G.run, DUNGEONS.map(stepOf), DUNGEONS.map(triesLeft)]);
+  const R = backRun()?.id === 'dungeon' ? backRun().name : '', left = dungeonLeft();
+  const day = new Date().getDay(), key = JSON.stringify([day, R, last.dungeon, G.lv, G.dg, !!G.run, DUNGEONS.map(stepOf), DUNGEONS.map(triesLeft)]);
   if (key === drawn && box.firstChild) return; drawn = key;
   const open = dungeonOpen();
   const cards = div('dgs');
   for (const D of DUNGEONS.filter(D => openToday(D, day))) {
     const step = stepOf(D), r = dungeonReward(D, step), left = triesLeft(D), E = ELEMENTS[D.id], d = div('dg', `<canvas width="64" height="64"></canvas><div><b>${D.name}</b><small>${step}단계 · Lv.${stepLv(step)}${G.dg.best[D.id] ? ` · ${G.dg.best[D.id]}단계까지 깸` : ''}</small><small>${E ? `${el(D.id)} 속성 · 약점 ${el(E.weak)}` : '속성 없음'}</small><small>${prizeName(D, r.g)} <b>${r.n}개</b></small><small>${num(r.gold)} G · 경험치 ${num(r.exp)}</small></div>`);
     d.style.setProperty('--e', E ? E.col : '#a8c8ff'); face(d.querySelector('canvas'), D);
-    const b = btn(!open ? `레벨 ${DUNGEON.lv}에 열림` : G.run ? '도전 중' : left ? `입장 ${left}/${triesOf(D, day)}` : '오늘은 끝', open && left && !G.run, () => { if (startDungeon(D.id)) closeMenu(); });
+    const b = btn(!open ? `레벨 ${DUNGEON.lv}에 열림` : G.run ? '도전 중' : left ? `직접 입장 ${left}/${triesOf(D, day)}` : '오늘은 끝', open && left && !G.run, () => { if (startDungeon(D.id)) closeMenu(); });
     b.className = 'tGo'; d.append(lootBtn('Dungeon', D.id), b); cards.append(d);
   }
-  const auto = div('dAuto', `<div class="chips">${DUNGEONS.filter(D => openToday(D, day)).map(D => `<span class="${triesLeft(D) ? '' : 'off'}">${ELEMENTS[D.id] ? el(D.id) : '<b>강화석</b>'} ${triesLeft(D)}/${triesOf(D, day)}</span>`).join('')}</div>`), sw = btn(`자동 입장 ${G.dg.auto ? 'ON' : 'OFF'}`, true, () => { G.dg.auto = !G.dg.auto; G.dg.skip = 0; dungeonPane(box); }), all = btn('모두 돌기', open && !G.run && DUNGEONS.some(triesLeft), () => { if (startDungeon()) closeMenu(); });
-  sw.setAttribute('aria-pressed', G.dg.auto); all.className = 'tGo'; auto.append(sw, all);
+  const auto = div('dAuto', `<div class="chips">${DUNGEONS.filter(D => openToday(D, day)).map(D => `<span class="${triesLeft(D) ? '' : 'off'}">${ELEMENTS[D.id] ? el(D.id) : '<b>강화석</b>'} ${triesLeft(D)}/${triesOf(D, day)}</span>`).join('')}</div>`), sw = btn(!open ? `레벨 ${DUNGEON.lv}에 열림` : G.dg.auto ? '자동 돌기 멈추기' : '자동으로 돌기', open, () => { G.dg.auto = !G.dg.auto; save(G); dungeonPane(box); });
+  sw.setAttribute('aria-pressed', G.dg.auto); if (!G.dg.auto) sw.className = 'tGo'; auto.append(sw);
+  const say = !open ? '' : !G.dg.auto ? '한 번 누르면 사냥하는 동안 뒤에서 알아서 돕니다. 끌 때까지 매일 이어집니다.' : R ? `뒤에서 도는 중: ${R}` : left ? '곧 뒤에서 이어 돕니다.' : '오늘 횟수를 모두 돌았습니다. 자정이 지나면 저절로 다시 돕니다.';
+  const got = last.dungeon ? `지난 결과: ${gotText(last.dungeon).replaceAll('\n', ' · ')}` : '';
   const week = div('week', [1, 2, 3, 4, 5, 6, 0].map(i => { const D = DUNGEONS.find(D => D.day === i); return `<div${i === day ? ' class="on"' : ''}><b>${DAY[i]}</b>${D ? el(D.id) : '<b>전부</b>'}</div>`; }).join(''));
-  const note = document.createElement('p'); note.className = 'tNote'; note.textContent = `깨면 다음 단계로 오르고, 못 깨면 한 단계 내려서 남은 횟수를 돕니다. 몬스터 ${DUNGEON.count}마리를 잡으면 보스가 나오고, ${DUNGEON.limit / 60}분 안에 보스를 잡으면 깹니다. 깼을 때만 횟수가 줄고, 횟수는 자정에 다시 찹니다. 강화석 던전은 매일 열립니다. 자동 입장을 켜 두면 자동 사냥 중에 저절로 들어갑니다. 도중에 나가면 ${QUIT_REST}분 동안 저절로 들어가지 않습니다.`;
-  box.replaceChildren(h3(`오늘의 던전<i>${DAY[day]}요일 · 남은 횟수</i>`), auto, ...(why ? [Object.assign(document.createElement('p'), { className: 'tNote', textContent: why })] : []), cards, week, note);
+  const note = document.createElement('p'); note.className = 'tNote'; note.textContent = `깨면 다음 단계로 오르고, 못 깨면 한 단계 내려서 남은 횟수를 돕니다. 몬스터 ${DUNGEON.count}마리를 잡으면 보스가 나오고, ${DUNGEON.limit / 60}분 안에 보스를 잡으면 깹니다. 깼을 때만 횟수가 줄고, 횟수는 자정에 다시 찹니다. 강화석 던전은 매일 열립니다. 자동으로 돌아도 직접 싸울 때와 같은 능력치로 싸우고 같은 보상을 받으며, 물약은 줄지 않습니다.`;
+  box.replaceChildren(h3(`오늘의 던전<i>${DAY[day]}요일 · 남은 횟수</i>`), auto, ...[say, got].filter(Boolean).map(t => Object.assign(document.createElement('p'), { className: 'tNote', textContent: t })), cards, week, note);
 }
 // "성장" 탭의 속성: 요일 던전에서 얻은 속성석으로 속성 힘을 올린다
 export function elemPane(box) {
@@ -48,7 +52,7 @@ export function elemPane(box) {
 function face(cv, D) { const g = cv.getContext('2d'), K = MONSTERS[D.mons[1]]; g.imageSmoothingEnabled = false; g.scale(2, 2); getArt('mon:' + K.art).then(() => draw(g, 'mon:' + K.art, { t: 0 }, 16, 29, false, 1, K.tint)); }
 export function dungeonEvent(e) {
   if (e.type === 'dungeonStart') toast(`${e.D.name} ${e.step}단계\n${ELEMENTS[e.D.id] ? `약점 속성: ${ELEMENTS[ELEMENTS[e.D.id].weak].name}` : '강화석이 나옵니다'}`, 2);
+  if (e.back) return void (e.type === 'dungeonClear' && save(G));   // 뒤에서 돈 것은 끝난 뒤에 한 번에 알린다(js/trialui.js의 autoDone)
   if (e.type === 'dungeonClear') { toast(`${e.D.name} ${e.step}단계 돌파!\n${prizeName(e.D, e.g)} ${e.n}개 · ${num(e.gold)} G · 경험치 ${num(e.exp)}`, 3.2); save(G); }
   if (e.type === 'dungeonEnd') toast(`${e.D.name} ${e.step}단계 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '쓰러졌습니다'} · ${e.step > 1 ? '한 단계 내려서 이어 갑니다' : '횟수는 줄지 않았습니다'}`, 3);
-  if (e.type === 'dungeonDone') setTimeout(() => toast('오늘의 던전을 모두 돌았습니다', 2.5), 3300);
 }
