@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
-import { G, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { G, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -59,9 +59,9 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
     const b = el('button', 'card' + (s ? '' : ' empty')); b.setAttribute('aria-pressed', i === now);
     if (s) {
       const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portraitOf(cv, s, 'full', lookOf(s.eq.weapon));
-      b.append(cv); b.insertAdjacentHTML('beforeend', `<b>Lv.${s.lv} ${j.name}</b><small>최고 기록 ${stageLabel(s.best)}</small><small>${num(s.gold)} G</small><em>${i === now ? '플레이 중' : '눌러서 플레이'}</em>`);
+      b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${j.name}</b><span>Lv.${s.lv}</span><small>전투력</small><span>${num(mightOf(s))}</span>${i === now ? '<em>플레이 중</em>' : ''}</div>`);
       b.onclick = done(i === now ? onClose : () => onPick(i));
-    } else { b.innerHTML = `<i>+</i><b>빈칸</b><small>새 캐릭터 만들기</small>`; b.onclick = done(() => onNew(i)); }
+    } else { b.innerHTML = '<i>+</i><small>새 캐릭터</small>'; b.onclick = done(() => onNew(i)); }
     box.append(b);
   });
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
