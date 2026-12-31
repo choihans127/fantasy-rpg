@@ -55,6 +55,7 @@ export function dungeonWait() {
   if (G.hunt) return '보스 사냥 중에는 저절로 들어가지 않습니다. 보스 사냥을 끝내면 들어갑니다.';
   const rest = minLeft(G.dg.skip, QUIT_REST); return rest ? `직접 나와서 쉬는 중입니다. ${rest}분 뒤에 저절로 다시 들어갑니다.` : '';
 }
+export const dungeonNext = () => { const m = dungeonOpen() && G.dg.auto && G.auto && !G.hunt && DUNGEONS.some(triesLeft) && minLeft(G.dg.skip, QUIT_REST); return m ? `던전 ${m}분 뒤 다시 입장` : ''; };   // 전투 화면에 작게 띄우는 말
 // 매 프레임: 쓰러진 뒤 이어 가기와, "자동 입장"이 켜져 있으면 사냥 중에 저절로 들어가기
 export function dungeonTick() {
   if (G.run || G.hero.dead || !dungeonOpen()) return;

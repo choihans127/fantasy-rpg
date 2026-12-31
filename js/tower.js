@@ -8,7 +8,7 @@ export const towerOpen = () => G.lv >= TOWER.lv;
 export function towerSpec(f) {
   const lv = towerLv(f), boss = towerBoss(f);
   return {
-    id: 'tower', f, name: `무한의 탑 ${f}층`, short: `${f}층`, lv, hp: TOWER.hp * towerPow(f), atk: TOWER.atk * towerPow(f), region: towerRegion(f), key: 'tower' + towerZone(f), seed: 900 + towerZone(f), mons: regionOf(lv).mons,
+    id: 'tower', f, name: `무한의 탑 ${f}층`, lv, hp: TOWER.hp * towerPow(f), atk: TOWER.atk * towerPow(f), region: towerRegion(f), key: 'tower' + towerZone(f), seed: 900 + towerZone(f), mons: regionOf(lv).mons,
     count: boss ? TOWER.guards : TOWER.count, boss, limit: boss ? TOWER.bossLimit : TOWER.limit, loot: false, lap: true,
     clear: () => cleared(f), fail: (why) => { G.tw.stuck = { f, lv: G.lv, p: might(), t: Date.now() }; emit('towerEnd', { f, why }); },
   };
@@ -29,14 +29,21 @@ function cleared(f) {
 export function stopTower() { G.tw.skip = Date.now() + QUIT_REST * 6e4; }   // 직접 나갔으면 조금 쉬었다가 다시 저절로 들어간다
 // 지금 저절로 들어가지 않는 이유. 들어갈 수 있으면 빈 문자열
 export function towerWait() {
-  const S = G.tw.stuck;
   if (!G.tw.auto) return '자동 도전이 꺼져 있습니다. 켜면 자동 사냥 중에 저절로 들어가 막힐 때까지 오릅니다.';
   if (!G.auto) return '전투 화면의 "자동"이 꺼져 있어 저절로 들어가지 않습니다.';
   if (G.hunt) return '보스 사냥 중에는 저절로 들어가지 않습니다. 보스 사냥을 끝내면 들어갑니다.';
-  const rest = minLeft(G.tw.skip, QUIT_REST); if (rest) return `직접 나와서 쉬는 중입니다. ${rest}분 뒤에 저절로 다시 들어갑니다.`;
-  const wait = S ? minLeft(S.t + TOWER.again * 6e4, TOWER.again) : 0;
-  if (wait > 0 && G.lv <= S.lv && might() < S.p * (1 + TOWER.retry)) return `${S.f}층에서 막혔습니다. 레벨이 오르거나 전투력이 ${TOWER.retry * 100}% 늘면, 아니면 ${wait}분 뒤에 저절로 다시 도전합니다.`;
-  return '';
+  const w = towerRest(); if (!w) return '';
+  return w.f ? `${w.f}층에서 막혔습니다. 레벨이 오르거나 전투력이 ${TOWER.retry * 100}% 늘면, 아니면 ${w.m}분 뒤에 저절로 다시 도전합니다.` : `직접 나와서 쉬는 중입니다. ${w.m}분 뒤에 저절로 다시 들어갑니다.`;
+}
+// 기다리는 중이면 { m 남은 분, f 막힌 층(직접 나왔으면 없음) }
+function towerRest() {
+  const S = G.tw.stuck, rest = minLeft(G.tw.skip, QUIT_REST); if (rest) return { m: rest };
+  const m = S ? minLeft(S.t + TOWER.again * 6e4, TOWER.again) : 0;
+  return m && G.lv <= S.lv && might() < S.p * (1 + TOWER.retry) ? { m, f: S.f } : null;
+}
+// 전투 화면에 작게 띄우는 말. 자동을 끈 것은 버튼에 보이니 기다리는 중일 때만
+export function towerNext() {
+  const w = towerOpen() && G.tw.auto && G.auto && !G.hunt && towerRest(); return w ? `탑 ${w.f ? `${w.f}층에서 막힘 · ` : ''}${w.m}분 뒤 다시 도전` : '';
 }
 let nextAt = 0;
 export function towerTick() {   // 매 프레임 부르지만 1초에 한 번만 살핀다
