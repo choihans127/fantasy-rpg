@@ -5,6 +5,7 @@ import { startScreen, slotScreen, initHud, hud, frame, toast } from './ui.js';
 import { showDrop } from './gearui.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
+import { towerTick } from './tower.js';
 import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
@@ -32,12 +33,13 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
   startScreen((cls) => { if (running) save(G); useSlotNo(i); begin(newHero(cls), 0); }, slots().some(Boolean) ? choose : null);
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
-  job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: ['0a0', null, null, null, null, null], tower: 0,
+  job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: ['0a0', null, null, null, null, null], tower: 0, tw: { auto: true, skip: '', stuck: null },
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' } });
 function loop(t) {
   if (!running) { last = t; return void requestAnimationFrame(loop); }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-  dungeonTick(); update(dt); render(); frame();
+  dungeonTick(); towerTick(); update(dt);   // 던전이 남아 있으면 던전이 먼저다
+  render(); frame();
   if (G.events.length) {
     if (G.events.some(e => e.type === 'stage')) art(G.stage, G.run);
     for (const e of G.events) {

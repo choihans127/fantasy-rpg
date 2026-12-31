@@ -1,9 +1,9 @@
 // "도전" 탭과 사냥터 밖 전투의 위쪽 표시줄. 새 도전을 더할 때는 index.html의 tSeg에 버튼, VIEWS에 그리는 함수를 넣는다
 import { G, leaveRun } from './game.js';
 import { TOWER, GRADES, MONSTERS, regionOf, lapName, bossOf, towerLv, towerBoss, towerReward } from './data.js';
-import { startTower, towerOpen } from './tower.js';
+import { startTower, stopTower, towerOpen } from './tower.js';
 import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
-import { stopDungeon } from './dungeon.js';
+import { stopDungeon, today } from './dungeon.js';
 import { huntPane } from './huntui.js';
 import { lootBtn } from './lootui.js';
 import { toast, closeMenu } from './ui.js';
@@ -15,7 +15,7 @@ const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Hunt: huntPane };
 let view = 'Dungeon';
 
 export function initTrial() {
-  $('runOut').onclick = () => { if (G.run?.id === 'dungeon') stopDungeon(); leaveRun(); };
+  $('runOut').onclick = () => { if (G.run?.id === 'dungeon') stopDungeon(); stopTower(); leaveRun(); };
   for (const b of $('tSeg').children) b.onclick = () => { view = b.dataset.v; trialPane(); $('paneTrial').scrollTop = 0; };
 }
 export function trialPane() {
@@ -32,8 +32,8 @@ export function trialFrame() {
 }
 export function trialEvent(e) {
   dungeonEvent(e);
-  if (e.type === 'trialOpen') toast('무한의 탑이 열렸습니다\n메뉴의 도전 탭에서 들어가세요', 4);
-  if (e.type === 'towerStart') toast(`${e.f}층`, 1);
+  if (e.type === 'trialOpen') toast('무한의 탑이 열렸습니다\n' + (G.tw.auto ? '자동 사냥 중에 저절로 오릅니다' : '메뉴의 도전 탭에서 들어가세요'), 4);
+  if (e.type === 'towerStart') toast(e.auto ? `무한의 탑${e.f === 1 && !G.tw.stuck ? '이 열렸습니다' : ''}\n${e.f}층에 도전합니다` : `${e.f}층`, e.auto ? 1.6 : 1);
   if (e.type === 'towerClear') { toast(`${e.f}층 돌파!\n${num(e.gold)} G · 경험치 ${num(e.exp)}`, 1.7); save(G); }
   if (e.type === 'towerEnd') { toast(`${e.f}층 도전 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '쓰러졌습니다'} · 최고 기록 ${G.tower}층`, 3); save(G); }
 }
@@ -44,12 +44,15 @@ const least = (w) => GRADES[w.findIndex(v => v > 0)];
 const prize = (f) => { const r = towerReward(f, G.lv); return `${num(r.gold)} G · 경험치 ${num(r.exp)}${r.gear ? ` · <b style="color:${least(r.gear).col}">${least(r.gear).name} 이상 장비</b>` : ''}`; };
 let drawn = '';
 function towerPane(box) {
-  const key = [G.lv, G.tower, G.run?.name].join(); if (key === drawn && box.firstChild) return; drawn = key;
+  const key = [G.lv, G.tower, G.run?.name, JSON.stringify(G.tw)].join(); if (key === drawn && box.firstChild) return; drawn = key;
   const f = G.tower + 1, open = towerOpen(), b = document.createElement('button');
   box.innerHTML = `<div class="tTop"><div><small>최고 기록</small><b>${G.tower ? G.tower + '층' : '없음'}</b></div>
     <div class="tNext"><b>${f}층</b> <span>몬스터 Lv.${towerLv(f)}</span><small>${foes(f)} · 제한 시간 ${towerBoss(f) ? TOWER.bossLimit : TOWER.limit}초</small><small>${regionOf(towerLv(f)).mons.map(k => lapName(MONSTERS[k].name, towerLv(f))).join(', ')}</small><small>보상 ${prize(f)}</small></div></div>
     <h3>다음 층 보상</h3><div class="list tList">${Array.from({ length: 10 }, (_, i) => f + 1 + i).map(n => `<div class="${towerBoss(n) ? 'big' : ''}"><span>${n}층 <i>Lv.${towerLv(n)}</i></span><small>${foes(n)}</small><small>${prize(n)}</small></div>`).join('')}</div>
-    <p class="tNote">깨면 바로 다음 층으로 올라갑니다. 보상은 층마다 한 번 받습니다. 쓰러지거나 시간이 다 되어도 잃는 것은 없고, 원래 사냥터로 돌아갑니다. 도전 횟수는 제한이 없습니다.</p>`;
+    <p class="tNote">깨면 바로 다음 층으로 올라갑니다. 보상은 층마다 한 번 받습니다. 쓰러지거나 시간이 다 되어도 잃는 것은 없고, 원래 사냥터로 돌아갑니다. 도전 횟수는 제한이 없습니다. 도중에 직접 나가면 그날은 저절로 들어가지 않습니다.</p>`;
   b.className = 'tGo'; b.disabled = !open || !!G.run; b.textContent = !open ? `레벨 ${TOWER.lv}에 열립니다` : G.run ? '도전 중' : `${f}층 도전`;
   b.onclick = () => { if (startTower()) closeMenu(); }; const two = document.createElement('div'); two.className = 'tBtns'; two.append(b, lootBtn('Tower', f)); box.querySelector('.tTop').append(two);
+  const S = G.tw.stuck, row = document.createElement('div'), sw = document.createElement('button'); row.className = 'dAuto tAuto';
+  row.innerHTML = `<small>${!G.tw.auto ? '자동 도전을 켜면 자동 사냥 중에 저절로 들어가 막힐 때까지 오릅니다.' : G.tw.skip === today() ? '오늘은 직접 나와서 저절로 들어가지 않습니다. 직접 도전하면 다시 이어집니다.' : S ? `${S.f}층에서 막혔습니다. 레벨이 오르거나 장비, 능력치, 스킬이 강해지면 저절로 다시 도전합니다.` : '자동 사냥 중에 저절로 들어가 막힐 때까지 오릅니다. 요일 던전이 남아 있으면 던전을 먼저 돕니다.'}</small>`;
+  sw.textContent = `자동 도전 ${G.tw.auto ? 'ON' : 'OFF'}`; sw.setAttribute('aria-pressed', G.tw.auto); sw.onclick = () => { G.tw.auto = !G.tw.auto; G.tw.skip = ''; save(G); towerPane(box); }; row.append(sw); box.querySelector('.tTop').after(row);
 }

@@ -236,3 +236,4 @@
 .info{cursor:pointer} .info u{margin-right:8px;text-decoration:none;color:var(--gold);font-size:11px;border-bottom:1px solid var(--bronze)}
 .sheet .lootBtn{min-height:44px;padding:0 8px;font-size:12px;color:var(--gold)} .list div.shop:has(.lootBtn){grid-template-columns:1fr auto auto} .list div.shop .lootBtn{min-width:58px;grid-column:2} .list div.shop .lootBtn+button{grid-column:3} .dg .lootBtn{grid-column:1} .dg .lootBtn+.tGo{grid-column:2}
 .tTop .tBtns{display:grid;gap:6px}
+.dAuto.tAuto{grid-template-columns:1fr 128px;padding:0 12px}
