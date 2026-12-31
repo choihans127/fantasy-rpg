@@ -646,6 +646,8 @@ export const ELEMENTS = {
 export const REGION_EL = {
   '바람 초원': 'wind', '속삭이는 숲': 'earth', '붉은 황무지': 'earth', '서리 설원': 'water', '잊힌 묘지': 'dark', '독안개 늪': 'water',
   '수정 갱도': 'earth', '잿불 화산': 'fire', '달빛 고목숲': 'light', '망령의 성채': 'dark', '얼음 협곡': 'wind', '용의 둥지': 'fire',
+  '산호 해안': 'water', '모래 왕릉': 'light', '하늘 절벽': 'wind', '식인 정원': 'earth', '거인의 미궁': 'earth', '태엽 공방': 'fire',
+  '핏빛 사원': 'dark', '무너진 천공섬': 'light', '심해 궁전': 'water', '악몽의 서재': 'dark', '별무덤': 'light', '세계의 끝': 'dark',
 };
 export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으면 undefined(약점 없음)
 // 속성 힘: 속성석으로 올린다. 그 속성에 약한 몬스터에게 주는 피해가 단계마다 up만큼 는다
