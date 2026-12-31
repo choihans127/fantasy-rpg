@@ -4,8 +4,8 @@ import { G, team } from './game.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, heroKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, marks, ailments } from './fx.js';
-import { MYTHIC, GRADES, ELEMENTS } from './data.js';
+import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraRock, auraBuff, drawShard, marks, ailments } from './fx.js';
+import { MYTHIC, GRADES, ELEMENTS, POWERS } from './data.js';
 import { lookOf } from './items.js';
 
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
@@ -51,6 +51,7 @@ export function render() {
   for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(ctx, p, x, y, G.time); }
   for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(ctx, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
   const list = [];
+  for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
   for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:skeleton', { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y, p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {
@@ -85,6 +86,7 @@ export function render() {
     draw(ctx, heroKey(C.cls, C.job, C.tier), { arm: lookOf(C.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
+    if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'up');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'up');
     if (myth) mythOrbs(x, y, G.time, true);
     if (G.party) { ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - 7), Math.round(y - 32), 14, 2); ctx.fillStyle = '#7ccf5a'; ctx.fillRect(Math.round(x - 7), Math.round(y - 32), Math.max(0, Math.round(14 * h.hp / (h.max || 1))), 2); }

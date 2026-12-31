@@ -191,6 +191,17 @@ const OFFS = { warrior: [['shield', '#5a6a8a', '#a8b8d0'], ['shield', '#3a5aa0',
 const HEAD = { warrior: ['helmet', ...CLOTH.warrior], thief: ['hood', ...CLOTH.thief], mage: ['hat', ...CLOTH.mage], cleric: ['crown'] };
 const BODY = { mage: ['robe', ...CLOTH.mage], cleric: ['robe', ...CLOTH.cleric] };   // 없으면 갑옷
 for (const { id, gearArt: A } of JOBS) { CLOTH[id] = A.cloth; ARMS[id] = A.arms; OFFS[id] = A.offs; HEAD[id] = A.head; if (A.body) BODY[id] = A.body; }
+// 권능석: 모난 돌에 새긴 무늬. 바탕색으로 등급을 나타낸다
+const MARK = {
+  thunder: (d, c) => { d.L(14, 5, 9, 12, c, 2); d.L(9, 12, 14, 12, c, 2); d.L(14, 12, 9, 19, c, 2); },
+  ice: (d, c) => { d.L(12, 6, 12, 18, c); d.L(7, 9, 17, 15, c); d.L(7, 15, 17, 9, c); d.D(12, 12, 1.5, WHITE); },
+  rift: (d, c) => { d.L(8, 6, 12, 10, c, 2); d.L(12, 10, 10, 14, c, 2); d.L(10, 14, 15, 18, c, 2); d.L(12, 10, 16, 8, c); },
+  blades: (d, c) => { for (const x of [7, 11, 15]) { d.L(x, 17, x + 2, 8, c, 2); d.R(x + 2, 6, 1, 2, WHITE); } },
+  awe: (d, c) => { d.D(12, 12, 6, c, 3.4); d.D(12, 12, 2, '#2a0a18', 3); },
+  ward: (d, c) => { d.R(8, 7, 9, 6, c); d.L(8, 13, 12, 18, c, 2); d.L(16, 13, 12, 18, c, 2); d.R(10, 13, 5, 3, c); d.R(12, 8, 1, 8, WHITE); },
+};
+G.runestone = (d, c, id) => { d.M(['....ssssssss....', '..sslllllllsss..', '.sslldddddddsss.', '.slddddddddddks.', 'ssldddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'ssdddddddddddkks', '.sddddddddddkks.', '.ssddddddddkkss.', '..sskkkkkkkkss..', '....ssssssss....'], 4, 4, { s: c, l: '#6a6078', d: '#352c44', k: '#221a30' }); MARK[id](d, c); };
+export const powIcon = (id, col, bg) => made[`pow ${id} ${bg}`] ||= render([bg, ['runestone', col, id]]);
 export function gearIcon(it, cls, bg) {
   const [c, l] = CLOTH[cls], n = it.wt ? it.wt[1] + 1 : 0, s = it.slot;
   const p = s === 'weapon' ? ARMS[cls][n] : s === 'off' ? OFFS[cls][n] : s === 'helm' ? HEAD[cls] : s === 'armor' ? BODY[cls] || ['armor', c, l] : s === 'ring' ? ['band'] : s === 'ear' ? ['earring'] : [s === 'boots' ? 'boot' : s, c, l];

@@ -191,6 +191,14 @@ const LOOK = {
   zap: { d: 0.2, up: e => { bolt(e.x + 6, e.y - 120, e.x, e.y - 6, ZAP, Math.floor(e.a * 25) + e.q, 1); star(e.x, e.y - 6, 7 * (1 - e.k), ZAP[4]); } },
   bossSummon: { d: 0.8, dn: e => rune(e, e.c, e.rx, 5, 2), up: e => wisps(e, 7, e.c) },
   bossHit: { d: 0.6, dn: e => { flash(e, e.c[5]); cracks(e, e.c, 9); shock(e); }, up: e => { spikes(e, 10, e.c, 13); chips(e, 12, EARTH, 20); } },
+  // 권능석
+  '천벌': { d: 0.5, dn: e => { flash({ ...e, rx: 20 }, ZAP[5], 0.5); cracks({ ...e, rx: 18 }, ZAP, 8); shock({ ...e, rx: 22 }, GOLD); }, up: e => { pillar(e, 7, 150, ZAP); if (e.k < 0.6) for (const i of [-1, 1]) bolt(e.x + i * 14, e.y - 140, e.x, e.y - 4, ZAP, Math.floor(e.a * 25) + e.q + i, 1.6 * (1 - e.k)); chips(e, 9, ZAP, 18, 20); } },
+  '빙결': { d: 0.6, drop: e => { const h = 26 * Math.min(1, e.k * 4); al(0.75); for (const [x, w, l] of [[-5, 4, -0.15], [5, 4, 0.15], [0, 6, 0]]) shard(e.x + x, e.y + 2, h * (x ? 0.75 : 1), w, l, ICE); al(1); motes(e, 5, ICE, 18, 9); }, dn: e => { flash(e, ICE[5]); shock(e, ICE); }, up: e => { chips(e, 20, ICE, 24, e.rx * 0.95, 4); spikes({ ...e, k: Math.min(1, 0.4 + e.k) }, 8, ICE, 11, e.rx * 0.9); star(e.x, e.y - 9, 16 * (1 - e.k), '#fff'); } },
+  '균열': { d: 4.3, dn: e => { const o = Math.min(1, e.a * 5) * Math.min(1, (e.k < 1 ? (1 - e.k) * 8 : 0)); const L = { ...e, k: Math.min(0.55, e.a * 0.8) }; al(0.3 * o); disc(e.x, e.y, e.rx, INK, e.rx / 2); al(1); if (o > 0.3) { cracks({ ...L, q: e.q }, FIRE, 9); cracks({ ...L, q: e.q + 5, rx: e.rx * 0.7 }, FIRE, 6); } al(0.5 * o); hoop(e.x, e.y, e.rx, e.rx / 2, 0.5, FIRE[3], 0, TAU, 3); al(1); }, up: e => { if (e.k < 0.93) flames({ ...e, k: (e.a * 1.1) % 1, q: e.q + Math.floor(e.a * 1.1) * 7 }, 5, FIRE, 13, e.rx * 0.7); } },
+  '잔영': { d: 0.3, up: e => { flurry(e, NIGHT, e.n * 2 + 1); chips(e, 4, NIGHT, 8, 11); } },
+  '위압': { d: 0.8, dn: e => { const c = tone('#ff6a9a'); for (const o of [0, 0.2, 0.4]) if (e.k > o) shock({ ...e, k: (e.k - o) / (1 - o) }, c); }, up: e => { const y = e.y - 40, o = Math.min(1, e.k * 5) * out(e.k, 0.6), c = tone('#ff6a9a'); al(o); const w = 13, h = 6.5 * Math.min(1, e.k * 5); disc(e.x, y, w + 1, INK, h + 1); disc(e.x, y, w, c[2], h); disc(e.x, y, w * 0.7, c[4], h * 0.8); disc(e.x, y, 2, INK, h * 0.8); al(1); } },
+  '가호': { d: 0.7, dn: e => rune({ ...e, rx: 18 }, HEAL, 18, 4), up: e => { crest(e, HEAL); motes(e, 8, HEAL, 26, 12); } },
+  '봉인 조각': { d: 0.7, dn: e => shock({ ...e, rx: 16 }, GOLD), up: e => { star(e.x, e.y - 10, 14 * (1 - e.k), GOLD[5]); motes(e, 10, GOLD, 30, 10); } },
   burst: { d: 0.5, dn: e => { flash(e, e.c[4]); shock(e); }, up: e => chips(e, 12, e.c, 16) },
 };
 /* ----- 작은 그림 ----- */
@@ -217,7 +225,7 @@ function feathers(e, n, w = 14) { for (let i = 0; i < n; i++) { const t = Math.m
    link는 두 곳을 잇는 것 { 이름: ({ x, y, x2, y2, k 진행, c, a 흐른 시간, q }) => {} }. 도화지가 필요하면 부를 때마다 B.g로 읽는다 */
 const BRUSH = { get g() { return g; }, TAU, INK, tone, H, rnd, al, out, ease, dot, disc, hoop, line, stroke, crescent, shard, star, puff, blobs, bolt, flash, shock, chips, motes, pillar, rune, slashAt, cross4, smoke, flames, cracks, spikes, spinBlades, flurry, crest, wisps, feathers,
   GOLD, FIRE, ICE, WHITE, EARTH, DUST, BLOOD, ZAP, SHADE, VENOM, HEAL, GALE, SEA, CLOUD, AMBER, STAR, NIGHT, LEAF };
-const SHOTS = {}, LINKS = {};
+const SHOTS = { '잔영': ({ x, y, a, c, time }) => { for (let i = 4; i > 0; i--) { al(0.5 - i * 0.1); disc(x - Math.cos(a) * i * 3, y - Math.sin(a) * i * 3, 2.4 - i * 0.4, c[2]); } al(1); knife(x, y, a); } }, LINKS = {};
 for (const make of [fighter, painter, bard]) if (make) { const M = make(BRUSH); Object.assign(LOOK, M.look); Object.assign(SHOTS, M.shot); Object.assign(LINKS, M.link); }
 
 /* ----- 게임이 쓰는 함수 ----- */
@@ -268,6 +276,11 @@ export function auraShield(ctx, x, y, t, col, part) {
   g = ctx; const c = tone(col); y -= 12; if (part === 'dn') { al(0.6); hoop(x, y + 12, 14, 6.5, 0.5, c[4]); al(1); return; }
   al(0.13); disc(x, y, 15, c[4], 17); al(0.8); hoop(x, y, 15, 17, 0.5, c[4]); al(0.95); hoop(x, y, 14, 16, 1, c[5], 3.5, 4.5); hoop(x, y, 14, 16, 0.5, c[5], 0.4, 1);
   for (let i = 0; i < 3; i++) { const a = t * 1.6 + i / 3 * TAU, X = x + Math.cos(a) * 15.5, Y = y + Math.sin(a) * 5 + 2; if (Math.sin(a) < -0.2) continue; al(1); g.fillStyle = INK; g.fillRect(H(X) - 2, H(Y) - 2.5, 4, 5); g.fillStyle = c[3]; g.fillRect(H(X) - 1.5, H(Y) - 2, 3, 3.5); g.fillStyle = c[5]; g.fillRect(H(X) - 1.5, H(Y) - 2, 1, 3); g.fillStyle = GOLD[4]; dot(X - 0.5, Y - 1, GOLD[4], 2); } al(1);
+}
+// 봉인된 신전 바닥의 봉인 조각: 떠서 도는 금빛 수정과 빛기둥
+export function drawShard(ctx, x, y, t) {
+  g = ctx; const z = y - 9 + Math.sin(t * 3 + x) * 1.5, w = 1.5 + 3 * Math.abs(Math.cos(t * 2)); al(0.16); g.fillStyle = GOLD[4]; g.fillRect(H(x) - 4, H(y) - 44, 8, 44); al(0.8); hoop(x, y, 9, 4.5, 0.5, GOLD[4], 0, TAU, 2); al(1);
+  for (let j = -14; j <= 14; j++) { const r = H(w * (1 - Math.abs(j) / 15)); g.fillStyle = INK; g.fillRect(H(x) - r - 0.5, H(z + j / 2), r * 2 + 1, 0.5); if (r > 0) { g.fillStyle = GOLD[j < 0 ? 5 : 4]; g.fillRect(H(x) - r, H(z + j / 2), r, 0.5); g.fillStyle = GOLD[j < 0 ? 3 : 2]; g.fillRect(H(x), H(z + j / 2), r, 0.5); } }
 }
 export function auraRock(ctx, x, y, t, left, part) {   // 둘레를 도는 바위. part로 몸의 뒤와 앞을 나눈다
   g = ctx; if (left < 1.5 && t * 8 % 1 < 0.4) return; for (let i = 0; i < 6; i++) { const a = t * 1.8 + i / 6 * TAU, s = Math.sin(a); if ((s < 0) !== (part === 'dn')) continue; const X = x + Math.cos(a) * 14, Y = y - 8 + s * 5 + Math.sin(t * 3 + i * 2) * 1.5 - i % 2 * 6, r = 2.6 + i % 3 * 0.6; disc(X, Y, r + 0.5, INK); disc(X, Y, r, EARTH[2]); disc(X - 0.6, Y - 0.6, r * 0.65, EARTH[4]); dot(X - 1, Y - 1.4, EARTH[5], 2); }
