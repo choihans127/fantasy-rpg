@@ -1,0 +1,138 @@
+// 도트 그림 공장: 간단한 입체 모형을 쿼터뷰로 비춰 작은 도트로 줄이고, 정해진 색 단계로만 칠한다.
+import zlib from 'node:zlib';
+import { ramp } from '../../js/ramp.js';
+const SS = 4, PITCH = 20 * Math.PI / 180, THIN = new Set(['gold', 'ruby', 'glow']);
+export const R = ramp;   // 기준색 하나로 여섯 단계 색을 만든다
+export const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+export const RAMPS = { // 어두움 → 밝음 (그늘은 푸른 쪽, 빛은 노란 쪽으로 색을 틀었다)
+  steel: ['#20263c', '#3b4662', '#64728f', '#93a3ba', '#c6d3df', '#f7fbff'],
+  dark: ['#15172a', '#232840', '#343c58', '#4b5674', '#6b7893', '#93a0b5'],
+  gold: ['#4a2618', '#7f4a1e', '#b87a2a', '#e0a83c', '#f8d56a', '#fff6c0'],
+  red: ['#350f22', '#5c1628', '#8c2230', '#b93438', '#d9544a', '#f0836a'],
+  leather: ['#20131a', '#38211f', '#573627', '#7a5033', '#9d7046', '#bf9462'],
+  skin: ['#6b3230', '#a3583f', '#d08a5e', '#eeb487', '#fbd3a8', '#ffe9cb'],
+  hair: ['#2c1218', '#4d2020', '#7c3a22', '#b0622a', '#dc9440', '#fcd07a'],
+  blade: ['#2a3352', '#50608a', '#8195b8', '#b4c6dc', '#e2edf6', '#ffffff'],
+  bone: ['#3a2c3c', '#6a5a5c', '#a0907e', '#d2c4a4', '#efe6cc', '#fffdf0'],
+  wood: ['#2a1614', '#4a2a1c', '#704424', '#966234', '#bc8648', '#e0b070'],
+  white: ['#3c3c60', '#6c7098', '#a4aac6', '#d4d8e6', '#f2f3f8', '#ffffff'],
+  ruby: ['#4a0a20', '#8a1230', '#c82440', '#f04a58', '#ff8a80', '#ffe0d8'],
+};
+for (const k in RAMPS) RAMPS[k] = RAMPS[k].map(hex);
+// --- 벡터 ---
+export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const len = a => Math.hypot(...a), norm = a => mul(a, 1 / (len(a) || 1)), mix = (a, b, t) => add(mul(a, 1 - t), mul(b, t));
+// 행렬은 열벡터 3개 [X,Y,Z]
+export const ap = (m, v) => add(add(mul(m[0], v[0]), mul(m[1], v[1])), mul(m[2], v[2]));
+export const mm = (a, b) => b.map(c => ap(a, c));
+export const ry = a => [[Math.cos(a), 0, -Math.sin(a)], [0, 1, 0], [Math.sin(a), 0, Math.cos(a)]];
+export const rx = a => [[1, 0, 0], [0, Math.cos(a), Math.sin(a)], [0, -Math.sin(a), Math.cos(a)]];
+export const rz = a => [[Math.cos(a), Math.sin(a), 0], [-Math.sin(a), Math.cos(a), 0], [0, 0, 1]];
+export const basis = (y, zh) => { const Y = norm(y), X = norm(cross(Y, zh)), Z = cross(X, Y); return [X, Y, Z]; };
+export const ik = (a, b, l1, l2, hint) => { // 어깨 a, 손 b 사이의 팔꿈치
+  let d = sub(b, a), L = Math.min(len(d), l1 + l2 - 0.05); const u = norm(d), e = add(a, mul(u, L));
+  const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+  const s = norm(sub(hint, mul(u, dot(hint, u)))); return [add(add(a, mul(u, x)), mul(s, h)), e];
+};
+// --- 도형 ---
+let P = [];
+export const begin = () => { P = []; };
+export const last = () => P[P.length - 1];
+export const cone = (a, b, ra, rb, mat, dec) => { const ab = sub(b, a), L2 = dot(ab, ab); P.push({ mat, dec, c: mix(a, b, .5), R: Math.sqrt(L2) / 2 + Math.max(ra, rb), f: p => { const q = sub(p, a), t = Math.max(0, Math.min(1, dot(q, ab) / L2)); return len(sub(q, mul(ab, t))) - ra - (rb - ra) * t; }, loc: p => { const q = sub(p, a); return [0, dot(q, ab) / L2, 0]; } }); };
+const locf = (c, m) => p => { const q = sub(p, c); return [dot(q, m[0]), dot(q, m[1]), dot(q, m[2])]; };
+export const ell = (c, r, m, mat, dec) => { const loc = locf(c, m); P.push({ mat, dec, loc, c, R: Math.max(...r), f: p => { const q = loc(p), k0 = Math.hypot(q[0] / r[0], q[1] / r[1], q[2] / r[2]), k1 = Math.hypot(q[0] / r[0] ** 2, q[1] / r[1] ** 2, q[2] / r[2] ** 2); return k1 < 1e-6 ? -Math.min(...r) : k0 * (k0 - 1) / k1; } }); };
+export const box = (c, h, m, rd, mat, dec, taper = 0) => { const loc = locf(c, m); P.push({ mat, dec, loc, c, R: Math.hypot(...h) * (1 + Math.abs(taper)) + rd, f: p => { const q = loc(p), k = 1 - taper * q[1] / h[1], x = Math.abs(q[0]) - Math.max(.05, h[0] * Math.max(.05, k)), y = Math.abs(q[1]) - h[1], z = Math.abs(q[2]) - h[2]; return (Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0)) - rd; } }); };
+
+// 삼각형 막(날개, 천)
+export const tri = (a, b, c, r, mat, dec) => {
+  const ba = sub(b, a), cb = sub(c, b), ac = sub(a, c), n = cross(ba, ac), ce = mul(add(add(a, b), c), 1 / 3), cl = (e, p) => { const t = Math.max(0, Math.min(1, dot(e, p) / dot(e, e))), q = sub(mul(e, t), p); return dot(q, q); };
+  P.push({ mat, dec, loc: p => sub(p, a), c: ce, R: Math.max(len(sub(a, ce)), len(sub(b, ce)), len(sub(c, ce))) + r, f: p => { const pa = sub(p, a), pb = sub(p, b), pc = sub(p, c);
+    const ins = Math.sign(dot(cross(ba, n), pa)) + Math.sign(dot(cross(cb, n), pb)) + Math.sign(dot(cross(ac, n), pc)) < 2;
+    return Math.sqrt(ins ? Math.min(cl(ba, pa), cl(cb, pb), cl(ac, pc)) : dot(n, pa) ** 2 / dot(n, n)) - r; } });
+};
+// 치마·로브: 위는 좁고 아래는 넓은 통. m은 방향, shift는 아래쪽이 밀리는 정도
+export const skirt = (c, m, h, r0, r1, zk, mat, dec, shift = [0, 0]) => { const loc = locf(c, m), L = Math.hypot(h, r1 - r0) / h; P.push({ mat, dec, loc, c, R: Math.hypot(h / 2, Math.max(r0, r1)) + Math.hypot(...shift) + 1, f: p => { const q = loc(p), t = Math.max(0, Math.min(1, .5 - q[1] / h)), x = q[0] - shift[0] * t, z = (q[2] - shift[1] * t) / zk; return Math.max((Math.hypot(x, z) - r0 - (r1 - r0) * t) / L * Math.min(1, zk), Math.abs(q[1]) - h / 2); } }); };
+// 직전 n개 도형을 이음매 없이 하나로 녹인다
+export const blend = (n, k) => { const g = P.splice(-n), c = mul(g.reduce((s, p) => add(s, p.c), [0, 0, 0]), 1 / n); P.push({ ...g[0], c, R: Math.max(...g.map(p => len(sub(p.c, c)) + p.R)) + k / 2, f: p => g.slice(1).reduce((d, q) => { const v = q.f(p), h = Math.max(0, k - Math.abs(d - v)) / k; return Math.min(d, v) - h * h * k / 4; }, g[0].f(p)) }); };
+// 직전 도형에서 타원 하나를 파낸다(두건의 얼굴 구멍 등)
+export const carve = (c, r, m) => { const p0 = last(), f0 = p0.f, l = locf(c, m); p0.f = p => { const q = l(p), k = Math.hypot(q[0] / r[0], q[1] / r[1], q[2] / r[2]); return Math.max(f0(p), (1 - k) * Math.min(...r)); }; };
+
+// --- 비추기 ---
+const U = [0, Math.cos(PITCH), -Math.sin(PITCH)], NV = [0, Math.sin(PITCH), Math.cos(PITCH)];
+let W, H, AX, AY, K;
+const proj = p => [AX + p[0] * K, AY - dot(p, U) * K, dot(p, NV)];
+const LIGHT = norm([-.5, .85, .62]), HALF = norm(add(LIGHT, NV));
+// spec: { w, h, ax, ay, k(확대), ramp, model, eyes }
+export function render(spec, o) {
+  ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; const RAMP = { ...RAMPS, ...spec.ramp };
+  begin(); const M = spec.model(o), hits = new Array(W * SS * H * SS).fill(null), prims = P;
+  const scr = prims.map(p => proj(p.c));
+  for (let y = 0; y < H * SS; y++) for (let x = 0; x < W * SS; x++) {
+    const sx = (x + .5) / SS, sy = (y + .5) / SS, act = [];
+    for (let i = 0; i < prims.length; i++) { const dx = sx - scr[i][0], dy = sy - scr[i][1]; if (dx * dx + dy * dy < ((prims[i].R + .6) * K) ** 2) act.push(prims[i]); }
+    if (!act.length) continue;
+    const base = add([(sx - AX) / K, 0, 0], mul(U, (AY - sy) / K)); let t = 60, best = null;
+    const map = p => { let d = 1e9; for (const a of act) { const v = a.f(p); if (v < d) { d = v; best = a; } } return d; };
+    let hit = false, p; for (let k = 0; k < 90 && t > -60; k++) { p = add(base, mul(NV, t)); const d = map(p); if (d < .04) { hit = true; break; } t -= d * .8; }
+    if (!hit) continue;
+    const m = best, e = .12, n = norm([0, 1, 2].map(i => { const a = [...p], b = [...p]; a[i] += e; b[i] -= e; return m.f(a) - m.f(b); }));
+    // 주변이 막힌 정도(그늘)
+    let ao = 0; for (const h of [1.5, 3.5]) { const d = map(add(p, mul(n, h))); ao += Math.max(0, h - d) / h; }
+    const dc = m.dec ? m.dec(m.loc(p)) : null, mat = dc?.mat || m.mat, metal = mat === 'steel' || mat === 'gold' || mat === 'blade' || mat === 'dark' || mat === 'metal2';
+    let s = .2 + .62 * Math.max(0, dot(n, LIGHT)) + .1 * n[1] - ao * .2 + (dc?.s || 0);
+    if (metal) s += .5 * Math.max(0, dot(n, HALF)) ** 18 * .8 - .06; if (mat === 'skin') s = .42 + s * .55; if (mat === 'blade') s = .74 + (dc?.s || 0) + .012 * (dc?.y || 0);
+    if (mat === 'glow') s = .55 + .42 * n[2] + (dc?.s || 0); if (mat === 'jelly') s = .3 + s * .62 + .4 * Math.max(0, dot(n, HALF)) ** 30;
+    hits[y * W * SS + x] = { mat, s, t };
+  }
+  // 도트로 줄이기: 칸마다 가장 많은 재질 하나만 남긴다
+  const px = new Array(W * H).fill(null);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = {}; let n = 0; for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) { const h = hits[(y * SS + j) * W * SS + x * SS + i]; if (!h) continue; n++; const g = c[h.mat] ||= { n: 0, s: 0, t: 0 }; g.n++; g.s += h.s; g.t += h.t; }
+    if (n < SS * SS * .42) continue; for (const k in c) if (THIN.has(k)) c[k].n *= 1.25;
+    const [mat, g] = Object.entries(c).sort((a, b) => b[1].n - a[1].n)[0], q = g.n / (THIN.has(mat) ? 1.25 : 1);
+    px[y * W + x] = { mat, l: Math.max(mat === 'hair' ? 1 : 0, Math.min(5, Math.floor(g.s / q * 6))), t: g.t / q * K };
+  }
+  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? null : px[y * W + x], out = new Uint8ClampedArray(W * H * 4);
+  const set = (x, y, c, a = 255) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; out.set([...c, a], (y * W + x) * 4); };
+  // 외톨이 밝기 점 정리
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = at(x, y); if (!p) continue; const ns = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].filter(q => q && q.mat === p.mat); if (ns.length >= 3 && ns.every(q => q.l !== p.l)) p.l = ns[0].l; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = at(x, y), nb = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
+    if (!p) { if (nb.some(q => q)) set(x, y, [22, 15, 30]); continue; }
+    let l = p.l; const f = nb.filter(q => q && q.t - p.t > (p.mat === 'hair' ? 1.1 : p.mat === 'leaf' || p.mat === 'snow' ? 1.6 : 1.9)); if (f.length) l = Math.max(0, l - 2); 
+    set(x, y, f.some(q => q.t - p.t > 4.5) && l < 2 ? RAMP[p.mat][0] : RAMP[p.mat][l]);
+  }
+  // 얼굴은 점으로 직접 찍는다
+  if (spec.eyes && M.Hd[2][2] > .35) {
+    const pr = v => { const [x, y, t] = proj(M.hv(v)), q = at(Math.floor(x), Math.floor(y)); return q && (q.mat === 'skin' || q.mat === 'hair') && q.t / K - t < 3.2 && q.t / K - t > -3 ? [Math.floor(x), Math.floor(y)] : null; };
+    const L = [34, 16, 26], WH = [255, 252, 246], [I1, I2, I3] = spec.eyes.map(hex), UN = [236, 214, 206];
+    const eR = pr([-3.4, -2.6, 6.4]), eL = pr([3.4, -2.6, 6.4]);   // 화면 왼쪽 눈(가까움), 오른쪽 눈(멂)
+    if (eR) { const [x, y] = eR; for (const d of [-2, -1, 0, 1]) set(x + d, y - 2, L); set(x - 2, y - 1, L); set(x - 1, y - 1, WH); set(x, y - 1, I1); set(x + 1, y - 1, L); set(x - 1, y, WH); set(x, y, I2); set(x + 1, y, I1); set(x - 1, y + 1, UN); set(x, y + 1, I3); set(x + 1, y + 1, I2); if (!spec.soft) set(x - 2, y - 3, RAMP.hair[1]); set(x - 1, y - 3, L); set(x, y - 3, L); if (at(x - 1, y + 3)?.mat === 'skin') set(x - 1, y + 3, [246, 160, 126]); }
+    if (eL) { const [x, y] = eL; for (const d of [-1, 0, 1, 2]) if (at(x + d, y - 2)) set(x + d, y - 2, L); set(x - 1, y - 1, WH); set(x, y - 1, I1); set(x + 1, y - 1, L); set(x - 1, y, WH); set(x, y, I2); set(x + 1, y, I1); set(x, y + 1, I3); set(x + 1, y + 1, I2); set(x - 1, y + 1, UN); }
+    const m = pr([0, -5.9, 5.6]); if (m && at(...m).mat === 'skin') { set(m[0], m[1], o.shout ? [120, 30, 36] : RAMP.skin[1]); if (o.shout) { set(m[0] + 1, m[1], [120, 30, 36]); set(m[0], m[1] + 1, [200, 80, 80]); } }
+  }
+  for (const [v, pat] of M.stamps || []) {   // 모형이 지정한 점 그림 (예: 슬라임 눈). 가려지면 찍지 않는다
+    const [x, y, t] = proj(v), q = at(Math.floor(x), Math.floor(y)); if (!q || q.t / K - t > 2) continue;
+    pat.rows.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && at(Math.floor(x) + i - pat.ox, Math.floor(y) + j - pat.oy) && set(Math.floor(x) + i - pat.ox, Math.floor(y) + j - pat.oy, hex(pat.pal[ch]))));
+  }
+  // 휘두른 자국
+  if (o.trail) {
+    const [from, k] = o.trail, a = spec.model(from), b = M, N = 240;
+    const R1 = len(sub(b.tip, b.sp(0))), hrA = a.sp(0), hrB = b.sp(0), dA = norm(sub(a.tip, hrA)), dB = norm(sub(b.tip, hrB)), via = o.via ? ap(ry(o.yaw), norm(o.via)) : null;
+    const cov = new Map(); for (let i = 0; i <= N; i++) { const t = i / N; if (t < k) continue; let d = via ? norm(add(add(mul(dA, (1 - t) ** 2), mul(via, 2 * t * (1 - t) * 1.2)), mul(dB, t * t))) : norm(mix(dA, dB, t)); const h = mix(hrA, hrB, t);
+      for (let r = R1 * (.42 + .42 * (1 - t)); r < R1; r += .3 / K) { const q = proj(add(h, mul(d, r))), id = Math.floor(q[1]) * W + Math.floor(q[0]); const v = (t - k) / (1 - k) * .75 + (r / R1 - .42) / .58 * .4; if (!(cov.get(id) > v)) cov.set(id, v); } }
+    const C = (spec.trail || ['#d66040', '#f8b054', '#ffe8a0', '#ffffff']).map(hex);
+    for (const [id, v] of cov) { const x = id % W, y = id / W | 0; if (x < 0 || x >= W || out[id * 4 + 3]) continue; if (v < .35 && (x + y) % 2) continue; set(x, y, C[Math.min(3, Math.floor(v * 3.6))]); }
+  }
+  // 빛 조각 (주문, 불씨)
+  for (const [v, c, n, rad, sd] of M.sparks || []) { const [cx, cy] = proj(v); for (let i = 0; i < n; i++) { const a = i * 2.4 + sd, r = rad * K * (.45 + .55 * ((i * .618 + sd * .37) % 1)), x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r); if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue; const q = at(x, y); if (q && q.t / K > dot(v, NV)) continue; set(x, y, hex(c[i % c.length])); if (i % 3 === 0) { set(x + 1, y, hex(c[0])); set(x, y + 1, hex(c[0])); } } }
+  return out;
+}
+export function png(w, h, rgba) {
+  const raw = Buffer.alloc((w * 4 + 1) * h); for (let y = 0; y < h; y++) rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
+  const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), o = Buffer.alloc(8 + b.length); o.writeUInt32BE(d.length); b.copy(o, 4); o.writeUInt32BE(zlib.crc32(b), 4 + b.length); return o; };
+  const hd = Buffer.alloc(13); hd.writeUInt32BE(w); hd.writeUInt32BE(h, 4); hd[8] = 8; hd[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+}

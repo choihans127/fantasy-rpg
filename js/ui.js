@@ -1,7 +1,7 @@
 // 화면 위 정보창과 조작부
 import { G, stat, cast, allocate, allocateRec, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, chooseJob } from './game.js';
 import { CLASSES, CLASS_IDS, JOB_LV, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, UP_AT, tierSkills, describe, upText, modText } from './data.js';
-import { sprite, heroKey } from './sprites.js';
+import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, power } from './items.js';
 import { initGear, gearPane } from './gearui.js';
@@ -16,7 +16,7 @@ export function startScreen(onPick) {
   let pick = null; $('start').hidden = false; $('cards').innerHTML = '';
   for (const id of CLASS_IDS) {
     const c = CLASSES[id], b = document.createElement('button'); b.className = 'card'; b.setAttribute('aria-pressed', 'false');
-    const cv = document.createElement('canvas'); cv.width = 16; cv.height = 22; cv.getContext('2d').drawImage(sprite('hero:' + id).img, 0, 0);
+    const cv = document.createElement('canvas'); portrait(cv, 'hero:' + id, 'full');
     b.append(cv); b.insertAdjacentHTML('beforeend', `<b>${c.name}</b><em>${c.role}</em><small>${c.desc}</small><small>전직 ▸ ${c.jobs.map(j => j.name).join(' · ')}</small>`);
     b.onclick = () => { pick = id; for (const x of $('cards').children) x.setAttribute('aria-pressed', x === b); $('go').disabled = false; };
     $('cards').append(b);
@@ -64,7 +64,7 @@ export function hud() {
   $('chal').hidden = (G.push && !G.hunt) || !!G.boss; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
-  const f = $('face').getContext('2d'); f.clearRect(0, 0, 12, 12); f.drawImage(sprite(heroKey(G.cls, G.job)).img, -2, -4);
+  portrait($('face'), heroKey(G.cls, G.job), 'face');
   $('potHp').innerHTML = `체력<br>${G.bag.hp}`; $('potMp').innerHTML = `마나<br>${G.bag.mp}`; $('potHp').disabled = !G.bag.hp; $('potMp').disabled = !G.bag.mp;
   const left = G.pts + G.sp;
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());

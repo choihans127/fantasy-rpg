@@ -1,5 +1,7 @@
 // 쿼터뷰 맵: 타일 생성, 통행 판정, 길찾기, 미리 그리기
+import { REGIONS } from './data.js';
 import { tree, rock } from './sprites.js';
+import { paintGround } from './ground.js';
 
 export const N = 36, TW = 32, TH = 16;
 export const iso = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
@@ -38,28 +40,13 @@ export function makeWorld(region, seed) {
       reach[ni] = 1; q.push(ni);
     }
   }
-  const w = { region, tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
+  // 나무와 바위의 생김새, 길을 막지 않는 작은 장식
+  const dr = rng(seed * 31 + 7); for (const o of objs) o.v = o.k === 'tree' ? dr() * 3 | 0 : 3 + (dr() * 2 | 0);
+  for (let i = 0; i < N * N; i++) if (tiles[i] < 2 && !solid[i] && dr() < 0.05) objs.push({ x: i % N + 0.2 + dr() * 0.6, y: (i / N | 0) + 0.2 + dr() * 0.6, k: 'deco', v: 5 + (dr() * 3 | 0) });
+  const w = { region, art: 'map:' + REGIONS.indexOf(region), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
   w.tree = tree(region.leaf); w.rock = rock(region.stone);
-  w.img = paint(w, r);
+  w.img = paintGround(w, N, TW, TH, r);
   return w;
-}
-
-function paint(w, r) {
-  const R = w.region, c = document.createElement('canvas'); c.width = N * TW; c.height = N * TH + 8;
-  const g = c.getContext('2d'), col = [R.g1, R.g2, R.dirt, R.stone, R.water];
-  const dia = (cx, ty, color, dy = 0) => { g.fillStyle = color; for (let i = 0; i < TH; i++) { const hw = i < TH / 2 ? (i + 1) * 2 : (TH - i) * 2; g.fillRect(cx - hw, ty + i + dy, hw * 2, 1); } };
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const cx = (x - y) * TW / 2 + N * TW / 2, ty = (x + y) * TH / 2, t = w.tiles[y * N + x];
-    if (x === N - 1 || y === N - 1) dia(cx, ty, R.edge, 7);
-    dia(cx, ty, col[t]);
-    for (let k = 0; k < 5; k++) {
-      const i = 2 + (r() * (TH - 4) | 0), hw = (i < TH / 2 ? (i + 1) * 2 : (TH - i) * 2) - 3, px = cx + ((r() * 2 - 1) * hw | 0);
-      g.fillStyle = t === WATER ? '#ffffff55' : t === STONE ? '#ffffff33' : t === DIRT ? '#00000022' : R.sp;
-      g.fillRect(px, ty + i, t === WATER ? 3 : 2, 1);
-    }
-    if (t < 2 && r() < 0.06) { g.fillStyle = r() < 0.5 ? '#f4e36a' : '#f6f6f6'; g.fillRect(cx + (r() * 10 - 5 | 0), ty + 6 + (r() * 4 | 0), 1, 1); }
-  }
-  return c;
 }
 
 export const blocked = (w, x, y) => x < 0.2 || y < 0.2 || x > N - 0.2 || y > N - 0.2 || w.solid[(y | 0) * N + (x | 0)] === 1;
