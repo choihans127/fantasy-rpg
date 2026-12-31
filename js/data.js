@@ -53,9 +53,9 @@ export const CLASSES = {
       { name: '기사', role: '방어 · 반격', desc: '단단한 방패로 버티며, 맞을 때마다 되받아친다.', pal: { h: '#dfe6f0', c: '#3f66b0', d: '#28417a' }, fx: '#9ac4ff',
         bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
-          { name: '방패 강타', lv: 50, cd: 6, mp: 16, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 2.8, stun: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
+          { name: '방패 강타', lv: 50, cd: 6, mp: 16, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 2.8, stun: 2, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
           { name: '수호의 방패', lv: 56, cd: 18, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
-          { name: '응징의 일격', lv: 64, cd: 12, mp: 30, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 2.4, mul: 3.4, stun: 1 }, up: [{ r: 0.4 }, { slow: 3 }] },
+          { name: '응징의 일격', lv: 64, cd: 12, mp: 30, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'aoe', at: 'self', r: 2.4, mul: 3.4, stun: 1, taunt: 6 }, up: [{ r: 0.4 }, { slow: 3 }] },
         ],
         passives: [
           { name: '철벽', lv: 50, mods: [['def', 'pct', 0.05]] },
@@ -65,9 +65,9 @@ export const CLASSES = {
         next: [{ name: '성벽지기', role: '방어 · 제압', desc: '돌진으로 적을 묶고 성벽처럼 버티며 주변을 무너뜨린다.', fx: '#bcd8ff',
           bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.15]],
           skills: [
-            { name: '방벽 돌진', lv: 80, cd: 12, mp: 20, desc: '적에게 돌진해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 3.6, stun: 1.5 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
+            { name: '방벽 돌진', lv: 80, cd: 12, mp: 20, desc: '적에게 돌진해 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'dash', mul: 3.6, stun: 1.5, taunt: 8 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
             { name: '무쇠 파동', lv: 88, cd: 12, mp: 24, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 3.2, slow: 3 }, up: [{ r: 0.4 }, { guard: 0.2, guardT: 6 }], link: [{ mul: 0.4 }, { stun: 1 }] },
-            { name: '성채의 심판', lv: 98, cd: 14, mp: 32, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3, mul: 4.8 }, up: [{ r: 0.4 }, { slow: 3 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
+            { name: '성채의 심판', lv: 98, cd: 14, mp: 32, desc: '넓은 주변에 {mul}% 피해, {taunt}초 동안 자신을 노리게 함', fx: { type: 'aoe', at: 'self', r: 3, mul: 4.8, taunt: 8 }, up: [{ r: 0.4 }, { slow: 3 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
           ],
           passives: [
             { name: '성벽 체질', lv: 80, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.03]] },
@@ -77,9 +77,9 @@ export const CLASSES = {
         { name: '요새군주', role: '방어 · 진압', desc: '스스로 움직이는 요새가 되어 전장을 짓누른다.', fx: '#d4e6ff',
           bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.12], ['atk', 'pct', 0.03]],
           skills: [
-            { name: '성문 강타', lv: 120, cd: 12, mp: 28, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 5.4, stun: 1.5 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.5 }] },
+            { name: '성문 강타', lv: 120, cd: 12, mp: 28, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 5.4, stun: 1.5, taunt: 10 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.5 }] },
             { name: '무너지는 성벽', lv: 128, cd: 12, mp: 32, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 4.2, slow: 3 }, up: [{ r: 0.4 }, { guard: 0.25, guardT: 8 }], link: [{ mul: 0.4 }, { stun: 1 }] },
-            { name: '천년 요새', lv: 140, cd: 14, mp: 42, desc: '넓은 주변에 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 3.3, mul: 6.2 }, up: [{ r: 0.3 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { guard: 0.4, guardT: 8 }] },
+            { name: '천년 요새', lv: 140, cd: 14, mp: 42, desc: '넓은 주변에 {mul}% 피해, {taunt}초 동안 자신을 노리게 함', fx: { type: 'aoe', at: 'self', r: 3.3, mul: 6.2, taunt: 10 }, up: [{ r: 0.3 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { guard: 0.4, guardT: 8 }] },
           ],
           passives: [
             { name: '요새의 심장', lv: 120, mods: [['hp', 'pct', 0.04], ['def', 'pct', 0.03]] },
@@ -401,8 +401,8 @@ export const CLASSES = {
       { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
         bonus: [['range', 'flat', -2.75], ['atk', 'pct', 0.12], ['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
-          { name: '성스러운 강타', lv: 50, cd: 5, mp: 16, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 3.2, stun: 1 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
-          { name: '신성 지대', lv: 56, cd: 11, mp: 28, desc: '따라다니는 빛이 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.2, mul: 0.8, n: 5, gap: 0.6 }, up: [{ n: 1 }, { slow: 1.5 }] },
+          { name: '성스러운 강타', lv: 50, cd: 5, mp: 16, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 3.2, stun: 1, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
+          { name: '신성 지대', lv: 56, cd: 11, mp: 28, desc: '따라다니는 빛이 주변에 {mul}% 피해를 {n}번 준다, {taunt}초 동안 자신을 노리게 함', fx: { type: 'aoe', at: 'self', r: 2.2, mul: 0.8, n: 5, gap: 0.6, taunt: 6 }, up: [{ n: 1 }, { slow: 1.5 }] },
           { name: '빛의 돌격', lv: 64, cd: 11, mp: 32, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.4, stun: 1.5 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 4 }] },
         ],
         passives: [
@@ -413,9 +413,9 @@ export const CLASSES = {
         next: [{ name: '서광기사', role: '근접 · 광휘', desc: '빛을 두르고 뛰어들어 태양처럼 내리친다.', fx: '#ffd65a',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
           skills: [
-            { name: '서광 돌파', lv: 80, cd: 11, mp: 26, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.2, stun: 1 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 4 }] },
+            { name: '서광 돌파', lv: 80, cd: 11, mp: 26, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'dash', mul: 4.2, stun: 1, taunt: 8 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 4 }] },
             { name: '빛의 고리', lv: 88, cd: 12, mp: 30, desc: '따라다니는 고리가 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 0.9, n: 4, gap: 0.4 }, up: [{ n: 1 }, { slow: 1.5 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
-            { name: '태양 내리치기', lv: 98, cd: 14, mp: 38, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 5.0, stun: 1 }, up: [{ r: 0.4 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
+            { name: '태양 내리치기', lv: 98, cd: 14, mp: 38, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 5.0, stun: 1, taunt: 8 }, up: [{ r: 0.4 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
           ],
           passives: [
             { name: '서광의 검', lv: 80, mods: [['atk', 'pct', 0.03]] },
@@ -425,9 +425,9 @@ export const CLASSES = {
         { name: '태양기사', role: '근접 · 태양', desc: '한낮의 태양을 갑옷에 두르고 어둠을 태운다.', fx: '#ffb83a',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
           skills: [
-            { name: '일출 돌격', lv: 120, cd: 11, mp: 34, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 5.2, stun: 1 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 5 }] },
+            { name: '일출 돌격', lv: 120, cd: 11, mp: 34, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'dash', mul: 5.2, stun: 1, taunt: 10 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 5 }] },
             { name: '불타는 왕관', lv: 128, cd: 12, mp: 40, desc: '따라다니는 불꽃이 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 0.95, n: 5, gap: 0.4 }, up: [{ n: 1 }, { slow: 1.5 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
-            { name: '정오의 심판', lv: 140, cd: 14, mp: 50, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 3.1, mul: 6.2, stun: 1 }, up: [{ r: 0.3 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
+            { name: '정오의 심판', lv: 140, cd: 14, mp: 50, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'aoe', at: 'self', r: 3.1, mul: 6.2, stun: 1, taunt: 10 }, up: [{ r: 0.3 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
           ],
           passives: [
             { name: '태양의 검', lv: 120, mods: [['atk', 'pct', 0.03]] },

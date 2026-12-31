@@ -330,6 +330,7 @@ export function hurt(m, mul, o = {}) {
   const h = G.hero, crit = !o.tick && Math.random() < stat('crit') + (o.crit || 0);
   const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()) * Math.max(LV_GAP.min, 1 - lvGap() * LV_GAP.give), m.def, 40 + foeLv() * 2);
   m.hp -= d; if (o.stun) m.stun = Math.max(m.stun, o.stun * (m.boss ? (G.party ? 0.2 : 0.5) : 1)); if (o.slow) m.slow = Math.max(m.slow, o.slow);   // 두목은 기절이 절반. 레이드에서는 넷이 번갈아 묶어 둘 수 없게 더 짧다
+  if (o.taunt && G.party && !o.tick) { if (m.foc !== h) call(h, '도발', '#ffb45a'); m.foc = h; m.focT = m.tnt = G.time + o.taunt; }   // 도발: 마지막에 쓴 캐릭터를 노린다. 레이드에서만 뜻이 있다
   if (o.vuln && (m.vuln <= 0 || o.vuln >= m.vulnV)) { m.vuln = o.vulnT; m.vulnV = o.vuln; }
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ who: cur, name: o.name, mul: o.dot, t: o.dotT, n: 1, col: o.dotCol }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) h.hp = Math.min(stat('hp'), h.hp + d * steal);
@@ -530,6 +531,7 @@ function heroTick(dt) {
   if (auto && t && G.gcd <= 0) {
     for (const s of autoOrder()) {
       const f = s.fx;
+      if (f.taunt && G.party && !linked(s) && t.foc === h && t.tnt > G.time + 1) continue;   // 이미 나를 노리고 있으면 도발이 끊길 때까지 아껴 둔다
       if (f.type === 'heal' && h.hp > stat('hp') * 0.6 && !(G.party && G.party.some(p => !p.hero.dead && p.hero.hp < p.hero.max * 0.6))) continue;
       if (f.type === 'buff' && d > 5) continue;
       if (f.type === 'shield' && (d > 3 || h.shield > 0)) continue;
@@ -550,10 +552,10 @@ function sidestep(dt) {
   for (const k of [0, 0.7, -0.7, 1.4, -1.4]) if (move(h, Math.cos(a + k), Math.sin(a + k), pace(), dt)) { h.flip = f; h.back = b; return true; }
   return false;
 }
-// 몬스터가 노리는 상대. 파티에서는 2.5초마다 가까운 쪽으로 고르고, 전사는 더 멀리서도 눈길을 끈다
+// 몬스터가 노리는 상대. 파티에서는 2.5초마다 가까운 쪽으로 고르고, 도발(스킬의 taunt)에 맞으면 그동안은 쓴 캐릭터만 노린다
 function focus(m) {
   if (!G.party) return G.hero; if (m.foc && !m.foc.dead && m.foc.stealth <= 0 && m.focT > G.time) return m.foc;
-  let b = null, bd = 1e9; for (const h of heroes()) { const d = dist(m, h) - (h.who.cls === 'warrior' ? 3 : 0) + (h.stealth > 0 ? 50 : 0); if (d < bd) { bd = d; b = h; } }
+  let b = null, bd = 1e9; for (const h of heroes()) { const d = dist(m, h) + (h.stealth > 0 ? 50 : 0); if (d < bd) { bd = d; b = h; } }
   m.foc = b; m.focT = G.time + 2.5; return b;
 }
 function apart(L) {   // 서로 겹치지 않게
