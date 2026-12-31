@@ -114,7 +114,7 @@ export function save(G) {
 }
 export function put(i, s) { try { localStorage.setItem(keyOf(i), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ } }   // 쉬는 캐릭터의 저장을 고친다. 자리를 비운 시각(t)은 그대로 둔다
 const RAID_KEY = 'fantasy-rpg-raid';   // 모든 캐릭터가 함께 쓰는 레이드 기록
-export function loadRaid() { const d = { week: 0, frag: 0, loot: [], last: null, meter: null, pick: null }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
+export function loadRaid() { const d = { week: 0, frag: 0, loot: [], last: null, meter: null, pick: null, auto: { on: false, lv: 0, n: 0, sets: 0, frag: 0, lost: null } }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
 export function saveRaid(r) { try { localStorage.setItem(RAID_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 const RUSH_KEY = 'fantasy-rpg-rush';   // 모든 캐릭터가 함께 쓰는 보스 연속전 기록
 export function loadRush() { const d = { best: 0, time: 0, who: '', week: 0, wk: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem(RUSH_KEY)) }; } catch { return d; } }
