@@ -1,4 +1,4 @@
-// "도전" 탭의 요일 던전 화면: 오늘 열린 던전, 속성 힘, 요일표
+// "도전" 탭의 요일 던전 화면(오늘 열린 던전, 요일표)과 "성장" 탭의 속성 화면
 import { G } from './game.js';
 import { DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from './data.js';
 import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
@@ -11,12 +11,14 @@ const num = (n) => Math.round(n).toLocaleString(), DAY = ['일', '월', '화', '
 const el = (id) => `<b style="color:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
 const prizeName = (D, g) => D.id === 'stone' ? '강화석' : `${g}등급 ${ELEMENTS[D.id].name}의 속성석`;
 export const dungeonLeft = () => dungeonOpen() ? DUNGEONS.reduce((a, D) => a + triesLeft(D), 0) : 0;   // 오늘 남은 횟수를 모두 더한 것
-let drawn = '';
+const h3 = (t) => { const e = document.createElement('h3'); e.innerHTML = t; return e; }, div = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
+const btn = (t, can, fn) => { const b = document.createElement('button'); b.textContent = t; b.disabled = !can; b.onclick = fn; return b; };
+let drawn = '', elemKey = '';
 export function dungeonPane(box) {
-  const day = new Date().getDay(), key = JSON.stringify([day, G.lv, G.gem, G.elem, G.dg, !!G.run, DUNGEONS.map(stepOf), DUNGEONS.map(triesLeft)]);
+  const day = new Date().getDay(), key = JSON.stringify([day, G.lv, G.dg, !!G.run, DUNGEONS.map(stepOf), DUNGEONS.map(triesLeft)]);
   if (key === drawn && box.firstChild) return; drawn = key;
-  const open = dungeonOpen(), h3 = (t) => { const e = document.createElement('h3'); e.innerHTML = t; return e; }, div = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
-  const cards = div('dgs'), btn = (t, can, fn) => { const b = document.createElement('button'); b.textContent = t; b.disabled = !can; b.onclick = fn; return b; };
+  const open = dungeonOpen();
+  const cards = div('dgs');
   for (const D of DUNGEONS.filter(D => openToday(D, day))) {
     const step = stepOf(D), r = dungeonReward(D, step), left = triesLeft(D), E = ELEMENTS[D.id], d = div('dg', `<canvas width="64" height="64"></canvas><div><b>${D.name}</b><small>${step}단계 · Lv.${stepLv(step)}${G.dg.best[D.id] ? ` · ${G.dg.best[D.id]}단계까지 깸` : ''}</small><small>${E ? `${el(D.id)} 속성 · 약점 ${el(E.weak)}` : '속성 없음'}</small><small>${prizeName(D, r.g)} <b>${r.n}개</b></small><small>${num(r.gold)} G · 경험치 ${num(r.exp)}</small></div>`);
     d.style.setProperty('--e', E ? E.col : '#a8c8ff'); face(d.querySelector('canvas'), D);
@@ -25,6 +27,13 @@ export function dungeonPane(box) {
   }
   const auto = div('dAuto', `<div class="chips">${DUNGEONS.filter(D => openToday(D, day)).map(D => `<span class="${triesLeft(D) ? '' : 'off'}">${ELEMENTS[D.id] ? el(D.id) : '<b>강화석</b>'} ${triesLeft(D)}/${triesOf(D, day)}</span>`).join('')}</div>`), sw = btn(`자동 입장 ${G.dg.auto ? 'ON' : 'OFF'}`, true, () => { G.dg.auto = !G.dg.auto; G.dg.skip = ''; dungeonPane(box); }), all = btn('모두 돌기', open && !G.run && DUNGEONS.some(triesLeft), () => { if (startDungeon()) closeMenu(); });
   sw.setAttribute('aria-pressed', G.dg.auto); all.className = 'tGo'; auto.append(sw, all);
+  const week = div('week', [1, 2, 3, 4, 5, 6, 0].map(i => { const D = DUNGEONS.find(D => D.day === i); return `<div${i === day ? ' class="on"' : ''}><b>${DAY[i]}</b>${D ? el(D.id) : '<b>전부</b>'}</div>`; }).join(''));
+  const note = document.createElement('p'); note.className = 'tNote'; note.textContent = `깨면 다음 단계로 오르고, 못 깨면 한 단계 내려서 남은 횟수를 돕니다. 몬스터 ${DUNGEON.count}마리를 잡으면 보스가 나오고, ${DUNGEON.limit / 60}분 안에 보스를 잡으면 깹니다. 깼을 때만 횟수가 줄고, 횟수는 자정에 다시 찹니다. 강화석 던전은 매일 열립니다. 자동 입장을 켜 두면 자동 사냥 중에 저절로 들어갑니다. 도중에 나가면 그날은 저절로 들어가지 않습니다.`;
+  box.replaceChildren(h3(`오늘의 던전<i>${DAY[day]}요일 · 남은 횟수</i>`), auto, cards, week, note);
+}
+// "성장" 탭의 속성: 요일 던전에서 얻은 속성석으로 속성 힘을 올린다
+export function elemPane(box) {
+  const key = JSON.stringify([G.gem, G.elem]); if (key === elemKey && box.firstChild) return; elemKey = key;
   const power = div('elems');
   for (const id in ELEMENTS) {
     const n = G.elem[id], max = n >= ELEM.max, foe = Object.keys(ELEMENTS).find(k => ELEMENTS[k].weak === id), at = REGIONS.filter(R => REGION_EL[R.name] === foe).map(R => R.name);
@@ -32,10 +41,8 @@ export function dungeonPane(box) {
     const d = div('elem', `<span>${el(id)} ${n}단계<i>${n ? `+${Math.round(n * ELEM.up * 100)}%` : ''}</i></span><small>속성석 ${own || '없음'}</small><small>${ELEMENTS[foe].name} 속성에게 강함: ${at.join(', ')}</small>`);
     const m = btn('합치기', mergeGems(id, true), () => mergeGems(id)), b = btn('', !max && have >= c.n, () => raiseElem(id)); b.innerHTML = max ? '최고 단계' : `올리기<br>${c.g}등급 ${have}/${c.n}`; b.className = 'up'; d.append(m); d.append(b); power.append(d);
   }
-  const week = div('week', [1, 2, 3, 4, 5, 6, 0].map(i => { const D = DUNGEONS.find(D => D.day === i); return `<div${i === day ? ' class="on"' : ''}><b>${DAY[i]}</b>${D ? el(D.id) : '<b>전부</b>'}</div>`; }).join(''));
-  const note = document.createElement('p'); note.className = 'tNote'; note.textContent = `깨면 다음 단계로 오르고, 못 깨면 한 단계 내려서 남은 횟수를 돕니다. 몬스터 ${DUNGEON.count}마리를 잡으면 보스가 나오고, ${DUNGEON.limit / 60}분 안에 보스를 잡으면 깹니다. 깼을 때만 횟수가 줄고, 횟수는 자정에 다시 찹니다. 강화석 던전은 매일 열립니다. 자동 입장을 켜 두면 자동 사냥 중에 저절로 들어갑니다. 도중에 나가면 그날은 저절로 들어가지 않습니다.`;
-  const gn = document.createElement('p'); gn.className = 'tNote'; gn.textContent = `던전 단계가 높을수록 높은 등급의 속성석이 나옵니다. 낮은 등급 ${ELEM.merge}개는 위 등급 1개로 합칠 수 있고, 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`;
-  box.replaceChildren(h3(`오늘의 던전<i>${DAY[day]}요일 · 남은 횟수</i>`), auto, cards, week, note, h3(`속성 힘<i>약한 몬스터에게 주는 피해가 단계마다 ${Math.round(ELEM.up * 100)}%씩 늘어납니다</i>`), gn, power);
+  const gn = document.createElement('p'); gn.className = 'tNote'; gn.textContent = `속성석은 도전 탭의 요일 던전에서 나옵니다. 던전 단계가 높을수록 높은 등급의 속성석이 나옵니다. 낮은 등급 ${ELEM.merge}개는 위 등급 1개로 합칠 수 있고, 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`;
+  box.replaceChildren(h3(`속성 힘<i>약한 몬스터에게 주는 피해가 단계마다 ${Math.round(ELEM.up * 100)}%씩 늘어납니다</i>`), power, gn);
 }
 function face(cv, D) { const g = cv.getContext('2d'), K = MONSTERS[D.mons[1]]; g.imageSmoothingEnabled = false; g.scale(2, 2); getArt('mon:' + K.art).then(() => draw(g, 'mon:' + K.art, { t: 0 }, 16, 29, false, 1, K.tint)); }
 export function dungeonEvent(e) {
