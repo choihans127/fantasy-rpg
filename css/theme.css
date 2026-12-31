@@ -134,3 +134,10 @@
 @keyframes chain{from{filter:drop-shadow(0 0 1px #ffd36a)}to{filter:drop-shadow(0 0 7px #ffd36a) brightness(1.2)}}
 .buffs .lk{color:#ffd36a}
 .linkBox{padding-top:7px;border-top:1px solid #7d623366;display:grid;gap:3px;font-size:12px;line-height:1.4} .linkBox b{font-size:12px} .linkBox p{margin:0}
+
+/* 스킬 칸 고르기: 전투 화면의 6칸과 같은 배치 */
+.dBtns{display:flex;gap:6px} .dBtns button{flex:1}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 4px}
+.sheet .pad .slot{min-height:78px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;font-size:11px;line-height:1.2;word-break:keep-all;touch-action:manipulation}
+.pad .slot .ic{flex:none;width:50px;height:50px} .pad .slot .ic img{width:42px;height:42px;margin:-21px}
+.pad .slot:active .ic{transform:scale(.94)} .pad .slot.me{color:var(--gold)} .pad .slot.me .ic{background:#fff0b8;filter:drop-shadow(0 0 5px #ffd36a)}

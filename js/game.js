@@ -62,6 +62,12 @@ export function equip(id) {
   if (at >= 0) G.bar[at] = null; else if (free >= 0 && G.sk[id]) G.bar[free] = id; else return false;
   emit('hud'); return true;
 }
+// 고른 칸(i)에 올린다. 그 칸에 있던 스킬은 내려가고, 이미 다른 칸에 있던 스킬이면 두 칸을 맞바꾼다
+export function putSkill(id, i) {
+  if (!G.sk[id] || skillMap[id]?.kind !== 'a' || !(i in G.bar)) return false;
+  const at = G.bar.indexOf(id); if (at >= 0) G.bar[at] = G.bar[i];
+  G.bar[i] = id; emit('hud'); return true;
+}
 export function chooseJob(j) {   // j: 2차에서 고른 갈래. 3차부터는 쓰지 않는다
   if (!canJob() || (G.job < 0 && !CLASSES[G.cls].jobs[j])) return false;
   keepPools(() => { if (G.job < 0) G.job = j; else G.adv++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, ...G.inv]) toJobWeapon(it, G.cls, G.job); applyGear(); });
