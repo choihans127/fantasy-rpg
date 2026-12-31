@@ -32,7 +32,7 @@
 .pots .ic{width:38px;height:38px} .pots .ic canvas{position:absolute;left:4px;top:1px;width:30px;height:34px;image-rendering:pixelated}
 .pots u{position:absolute;left:3px;right:3px;bottom:3px;max-height:calc(100% - 6px);background:#000b;height:0}
 .pots b{position:absolute;right:1px;bottom:1px;min-width:18px;padding:0 4px;box-sizing:border-box;background:#0d0f16;border:1px solid var(--gold);border-radius:2px;color:var(--text);font-size:11px;line-height:14px;text-align:center;font-variant-numeric:tabular-nums}
-.pots button:active .ic{transform:scale(.94)} .pots button:disabled .ic{background:#5c5342} .pots button:disabled canvas{filter:grayscale(1) brightness(.55)} .pots button:disabled b{border-color:#5c5342;color:var(--dim)}
+.pots button:active .ic{transform:scale(.94)} .pots button.none .ic{background:#5c5342} .pots button.none canvas{filter:grayscale(1) brightness(.55)} .pots button.none b{border-color:#5c5342;color:var(--dim)}
 @media (max-height:400px){.pots{top:auto;bottom:168px;right:calc(max(22px,env(safe-area-inset-right)) + 142px);flex-direction:row}}   /* 낮은 화면: 자동 버튼 왼쪽 */
 .ic{border:0;border-radius:0;clip-path:var(--oct);background:linear-gradient(160deg,#f6e0a6,#7d6233 50%,#e3c27a)}
 .ic::before{content:"";position:absolute;inset:2.5px;clip-path:var(--oct);background:#10121b}
@@ -78,7 +78,7 @@
 .cHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;border-bottom:1px solid #7d623366;padding-bottom:6px} .cHead h3{border:0;padding:0}
 .sheet .cHead button{min-height:36px;padding:0 14px}
 .ups{gap:6px}
-.ups div{grid-template-columns:78px 1fr 34px 44px;min-height:58px;padding:4px 4px 4px 12px;background:linear-gradient(90deg,#e3c27a1a,#e3c27a05);border-bottom:1px solid var(--rule)}
+.ups div{grid-template-columns:70px 1fr 44px 34px 44px;gap:6px;min-height:58px;padding:4px 4px 4px 10px;background:linear-gradient(90deg,#e3c27a1a,#e3c27a05);border-bottom:1px solid var(--rule)}
 .ups b{font-family:var(--serif);font-weight:700;font-size:14px} .ups small{font-size:12px} .ups em{font-family:var(--serif);font-weight:700;font-size:17px}
 .sheet .ups button{width:44px;height:44px;padding:0;font-size:20px;line-height:1;clip-path:var(--oct)}
 .sheet .ups button:not(:disabled),.sheet #rec:not(:disabled),.sheet .detail .main:not(:disabled){background:var(--goldFill);color:var(--on);border:0}
@@ -101,11 +101,10 @@
 .detail b{font-size:16px} .detail p{word-break:keep-all} .detail .next{color:var(--good)} .detail .main{margin-top:auto} .dHead img{clip-path:var(--oct)}
 
 /* 장비, 상점 */
-#worn,#inv,#huntList,#bag,#shopW,#shopA,#shopU{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#worn,#inv,#huntList,#shopW,#shopA,#shopU{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .gear,.gears .off,.list div{background:linear-gradient(90deg,#e3c27a1a,#e3c27a05);border-bottom:1px solid var(--rule);word-break:keep-all}
 .gear{border-left:2px solid var(--g)} .gt{flex-wrap:wrap;gap:0 8px} .gear .up{color:var(--good)}
 .gb{margin-top:auto;padding-top:3px} .sheet .gb button{min-height:40px;padding:0 4px}
-.sheet #sellWeak{min-height:42px}
 .list div.shop button{min-width:78px;min-height:44px;padding:0 8px} .sheet .list div.shop button:not(:disabled){color:var(--gold)}
 .purse{font-family:var(--serif);font-weight:700;font-size:15px}
 
@@ -134,3 +133,38 @@
 @keyframes chain{from{filter:drop-shadow(0 0 1px #ffd36a)}to{filter:drop-shadow(0 0 7px #ffd36a) brightness(1.2)}}
 .buffs .lk{color:#ffd36a}
 .linkBox{padding-top:7px;border-top:1px solid #7d623366;display:grid;gap:3px;font-size:12px;line-height:1.4} .linkBox b{font-size:12px} .linkBox p{margin:0}
+
+/* 스킬 칸 고르기: 전투 화면의 6칸과 같은 배치 */
+.dBtns{display:flex;gap:6px} .dBtns button{flex:1}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 4px}
+.sheet .pad .slot{min-height:78px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;font-size:11px;line-height:1.2;word-break:keep-all;touch-action:manipulation}
+.pad .slot .ic{flex:none;width:50px;height:50px} .pad .slot .ic img{width:42px;height:42px;margin:-21px}
+.pad .slot:active .ic{transform:scale(.94)} .pad .slot.me{color:var(--gold)} .pad .slot.me .ic{background:#fff0b8;filter:drop-shadow(0 0 5px #ffd36a)}
+
+/* 못 쓴 이유, 남은 초 */
+.tip{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:7px 18px;background:#0b0d14e6;border:1px solid var(--bronze);color:var(--text);font-size:13px;white-space:nowrap;pointer-events:none}
+.ic em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:19px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none;font-variant-numeric:tabular-nums} .pots .ic em{font-size:15px}
+/* 조이스틱을 누를 수 있는 넓은 자리. 상태창과 강화 효과 표시 아래부터 */
+.joyZone{position:absolute;left:0;top:104px;bottom:0;width:42%;touch-action:none} .joy{pointer-events:none}
+/* 묻는 창 */
+.ask{position:absolute;inset:0;display:grid;place-items:center;background:#000a}
+.askIn{width:min(400px,calc(100% - 40px));padding:18px;display:grid;gap:12px;text-align:center;border:1.5px solid transparent;background:var(--frame)}
+.askIn b{font-family:var(--serif);font-size:16px;color:var(--gold)} .askIn p{line-height:1.6;white-space:pre-line;word-break:keep-all}
+.askIn div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.askIn button{min-height:46px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-weight:600} .askIn .bad{background:#8e2b31;color:#fff}
+/* 능력치 나눠 보기 */
+.ups small{word-break:keep-all} .stats b{font-weight:600} .stats i{font-style:normal;color:var(--good);margin-left:6px}
+.cHead{gap:6px} .cHead h3{margin-right:auto!important} .ups .chg em{color:var(--good)} .ups button:disabled{opacity:.45}
+.sheet .cHead #ptOk{background:var(--goldFill);color:var(--on);border:0;clip-path:var(--cut)}
+/* 장비 탭: 안쪽 화면과 부위 고르기, 비교, 잠금 */
+.segs{display:flex;gap:4px} #gSeg button{flex:1;min-height:42px}
+.sheet .segs button{padding:0 10px;color:var(--dim)} .sheet .segs button[aria-pressed="true"]{background:linear-gradient(90deg,#e3c27a66,#e3c27a1a);border-color:var(--gold);color:#fff}
+.gView{display:flex;flex-direction:column;gap:8px}
+.gBar{display:flex;align-items:center;gap:8px} .gBar b{font-family:var(--serif);color:var(--gold);margin-right:auto;white-space:nowrap} .sheet .gBar button{min-height:42px;white-space:nowrap}
+.gear .cmp{display:flex;flex-wrap:wrap;gap:0 8px;padding-top:3px;border-top:1px solid var(--rule)} .cmp span{color:var(--dim)} .cmp i{font-style:normal;font-weight:600;white-space:nowrap} .gear .cmp .down{color:#e88a80}
+.sheet .gb .lock{flex:none;width:44px;color:var(--dim)} .sheet .gb .lock[aria-pressed="true"]{background:var(--goldFill);color:var(--on)}
+.lock::before{content:"";display:block;width:16px;height:16px;margin:auto;background:currentColor;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat}
+:root{--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 7h10v8H3z'/%3E%3Cpath d='M5 7V4.5a3 3 0 0 1 6 0V7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+/* 상점의 물약·주문서 */
+.list div.useRow{display:flex;flex-direction:column;gap:3px} .useRow span{display:flex;justify-content:space-between} .useRow span b{color:var(--gold);font-weight:600;font-size:12px} .useRow small{text-align:left;max-width:none}
+.list .useRow .gb{padding:4px 0 0;background:none;border:0;gap:6px} .sheet .useRow .gb button:not(:disabled){color:var(--gold)}
