@@ -39,7 +39,7 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: ['0a0', null, null, null, null, null], tower: 0, tw: { auto: true, skip: 0, stuck: null },
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: 0 }, fairy: newFairy() });
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: 0 }, fairy: newFairy(), scr: { atkS: 0, defS: 0 } });
 function loop(t) {
   if (!running) { last = t; return void requestAnimationFrame(loop); }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
@@ -63,8 +63,8 @@ function loop(t) {
 }
 document.addEventListener('visibilitychange', () => { if (running && document.hidden) save(G); });
 addEventListener('pagehide', () => { if (running) save(G); });
-// 던전·탑·레이드, 두목전, 주문서 효과는 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
-initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.hero.buffs.some(b => b.name.endsWith('주문서')) && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
+// 던전·탑·레이드, 두목전은 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
+initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 
 const s = load();
 await Promise.all([loadSheets(), art(s?.stage || 1)]);

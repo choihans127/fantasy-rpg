@@ -35,16 +35,16 @@ const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, a
 // list: 칸마다의 저장 내용(칸 번호 순서). home: 지금 플레이하는 캐릭터의 순서. 이 캐릭터만 G에서 그대로 가져온다
 function gather(list, home) {
   G.party = list.map((s, i) => ({ ...s, i, home: i === home })); cur = G.lead = G.party[home];
-  for (const k of MINE) cur[k] = G[k]; cur.bagWas = { ...G.bag };
+  for (const k of MINE) cur[k] = G[k]; cur.bagWas = { ...G.bag }; cur.scrWas = { ...G.scr };
   for (const p of G.party) {
-    Object.assign(p, { hero: freshHero(), cd: {}, combo: null, gcd: 0, potT: 0, pets: [], auto: true, bag: { ...p.bag }, map: skillMap }); p.hero.who = p; if (p === cur) for (const k of MINE) G[k] = p[k];
+    Object.assign(p, { hero: freshHero(), cd: {}, combo: null, gcd: 0, potT: 0, pets: [], auto: true, bag: { ...p.bag }, scr: { ...p.scr }, map: skillMap }); p.hero.who = p; if (p === cur) for (const k of MINE) G[k] = p[k];
   }
-  for (const p of G.party) as(p, () => { applyGear(); applySkills(); applyLab(); G.hero.hp = stat('hp'); G.hero.mp = stat('mp'); });
+  for (const p of G.party) as(p, () => { applyGear(); applySkills(); applyLab(); applyScr(); G.hero.hp = stat('hp'); G.hero.mp = stat('mp'); });
 }
-// 원래 캐릭터로 돌아온다. 레이드에서 쓴 물약은 줄지 않는다
+// 원래 캐릭터로 돌아온다. 레이드에서 쓴 물약과 주문서, 그동안 흐른 주문서 시간은 줄지 않는다
 function disband() {
   if (!G.party) return; const home = G.party.find(p => p.home); if (home !== cur) swap(home);
-  G.party = G.lead = cur = null; G.bag = home.bagWas; G.pets = []; G.hero = freshHero(); applyGear(); applySkills(); applyLab(); refill(1);
+  G.party = G.lead = cur = null; G.bag = home.bagWas; G.scr = home.scrWas; G.pets = []; G.hero = freshHero(); applyGear(); applySkills(); applyLab(); applyScr(); refill(1);
 }
 // 조작할 캐릭터를 바꾼다. 놓아둔 캐릭터는 스스로 싸운다
 export function takeLead(i) {
@@ -65,7 +65,7 @@ function dropMods(src) { G.hero.mods = G.hero.mods.filter(m => m.src !== src); }
 // 능력치나 장비 하나를 바꾸면 수치가 어떻게 되는지 미리 계산한다. 잠깐 걸린 강화 효과는 뺀다
 export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, gear) } = {}) {
   const h = G.hero, was = [G.attr, h.mods];
-  G.attr = attr; h.mods = h.mods.filter(m => m.src !== 'buff' && !(gear && m.src === 'eq'));
+  G.attr = attr; h.mods = h.mods.filter(m => m.src !== 'buff' && m.src !== 'scr' && !(gear && m.src === 'eq'));
   if (gear) { const eq = { ...G.eq, [place]: gear }; for (const p of PLACES) h.mods.push(...itemMods(eq[p.id], 'eq', G.enh[p.id])); h.mods.push(...setMods(eq, 'eq')); }
   const r = {}; for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'ls', 'mpr', 'range', 'gold', 'exp', 'dodge', ...Object.keys(MIGHT.out), ...Object.keys(MIGHT.live)]) r[k] = stat(k);
   [G.attr, h.mods] = was; return r;
@@ -189,18 +189,18 @@ export function buyGear(slot, i) {
   G.gold -= price; wear(item); return true;
 }
 export function buyItem(k, n = 1) { const it = SHOP.use[k]; if (G.gold < it.price * n) return false; G.gold -= it.price * n; G.bag[k] += n; emit('hud'); return true; }
-export function useItem(k) {
-  const h = G.hero, it = SHOP.use[k]; if (h.dead || !G.bag[k]) return false;
+export function useItem(k, n = 1) {   // n: 주문서를 한 번에 몇 장 쓸지
+  const h = G.hero, it = SHOP.use[k]; if (h.dead || G.bag[k] < n || n < 1) return false;
   if (k === 'hp' || k === 'mp') {
     if (G.potT > 0 || h[k] >= stat(k) - 1) return false;
     const amt = stat(k) * 0.4; h[k] = Math.min(stat(k), h[k] + amt); G.potT = 3;
     show(k === 'hp' ? 'potHp' : 'potMp', h, { follow: true });
     G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: k === 'hp' ? '#7ccf5a' : '#7ab0ff', a: 0, d: 0.8 });
   } else {
-    addBuff(it.name, 60, it.buff);
+    G.scr[k] += it.dur * n; applyScr();
     show('scroll', h, { follow: true });
   }
-  G.bag[k]--; emit('hud'); return true;
+  G.bag[k] -= n; emit('hud'); return true;
 }
 // 물약을 지금 못 마시는 이유
 export function potWhy(k) {
@@ -208,9 +208,13 @@ export function potWhy(k) {
   return G.hero.dead ? '' : !G.bag[k] ? `${n} 물약이 없습니다. 상점에서 살 수 있어요` : G.potT > 0 ? `물약은 ${Math.ceil(G.potT)}초 뒤에 마실 수 있습니다` : `${n}가 가득 찼습니다`.replace('체력가', '체력이');
 }
 function addBuff(name, t, vals) {   // 같은 이름은 겹치지 않고 새로 고친다
-  const h = G.hero; h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === name)); h.buffs = h.buffs.filter(b => b.name !== name); h.buffs.push({ name, t });
-  for (const k of ['atk', 'def', 'crit', 'aspd', 'ls']) if (vals[k]) h.mods.push({ src: 'buff', tag: name, stat: k, kind: k === 'crit' || k === 'ls' ? 'flat' : 'pct', value: k === 'aspd' ? 1 / (1 + vals[k]) - 1 : vals[k] });
+  const h = G.hero; h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === name)); h.buffs = h.buffs.filter(b => b.name !== name); h.buffs.push({ name, t }); buffMods('buff', name, vals);
 }
+function buffMods(src, name, vals) {
+  for (const k of ['atk', 'def', 'crit', 'aspd', 'ls']) if (vals[k]) G.hero.mods.push({ src, tag: name, stat: k, kind: k === 'crit' || k === 'ls' ? 'flat' : 'pct', value: k === 'aspd' ? 1 / (1 + vals[k]) - 1 : vals[k] });
+}
+// 주문서: 남은 시간(G.scr)이 쌓이고 저장된다. 스킬 강화와 달리 쓰러지거나 게임을 껐다 켜도 남는다
+function applyScr() { dropMods('scr'); for (const k in G.scr) if (G.scr[k] > 0) buffMods('scr', SHOP.use[k].name, SHOP.use[k].buff); }
 const after = (sec, fn) => { const who = cur; G.timers.push({ t: sec, fn: () => as(who, fn) }); };   // 게임 시간으로 세는 예약. 단계가 바뀌면 사라진다
 function levelUps() { let n = 0; const was = canJob(), low = G.lv < TOWER.lv; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (low && G.lv >= TOWER.lv) emit('trialOpen'); if (!was && canJob()) emit('jobReady', { tier: G.tier + 1 }); return n; }
 // 방어력 K만큼이면 피해가 절반. 방어를 아무리 쌓아도 0이 되지 않는다.
@@ -219,7 +223,7 @@ const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 /* ----- 시작 / 스테이지 ----- */
 export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 앞 캐릭터의 전투 상태가 남지 않게 비운다
   Object.assign(G, { cd: {}, pets: [], fx: [], events: [], combo: null, gcd: 0, potT: 0, shake: 0, run: null, party: null, lead: null }, save); procAt = {}; cur = null; G.hero = freshHero();
-  applyGear(); applySkills(); applyLab(); loadStage(true);
+  applyGear(); applySkills(); applyLab(); applyScr(); loadStage(true);
   G.hero.hp = stat('hp'); G.hero.mp = stat('mp');
 }
 let worldKey = '';
@@ -475,6 +479,7 @@ function heroTick(dt) {
   h.hp = Math.min(stat('hp'), h.hp + stat('hp') * stat('regen') * dt); h.mp = Math.min(stat('mp'), h.mp + stat('mp') * 0.05 * stat('mpr') * dt);
   for (const b of h.buffs) { b.t -= dt; if (b.t <= 0) h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === b.name)); }
   h.buffs = h.buffs.filter(b => b.t > 0);
+  for (const k in G.scr) if (G.scr[k] > 0 && (G.scr[k] = Math.max(0, G.scr[k] - dt)) === 0) applyScr();
   h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0;
   h.stealth = Math.max(0, h.stealth - dt); G.potT = Math.max(0, G.potT - dt);
   if (auto) { if (h.hp < stat('hp') * 0.35) useItem('hp'); if (h.mp < stat('mp') * 0.15) useItem('mp'); }   // 자동일 때는 물약도 알아서 마신다
