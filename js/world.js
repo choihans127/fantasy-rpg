@@ -30,7 +30,7 @@ export function makeWorld(region, seed) {
       else if (q < region.trees + region.rocks) { objs.push({ x: x + 0.5, y: y + 0.5, k: 'rock' }); solid[i] = 1; }
     }
   }
-  if (region.disc) for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4, x = (mid + Math.cos(a) * (region.disc - 1.6)) | 0, y = (mid + Math.sin(a) * (region.disc - 1.6)) | 0; objs.push({ x: x + 0.5, y: y + 0.5, k: 'rock' }); solid[y * N + x] = 1; }   // 둥글게 세운 돌
+  if (region.disc) for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4, x = (mid + Math.cos(a) * (region.disc - 1.6)) | 0, y = (mid + Math.sin(a) * (region.disc - 1.6)) | 0; objs.push({ x: x + 0.5, y: y + 0.5, k: 'tree', v: 0 }); solid[y * N + x] = 1; }   // 둥글게 세운 기둥
   // 중앙에서 걸어서 닿는 칸만 몬스터가 나오게 한다
   const reach = new Uint8Array(N * N), q = [mid * N + mid]; reach[q[0]] = 1;
   for (let h = 0; h < q.length; h++) {
@@ -42,7 +42,7 @@ export function makeWorld(region, seed) {
     }
   }
   // 나무와 바위의 생김새, 길을 막지 않는 작은 장식
-  const dr = rng(seed * 31 + 7); for (const o of objs) o.v = o.k === 'tree' ? dr() * 3 | 0 : 3 + (dr() * 2 | 0);
+  const dr = rng(seed * 31 + 7); for (const o of objs) if (o.v === undefined) o.v = o.k === 'tree' ? dr() * 3 | 0 : 3 + (dr() * 2 | 0);
   for (let i = 0; i < N * N; i++) if (tiles[i] < 2 && !solid[i] && dr() < 0.05) objs.push({ x: i % N + 0.2 + dr() * 0.6, y: (i / N | 0) + 0.2 + dr() * 0.6, k: 'deco', v: 5 + (dr() * 3 | 0) });
   const w = { region, art: 'map:' + (region.art ?? REGIONS.indexOf(region)), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
   w.tree = tree(region.leaf); w.rock = rock(region.stone);

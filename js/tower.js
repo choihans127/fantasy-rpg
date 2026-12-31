@@ -1,13 +1,13 @@
 // 무한의 탑: 한 층씩 오르며 최고 기록에 도전한다. 수치는 data.js의 TOWER, 전투 공간은 game.js의 enterRun
 import { G, enterRun, reward, refill, emit } from './game.js';
-import { TOWER, towerLv, towerBoss, towerZone, towerRegion, towerReward, regionOf, DROP_SLOT } from './data.js';
+import { TOWER, towerLv, towerPow, towerBoss, towerZone, towerRegion, towerReward, regionOf, DROP_SLOT } from './data.js';
 import { GEAR_SLOTS, makeItem, rollGrade } from './items.js';
 
 export const towerOpen = () => G.lv >= TOWER.lv;
 export function towerSpec(f) {
   const lv = towerLv(f), boss = towerBoss(f);
   return {
-    id: 'tower', f, name: `무한의 탑 ${f}층`, lv, hp: TOWER.hp, atk: TOWER.atk, region: towerRegion(f), key: 'tower' + towerZone(f), seed: 900 + towerZone(f), mons: regionOf(lv).mons,
+    id: 'tower', f, name: `무한의 탑 ${f}층`, short: `${f}층`, lv, hp: TOWER.hp * towerPow(f), atk: TOWER.atk * towerPow(f), region: towerRegion(f), key: 'tower' + towerZone(f), seed: 900 + towerZone(f), mons: regionOf(lv).mons,
     count: boss ? TOWER.guards : TOWER.count, boss, limit: boss ? TOWER.bossLimit : TOWER.limit, loot: false,
     clear: () => cleared(f), fail: (why) => emit('towerEnd', { f, why }),
   };

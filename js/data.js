@@ -615,7 +615,7 @@ export const TOWER = {
   lv: 50,                         // 열리는 레벨. 1층 몬스터의 레벨이기도 하다
   count: 12, limit: 60,           // 보통 층: 이만큼을 제한 시간(초) 안에 모두 잡는다
   mini: 5, big: 10, bossLimit: 90, guards: 4,   // 5층마다 두목, 10층마다 지역 보스. 부하 수
-  hp: 1.3, atk: 1.15,             // 같은 레벨 사냥터 몬스터에 곱하는 배율
+  hp: 1.3, atk: 1.15, grow: 0.25,   // 같은 레벨 사냥터 몬스터에 곱하는 배율. 층이 오를수록 √층에 비례해 더 세진다(towerPow)
   heal: 0.4,                      // 층을 깨면 회복하는 체력과 마나
   gold: 30, exp: 15, expCap: 0.05,   // 보상: 그 층 몬스터 n마리 몫. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
   bossK: 2,                       // 두목 층과 보스 층의 골드·경험치 배율
@@ -626,6 +626,7 @@ const towerFloor = (g, stone, edge, sky) => ({ name: '무한의 탑', disc: 9.5,
 const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06')];
 export const towerLv = (f) => TOWER.lv + f - 1;
 export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 두목, 2 지역 보스
+export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1);
 export const towerZone = (f) => Math.floor((f - 1) / 10);
 export const towerRegion = (f) => TOWER_FLOORS[towerZone(f) % TOWER_FLOORS.length];
 export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 높아도 내 레벨까지만 쳐 준다

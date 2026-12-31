@@ -179,3 +179,4 @@
 .run b{font-family:var(--serif);color:var(--gold);font-size:13px} .run em{font-style:normal;font-weight:700;font-size:15px;min-width:38px;text-align:center;font-variant-numeric:tabular-nums} .run em.low{color:#ff8a78}
 .run button{min-height:38px;padding:0 12px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-size:12px;font-weight:600}
 .run:not([hidden])~.boss{top:56px}
+.app:has(.run:not([hidden])) .drop{top:54px} .app:has(.run:not([hidden])):has(.drop:not([hidden])) .toast{top:46%}
