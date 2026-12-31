@@ -2,7 +2,7 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say } from './game.js';
-import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, RIFT, RUNES, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
+import { CLASSES, GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, RIFT, RUNES, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { runeChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
@@ -34,7 +34,7 @@ const PLACES_OF = {
     return { title: big ? bossOf(s).name : lapName(`${regionOf(s).name} 두목`, s), sub: `Lv.${s} · ${stageLabel(s)}`,
       prev: first > 1 ? to(first - BOSS_EVERY) : null, next: first + BOSS_EVERY <= last ? to(first + BOSS_EVERY) : null,
       tabs: [['두목', mini, !big], ['지역 보스', first + BOSS_EVERY - 1, big]], loot: stageLoot(s, G.lv, big),
-      lines: [[big ? '지역 보스' : '두목', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], ...(big && runeChance(s, G.lv) ? [['각인석', `${pct(runeChance(s, G.lv))} · ${Object.keys(RUNES).length}종 중 무작위 1개`]] : []), [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
+      lines: [[big ? '지역 보스' : '두목', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], ...(big && runeChance(s, G.lv) ? [['각인석', `${pct(runeChance(s, G.lv))} · ${CLASSES[G.cls].name} 계열 ${runesOf(G.cls).length}종 중 무작위 1개`]] : []), [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
       note: '일반 몬스터는 장비를 떨어뜨리지 않습니다.' };
   } },
   Dungeon: { name: '요일 던전', now: () => (DUNGEONS.find(D => D.day === new Date().getDay()) || DUNGEONS[0]).id, view: (id) => {
@@ -55,7 +55,7 @@ const PLACES_OF = {
     const r = riftReward(s), D = riftOf(riftNow().no), top = Math.max(12, riftStep() + 4);
     return { title: `깊이 ${s}`, sub: `${riftOpen() ? '' : `레벨 ${RIFT.lv}에 열림 · `}몬스터 Lv.${riftLv(s)}`, prev: s > 1 ? s - 1 : null, next: s < top ? s + 1 : null, tabs: [],
       steps: [['각인석 몫이 있을 때', `몫 1번마다 <b>${RIFT.per}개</b> (한 번에 ${RIFT.use}번까지)`], ['몫과 상관없이', `${pct(r.luck)} 확률로 <b>1개</b>`]],
-      lines: [['깰 때마다', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], [`각인석 ${Object.keys(RUNES).length}종 중 무작위`, Object.values(RUNES).map(x => x.name).join(', ')], ['지금 차례의 수호자', D.boss.name]],
+      lines: [['깰 때마다', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], [`${CLASSES[G.cls].name} 계열 각인석 ${runesOf(G.cls).length}종 중 무작위`, runesOf(G.cls).map(id => RUNES[id].name).join(', ')], ['지금 차례의 수호자', D.boss.name]],
       note: `몫은 하루 ${RIFT.day}번씩 ${RIFT.max}번까지 쌓입니다. 깊을수록 하나 더 나올 확률이 오릅니다. 장비는 나오지 않습니다.` };
   } },
   Temple: { name: '봉인된 신전', now: () => 'B', view: (id) => {
