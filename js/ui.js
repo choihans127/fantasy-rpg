@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -166,7 +166,7 @@ export function frame() {
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); b.classList.toggle('on', on > 0); b.querySelector('u').style.height = s && !on ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < mpOf(s)); b.classList.toggle('chain', linked(s)); }
   const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
   for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr], v = t > 0 ? `남은 시간 ${clock(t)}` : ''; if (e.textContent !== v) e.textContent = v; }
-  const bf = left.map(k => `<span>${SHOP.use[k].name} ${clock(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${b.name} ${Math.ceil(b.t)}</span>`).join('') + (G.combo ? `<span class="lk">연계 ${Math.ceil(G.combo.t)}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
+  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + (G.combo ? `<span class="lk">연계 ${Math.ceil(G.combo.t)}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
 }
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
 function shopRow(box, name, desc, label, can, fn) {

@@ -464,6 +464,13 @@ export const RESET_LV = [100, 150];  // 스킬 초기화권을 한 장씩 받는
 export const SLOTS = 6;              // 화면에 올리는 공격 스킬 칸 수
 export const BUFFS = 4;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 4개라 배운 것이 모두 들어간다
 export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?.type);   // 버프 칸에 들어가는 스킬: 강화, 회복, 보호막, 소환. 때리면서 돕는 것은 공격 스킬이다
+// 전투 화면에 보이는 버프의 두 글자 이름. 서로 겹치지 않게 짓는다(빠지거나 겹치면 tools/balance.mjs가 알려 준다)
+export const BUFF_SHORT = {
+  '힘의 주문서': '공격', '수호의 주문서': '방어',
+  전투함성: '함성', '숨 고르기': '호흡', '수호의 방패': '방패', '무쇠 파동': '무쇠', '무너지는 성벽': '성벽', 광폭화: '광폭', 은신: '은신',
+  '마력 보호막': '마력', '해골 소환': '해골', 치유: '치유', 축복: '축복', '수련의 기도': '기도', '빛의 장막': '장막',
+};
+export const buffName = (name) => BUFF_SHORT[name] || name.slice(0, 2);
 export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 4칸은 버프)
 export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
