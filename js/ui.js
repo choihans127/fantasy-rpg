@@ -7,11 +7,12 @@ import { shopItem, shopList, power, placeFor, mainText, traitText, lookOf } from
 import { initGear, gearPane, closeWin } from './gearui.js';
 import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
+import { initGuild, guildPane, resetGuild } from './guildui.js';
 import { trialPane, trialFrame } from './trialui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Shop'];   // index.html의 tab○○, pane○○
+const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Guild', 'Shop'];   // index.html의 tab○○, pane○○
 let toastT = 0;
 export function toast(msg, sec = 2.2) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000); }
 
@@ -50,7 +51,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; $('drop').hidden = true; $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); $('drop').hidden = true; $('menu').hidden = true; G.joy.on = false; hud(); }
 
 let ready = false;
 export function initHud({ onReset, onSlots }) {
@@ -68,7 +69,7 @@ export function initHud({ onReset, onSlots }) {
   };
   const tab = (name) => { place = ''; for (const t of TABS) { $('pane' + t).hidden = t !== name; $('tab' + t).setAttribute('aria-pressed', t === name); } $('menu').classList.toggle('wide', name === 'Skill'); menu(); };
   for (const t of TABS) $('tab' + t).onclick = () => tab(t);
-  initGear(); initLoot();
+  initGear(); initLoot(); initGuild();
   portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
   for (const [b, k] of [['potHp', 'hp'], ['potMp', 'mp']]) $(b).onclick = () => { if (!useItem(k)) tip(potWhy(k)); };
   document.querySelectorAll('.sk .ic,.pots .ic').forEach(x => x.append(document.createElement('em')));   // 남은 초
@@ -79,7 +80,7 @@ export function initHud({ onReset, onSlots }) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) setTimeout(() => { held = false; if (dirty && !M.hidden) menu(); }, 80); }, true);   // 누름(click)이 처리된 다음에
   M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
-  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
+  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
   $('toSlots').onclick = () => { M.hidden = true; onSlots(); };
   // 조이스틱: 왼쪽 아래 넓은 곳 어디든 누르면 그 자리에 생기고, 떼면 제자리로 돌아간다
   const Z = $('joyZone'), J = $('joy'), K = $('knob'); let cx = 0, cy = 0;
@@ -220,6 +221,7 @@ function menu() {
   if (!$('paneGear').hidden) return gearPane();
   if (!$('paneSkill').hidden) return skillPane();
   if (!$('paneTrial').hidden) return trialPane();
+  if (!$('paneGuild').hidden) return guildPane();
   charPane();
 }
 /* ----- 능력치: 먼저 나눠 보고 "적용"을 눌러야 찍힌다 ----- */
