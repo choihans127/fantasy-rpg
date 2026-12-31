@@ -1,6 +1,6 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { titleOf } from './feats.js';
-import { G, team } from './game.js';
+import { G, team, giftPips } from './game.js';
 import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, hasArt } from './sprites.js';
@@ -24,6 +24,9 @@ function shadow(x, y, w) { ctx.fillStyle = '#100a2255'; const a = w * 0.62, b = 
 function ellipse(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, 7); }
 
 // Mythic 전용 이펙트: 금빛과 붉은빛이 섞인 문양, 떠오르는 불씨, 몸을 도는 빛 구슬
+// 몬스터에게 남은 특성: 암살자의 표식(머리 위)과 원소술사의 원소(체력 막대 왼쪽)
+const EL_COL = { fire: '#ff7a3a', ice: '#8adcff', bolt: '#fff27a', star: '#e8a0ff' };
+function sign(ctx, x, y, col, r) { x = Math.round(x); y = Math.round(y); for (const [q, c] of [[r + 1, '#14101c'], [r, col]]) { ctx.fillStyle = c; for (let j = -q; j <= q; j++) ctx.fillRect(x - q + Math.abs(j), y + j, (q - Math.abs(j)) * 2 + 1, 1); } }
 const MC = ['#ff4f7a', '#ffd36a', '#ff8a4a', '#fff2c8'];
 function mythGround(x, y, t) {
   for (const [r, sp, col] of [[15, 1, MC[0]], [11, -1.4, MC[1]]]) {
@@ -85,7 +88,7 @@ export function render() {
       const top = y - (hi ?? (m.art === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
       ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
       ctx.fillStyle = m.boss ? '#f0c24b' : '#e0524a'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(0, Math.round(bw * m.hp / m.max)), 2);
-      ailments(ctx, m, x, y - fly, 14 * sc, G.time); marks(ctx, m, x, top, bw, G.time);
+      ailments(ctx, m, x, y - fly, 14 * sc, G.time); marks(ctx, m, x, top, bw, G.time); if (m.mark > 0) sign(ctx, x, top - 7, '#d08aff', 3); if (m.elT > 0) sign(ctx, x - bw / 2 - 4, top - 1, EL_COL[m.el], 2);
     } });
   }
   for (const C of team()) { const h = C.hero; if (h.dead) continue; list.push({ d: h.x + h.y + 0.01, f: () => {
@@ -96,6 +99,7 @@ export function render() {
     if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
     if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
     if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
+    { const p = giftPips(C); if (p) auraHits(ctx, x, y, p.n, p.max, G.time, p.col); }   // 쌓인 특성
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
