@@ -1020,6 +1020,23 @@ export const DUNGEONS = [
   { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
     boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
 ];
+/* ===== 보스 연속전 ===== */
+// 이미 잡은 지역 보스를 처음 지역부터 쉬지 않고 이어서 잡는다. 다 잡으면 처음 보스부터 다시 나온다. 보스는 내 레벨에 맞춰지고 하나 잡을 때마다 세진다
+// 기록은 모든 캐릭터가 함께 쓴다(js/rush.js). 보상은 잡은 순서마다 한 주에 한 번(gold, stone)과, 처음으로 mile의 배수까지 잡았을 때 한 번(rushFirst)
+export const RUSH = {
+  need: 5,                        // 열리는 데 필요한, 잡은 지역 보스의 수
+  limit: 300, heal: 0.3,          // 모두 합친 제한 시간(초), 하나 잡을 때마다 회복하는 체력과 마나. 물약은 쓸 수 없다
+  hp: 3.5, atk: 1, grow: 0.15,     // 같은 레벨 지역 보스에 곱하는 배율. 하나 잡을 때마다 grow만큼 더한다(rushPow)
+  gold: 10, stone: (lv) => 1 + Math.floor(lv / 40),   // 한 주에 한 번, 잡은 보스마다: 골드(내 레벨 몬스터 n마리 몫), 강화석
+  mile: 5, gem: 2, gear: { low: [0, 70, 24, 5, 0.9, 0.1], high: [0, 0, 70, 23, 6, 1], from: 10 },   // 첫 기록 보상: 여섯 속성의 속성석 n개씩, 장비 등급 비율(from명부터 high)
+};
+export const rushPow = (n) => 1 + RUSH.grow * (n - 1);   // n: 몇 번째 보스인지
+export const rushList = (best) => Array.from({ length: Math.min(BOSSES.length, Math.floor((best - 1) / BOSS_EVERY)) }, (_, i) => i);   // 이미 잡은 지역 보스의 번호. best: 가장 멀리 간 단계
+export const rushFloor = (i) => ({ ...TOWER_FLOORS[i % TOWER_FLOORS.length], name: '보스 연속전', el: REGION_EL[REGIONS[i].name] });   // 바닥은 투기장이지만 속성은 그 보스의 지역을 따른다
+export const rushWeekly = (lv) => ({ gold: Math.round(monStat(lv).gold * RUSH.gold), stone: RUSH.stone(lv) });
+export const rushGear = (n) => n % RUSH.mile ? null : n < RUSH.gear.from ? RUSH.gear.low : RUSH.gear.high;
+export const rushFirst = (n, lv) => n % RUSH.mile ? null : { stone: DUNGEON.stone(lv), g: Math.min(ELEM.grades, Math.ceil(n / RUSH.mile)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, RUSH.gem])) };   // giveMats의 재료
+
 /* ===== 주간 레이드 ===== */
 export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화 스킬이 동료에게 가는 비율
 // 저장된 캐릭터를 불러 모아 싸운다. 보스는 월요일마다 RAID_BOSSES 순서로 바뀌고, 한 주에 한 번 이길 수 있다. 지는 것은 횟수에 들지 않는다
