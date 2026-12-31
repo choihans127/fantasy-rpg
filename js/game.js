@@ -1,9 +1,9 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, monStat, expNeed, upCost, regionOf, KILLS_PER_STAGE } from './data.js';
+import { CLASSES, MONSTERS, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP } from './data.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
 export const G = {
-  cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, up: { atk: 0, hp: 0, def: 0 },
+  cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: -1, armor: -1 }, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 }, potT: 0,
   kills: 0, world: null, hero: null, mons: [], shots: [], fx: [], cd: [0, 0, 0, 0], gcd: 0, time: 0, boss: null, shake: 0,
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
@@ -13,21 +13,50 @@ const emit = (type, data) => G.events.push({ type, ...data });
 
 /* ----- 능력치: 기본값 + 수정치 목록(출처별로 넣고 뺀다) ----- */
 export function stat(name) {
-  const c = CLASSES[G.cls], h = G.hero;
-  const base = c.base[name] + (c.grow[name] || 0) * (G.lv - 1);
+  const h = G.hero, base = derive(G.cls, G.lv, G.attr)[name];
   let flat = 0, pct = 0;
   for (const m of h.mods) if (m.stat === name) { if (m.kind === 'flat') flat += m.value; else pct += m.value; }
   return (base + flat) * (1 + pct);
 }
-function setMod(src, stat_, value, kind = 'pct') { const h = G.hero; h.mods = h.mods.filter(m => !(m.src === src && m.stat === stat_)); if (value) h.mods.push({ src, stat: stat_, kind, value }); }
 function dropMods(src) { G.hero.mods = G.hero.mods.filter(m => m.src !== src); }
-export function applyUpgrades() { setMod('up', 'atk', G.up.atk * 0.05); setMod('up', 'hp', G.up.hp * 0.06); setMod('up', 'def', G.up.def * 0.06); }
-export function upgrade(k) {
-  const cost = upCost(G.up[k]); if (G.gold < cost) return false;
-  const before = stat('hp'); G.gold -= cost; G.up[k]++; applyUpgrades();
-  if (k === 'hp') G.hero.hp += stat('hp') - before;   // 늘어난 만큼만 더한다
-  emit('hud'); return true;
+// 포인트 찍기. 최대 체력·마나가 늘면 늘어난 만큼만 현재 값에 더한다.
+export function allocate(k, n = 1) {
+  n = Math.min(n, G.pts); if (n <= 0) return false;
+  const hp = stat('hp'), mp = stat('mp'); G.attr[k] += n; G.pts -= n;
+  G.hero.hp += stat('hp') - hp; G.hero.mp += stat('mp') - mp; emit('hud'); return true;
 }
+export function allocateRec() {   // 직업 추천 비율대로 남은 포인트를 모두 찍는다
+  const rec = CLASSES[G.cls].rec, keys = Object.keys(rec); let i = 0, guard = 0;
+  const order = keys.flatMap(k => Array(rec[k]).fill(k));
+  while (G.pts > 0 && guard++ < 9999) allocate(order[i++ % order.length]);
+}
+/* ----- 상점과 소지품 ----- */
+function applyGear() {
+  dropMods('eq'); const h = G.hero, w = SHOP.weapon[G.cls][G.eq.weapon], a = SHOP.armor[G.eq.armor];
+  if (w) h.mods.push({ src: 'eq', stat: 'atk', kind: 'flat', value: w[2] });
+  if (a) h.mods.push({ src: 'eq', stat: 'def', kind: 'flat', value: a[2] }, { src: 'eq', stat: 'hp', kind: 'flat', value: a[3] });
+}
+// 장비는 사는 즉시 착용한다. 이미 가진 것보다 낮은 단계는 살 수 없다.
+export function buyGear(slot, i) {
+  const it = slot === 'weapon' ? SHOP.weapon[G.cls][i] : SHOP.armor[i], price = it[it.length - 1];
+  if (!it || i <= G.eq[slot] || G.lv < it[1] || G.gold < price) return false;
+  const hp = stat('hp'); G.gold -= price; G.eq[slot] = i; applyGear(); G.hero.hp += stat('hp') - hp; emit('hud'); return true;
+}
+export function buyItem(k) { const it = SHOP.use[k]; if (G.gold < it.price) return false; G.gold -= it.price; G.bag[k]++; emit('hud'); return true; }
+export function useItem(k) {
+  const h = G.hero, it = SHOP.use[k]; if (h.dead || !G.bag[k]) return false;
+  if (k === 'hp' || k === 'mp') {
+    if (G.potT > 0 || h[k] >= stat(k) - 1) return false;
+    const amt = stat(k) * 0.4; h[k] = Math.min(stat(k), h[k] + amt); G.potT = 3;
+    G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: k === 'hp' ? '#7ccf5a' : '#7ab0ff', a: 0, d: 0.8 });
+  } else {
+    h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === it.name)); h.buffs = h.buffs.filter(b => b.name !== it.name);
+    h.buffs.push({ name: it.name, t: 60 }); for (const s in it.buff) h.mods.push({ src: 'buff', tag: it.name, stat: s, kind: 'pct', value: it.buff[s] });
+    G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.5, col: '#f0c24b', fill: true, a: 0, d: 0.6 });
+  }
+  G.bag[k]--; emit('hud'); return true;
+}
+function levelUps() { let n = 0; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; n++; } return n; }
 // 방어력 K만큼이면 피해가 절반. 방어를 아무리 쌓아도 0이 되지 않는다.
 const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 
@@ -35,7 +64,7 @@ const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 export function start(save) {
   Object.assign(G, save);
   G.hero = { x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null };
-  applyUpgrades(); loadStage(true);
+  applyGear(); loadStage(true);
   G.hero.hp = stat('hp'); G.hero.mp = stat('mp');
 }
 let worldKey = '';
@@ -73,8 +102,8 @@ function kill(m) {
   G.mons.splice(G.mons.indexOf(m), 1); G.gold += m.gold; G.exp += m.exp;
   G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 24, s: '+' + m.gold + 'G', col: '#f0c24b', a: 0, d: 0.9 });
   G.fx.push({ t: 'ring', x: m.x, y: m.y, r: 0.7, col: '#ffffff', a: 0, d: 0.25 });
-  while (G.exp >= expNeed(G.lv)) {
-    G.exp -= expNeed(G.lv); G.lv++; const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp');
+  if (levelUps()) {
+    const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp');
     G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 34, s: 'LEVEL UP', col: '#7ccf5a', big: true, a: 0, d: 1.2 });
     G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 2.2, col: '#7ccf5a', a: 0, d: 0.6 }); emit('levelup');
   }
@@ -106,7 +135,7 @@ export function cast(i) {
   const c = CLASSES[G.cls], s = c.skills[i], h = G.hero, f = s.fx, t = target();
   if (h.dead || G.lv < s.lv || G.cd[i] > 0 || h.mp < s.mp) return false;
   const col = f.col || c.fx, reach = Math.max(stat('range') * 1.25, 1.6);
-  if (f.type === 'heal') { h.hp = Math.min(stat('hp'), h.hp + stat('hp') * f.pct); G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.2, col: '#7ccf5a', fill: true, a: 0, d: 0.6 }, { t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(stat('hp') * f.pct), col: '#7ccf5a', a: 0, d: 0.8 }); }
+  if (f.type === 'heal') { const amt = stat('hp') * f.pct * stat('heal'); h.hp = Math.min(stat('hp'), h.hp + amt); G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.2, col: '#7ccf5a', fill: true, a: 0, d: 0.6 }, { t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 }); }
   else if (f.type === 'buff') { h.buffs = h.buffs.filter(b => b.name !== s.name); h.buffs.push({ name: s.name, t: f.dur }); for (const k of ['atk', 'def', 'crit']) if (f[k]) h.mods.push({ src: 'buff', tag: s.name, stat: k, kind: k === 'crit' ? 'flat' : 'pct', value: f[k] }); G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.5, col, fill: true, a: 0, d: 0.6 }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; blast(h, f, col); }
   else {
@@ -137,9 +166,11 @@ export function update(dt) {
   for (let i = 0; i < 4; i++) G.cd[i] = Math.max(0, G.cd[i] - dt);
   for (const f of G.fx) f.a += dt; G.fx = G.fx.filter(f => f.a < f.d);
   if (h.dead) { h.dead -= dt; if (h.dead <= 0) { h.dead = 0; h.hp = stat('hp'); h.mp = stat('mp'); Object.assign(h, G.world.start); loadStage(true); } return; }
-  h.hp = Math.min(stat('hp'), h.hp + stat('hp') * 0.012 * dt); h.mp = Math.min(stat('mp'), h.mp + stat('mp') * 0.05 * dt);
+  h.hp = Math.min(stat('hp'), h.hp + stat('hp') * 0.012 * dt); h.mp = Math.min(stat('mp'), h.mp + stat('mp') * 0.05 * stat('mpr') * dt);
   for (const b of h.buffs) { b.t -= dt; if (b.t <= 0) h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === b.name)); }
   h.buffs = h.buffs.filter(b => b.t > 0);
+  G.potT = Math.max(0, G.potT - dt);
+  if (G.auto) { if (h.hp < stat('hp') * 0.35) useItem('hp'); if (h.mp < stat('mp') * 0.15) useItem('mp'); }   // 자동일 때는 물약도 알아서 마신다
   h.acd -= dt; h.swing = Math.max(0, h.swing - dt); G.gcd -= dt;
 
   const t = target(), range = stat('range'); let d = t ? dist(t, h) : 99; h.moving = false;
@@ -152,7 +183,7 @@ export function update(dt) {
   }
   if (t && d <= range && !h.moving) {
     face(t);
-    if (h.acd <= 0) { h.acd = c.base.aspd; h.swing = 0.18; if (range > 2) G.shots.push({ x: h.x, y: h.y, t, col: c.fx, spd: 16, hit: () => hurt(t, 1) }); else hurt(t, 1); }
+    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; if (range > 2) G.shots.push({ x: h.x, y: h.y, t, col: c.fx, spd: 16, hit: () => hurt(t, 1) }); else hurt(t, 1); }
   }
   if (G.auto && t && G.gcd <= 0) {
     for (let i = 3; i >= 0; i--) {
@@ -190,6 +221,6 @@ export function update(dt) {
 export function offlineReward(sec) {
   sec = Math.min(sec, 8 * 3600); if (sec < 60) return null;
   const s = monStat(Math.max(1, G.stage)), kills = sec / 6, gold = Math.round(kills * s.gold * 0.5), exp = Math.round(kills * s.exp * 0.5);
-  G.gold += gold; G.exp += exp; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; }
+  G.gold += gold; G.exp += exp; levelUps();
   return { sec, gold, exp };
 }

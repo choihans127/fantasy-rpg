@@ -6,11 +6,11 @@ import { draw } from './sprites.js';
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
 export function initRender(canvas, textCanvas) { cv = canvas; ctx = cv.getContext('2d'); tv = textCanvas; tx = tv.getContext('2d'); }
 export function resize(cssW, cssH) {
-  SC = Math.max(2, Math.round(cssW / 200)); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
+  SC = Math.max(2, Math.round(Math.min(cssW, cssH) / 200)); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
   cv.width = W; cv.height = H; cv.style.width = W * SC + 'px'; cv.style.height = H * SC + 'px';
   DPR = Math.min(3, window.devicePixelRatio || 1); tv.width = cssW * DPR; tv.height = cssH * DPR; tv.style.width = cssW + 'px'; tv.style.height = cssH + 'px';
 }
-const P = (x, y, z = 0) => { const [a, b] = iso(x, y); return [a - camX + W / 2, b - camY + H * 0.46 - z]; };
+const P = (x, y, z = 0) => { const [a, b] = iso(x, y); return [a - camX + W / 2, b - camY + H * 0.5 - z]; };
 function shadow(x, y, w) { ctx.fillStyle = '#0005'; ctx.fillRect(Math.round(x - w / 2), Math.round(y - 1), w, 2); ctx.fillRect(Math.round(x - w / 2 + 1), Math.round(y - 2), w - 2, 4); }
 function ellipse(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, 7); }
 
@@ -20,7 +20,7 @@ export function render() {
   camX = hx + (Math.random() - 0.5) * sh; camY = hy + (Math.random() - 0.5) * sh;
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.46 - camY));
+  ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY));
 
   for (const f of G.fx) if (f.t === 'ring') {   // 바닥 효과
     const [x, y] = P(f.x, f.y), k = f.a / f.d, rx = f.r * TW / 2 * 1.42 * (0.35 + 0.65 * k);

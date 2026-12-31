@@ -35,4 +35,4 @@ addEventListener('pagehide', () => { if (running) save(G); });
 
 const s = load();
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000);
-else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, up: { atk: 0, hp: 0, def: 0 } }, 0));
+else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: -1, armor: -1 }, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 } }, 0));
