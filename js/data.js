@@ -7,7 +7,14 @@
 //  proj  : 투사체 한 발
 //  chain : 대상에서 주변 n명에게 번짐
 //  heal  : 최대 체력의 pct 회복
-//  buff  : dur초 동안 능력치 상승 (atk/def/crit)
+//  buff  : dur초 동안 능력치 상승 (atk/def/crit/aspd/ls), stealth초 동안 몬스터가 나를 찾지 못함
+//  shield: 최대 체력의 pct만큼 피해를 막는 보호막 (dur초)
+//  trap  : 대상 앞에 덫을 놓고, 밟으면 반경 r 폭발
+//  summon: dur초 동안 함께 싸우는 해골 n마리 (mul: 한 대의 피해)
+// 타격 스킬 공통 덧붙임: stun 기절(초) / slow 느려짐(초) / dot 초당 피해 배율 + dotT(초)
+//  / vuln 받는 피해 증가 + vulnT(초) / ls 준 피해의 일부를 체력으로 / aoe의 n, gap: 여러 번 터짐 / aoe의 pct: 시전하면 체력 회복
+// 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
+// skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / jobs 2차 전직의 두 갈래(bonus: 전직 즉시 받는 능력치)
 export const CLASSES = {
   warrior: {
     name: '전사', role: '근접 · 방어', desc: '높은 체력과 방어력으로 적 한가운데서 버티며 싸운다.',
@@ -15,12 +22,43 @@ export const CLASSES = {
     base: { hp: 240, mp: 60, atk: 16, def: 7, range: 1.15, aspd: 0.75, spd: 3.3, crit: 0.08 },
     attr: { str: 10, con: 9, dex: 5, int: 2, wis: 3 }, atkBy: { str: 1, dex: 0.2 }, rec: { str: 3, con: 1, dex: 1 },
     skills: [
-      { name: '강타', lv: 1, cd: 3, mp: 6, desc: '강하게 내리쳐 220% 피해', fx: { type: 'hit', mul: 2.2 } },
-      { name: '회전베기', lv: 3, cd: 6, mp: 12, desc: '주변 모든 적에게 150% 피해', fx: { type: 'aoe', at: 'self', r: 1.8, mul: 1.5 } },
-      { name: '돌진', lv: 6, cd: 8, mp: 12, desc: '적에게 돌진해 180% 피해, 1.5초 기절', fx: { type: 'dash', mul: 1.8, stun: 1.5 } },
-      { name: '전투함성', lv: 10, cd: 20, mp: 18, desc: '10초 동안 공격력 30%, 방어력 30% 상승', fx: { type: 'buff', dur: 10, atk: 0.3, def: 0.3 } },
+      { name: '강타', lv: 1, cd: 3, mp: 6, desc: '강하게 내리쳐 {mul}% 피해', fx: { type: 'hit', mul: 2.2 } },
+      { name: '회전베기', lv: 3, cd: 6, mp: 12, desc: '주변 모든 적에게 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 1.8, mul: 1.5 } },
+      { name: '돌진', lv: 6, cd: 8, mp: 12, desc: '적에게 돌진해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 1.8, stun: 1.5 } },
+      { name: '전투함성', lv: 10, cd: 20, mp: 18, desc: '{dur}초 동안 공격력 {atk}%, 방어력 {def}% 상승', fx: { type: 'buff', dur: 10, atk: 0.3, def: 0.3 } },
     ],
-    tree: [['기사', '방어 · 반격'], ['광전사', '광역 · 흡혈']],
+    passives: [
+      { name: '단련된 몸', lv: 2, mods: [['hp', 'pct', 0.04]] },
+      { name: '무기 숙련', lv: 5, mods: [['atk', 'pct', 0.03]] },
+      { name: '갑옷 숙련', lv: 8, mods: [['def', 'pct', 0.05]] },
+      { name: '전투 호흡', lv: 12, mods: [['regen', 'flat', 0.002], ['mpr', 'pct', 0.05]] },
+    ],
+    jobs: [
+      { name: '기사', role: '방어 · 반격', desc: '단단한 방패로 버티며, 맞을 때마다 되받아친다.', pal: { h: '#dfe6f0', c: '#3f66b0', d: '#28417a' }, fx: '#9ac4ff',
+        bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
+        skills: [
+          { name: '방패 강타', lv: 20, cd: 6, mp: 16, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 2.8, stun: 2 } },
+          { name: '수호의 방패', lv: 24, cd: 18, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 } },
+          { name: '응징의 일격', lv: 30, cd: 12, mp: 30, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 2.4, mul: 3.4, stun: 1 } },
+        ],
+        passives: [
+          { name: '철벽', lv: 20, mods: [['def', 'pct', 0.05]] },
+          { name: '반격', lv: 23, mods: [['thorns', 'flat', 0.15]] },
+          { name: '불굴', lv: 27, mods: [['hp', 'pct', 0.04], ['regen', 'flat', 0.001]] },
+        ] },
+      { name: '광전사', role: '광역 · 흡혈', desc: '방어를 버리고 휘몰아치며, 준 피해로 체력을 채운다.', pal: { h: '#7a2a2a', c: '#8a3a2a', d: '#4a1c18' }, fx: '#ff7a5a',
+        bonus: [['atk', 'pct', 0.08], ['ls', 'flat', 0.02]],
+        skills: [
+          { name: '피의 일격', lv: 20, cd: 5, mp: 16, desc: '{mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'hit', mul: 3.2, ls: 0.25 } },
+          { name: '대지 가르기', lv: 24, cd: 8, mp: 24, desc: '넓은 주변에 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 2.6, slow: 3 } },
+          { name: '광폭화', lv: 30, cd: 24, mp: 30, desc: '{dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 12, atk: 0.3, aspd: 0.2 } },
+        ],
+        passives: [
+          { name: '분노', lv: 20, mods: [['atk', 'pct', 0.03]] },
+          { name: '피의 갈증', lv: 23, mods: [['ls', 'flat', 0.008]] },
+          { name: '난폭함', lv: 27, mods: [['sdmg', 'flat', 0.04]] },
+        ] },
+    ],
   },
   thief: {
     name: '도적', role: '근접 · 치명타', desc: '빠른 공격과 높은 치명타로 적을 순식간에 쓰러뜨린다.',
@@ -28,12 +66,43 @@ export const CLASSES = {
     base: { hp: 170, mp: 70, atk: 15, def: 4, range: 1.1, aspd: 0.5, spd: 3.9, crit: 0.25 },
     attr: { str: 6, con: 5, dex: 11, int: 3, wis: 4 }, atkBy: { dex: 0.8, str: 0.4 }, rec: { dex: 3, str: 1, con: 1 },
     skills: [
-      { name: '급소찌르기', lv: 1, cd: 3, mp: 6, desc: '260% 피해, 치명타 확률 +40%', fx: { type: 'hit', mul: 2.6, crit: 0.4 } },
-      { name: '연속베기', lv: 3, cd: 5, mp: 10, desc: '70% 피해로 4번 연속 공격', fx: { type: 'hit', mul: 0.7, n: 4 } },
-      { name: '그림자걸음', lv: 6, cd: 7, mp: 12, desc: '적 곁으로 순간이동해 220% 피해', fx: { type: 'dash', mul: 2.2 } },
-      { name: '칼날폭풍', lv: 10, cd: 12, mp: 20, desc: '주변 모든 적에게 240% 피해', fx: { type: 'aoe', at: 'self', r: 2.2, mul: 2.4 } },
+      { name: '급소찌르기', lv: 1, cd: 3, mp: 6, desc: '{mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'hit', mul: 2.6, crit: 0.4 } },
+      { name: '연속베기', lv: 3, cd: 5, mp: 10, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.7, n: 4 } },
+      { name: '그림자걸음', lv: 6, cd: 7, mp: 12, desc: '적 곁으로 순간이동해 {mul}% 피해', fx: { type: 'dash', mul: 2.2 } },
+      { name: '칼날폭풍', lv: 10, cd: 12, mp: 20, desc: '주변 모든 적에게 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 2.2, mul: 2.4 } },
     ],
-    tree: [['암살자', '치명타 · 은신'], ['레인저', '원거리 · 덫']],
+    passives: [
+      { name: '예리한 감각', lv: 2, mods: [['crit', 'flat', 0.015]] },
+      { name: '단검 숙련', lv: 5, mods: [['atk', 'pct', 0.03]] },
+      { name: '가벼운 발', lv: 8, mods: [['dodge', 'flat', 0.02], ['spd', 'pct', 0.02]] },
+      { name: '재빠른 손', lv: 12, mods: [['aspd', 'pct', -0.02]] },
+    ],
+    jobs: [
+      { name: '암살자', role: '치명타 · 은신', desc: '모습을 감추고 급소만 노려 큰 피해를 준다.', pal: { h: '#3a2a4a', c: '#2e2638', d: '#1c1626' }, fx: '#d08aff',
+        bonus: [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.1], ['hp', 'pct', 0.15], ['dodge', 'flat', 0.1]],
+        skills: [
+          { name: '그림자 베기', lv: 20, cd: 6, mp: 18, desc: '적 곁으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', fx: { type: 'dash', mul: 3.4, crit: 0.3 } },
+          { name: '은신', lv: 24, cd: 20, mp: 20, desc: '{stealth}초 동안 모습을 감추고, {dur}초 동안 치명타 확률 {crit}% 상승', fx: { type: 'buff', dur: 8, crit: 0.2, stealth: 4 } },
+          { name: '천 개의 칼날', lv: 30, cd: 12, mp: 32, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.75, n: 8 } },
+        ],
+        passives: [
+          { name: '치명적인 급소', lv: 20, mods: [['cdmg', 'flat', 0.06]] },
+          { name: '독 바른 칼', lv: 23, mods: [['venom', 'flat', 0.05]] },
+          { name: '암살 본능', lv: 27, mods: [['crit', 'flat', 0.01], ['spd', 'pct', 0.02]] },
+        ] },
+      { name: '레인저', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
+        bonus: [['range', 'flat', 2.9]],
+        skills: [
+          { name: '강철 화살', lv: 20, cd: 4, mp: 14, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 2.5, slow: 1.5 } },
+          { name: '폭발 덫', lv: 24, cd: 9, mp: 22, desc: '적 앞에 덫을 놓는다. 밟으면 범위 {mul}% 피해, {stun}초 기절', fx: { type: 'trap', r: 1.6, mul: 2.2, stun: 1 } },
+          { name: '화살비', lv: 30, cd: 13, mp: 34, desc: '넓은 범위에 {mul}% 피해가 {n}번 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 0.7, n: 4, gap: 0.3 } },
+        ],
+        passives: [
+          { name: '활 숙련', lv: 20, mods: [['atk', 'pct', 0.03]] },
+          { name: '매의 눈', lv: 23, mods: [['range', 'flat', 0.15], ['crit', 'flat', 0.01]] },
+          { name: '속사', lv: 27, mods: [['aspd', 'pct', -0.025]] },
+        ] },
+    ],
   },
   mage: {
     name: '마법사', role: '원거리 · 광역', desc: '체력은 약하지만 멀리서 강력한 광역 마법을 쓴다.',
@@ -41,12 +110,43 @@ export const CLASSES = {
     base: { hp: 130, mp: 140, atk: 19, def: 3, range: 4.6, aspd: 0.9, spd: 3.1, crit: 0.1 },
     attr: { str: 2, con: 4, dex: 5, int: 12, wis: 6 }, atkBy: { int: 1.1, wis: 0.1 }, rec: { int: 3, wis: 1, con: 1 },
     skills: [
-      { name: '화염구', lv: 1, cd: 3, mp: 10, desc: '폭발하는 불덩이, 범위 200% 피해', fx: { type: 'aoe', at: 'target', proj: true, r: 1.4, mul: 2.0, col: '#ff9a4a' } },
-      { name: '얼음창', lv: 3, cd: 5, mp: 12, desc: '280% 피해, 3초 동안 느려짐', fx: { type: 'proj', mul: 2.8, slow: 3, col: '#bfe8ff' } },
-      { name: '연쇄번개', lv: 6, cd: 7, mp: 16, desc: '최대 5명에게 번지는 170% 피해', fx: { type: 'chain', n: 5, mul: 1.7, col: '#fff27a' } },
-      { name: '운석', lv: 10, cd: 14, mp: 28, desc: '넓은 범위에 360% 피해', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.6, col: '#ff6a3a' } },
+      { name: '화염구', lv: 1, cd: 3, mp: 10, desc: '폭발하는 불덩이, 범위 {mul}% 피해', fx: { type: 'aoe', at: 'target', proj: true, r: 1.4, mul: 2.0, col: '#ff9a4a' } },
+      { name: '얼음창', lv: 3, cd: 5, mp: 12, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 2.8, slow: 3, col: '#bfe8ff' } },
+      { name: '연쇄번개', lv: 6, cd: 7, mp: 16, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 5, mul: 1.7, col: '#fff27a' } },
+      { name: '운석', lv: 10, cd: 14, mp: 28, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.6, col: '#ff6a3a' } },
     ],
-    tree: [['원소술사', '광역 원소 마법'], ['흑마법사', '저주 · 소환']],
+    passives: [
+      { name: '마력 확장', lv: 2, mods: [['mp', 'pct', 0.05]] },
+      { name: '지팡이 숙련', lv: 5, mods: [['atk', 'pct', 0.03]] },
+      { name: '명상', lv: 8, mods: [['mpr', 'pct', 0.1]] },
+      { name: '마법 갑옷', lv: 12, mods: [['def', 'pct', 0.05], ['hp', 'pct', 0.03]] },
+    ],
+    jobs: [
+      { name: '원소술사', role: '광역 원소 마법', desc: '불과 얼음, 번개를 넓게 퍼부어 무리를 쓸어 낸다.', pal: { h: '#c85a30', c: '#a84a2a', d: '#6a2c1c' }, fx: '#ffb25a',
+        bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.08]],
+        skills: [
+          { name: '용암 분출', lv: 20, cd: 7, mp: 24, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 2.6, dot: 0.4, dotT: 4, col: '#ff7a3a' } },
+          { name: '빙하 폭풍', lv: 24, cd: 12, mp: 30, desc: '범위에 {mul}% 피해가 {n}번, 맞은 적은 느려짐', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' } },
+          { name: '천둥 사슬', lv: 30, cd: 13, mp: 38, desc: '최대 {n}명에게 번지는 {mul}% 피해, {stun}초 기절', fx: { type: 'chain', n: 8, mul: 3.4, stun: 1, col: '#fff27a' } },
+        ],
+        passives: [
+          { name: '원소 친화', lv: 20, mods: [['sdmg', 'flat', 0.04]] },
+          { name: '마력 순환', lv: 23, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
+          { name: '빠른 영창', lv: 27, mods: [['cdr', 'flat', 0.025]] },
+        ] },
+      { name: '흑마법사', role: '저주 · 소환', desc: '저주로 적을 약하게 만들고 해골을 불러 함께 싸운다.', pal: { h: '#2a2438', c: '#3a2a52', d: '#201630' }, fx: '#b06aff',
+        bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.1]],
+        skills: [
+          { name: '쇠약의 저주', lv: 20, cd: 9, mp: 22, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가, 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 0.8, vuln: 0.15, vulnT: 6, dot: 0.35, dotT: 6, col: '#b06aff' } },
+          { name: '해골 소환', lv: 24, cd: 24, mp: 36, desc: '{dur}초 동안 {mul}% 피해로 싸우는 해골 {n}마리를 부른다', fx: { type: 'summon', n: 2, dur: 20, mul: 0.7 } },
+          { name: '영혼 착취', lv: 30, cd: 12, mp: 34, desc: '최대 {n}명에게 {mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'chain', n: 6, mul: 2.8, ls: 0.08, col: '#d08aff' } },
+        ],
+        passives: [
+          { name: '어둠의 힘', lv: 20, mods: [['atk', 'pct', 0.03]] },
+          { name: '영혼 수확', lv: 23, mods: [['killHp', 'flat', 0.006], ['killMp', 'flat', 0.006]] },
+          { name: '깊은 저주', lv: 27, mods: [['dotUp', 'flat', 0.1]] },
+        ] },
+    ],
   },
   cleric: {
     name: '성직자', role: '원거리 · 회복', desc: '스스로 치유하고 축복을 걸어 오래 버티며 싸운다.',
@@ -54,16 +154,88 @@ export const CLASSES = {
     base: { hp: 180, mp: 120, atk: 15, def: 5, range: 4.0, aspd: 0.85, spd: 3.1, crit: 0.08 },
     attr: { str: 4, con: 6, dex: 4, int: 7, wis: 10 }, atkBy: { wis: 0.75, int: 0.35 }, rec: { wis: 3, con: 1, int: 1 },
     skills: [
-      { name: '신성타격', lv: 1, cd: 3, mp: 8, desc: '빛의 일격으로 230% 피해', fx: { type: 'proj', mul: 2.3, col: '#fff2a8' } },
-      { name: '치유', lv: 3, cd: 8, mp: 16, desc: '최대 체력의 35% 회복', fx: { type: 'heal', pct: 0.35 } },
-      { name: '축복', lv: 6, cd: 20, mp: 18, desc: '12초 동안 공격력 25%, 방어력 40% 상승', fx: { type: 'buff', dur: 12, atk: 0.25, def: 0.4 } },
-      { name: '심판', lv: 10, cd: 12, mp: 24, desc: '대상 주변에 빛을 내려 280% 피해', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 2.8, col: '#fff2a8' } },
+      { name: '신성타격', lv: 1, cd: 3, mp: 8, desc: '빛의 일격으로 {mul}% 피해', fx: { type: 'proj', mul: 2.3, col: '#fff2a8' } },
+      { name: '치유', lv: 3, cd: 8, mp: 16, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.35 } },
+      { name: '축복', lv: 6, cd: 20, mp: 18, desc: '{dur}초 동안 공격력 {atk}%, 방어력 {def}% 상승', fx: { type: 'buff', dur: 12, atk: 0.25, def: 0.4 } },
+      { name: '심판', lv: 10, cd: 12, mp: 24, desc: '대상 주변에 빛을 내려 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 2.8, col: '#fff2a8' } },
     ],
-    tree: [['사제', '치유 · 보호막'], ['성기사', '근접 · 신성']],
+    passives: [
+      { name: '기도', lv: 2, mods: [['mpr', 'pct', 0.08]] },
+      { name: '철퇴 숙련', lv: 5, mods: [['atk', 'pct', 0.03]] },
+      { name: '신앙의 힘', lv: 8, mods: [['heal', 'pct', 0.05]] },
+      { name: '굳은 믿음', lv: 12, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.03]] },
+    ],
+    jobs: [
+      { name: '사제', role: '치유 · 보호막', desc: '보호막과 치유로 쓰러지지 않고 빛으로 심판한다.', pal: { h: '#f4f0ff', c: '#dfe4ff', d: '#a0a8d8' }, fx: '#cfe0ff',
+        bonus: [['heal', 'pct', 0.15], ['mp', 'pct', 0.15]],
+        skills: [
+          { name: '빛의 장막', lv: 20, cd: 16, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 } },
+          { name: '성스러운 파동', lv: 24, cd: 9, mp: 28, desc: '주변에 {mul}% 피해를 주고 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'self', r: 2.8, mul: 2.4, pct: 0.1 } },
+          { name: '천상의 빛', lv: 30, cd: 13, mp: 38, desc: '넓은 범위에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 3.8, stun: 1, col: '#ffffff' } },
+        ],
+        passives: [
+          { name: '자비', lv: 20, mods: [['heal', 'pct', 0.05]] },
+          { name: '신성 집중', lv: 23, mods: [['sdmg', 'flat', 0.04], ['atk', 'pct', 0.02]] },
+          { name: '신의 가호', lv: 27, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
+        ] },
+      { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
+        bonus: [['range', 'flat', -2.75], ['atk', 'pct', 0.12], ['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
+        skills: [
+          { name: '성스러운 강타', lv: 20, cd: 5, mp: 16, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'hit', mul: 3.2, stun: 1 } },
+          { name: '신성 지대', lv: 24, cd: 11, mp: 28, desc: '따라다니는 빛이 주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.2, mul: 0.8, n: 5, gap: 0.6 } },
+          { name: '빛의 돌격', lv: 30, cd: 11, mp: 32, desc: '적에게 돌격해 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.4, stun: 1.5 } },
+        ],
+        passives: [
+          { name: '성검', lv: 20, mods: [['atk', 'pct', 0.03]] },
+          { name: '신성한 갑옷', lv: 23, mods: [['def', 'pct', 0.05]] },
+          { name: '빛의 보답', lv: 27, mods: [['ls', 'flat', 0.006], ['hp', 'pct', 0.02]] },
+        ] },
+    ],
   },
 };
 export const CLASS_IDS = Object.keys(CLASSES);
-export const JOB_LV = 20;            // 2차 전직 레벨
+export const JOB_LV = 20;            // 2차 전직 레벨. 갈래는 여기서 한 번만 나뉘고 3차부터는 일직선이다
+
+/* ----- 스킬트리 -----
+   스킬 id = 차수 + a(액티브)/p(패시브) + 순번. 예) '1a0' 1차 첫 액티브, '2p2' 2차 셋째 패시브 */
+export const SKILL_MAX = 5;          // 스킬 레벨 상한
+export const SP_PER_LV = 1;          // 레벨업마다 받는 스킬포인트
+export const SP_JOB = 3;             // 전직할 때 받는 스킬포인트
+export const SLOTS = 6;              // 화면에 올리는 액티브 칸 수
+const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
+const PREV_NEED = { 1: [0, 1, 2, 3], 2: [0, 2, 3] };   // 배우는 데 필요한 바로 앞 스킬의 레벨
+const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln'];   // 스킬 레벨에 따라 커지는 값
+const PERCENT = [...SCALED, 'crit', 'ls'];
+
+// 한 차수의 스킬 목록. 2차는 고른 갈래(job)의 것
+export function tierSkills(cls, job, tier) {
+  const src = tier === 1 ? CLASSES[cls] : CLASSES[cls].jobs[job]; if (!src) return [];
+  const list = (kind, arr) => arr.map((s, i) => ({ ...s, id: tier + kind + i, kind, tier, need: PREV_NEED[tier][i], prev: i ? tier + kind + (i - 1) : null }));
+  return [...list('a', src.skills), ...list('p', src.passives)];
+}
+export const allSkills = (cls, job) => [...tierSkills(cls, job, 1), ...tierSkills(cls, job, 2)];
+export function fxAt(s, rank) {      // 스킬 레벨을 반영한 효과
+  const f = { ...s.fx }, k = 1 + RANK_UP * (Math.max(1, rank) - 1);
+  for (const n of SCALED) if (f[n]) f[n] *= k;
+  if (f.type === 'buff' && f.crit) f.crit *= k;
+  return f;
+}
+export function passiveMods(cls, job, sk) {   // 전직 보너스와 배운 패시브를 능력치 수정 목록으로
+  const out = (CLASSES[cls].jobs[job]?.bonus || []).map(([stat, kind, value]) => ({ stat, kind, value }));
+  for (const s of allSkills(cls, job)) if (s.kind === 'p' && sk[s.id]) for (const [stat, kind, v] of s.mods) out.push({ stat, kind, value: v * sk[s.id] });
+  return out;
+}
+const STAT_TEXT = {
+  atk: '공격력 +#%', def: '방어력 +#%', hp: '최대 체력 +#%', mp: '최대 마나 +#%', crit: '치명타 확률 +#%', cdmg: '치명타 피해 +#%', aspd: '공격 간격 #%', spd: '이동 속도 +#%',
+  mpr: '마나 회복 +#%', heal: '회복량 +#%', regen: '초당 체력 회복 +#%', dodge: '회피 확률 +#%', ls: '준 피해의 #%만큼 체력 회복', sdmg: '스킬 피해 +#%', cdr: '재사용 시간 -#%',
+  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%',
+};
+const pc = (v) => String(Math.round(v * 1000) / 10);
+export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', pc(v * rank))).join(', ');
+export function describe(s, rank) {
+  if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
+  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? Math.round(f[k] * 100) : f[k]);
+}
 export const KILLS_PER_STAGE = 10;   // 보스가 나오는 처치 수
 
 export const MONSTERS = {
@@ -97,6 +269,7 @@ export function derive(cls, lv, a) {
     atk, hp: b.hp + 14 * a.con + 6 * (lv - 1), mp: b.mp + 5 * a.wis + 3 * a.int + 2 * (lv - 1),
     def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + 0.02 * a.wis, range: b.range, spd: b.spd,
+    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, killHp: 0, killMp: 0, dotUp: 0,   // 패시브로 올리는 수치
   };
 }
 
@@ -171,7 +344,7 @@ export const BOSS_EVERY = 5;
 // 두목·보스 배율. hit: 근접 공격이 닿는 거리(칸), size: 그림 크기
 export const BOSS_STAT = {
   mini: { hp: 8, atk: 1.7, exp: 6, gold: 10, hit: 1.5, size: 2 },
-  boss: { hp: 12, atk: 1.8, exp: 12, gold: 25, hit: 1.9, size: 3 },
+  boss: { hp: 12, atk: 1.5, exp: 12, gold: 25, hit: 1.9, size: 3 },
 };
 // 지역 보스(REGIONS와 같은 순서). skills는 번갈아 쓴다. 바닥에 표시된 원을 벗어나면 피해를 받지 않는다.
 //  slam: 자기 주변 내려찍기 / leap: 내 자리로 뛰어들기 / rain: 내 주변 n곳에 떨어뜨리기 / summon: 부하 n마리

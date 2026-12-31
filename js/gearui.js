@@ -1,5 +1,5 @@
 // 장비 탭과 드롭 알림
-import { G, equip, sellItem, sellWeak, hunt, endHunt } from './game.js';
+import { G, wear, sellItem, sellWeak, hunt, endHunt } from './game.js';
 import { GRADES, MYTHIC, GEAR, DROPS, BOSS_EVERY, bossOf, stageLabel } from './data.js';
 import { power, sellPrice, mainText, optText } from './items.js';
 
@@ -25,7 +25,7 @@ export function gearPane() {
   const list = [...G.inv].sort((a, b) => b.g - a.g || power(b) - power(a));
   $('inv').replaceChildren(...(list.length ? list.map(it => {
     const now = power(G.eq[it.slot]), up = power(it) > now;
-    return card(it, [['착용', () => equip(it)], [`판매 ${num(sellPrice(it))} G`, () => sellItem(it)]], up ? ' <i class="up">▲ 더 강함</i>' : '');
+    return card(it, [['착용', () => wear(it)], [`판매 ${num(sellPrice(it))} G`, () => sellItem(it)]], up ? ' <i class="up">▲ 더 강함</i>' : '');
   }) : [none('두목과 보스를 잡으면 장비가 나옵니다')]));
   $('sellWeak').disabled = !G.inv.some(it => it.g <= 2 && power(it) <= power(G.eq[it.slot]));
   const rows = [];

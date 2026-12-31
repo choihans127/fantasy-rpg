@@ -34,6 +34,8 @@
       <button class="sk" id="s1"><u></u><span></span></button>
       <button class="sk" id="s2"><u></u><span></span></button>
       <button class="sk" id="s3"><u></u><span></span></button>
+      <button class="sk" id="s4"><u></u><span></span></button>
+      <button class="sk" id="s5"><u></u><span></span></button>
     </div>
     <div class="pots"><button id="potHp"></button><button id="potMp"></button></div>
     <div class="xp"><i id="xp"></i></div>
@@ -45,16 +47,12 @@
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div><button id="menuClose">닫기</button></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabChar" aria-pressed="true">캐릭터</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabGear" aria-pressed="false">장비</button><button id="tabShop" aria-pressed="false">상점 · 가방</button></div><button id="menuClose">닫기</button></div>
       <div class="pane" id="paneChar">
       <div class="stats" id="stats"></div>
       <h3 id="ptsLabel">능력치</h3>
       <div class="ups" id="ups"></div>
       <button id="rec">추천대로 모두 찍기</button>
-      <h3>스킬</h3>
-      <div class="list" id="skillList"></div>
-      <h3>전직</h3>
-      <div class="list" id="tree"></div>
       <button class="danger" id="reset">처음부터 다시 시작</button>
       </div>
       <div class="pane" id="paneGear" hidden>
@@ -63,6 +61,9 @@
         <button id="sellWeak">약한 장비 팔기 (Epic 이하)</button>
         <h3>보스 사냥</h3><div class="list" id="huntList"></div>
         <h3>장비가 나올 확률</h3><div class="list rates" id="rates"></div>
+      </div>
+      <div class="pane" id="paneSkill" hidden>
+        <div class="treeWrap"><div class="treeCol" id="tree"></div><div class="detail" id="detail"></div></div>
       </div>
       <div class="pane" id="paneShop" hidden>
         <div class="purse" id="purse"></div>
