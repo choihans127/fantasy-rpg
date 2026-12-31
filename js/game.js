@@ -33,7 +33,7 @@ function as(p, fn) { if (!p || !G.party || p === cur) return fn(); const was = c
 export const each = (fn) => { if (!G.party) return fn(); for (const p of G.party) if (!p.hero.dead) as(p, fn); };
 const heroes = () => G.party ? G.party.map(p => p.hero).filter(h => !h.dead) : G.hero.dead ? [] : [G.hero];
 export const team = () => G.party ? G.party.map(p => p === cur ? G : p) : [G];   // 그리기용. 파티원 모두를 G와 같은 모양으로
-const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, stealth: 0 });
+const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, stealth: 0, rock: 0, rockT: 0 });   // rock: 페어리의 바위 갑옷이 줄이는 피해, rockT: 남은 시간
 // list: 칸마다의 저장 내용(칸 번호 순서). home: 지금 플레이하는 캐릭터의 순서. 이 캐릭터만 G에서 그대로 가져온다
 function gather(list, home) {
   G.party = list.map((s, i) => ({ ...s, i, home: i === home })); cur = G.lead = G.party[home];
@@ -73,12 +73,12 @@ export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, ge
   [G.attr, h.mods] = was; return r;
 }
 // 전투력: 능력치, 장비와 칸 강화, 세트, 스킬, 연구, 속성 힘, 페어리를 모두 합친다. o는 preview와 같다. 잠깐 걸린 강화 효과와 지금 있는 지역은 빼서 어디서나 값이 같다
-// 속성과 페어리의 약점 보너스는 여섯 속성에 고르게 나눠 센다. 페어리의 속성마다 다른 도움(회복, 기절 등)은 넣지 않는다
+// 속성과 페어리의 약점 보너스는 여섯 속성에 고르게 나눠 센다. 페어리의 속성마다 다른 도움(회복, 기절 등)은 넣지 않고, 큰 기술은 어느 속성이든 같은 값(FAIRY.big.worth)으로 센다
 export function might(o = {}) {
   const s = preview(o), F = G.fairy.own[G.fairy.on], n = Object.keys(ELEMENTS).length, more = (w) => Object.entries(w).reduce((a, [k, v]) => a + s[k] * v, 1);
   const proc = ((o.gear && (o.place || placeFor(G.eq, o.gear)) === 'weapon' ? o.gear : G.eq.weapon)?.fx || []).reduce((a, [id, v]) => a + (EFFECTS[id].proc ? v * EFFECTS[id].score : 0), 0);
   const weak = (Object.values(G.elem).reduce((a, b) => a + b, 0) * ELEM.up + (F ? FAIRY.weak[F[0]] : 0)) / n, active = Object.entries(G.sk).reduce((a, [id, lv]) => a + (id[1] === 'a' ? lv : 0), 0);
-  const out = s.atk * (1 + Math.min(1, s.crit) * (s.cdmg - 1)) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) / FAIRY.cd : 0)) * (1 + weak) * more(MIGHT.out) * (s.mp * s.mpr) ** MIGHT.mana;
+  const out = s.atk * (1 + Math.min(1, s.crit) * (s.cdmg - 1)) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * (1 / FAIRY.cd + FAIRY.big.worth / FAIRY.big.cd) : 0)) * (1 + weak) * more(MIGHT.out) * (s.mp * s.mpr) ** MIGHT.mana;
   const live = s.hp * (1 + s.def / (30 + G.lv * 2)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
 }
@@ -231,7 +231,7 @@ function buffMods(src, name, vals) {
 }
 // 주문서: 남은 시간(G.scr)이 쌓이고 저장된다. 스킬 강화와 달리 쓰러지거나 게임을 껐다 켜도 남는다
 function applyScr() { dropMods('scr'); for (const k in G.scr) if (G.scr[k] > 0) buffMods('scr', SHOP.use[k].name, SHOP.use[k].buff); }
-const after = (sec, fn) => { const who = cur; G.timers.push({ t: sec, fn: () => as(who, fn) }); };   // 게임 시간으로 세는 예약. 단계가 바뀌면 사라진다
+export const after = (sec, fn) => { const who = cur; G.timers.push({ t: sec, fn: () => as(who, fn) }); };   // 게임 시간으로 세는 예약. 단계가 바뀌면 사라진다
 function levelUps() { let n = 0; const was = canJob(), low = G.lv < TOWER.lv; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (low && G.lv >= TOWER.lv) emit('trialOpen'); if (!was && canJob()) emit('jobReady', { tier: G.tier + 1 }); return n; }
 // 방어력 K만큼이면 피해가 절반. 방어를 아무리 쌓아도 0이 되지 않는다.
 const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
@@ -297,6 +297,7 @@ export function backTick(fn) {
   back.events.length = 0; if (!back.run) back = null;
 }
 const lvGap = () => G.run ? 0 : gapOf(G.lv, G.stage);   // 레벨 차이 불이익은 사냥터에만 있다. 탑과 던전은 자기 배율로 세기를 맞춘다
+export const open = (x, y) => !blocked(G.world, x, y);
 const pickMon = () => { const L = G.run ? G.run.mons : monsOf(G.stage); return L[Math.random() * L.length | 0]; };
 function spawn(boss, near) {
   const w = G.world, h = G.hero; let x, y, n = 0;
@@ -418,12 +419,12 @@ function heroHit(m) {
   const h = G.hero; if (h.dead || G.run?.wait > 0) return;
   const note = (s, col) => G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 22, s, col, a: 0, d: 0.6 });
   if (Math.random() < stat('dodge')) { note('회피', '#b6f27a'); return; }
-  let d = reduce(m.atk * rnd(0.85, 1.15) * (1 + lvGap() * LV_GAP.take), stat('def'), 30 + foeLv() * 2);
+  let d = reduce(m.atk * rnd(0.85, 1.15) * (1 + lvGap() * LV_GAP.take) * (h.rockT > 0 ? 1 - h.rock : 1), stat('def'), 30 + foeLv() * 2);
   if (h.shield > 0) { const b = Math.min(h.shield, d); h.shield -= b; d = Math.round(d - b); if (d <= 0) note('막음', '#9ac4ff'); }
   h.hp -= d; if (m.tr && d > 0) ail(m, note);
   if (d > 0) { note('-' + d, '#ff6a5a'); G.shake = Math.max(G.shake, 0.12); }
   if (h.hp <= 0) {
-    h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.stealth = 0; G.pets = []; G.combo = null; dropMods('buff');
+    h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.rockT = 0; h.stealth = 0; G.pets = []; G.combo = null; dropMods('buff');
     if (G.party) { h.dead = 1; call(h, '쓰러짐', '#ff6a5a'); if (!heroes().length) { G.run.wait = 2; G.zones = []; } return; }
     if (G.run) { const R = G.run; G.run = null; if (inBack) G.mons = []; emit('dead', { run: true }); R.fail('dead'); return; }   // 사냥터의 단계는 그대로 둔다
     const at = G.stage;
@@ -434,10 +435,10 @@ function heroHit(m) {
 
 /* ----- 스킬 ----- */
 export const target = () => { let b = null, bd = 1e9; for (const m of G.mons) { const d = dist(m, G.hero) - (m.boss && G.boss ? 0 : 0); if (d < bd) { bd = d; b = m; } } return b; };
-const around = (p, r) => G.mons.filter(m => dist(m, p) <= r);
+export const around = (p, r) => G.mons.filter(m => dist(m, p) <= r);
 function face(t) { const h = G.hero, dx = t.x - h.x, dy = t.y - h.y; if (Math.abs(dx - dy) > 0.05) h.flip = dx - dy < 0; h.back = dx + dy < -0.05; }
 // 치유, 보호막, 강화는 함께 싸우는 동료에게도 PARTY_SHARE만큼 간다
-const help = (fn) => { if (G.party) for (const p of G.party) if (p !== cur && !p.hero.dead) as(p, fn); };
+export const help = (fn) => { if (G.party) for (const p of G.party) if (p !== cur && !p.hero.dead) as(p, fn); };
 function mend(pct, own = true) {
   if (own) help(() => mend(pct * PARTY_SHARE, false));
   const h = G.hero, amt = stat('hp') * pct * stat('heal'); h.hp = Math.min(stat('hp'), h.hp + amt);
@@ -525,7 +526,7 @@ function heroTick(dt) {
   for (const b of h.buffs) { b.t -= dt; if (b.t <= 0) h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === b.name)); }
   h.buffs = h.buffs.filter(b => b.t > 0);
   for (const k in G.scr) if (G.scr[k] > 0 && (G.scr[k] = Math.max(0, G.scr[k] - dt)) === 0) applyScr();
-  h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0;
+  h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0; h.rockT = Math.max(0, h.rockT - dt);
   h.stealth = Math.max(0, h.stealth - dt); G.potT = Math.max(0, G.potT - dt);
   if (auto) { if (h.hp < stat('hp') * 0.35) useItem('hp'); if (h.mp < stat('mp') * 0.15) useItem('mp'); }   // 자동일 때는 물약도 알아서 마신다
   if (G.combo && (G.combo.t -= dt) <= 0) G.combo = null;
