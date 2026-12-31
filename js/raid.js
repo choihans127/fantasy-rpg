@@ -4,7 +4,7 @@ import { RAID, SET_GRADE, SET_KINDS, SETS, raidWeek, freeWeek, raidBoss, monStat
 import { makeSet, raiseSet, raidLoot, rollLoot } from './items.js';
 import { slots, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
-// 네 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 결과 }
+// 네 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 보상, meter 지난 전투에서 저마다 준 피해 }
 export const raid = loadRaid();
 export const crew = () => slots().map((s, i) => i === slotNow() ? G : s);   // 칸마다의 캐릭터. 빈칸은 null
 export const ready = () => crew().filter(s => s && s.lv >= RAID.lv);
@@ -22,8 +22,9 @@ export function startRaid(lv) {
   const list = [], ids = []; crew().forEach((s, i) => { if (s && s.lv >= RAID.lv) { list.push(s); ids.push(i); } });
   if (!ids.includes(slotNow())) return false;   // 플레이 중인 캐릭터도 레벨이 되어야 한다
   if (G.run) leaveRun();   // 탑이나 요일 던전에 있으면 나온다. 뒤에서 돌던 자동 진행은 멈췄다가 레이드가 끝난 뒤 이어진다
-  return enterRun({ ...raidSpec(lv, week), party: { list, home: ids.indexOf(slotNow()) }, clear: () => won(lv, ids, week), fail: (why) => emit('raidEnd', { why }) });
+  return enterRun({ ...raidSpec(lv, week), party: { list, home: ids.indexOf(slotNow()) }, clear: (R) => { note(R, true); won(lv, ids, week); }, fail: (why, R) => { note(R, false); emit('raidEnd', { why }); } });
 }
+const note = (R, win) => { raid.meter = { win, lv: R.lv, name: R.boss.name, ...R.meter }; saveRaid(raid); };
 // 칸 i의 캐릭터에게 준다. 쉬는 캐릭터는 저장에 바로 넣는다
 function give(i, { gold = 0, stone = 0, items = [] }) {
   if (i === slotNow()) { G.bag.stone += stone; reward({ gold }); items.forEach(stow); save(G); return; }

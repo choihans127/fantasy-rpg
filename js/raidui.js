@@ -1,5 +1,5 @@
 // 주간 레이드 화면: 도전 탭의 레이드, 보상 나누기, 조각 교환, 전투 중의 파티 표시
-import { G, team, takeLead } from './game.js';
+import { G, team, takeLead, meter } from './game.js';
 import { RAID, SETS, SET_GRADE, SET_MYTH, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, jobOf, bothWord } from './data.js';
 import { raid, crew, ready, doneThisWeek, bestTier, startRaid, assign, trade, nameOf } from './raid.js';
 import { portrait, heroKey } from './sprites.js';
@@ -17,26 +17,36 @@ const kindName = (k) => k === 'weapon' ? '무기(양손)' : SLOT_NAME[k];
 const pieceName = (it) => `<b style="color:${SETS[it.set].col}">${SETS[it.set].name} ${kindName(it.kind)}</b>`;
 const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.className = cls; portrait(c, heroKey(s.cls, s.job, s.tier), 'face'); return c; };
 
+let fresh = false;   // 방금 싸우고 나왔으면 피해 기록을 위쪽에 보여 준다
 let tier = 0, want = { set: '', kind: 'weapon' }, drawn = '';   // 고른 난이도와 조각으로 바꿀 세트 장비
 // 받을 캐릭터를 고르는 줄
 function givers(fn) {
   const row = el('div', 'rGive'); crew().forEach((s, i) => { if (!s) return; const b = el('button', ''); b.append(face(s), el('span', '', nameOf(s))); b.onclick = () => fn(i, s); row.append(b); }); return row;
 }
+// 많이 때린 순서로. 같은 직업이 둘이면 번호를 붙인다
+const byDmg = (M) => { const job = (p) => jobOf(p.cls, p.job, p.tier).name; return M.rows.map(p => ({ ...p, name: M.rows.filter(q => job(q) === job(p)).length > 1 ? `${job(p)} (${p.i + 1}번)` : job(p) })).sort((a, b) => b.dmg - a.dmg); };
+const pct = (v) => Math.round(v * 100) + '%';
+function meterBox(box) {
+  const M = raid.meter; if (!M) return;
+  const d = el('div', 'rMeter'); byDmg(M).forEach((p) => { const c = el('div', '', `<b>${p.name}</b><strong>${num(p.dps)}<small>DPS</small></strong><i><u style="width:${p.part * 100}%"></u></i><span>${pct(p.part)} · 총 ${num(p.dmg)}</span>`); c.prepend(face(p)); d.append(c); });
+  box.append(el('h3', '', `지난 전투 피해량 <small>Lv.${M.lv} ${M.name} · ${M.win ? '승리' : '실패'} · ${M.t}초</small>`), d);
+}
 export function raidPane(box) {
   const C = crew(), l = ready(), week = raidWeek(), B = raidBoss(week), S = SETS[B.set], done = doneThisWeek(); tier ||= bestTier(); want.set ||= B.set;
-  const key = JSON.stringify([C.map(s => s && [s.lv, s.job, s.tier, s.eq.weapon?.name]), week, done, tier, want, raid.loot, raid.frag, raid.last]); if (key === drawn && box.firstChild) return; drawn = key; box.innerHTML = '';
+  const key = JSON.stringify([C.map(s => s && [s.lv, s.job, s.tier, s.eq.weapon?.name]), week, done, tier, want, raid.loot, raid.frag, raid.last, raid.meter, fresh]); if (key === drawn && box.firstChild) return; drawn = key; box.innerHTML = '';
   raid.loot.forEach((it, n) => {   // 주인을 정하지 않은 세트 장비가 있으면 가장 먼저
     const d = el('div', 'rLoot', `<div>${pieceName(it)}<small>누구에게 줄까요? 받는 캐릭터의 직업에 맞는 장비가 됩니다.</small></div>`);
     d.append(givers((i, s) => ask('이 캐릭터에게 줄까요?', `${SETS[it.set].name} ${kindName(it.kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(n, i); toast('가방에 넣었습니다', 1.5); raidPane(box); }))); box.append(d);
   });
   const mine = C[slotNow()].lv >= RAID.lv, left = 7 - ((new Date().getDay() + 6) % 7), top = el('div', 'tTop rTop', `<div class="tNext"><b>${B.name}</b><small>이번 주 보스 · ${left}일 남음${freeWeek(week) ? ' · <b style="color:var(--good)">이번 주는 횟수 제한 없음</b>' : ''}</small><small>세트 장비 <b style="color:${S.col}">${S.name}</b> (${bothWord(S.what)}) ${Math.round(RAID.chance(tier) * 100)}%</small></div>`), go = el('button', 'tGo');
   go.textContent = done ? '이번 주 완료' : l.length < RAID.min ? `${RAID.min}명부터` : !mine ? `레벨 ${RAID.lv} 필요` : `${l.length}명 출발`; go.disabled = done || l.length < RAID.min || !mine;
-  go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top);
+  go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top); if (fresh) meterBox(box);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     const ok = s && s.lv >= RAID.lv, d = el('div', ok ? 'ok' : ''); if (s) { const c = document.createElement('canvas'); portrait(c, heroKey(s.cls, s.job, s.tier), 'full', lookOf(s.eq.weapon)); d.append(c); }
     d.append(el('span', '', s ? `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}` : '빈칸'), el('small', '', !s ? '설정 탭에서 만들기' : ok ? '참가' : `레벨 ${RAID.lv}부터`)); crewBox.append(d);
   }); box.append(crewBox);
   const T = el('div', 'segs rTier'); for (const t of RAID.tiers) { const b = el('button', '', `Lv.${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => { tier = t; raidPane(box); }; T.append(b); } box.append(el('h3', '', '보스 레벨'), T);
+  if (!fresh) meterBox(box);
   if (raid.last) {
     const L = raid.last; box.append(el('h3', '', '지난 레이드 보상'), el('div', 'list rLast', L.rows.map(r => `<div><span>${r.who}</span><small>${gradeName(r.item)}</small></div>`).join('') + `<div><span>모두 똑같이</span><small>${num(L.gold)} G · 강화석 ${L.stone}개</small></div><div><span>공동 보상</span><small>${L.hit ? '세트 장비가 나왔습니다' : `레이드 조각 ${L.frag}개`}</small></div>`));
   }
@@ -49,16 +59,18 @@ export function raidPane(box) {
   box.append(sw, el('p', 'tNote', `레벨 ${RAID.lv} 이상인 캐릭터가 모두 함께 싸웁니다(${RAID.min}명부터). 한 명을 조작하고 나머지는 스스로 싸우며, 왼쪽 얼굴을 누르면 조작할 캐릭터가 바뀝니다. 보스가 노리는 캐릭터는 보스 체력바 아래에 나오고, 기사와 성기사의 도발 스킬로 자신을 노리게 할 수 있습니다. ${freeWeek(week) ? '이번 주는 몇 번이든 이길 수 있고 보상도 매번 받습니다. 다음 월요일부터는 한 주에 한 번 이길 수 있고, 져도' : '한 주에 한 번 이길 수 있고, 져도'} 다시 도전할 수 있습니다. 레이드에서 쓴 물약은 줄지 않습니다. 세트는 ${GRADES[SET_GRADE].name} 등급으로 나오고 장비 탭에서 조각으로 Mythic까지 올릴 수 있습니다. Mythic만으로 채운 단계는 세트 효과가 ${Math.round((SET_MYTH - 1) * 100)}% 강해집니다. 오른손과 왼손은 둘 다 껴야 1개로 칩니다.`));
 }
 /* ----- 전투 중의 파티 ----- */
-let shown = null;
+let shown = null, dpsAt = 0;
 // 보스가 노리는 캐릭터의 이름. 같은 직업이 둘이면 왼쪽 얼굴의 순서를 붙인다
 const aimName = (i) => { const job = (p) => jobOf(p.cls, p.job, p.tier).name, l = team(), n = job(l[i]); return l.filter(p => job(p) === n).length > 1 ? `${n} (${i + 1}번)` : n; };
 export function partyFrame() {
-  const P = $('party'), A = $('bossAim'), foc = G.boss?.foc; P.hidden = !G.party; A.hidden = !G.party || !foc || !!foc.dead; if (!G.party) { shown = null; return; }
-  if (shown !== G.party) { shown = G.party; P.replaceChildren(...G.party.map((p, i) => { const b = el('button', ''); b.append(face(p), el('i', '', '<u></u>')); b.setAttribute('aria-label', `${nameOf(p)} 조작`); b.onclick = () => takeLead(i); return b; })); }
+  const P = $('party'), A = $('bossAim'), D = $('dps'), foc = G.boss?.foc; P.hidden = D.hidden = !G.party; A.hidden = !G.party || !foc || !!foc.dead; if (!G.party) { shown = null; return; }
+  if (shown !== G.party) { shown = G.party; dpsAt = 0; P.replaceChildren(...G.party.map((p, i) => { const b = el('button', ''); b.append(face(p), el('i', '', '<u></u>')); b.setAttribute('aria-label', `${nameOf(p)} 조작`); b.onclick = () => takeLead(i); return b; })); }
   if (!A.hidden) { const t = `노리는 캐릭터: ${aimName(team().findIndex(p => p.hero === foc))}`; if (A.textContent !== t) A.textContent = t; }
   team().forEach((p, i) => { const b = P.children[i], h = p.hero; b.setAttribute('aria-pressed', p === G); b.classList.toggle('down', !!h.dead); b.querySelector('u').style.width = Math.max(0, h.hp / (h.max || 1) * 100) + '%'; });
+  if (performance.now() >= dpsAt) { dpsAt = performance.now() + 500; D.innerHTML = byDmg(meter()).map(p => `<div${p.i === G.party.indexOf(G.lead) ? ' class="me"' : ''}><i style="width:${p.part * 100}%"></i><span>${p.name}</span><b>${num(p.dps)}</b><em>${pct(p.part)}</em></div>`).join(''); }
 }
 export function raidEvent(e) {
+  if (e.type === 'raidWin' || e.type === 'raidEnd') fresh = true;
   if (e.type === 'raidWin') { toast('주간 레이드 승리!', 2.5); setTimeout(() => openTab('Trial', 'Raid'), 1200); }
-  if (e.type === 'raidEnd') toast(`레이드 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '모두 쓰러졌습니다'}. 다시 도전할 수 있습니다`, 3);
+  if (e.type === 'raidEnd') { toast(`레이드 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '모두 쓰러졌습니다'}. 다시 도전할 수 있습니다`, 3); setTimeout(() => openTab('Trial', 'Raid'), 1800); }
 }
