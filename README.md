@@ -57,6 +57,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/ui.js` | 정보창, 조이스틱, 스킬 버튼, 메뉴 |
 | `css/style.css` | 화면 요소의 기본 배치 |
 | `css/theme.css` | 금장 판타지 디자인(색, 글꼴, 테두리, 창 배치). `style.css` 위에 덮어쓴다 |
+| `css/scale.css` | 글씨와 화면 요소의 전체 크기(`--ui`). 게임 그림 크기는 바뀌지 않는다 |
 | `js/items.js` | 장비 만들기: 등급 뽑기, 옵션, 이름, 비교 |
 | `js/gearui.js` | 장비 탭과 획득 알림 |
 | `js/ask.js` | 되돌릴 수 없는 일을 하기 전에 묻는 창 |

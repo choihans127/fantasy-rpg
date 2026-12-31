@@ -42,7 +42,7 @@
 .sk span{font-size:11px;font-weight:600;text-shadow:0 1px 2px #000,0 0 3px #000}
 .joy{background:radial-gradient(#0b0d1400 55%,#0b0d1499);border:1.5px solid #e3c27a99}
 .joy i{background:linear-gradient(160deg,#f0d592,#7d6233);border:1px solid var(--on);opacity:.9}
-.xp{height:16px;background:#0b0d14e6;border-top:1px solid var(--gold);overflow:hidden}
+.xp{isolation:isolate;height:16px;background:#0b0d14e6;border-top:1px solid var(--gold);overflow:hidden}
 .xp i{background:linear-gradient(#f6e0a6,#c79a48 45%,#8a6526);box-shadow:2px 0 6px #ffe9ae}
 .xp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1px),#0009 calc(10% - 1px) 10%)}   /* 10%마다 눈금 */
 .xp span{position:absolute;inset:0;z-index:1;text-align:center;font-size:11px;font-weight:700;line-height:15px;color:#fff;white-space:pre;font-variant-numeric:tabular-nums;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000,0 1px 2px #000}

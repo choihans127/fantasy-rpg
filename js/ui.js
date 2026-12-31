@@ -60,9 +60,9 @@ export function initHud({ onReset }) {
   $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
   // 조이스틱: 왼쪽 아래 넓은 곳 어디든 누르면 그 자리에 생기고, 떼면 제자리로 돌아간다
   const Z = $('joyZone'), J = $('joy'), K = $('knob'); let cx = 0, cy = 0;
-  const mv = (e) => { let x = e.clientX - cx, y = e.clientY - cy; const l = Math.hypot(x, y), m = J.offsetWidth / 2 - 12; if (l > m) { x *= m / l; y *= m / l; } K.style.transform = `translate(${x}px,${y}px)`; G.joy.on = l > 8; G.joy.x = x / m; G.joy.y = y / m; };
+  const mv = (e) => { let x = e.clientX - cx, y = e.clientY - cy; const l = Math.hypot(x, y), z = J.currentCSSZoom || 1, m = (J.offsetWidth / 2 - 12) * z; if (l > m) { x *= m / l; y *= m / l; } K.style.transform = `translate(${x / z}px,${y / z}px)`; G.joy.on = l > 8; G.joy.x = x / m; G.joy.y = y / m; };
   const end = () => { G.joy.on = false; K.style.transform = ''; J.style.transform = ''; };
-  Z.addEventListener('pointerdown', (e) => { Z.setPointerCapture(e.pointerId); J.style.transform = ''; const r = J.getBoundingClientRect(); cx = e.clientX; cy = e.clientY; J.style.transform = `translate(${cx - r.left - r.width / 2}px,${cy - r.top - r.height / 2}px)`; mv(e); });
+  Z.addEventListener('pointerdown', (e) => { Z.setPointerCapture(e.pointerId); J.style.transform = ''; const r = J.getBoundingClientRect(), z = J.currentCSSZoom || 1; cx = e.clientX; cy = e.clientY; J.style.transform = `translate(${(cx - r.left - r.width / 2) / z}px,${(cy - r.top - r.height / 2) / z}px)`; mv(e); });
   Z.addEventListener('pointermove', (e) => { if (Z.hasPointerCapture(e.pointerId)) mv(e); });
   Z.addEventListener('pointerup', end); Z.addEventListener('pointercancel', end);
   const keys = {}, kj = () => { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); G.joy.on = !!(x || y); G.joy.x = x; G.joy.y = y; };
