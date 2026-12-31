@@ -50,6 +50,8 @@
   마력 보호막과 빛의 장막은 최대 마나의 비율이고(`fx`의 `by: 'mp'`) 재사용 시간보다 오래 가서 늘 두를 수 있다. 수호의 방패는 최대 체력의 비율이다.
 - 일일 임무와 업적: 일일 임무는 캐릭터마다(`G.day`, 자정에 초기화), 업적과 얻은 칭호는 계정 공유(`js/feats.js`, 저장 이름 `fantasy-rpg-feats`). 단 칭호는 캐릭터마다 고른다(`G.title`). 목표, 보상, 칭호는 `js/data.js`의 `DAILY`·`FEAT`. 레이드 조각은 일일 임무로 주지 않는다.
   세는 것을 더하면 `js/game.js`의 `tally(이름)`를 부르고 `FEAT`나 `DAILY`에 같은 id를 적는다. 새 종류의 보상은 `featPrize`, `js/quest.js`의 `ONCE`, `js/questui.js`의 `prizeText`에 더한다. 저장할 때 함께 저장해야 하는 공용 기록은 `js/save.js`의 `onSave`에 넣는다.
+- 각인석: 끼우면 스킬이나 특별한 효과가 생기는 돌. 모든 직업이 같은 돌을 쓰고 캐릭터마다 모은다(`G.rune`). 칸은 50·70·90·110레벨에 하나씩 열리고, 같은 돌을 모아 5레벨까지 강화한다. 언제든 바꿔 낀다. 수치와 돌은 `js/data.js`의 `RUNE`·`RUNES`, 규칙은 `js/rune.js`와 `js/game.js`의 `wearRune`, 화면은 스킬 탭의 `js/runeui.js`.
+  각인 스킬은 id가 `x:돌`이고 낀 동안만 `skillMap`에 있다. 스킬 레벨은 `G.sk`가 아니라 `js/game.js`의 `rankOf(id)`로 읽는다. 무작위로 주는 것은 `gainRunes(n)`, 정해진 돌은 `giveRune(s, id)`. 돌을 더하면 아이콘(`js/icons.js`), 스킬이면 모양(`js/fx.js`)과 버프의 두 글자 이름도 더한다. 레이드 세기는 `node tools/raid.mjs rune=giant,abyss runelv=3`으로 본다.
 - 몬스터 도감: 캐릭터와 따로 저장해 모든 캐릭터가 함께 쌓고 받는다(`js/codex.js`, 수치는 `js/data.js`의 `CODEX`). `kill()`이 화면, 뒤에서 도는 던전과 탑, 레이드의 처치를 모두 세고, 자리 비움은 절반만 센다. 효과는 `applyLab()`에서 길드 연구와 함께 넣는다.
   지역, 던전, 레이드 보스를 더하면 `CODEX_PAGES`에 저절로 들어온다. 처치 수는 몬스터의 `MONSTERS` 이름, 지역 보스는 지역 번호로 저장하니 이미 있는 것의 이름과 순서를 바꾸지 않는다. 빠진 몬스터는 `tools/balance.mjs`가 알려 준다.
 - 골드의 쓸 곳: 길드 연구소(`LAB`)와 페어리(`FAIRY`, `FAIRIES`). 연구는 `js/guild.js`가 캐릭터와 따로 저장해 모든 캐릭터가 함께 받는다. 페어리는 캐릭터마다 따로 키운다. 등급은 장비와 같은 6단계, 속성은 던전과 같은 6가지.
