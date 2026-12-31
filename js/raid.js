@@ -1,6 +1,6 @@
 // 주간 레이드: 저장된 캐릭터를 불러 모아 함께 싸운다. 수치는 data.js의 RAID, 함께 싸우는 규칙은 game.js의 파티
 import { G, enterRun, leaveRun, reward, stow, refit, emit } from './game.js';
-import { RAID, SET_GRADE, SET_KINDS, SETS, raidWeek, raidBoss, monStat, jobOf } from './data.js';
+import { RAID, SET_GRADE, SET_KINDS, SETS, raidWeek, freeWeek, raidBoss, monStat, jobOf } from './data.js';
 import { makeSet, raiseSet, raidLoot, rollLoot } from './items.js';
 import { slots, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
@@ -8,7 +8,7 @@ import { slots, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 export const raid = loadRaid();
 export const crew = () => slots().map((s, i) => i === slotNow() ? G : s);   // 칸마다의 캐릭터. 빈칸은 null
 export const ready = () => crew().filter(s => s && s.lv >= RAID.lv);
-export const doneThisWeek = () => raid.week === raidWeek();
+export const doneThisWeek = () => raid.week === raidWeek() && !freeWeek();
 export const nameOf = (s) => `Lv.${s.lv} ${jobOf(s.cls, s.job, s.tier).name}`;
 export function bestTier() { const l = ready(), a = l.reduce((x, s) => x + s.lv, 0) / (l.length || 1); return RAID.tiers.filter(t => t <= a).pop() || RAID.tiers[0]; }
 
@@ -18,19 +18,19 @@ export function raidSpec(lv, week = raidWeek()) {
 }
 export function startRaid(lv) {
   if (doneThisWeek() || G.party || G.hero.dead || ready().length < RAID.min) return false;
-  save(G);
+  save(G); const week = raidWeek();   // 싸우는 동안 월요일이 되어도 들어온 주의 레이드로 친다
   const list = [], ids = []; crew().forEach((s, i) => { if (s && s.lv >= RAID.lv) { list.push(s); ids.push(i); } });
   if (!ids.includes(slotNow())) return false;   // 플레이 중인 캐릭터도 레벨이 되어야 한다
   if (G.run) leaveRun();   // 탑이나 요일 던전에 있으면 나온다. 뒤에서 돌던 자동 진행은 멈췄다가 레이드가 끝난 뒤 이어진다
-  return enterRun({ ...raidSpec(lv), party: { list, home: ids.indexOf(slotNow()) }, clear: () => won(lv, ids), fail: (why) => emit('raidEnd', { why }) });
+  return enterRun({ ...raidSpec(lv, week), party: { list, home: ids.indexOf(slotNow()) }, clear: () => won(lv, ids, week), fail: (why) => emit('raidEnd', { why }) });
 }
 // 칸 i의 캐릭터에게 준다. 쉬는 캐릭터는 저장에 바로 넣는다
 function give(i, { gold = 0, stone = 0, items = [] }) {
   if (i === slotNow()) { G.bag.stone += stone; reward({ gold }); items.forEach(stow); save(G); return; }
   const s = load(i); if (!s) return; s.gold += gold; s.bag.stone += stone; s.inv.push(...items); put(i, s);
 }
-function won(lv, ids) {
-  const week = raidWeek(), gold = monStat(lv).gold * RAID.gold, stone = RAID.stone(lv), rows = [];
+function won(lv, ids, week) {
+  const gold = monStat(lv).gold * RAID.gold, stone = RAID.stone(lv), rows = [];
   for (const i of ids) {
     const s = i === slotNow() ? G : load(i), item = rollLoot(s.cls, raidLoot(lv, s.lv), s.job);
     give(i, { gold, stone, items: [item] }); rows.push({ who: nameOf(s), item });
