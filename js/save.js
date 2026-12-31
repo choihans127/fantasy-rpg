@@ -1,8 +1,8 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { newGems, newFairy, towerMats, giveMats } from './data.js';
+import { newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS } from './data.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 17;
+export const VERSION = 18;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -57,8 +57,14 @@ const MIGRATE = {
   15: (s) => ({ ...s, v: 16, scr: { atkS: 0, defS: 0 } }),
   // 16 → 17: 스킬 초기화권. 이미 100, 150레벨을 넘은 캐릭터도 받는다
   16: (s) => ({ ...s, v: 17, rst: { used: 0, seen: 0 } }),
+  // 17 → 18: 버프 칸을 따로 둔다. 배운 버프는 모두 버프 칸으로 가고, 공격 칸에 버프가 있던 자리는 올리지 못했던 공격 스킬로 채운다(높은 차수부터)
+  17: (s) => {
+    const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), buffs = own.filter(isBuff).map(k => k.id), bar = s.bar.slice(0, SLOTS);
+    const rest = own.filter(k => !isBuff(k) && !bar.includes(k.id)).map(k => k.id);
+    return { ...s, v: 18, mute: [], bar: [...bar.map(id => buffs.includes(id) ? rest.pop() || null : id), ...Array.from({ length: BUFFS }, (_, i) => buffs[i] || null)] };
+  },
 };
-export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst'];
+export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute'];
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */

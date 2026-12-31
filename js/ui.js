@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
-import { G, say, stat, mpOf, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { G, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -72,6 +72,7 @@ let ready = false;
 export function initHud({ onReset, onSlots, onExport, onImport }) {
   if (ready) return resetView(); ready = true;
   $('hud').hidden = false;
+  for (let i = SLOTS; i < SLOTS + BUFFS; i++) $('s' + i).onclick = () => { const s = skillOf(G.bar[i]); if (s) tip(`${s.name}: ${toggleBuff(s.id) ? '저절로 씁니다' : '쓰지 않습니다'}`); };
   for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else if (!busy()) { $('menu').hidden = false; tab('Skill'); } };
   $('auto').onclick = () => { G.auto = !G.auto; hud(); };
   $('chal').onclick = () => challenge();
@@ -139,7 +140,7 @@ export function hud() {
   $('prog').textContent = G.run ? `몬스터 Lv.${G.run.lv}` : G.boss ? (G.boss.boss === 2 ? '지역 보스' : '두목 등장') : G.push ? `${G.hunt ? '보스 사냥' : '처치'} ${Math.min(G.kills, KILLS_PER_STAGE)}/${KILLS_PER_STAGE}` : '반복 사냥 중';
   $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
-  for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
+  for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); if (i >= SLOTS) { const off = !!s && G.mute.includes(s.id); b.hidden = !s; b.classList.toggle('off', off); if (s) b.setAttribute('aria-label', `${s.name} ${off ? '꺼짐' : '자동'}`); } b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
   showMight(); portrait($('face'), heroKey(G.cls, G.job, G.tier), 'face');
   for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').classList.toggle('none', !G.bag.hp); $('potMp').classList.toggle('none', !G.bag.mp);
   const left = G.pts + G.sp; seen = Math.min(seen, left);
@@ -162,10 +163,10 @@ export function frame() {
   trialFrame(); partyFrame();
   const sec = (b, t) => { const e = b.querySelector('em'), v = t > 0 ? String(Math.ceil(t)) : ''; if (e.textContent !== v) e.textContent = v; };
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
-  for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); sec(b, s ? G.cd[s.id] : 0); b.querySelector('u').style.height = s ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < mpOf(s)); b.classList.toggle('chain', linked(s)); }
+  for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); b.classList.toggle('on', on > 0); b.querySelector('u').style.height = s && !on ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < mpOf(s)); b.classList.toggle('chain', linked(s)); }
   const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
   for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr], v = t > 0 ? `남은 시간 ${clock(t)}` : ''; if (e.textContent !== v) e.textContent = v; }
-  const bf = left.map(k => `<span>${SHOP.use[k].name} ${clock(G.scr[k])}</span>`).join('') + h.buffs.map(b => `<span>${b.name} ${Math.ceil(b.t)}</span>`).join('') + (G.combo ? `<span class="lk">연계 ${Math.ceil(G.combo.t)}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
+  const bf = left.map(k => `<span>${SHOP.use[k].name} ${clock(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${b.name} ${Math.ceil(b.t)}</span>`).join('') + (G.combo ? `<span class="lk">연계 ${Math.ceil(G.combo.t)}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
 }
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
 function shopRow(box, name, desc, label, can, fn) {
@@ -231,7 +232,7 @@ let drawn = '';
 function skillPane() {
   if (place !== pick) place = '';
   // 바뀐 것이 없으면 다시 그리지 않는다. 사냥 중에 다시 그리면 누르고 있던 버튼이 사라져 터치가 씹힌다
-  const now = JSON.stringify([G.cls, G.lv, G.job, G.tier, G.sk, G.sp, G.bar, pick, armJob, place, placeMsg, folds, slotNow(), resetsLeft()]); if (now === drawn) return; drawn = now;
+  const now = JSON.stringify([G.cls, G.lv, G.job, G.tier, G.sk, G.sp, G.bar, G.mute, pick, armJob, place, placeMsg, folds, slotNow(), resetsLeft()]); if (now === drawn) return; drawn = now;
   const c = CLASSES[G.cls], T = $('tree'), D = $('detail'); T.innerHTML = ''; D.innerHTML = '';
   const rows = (tier, job, preview) => { const l = tierSkills(G.cls, job, tier); skillRow(T, '액티브', l.filter(s => s.kind === 'a'), preview); skillRow(T, '패시브', l.filter(s => s.kind === 'p'), preview); };
   const sp = el('div', 'spLeft', `<span>남은 스킬포인트 <b>${G.sp}</b></span>`); T.append(sp);
@@ -260,7 +261,7 @@ function skillPane() {
   }
   const s = m ? tierSkills(G.cls, i, tier).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   if (place) return slotPad(D, s);
-  D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `액티브 · 마나 ${mpOf(s)} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
+  D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${mpOf(s)} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${say(describe(s, r + 1))}`));
   if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
   if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link)) {
@@ -270,8 +271,9 @@ function skillPane() {
   if (m) { D.append(el('small', '', `${ro(j.name)} 전직하면 배울 수 있습니다.`)); return; }
   const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; D.append(b);
   if (s.kind === 'a' && r) {
-    const on = G.bar.includes(s.id), row = el('div', 'dBtns'), e = el('button', '', on ? '칸 옮기기' : '스킬 칸에 올리기'); e.onclick = () => openPad(s); row.append(e);
-    if (on) { const x = el('button', '', '내리기'); x.onclick = () => equip(s.id); row.append(x); }
+    const on = G.bar.includes(s.id), row = el('div', 'dBtns'), add = (t, fn) => { const x = el('button', '', t); x.onclick = fn; row.append(x); };
+    if (isBuff(s)) { D.append(el('small', '', '버프 칸에서 저절로 씁니다.')); add(G.mute.includes(s.id) ? '저절로 쓰기 켜기' : '저절로 쓰기 끄기', () => toggleBuff(s.id)); }
+    else { add(on ? '칸 옮기기' : '스킬 칸에 올리기', () => openPad(s)); if (on) add('내리기', () => equip(s.id)); }
     D.append(row);
   }
 }

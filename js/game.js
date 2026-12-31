@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { fxTime, fallOf } from './fx.js';
@@ -131,20 +131,21 @@ export const spentSp = () => Object.values(G.sk).reduce((a, b) => a + b, 0) - 1;
 export function resetSkills() {
   if (G.party || resetsLeft() < 1 || spentSp() < 1) return false;
   G.rst.used++; G.sp += spentSp(); G.sk = { [FREE]: 1 };
-  G.bar = G.bar.map(id => id === FREE ? id : null); if (!G.bar.includes(FREE)) G.bar[0] = FREE;
+  G.bar = G.bar.map(id => id === FREE ? id : null); if (!G.bar.includes(FREE)) G.bar[0] = FREE; G.mute = [];
   G.combo = null; G.pets = []; applySkills();
   const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp'));
   emit('hud'); return true;
 }
 // 스킬 칸에 올리고 내린다. 칸이 가득 차 있으면 false
 export function equip(id) {
-  const at = G.bar.indexOf(id), free = G.bar.indexOf(null);
+  const at = G.bar.indexOf(id), [a, z] = slotsFor(skillMap[id]), free = G.bar.findIndex((v, i) => !v && i >= a && i < z);
   if (at >= 0) G.bar[at] = null; else if (free >= 0 && G.sk[id]) G.bar[free] = id; else return false;
   emit('hud'); return true;
 }
 // 고른 칸(i)에 올린다. 그 칸에 있던 스킬은 내려가고, 이미 다른 칸에 있던 스킬이면 두 칸을 맞바꾼다
+export const toggleBuff = (id) => { G.mute = G.mute.includes(id) ? G.mute.filter(x => x !== id) : [...G.mute, id]; emit('hud'); return !G.mute.includes(id); };   // 이 버프를 저절로 쓸지. 켜졌으면 true
 export function putSkill(id, i) {
-  if (!G.sk[id] || skillMap[id]?.kind !== 'a' || !(i in G.bar)) return false;
+  if (!G.sk[id] || skillMap[id]?.kind !== 'a' || !(i in G.bar)) return false; const [a, z] = slotsFor(skillMap[id]); if (i < a || i >= z) return false;
   const at = G.bar.indexOf(id); if (at >= 0) G.bar[at] = G.bar[i];
   G.bar[i] = id; emit('hud'); return true;
 }
@@ -463,7 +464,7 @@ const nextLink = (id) => Object.values(skillMap).find(s => s.link && s.prev === 
 export const linked = (s) => !!s?.link && G.combo?.id === s.prev;
 // 자동 사냥에서 지금 쓸 액티브 순서. 연계 스킬은 순서가 맞을 때까지 아껴 두고, 연계에 쓸 마나를 남긴다
 function autoOrder() {
-  const h = G.hero, cd = (s) => G.cd[s.id] || 0, list = G.bar.map(skillOf).filter(Boolean).reverse(), on = (s) => s && list.includes(s) ? s : null;   // 뒤 칸부터 먼저 쓴다
+  const h = G.hero, cd = (s) => G.cd[s.id] || 0, list = G.bar.map(skillOf).filter(s => s && !G.mute?.includes(s.id)).reverse().sort((a, b) => (b.fx.type === 'heal') - (a.fx.type === 'heal')), on = (s) => s && list.includes(s) ? s : null;   // 뒤 칸부터 먼저 쓴다. 그래서 회복, 버프, 공격 순서가 된다
   const go = G.combo && on(nextLink(G.combo.id)), wait = go && cd(go) < G.combo.t ? go : null;
   const ok = list.filter(s => {
     if (s === wait || (s.link && on(skillMap[s.prev]))) return false;   // 연계 스킬은 앞 스킬부터 쓴다
@@ -472,6 +473,10 @@ function autoOrder() {
     return !wait && cd(b) < LINK_T - 1 && (!c || cd(c) < LINK_T) && h.mp >= mpOf(s) + mpOf(b);   // 끝까지 이어 쓸 수 있을 때 시작한다
   });
   return wait ? [wait, ...ok] : ok;
+}
+// 켜져 있는 버프의 남은 시간(초). 꺼져 있으면 0
+export function buffLeft(s) {
+  const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? h.shield > 0 ? h.shieldT : 0 : t === 'summon' ? G.pets[0]?.t || 0 : 0;
 }
 export function cast(id) {
   const s = skillMap[id], h = G.hero; if (!s || !G.sk[id] || h.dead || G.cd[id] > 0 || h.mp < mpOf(s)) return false;
@@ -553,12 +558,12 @@ function heroTick(dt) {
     face(t);
     if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().weapon === 'ranger' ? 'arrow' : '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
   }
-  if (auto && t && G.gcd <= 0) {
+  if (t && G.gcd <= 0) {   // 버프는 자동 사냥이 꺼져 있어도 저절로 쓴다
     for (const s of autoOrder()) {
-      const f = s.fx;
+      const f = s.fx; if (!auto && !isBuff(s)) continue;
       if (f.taunt && G.party && !linked(s) && t.foc === h && t.tnt > G.time + 1) continue;   // 이미 나를 노리고 있으면 도발이 끊길 때까지 아껴 둔다
       if (f.type === 'heal' && h.hp > stat('hp') * 0.6 && !(G.party && G.party.some(p => !p.hero.dead && p.hero.hp < p.hero.max * 0.6))) continue;
-      if (f.type === 'buff' && d > 5) continue;
+      if (f.type === 'buff' && (d > 5 || buffLeft(s) > 1)) continue;   // 끊기기 직전에 다시 쓴다
       if (f.type === 'shield' && (f.by ? d > 6 : d > 3 || h.shield > 0)) continue;   // 마나로 만드는 보호막은 남아 있어도 새로 채운다
       if (f.type === 'summon' && (d > 8 || G.pets.length)) continue;
       if (f.type === 'trap' && G.traps.length > 1) continue;

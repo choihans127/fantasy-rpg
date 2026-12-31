@@ -367,7 +367,7 @@ export const CLASSES = {
       ] },
     jobs: [
       { name: '사제', role: '치유 · 보호막', desc: '보호막과 치유로 쓰러지지 않고 빛으로 심판한다.', pal: { h: '#f4f0ff', c: '#dfe4ff', d: '#a0a8d8' }, fx: '#cfe0ff',
-        grow: { hp: 0.78, mp: 1.03, cost: 0.07 },
+        grow: { hp: 0.78, mp: 1.03, cost: 0.055 },
         bonus: [['heal', 'pct', 0.15], ['mp', 'pct', 0.15]],
         skills: [
           { name: '빛의 장막', lv: 50, cd: 16, mp: 24, desc: '{dur}초 동안 최대 마나의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', by: 'mp', pct: 0.8, dur: 20 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
@@ -404,7 +404,7 @@ export const CLASSES = {
             { name: '끝없는 찬송', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
-        grow: { hp: 1.26, mp: 0.38, cost: 0.015 },
+        grow: { hp: 1.26, mp: 0.38, cost: 0.008 },
         bonus: [['range', 'flat', -2.75], ['atk', 'pct', 0.12], ['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
           { name: '성스러운 강타', lv: 50, cd: 5, mp: 16, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 3.2, stun: 1, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
@@ -461,7 +461,11 @@ export const SKILL_MAX = 5;          // 스킬 레벨 상한
 export const SP_PER_LV = 1;          // 레벨업마다 받는 스킬포인트
 export const SP_JOB = 3;             // 전직할 때 받는 스킬포인트
 export const RESET_LV = [100, 150];  // 스킬 초기화권을 한 장씩 받는 레벨
-export const SLOTS = 6;              // 화면에 올리는 액티브 칸 수
+export const SLOTS = 6;              // 화면에 올리는 공격 스킬 칸 수
+export const BUFFS = 4;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 4개라 배운 것이 모두 들어간다
+export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?.type);   // 버프 칸에 들어가는 스킬: 강화, 회복, 보호막, 소환. 때리면서 돕는 것은 공격 스킬이다
+export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 4칸은 버프)
+export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(4).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
@@ -659,7 +663,7 @@ export const POINTS_PER_LV = 5;
 // 찍은 포인트(a)와 레벨에서 실제 전투 수치를 계산한다. 직업마다 공격력에 반영되는 능력치(atkBy)가 다르다.
 // 체력과 마나가 자라는 정도(grow)는 직업마다 다르고, 2차에서 갈래의 값으로 바뀐다
 export const growOf = (cls, job = -1, tier = 0) => (tier >= FORK && CLASSES[cls].jobs[job]?.grow) || CLASSES[cls].grow;
-export const MANA = { magic: { rate: 0.015, wis: 0.002 }, melee: { rate: 0.05, wis: 0.002 } };   // 마나 회복: 초당 최대 마나의 rate만큼, 지혜 1마다 wis만큼 더. 마법 직업은 다 쓰면 차는 데 30초쯤 걸린다
+export const MANA = { magic: { rate: 0.018, wis: 0.002 }, melee: { rate: 0.05, wis: 0.002 } };   // 마나 회복: 초당 최대 마나의 rate만큼, 지혜 1마다 wis만큼 더. 마법 직업은 다 쓰면 차는 데 30초쯤 걸린다
 export const manaOf = (cls) => MANA[CLASSES[cls].magic ? 'magic' : 'melee'];
 // 스킬에 드는 마나. 마나가 많이 자라는 직업은 레벨이 오르는 만큼 더 쓴다(grow의 cost: 10레벨부터 1마다 더 드는 비율)
 export const costAt = (s, cls, lv, job, tier) => Math.round(s.mp * (1 + (growOf(cls, job, tier).cost || 0) * Math.max(0, lv - 10)));
@@ -1013,7 +1017,7 @@ export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화
 export const RAID = {
   lv: 50, min: 2,                 // 참가할 수 있는 레벨과 가장 적은 인원
   tiers: [50, 60, 70, 80, 90, 100, 110, 120],   // 고를 수 있는 난이도 = 보스 레벨
-  limit: 180, hp: (lv) => 95 + (lv - 50) * 1.75, atk: (lv) => Math.min(7.5, 3.5 + (lv - 50) * 0.095),   // 제한 시간(초), 지역 보스에 곱하는 배율
+  limit: 180, hp: (lv) => 135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013, atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율
   gold: 60, stone: (lv) => 30 + (lv - 50), gear: [0, 0, 50, 32, 15, 3],   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석, 자기 직업 장비 하나의 등급 비율
   chance: (lv) => 0.3 + (lv - 50) * 0.005,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65%)
   frag: (lv) => 5 + Math.floor((lv - 50) / 20), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)
@@ -1031,7 +1035,6 @@ export const RAID_BOSSES = [
     skills: [{ t: 'rain', n: 9, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'summon', n: 2 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }] },
 ];
 export const raidWeek = (d = new Date()) => Math.floor((Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) + 3) / 7);   // 휴대폰 시각으로 월요일 0시마다 1씩 는다
-export const freeWeek = (week = raidWeek()) => week === 2974;   // 횟수 제한 없이 몇 번이든 이길 수 있는 주. 2974는 2026-12-28(월) ~ 2027-01-03(일)이고, 그 뒤에는 저절로 주 1회로 돌아간다
 export const raidBoss = (week) => RAID_BOSSES[week % RAID_BOSSES.length];
 
 /* ----- 세트 장비: 레이드에서만 나온다. Legendary와 같은 수치에 세트 효과가 붙는다 -----

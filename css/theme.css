@@ -26,20 +26,26 @@
 .chal{clip-path:var(--cut);font-size:13px;padding:9px 20px}
 .fsBtn{width:44px;height:38px;padding:0;right:calc(max(10px,env(safe-area-inset-right)) + 86px)}
 .fsBtn::before{content:"";display:block;width:16px;height:16px;margin:auto;background:currentColor;-webkit-mask:var(--full) center/contain no-repeat;mask:var(--full) center/contain no-repeat}
-#auto{right:76px;width:64px;height:30px;white-space:nowrap}
+#auto{right:62px;bottom:125px;width:60px;height:27px;white-space:nowrap}
 .pots{position:absolute;right:calc(max(22px,env(safe-area-inset-right)) + 9px);top:128px;display:flex;flex-direction:column;pointer-events:none}   /* 메뉴와 스킬 사이의 오른쪽 가장자리 */
-.pots button{position:relative;width:50px;height:48px;padding:0;display:grid;place-items:center;background:none;border:0;touch-action:manipulation;pointer-events:auto}
-.pots .ic{width:38px;height:38px} .pots .ic canvas{position:absolute;left:4px;top:1px;width:30px;height:34px;image-rendering:pixelated}
+.pots button{position:relative;width:46px;height:44px;padding:0;display:grid;place-items:center;background:none;border:0;touch-action:manipulation;pointer-events:auto}
+.pots .ic{width:34px;height:34px} .pots .ic canvas{position:absolute;left:4px;top:1px;width:26px;height:30px;image-rendering:pixelated}
 .pots u{position:absolute;left:3px;right:3px;bottom:3px;max-height:calc(100% - 6px);background:#000b;height:0}
 .pots b{position:absolute;right:1px;bottom:1px;min-width:18px;padding:0 4px;box-sizing:border-box;background:#0d0f16;border:1px solid var(--gold);border-radius:2px;color:var(--text);font-size:11px;line-height:14px;text-align:center;font-variant-numeric:tabular-nums}
 .pots button:active .ic{transform:scale(.94)} .pots button.none .ic{background:#5c5342} .pots button.none canvas{filter:grayscale(1) brightness(.55)} .pots button.none b{border-color:#5c5342;color:var(--dim)}
-@media (max-height:400px){.pots{top:auto;bottom:168px;right:calc(max(22px,env(safe-area-inset-right)) + 142px);flex-direction:row}}   /* 낮은 화면: 자동 버튼 왼쪽 */
+@media (max-height:400px){.pots{top:auto;bottom:182px;right:calc(max(22px,env(safe-area-inset-right)) + 54px);flex-direction:row} .skills .bufs{right:126px;bottom:120px}}   /* 낮은 화면: 물약은 자동 버튼 위, 버프는 왼쪽 */
 .ic{border:0;border-radius:0;clip-path:var(--oct);background:linear-gradient(160deg,#f6e0a6,#7d6233 50%,#e3c27a)}
 .ic::before{content:"";position:absolute;inset:2.5px;clip-path:var(--oct);background:#10121b}
 .ic img{width:46px;height:46px;margin:-23px;clip-path:var(--oct)} #s0 img{width:58px;height:58px;margin:-29px}
 .sk u{left:4px;right:4px;bottom:4px;max-height:calc(100% - 8px)}
 .sk.nomp .ic{background:var(--mp)} .sk.locked .ic{background:#5c5342}
-.sk span{font-size:11px;font-weight:600;text-shadow:0 1px 2px #000,0 0 3px #000}
+/* 공격 스킬: 처음보다 작게. 보이는 그림보다 누르는 영역(.sk)이 조금 넓다 */
+.skills{width:186px;height:130px} .sk{width:62px;gap:1px} .sk .ic{width:46px;height:46px} .sk .ic img{width:39px;height:39px;margin:-19.5px} #s0 .ic{width:56px;height:56px} #s0 .ic img{width:49px;height:49px;margin:-24.5px}
+#s1{right:62px} #s2{right:62px;bottom:62px} #s3{bottom:71px} #s4{right:124px} #s5{right:124px;bottom:62px}
+/* 버프 칸: 그림과 남은 시간만. 켜져 있으면 테두리가 밝고, 누르면 저절로 쓰기를 끄고 켠다. 빈칸은 숨긴다 */
+.bufs{position:absolute;right:60px;bottom:156px;display:flex} .bufs .sk{position:relative;width:38px;height:38px;justify-content:center} .bufs .sk[hidden]{display:none} .bufs .sk span{display:none}
+.bufs .sk .ic{width:32px;height:32px} .bufs .sk .ic img{width:27px;height:27px;margin:-13.5px} .sk.on .ic{background:#fff0b8} .sk.off .ic{background:#5c5342} .sk.off img{filter:grayscale(1) brightness(.4)}
+.sk span{font-size:10.5px;font-weight:600;text-shadow:0 1px 2px #000,0 0 3px #000}
 .joy{background:radial-gradient(#0b0d1400 55%,#0b0d1499);border:1.5px solid #e3c27a99}
 .joy i{background:linear-gradient(160deg,#f0d592,#7d6233);border:1px solid var(--on);opacity:.9}
 .xp{isolation:isolate;height:16px;background:#0b0d14e6;border-top:1px solid var(--gold);overflow:hidden}
@@ -165,7 +171,7 @@
 
 /* 못 쓴 이유, 남은 초 */
 .tip{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:7px 18px;background:#0b0d14e6;border:1px solid var(--bronze);color:var(--text);font-size:13px;white-space:nowrap;pointer-events:none}
-.ic em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:19px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none;font-variant-numeric:tabular-nums} .pots .ic em{font-size:15px}
+.ic em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:19px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none;font-variant-numeric:tabular-nums} .pots .ic em{font-size:15px} .bufs .ic em{font-size:14px} .sk.on em{color:#ffe08a}
 /* 조이스틱을 누를 수 있는 넓은 자리. 상태창과 강화 효과 표시 아래부터 */
 .joyZone{position:absolute;left:0;top:104px;bottom:0;width:42%;touch-action:none} .joy{pointer-events:none}
 /* 묻는 창 */
