@@ -9,6 +9,7 @@ import { fairyTick } from './fairy.js';
 import { towerTick } from './tower.js';
 import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
 import { saveFile, openFile } from './backup.js';
+import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
 
@@ -62,6 +63,8 @@ function loop(t) {
 }
 document.addEventListener('visibilitychange', () => { if (running && document.hidden) save(G); });
 addEventListener('pagehide', () => { if (running) save(G); });
+// 던전·탑·레이드, 두목전, 주문서 효과는 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
+initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.hero.buffs.some(b => b.name.endsWith('주문서')) && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 
 const s = load();
 await Promise.all([loadSheets(), art(s?.stage || 1)]);
