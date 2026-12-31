@@ -8,6 +8,7 @@ import * as B from './beasts.mjs';
 import * as D from './beasts2.mjs';
 import { scenery } from './scenery.mjs';
 import { FAIRY_SPECS } from './fairies.mjs';
+import { FIT_SPECS } from './outfits.mjs';
 import fighter from './jobs/fighter.mjs';
 import painter from './jobs/painter.mjs';
 import bard from './jobs/bard.mjs';
@@ -169,5 +170,7 @@ export const SPECS = {
   'boss-end': mon('mon:end:boss', { ...MON, body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', headMat: 'dark', bulk: 1.5, arm: 1.15, armR: 1.5, leg: 1.4, k: 2.3, pauldron: 1.45, cape: 'cloth', capeTrim: 'gem', capeLen: 17, head: all(B.helm(1), C.spikedCrown('gem', 9, 8), C.sunCrown(12, 16, 7)), gear: all(C.wings('dark', 1.35, 6), C.shoulderSpikes('gem', 1.3, 2), C.chestGem, C.tabard('cloth', 'gem')), weapon: B.greatsword(30, 3.8), top: 72 }, ['sword', 'slash', 1], { steel: R('#3a3458'), dark: R('#2e2848'), cloth: R('#4a1648'), gem: R('#ff5a9a'), glow: R('#ff8ac0'), blade: R('#ff8ab8'), gold: R('#c8508a') }, ['#4a0a4a', '#c02a7a', '#ff8ac0', '#ffffff']),
   // 페어리: fairy-속성-등급(0 Normal ~ 5 Mythic)
   ...FAIRY_SPECS,
+  // 의상: fit-콘셉트-직업-갈래
+  ...FIT_SPECS,
 };
 export { weapon };

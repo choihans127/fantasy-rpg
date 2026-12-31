@@ -2,19 +2,24 @@
 // 그림을 바꿀 때는 registerSheet(key, image, 정보)만 호출하면 게임 쪽 코드는 그대로 두고 그림만 교체된다.
 //   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'mon:slime:mini'(두목), 'mon:slime:boss'(지역 보스), 'map:0'(지역 나무·바위) ...
 //   state : { back(뒷모습), action('idle'|'walk'|'attack'), frame(0,1..), flash(피격 흰색), t(시간), p(공격 진행 0~1) }
-import { CLASSES } from './data.js';
+import { CLASSES, FORK, fitJob } from './data.js';
 import { SHEETS, WEAPONS } from './sheets.js';
 import { ramp } from './ramp.js';
 
 // tier: 전직 차수. 처음 직업 'hero:warrior', 1차 'hero:warrior:t1', 2차 'hero:warrior:0', 3차 'hero:warrior:0:1', 4차 'hero:warrior:0:2'. 그림이 없는 차수는 바로 앞 차수의 그림을 쓴다
 export const heroKey = (cls, job, tier = 0) => 'hero:' + cls + (tier < 2 ? tier ? ':t1' : '' : ':' + job + (tier > 2 ? ':' + (tier - 2) : ''));
+// 의상(s.fit)을 입은 캐릭터의 그림 이름. 'fit:hanbok:mage:0', 2차 전직 전이라 다른 무기를 들면 뒤에 ':b'가 붙는다. 그림이 없으면 ''
+export const fitKey = (s) => { const k = s.fit ? `fit:${s.fit}:${fitJob(s)}` : ''; return !SHEETS[k] ? '' : s.tier < FORK && WEAPONS[k + ':b'] ? k + ':b' : k; };
+const plain = (key) => key.replace(/:b$/, '');
+// 캐릭터(G나 저장된 캐릭터)의 지금 모습. 의상 그림을 받는 동안에는 원래 옷으로 보인다
+export const lookKey = (s) => { const k = fitKey(s), p = plain(k); if (k && !sheets[p] && !failed[p]) loadSheet(p); return k && sheets[p] ? k : heroKey(s.cls, s.job, s.tier); };
 const cache = new Map();
 const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율
 //   줄 순서: 6줄 = 앞(서기, 걷기, 공격), 뒤(서기, 걷기, 공격) / 4줄 = 앞(움직임, 공격), 뒤(움직임, 공격) / 1줄 = frame 번호 그대로
 export function registerSheet(key, img, info) { sheets[key] = { k: 0.5, ...info, img, looks: {} }; cache.clear(); }
-// 직업, 소환수, 물건 그림은 처음에 모두 받고, 몬스터와 지역 그림은 그 지역에 갈 때, 페어리 그림은 보일 때 받는다(많아서 한꺼번에 받으면 느리고 메모리도 많이 쓴다)
-const area = (key) => /^(mon|map):/.test(key), lazy = (key) => area(key) || key.startsWith('fairy:'), waits = {}, failed = {};
+// 직업, 소환수, 물건 그림은 처음에 모두 받고, 몬스터와 지역 그림은 그 지역에 갈 때, 페어리와 의상 그림은 보일 때 받는다(많아서 한꺼번에 받으면 느리고 메모리도 많이 쓴다)
+const area = (key) => /^(mon|map):/.test(key), lazy = (key) => area(key) || /^(fairy|fit):/.test(key), waits = {}, failed = {};
 const loadSheet = (key) => sheets[key] ? Promise.resolve() : waits[key] ||= new Promise(ok => {
   const im = new Image(), done = () => { delete waits[key]; ok(); };
   im.onload = () => { registerSheet(key, im, SHEETS[key]); done(); }; im.onerror = () => { failed[key] = 1; done(); }; im.src = SHEETS[key].src;   // 못 받으면 코드로 그린 그림을 쓴다
@@ -29,12 +34,12 @@ export function useArt(...lists) {
   const get = (l) => Promise.all(l.filter(k => SHEETS[k]).map(loadSheet)), first = get(lists[0]); first.then(() => lists.slice(1).forEach(get)); return first;
 }
 const FPS = { idle: 5, walk: 12, move: 7 }, TINT = '#c800c8', EDGE = 22 << 16 | 15 << 8 | 30;
-const sheetOf = (key) => { while (!sheets[key] && key.startsWith('hero:') && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, n => n - 1) : key.slice(0, key.lastIndexOf(':')); return sheets[key]; };
+const sheetOf = (key) => { key = plain(key); while (!sheets[key] && key.startsWith('hero:') && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, n => n - 1) : key.slice(0, key.lastIndexOf(':')); return sheets[key]; };
 // 착용한 무기 그림. 필요할 때 하나씩 받아 온다. 받는 동안에는 들고 있던 무기를 그대로 보여 준다
 const arms = {}, held = {};
 function armOf(key, n) {
-  while (!WEAPONS[key] && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, v => v - 1) : key.slice(0, key.lastIndexOf(':'));
-  const src = WEAPONS[key]?.[n], base = sheets[key]; if (!src || !base) return null;
+  while (!WEAPONS[key] && key.startsWith('hero:') && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, v => v - 1) : key.slice(0, key.lastIndexOf(':'));
+  const src = WEAPONS[key]?.[n], base = sheets[plain(key)]; if (!src || !base) return null;
   const a = arms[src] ||= { ...base, looks: {}, img: Object.assign(new Image(), { src }) };
   if (a.img.complete && a.img.naturalWidth) held[key] = a; return held[key] || null;
 }
@@ -84,6 +89,9 @@ export function figure(cv, key, tint, dim) {
     o.drawImage(c, x0, y0, W, H, Math.round((cv.width - W * k) / 2), Math.round(cv.height - H * k), Math.round(W * k), Math.round(H * k));
   });
 }
+
+// 캐릭터의 지금 모습을 그린다. 의상 그림이 아직 없으면 받은 다음에 그린다
+export function portraitOf(cv, s, part, arm) { const k = fitKey(s); cv.dataset.look = k; (k && !sheets[plain(k)] ? loadSheet(plain(k)) : { then: (f) => f() }).then(() => { if (cv.dataset.look === k) portrait(cv, lookKey(s), part, arm); }); }
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function rows(c, r, pal, x, y, flash) {
