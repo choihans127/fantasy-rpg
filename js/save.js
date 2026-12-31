@@ -68,7 +68,7 @@ export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'aut
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */
-export const SLOT_MAX = 4;
+export const SLOT_MAX = 10;
 const NOW = 'fantasy-rpg-slot';
 export const keyOf = (i) => i ? `${KEY}-${i + 1}` : KEY;
 let slot = 0; try { slot = Math.min(SLOT_MAX - 1, Math.max(0, +localStorage.getItem(NOW) || 0)); } catch { /* 저장 불가 환경 */ }
@@ -88,7 +88,7 @@ export function save(G) {
   try { const s = { v: VERSION, t: Date.now() }; for (const k of FIELDS) s[k] = G[k]; localStorage.setItem(keyOf(slot), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ }
 }
 export function put(i, s) { try { localStorage.setItem(keyOf(i), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ } }   // 쉬는 캐릭터의 저장을 고친다. 자리를 비운 시각(t)은 그대로 둔다
-const RAID_KEY = 'fantasy-rpg-raid';   // 네 캐릭터가 함께 쓰는 레이드 기록
-export function loadRaid() { const d = { week: 0, frag: 0, loot: [], last: null, meter: null }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
+const RAID_KEY = 'fantasy-rpg-raid';   // 모든 캐릭터가 함께 쓰는 레이드 기록
+export function loadRaid() { const d = { week: 0, frag: 0, loot: [], last: null, meter: null, pick: null }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
 export function saveRaid(r) { try { localStorage.setItem(RAID_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 export function wipe(i = slot) { try { localStorage.removeItem(keyOf(i)); } catch { /* 무시 */ } }
