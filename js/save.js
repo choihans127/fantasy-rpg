@@ -1,7 +1,8 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
 import { newGems, newFairy } from './data.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
-const KEY = 'fantasy-rpg-save', VERSION = 13;
+const KEY = 'fantasy-rpg-save';
+export const VERSION = 13;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -50,17 +51,18 @@ export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'aut
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */
 export const SLOT_MAX = 4;
-const NOW = 'fantasy-rpg-slot', keyOf = (i) => i ? `${KEY}-${i + 1}` : KEY;
+const NOW = 'fantasy-rpg-slot';
+export const keyOf = (i) => i ? `${KEY}-${i + 1}` : KEY;
 let slot = 0; try { slot = Math.min(SLOT_MAX - 1, Math.max(0, +localStorage.getItem(NOW) || 0)); } catch { /* 저장 불가 환경 */ }
 export const slotNow = () => slot;   // 지금 플레이하는 칸
 export function useSlotNo(i) { slot = i; try { localStorage.setItem(NOW, i); } catch { /* 저장 불가 환경 */ } }
 export const slots = () => Array.from({ length: SLOT_MAX }, (_, i) => load(i));   // 칸마다 저장된 캐릭터. 빈칸은 null
 
+export function upgrade(s) { for (let v = s.v || 1; v < VERSION; v++) s = MIGRATE[v](s); return s; }   // 옛 형식을 지금 형식으로
 export function load(i = slot) {
   try {
-    let s = JSON.parse(localStorage.getItem(keyOf(i))); if (!s || !s.cls) return null;
-    for (let v = s.v || 1; v < VERSION; v++) s = MIGRATE[v](s);
-    return s;
+    const s = JSON.parse(localStorage.getItem(keyOf(i)));
+    return s && s.cls ? upgrade(s) : null;
   } catch { return null; }
 }
 export function save(G) {

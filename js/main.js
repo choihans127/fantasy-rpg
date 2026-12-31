@@ -7,6 +7,7 @@ import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
 import { fairyTick } from './fairy.js';
 import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
+import { saveFile, openFile } from './backup.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
 
@@ -23,14 +24,15 @@ function begin(data, away) {
   start(data);
   if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
   resetDungeon(); initTrial();
-  initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); } });
+  initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { save(G); return saveFile(); }, onImport: importFile });
   running = true; save(G); if (!looping) { looping = true; requestAnimationFrame(loop); }
 }
+function importFile() { const was = running; openFile({ onStop: () => { running = false; }, onFail: () => { running = was; } }); }
 /* ----- 캐릭터 칸 ----- */
 function play(i) { if (running) save(G); useSlotNo(i); const s = load(); begin(s, (Date.now() - (s.t || Date.now())) / 1000); }
 function choose() { slotScreen(slots(), running ? slotNow() : -1, { onPick: play, onNew: create, onClose: () => {} }); }
 function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하던 캐릭터가 그대로다
-  startScreen((cls) => { if (running) save(G); useSlotNo(i); begin(newHero(cls), 0); }, slots().some(Boolean) ? choose : null);
+  startScreen((cls) => { if (running) save(G); useSlotNo(i); begin(newHero(cls), 0); }, slots().some(Boolean) ? choose : null, importFile);
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: ['0a0', null, null, null, null, null], tower: 0,
