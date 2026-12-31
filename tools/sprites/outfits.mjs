@@ -1,4 +1,4 @@
-// 의상: 능력치 없이 겉모습만 바꾸는 옷. 2차 갈래 8개 직업 x 콘셉트 5가지. 이름은 fit-콘셉트-직업-갈래, key는 fit:콘셉트:직업:갈래
+// 의상: 능력치 없이 겉모습만 바꾸는 옷. 2차 갈래마다 x 콘셉트 5가지. 이름은 fit-콘셉트-직업-갈래, key는 fit:콘셉트:직업:갈래
 // 손에 든 무기는 다른 직업 그림과 같이 착용한 장비를 따라간다(weapons.mjs).
 import { R, RAMPS, add, mul, mix, ap, mm, rx, ry, rz, cone, ell, box, tri, skirt, carve } from './engine.mjs';
 import * as H from './human.mjs';
@@ -94,17 +94,50 @@ const lotusCrown = ({ hv, Hd }) => { ell(hv([0, 7.6, -1]), [7.4, 1.3, 7.4], Hd, 
 const glasses = ({ hv, Hd }) => { for (const s of S2) for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2, b = (i + 1) / 10 * PI * 2, p = t => hv([s * 3.5 + Math.cos(t) * 2.6, -2.4 + Math.sin(t) * 2.5, 8.7 - Math.abs(s * 3.5 + Math.cos(t) * 2.6) * .22]); cone(p(a), p(b), .42, .42, 'gold', lit(.1)); } cone(hv([-1, -2, 8.8]), hv([1, -2, 8.8]), .4, .4, 'gold'); };
 const champBelt = ({ at, T, bk }) => { ell(at([0, 1.4, 0]), [5 * bk, 1.5, 4], T, 'white'); heart(at([0, 1.6, 4.3]), T, 2.5, 'gold', .15); };
 
+/* ----- 화공 ----- */
+const bloom = (v, mat, r = 2.2) => ({ hv, Hd }) => { for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; ell(hv(add(v, [Math.cos(a) * r * .8, Math.sin(a) * r * .8, 0])), [r * .72, r * .72, r * .6], Hd, mat, lit(i % 2 ? .1 : -.04)); } ell(hv(add(v, [0, 0, r * .5])), [r * .45, r * .45, r * .4], Hd, 'gold', lit(.15)); };
+// 치마를 덮는 꽃잎 자락
+const petals = (mats, k = 1) => ({ hip, w }) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 8; i++) { const a = (i + j * .5) / 8 * PI * 2, r = (j ? 5.6 : 4.4) * k; if (j && Math.cos(a) > .86) continue; cone(add(w(hip), w([Math.sin(a) * 3.4, 1, Math.cos(a) * 3])), add(w(hip), w([Math.sin(a) * (r + 2), j ? -6.6 : -4.4, Math.cos(a) * (r + 1.6)])), 1.2, 2.3, mats[(i + j) % mats.length], lit(i % 2 ? .06 : -.06)); } };
+const craneHood = (X) => { const { hv, Hd } = X; H.hood('cloth', { trim: 'white', point: false })(X); ell(hv([0, 10.6, 1]), [4.4, 2, 5], Hd, 'ruby', lit(.12)); cone(hv([0, 8, 7.6]), hv([0, 6, 15.4]), 1.7, .3, 'dark'); for (const s of S2) { ell(hv([s * 3.6, 8.6, 7]), [1, 1, .8], Hd, 'dark'); for (const y of [0, 1]) cone(hv([s * 8.4, 4 - y * 3, -3]), hv([s * 12.4, 7 - y * 4, -8]), 1.6, .3, y ? 'dark' : 'white'); } };
+const jeonmo = ({ hv, Hd }) => { skirt(hv([0, 8.8, -.6]), mm(Hd, rx(-.06)), 6, 3, 16.6, 1, 'straw', q => { const a = Math.atan2(q[0], q[2]), r = Math.hypot(q[0], q[2]); return r > 15 ? { mat: 'git' } : { s: Math.sin(a * 10) > .5 ? .08 : -.05 }; }); for (const [x, z, m, r] of [[5, 9, 'pa', 2.3], [-3.6, 10, 'pc', 2], [10, 3, 'gold', 1.8], [-10, 4, 'pa', 2.1]]) { const y = 12 - Math.hypot(x, z) * .36; ell(hv([x + 1.6, y - .6, z - .6]), [1.7, .8, 1.3], Hd, 'leaf'); ell(hv([x, y, z]), [r, r * .7, r], Hd, m, q => ({ s: Math.hypot(q[0], q[2]) < r * .4 ? .3 : 0 })); } ell(hv([0, 12.6, -.6]), [2.6, 1.6, 2.6], Hd, 'git', lit(.1)); };
+// 정자관: 뾰족한 산 모양이 두 겹
+const jeongja = ({ hv, Hd }) => { ell(hv([0, 5, -.8]), [9.8, 1.4, 10], Hd, 'hat'); for (const [y, r, h] of [[5, 8, 7], [9, 5.8, 7.4]]) { skirt(hv([0, y + h * .3, -1]), Hd, h * .7, r * .95, r, 1, 'hat', q => ({ s: Math.abs((Math.atan2(q[0], q[2]) + 7) % .6 - .3) < .08 ? .16 : 0 })); for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2; cone(hv([Math.sin(a) * r * .8, y + h * .5, Math.cos(a) * r * .8 - 1]), hv([Math.sin(a) * r * 1.05, y + h * 1.15, Math.cos(a) * r * 1.05 - 1]), 2.8, .6, 'hat', q => q[1] > .8 ? { mat: 'gold' } : { s: .06 }); } } };
+const sunHat = (X) => { const { hv, Hd } = X, F = mm(Hd, mm(rz(.14), rx(-.05))); ell(hv([0, 5.8, -.8]), [16, 1.1, 15.6], F, 'hat', q => Math.hypot(q[0], q[2]) > 14.4 ? { s: -.12 } : null); ell(hv([-.4, 8, -1]), [8.6, 5.6, 8.6], F, 'hat', q => q[1] < .4 ? { mat: 'tie' } : null); bloom([7.4, 8, 5], 'pa', 2.6)(X); };
+const muffler = (mat) => ({ at, T, bk, o }) => { const f = (o.sway || 0) * .5; ell(at([0, 9.2, .2]), [4.9 * bk, 1.9, 4.6], T, mat, lit(.06)); cone(at([2.4, 8.6, 3.8]), at([3.2 + f, 0, 5]), 1.3, 1.5, mat, q => q[1] > .84 ? { mat: 'lapel' } : null); cone(at([-1.6, 8.8, -4]), at([-3.4 - f, 1.6, -6.4]), 1.3, 1.5, mat, lit(-.06)); };
+const postCap = (X) => { const { hv, Hd } = X, F = mm(Hd, rx(-.06)); ell(hv([0, 5.4, -.8]), [9.9, 2, 10], F, 'pants'); ell(hv([0, 8.4, -1.2]), [11, 3, 10.8], F, 'hat'); ell(hv([0, 4.6, 8.4]), [6.6, .9, 4], mm(Hd, rx(.3)), 'pants', lit(-.05)); heart(hv([0, 8.6, 9.4]), Hd, 2.5, 'gold', .15); };
+const satchel = ({ w, hip, at, I, bk }) => { cone(at([4.4 * bk, 8.8, 1.8]), at([-4.4 * bk, 1, 3]), .8, .8, 'leather'); const p = add(w(hip), w([-6.4, -2, 2])); box(p, [2.8, 2.6, 1.6], I, .7, 'leather', q => q[1] > .4 ? { s: .12 } : null); heart(add(p, w([-.4, 0, 1.9])), I, 1.5, 'gem', .15); };
+const orbitLetters = ({ hip, w, o }) => { for (let i = 0; i < 2; i++) { const a = (o.ph || 0) * (o.ph > 2.2 ? 1 : .5) + i * PI + .8, I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], p = add(w(hip), [Math.sin(a) * 14.6, 9 + Math.sin(a * 2) * 1.4, Math.cos(a) * 11]); box(p, [2.9, 2, .4], I, .3, 'white', q => Math.abs(Math.abs(q[0]) * .62 - q[1]) < .4 ? { s: -.3 } : null); heart(add(p, [0, 0, .7]), I, 1.05, 'gem', .1); } };
+
+/* ----- 음유시인 ----- */
+const braid = (mat) => q => q[2] > 1 && Math.abs(q[0]) < 2.6 && Math.abs((q[1] + 20) % 1.9 - .9) < .36 ? { mat } : null;   // 가슴의 가로 장식 끈
+const bandHat = (mat) => ({ hv, Hd, o }) => { const f = (o.flut || 0) * .4; skirt(hv([0, 9.8, -1]), Hd, 8, 8.6, 9, 1, mat, q => q[1] < -2.4 || q[1] > 3.2 ? { mat: 'gold' } : null); ell(hv([0, 13.8, -1]), [8.4, .8, 8.4], Hd, mat, lit(.1)); ell(hv([0, 5.4, 7.6]), [6.8, .9, 4], mm(Hd, rx(.25)), 'steel', lit(-.1)); ell(hv([0, 10, 8]), [1.8, 1.9, .9], Hd, 'gem', lit(.2)); for (const x of [-1, 0, 1]) cone(hv([x, 13.6, 4]), hv([x * 2.4, 20 - Math.abs(x) + f, 2.6]), 1, 1.7, 'plume', lit(x * .06)); };
+const moon = (mat) => ({ hv, Hd }) => { ell(hv([0, 4.4, -.6]), [9.9, .9, 10.1], Hd, mat); for (let i = 0; i < 10; i++) { const a = -.9 + i / 9 * 5, b = -.9 + (i + 1) / 9 * 5, p = t => hv([Math.cos(t) * 4.6, 12.4 + Math.sin(t) * 4.6, 2]), r = 1.6 * Math.sin((i + .5) / 10 * PI) + .35; if (i < 9) cone(p(a + .7), p(b + .7), r, r, mat, lit(.2)); } for (const s of S2) ell(hv([s * 9.4, 2, 2.4]), [1, 1.6, 1], Hd, 'gem', lit(.2)); };
+// 나비 날개: 위아래 두 장씩. dot이 있으면 끝에 점무늬
+const flyWings = (mat, rim, L = 1, dot) => ({ at, o, T }) => { const f = (o.flut || 0) * .8; for (const s of S2) { const p = (x, y, z) => at([s * x * L, y * L + f * x * .04, z]), r = p(1.6, 6, -4), a = p(9, 16, -6.6), b = p(16, 13, -8), c = p(13, 6, -7.6), d = p(12, 0, -7.4), e = p(6.4, -4, -6.4); tri(r, a, b, .35, mat, lit(.14)); tri(r, b, c, .35, mat, lit(.04)); tri(r, c, d, .35, mat, lit(-.04)); tri(r, d, e, .35, mat, lit(.06)); for (const [u, v] of [[r, a], [a, b], [b, c], [c, r], [c, d], [d, e], [e, r]]) cone(u, v, .6, .6, rim); if (dot) for (const [x, y] of [[12, 12.4], [9.4, .8]]) ell(p(x, y, -6.4), [1.5, 1.5, 1.3], T, dot, lit(.2)); } };
+// 상모: 전립 꼭대기에서 긴 흰 띠가 돌아간다
+const sangmo = ({ hv, Hd, o }) => { const t = (o.ph || 0) * .5 + (o.flut || 0) * .3; ell(hv([0, 5.8, -.8]), [13, 1, 13], Hd, 'hat', q => Math.hypot(q[0], q[2]) > 11.6 ? { mat: 'ruby' } : null); ell(hv([0, 7.6, -.8]), [7.4, 6, 7.4], Hd, 'hat', q => q[1] < .6 ? { mat: 'sun' } : null); cone(hv([0, 13, -.8]), hv([0, 16, -.8]), .7, .7, 'ruby'); const P = i => hv([Math.sin(t + i * .42) * (2 + i * 1.75), 16.4 + Math.sin(i * .7) * 1.4 - i * .1, -.8 + Math.cos(t + i * .42) * (1.4 + i * 1.2)]); for (let i = 0; i < 9; i++) cone(P(i), P(i + 1), .95, .95, 'white', lit(i % 2 ? .1 : -.02)); for (const s of S2) { ell(hv([s * 9, 3.4, 3]), [2, 2, 1.6], Hd, s > 0 ? 'ruby' : 'sun', lit(.1)); } };
+// 얹은머리: 굵게 땋아 올린 머리와 떨잠
+const gache = ({ hv, Hd }) => { for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; ell(hv([Math.sin(a) * 8.6, 8 + Math.cos(a) * -1.2, Math.cos(a) * 7.8 - 1.6]), [3.4, 3, 3.4], Hd, 'hair', q => ({ s: q[0] + q[1] > 1 ? .14 : -.04 })); } ell(hv([0, 9.4, -1.6]), [7, 3.4, 6.6], Hd, 'hair'); for (const [x, y, m] of [[0, 9.6, 'gold'], [-7, 9.4, 'ruby'], [7, 9.4, 'gem']]) { const z = x ? 5 : 9.2; for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; ell(hv([x + Math.cos(a) * 1.4, y + Math.sin(a) * 1.4, z]), [.95, .95, .8], Hd, m, lit(.08)); } ell(hv([x, y, z + .9]), [.9, .9, .7], Hd, x ? 'gold' : 'ruby', lit(.25)); } cone(hv([-12, 6.4, -4]), hv([12.6, 8, -4]), .7, .9, 'gold'); ell(hv([13, 8, -4]), [1.7, 1.7, 1.7], Hd, 'gem', lit(.2)); };
+const porkPie = ({ hv, Hd }) => { const F = mm(Hd, mm(rz(-.12), rx(.04))); ell(hv([0, 6, -.6]), [11.6, 1, 11.4], F, 'hat'); skirt(hv([.4, 8.8, -.8]), F, 5.4, 7.6, 8.2, 1, 'hat', q => q[1] < -.2 ? { mat: 'vest' } : null); ell(hv([.6, 11.4, -.8]), [7.4, .8, 7.4], F, 'hat', q => Math.hypot(q[0], q[2]) < 5.4 ? { s: -.18 } : { s: .1 }); cone(hv([7.4, 8, 1]), hv([10.6, 14, -.6]), 1.1, .3, 'tie'); };
+const star = (hv, Hd, v, r, mat) => { for (let i = 0; i < 5; i++) { const a = PI / 2 + i / 5 * PI * 2; cone(hv(v), hv(add(v, [Math.cos(a) * r, Math.sin(a) * r, 0])), r * .42, .2, mat, lit(.18)); } };
+const starPin = ({ hv, Hd }) => { ell(hv([0, 5, -.6]), [9.8, .8, 10], Hd, 'lapel'); star(hv, Hd, [6.6, 8, 5.6], 4.2, 'gold'); star(hv, Hd, [9, 3.6, 4.6], 2.4, 'gold'); star(hv, Hd, [2.4, 9.8, 6.6], 2.2, 'gold'); };
+const roseHat = (X) => { const { hv, Hd, o } = X, f = (o.flut || 0) * .4, F = mm(Hd, mm(rz(.16), rx(.05))); ell(hv([0, 5.8, -.6]), [13, 1.2, 13.4], F, 'hat', q => Math.hypot(q[0], q[2]) > 11.8 ? { mat: 'white' } : null); ell(hv([-.4, 8.2, -1.2]), [8.6, 4.8, 8.6], F, 'hat', q => q[1] < .6 ? { mat: 'white' } : null); for (const [x, y] of [[6.4, 9.6], [9.2, 7.4]]) { ell(hv([x, y, 5]), [2.4, 2.4, 1.7], Hd, 'gem', q => ({ s: Math.sin(Math.hypot(q[0], q[1]) * 4) > .3 ? .14 : -.12 })); cone(hv([x, y - 1.4, 4.6]), hv([x + 2.6, y - 3.4, 4]), 1.1, .3, 'leaf'); } cone(hv([-6.6, 9, -2]), hv([-13, 13 + f, -8]), 1.4, 2, 'white'); cone(hv([-13, 13 + f, -8]), hv([-17, 10 + f, -11]), 2, .3, 'white', lit(.08)); };
+const candyBuns = ({ hv, Hd }) => { ell(hv([0, 4.6, -.6]), [9.8, .9, 10], Hd, 'white'); for (const s of S2) { const c = [s * 8, 10.4, -1.4]; ell(hv(c), [4.6, 4.6, 4.2], Hd, 'gem', q => ({ ...(Math.sin(Math.atan2(q[1], q[0]) * 3 + Math.hypot(q[0], q[1]) * 1.3) > .1 ? { mat: 'white' } : null), s: .06 })); for (const k of S2) cone(hv([c[0] + k * s * 3.6, 10.4 + k * 2, -1.4]), hv([c[0] + k * s * 7, 10.4 + k * 4.4, -1.4]), .5, 1.9, 'mint', lit(.08)); } heart(hv([0, 7.2, 9]), Hd, 1.9, 'gem', .15); };
+
 // 모자나 두건 밑에서 삐죽 나오지 않는 머리
 const flat = (X) => { H.bangs(X); H.sides(X); H.nape(X); };
 
 /* ----- 직업마다 정해진 것: 무기, 자세, 머리 모양과 색, 눈 ----- */
 const AMBER = ['#462218', '#ce7026', '#ffc458'], BLUE = ['#1c2c5c', '#3a78c8', '#9adcff'], GREEN = ['#1a3c2a', '#3a9a58', '#b0f08a'], VIOLET = ['#34184e', '#8a4ac8', '#dca8ff'], RED = ['#4a1018', '#c8303a', '#ff9a8a'];
+const PAINT = { pa: '#ff5a7a', pb: '#ffc83a', pc: '#3ab8e8', ink: '#2c2e3c' };   // 붓에 묻은 물감
 const JOB = {
   'warrior-0': ['검과 방패', ['guard', 'slash', 0], H.spiky, '#b0622a', BLUE], 'warrior-1': ['양손대검', ['sword', 'slash', 1], H.spiky, '#c8402c', RED],
   'thief-0': ['쌍단검', ['daggers', 'stab', 0], H.fringe, '#cfc6e0', VIOLET], 'thief-1': ['활', ['bow', 'shoot', 0], H.bob, '#c07038', GREEN, 1],
   'mage-0': ['원소 지팡이', ['staff', 'cast', 0], H.long, '#f0b850', RED, 1, '지팡이'], 'mage-1': ['해골 지팡이', ['staff', 'cast', 0], H.fringe, '#e4e0f0', VIOLET],
   'cleric-0': ['홀', ['staff', 'cast', 0], H.long, '#e4d8b0', BLUE, 1, '철퇴'], 'cleric-1': ['망치와 방패', ['guard', 'slash', 0], H.bob, '#f0c858', AMBER],
-  'fighter-0': ['쇄권', ['fists', 'punch', 0], H.spiky, '#54343c', RED, 0, '권갑'], 'fighter-1': ['기공환', ['palms', 'push', 0], H.long, '#c8dce8', GREEN, 1, '권갑'],
+  'fighter-0': ['쇄권', ['fists', 'punch', 0], H.spiky, '#54343c', RED, 0, '권갑'], 'fighter-1': ['기공환', ['palms', 'push', 0], H.long, '#c8dce8', GREEN, 1],
+  'painter-0': ['오색 붓', ['staff', 'slash', 0], H.long, '#f0a858', ['#5c1c3c', '#d8508a', '#ffb8d0'], 1, '큰 붓', PAINT], 'painter-1': ['먹붓', ['staff', 'slash', 0], H.bob, '#3a3440', ['#14141c', '#3c4456', '#b8c8e0'], 0, null, PAINT],
+  'bard-0': ['전투 류트', ['lute', 'strum', 0], H.spiky, '#c8783c', AMBER, 1, '류트'], 'bard-1': ['하프', ['harp', 'pluck', 0], H.long, '#9ac8d8', BLUE, 1],
 };
 const plate = { body: 'plate', legMat: 'dark', boot: 'steel', hand: 'leather', scarf: 'cloth', cape: 'cloth', pauldron: true };
 const rogue = { body: 'leather', legMat: 'dark', boot: 'dark', fore: 'dark' };
@@ -122,6 +155,12 @@ const FITS = {
     // 백호 도복 / 구름을 두른 신선
     'fighter-0': [{ ...gi, boot: 'fur', fore: 'white', chestDec: lapel('cloth2'), pauldron: .9, pauldronMat: 'fur', skirt: { h: 6.4, r: 6, mat: 'cloth' }, ...cape('cloth', 13, 'cloth2'), hair: flat, head: tigerHood, gear: all(furCollar('fur', 1), waist('cloth2', 1.2), C.chestGem) }, { cloth: '#f2f4fa', cloth2: '#8ab8e8', fur: '#f4f5fa', stripe: '#8c98b4', gem: '#5ad0ff', gold: '#c8d8f0', white: '#ffffff' }],
     'fighter-1': [{ ...monk, wide: 3.6, skirt: { r: 8.6 }, front: 'cloth2', ...cape('white', 17, 'cloth2'), head: bun('cloth2'), gear: all(cloudCollar('white'), C.tails('white', 1.5), C.chestGem, C.orbit(['white', 'gem', 'white'], 15, 4)) }, { cloth: '#eaf4f6', cloth2: '#9adccf', gold: '#c0ecdf', gem: '#5ae8c8', white: '#ffffff', hair: '#eef2f8' }],
+    // 흰 꽃의 화가 / 머리가 붉은 두루미
+    'painter-0': [{ body: 'robe', boot: 'white', skirt: { r: 8.4 }, front: 'cloth2', scarf: 'white', ...cape('white', 14, 'cloth2'), head: all(beret('cloth'), bloom([8.6, 5, 4], 'white', 2.5), bloom([5.2, 9, 6], 'white', 1.9)), gear: all(petals(['white', 'cloth2'], 1), backBow('cloth2', 2.6), C.chestGem) }, { cloth: '#f6f4f8', cloth2: '#c8d4f4', white: '#ffffff', gold: '#ffe08a', gem: '#ff9ac0' }],
+    'painter-1': [{ body: 'robe', boot: 'white', skirt: { r: 8 }, front: 'white', scarf: 'white', hair: flat, head: craneHood, gear: all(featherCloak('white'), C.wings('white', 1.1, 5), C.tails('dark', 1.1)) }, { cloth: '#f2f4f6', cloth2: '#c8d0dc', white: '#ffffff', dark: '#4a5068', gold: '#d8dce8', ruby: '#e8303c', gem: '#e8303c', hair: '#e8eaf2' }],
+    // 은빛 군악대장 / 달빛 나비
+    'bard-0': [{ ...plate, chest: 'cloth', chestDec: braid('gold'), legMat: 'white', pauldron: 1, pauldronMat: 'gold', scarf: 'white', hand: 'white', skirt: { h: 6, r: 5.8 }, ...cape('cloth2', 15, 'white'), hair: flat, head: bandHat('white'), gear: all(epaulet('gold'), waist('cloth2', 1)) }, { cloth: '#f2f4fa', cloth2: '#a8c8f0', steel: '#eef2fa', dark: '#8a9cc0', gold: '#c4d8f4', plume: '#7ac8ff', gem: '#5ac8ff', white: '#ffffff' }],
+    'bard-1': [{ body: 'robe', boot: 'white', skirt: { r: 8.4 }, front: 'white', scarf: 'white', head: moon('gold'), gear: all(flyWings('wing', 'white', 1), C.chestGem, C.tails('white', 1.3)) }, { cloth: '#eef2fb', wing: '#b8d8fa', gold: '#ffeeb0', gem: '#8ab8ff', white: '#ffffff', hair: '#dfe8f6' }],
   },
   // 블랙: 머리카락까지 모두 새까맣고, 빛나는 색은 직업마다 하나만 작게
   black: {
@@ -136,6 +175,12 @@ const FITS = {
     // 검은 표범 / 검은 용의 도사
     'fighter-0': [{ ...gi, sleeve: 'cloth', chestDec: lapel('cloth2'), pauldron: 1.1, pauldronMat: 'dark', skirt: { h: 6.4, r: 6, mat: 'cloth' }, ...cape('cloth', 14, 'cloth'), hair: flat, head: pantherHood, gear: all(C.shoulderSpikes('dark', 1.2, 2), waist('cloth2', 1.3), C.chestGem) }, { gem: '#ff8a2a' }],
     'fighter-1': [{ ...monk, wide: 3.8, skirt: { r: 8.6 }, front: 'cloth2', ...cape('cloth', 18, 'cloth'), head: all(bun('cloth2'), dragonHorns('dark')), gear: all(C.mantle('feather', 1.1), C.tails('cloth', 1.6), C.chestGem) }, { gem: '#3affb0' }],
+    // 검은 장미 / 먹구름 갓
+    'painter-0': [{ body: 'robe', boot: 'dark', skirt: { r: 8.6 }, front: 'cloth2', scarf: 'cloth', ...cape('cloth', 14, 'cloth'), head: all(beret('hat'), bloom([8.6, 5, 4], 'cloth2', 2.7), bloom([-8.8, 3.6, 3.4], 'cloth2', 2.3)), gear: all(petals(['cloth2', 'cloth'], 1.05), backBow('cloth2', 3), C.chestGem) }, { gem: '#ff4a8a' }],
+    'painter-1': [{ body: 'robe', boot: 'dark', skirt: { r: 8.2 }, front: 'cloth2', scarf: 'cloth', ...cape('cloth', 18, 'cloth'), hair: flat, head: all(gat(16, 8.4), beads(['hat', 'gem'])), gear: all(C.mantle('feather', 1.05), C.tails('cloth', 1.5)) }, { band: '#3a3a50', gem: '#7ac8ff' }],
+    // 밤의 록 스타 / 검은 나비
+    'bard-0': [{ ...plate, chest: 'cloth', legMat: 'dark', pauldron: 1.1, pauldronMat: 'dark', scarf: null, skirt: { h: 5, r: 5.4 }, ...cape('cloth', 17, 'cloth'), gear: all(C.shoulderSpikes('dark', 1.4, 3), highCollar('cloth', 'cloth2'), C.chestGem, waist('cloth2', 1.2)) }, { gem: '#ff3a6a' }],
+    'bard-1': [{ body: 'robe', boot: 'dark', skirt: { r: 8.4 }, front: 'cloth2', scarf: 'cloth', head: H.veil, gear: all(flyWings('cloth2', 'dark', 1.05, 'gem'), C.chestGem, C.tails('cloth', 1.4)) }, { gem: '#6a8aff' }],
   },
   hanbok: {
     // 구군복과 전립 / 삼색 띠를 두른 농악 장사 / 자객의 도포와 삿갓 / 색동 소매에 전복과 호건 / 노랑 저고리와 다홍치마 / 옥색 도포를 입은 선비 / 초록 당의와 남색 스란치마 / 곤룡포와 익선관
@@ -150,6 +195,12 @@ const FITS = {
     // 붉은 머리띠를 맨 택견꾼 / 연꽃 화관을 쓴 소리 없는 도인
     'fighter-0': [{ ...hanbok, wide: 3.2, bulk: 1.05, sleeve: 'inner', leg: 1.7, shin: 'inner', legMat: 'inner', skirt: { h: 6.6, r: 6.6, mat: 'cloth', dec: q => q[1] < -2.4 ? { mat: 'git' } : pad(q) }, head: headTie('ruby'), gear: all(git(), waist('ruby', 1.3)) }, { cloth: '#ff8a3a', git: '#ffffff', inner: '#fdf6e8', ruby: '#e8303a', hwa: '#4a3430' }],
     'fighter-1': [{ ...hanbok, wide: 4.4, skirt: dopo(9.8, 'git'), head: lotusCrown, gear: all(git(), sash('sash', 1.5), C.orbit(['ruby', 'leaf'], 15, 4)) }, { cloth: '#ffc0d4', git: '#4ab890', inner: '#ffffff', sash: '#2f9a70', ruby: '#ff7aa4', leaf: '#6ad08a', baji: '#ffffff', hwa: '#4ab890', hair: '#3a3448' }],
+    // 꽃을 얹은 전모와 남보라 치마 / 정자관을 쓴 화원
+    'painter-0': [{ ...hanbok, wide: 3.9, skirt: chima(11, 'white', 1.6), sleeveDec: cuff('git'), head: jeonmo, gear: all(git(), goreum('git', 1.3)) }, { cloth: '#ffe9a0', chima: '#8a4ad0', git: '#e8408a', straw: '#e8c078', pa: '#ff5a7a', pc: '#3ab8e8', leaf: '#4ab86a', gold: '#ffc83a', baji: '#ffffff', hwa: '#e8408a' }],
+    'painter-1': [{ ...hanbok, wide: 4.3, skirt: dopo(9.4, 'hem', 'hem'), hair: flat, head: jeongja, gear: all(git('hem'), sash('ruby', 1.5)) }, { cloth: '#f4f0e4', hem: '#2c3a5c', inner: '#a8c4e8', ruby: '#d83a3a', hat: '#2a2a34', baji: '#ffffff', hwa: '#2c2c38', gold: '#d8b060' }],
+    // 상모를 돌리는 풍물꾼 / 떨잠을 꽂은 소리꾼
+    'bard-0': [{ ...hanbok, wide: 3.2, sleeve: 'inner', leg: 1.7, shin: 'inner', legMat: 'inner', skirt: { h: 6, r: 6.2, mat: 'cloth', dec: q => q[1] < -2.2 ? { mat: 'inner' } : pad(q) }, hair: flat, head: sangmo, gear: all(git(), sam, waist('sun', 1.2)) }, { cloth: '#2a4aa8', git: '#fff8ea', inner: '#fdf8ec', hat: '#2c2c38', white: '#ffffff', hwa: '#fdf8ec', ruby: '#e8303a', sun: '#ffd02a', sky: '#3aa8f0' }],
+    'bard-1': [{ ...hanbok, wide: 3.8, skirt: chima(11.2, 'gold', 1.6), sleeveDec: cuff('git'), hair: flat, head: gache, gear: all(git(), goreum('git', 1.35)) }, { cloth: '#f8f4ff', chima: '#2aa8a0', git: '#8a3ac0', inner: '#ffffff', gem: '#ff6a9a', ruby: '#e8303a', gold: '#ffc83a', baji: '#ffffff', hwa: '#8a3ac0', hair: '#3a2c38' }],
   },
   suit: {
     // 예복 / 선글라스를 낀 보스 / 요원의 중절모 / 체크 신사와 빵모자 / 마술사의 실크해트 / 밤의 귀족 / 단정한 투피스와 베레모 / 하얀 턱시도
@@ -164,6 +215,12 @@ const FITS = {
     // 소매를 걷은 조끼 / 깃을 세운 긴 중화풍 예복과 둥근 안경
     'fighter-0': [{ ...suit, bulk: 1.12, chest: 'vest', sleeve: 'shirt', fore: 'skin', belt: 'shoe', skirt: null, gear: all(front('vest'), tie('tie', 1.6)) }, { cloth: '#3c4460', vest: '#3c4460', lapel: '#7280a8', shirt: '#ffffff', pants: '#3c4460', shoe: '#6a3a24', tie: '#ff8a2a' }],
     'fighter-1': [{ ...suit, hand: 'shirt', skirt: { h: 11, r: 7.4, mat: 'cloth', dec: q => q[2] > 1 && Math.abs(q[0] - 2) < .5 ? { mat: 'lapel' } : null }, head: glasses, gear: all(front(), bowTie('tie', 1.6), pocket('tie'), epaulet('lapel')) }, { cloth: '#1c8a7c', lapel: '#ffd878', shirt: '#ffffff', pants: '#23303a', shoe: '#23222c', tie: '#ffc83a', gold: '#ffd878' }],
+    // 챙 넓은 모자와 살구색 정장 / 목도리를 두른 긴 코트
+    'painter-0': [{ ...suit, skirt: { h: 8, r: 7, mat: 'cloth', dec: q => pad(q) }, legMat: 'shirt', shin: 'shirt', head: sunHat, gear: all(front(), bowTie('tie', 1.8), pocket('tie')) }, { cloth: '#ff9a7a', lapel: '#ffd8c0', shirt: '#ffffff', pants: '#ff9a7a', shoe: '#a83a4a', tie: '#2aa89a', hat: '#fff0dc', pa: '#ff5a7a', gold: '#ffd05a' }],
+    'painter-1': [{ ...suit, skirt: flap(11, 7, 'cloth', 2.2), ...cape('cloth', 9, 'cloth'), gear: all(front('vest'), muffler('tie')), head: glasses }, { cloth: '#8a8c98', lapel: '#c8cad4', vest: '#2c2e3c', shirt: '#ffffff', pants: '#2c2e3c', shoe: '#23222c', tie: '#c8283a', gold: '#3a3c4c' }],
+    // 겨자색 재즈 밴드 / 밤하늘 연주회 드레스
+    'bard-0': [{ ...suit, hair: flat, head: all(porkPie, shades), gear: all(front('vest'), tie('tie', 1.4), pocket('tie')) }, { cloth: '#d8a02c', lapel: '#8a5a1c', vest: '#3a2c2c', shirt: '#ffffff', pants: '#d8a02c', shoe: '#3a2824', tie: '#c82a3a', hat: '#d8a02c', dark: '#14141c' }],
+    'bard-1': [{ ...suit, hand: 'shirt', skirt: { h: 11.4, r: 8.2, mat: 'cloth', dec: q => Math.sin(q[0] * 5.1 + q[1] * 3.7) * Math.sin(q[2] * 4.3 - q[1] * 2.9) > .72 ? { mat: 'gold', s: .2 } : pad(q) }, head: starPin, gear: all(front(), bowTie('tie', 1.8), backBow('lapel', 2.8)) }, { cloth: '#2c3a86', lapel: '#7a90e0', shirt: '#ffffff', pants: '#2c3a86', shoe: '#1c2450', tie: '#ffd05a', gold: '#ffe08a' }],
   },
   love: {
     // 초콜릿 기사 / 딸기 광전사 / 하트 두건 / 큐피드 / 딸기 케이크 모자 / 초콜릿 꼬마 악마 / 리본 드레스 / 장미 기사
@@ -178,6 +235,12 @@ const FITS = {
     // 하트 글러브의 챔피언 / 솜사탕 도사
     'fighter-0': [{ ...gi, chest: 'skin', chestDec: q => Math.abs(q[0]) > 2.4 || q[2] < 0 ? { mat: 'cloth' } : null, skirt: { h: 6.6, r: 6.2, mat: 'white' }, legMat: 'cloth', fore: 'white', ...cape('cloth', 15, 'white'), head: headTie('gem'), gear: all(furCollar('white', 1), champBelt) }, { cloth: '#e83a5c', white: '#fff2f0', gem: '#ff5a86', gold: '#ffd070', leather: '#6a4034' }],
     'fighter-1': [{ ...monk, wide: 3.8, skirt: { r: 8.6 }, front: 'white', scarf: 'white', head: all(bun('gem'), headBow('gem', 2.8, [5.4, 9, 0])), gear: all(cloudCollar('white'), chestHeart('gem', 1.8), C.tails('gem', 1.4), orbitHearts(['gem', 'ruby', 'gem'], 15, 5)) }, { cloth: '#ffa8c4', white: '#fff4f4', gold: '#ffe0e8', gem: '#ff5a90', ruby: '#e83a5a', hair: '#ffc8dc' }],
+    // 장미 꽃다발 / 연애편지 배달부
+    'painter-0': [{ body: 'robe', skirt: { r: 9 }, boot: 'white', front: 'white', scarf: 'white', head: all(wreath(['ruby', 'pink', 'leaf', 'white'], 13, 2.2), bloom([7.6, 7.4, 5], 'ruby', 3)), gear: all(petals(['ruby', 'pink', 'white'], 1.1), backBow('ruby', 3.4), chestHeart('ruby', 1.7)) }, { cloth: '#ff9ab8', pink: '#ffc0d4', white: '#fff6f4', leaf: '#5ab86a', gold: '#ffe08a', ruby: '#e82e50' }],
+    'painter-1': [{ ...suit, belt: 'shoe', skirt: flap(6.4, 5.8), hair: flat, head: postCap, gear: all(front(), tie('tie', 1.5), satchel, orbitLetters) }, { cloth: '#d83a58', lapel: '#ffc8d4', shirt: '#ffffff', pants: '#6a4034', shoe: '#54342c', tie: '#6a4034', hat: '#d83a58', leather: '#9a6040', gold: '#ffd070', gem: '#ff5a86', white: '#fff6ee' }],
+    // 장미를 단 세레나데 / 사탕 요정
+    'bard-0': [{ ...plate, chest: 'cloth', chestDec: braid('white'), legMat: 'white', boot: 'leather', pauldron: null, sleeve: 'cloth', scarf: 'white', skirt: { h: 6, r: 6, mat: 'cloth' }, ...cape('ruby', 16, 'white'), head: all(roseHat), gear: all(epaulet('white'), chestHeart('gem', 1.7)) }, { cloth: '#f06a8e', steel: '#c86a7e', white: '#fff4f0', leather: '#6a4034', dark: '#6a4034', gold: '#ffd8a0', ruby: '#c8203e', gem: '#ff3a62', leaf: '#4aa85a', hat: '#c8203e' }],
+    'bard-1': [{ body: 'robe', boot: 'white', skirt: { r: 8.8 }, front: 'white', scarf: 'white', head: candyBuns, gear: all(flyWings('wing', 'gem', .95, 'white'), chestHeart('gem', 1.8), orbitHearts(['gem', 'mint'], 15, 5)) }, { cloth: '#ffb4d0', wing: '#ffd0e4', mint: '#7ae0c8', gem: '#ff5a90', white: '#fff6fa', gold: '#ffe0a0', hair: '#ffa0c4' }],
   },
 };
 // 새까만 색 단계. 그늘은 거의 검정이고 빛을 받는 가장자리만 밝다
@@ -186,6 +249,6 @@ JET.cloth2 = JET.gold = R('#3a3a50');
 const HERO = { w: 128, h: 108, ax: 60, ay: 86 };
 // 나중에 더한 직업의 자세(tools/sprites/jobs/)가 등록된 뒤에 부른다
 export const fitSpecs = () => Object.fromEntries(Object.entries(FITS).flatMap(([id, jobs]) => Object.entries(jobs).map(([job, [c, col]]) => {
-  const [wk, [hold, atk, two], hair, hc, eyes, soft, wk0] = JOB[job];
-  return [`fit-${id}-${job}`, { key: `fit:${id}:${job.replace('-', ':')}`, wk, wk0, ...HERO, model: H.human({ hair, ...c }), rows: H.poses(hold, atk, two), eyes, soft, edge: id === 'black' ? '#50506e' : undefined, ramp: { hair: R(hc), gem: R('#5ad0ff'), ...(id === 'black' && JET), ...Object.fromEntries(Object.entries(col).map(([k, v]) => [k, R(v)])) }, info: { face: [43, 39, 30, 30], full: [34, 28, 50, 64] } }];
+  const [wk, [hold, atk, two], hair, hc, eyes, soft, wk0, arm = {}] = JOB[job];
+  return [`fit-${id}-${job}`, { key: `fit:${id}:${job.replace('-', ':')}`, wk, wk0, ...HERO, model: H.human({ hair, ...c }), rows: H.poses(hold, atk, two), eyes, soft, edge: id === 'black' ? '#50506e' : undefined, ramp: { hair: R(hc), gem: R('#5ad0ff'), ...(id === 'black' && JET), ...Object.fromEntries(Object.entries({ ...arm, ...col }).map(([k, v]) => [k, R(v)])) }, info: { face: [43, 39, 30, 30], full: [34, 28, 50, 64] } }];
 })));

@@ -1,6 +1,7 @@
 // 스킬 아이콘(24×24 도트). 스킬 이름마다 [바탕색, 그림 조각...] 조합으로 그린다.
 // 실제 그림으로 바꿀 때는 registerIcon('강타', image)만 호출하면 그 스킬만 교체된다.
 import { JOBS } from './jobs/index.js';
+import { RUNES } from './runes.js';
 const S = 24, OUT = '#14101c';
 const made = {}, given = {};
 export function registerIcon(name, img) { given[name] = img; }
@@ -167,13 +168,9 @@ const ICONS = {
   '천상의 화음': ['#4a4a7a', ['halo'], ['horn']], '은빛 성배': ['#2c3c6a', ['rays', '#dfe8f4'], ['drop', '#c8d8f0', '#ffffff']], '끝없는 찬송': ['#3c4a7a', ['cycle', '#fff2c8'], ['wings']],
   '일출 돌격': ['#6a3c10', ['dome', '#ffb83a'], ['sword', '#f0c84a', '#fff6c0']], '불타는 왕관': ['#5a2410', ['flame'], ['halo', '#ffe07a']], '정오의 심판': ['#7a4a10', ['rays', '#fff0a0'], ['orb', '#ffc040']],
   '태양의 검': ['#5a3410', ['orb', '#ffb83a', '#fff0a0'], ['sword', '#ffe07a']], '한낮의 갑주': ['#5a4014', ['orb', '#ffb83a'], ['armor', '#e0c060', '#fff6c0']], '지지 않는 해': ['#5a3c14', ['cycle', '#ffb83a'], ['orb', '#ffc040']],
-  // 각인석(data.js의 RUNES)
-  '별무리 낙하': ['#2a2a6a', ['rain', '#ffe08a'], ['star']], '심연의 창': ['#2a1650', ['curse', '#6a48c0', '#a07aff'], ['swordDown', '#a07aff', '#efe4ff']], '얼어붙은 시간': ['#1c4a6a', ['snow'], ['hourglass', '#bfe8ff']],
-  '굶주린 덩굴': ['#1c3c1c', ['thorns', '#5a9a3a'], ['fangs']], '돌 심장': ['#4a3a2a', ['wall'], ['heart', '#a8896a', '#e8d0a8']], '전쟁의 낙인': ['#5a1c14', ['flame'], ['sword']], '생명의 샘': ['#1c4a44', ['ring', '#5ab4ff'], ['plus']],
-  '유리 칼날': ['#24506a', ['crack', '#2a3c50', '#bfe8ff'], ['dagger', '#9ae4ff', '#ffffff']], '강철 서약': ['#3a4050', ['halo', '#c8d0e0'], ['shield', '#8a94a8', '#dfe8f4']], 메아리: ['#24406a', ['waves', '#9ae4ff'], ['orb', '#5ab4ff']],
-  '거인 사냥꾼': ['#4a2420', ['skull', '#d8cfb8', '#ff5a5a'], ['target']], '연쇄 폭발': ['#5a2410', ['rays', '#ffb050'], ['fireball']], '꺼지지 않는 불씨': ['#3a1810', ['halo', '#ffb45a'], ['flame']], '맑은 물길': ['#14405a', ['cycle', '#5ab4ff'], ['drop', '#5ab4ff', '#e4f6ff']],
 };
 for (const J of JOBS) { Object.assign(ICONS, J.icons); Object.assign(G, J.glyphs); }   // 나중에 더한 직업(js/jobs/)
+for (const R of Object.values(RUNES)) ICONS[R.name] = R.icon;   // 각인석
 export const hasIcon = (name) => !!(given[name] || ICONS[name]);
 function build(name) { return render(ICONS[name] || ['#3b3350', ['star']]); }
 function render([bg, ...parts]) {

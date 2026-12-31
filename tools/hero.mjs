@@ -3,9 +3,9 @@ import * as D from '../js/data.js';
 import * as I from '../js/items.js';
 // 그 레벨쯤 키웠을 페어리와 길드 연구
 export const GROW = (lv) => ({ fairy: [lv < 65 ? 1 : lv < 100 ? 2 : 3, Math.round(lv * 0.5)], lab: Math.round(lv / 8), pow: lv < 60 ? -1 : lv < 80 ? 1 : lv < 110 ? 2 : 3 });   // pow: 권능석 등급. 없으면 -1
-// 낄 각인석: 부를 때 rune=이름,이름 runelv=레벨을 적으면 열린 칸만큼 앞에서부터 낀다. 적지 않으면 없이 싸운다
+// 낄 각인석: 부를 때 rune=1,5 runelv=레벨을 적으면(번호는 그 계열의 몇째 돌인지. js/runes.js에 적힌 순서이고 1~4가 스킬, 5~8이 효과) 열린 칸만큼 앞에서부터 낀다. 적지 않으면 없이 싸운다
 const RN = (process.argv.find(x => x.startsWith('rune=')) || '').slice(5).split(',').filter(Boolean), RL = +(process.argv.find(x => x.startsWith('runelv=')) || 'runelv=3').slice(7);
-function rune(s) { const on = D.RUNE.at.map((v, i) => s.lv >= v && RN[i] || null); s.rune = { own: Object.fromEntries(on.filter(Boolean).map(id => [id, [RL, 0]])), on, dust: 0, seen: 4 }; for (const id of on) if (id && D.RUNES[id].skill) { const [a, z] = D.slotsFor(D.runeSkill(id)), i = s.bar.findIndex((v, k) => !v && k >= a && k < z); s.bar[i < 0 ? z - 1 : i] = D.runeKey(id); } return s; }   // 칸이 가득하면 맨 뒤의 것을 내린다
+function rune(s) { const on = D.RUNE.at.map((v, i) => s.lv >= v && D.runesOf(s.cls)[RN[i] - 1] || null); s.rune = { own: Object.fromEntries(on.filter(Boolean).map(id => [id, [RL, 0]])), on, dust: 0, seen: 4, swap: [] }; for (const id of on) if (id && D.RUNES[id].skill) { const [a, z] = D.slotsFor(D.runeSkill(id)), i = s.bar.findIndex((v, k) => !v && k >= a && k < z); s.bar[i < 0 ? z - 1 : i] = D.runeKey(id); } return s; }   // 칸이 가득하면 맨 뒤의 것을 내린다
 export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } = {}) {
   const c = D.CLASSES[cls], a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y); for (const k in c.rec) a[k] = Math.floor((lv - 1) * D.POINTS_PER_LV * c.rec[k] / sum);
   const tier = D.TIER_LV.filter(l => lv >= l).length - 1, sk = {}; let sp = lv + D.SP_JOB * tier;   // 처음부터 배운 스킬 하나까지 센 포인트

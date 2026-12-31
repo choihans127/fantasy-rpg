@@ -1,9 +1,9 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, traitOf, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNES, newRune, runeKey, PAINT, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, traitOf, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, RUNES, newRune, runeKey, PAINT, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
-import { wornSkills, wornMods, rollRune, giveRune, runeSlots, runeLv, runeChance } from './rune.js';
+import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance } from './rune.js';
 import { codexMods, countKill, count } from './codex.js';
 import { fxTime, fallOf } from './fx.js';
 import { FIELDS } from './save.js';
@@ -203,10 +203,16 @@ export function wearRune(id, i) {
   if (id && RUNES[id].skill && at < 0) { applySkills(); G.mute = G.mute.filter(x => x !== runeKey(id)); const gone = G.bar.findIndex((v, k) => v && !skillMap[v] && slotsFor(skillMap[runeKey(id)])[0] <= k && k < slotsFor(skillMap[runeKey(id)])[1]); if (gone >= 0) G.bar[gone] = runeKey(id); else equip(runeKey(id)); }   // 빠지는 각인 스킬이 있으면 그 자리를 물려받는다
   reruned(); return true;
 }
+// 예전 돌에서 바뀐 돌 a를 b와 맞바꾼다(돌마다 한 번). 끼고 있었으면 스킬 칸도 b가 물려받는다
+export function tradePlace(a, b) {
+  if (G.party || !swapRune(G, a, b)) return false; applySkills(); const at = G.bar.indexOf(runeKey(a)), k = runeKey(b);
+  if (G.rune.on.includes(b) && RUNES[b].skill && !G.bar.includes(k)) { const [x, z] = slotsFor(skillMap[k]); if (at >= x && at < z && !skillMap[runeKey(a)]) G.bar[at] = k; else equip(k); }
+  reruned(); return true;
+}
 export function runeMight(on) { const was = G.rune.on; G.rune.on = on; applySkills(); try { return might(); } finally { G.rune.on = was; applySkills(); } }   // 이렇게 끼면 전투력이 얼마인지
 // 무작위 각인석 n개를 화면의 캐릭터가 받는다. 뽑은 id들을 돌려준다. quiet: 알림은 부르는 쪽이 띄운다
 export function gainRunes(n = 1, quiet = false) {
-  const ids = Array.from({ length: n }, rollRune); front(() => { for (const id of ids) giveRune(G, id); if (!quiet) emit('rune', { ids }); emit('hud'); }); return ids;
+  const ids = []; front(() => { for (let i = 0; i < n; i++) ids.push(rollRune(G)); for (const id of ids) giveRune(G, id); if (!quiet) emit('rune', { ids }); emit('hud'); }); return ids;
 }
 /* ----- 길드 연구 ----- */
 function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods(), ...featMods(), ...titleMods(G.title)]) G.hero.mods.push({ src: 'lab', ...m }); }
@@ -604,7 +610,7 @@ function heroHit(m) {
   h.hp -= d; if (m.tr && d > 0) ail(m, note);
   if (d > 0) { note('-' + d, '#ff6a5a'); G.shake = Math.max(G.shake, 0.12); }
   if (h.hp <= 0 && !(h.reviveT > 0) && stat('revive') > 0) {   // 각인 효과: 쓰러지지 않고 버틴다
-    h.hp = stat('hp') * stat('revive'); h.reviveT = RUNES.ember.cd; h.ven = 0; show('꺼지지 않는 불씨', h, { r: 1.6, follow: true }); call(h, '되살아남', '#ffb45a'); return;
+    h.hp = stat('hp') * stat('revive'); h.reviveT = RUNE.revive; h.ven = 0; show('꺼지지 않는 불씨', h, { r: 1.6, follow: true }); call(h, '되살아남', '#ffb45a'); return;
   }
   if (h.hp <= 0) {
     h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.ward = 0; h.rockT = 0; h.stealth = 0; h.gift = 0; h.aim = null; G.pets = []; G.combo = null; dropMods('buff');
@@ -659,7 +665,7 @@ export function cast(id) {
   const big = bigHit(s); if (big && trait().counter) f.mul *= 1 + trait().counter * h.gift;
   const blood = bloodFor(f); if (blood) f.mul *= 1 + f.bloodUp;
   const col = f.col || jobInfo().fx, reach = Math.max(stat('range') * 1.25, 1.6);
-  if (f.type === 'heal') mend(f.pct);
+  if (f.type === 'heal') { mend(f.pct); if (s.rune) show(s.name, h, { r: 1.4, follow: true }); }
   else if (f.type === 'buff') { if (f.song) for (const k in BUFF_KEYS) if (f[k]) f[k] *= 1 + stat('song'); addBuff(s.name, f.dur, f); help(() => addBuff(s.name, f.dur, { song: f.song, ...Object.fromEntries(Object.keys(BUFF_KEYS).map(k => [k, (f[k] || 0) * PARTY_SHARE])) }, h)); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; if (f.pct) mend(f.pct); burst(h, f, col); }
   else if (f.type === 'shield') { const own = shieldOf(f), give = f.by && own * PARTY_SHARE; h.shield = own; h.shieldT = f.dur; help(() => { const q = G.hero; q.shield = Math.max(q.shield, give || stat('hp') * f.pct * PARTY_SHARE); q.shieldT = f.dur; }); show(s.name, h, { r: 1.4, col, follow: true }); }
@@ -675,7 +681,7 @@ export function cast(id) {
     else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); if (f.pull) pullIn(p, f.pull); after(0.3, () => burst(p, f, col)); } if (f.petT) after(0.4, () => { const n = s.id[0] - 2; bring(s.name, 1, { pet: f.pet, side: -n, far: 0.8 + 0.8 * n, fly: 13, x: (h.x + p.x) / 2, y: (h.y + p.y) / 2, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
     face(t);
   }
-  if (hits) { h.hits = 0; G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: `${hits}연타!`, col: '#ffb060', big: true, a: 0, d: 0.9 }); }
+  if (hits) { h.hits = Math.floor(hits * stat('keep')); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: `${hits}연타!`, col: '#ffb060', big: true, a: 0, d: 0.9 }); }
   if (big) release();
   if (blood) { h.hp -= blood; G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 30, s: '-' + Math.round(blood), col: '#ff5a5a', a: 0, d: 0.7 }); }
   if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });

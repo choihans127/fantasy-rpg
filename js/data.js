@@ -25,6 +25,7 @@
 // skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / bonus 전직 즉시 받는 능력치
 // first 1차 전직(갈래 없음) / jobs 2차 전직의 두 갈래 / next 3차부터 이어지는 전직(갈래 없음). 전직 레벨은 TIER_LV
 import { JOBS } from './jobs/index.js';
+import { RUNES } from './runes.js';
 export const CLASSES = {
   warrior: {
     name: '전사', role: '근접 · 방어', desc: '높은 체력과 방어력으로 적 한가운데서 버티며 싸운다.',
@@ -484,7 +485,7 @@ export const BUFF_SHORT = {
   '힘의 주문서': '공격', '수호의 주문서': '방어',
   전투함성: '함성', '숨 고르기': '호흡', '수호의 방패': '방패', '무쇠 파동': '무쇠', '무너지는 성벽': '성벽', 광폭화: '광폭', 은신: '은신',
   '마력 보호막': '마력', '해골 소환': '해골', 치유: '치유', 축복: '축복', '수련의 기도': '기도', '빛의 장막': '장막',
-  '돌 심장': '돌심', '전쟁의 낙인': '낙인', '생명의 샘': '생명',
+  ...Object.fromEntries(Object.values(RUNES).filter(R => R.buff).map(R => [R.name, R.buff])),   // 각인 스킬
 };
 export const buffName = (name) => BUFF_SHORT[name] || name.slice(0, 2);
 export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 4칸은 버프)
@@ -535,7 +536,7 @@ function plusText(u, f) {
   if (u.burst) return `연타 하나마다 +${p(u.burst)}%`;
   if (u.crit) return `치명타 확률 +${p(u.crit)}%`;
   if (u.ls) return f.ls ? `체력 흡수 +${p(u.ls)}%` : `준 피해의 ${p(u.ls)}%만큼 체력 회복`;
-  if (u.pct) return `체력 회복 +${p(u.pct)}%`;
+  if (u.pct) return `${f.type === 'shield' ? '보호막' : '체력 회복'} +${p(u.pct)}%`;
   return '';
 }
 export function passiveMods(cls, job, sk, tier) {   // 전직 보너스와 배운 패시브를 능력치 수정 목록으로
@@ -711,7 +712,7 @@ export function derive(cls, lv, a, job, tier) {
     def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + manaOf(cls).wis * a.wis, range: b.range, spd: b.spd,
     regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, link: 0, paint: 0, song: 0,   // 패시브로 올리는 수치
-    giant: 0, echo: 0, blast: 0, revive: 0,   // 각인석(RUNES)으로만 오르는 수치
+    giant: 0, echo: 0, blast: 0, revive: 0, keep: 0,   // 각인석(RUNES)으로만 오르는 수치
   };
 }
 
@@ -1009,7 +1010,7 @@ export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으
 export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
-export const MIGHT = { k: 6, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
+export const MIGHT = { k: 6, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
@@ -1327,44 +1328,28 @@ export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날
 // 능력치 없이 겉모습만 바꾸는 옷. 얻은 의상은 모든 캐릭터가 함께 쓰고(js/fit.js), 입는 것은 캐릭터마다 고른다(G.fit)
 // who: 2차 갈래마다의 이름. 그림은 tools/sprites/outfits.mjs(fit-의상-직업-갈래). price: 상점 값(G). 값이 없는 것은 js/fit.js의 GOAL을 채우면 얻는다
 export const FITS = {
-  white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '하얀 해골', 'cleric:0': '천사', 'cleric:1': '빛의 성기사' } },
-  black: { name: '블랙', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤의 왕관', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양' } },
-  hanbok: { name: '한복', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포' } },
-  suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '밤의 귀족', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도' } },
-  love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사' } },
+  white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '하얀 해골', 'cleric:0': '천사', 'cleric:1': '빛의 성기사', 'fighter:0': '백호 도복', 'fighter:1': '구름 신선', 'painter:0': '흰 꽃의 화가', 'painter:1': '두루미', 'bard:0': '은빛 군악대장', 'bard:1': '달빛 나비' } },
+  black: { name: '블랙', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤의 왕관', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양', 'fighter:0': '검은 표범', 'fighter:1': '검은 용의 도사', 'painter:0': '검은 장미', 'painter:1': '먹구름 갓', 'bard:0': '밤의 록 스타', 'bard:1': '검은 나비' } },
+  hanbok: { name: '한복', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포', 'fighter:0': '택견꾼', 'fighter:1': '연꽃 도인', 'painter:0': '전모 쓴 아씨', 'painter:1': '정자관 화원', 'bard:0': '상모꾼', 'bard:1': '소리꾼' } },
+  suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '밤의 귀족', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도', 'fighter:0': '걷어 올린 소매', 'fighter:1': '긴 예복과 안경', 'painter:0': '챙 넓은 모자', 'painter:1': '목도리와 긴 코트', 'bard:0': '재즈 밴드', 'bard:1': '연주회 드레스' } },
+  love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사', 'fighter:0': '챔피언', 'fighter:1': '솜사탕 도사', 'painter:0': '장미 꽃다발', 'painter:1': '연애편지 배달부', 'bard:0': '세레나데', 'bard:1': '사탕 요정' } },
 };
 const FIT_JOB = { warrior: 1 };   // 2차 전직 전에 입는 갈래의 옷. 적지 않으면 0. 드는 무기가 같은 쪽으로 고른다
 export const fitJob = (s) => `${s.cls}:${s.job >= 0 ? s.job : FIT_JOB[s.cls] || 0}`;
 
 /* ===== 각인석 =====
-   끼우면 스킬이나 특별한 효과가 생기는 돌. 모든 직업이 같은 돌을 쓰고, 캐릭터마다 따로 모은다. 규칙은 js/rune.js
-   skill이 있으면 각인 스킬: CLASSES의 스킬과 같은 모양이고 스킬 칸에 들어간다. 각인석 레벨이 스킬 레벨이라 3·5레벨에 up이 열린다
-   없으면 각인 효과: mods [능력치, 방식, 1레벨의 값, 레벨마다 더하는 값]. text의 {0}은 mods의 첫째 값(%)
-   이름은 js/icons.js의 아이콘 이름, 각인 스킬은 js/fx.js의 모양 이름으로도 쓴다. 저장에 id가 남으니 id는 바꾸지 않는다 */
+   끼우면 스킬이나 특별한 효과가 생기는 돌. 직업 계열마다 8종이 따로 있고 캐릭터마다 모은다. 돌의 자료는 js/runes.js, 규칙은 js/rune.js */
 export const RUNE = {
   at: [50, 70, 90, 110],           // 칸이 하나씩 열리는 레벨
   max: 5, need: (lv) => lv,        // 레벨 상한, lv에서 다음 레벨로 올릴 때 드는 같은 돌의 수(끝까지 모두 11개)
   trade: 3,                        // 원하는 각인석 하나로 바꾸는 데 드는 조각. 남는 돌 하나가 조각 하나가 되고, 칸이 열릴 때마다 이만큼 준다
+  revive: 120,                     // 되살아나는 효과가 다시 준비되는 시간(초)
   boss: { stage: 50, chance: 0.03, gap: 20 },   // 지역 보스: 이 단계부터, 내 레벨보다 gap 넘게 낮지 않으면 이 확률로 하나
 };
-export const RUNES = {
-  starfall: { name: '별무리 낙하', role: '넓은 범위', skill: { cd: 20, mp: 22, desc: '별무리가 {n}번 쏟아져 범위 안의 적에게 {mul}% 피해씩', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.6, n: 5, gap: 0.3, col: '#ffe08a' }, up: [{ r: 0.4 }, { n: 2 }] } },
-  abyss: { name: '심연의 창', role: '강적 하나', skill: { cd: 18, mp: 22, desc: '적 하나를 꿰뚫어 {mul}% 피해', fx: { type: 'hit', mul: 24, col: '#a07aff' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
-  stasis: { name: '얼어붙은 시간', role: '제압', skill: { cd: 20, mp: 22, desc: '주변 모든 적에게 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'self', r: 3, mul: 12, stun: 2.5, col: '#9ae4ff' }, up: [{ slow: 4 }, { stun: 1 }] } },
-  vines: { name: '굶주린 덩굴', role: '지속 피해 · 흡수', skill: { cd: 18, mp: 22, desc: '덩굴이 솟아 {mul}% 피해, {dotT}초 동안 초당 {dot}%. 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 8, dot: 1.8, dotT: 6, ls: 0.06, col: '#7ccf5a' }, up: [{ dotT: 2 }, { slow: 4 }] } },
-  stone: { name: '돌 심장', role: '보호막', skill: { cd: 20, mp: 16, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, col: '#d8b88a' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
-  brand: { name: '전쟁의 낙인', role: '공격 강화', skill: { cd: 30, mp: 18, desc: '{dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 12, atk: 0.2, aspd: 0.08, col: '#ff8a5a' }, up: [{ dur: 3 }, { crit: 0.05 }] } },
-  spring: { name: '생명의 샘', role: '회복', skill: { cd: 22, mp: 18, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.26 }, up: [{ guard: 0.2, guardT: 8 }, { pct: 0.1 }] } },
-  glass: { name: '유리 칼날', role: '공격 대신 체력', text: '공격력 {0}% 증가. 대신 최대 체력 10% 감소', mods: [['atk', 'pct', 0.14, 0.04], ['hp', 'pct', -0.1, 0]] },
-  oath: { name: '강철 서약', role: '방어 대신 공격', text: '방어력 {0}%, 최대 체력 {1}% 증가. 대신 공격력 10% 감소', mods: [['def', 'pct', 0.15, 0.04], ['hp', 'pct', 0.1, 0.03], ['atk', 'pct', -0.1, 0]] },
-  echo: { name: '메아리', role: '스킬 연발', text: '공격 스킬을 쓰면 {0}% 확률로 바로 다시 쓸 수 있음', mods: [['echo', 'flat', 0.12, 0.03]] },
-  giant: { name: '거인 사냥꾼', role: '보스', text: '두목과 보스에게 주는 피해 {0}% 증가', mods: [['giant', 'flat', 0.12, 0.03]] },
-  chain: { name: '연쇄 폭발', role: '무리 사냥', text: '적을 쓰러뜨리면 터져서 주변에 {0}% 피해', mods: [['blast', 'flat', 0.8, 0.2]] },
-  ember: { name: '꺼지지 않는 불씨', role: '생존', text: '쓰러질 피해를 받으면 버티고 최대 체력의 {0}%로 되살아남(120초마다)', cd: 120, mods: [['revive', 'flat', 0.3, 0.1]] },
-  stream: { name: '맑은 물길', role: '마나 · 재사용', text: '최대 마나 {0}%, 마나 회복 {1}% 증가, 재사용 시간 {2}% 감소', mods: [['mp', 'pct', 0.1, 0.03], ['mpr', 'pct', 0.15, 0.05], ['cdr', 'flat', 0.04, 0.01]] },
-};
-export const newRune = () => ({ own: {}, on: RUNE.at.map(() => null), dust: 0, seen: 0 });   // own: id → [레벨, 남는 돌], on: 칸마다 낀 id, dust: 조각, seen: 조각을 준 칸 수
+export { RUNES };
+export const runesOf = (cls) => Object.keys(RUNES).filter(id => RUNES[id].cls === cls);   // 이 계열이 모으고 낄 수 있는 각인석
+export const newRune = () => ({ own: {}, on: RUNE.at.map(() => null), dust: 0, seen: 0, swap: [] });   // own: id → [레벨, 남는 돌], on: 칸마다 낀 id, dust: 조각, seen: 조각을 준 칸 수, swap: 모든 직업이 같은 돌을 쓰던 때의 돌에서 바뀌어, 한 번 다른 돌과 맞바꿀 수 있는 것
 export const runeKey = (id) => 'x:' + id;   // 각인 스킬의 스킬 id
 export const runeSkill = (id, lv = 1) => RUNES[id].skill && { ...RUNES[id].skill, name: RUNES[id].name, id: runeKey(id), kind: 'a', rune: id, rank: lv, prev: null };
 export const runeMods = (id, lv) => (RUNES[id].mods || []).map(([stat, kind, v, up]) => ({ stat, kind, value: Math.round((v + up * (lv - 1)) * 1000) / 1000 }));
-export const runeText = (id, lv) => { const s = runeSkill(id, lv), m = runeMods(id, lv); return s ? describe(s, lv) : RUNES[id].text.replace(/\{(\d)\}/g, (_, i) => Math.round(m[i].value * 1000) / 10); };
+export const runeText = (id, lv) => { const s = runeSkill(id, lv), m = runeMods(id, lv); return s ? describe(s, lv) : RUNES[id].text.replace(/\{(\d)\}/g, (_, i) => Math.abs(Math.round(m[i].value * 1000) / 10)); };
