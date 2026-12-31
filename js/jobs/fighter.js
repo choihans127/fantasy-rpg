@@ -33,11 +33,11 @@ export default {
         { name: '빈틈 읽기', lv: 30, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
       ] },
     jobs: [
-      { name: '권사', role: '연타 · 일격', desc: '숨 쉴 틈 없는 주먹으로 연타를 쌓고, 산을 울리는 한 방으로 터뜨린다.', pal: { h: '#8a2a2a', c: '#c03a34', d: '#6a1c20' }, fx: '#ff7a4a',
+      { name: '권사', role: '연타 · 일격', desc: '숨 쉼 없는 주먹으로 연타를 쌓고, 산을 울리는 한 방으로 터뜨린다.', pal: { h: '#8a2a2a', c: '#c03a34', d: '#6a1c20' }, fx: '#ff7a4a',
         grow: { hp: 1.04, mp: 1.5 },
         bonus: [['atk', 'pct', 0.03], ['hp', 'pct', 0.1]],
         skills: [
-          { name: '쉴 틈 없는 주먹', lv: 50, cd: 7, mp: 18, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.54, n: 6 }, up: [{ n: 1 }, { crit: 0.15 }] },
+          { name: '쉼 없는 주먹', lv: 50, cd: 7, mp: 18, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.54, n: 6 }, up: [{ n: 1 }, { crit: 0.15 }] },
           { name: '산 울리기', lv: 56, cd: 9, mp: 24, desc: '{mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'hit', mul: 2.8, burst: 0.06 }, up: [{ stun: 1 }, { burst: 0.02 }] },
           { name: '타오르는 투지', lv: 64, cd: 24, mp: 28, desc: '{dur}초 동안 공격력 {atk}%, 치명타 확률 {crit}% 상승', fx: { type: 'buff', dur: 12, atk: 0.16, crit: 0.1 }, up: [{ dur: 3 }, { ls: 0.03 }] },
         ],
@@ -51,7 +51,7 @@ export default {
           skills: [
             { name: '성큼 딛기', lv: 80, cd: 11, mp: 20, desc: '적에게 뛰어들어 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 3.4, stun: 1 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
             { name: '소나기 주먹', lv: 88, cd: 12, mp: 26, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.6, n: 7 }, up: [{ n: 1 }, { crit: 0.15 }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '산을 여는 주먹', lv: 98, cd: 14, mp: 34, desc: '대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 2.9, burst: 0.04 }, up: [{ r: 0.4 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
+            { name: '산 가르기', lv: 98, cd: 14, mp: 34, desc: '대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 2.9, burst: 0.04 }, up: [{ r: 0.4 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
           ],
           passives: [
             { name: '갈라진 바위', lv: 80, mods: [['cdmg', 'flat', 0.04]] },
@@ -63,7 +63,7 @@ export default {
           skills: [
             { name: '우레 딛기', lv: 120, cd: 11, mp: 28, desc: '적에게 뛰어들어 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.5, stun: 1 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
             { name: '천 번의 파도', lv: 128, cd: 12, mp: 34, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.7, n: 8 }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '하늘을 멈춘 주먹', lv: 140, cd: 14, mp: 44, desc: '대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.6, burst: 0.04 }, up: [{ r: 0.4 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
+            { name: '하늘 멈추기', lv: 140, cd: 14, mp: 44, desc: '대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.6, burst: 0.04 }, up: [{ r: 0.4 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
           ],
           passives: [
             { name: '왕의 주먹', lv: 120, mods: [['atk', 'pct', 0.03]] },
@@ -138,7 +138,7 @@ export default {
     // 구슬을 꿴 줄
     beads: (d, c = JADE, l = MINT) => { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, x = 12 + Math.cos(a) * 8, y = 11 + Math.sin(a) * 7.5; d.D(x, y, 1.7, i % 3 ? c : '#e0b040'); d.R(x - 1, y - 1, 1, 1, l); } d.R(11, 19, 2, 4, '#c0503a'); },
     // 이마에 두른 띠
-    sash: (d, c = '#e07a34', l = '#ffb870') => { d.R(3, 8, 15, 5, c); d.R(3, 8, 15, 1, l); d.D(18, 10, 2.4, c); d.L(18, 11, 21, 19, c, 2); d.L(17, 12, 15, 20, c, 2); d.R(8, 8, 5, 5, '#e0b040'); d.R(9, 9, 2, 2, '#fff0a0'); },
+    sash: (d, c = '#e07a34', l = '#ffb870') => { d.A(12, 10, 9, 0, 360, '#8a4220', 3, 5); d.A(12, 11, 9, 0, 180, c, 4, 6); d.A(12, 11, 9, 20, 160, l, 1, 6); d.D(12, 15, 2.6, '#e0b040'); d.R(11, 14, 2, 2, '#fff6c0'); d.L(3, 11, 1, 19, c, 2); d.L(4, 12, 5, 21, c, 2); },
     // 깃이 겹친 도복
     dobok: (d, c = '#e8dcc8', l = '#ffffff') => { d.M(['.mmmm..mmmm.', 'mmlmmmmmmmmm', 'mlmmkmmkmmmm', 'mlmmmkkmmmmm', 'mm.mmkmmm.mm', '...mlkmmm...', '...mlmmmm...', '...bbbbbb...', '...mbbmmm...', '..mmlbmmmm..', '..mlmbmmmm..', '..mmmm.mmm..'], 6, 6, { m: c, l, k: '#c0602a', b: '#c0602a' }); },
   },
@@ -147,11 +147,11 @@ export default {
     굳은살: ['#5a3a30', ['fist']], 잔걸음: ['#3a4a34', ['speed', '#b0e08a'], ['boot']], 맷집: ['#5a2a34', ['heart']], '깊은 호흡': ['#24485a', ['swirl', '#8ad4e8'], ['drop', '#5ab4ff', '#d8f0ff', 1]],
     '두 손 밀치기': ['#7a3a1c', ['waves', ORANGE], ['palm']], '돌개바람 차기': ['#3a4a5a', ['swirl', '#c8e8f0'], ['kick']], 기합: ['#7a2a1c', ['flame'], ['stun']],
     '빠른 손놀림': ['#4a4424', ['speed', '#ffe07a'], ['punch']], '단단한 주먹': ['#4a4a58', ['knuckle']], '빈틈 읽기': ['#4a2a3a', ['eye', '#e07a34']],
-    '쉴 틈 없는 주먹': ['#7a2420', ['claws', '#ff9a5a'], ['punch']], '산 울리기': ['#5a2c20', ['crack', '#7a5030', '#ffb050'], ['fist']], '타오르는 투지': ['#6a1c1c', ['flame', '#ff5a3a', '#ffc060'], ['heart', '#ff8a4a', '#ffe0a0']],
+    '쉼 없는 주먹': ['#7a2420', ['claws', '#ff9a5a'], ['punch']], '산 울리기': ['#5a2c20', ['crack', '#7a5030', '#ffb050'], ['fist']], '타오르는 투지': ['#6a1c1c', ['flame', '#ff5a3a', '#ffc060'], ['heart', '#ff8a4a', '#ffe0a0']],
     '주먹의 길': ['#5a2a24', ['rays', '#ff9a5a'], ['fist']], '멈추지 않는 손': ['#5a3420', ['swirl', '#ff9a5a'], ['punch']], '맞아 본 몸': ['#5a2a2a', ['arm']],
-    '성큼 딛기': ['#6a2c1c', ['crack'], ['boot', '#b04a2a', '#ff9a6a']], '소나기 주먹': ['#4a2438', ['claws', '#ffb0a0'], ['fist']], '산을 여는 주먹': ['#7a1c14', ['rock'], ['punch']],
+    '성큼 딛기': ['#6a2c1c', ['crack'], ['boot', '#b04a2a', '#ff9a6a']], '소나기 주먹': ['#4a2438', ['claws', '#ffb0a0'], ['fist']], '산 가르기': ['#7a1c14', ['rock'], ['punch']],
     '갈라진 바위': ['#4a3428', ['crack']], '무거운 주먹': ['#3a3444', ['knuckle', '#8a7a90', '#d8c8e0']], '이어지는 걸음': ['#5a3a24', ['swirl', '#ffd060'], ['boot']],
-    '우레 딛기': ['#4a3a14', ['bolt'], ['boot', '#c08a2a', '#ffe07a']], '천 번의 파도': ['#6a4a14', ['waves', '#ffe08a'], ['punch', '#ffd890', '#fff4d0']], '하늘을 멈춘 주먹': ['#7a5a14', ['rays', '#fff0a0'], ['orb', '#ffb830'], ['fist']],
+    '우레 딛기': ['#4a3a14', ['bolt'], ['boot', '#c08a2a', '#ffe07a']], '천 번의 파도': ['#6a4a14', ['waves', '#ffe08a'], ['punch', '#ffd890', '#fff4d0']], '하늘 멈추기': ['#7a5a14', ['rays', '#fff0a0'], ['orb', '#ffb830'], ['fist']],
     '왕의 주먹': ['#5a4414', ['fist'], ['halo']], '꺼지지 않는 몸': ['#5a2414', ['flame'], ['heart']], '끝없는 연타': ['#5a4a1c', ['swirl', '#ffe07a'], ['fist']],
     '숨결 장풍': ['#1c4a48', ['waves', JADE], ['palm']], '기 돌리기': ['#1c5a44', ['swirl', '#7af0b0'], ['heart', '#5ad890', '#d8ffe8']], '맥 터뜨리기': ['#144a54', ['rays', JADE], ['orb', '#3ac0b0']],
     '기의 흐름': ['#1c3e48', ['swirl', JADE]], '맑은 숨': ['#244a44', ['plus']], '넓은 그릇': ['#1c3a54', ['orb', '#4a9ae0']],
