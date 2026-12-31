@@ -15,7 +15,7 @@ for (const [id, c] of Object.entries(CLASSES)) for (const branch of [0, 1]) {
   for (const L of [1, 5, 10, 20, 30, 40, 50, 60, 80, 100, 120, 121, 180, 240]) {
     const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
     for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
-    const s = derive(id, L, a), mods = passives(id, tierAt(L) >= FORK ? branch : -1, L), m = monStat(L);
+    const s = derive(id, L, a, branch, tierAt(L)), mods = passives(id, tierAt(L) >= FORK ? branch : -1, L), m = monStat(L);
     m.hp *= lapPow(L); m.atk *= lapPow(L);
     for (const k in s) { let flat = 0, pct = 0; for (const x of mods) if (x.stat === k) { if (x.kind === 'flat') flat += x.value; else pct += x.value; } s[k] = (s[k] + flat) * (1 + pct); }
     const kill = Math.ceil(m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, 40 + L * 2)), live = Math.ceil(s.hp / red(m.atk, s.def, 30 + L * 2) / (1 - s.dodge));
