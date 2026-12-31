@@ -156,3 +156,6 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .detail{width:204px;flex:none;position:sticky;top:0;background:var(--ink);border:2px solid var(--line);padding:11px;display:flex;flex-direction:column;gap:9px;line-height:1.5}
 .detail b{font-weight:normal;font-size:15px;color:var(--gold)} .detail small{color:var(--dim);font-size:11px} .detail .next{color:var(--xp)}
 .detail button{min-height:42px;padding:6px} .detail .main:not(:disabled){border-color:var(--gold);color:var(--gold)}
+/* 홈 화면에 설치해 열면 이미 전체 화면이라 버튼이 필요 없다 (누르면 브라우저 안내창이 뜬다) */
+@media (display-mode:fullscreen){html:not(:fullscreen) .fsBtn{display:none}}
+@media (display-mode:standalone){.fsBtn{display:none}}
