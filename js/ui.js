@@ -20,8 +20,13 @@ const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab'], Skill: ['Skill'
 const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Skill: () => skillPane(), Trial: () => trialPane(), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
-let toastT = 0;
-export function toast(msg, sec = 2.2) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000); }
+let toastT = 0, holdT = 0;
+// hold: 놓치면 안 되는 알림. 떠 있는 동안 뒤이은 알림은 끝날 때까지 기다린다
+export function toast(msg, sec = 2.2, hold = false) {
+  const left = holdT - performance.now(); if (left > 0) return void setTimeout(() => toast(msg, sec, hold), left + 50);
+  if (hold) holdT = performance.now() + sec * 1000;
+  $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000);
+}
 
 let tipT = 0;   // 스킬이나 물약을 못 쓴 이유. 화면 아래에 잠깐 보인다
 function tip(msg) { if (!msg) return; $('tip').textContent = msg; $('tip').hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { $('tip').hidden = true; }, 1500); }

@@ -21,7 +21,7 @@ export function startRaid(lv) {
   save(G);
   const list = [], ids = []; crew().forEach((s, i) => { if (s && s.lv >= RAID.lv) { list.push(s); ids.push(i); } });
   if (!ids.includes(slotNow())) return false;   // 플레이 중인 캐릭터도 레벨이 되어야 한다
-  if (G.run) leaveRun();   // 탑이나 요일 던전에 있으면 나온다. 자동으로 돌던 던전은 횟수를 쓰지 않은 채 레이드가 끝난 뒤 이어진다
+  if (G.run) leaveRun();   // 탑이나 요일 던전에 있으면 나온다. 뒤에서 돌던 자동 진행은 멈췄다가 레이드가 끝난 뒤 이어진다
   return enterRun({ ...raidSpec(lv), party: { list, home: ids.indexOf(slotNow()) }, clear: () => won(lv, ids), fail: (why) => emit('raidEnd', { why }) });
 }
 // 칸 i의 캐릭터에게 준다. 쉬는 캐릭터는 저장에 바로 넣는다

@@ -9,7 +9,7 @@ const GRASS = 0, GRASS2 = 1, DIRT = 2, STONE = 3, WATER = 4, VOID = 9;   // VOID
 
 function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
-export function makeWorld(region, seed) {
+export function makeWorld(region, seed, blind) {   // blind: 화면에 보이지 않는 곳이라 바닥을 칠하지 않는다
   const r = rng(seed * 7919 + 13), G = 7, coarse = [];
   for (let i = 0; i <= G * G + G; i++) coarse.push(r());
   const noise = (x, y) => {
@@ -45,6 +45,7 @@ export function makeWorld(region, seed) {
   const dr = rng(seed * 31 + 7); for (const o of objs) if (o.v === undefined) o.v = o.k === 'tree' ? dr() * 3 | 0 : 3 + (dr() * 2 | 0);
   for (let i = 0; i < N * N; i++) if (tiles[i] < 2 && !solid[i] && dr() < 0.05) objs.push({ x: i % N + 0.2 + dr() * 0.6, y: (i / N | 0) + 0.2 + dr() * 0.6, k: 'deco', v: 5 + (dr() * 3 | 0) });
   const w = { region, art: 'map:' + (region.art ?? REGIONS.indexOf(region)), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
+  if (blind) return w;
   w.tree = tree(region.leaf); w.rock = rock(region.stone);
   w.img = paintGround(w, N, TW, TH, r);
   return w;
