@@ -64,7 +64,7 @@ export function render() {
       shadow(x, y, 10 * sc);
       if (sc > 2 && m.x + m.y > h.x + h.y && Math.hypot(m.x - h.x, m.y - h.y) < 2.2) ctx.globalAlpha = 0.7;   // 큰 보스가 내 캐릭터를 가리면 비쳐 보이게
       const key = 'mon:' + m.art + (m.def2 ? ':boss' : m.boss ? ':mini' : ''), hi = topOf(key), fly = hi === null ? m.fly * sc : m.fly * 0.5, hitT = m.cdm - m.acd;   // 때린 직후와 기술 준비 중에는 공격 동작
-      draw(ctx, key, { back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 }, x, y - fly, m.flip, sc, m.tint); ctx.globalAlpha = 1;
+      draw(ctx, key, { lap: m.lap, back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 }, x, y - fly, m.flip, sc, m.tint); ctx.globalAlpha = 1;
       const top = y - (hi ?? (m.art === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
       ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
       ctx.fillStyle = m.boss ? '#f0c24b' : '#e0524a'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(0, Math.round(bw * m.hp / m.max)), 2);

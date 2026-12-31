@@ -13,9 +13,20 @@ const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율
 //   줄 순서: 6줄 = 앞(서기, 걷기, 공격), 뒤(서기, 걷기, 공격) / 4줄 = 앞(움직임, 공격), 뒤(움직임, 공격) / 1줄 = frame 번호 그대로
 export function registerSheet(key, img, info) { sheets[key] = { k: 0.5, ...info, img, looks: {} }; cache.clear(); }
-export const loadSheets = () => Promise.all(Object.entries(SHEETS).map(([key, info]) => new Promise(ok => {
-  const im = new Image(); im.onload = () => { registerSheet(key, im, info); ok(); }; im.onerror = ok; im.src = info.src;   // 못 받으면 코드로 그린 그림을 쓴다
-})));
+// 직업, 소환수, 물건 그림은 처음에 모두 받고, 몬스터와 지역 그림은 그 지역에 갈 때 받는다(지역이 많아 한꺼번에 받으면 느리고 메모리도 많이 쓴다)
+const lazy = (key) => /^(mon|map):/.test(key), waits = {}, failed = {};
+const loadSheet = (key) => sheets[key] ? Promise.resolve() : waits[key] ||= new Promise(ok => {
+  const im = new Image(), done = () => { delete waits[key]; ok(); };
+  im.onload = () => { registerSheet(key, im, SHEETS[key]); done(); }; im.onerror = () => { failed[key] = 1; done(); }; im.src = SHEETS[key].src;   // 못 받으면 코드로 그린 그림을 쓴다
+});
+export const loadSheets = () => Promise.all(Object.keys(SHEETS).filter(k => !lazy(k)).map(loadSheet));
+const coming = (key) => !sheets[key] && !!SHEETS[key] && !failed[key];   // 아직 받는 중인 그림
+// 이 지역들의 그림만 남긴다. 첫 지역을 먼저 받고 나머지는 이어서 미리 받는다. 첫 지역이 준비되면 끝나는 약속을 돌려준다
+export function useArt(...lists) {
+  const all = new Set(lists.flat()); for (const k in sheets) if (lazy(k) && !all.has(k)) delete sheets[k];
+  for (const k in failed) if (all.has(k)) delete failed[k];
+  const get = (l) => Promise.all(l.filter(k => SHEETS[k]).map(loadSheet)), first = get(lists[0]); first.then(() => lists.slice(1).forEach(get)); return first;
+}
 const FPS = { idle: 5, walk: 12, move: 7 }, TINT = '#c800c8', EDGE = 22 << 16 | 15 << 8 | 30;
 const sheetOf = (key) => { while (!sheets[key] && key.startsWith('hero:') && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, n => n - 1) : key.slice(0, key.lastIndexOf(':')); return sheets[key]; };
 // 착용한 무기 그림. 필요할 때 하나씩 받아 온다. 받는 동안에는 들고 있던 무기를 그대로 보여 준다
@@ -27,13 +38,18 @@ function armOf(key, n) {
   if (a.img.complete && a.img.naturalWidth) held[key] = a; return held[key] || null;
 }
 export const loadArm = (key, n) => { armOf(key, n); const a = arms[WEAPONS[key]?.[n]]; return a ? a.img.decode().catch(() => {}) : Promise.resolve(); };
-// 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림
-function look(sh, tint, flash) {
-  const id = (sh.tint ? tint : '') + (flash ? '!' : ''); if (!id) return sh.img;
+// 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림. lap: 한 바퀴 돌 때마다 그림 전체에 입히는 색(보스도 바뀐다). 밝고 어두운 정도는 그대로 두고 외곽선까지 물들인다
+function look(sh, tint, flash, lap = '') {
+  const id = (sh.tint ? tint : '') + (flash ? '!' : '') + lap; if (!id) return sh.img;
   if (!sh.looks[id]) {
     const c = mk(sh.img.width, sh.img.height), g = c.getContext('2d'); g.drawImage(sh.img, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height), p = d.data, to = sh.tint && tint ? ramp(tint) : [], map = new Map(ramp(TINT).map((v, i) => [v[0] << 16 | v[1] << 8 | v[2], to[i]]));
-    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const v = p[i] << 16 | p[i + 1] << 8 | p[i + 2], c2 = map.get(v), n = !flash ? c2 : v === EDGE ? null : (c2 || [p[i], p[i + 1], p[i + 2]]).map(q => q + (255 - q) * 0.7); if (n) { p[i] = n[0]; p[i + 1] = n[1]; p[i + 2] = n[2]; } }
+    const L = lap && ramp(lap), dye = (q) => { const l = Math.min(4.99, (q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11) / 255 * 5.4), i = l | 0, k = l - i; return q.map((v, j) => v * 0.3 + (L[i][j] * (1 - k) + L[i + 1][j] * k) * 0.7); }, memo = new Map();
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue; const v = p[i] << 16 | p[i + 1] << 8 | p[i + 2]; let n = memo.get(v);
+      if (n === undefined) { n = map.get(v) || null; if (lap) n = v === EDGE ? L[1] : dye(n || [p[i], p[i + 1], p[i + 2]]); if (flash) n = v === EDGE ? n : (n || [p[i], p[i + 1], p[i + 2]]).map(q => q + (255 - q) * 0.7); memo.set(v, n); }
+      if (n) { p[i] = n[0]; p[i + 1] = n[1]; p[i + 2] = n[2]; }
+    }
     g.putImageData(d, 0, 0); sh.looks[id] = c;
   }
   return sh.looks[id];
@@ -42,11 +58,11 @@ function look(sh, tint, flash) {
 function cell(sh, st, tint) {
   const R = sh.n.length; let row = 0, f = st.frame || 0;
   if (R > 1) { const atk = st.action === 'attack', half = R / 2, a = half === 3 ? (atk ? 2 : st.action === 'walk' ? 1 : 0) : atk ? 1 : 0; row = a + (st.back ? half : 0); const n = sh.n[row]; f = atk ? Math.min(n - 1, Math.floor((st.p ?? 0.5) * n)) : Math.floor((st.t || 0) * (half === 3 ? FPS[st.action] || 5 : FPS.move)) % n; }
-  return { img: look(sh, tint, st.flash), sx: f * sh.w, sy: row * sh.h, w: sh.w, h: sh.h, ax: sh.ax, ay: sh.ay, k: sh.k };
+  return { img: look(sh, tint, st.flash, st.lap), sx: f * sh.w, sy: row * sh.h, w: sh.w, h: sh.h, ax: sh.ax, ay: sh.ay, k: sh.k };
 }
 // 게임 속 머리 높이. 그림 파일이 없으면 null
 export const topOf = (key) => sheetOf(key)?.top ?? null;
-export const hasArt = (key) => !!sheetOf(key);
+export const hasArt = (key) => !!sheetOf(key) || coming(key);
 // 얼굴(face)이나 전신(full)을 캔버스에 꽉 차게 그린다
 // arm: 함께 그릴 무기 디자인 번호(직업 그림만)
 export function portrait(cv, key, part, arm) {
@@ -117,6 +133,7 @@ export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
     const a = st.arm === undefined ? null : armOf(key, st.arm); if (a) ctx.drawImage(a.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
     ctx.restore(); return;
   }
+  if (coming(key)) { if (lazy(key)) loadSheet(key); return; }   // 받는 동안에는 잠깐 비워 둔다
   const s = sprite(key, st, tint), w = s.img.width * scale, h = s.img.height * scale;
   if (flip) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(s.img, -s.ax * scale, y - s.ay * scale, w, h); ctx.restore(); }
   else ctx.drawImage(s.img, x - s.ax * scale, y - s.ay * scale, w, h);

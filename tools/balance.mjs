@@ -12,7 +12,7 @@ function passives(id, job, L) {
 for (const [id, c] of Object.entries(CLASSES)) for (const branch of [0, 1]) {
   console.log(`\n${c.name} → ${c.jobs[branch].name}  (레벨 = 스테이지, 추천 분배)`);
   console.log('    Lv  체력  공격  잡는타수 버티는타수 레벨업(마리)');
-  for (const L of [1, 5, 10, 20, 30, 40, 50, 60]) {
+  for (const L of [1, 5, 10, 20, 30, 40, 50, 60, 80, 100, 120, 180, 240]) {
     const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
     for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
     const s = derive(id, L, a), mods = passives(id, L >= JOB_LV ? branch : -1, L), m = monStat(L);
