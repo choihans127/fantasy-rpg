@@ -33,7 +33,7 @@ function as(p, fn) { if (!p || !G.party || p === cur) return fn(); const was = c
 export const each = (fn) => { if (!G.party) return fn(); for (const p of G.party) if (!p.hero.dead) as(p, fn); };
 const heroes = () => G.party ? G.party.map(p => p.hero).filter(h => !h.dead) : G.hero.dead ? [] : [G.hero];
 export const team = () => G.party ? G.party.map(p => p === cur ? G : p) : [G];   // 그리기용. 파티원 모두를 G와 같은 모양으로
-const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, stealth: 0, rock: 0, rockT: 0 });   // rock: 페어리의 바위 갑옷이 줄이는 피해, rockT: 남은 시간
+const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, stealth: 0, rock: 0, rockT: 0, dmg: 0 });   // rock: 페어리의 바위 갑옷이 줄이는 피해, rockT: 남은 시간, dmg: 레이드에서 준 피해의 합
 // list: 칸마다의 저장 내용(칸 번호 순서). home: 지금 플레이하는 캐릭터의 순서. 이 캐릭터만 G에서 그대로 가져온다
 function gather(list, home) {
   G.party = list.map((s, i) => ({ ...s, i, home: i === home })); cur = G.lead = G.party[home];
@@ -45,13 +45,18 @@ function gather(list, home) {
 }
 // 원래 캐릭터로 돌아온다. 레이드에서 쓴 물약과 주문서, 그동안 흐른 주문서 시간은 줄지 않는다
 function disband() {
-  if (!G.party) return; const home = G.party.find(p => p.home); if (home !== cur) swap(home);
+  if (!G.party) return; if (G.run) G.run.meter = meter(); const home = G.party.find(p => p.home); if (home !== cur) swap(home);
   G.party = G.lead = cur = null; G.bag = home.bagWas; G.scr = home.scrWas; G.pets = []; G.hero = freshHero(); applyGear(); applySkills(); applyLab(); applyScr(); refill(1);
 }
 // 조작할 캐릭터를 바꾼다. 놓아둔 캐릭터는 스스로 싸운다
 export function takeLead(i) {
   const p = G.party?.[i]; if (!p || p.hero.dead || p === G.lead) return false;
   swap(p); G.lead = p; G.joy.on = false; emit('hud'); return true;
+}
+// 레이드에서 저마다 준 피해. 소환수, 페어리, 지속 피해는 부린 캐릭터의 몫이다. t는 첫 타격부터 흐른 시간(초)
+export function meter() {
+  const R = G.run, t = R?.first ? Math.max(1, R.first - R.left) : 1, l = team().map((p, i) => ({ i, cls: p.cls, job: p.job, tier: p.tier, lv: p.lv, dmg: Math.round(p.hero.dmg) })), sum = l.reduce((a, p) => a + p.dmg, 0) || 1;
+  return { t: Math.round(t), rows: l.map(p => ({ ...p, dps: Math.round(p.dmg / t), part: p.dmg / sum })) };
 }
 const manual = () => !G.party || cur === G.lead;
 export const shoot = (o) => G.shots.push({ who: cur, ...o });
@@ -260,7 +265,7 @@ function loadStage(fresh) {
 /* ----- 사냥터 밖의 전투(탑, 던전) -----
    spec: { id, name 화면 제목, lv 몬스터 레벨, hp·atk 배율, region 지역, key 맵 구분, seed, mons 몬스터 종류, count 마릿수, boss 0 없음 / 1 두목 / 2 지역 보스 / BOSSES와 같은 모양의 객체, late 다 잡은 뒤에 보스가 나오는지,
            limit 제한 시간(초), lap 121레벨부터의 이름·색·세기를 붙일지, loot 처치할 때 골드와 경험치를 줄지, clear() 보상을 주고 이어질 spec이나 null을 돌려줌, fail(why) 'dead' 또는 'time',
-           party: { list, home } 여럿이 함께 싸울 때만(gather). 이때 clear와 fail은 파티가 흩어지고 원래 캐릭터로 돌아온 뒤에 부르고, clear의 결과는 쓰지 않는다 }
+           party: { list, home } 여럿이 함께 싸울 때만(gather). 이때 clear와 fail은 파티가 흩어지고 원래 캐릭터로 돌아온 뒤에 부르고, clear의 결과는 쓰지 않는다. 저마다 준 피해는 clear(R)와 fail(why, R)의 R.meter에 있다 }
    모두 잡으면(boss가 있으면 보스를 잡으면) clear, 쓰러지거나 시간이 다 되면 fail. G.stage는 그대로라 끝나면 원래 사냥터로 돌아간다 */
 const REST = 1.8;   // 끝내고 다음으로 넘어가기까지 쉬는 시간(초)
 export const foeLv = () => G.run ? G.run.lv : G.stage;   // 지금 싸우는 몬스터의 레벨
@@ -270,9 +275,9 @@ export const refill = (k) => { const h = G.hero; for (const s of ['hp', 'mp']) h
 function runCleared() { const R = G.run; R.wait = REST; G.zones = []; G.shots = []; G.mons.splice(0); G.hero.ven = 0; if (G.party) R.won = true; else R.next = R.clear(); }
 function updateRun(dt) {   // 단계가 바뀌었으면 true
   const R = G.run; if (!R) return false;
-  if (R.wait > 0) { R.wait -= dt; if (R.wait > 0) return false; if (G.party) { leaveRun(); if (R.won) R.clear(); else R.fail('dead'); return true; } if (!R.next || !enterRun(R.next)) leaveRun(); return true; }
+  if (R.wait > 0) { R.wait -= dt; if (R.wait > 0) return false; if (G.party) { leaveRun(); if (R.won) R.clear(R); else R.fail('dead', R); return true; } if (!R.next || !enterRun(R.next)) leaveRun(); return true; }
   R.left -= dt; if (R.left > 0) return false;
-  leaveRun(); R.fail('time'); return true;
+  leaveRun(); R.fail('time', R); return true;
 }
 /* ----- 뒤에서 도는 전투(자동 던전과 탑, js/auto.js) -----
    같은 규칙을 한 벌의 전투 상태로 한 번 더 돌린다. 도는 동안만 그 상태를 G에 갈아 끼우고 곧바로 되돌리니, 화면의 전투와 체력, 재사용 시간, 몬스터가 섞이지 않는다.
@@ -355,6 +360,7 @@ export function hurt(m, mul, o = {}) {
   if (m.hp <= 0 || !G.mons.includes(m)) return;   // 이미 쓰러졌거나 지난 단계의 몬스터
   const h = G.hero, crit = !o.tick && Math.random() < stat('crit') + (o.crit || 0);
   const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()) * Math.max(LV_GAP.min, 1 - lvGap() * LV_GAP.give), m.def, 40 + foeLv() * 2);
+  if (G.party) { h.dmg += Math.min(d, m.hp); G.run.first ||= G.run.left; }   // 남은 체력보다 넘치게 때린 만큼은 세지 않는다
   m.hp -= d; if (o.stun) m.stun = Math.max(m.stun, o.stun * (m.boss ? (G.party ? 0.2 : 0.5) : 1)); if (o.slow) m.slow = Math.max(m.slow, o.slow);   // 두목은 기절이 절반. 레이드에서는 넷이 번갈아 묶어 둘 수 없게 더 짧다
   if (o.taunt && G.party && !o.tick) { if (m.foc !== h) call(h, '도발', '#ffb45a'); m.foc = h; m.focT = m.tnt = G.time + o.taunt; }   // 도발: 마지막에 쓴 캐릭터를 노린다. 레이드에서만 뜻이 있다
   if (o.vuln && (m.vuln <= 0 || o.vuln >= m.vulnV)) { m.vuln = o.vulnT; m.vulnV = o.vuln; }
