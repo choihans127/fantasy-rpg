@@ -123,3 +123,9 @@
 /* 스킬 3·5레벨 추가 효과 */
 .rankUps{list-style:none;margin:0;padding:7px 0 0;border-top:1px solid #7d623366;display:grid;gap:4px;font-size:12px;line-height:1.4;color:var(--dim);word-break:keep-all}
 .rankUps li{display:flex;gap:6px} .rankUps b{flex:none;font-size:12px;color:inherit} .rankUps .on{color:var(--gold)}
+
+/* 연계: 이어 쓸 수 있는 스킬 칸은 금빛으로 빛나고, 스킬 설명에는 연계 조건을 적는다 */
+.sk.chain .ic{background:#fff0b8;animation:chain .5s ease-in-out infinite alternate} .sk.chain span{color:#ffd36a}
+@keyframes chain{from{filter:drop-shadow(0 0 1px #ffd36a)}to{filter:drop-shadow(0 0 7px #ffd36a) brightness(1.2)}}
+.buffs .lk{color:#ffd36a}
+.linkBox{padding-top:7px;border-top:1px solid #7d623366;display:grid;gap:3px;font-size:12px;line-height:1.4} .linkBox b{font-size:12px} .linkBox p{margin:0}

@@ -1,11 +1,11 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
+import { CLASSES, MONSTERS, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
 import { rollDrop, shopItem, power, sellPrice, itemMods } from './items.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
 export const G = {
   cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 }, potT: 0,
-  job: -1, sk: {}, sp: 0, bar: [],   // 전직 갈래(-1 전직 전), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸
+  job: -1, adv: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 2차 뒤로 전직한 횟수, 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
@@ -35,11 +35,11 @@ export function allocateRec() {   // 직업 추천 비율대로 남은 포인트
 /* ----- 스킬트리와 전직 ----- */
 let skillMap = {};   // 지금 직업으로 볼 수 있는 스킬 (id → 스킬)
 export const skillOf = (id) => skillMap[id];
-export const jobInfo = () => G.job >= 0 ? CLASSES[G.cls].jobs[G.job] : CLASSES[G.cls];
-export const canJob = () => G.job < 0 && G.lv >= JOB_LV;
+export const jobInfo = () => jobOf(G.cls, G.job, G.adv);
+export const canJob = () => G.job < 0 ? G.lv >= JOB_LV : G.lv >= NEXT_LV[G.adv];   // 다음 전직을 할 수 있는지. 더 없으면 false
 function applySkills() {
-  skillMap = Object.fromEntries(allSkills(G.cls, G.job).map(s => [s.id, s]));
-  dropMods('skill'); for (const m of passiveMods(G.cls, G.job, G.sk)) G.hero.mods.push({ src: 'skill', ...m });
+  skillMap = Object.fromEntries(allSkills(G.cls, G.job, G.adv).map(s => [s.id, s]));
+  dropMods('skill'); for (const m of passiveMods(G.cls, G.job, G.sk, G.adv)) G.hero.mods.push({ src: 'skill', ...m });
 }
 // 지금 못 배우는 이유. 배울 수 있으면 빈 문자열
 export function learnBlock(s) {
@@ -61,9 +61,9 @@ export function equip(id) {
   if (at >= 0) G.bar[at] = null; else if (free >= 0 && G.sk[id]) G.bar[free] = id; else return false;
   emit('hud'); return true;
 }
-export function chooseJob(j) {
-  if (!canJob() || !CLASSES[G.cls].jobs[j]) return false;
-  keepPools(() => { G.job = j; G.sp += SP_JOB; applySkills(); });
+export function chooseJob(j) {   // j: 2차에서 고른 갈래. 3차부터는 쓰지 않는다
+  if (!canJob() || (G.job < 0 && !CLASSES[G.cls].jobs[j])) return false;
+  keepPools(() => { if (G.job < 0) G.job = j; else G.adv++; G.sp += SP_JOB; applySkills(); });
   const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp'); h.swing = 0.25;
   G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 3, col: jobInfo().fx, fill: true, a: 0, d: 0.9 }); emit('job', { name: jobInfo().name }); return true;
 }
@@ -120,7 +120,7 @@ function addBuff(name, t, vals) {   // 같은 이름은 겹치지 않고 새로 
   for (const k of ['atk', 'def', 'crit', 'aspd', 'ls']) if (vals[k]) h.mods.push({ src: 'buff', tag: name, stat: k, kind: k === 'crit' || k === 'ls' ? 'flat' : 'pct', value: k === 'aspd' ? 1 / (1 + vals[k]) - 1 : vals[k] });
 }
 const after = (sec, fn) => G.timers.push({ t: sec, fn });   // 게임 시간으로 세는 예약. 단계가 바뀌면 사라진다
-function levelUps() { let n = 0; const was = G.lv; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (was < JOB_LV && canJob()) emit('jobReady'); return n; }
+function levelUps() { let n = 0; const was = canJob(); while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (!was && canJob()) emit('jobReady', { tier: G.job < 0 ? 2 : G.adv + 3 }); return n; }
 // 방어력 K만큼이면 피해가 절반. 방어를 아무리 쌓아도 0이 되지 않는다.
 const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 
@@ -235,7 +235,7 @@ function heroHit(m) {
   h.hp -= d;
   if (d > 0) { note('-' + d, '#ff6a5a'); G.shake = Math.max(G.shake, 0.12); }
   if (h.hp <= 0) {
-    h.hp = 0; h.dead = 2.5; h.buffs = []; h.shield = 0; h.stealth = 0; G.pets = []; dropMods('buff');
+    h.hp = 0; h.dead = 2.5; h.buffs = []; h.shield = 0; h.stealth = 0; G.pets = []; G.combo = null; dropMods('buff');
     if (G.hunt) { G.hunt = false; G.stage = Math.max(1, G.best - 1); } else G.stage = Math.max(1, G.stage - (G.boss ? 0 : 1));
     G.push = false; emit('dead');
   } else if (stat('thorns') > 0) hurt(m, stat('thorns'), { proc: true });
@@ -255,9 +255,24 @@ function blast(p, f, col) {
   G.fx.push({ t: 'ring', x: p.x, y: p.y, r: f.r, col, fill: true, a: 0, d: 0.45 }); G.shake = Math.max(G.shake, 0.3);
   for (const m of around(p, f.r)) hurt(m, f.mul, f);
 }
+/* ----- 연계: 앞 스킬을 쓰고 LINK_T초 안에 다음 스킬을 쓰면 link 효과가 붙는다. 사이에 다른 스킬을 써도 끊기지 않는다 ----- */
+const nextLink = (id) => Object.values(skillMap).find(s => s.link && s.prev === id);
+export const linked = (s) => !!s?.link && G.combo?.id === s.prev;
+// 자동 사냥에서 지금 쓸 액티브 순서. 연계 스킬은 순서가 맞을 때까지 아껴 두고, 연계에 쓸 마나를 남긴다
+function autoOrder() {
+  const h = G.hero, cd = (s) => G.cd[s.id] || 0, list = G.bar.map(skillOf).filter(Boolean).reverse(), on = (s) => s && list.includes(s) ? s : null;   // 뒤 칸부터 먼저 쓴다
+  const go = G.combo && on(nextLink(G.combo.id)), wait = go && cd(go) < G.combo.t ? go : null;
+  const ok = list.filter(s => {
+    if (s === wait || (s.link && on(skillMap[s.prev]))) return false;   // 연계 스킬은 앞 스킬부터 쓴다
+    if (wait && s.fx.type !== 'heal' && h.mp - s.mp < wait.mp) return false;
+    const b = on(nextLink(s.id)), c = b && on(nextLink(b.id)); if (!b) return true;
+    return !wait && cd(b) < LINK_T - 1 && (!c || cd(c) < LINK_T) && h.mp >= s.mp + b.mp;   // 끝까지 이어 쓸 수 있을 때 시작한다
+  });
+  return wait ? [wait, ...ok] : ok;
+}
 export function cast(id) {
   const s = skillMap[id], h = G.hero; if (!s || !G.sk[id] || h.dead || G.cd[id] > 0 || h.mp < s.mp) return false;
-  const f = { ...fxAt(s, G.sk[id]), skill: true, name: s.name }, t = target();
+  const link = linked(s), f = { ...fxAt(s, G.sk[id], link), skill: true, name: s.name }, t = target(); if (link) f.mul *= 1 + stat('link');
   const col = f.col || jobInfo().fx, reach = Math.max(stat('range') * 1.25, 1.6);
   if (f.type === 'heal') { const amt = stat('hp') * f.pct * stat('heal'); h.hp = Math.min(stat('hp'), h.hp + amt); G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.2, col: '#7ccf5a', fill: true, a: 0, d: 0.6 }, { t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 }); }
   else if (f.type === 'buff') { addBuff(s.name, f.dur, f); if (f.stealth) h.stealth = f.stealth; G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.5, col, fill: true, a: 0, d: 0.6 }); }
@@ -272,10 +287,13 @@ export function cast(id) {
     else if (f.type === 'trap') G.traps.push({ x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
     else if (f.type === 'proj') G.shots.push({ x: h.x, y: h.y, t, col, spd: 14, hit: () => hurt(t, f.mul, f) });
     else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, a: 0, d: 0.25 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
-    else if (f.type === 'aoe') { const p = { x: t.x, y: t.y }; if (f.proj) G.shots.push({ x: h.x, y: h.y, t: p, col, spd: 12, hit: () => burst(p, f, col) }); else { G.fx.push({ t: 'fall', x: p.x, y: p.y, col, a: 0, d: 0.3 }); after(0.3, () => burst(p, f, col)); } }
+    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) G.shots.push({ x: h.x, y: h.y, t: p, col, spd: 12, hit: () => burst(p, f, col) }); else { G.fx.push({ t: 'fall', x: p.x, y: p.y, col, a: 0, d: 0.3 }); after(0.3, () => burst(p, f, col)); } }
     face(t);
   }
   if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });
+  const n = link ? G.combo.n + 1 : 1;
+  if (link) G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }, { t: 'ring', x: h.x, y: h.y, r: 1.6 + n * 0.4, col: '#ffd36a', a: 0, d: 0.5 });
+  if (nextLink(id)) G.combo = { id, t: LINK_T, n }; else if (link) G.combo = null;
   G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= s.mp; h.swing = 0.25; emit('cast', { name: s.name }); return true;
 }
 
@@ -310,6 +328,7 @@ export function update(dt) {
   h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0;
   h.stealth = Math.max(0, h.stealth - dt); G.potT = Math.max(0, G.potT - dt);
   if (G.auto) { if (h.hp < stat('hp') * 0.35) useItem('hp'); if (h.mp < stat('mp') * 0.15) useItem('mp'); }   // 자동일 때는 물약도 알아서 마신다
+  if (G.combo && (G.combo.t -= dt) <= 0) G.combo = null;
   h.acd -= dt; h.swing = Math.max(0, h.swing - dt); G.gcd -= dt;
 
   const t = target(), range = stat('range'); let d = t ? dist(t, h) : 99; h.moving = false;
@@ -325,8 +344,8 @@ export function update(dt) {
     if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) G.shots.push({ x: h.x, y: h.y, t, col: jobInfo().fx, spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
   }
   if (G.auto && t && G.gcd <= 0) {
-    for (let i = G.bar.length - 1; i >= 0; i--) {   // 뒤 칸부터 먼저 쓴다
-      const s = skillMap[G.bar[i]]; if (!s) continue; const f = s.fx;
+    for (const s of autoOrder()) {
+      const f = s.fx;
       if (f.type === 'heal' && h.hp > stat('hp') * 0.6) continue;
       if (f.type === 'buff' && d > 5) continue;
       if (f.type === 'shield' && (d > 3 || h.shield > 0)) continue;

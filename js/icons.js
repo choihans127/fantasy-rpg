@@ -96,12 +96,20 @@ const ICONS = {
   철벽: ['#2c3448', ['wall']], 반격: ['#34304a', ['thorns'], ['shield', '#8a4a4a', '#e0a0a0']], 불굴: ['#5a2c1c', ['flame'], ['heart']],
   '피의 일격': ['#4a1018', ['sword', '#d84a50', '#ffc0c0'], ['drop', '#d02a3a', '#ff9a9a', 5, 6]], '대지 가르기': ['#4a2c18', ['crack'], ['axe']], 광폭화: ['#5a1410', ['flame', '#c8301a', '#ff7a2a'], ['rage']],
   분노: ['#6a1c14', ['fist'], ['stun']], '피의 갈증': ['#3a0c18', ['fangs'], ['drop', '#d02a3a', '#ff9a9a', 1, 6]], 난폭함: ['#5a2410', ['claws', '#ff6a3a']],
+  '방벽 돌진': ['#2c4a7a', ['speed', '#9ac4ff'], ['shield', '#5a88d0', '#c8e0ff']], '무쇠 파동': ['#34405a', ['ring', '#b8c4d4'], ['fist']], '성채의 심판': ['#283a6a', ['wall'], ['swordDown', '#9ac4ff']],
+  '성벽 체질': ['#3a4458', ['wall'], ['heart']], '되받는 방패': ['#2c3a5a', ['thorns', '#9ac4ff'], ['shield', '#6a7a9a', '#dfe8f4']], '전열 유지': ['#24406a', ['cycle', '#9ac4ff'], ['shield', '#4a7ac8', '#a8ccff']],
+  '상처 벌리기': ['#4a0c14', ['claws', '#ff4a4a'], ['drop', '#d02a3a', '#ff9a9a', 5, 6]], '피의 소용돌이': ['#5a1018', ['swirl', '#e03a3a', '#ffb0b0'], ['axe']], '붉은 종말': ['#3a0808', ['rays', '#ff5a3a'], ['skull', '#ffb0a0', '#ff2a2a']],
+  '끓는 피': ['#6a1410', ['flame', '#e0301a', '#ff9a5a'], ['drop']], '전장의 굶주림': ['#4a1a10', ['fangs'], ['axe']], '광란의 흐름': ['#5a1a14', ['cycle', '#ff6a4a'], ['fist']],
   // 도적
   급소찌르기: ['#5a1c2c', ['target'], ['dagger']], 연속베기: ['#24483a', ['claws', '#8ae07a']], 그림자걸음: ['#2a2444', ['speed', '#a88aff'], ['boot', '#4a3a6a', '#8a78b8']], 칼날폭풍: ['#1c4a44', ['swirl', '#8af0c8'], ['fan']],
   '예리한 감각': ['#3a4a1c', ['eye', '#7ab83a']], '단검 숙련': ['#3a3a24', ['dagger'], ['up']], '가벼운 발': ['#24504a', ['boot'], ['wing']], '재빠른 손': ['#3a4458', ['speed', '#b8d4ff'], ['fist']],
   '그림자 베기': ['#241a3a', ['slash', '#a06aff'], ['dagger', '#8a6ac8', '#e0c8ff']], 은신: ['#1c1a30', ['hood', '#4a4468', '#b8a8ff']], '천 개의 칼날': ['#3a1c4a', ['rays', '#d08aff'], ['fan']],
   '치명적인 급소': ['#5a1420', ['target'], ['skull', '#ece4d0', '#ff4a4a']], '독 바른 칼': ['#1c3a1c', ['dagger', '#7ac86a', '#d8ffb0'], ['poison']], '암살 본능': ['#3a1430', ['eye', '#d03a5a']],
   '강철 화살': ['#3a4a2c', ['arrow']], '폭발 덫': ['#4a3018', ['trap']], 화살비: ['#24403a', ['rain']], '활 숙련': ['#3a4424', ['bow'], ['up']], '매의 눈': ['#4a3c14', ['eye', '#e0a020']], 속사: ['#2c4a30', ['arrow', STEEL, 2, -2], ['arrow', STEEL, -4, 2]],
+  '어둠 찌르기': ['#1c1438', ['speed', '#a06aff'], ['dagger', '#8a6ac8', '#e0c8ff']], '그믐 난무': ['#2a1444', ['claws', '#b07aff'], ['dagger']], '달을 삼킨 칼': ['#14142c', ['orb', '#e0d8a0'], ['slash', '#8a4ae0']],
+  '밤의 눈': ['#1c1a38', ['eye', '#8a5ae0']], '깊은 상처': ['#3a1030', ['claws', '#e04a7a'], ['drop']], '그림자 이음': ['#241a3a', ['cycle', '#a06aff'], ['dagger', '#8a6ac8', '#e0c8ff']],
+  '회오리 화살': ['#1c4a3c', ['swirl', '#a8f0c0'], ['arrow']], '바람길 사격': ['#24504a', ['wind'], ['arrow']], '폭풍의 눈': ['#1c3a44', ['rain'], ['eye', '#4ac0a0']],
+  '바람 읽기': ['#2c5044', ['wind'], ['leaf']], '폭풍 활시위': ['#24443a', ['rays', '#a8f0c0'], ['bow']], 순풍: ['#1c4a3c', ['cycle', '#a8f0c0'], ['wing']],
   // 마법사
   화염구: ['#5a1c10', ['fireball']], 얼음창: ['#143a5a', ['ice']], 연쇄번개: ['#3a3464', ['arcs'], ['bolt']], 운석: ['#3a1420', ['rock']],
   '마력 확장': ['#1c2c6a', ['rays', '#7ab4ff'], ['orb', '#3a7ae0']], '지팡이 숙련': ['#34285a', ['staff'], ['up']], 명상: ['#24305a', ['book', '#4a5ac0', '#7a88d0']], '마법 갑옷': ['#2c2464', ['robe', '#6a5ad0', '#b8acff']],
@@ -109,6 +117,10 @@ const ICONS = {
   '원소 친화': ['#30304a', ['tri']], '마력 순환': ['#1c3460', ['cycle', '#5a9aff'], ['drop', '#4a8ae0', '#c8e4ff']], '빠른 영창': ['#3c2c50', ['hourglass']],
   '쇠약의 저주': ['#241038', ['curse']], '해골 소환': ['#2a2438', ['bones'], ['skull']], '영혼 착취': ['#301a4a', ['swirl', '#7a4ac0', '#c79aff'], ['ghost']],
   '어둠의 힘': ['#1c1030', ['flame', '#6a3ac0', '#c08aff']], '영혼 수확': ['#24203a', ['scythe'], ['drop', '#a06aff', '#e8d0ff', 6, 6]], '깊은 저주': ['#30103a', ['eye', '#b04ad8'], ['drop', '#b04ad8', '#f0c0ff', 1, 9]],
+  '타오르는 숨결': ['#5a1810', ['waves', '#ffb050'], ['flame']], '서리 결박': ['#1c4468', ['snow'], ['ring', '#7ac8ff']], '하늘 벼락': ['#2c2858', ['beam', '#8ac4ff'], ['bolt']],
+  '불의 인장': ['#4a1c14', ['curse', '#ff7a2a', '#ffe07a'], ['flame']], '서리의 인장': ['#143a5a', ['curse', '#7ac8ff', '#e4f6ff'], ['ice']], '원소 순환': ['#30304a', ['cycle', '#ffd27a'], ['tri']],
+  '망자의 손아귀': ['#201430', ['ring', '#8a6ad0'], ['fist', '#a8b89a', '#d8e8c8']], '원혼 폭풍': ['#281444', ['swirl', '#9a5aff', '#e0c8ff'], ['ghost', '#d8c0ff', '#ffffff']], '저승의 문': ['#180c28', ['dome', '#b06aff'], ['skull']],
+  '망령의 힘': ['#241038', ['ghost'], ['up']], '영혼의 그릇': ['#241a3a', ['orb', '#8a4ae0'], ['drop', '#a06aff', '#e8d0ff', 1, 3]], '끝없는 원한': ['#2a1040', ['cycle', '#b06aff'], ['skull', '#ece4d0', '#ff4a8a']],
   // 성직자
   신성타격: ['#5a4a1c', ['rays'], ['star']], 치유: ['#1c4a2c', ['plus']], 축복: ['#5a4a2c', ['halo'], ['hands']], 심판: ['#4a3c1c', ['beam']],
   기도: ['#34406a', ['hands']], '철퇴 숙련': ['#4a3a24', ['mace'], ['up']], '신앙의 힘': ['#2c4a3a', ['halo'], ['heart', '#5ad070', '#d0ffd8']], '굳은 믿음': ['#4a3024', ['book', '#a03a3a', '#c8a878'], ['cross']],
@@ -116,6 +128,10 @@ const ICONS = {
   자비: ['#5a2c44', ['wings'], ['heart', '#ff8ab0', '#ffe0ec']], '신성 집중': ['#4a4420', ['rays'], ['orb', '#f0c840']], '신의 가호': ['#34406a', ['wings'], ['shield', '#d8dcf0', '#ffffff']],
   '성스러운 강타': ['#5a3c14', ['slash', '#ffe07a'], ['mace']], '신성 지대': ['#4a4414', ['ring', '#ffe07a'], ['cross']], '빛의 돌격': ['#5a4a14', ['speed', '#ffe88a'], ['sword', '#f0c84a', '#fff6c0']],
   성검: ['#3c4060', ['rays'], ['swordDown', '#ffe88a']], '신성한 갑옷': ['#4a4430', ['armor', '#e0c060', '#fff6c0']], '빛의 보답': ['#4a2c2c', ['rays'], ['heart']],
+  '여명의 빛': ['#5a4a34', ['rays', '#fff2c8'], ['orb', '#ffd890']], '은총의 비': ['#2c4a7a', ['rain', '#cfe0ff'], ['plus']], '첫 새벽': ['#5a4a6a', ['beam', '#fff2c8'], ['star']],
+  '따스한 손길': ['#5a3a34', ['hands'], ['heart', '#ff8a8a', '#ffe0e0']], '빛의 샘': ['#24406a', ['ring', '#cfe0ff'], ['drop', '#5ab4ff', '#e4f6ff']], '새벽 찬가': ['#3c4a7a', ['cycle', '#ffe88a'], ['book', '#5a6ac0', '#a8b0e0']],
+  '서광 돌파': ['#5a4a1c', ['speed', '#ffe88a'], ['mace']], '빛의 고리': ['#4a3c14', ['swirl', '#ffe07a'], ['cross']], '태양 내리치기': ['#6a4410', ['rays', '#ffd65a'], ['swordDown', '#ffe88a']],
+  '서광의 검': ['#4a3c24', ['sword', '#ffe07a'], ['up']], '빛나는 갑주': ['#4a4430', ['rays'], ['armor', '#e0c060', '#fff6c0']], '맹세의 고리': ['#4a3c1c', ['cycle', '#ffe07a'], ['cross']],
 };
 export const hasIcon = (name) => !!(given[name] || ICONS[name]);
 function build(name) {
