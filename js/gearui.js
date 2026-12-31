@@ -1,8 +1,8 @@
 // 장비 탭과 드롭 알림
-import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, enhance, enhCost, canEnhance } from './game.js';
+import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, enhance, enhCost, canEnhance } from './game.js';
 import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, RAID, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
-import { power, placeFor, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
+import { power, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
 import { ask } from './ask.js';
 import { save } from './save.js';
 import { gearIcon } from './icons.js';
@@ -73,7 +73,7 @@ function cell(it, now) {
   const b = document.createElement('button'), up = better(it, undefined, now); b.className = 'cell' + (it.g === MYTHIC ? ' mythCard' : ''); b.style.setProperty('--g', GRADES[it.g].col);
   b.setAttribute('aria-label', `${GRADES[it.g].name} ${it.name}${up ? ', 더 강함' : ''}${it.lock ? ', 잠김' : ''}`);
   b.innerHTML = `${pic(it)}<span>Lv.${it.lv}</span>${up ? '<i class="up">▲</i>' : ''}${it.lock ? '<i class="lock"></i>' : ''}`;
-  b.onclick = () => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = placeFor(G.eq, it); openWin({ it }); }; return b;
+  b.onclick = () => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = bestPlace(it); openWin({ it }); }; return b;
 }
 /* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
 let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기
@@ -103,7 +103,7 @@ function drawWin() {
 }
 /* ----- 약한 장비 한꺼번에 팔기: 어느 등급까지 팔지 고르고, 그 선택은 기기에 기억한다 ----- */
 const UPTO = 'fantasy-rpg-sell', TOP = MYTHIC - 1;
-let upTo = 2; try { const v = localStorage.getItem(UPTO); if (v !== null && +v >= 0 && +v <= TOP) upTo = Math.floor(+v); } catch { /* 저장 불가 환경 */ }
+let upTo = 2; try { const v = JSON.parse(localStorage.getItem(UPTO)); if (Number.isInteger(v) && v >= 0 && v <= TOP) upTo = v; } catch { /* 저장 불가 환경 */ }
 const gold = (l) => l.reduce((a, it) => a + sellPrice(it), 0);
 function drawBulk() {
   const every = weakItems(TOP), l = every.filter(it => it.g <= upTo), box = document.createElement('div'), segs = document.createElement('div'), foot = document.createElement('div'); box.className = 'bulk'; segs.className = 'segs'; foot.className = 'gb';
@@ -113,7 +113,7 @@ function drawBulk() {
     b.onclick = () => { upTo = g; try { localStorage.setItem(UPTO, g); } catch { /* 무시 */ } drawBulk(); }; segs.append(b);
   }
   box.innerHTML = `<div class="gt"><b>약한 장비 팔기</b><em>${GRADES[upTo].name}까지</em></div>`; box.append(segs);
-  box.insertAdjacentHTML('beforeend', '<small>지금 낀 것보다 약한 장비만 팝니다. 잠근 장비, 세트 장비, Mythic은 팔지 않습니다.</small>');
+  box.insertAdjacentHTML('beforeend', '<small>끼어도 전투력이 오르지 않는 장비만 팝니다. 잠근 장비, 세트 장비, Mythic은 팔지 않습니다.</small>');
   const go = () => { sellAll(l); save(G); closeWin(); };
   const rare = () => ask(`장비 ${l.length}개를 팔까요?`, `${GRADES.map((r, g) => [r.name, l.filter(it => it.g === g).length]).filter(x => x[1]).map(([n, c]) => `${n} ${c}개`).join(', ')}\n${num(gold(l))} G를 받습니다. 되돌릴 수 없습니다.`, '모두 팔기', go, true);
   foot.append(btn(l.length ? `${l.length}개 팔기 (${num(gold(l))} G)` : '팔 장비가 없습니다', l.length ? () => (l.some(it => it.g > SURE) ? rare() : go()) : null, 'main'), btn('닫기', closeWin));
