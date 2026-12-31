@@ -5,9 +5,9 @@ import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, marks, ailments } from './fx.js';
+import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
-import { MYTHIC, GRADES, ELEMENTS } from './data.js';
+import { MYTHIC, GRADES, ELEMENTS, CLASSES } from './data.js';
 import { lookOf } from './items.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
@@ -65,7 +65,7 @@ export function render() {
   for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
   low.flush(ctx);
   const list = [];
-  for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:skeleton', { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y, p.flip); } });
+  for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y - (p.fly || 0), p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {
       if (!art) { ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)); return; }
@@ -94,6 +94,7 @@ export function render() {
     const myth = Object.values(C.eq).some(e => e && e.g === MYTHIC);
     if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
     if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
+    if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;

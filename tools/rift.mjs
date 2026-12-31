@@ -18,5 +18,5 @@ function run(cls, lv, job, gr, step, no) {   // no: 0~2 어느 틈인지
 const one = +process.argv[2];
 for (const lv of one ? [one] : [50, 80, 120]) for (const gr of opt('gear', '0,2,4').split(',').map(Number)) {
   const fit = Math.floor((lv - D.RIFT.lv) / D.RIFT.stepLv) + 1;
-  console.log(`Lv.${lv} ${D.GRADES[gr].name}`.padEnd(16), D.CLASS_IDS.slice(0, 4).map(c => `${D.CLASSES[c].name} ` + [0, 2, 4].map(d => { const r = [0, 1, 2].flatMap(no => Array.from({ length: N }, () => run(c, lv, 0, gr, fit + d, no))), w = r.filter(x => x.end === 'win'); return `${fit + d}:${Math.round(w.length / r.length * 100)}%${w.length ? `(${Math.round(w.reduce((a, x) => a + x.t, 0) / w.length)}초)` : ''}`; }).join(' ')).join(' | '));
+  console.log(`Lv.${lv} ${D.GRADES[gr].name}`.padEnd(16), D.CLASS_IDS.map(c => `${D.CLASSES[c].name} ` + [0, 2, 4].map(d => { const r = [0, 1, 2].flatMap(no => Array.from({ length: N }, () => run(c, lv, 0, gr, fit + d, no))), w = r.filter(x => x.end === 'win'); return `${fit + d}:${Math.round(w.length / r.length * 100)}%${w.length ? `(${Math.round(w.reduce((a, x) => a + x.t, 0) / w.length)}초)` : ''}`; }).join(' ')).join(' | '));
 }

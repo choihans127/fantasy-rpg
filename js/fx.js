@@ -303,9 +303,14 @@ export function auraShield(ctx, x, y, t, col, part) {
 export function auraRock(ctx, x, y, t, left, part) {   // 둘레를 도는 바위. part로 몸의 뒤와 앞을 나눈다
   g = ctx; if (left < 1.5 && t * 8 % 1 < 0.4) return; for (let i = 0; i < 6; i++) { const a = t * 1.8 + i / 6 * TAU, s = Math.sin(a); if ((s < 0) !== (part === 'dn')) continue; const X = x + Math.cos(a) * 14, Y = y - 8 + s * 5 + Math.sin(t * 3 + i * 2) * 1.5 - i % 2 * 6, r = 2.6 + i % 3 * 0.6; disc(X, Y, r + 0.5, INK); disc(X, Y, r, EARTH[2]); disc(X - 0.6, Y - 0.6, r * 0.65, EARTH[4]); dot(X - 1, Y - 1.4, EARTH[5], 2); }
 }
+// 격투가의 연타: 발밑에 쌓인 만큼 불이 켜진다
+export function auraHits(ctx, x, y, n, max, t, col) {
+  g = ctx; const c = tone(col), full = n >= max; for (let i = 0; i < max; i++) { const a = Math.PI * (0.94 - 0.88 * i / (max - 1)), X = x + Math.cos(a) * 14, Y = y + 2 + Math.sin(a) * 7, on = i < n; al(on ? 1 : 0.35); disc(X, Y, 1.5, INK); disc(X, Y, 1, on ? full && t * 6 % 1 < 0.5 ? '#fff' : c[4] : c[1]); } ctx.globalAlpha = 1;
+}
 export function auraBuff(ctx, x, y, t, col) { g = ctx; const c = tone(col); al(0.75); hoop(x, y, 12, 6, 0.5, c[3]); hoop(x, y, 12, 6, 1, c[5], t * 2 % TAU, t * 2 % TAU + 1); hoop(x, y, 12, 6, 1, c[5], (t * 2 + Math.PI) % TAU, (t * 2 + Math.PI) % TAU + 1); for (let i = 0; i < 6; i++) { const k = (t * 0.8 + i * 0.37) % 1, X = x + Math.cos(i * 2.4) * 11; al(1 - k); g.fillStyle = c[4]; g.fillRect(H(X), H(y - k * 24), 0.5, 3); } al(1); }
 export function marks(ctx, m, x, top, bw, t) {   // 몬스터 머리 위와 몸의 이상 상태
   g = ctx; if (m.stun > 0) for (let i = 0; i < 3; i++) { const a = t * 5 + i / 3 * TAU; star(x + Math.cos(a) * 7, top - 3 + Math.sin(a) * 2.4, 2.5, ZAP[4]); }
+  if (m.paint) for (let i = 0; i < m.paint; i++) { const X = x - 6 + i * 3, c = ['#ff5a7a', '#ffc83a', '#6ad05a', '#3ab8e8', '#c07aff'][i]; disc(X, top + 5, 1.6, INK); disc(X, top + 5, 1.1, c); }   // 쌓인 색
   if (m.vuln > 0) { const X = H(x + bw / 2 + 4); for (let j = 0; j < 3; j++) { line(X - 2 + j * 0.5, top - 1 + j, X + 2 - j * 0.5, top - 1 + j, SHADE[4]); } }
 }
 export function ailments(ctx, m, x, y, w, t) { g = ctx; for (const d of m.dots) { const c = /독/.test(d.name || '') ? VENOM : /화염|용암|숨결|태초|정오/.test(d.name || '') ? FIRE : tone('#b060ff'), hot = c === FIRE; for (let i = 0; i < 4; i++) { const k = (t * 1.1 + i * 0.27 + m.ph) % 1; al(1 - k * 0.7); puff(x + Math.sin(i * 2.6 + m.ph) * w * 0.4, y - 2 - k * w, (hot ? 2.2 : 1.6) * (1 - k * 0.6), c, 1); } } if (m.slow > 0) for (let i = 0; i < 4; i++) { const a = i * 1.7 + m.ph; shard(x + Math.cos(a) * w * 0.42, y + Math.sin(a) * w * 0.14 + 1, 3 + i % 2 * 2, 1, Math.cos(a) * 0.3, ICE); } al(1); }
