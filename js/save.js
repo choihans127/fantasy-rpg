@@ -1,6 +1,6 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
 import { shopItem, addSpecial, toJobWeapon } from './items.js';
-const KEY = 'fantasy-rpg-save', VERSION = 8;
+const KEY = 'fantasy-rpg-save', VERSION = 9;
 const MIGRATE = {
   // 1 → 2: 골드 강화를 없애고 레벨업 포인트로 바꿈. 지금 레벨만큼 포인트를 돌려준다.
   1: (s) => { const { up, ...r } = s; return { ...r, v: 2, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: (s.lv - 1) * 5 }; },
@@ -19,8 +19,14 @@ const MIGRATE = {
   6: (s) => { for (const it of [s.eq.weapon, ...s.inv]) toJobWeapon(it, s.cls, s.job); return { ...s, v: 7, eq: { ...s.eq, acc: null } }; },
   // 7 → 8: 3차 전직(2차 뒤로 전직한 횟수) 추가
   7: (s) => ({ ...s, v: 8, adv: 0 }),
+  // 8 → 9: 전직을 20·50·80·120레벨의 1~4차로 바꿈. 처음 직업의 스킬 id는 1x에서 0x로 옮긴다.
+  // 이미 갈래를 고른 캐릭터는 레벨이 모자라도 갈래와 차수, 배운 스킬을 그대로 두고, 건너뛴 1차의 스킬포인트 3을 준다.
+  8: ({ adv, ...s }) => {
+    const id = (k) => k && k.replace(/^1/, '0'), own = s.job >= 0;
+    return { ...s, v: 9, tier: own ? 2 + adv : 0, sk: Object.fromEntries(Object.entries(s.sk).map(([k, n]) => [id(k), n])), bar: s.bar.map(id), sp: s.sp + (own ? 3 : 0) };
+  },
 };
-const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'inv', 'hunt', 'bag', 'job', 'adv', 'sk', 'sp', 'bar'];
+const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar'];
 
 export function load() {
   try {
