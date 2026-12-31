@@ -101,6 +101,10 @@ for (const s of [1, 4, 5, 9, 13, 17, 21]) { const lv = DUNGEON.lv + (s - 1) * DU
 import { TOWER, towerLv, towerPow, towerBoss, towerReward } from '../js/data.js';
 console.log('\n무한의 탑: 층 / 몬스터 레벨 / 체력 배율 / 공격 배율 / 골드 / 경험치(레벨업의 %)');
 for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  두목', '  지역 보스'][towerBoss(f)]}${r.mats ? `  강화석 ${r.mats.stone} · ${r.mats.g}등급 속성석 ${Object.values(r.mats.gem).reduce((a, b) => a + b)}` : ''}`); }
+// 보스 연속전: 한 주에 받는 양과 처음 달성할 때의 보상. 몇 명까지 잡는지는 node tools/rush.mjs
+import { RUSH, rushPow, rushWeekly, rushFirst } from '../js/data.js';
+console.log('\n보스 연속전: 내 레벨 / 매주 15명까지 잡았을 때 골드·강화석 / 처음 15명일 때 강화석');
+for (const lv of [30, 50, 80, 120]) { const w = rushWeekly(lv); console.log(`Lv.${lv}  ${w.gold * 15} G · ${w.stone * 15}개  ${rushFirst(15, lv).stone}개  (15번째 보스 체력 ×${(RUSH.hp * rushPow(15)).toFixed(1)})`); }
 // 장비 11칸: 모두 같은 레벨, 같은 등급으로 끼고 칸을 한도까지 강화했을 때의 잡는 타수와 버티는 타수 (추천 분배, 패시브 제외, 옵션은 평균)
 // 첫 칸은 무기와 갑옷만 끼고 강화하지 않은 것으로, 칸이 늘어 얼마나 세졌는지 비교하는 기준이다
 import { PLACES, ENH } from '../js/data.js';

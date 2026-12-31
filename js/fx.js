@@ -15,7 +15,14 @@ const al = (v) => { g.globalAlpha = Math.max(0, Math.min(1, v)); }, out = (k, p 
 const dot = (x, y, c, s = 1) => { g.fillStyle = c; g.fillRect(H(x), H(y), s / 2, s / 2); };
 function disc(x, y, r, c, ry = r) { g.fillStyle = c; x = H(x); y = H(y); for (let j = -Math.round(ry * 2); j <= ry * 2; j++) { const w = H(r * Math.sqrt(Math.max(0, 1 - (j / 2 / (ry + 0.25)) ** 2))); if (w > 0) g.fillRect(x - w, y + j / 2, w * 2, 0.5); } }
 // 띠. 0~TAU 사이의 각도, w는 두께. gap을 주면 끊어진 띠
-function hoop(x, y, rx, ry, w, c, a0 = 0, a1 = TAU, gap = 0) { g.fillStyle = c; const n = Math.ceil(Math.max(rx, ry) * 2 * (a1 - a0) * 1.1); for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; if (gap && rnd(Math.floor(t * 5) + gap) < 0.35) continue; g.fillRect(H(x + Math.cos(t) * rx), H(y + Math.sin(t) * ry), w, w); } }
+function hoop(x, y, rx, ry, w, c, a0 = 0, a1 = TAU, gap = 0) {
+  g.fillStyle = c; const n = Math.ceil(Math.max(rx, ry) * 2 * (a1 - a0) * 1.1), d = (a1 - a0) / n, C = Math.cos(d), S = Math.sin(d); let u = Math.cos(a0), v = Math.sin(a0), at = NaN, off = false;   // (u, v)를 한 점마다 d만큼 돌린다. 점마다 sin, cos을 부르면 느리다
+  for (let i = 0; i <= n; i++) {
+    if (gap) { const k = Math.floor((a0 + d * i) * 5); if (k !== at) { at = k; off = rnd(k + gap) < 0.35; } }
+    if (!off) g.fillRect(H(x + u * rx), H(y + v * ry), w, w);
+    const t = u * C - v * S; v = u * S + v * C; u = t;
+  }
+}
 function line(x, y, x2, y2, c, w = 0.5) { g.fillStyle = c; const n = Math.ceil(Math.max(Math.abs(x2 - x), Math.abs(y2 - y)) * 2) || 1; for (let i = 0; i <= n; i++) g.fillRect(H(x + (x2 - x) * i / n - w / 2), H(y + (y2 - y) * i / n - w / 2), w, w); }
 // 끝이 뾰족한 획: 어두운 테두리 → 색 → 밝은 심
 function stroke(x, y, x2, y2, w, c) { for (const [k, col] of [[1, c[1]], [0.68, c[3]], [0.3, c[5]]]) { g.fillStyle = col; const n = Math.ceil(Math.hypot(x2 - x, y2 - y) * 2) || 1; for (let i = 0; i <= n; i++) { const t = i / n, r = w * k * Math.sin(Math.PI * (0.08 + t * 0.9)); if (r > 0.2) g.fillRect(H(x + (x2 - x) * t - r / 2), H(y + (y2 - y) * t - r / 2), H(r) || 0.5, H(r) || 0.5); } } }

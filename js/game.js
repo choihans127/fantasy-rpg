@@ -274,6 +274,7 @@ export function buyItem(k, n = 1) { const it = SHOP.use[k]; if (G.gold < it.pric
 export function useItem(k, n = 1) {   // n: 주문서를 한 번에 몇 장 쓸지
   const h = G.hero, it = SHOP.use[k]; if (h.dead || G.bag[k] < n || n < 1) return false;
   if (k === 'hp' || k === 'mp') {
+    if (G.run?.dry) return false;
     if (G.potT > 0 || h[k] >= stat(k) - 1) return false;
     const amt = stat(k) * 0.4; h[k] = Math.min(stat(k), h[k] + amt); G.potT = 3;
     show(k === 'hp' ? 'potHp' : 'potMp', h, { follow: true });
@@ -287,7 +288,7 @@ export function useItem(k, n = 1) {   // n: 주문서를 한 번에 몇 장 쓸�
 // 물약을 지금 못 마시는 이유
 export function potWhy(k) {
   const n = k === 'hp' ? '체력' : '마나';
-  return G.hero.dead ? '' : !G.bag[k] ? `${n} 물약이 없습니다. 상점에서 살 수 있어요` : G.potT > 0 ? `물약은 ${Math.ceil(G.potT)}초 뒤에 마실 수 있습니다` : `${n}가 가득 찼습니다`.replace('체력가', '체력이');
+  return G.hero.dead ? '' : G.run?.dry ? '보스 연속전에서는 물약을 쓸 수 없습니다' : !G.bag[k] ? `${n} 물약이 없습니다. 상점에서 살 수 있어요` : G.potT > 0 ? `물약은 ${Math.ceil(G.potT)}초 뒤에 마실 수 있습니다` : `${n}가 가득 찼습니다`.replace('체력가', '체력이');
 }
 function addBuff(name, t, vals) {   // 같은 이름은 겹치지 않고 새로 고친다
   const h = G.hero; h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === name)); h.buffs = h.buffs.filter(b => b.name !== name); h.buffs.push({ name, t }); buffMods('buff', name, vals);
@@ -321,7 +322,7 @@ function loadStage(fresh) {
 }
 /* ----- 사냥터 밖의 전투(탑, 던전) -----
    spec: { id, name 화면 제목, lv 몬스터 레벨, hp·atk 배율, region 지역, key 맵 구분, seed, mons 몬스터 종류, count 마릿수, boss 0 없음 / 1 두목 / 2 지역 보스 / BOSSES와 같은 모양의 객체, late 다 잡은 뒤에 보스가 나오는지,
-           limit 제한 시간(초), lap 121레벨부터의 이름·색·세기를 붙일지, loot 처치할 때 골드와 경험치를 줄지, clear() 보상을 주고 이어질 spec이나 null을 돌려줌, fail(why) 'dead' 또는 'time',
+           limit 제한 시간(초), dry 물약을 못 쓰는지, lap 121레벨부터의 이름·색·세기를 붙일지, loot 처치할 때 골드와 경험치를 줄지, clear() 보상을 주고 이어질 spec이나 null을 돌려줌, fail(why) 'dead' 또는 'time',
            party: { list, home } 여럿이 함께 싸울 때만(gather). 이때 clear와 fail은 파티가 흩어지고 원래 캐릭터로 돌아온 뒤에 부르고, clear의 결과는 쓰지 않는다. 저마다 준 피해는 clear(R)와 fail(why, R)의 R.meter에 있다 }
    모두 잡으면(boss가 있으면 보스를 잡으면) clear, 쓰러지거나 시간이 다 되면 fail. G.stage는 그대로라 끝나면 원래 사냥터로 돌아간다 */
 const REST = 1.8;   // 끝내고 다음으로 넘어가기까지 쉬는 시간(초)
