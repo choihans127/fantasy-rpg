@@ -86,12 +86,16 @@ export function hud() {
   $('tabChar').textContent = G.pts ? `캐릭터 +${G.pts}` : '캐릭터';
   if (!$('menu').hidden) { if (held) dirty = true; else menu(); }
 }
+let xpLv = 0;
 // 매 프레임 바뀌는 것
 export function frame() {
   const h = G.hero, mhp = stat('hp'), mmp = stat('mp');
   $('hp').style.width = h.hp / mhp * 100 + '%'; $('mp').style.width = h.mp / mmp * 100 + '%';
   $('hpt').textContent = `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}` : ''}`; $('mpt').textContent = `${Math.floor(h.mp)}/${Math.round(mmp)}`;
-  $('xp').style.width = G.exp / expNeed(G.lv) * 100 + '%';
+  const need = expNeed(G.lv), xt = `EXP ${(Math.floor(G.exp / need * 1000) / 10).toFixed(1)}%  ·  다음 레벨까지 ${num(Math.max(1, need - G.exp))}`;
+  $('xp').style.width = G.exp / need * 100 + '%';
+  if ($('xpt').textContent !== xt) $('xpt').textContent = xt;
+  if (G.lv !== xpLv) { if (xpLv && G.lv > xpLv) { const x = $('xpBar'); x.classList.remove('up'); void x.offsetWidth; x.classList.add('up'); } xpLv = G.lv; }   // 레벨이 오르면 한 번 빛난다
   if (G.boss) $('bosshp').style.width = Math.max(0, G.boss.hp / G.boss.max * 100) + '%';
   const sec = (b, t) => { const e = b.querySelector('em'), v = t > 0 ? String(Math.ceil(t)) : ''; if (e.textContent !== v) e.textContent = v; };
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
