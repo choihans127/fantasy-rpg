@@ -60,6 +60,18 @@ for (const c of Object.values(CLASSES)) for (const [who, src] of [[c.name, c], .
   console.log(who.padEnd(6), src.skills.filter(s => s.fx.mul && s.fx.type !== 'summon').map(s => { const a = dmg(fxAt({ ...s, up: null }, 5)), b = dmg(fxAt(s, 5)); return `${s.name} ${a.toFixed(1)} → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)`; }).join('  '));
 }
 
+// 2차 직업 무기의 고유 성능: 같은 등급 1차 무기를 들었을 때를 100으로 본 공격 성능과 버티는 힘 (Lv.30 Rare)
+import { JOB_WEAPON } from '../js/data.js';
+console.log('\n직업 무기 고유 성능 (1차 무기 = 100, Lv.30, 피해 절반은 스킬)');
+for (const [id, c] of Object.entries(CLASSES)) c.jobs.forEach((j, n) => {
+  const L = 30, a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y), W = JOB_WEAPON[id][n];
+  for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
+  const s = derive(id, L, a), w = (3 + 1.4 * L) * 1.15, t = Object.fromEntries(W.mods.map(([k, , v]) => [k, v]));
+  const dmg = (k, m) => (s.atk + w * k) * (1 + s.crit * (s.cdmg + (m.cdmg || 0) - 1)) * (0.5 / (1 + (m.aspd || 0)) + 0.5 * (1 + (m.sdmg || 0)));
+  const ehp = (m) => 1 + s.def * (1 + (m.def || 0)) / (30 + L * 2);
+  console.log(j.name.padEnd(6), W.name.padEnd(8), `공격 ${Math.round(dmg(W.k, t) / dmg(1, {}) * 100)}  버티기 ${Math.round(ehp(t) / ehp({}) * 100)}`);
+});
+
 // 연계의 영향: 5레벨 3차 스킬을 따로 쓸 때와 순서대로 이어 쓸 때의 한 번 피해 (대상 한 명, 연계 패시브 제외)
 console.log('\n3차 연계: 따로 쓸 때 → 이어 쓸 때');
 for (const c of Object.values(CLASSES)) for (const j of c.jobs) for (const n of j.next) {

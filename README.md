@@ -22,6 +22,8 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 - 5단계마다 지역 보스 4종. 바닥에 표시된 원을 벗어나면 기술을 피할 수 있음
 - 두목과 보스가 확률로 장비를 떨어뜨림. 등급은 Normal · Rare · Epic · Elite · Legendary · Mythic, 등급이 높을수록 추가 옵션이 많음
 - Epic 이상 무기에는 특수 효과(흡혈, 치명, 마력, 신속, 번개, 화염, 서리)가 붙음. 등급이 오를 때마다 옵션이 하나씩 늘어 Epic 1개, Elite 2개, Legendary 3개, Mythic 4개
+- 2차 직업마다 전용 무기: 검과 방패, 양손대검, 쌍단검, 활, 원소 지팡이, 해골 지팡이, 홀, 망치와 방패. 종류마다 고유 성능이 있고, 전직하면 갖고 있던 무기도 바뀜
+- 장신구 칸: 두목과 보스가 떨어뜨림. 치명타 피해, 스킬 피해, 골드·경험치 획득 같은 전용 옵션이 등급마다 하나씩 늘어남
 - Mythic은 직업별 고유 이름과 전용 이펙트(획득 연출, 몸의 빛, 타격 효과)
 - 장비 탭: 착용, 판매, 이미 잡은 보스를 되풀이해 잡는 "보스 사냥"
 - 쓰러지면 한 단계 아래에서 반복 사냥, 준비되면 "두목에게 도전"
@@ -45,6 +47,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/render.js` | 화면 그리기 |
 | `js/sprites.js` | 그림 공급. `registerSheet`로 그림 파일 교체 가능 |
 | `js/sheets.js` | 그림 파일 목록. `tools/sprites/make.mjs`가 만든다 |
+| `js/fx.js` | 스킬·타격·보스 기술 효과 그림. 새 스킬의 모양은 `LOOK`에 이름으로 더한다 |
 | `js/ground.js`, `js/ramp.js` | 지역별 바닥 칠하기, 색 단계 만들기 |
 | `img/` | 캐릭터, 몬스터, 나무·바위 도트 그림 |
 | `tools/sprites/` | 그림을 만드는 도구. `node tools/sprites/make.mjs` |

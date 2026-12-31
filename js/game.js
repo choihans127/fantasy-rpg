@@ -1,10 +1,11 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { CLASSES, MONSTERS, monStat, expNeed, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, JOB_LV, NEXT_LV, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf } from './data.js';
-import { rollDrop, shopItem, power, sellPrice, itemMods } from './items.js';
+import { GEAR_SLOTS, rollDrop, shopItem, shopList, toJobWeapon, power, sellPrice, itemMods } from './items.js';
+import { fxTime, fallOf } from './fx.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
 export const G = {
-  cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 }, potT: 0,
+  cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null, acc: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 }, potT: 0,
   job: -1, adv: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 2차 뒤로 전직한 횟수, 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
@@ -63,13 +64,13 @@ export function equip(id) {
 }
 export function chooseJob(j) {   // j: 2차에서 고른 갈래. 3차부터는 쓰지 않는다
   if (!canJob() || (G.job < 0 && !CLASSES[G.cls].jobs[j])) return false;
-  keepPools(() => { if (G.job < 0) G.job = j; else G.adv++; G.sp += SP_JOB; applySkills(); });
+  keepPools(() => { if (G.job < 0) G.job = j; else G.adv++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, ...G.inv]) toJobWeapon(it, G.cls, G.job); applyGear(); });
   const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp'); h.swing = 0.25;
-  G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 3, col: jobInfo().fx, fill: true, a: 0, d: 0.9 }); emit('job', { name: jobInfo().name }); return true;
+  show('job', h, { r: 3, col: jobInfo().fx }); emit('job', { name: jobInfo().name }); return true;
 }
 /* ----- 상점과 소지품 ----- */
 function applyGear() {
-  dropMods('eq'); G.hero.mods.push(...itemMods(G.eq.weapon, 'eq'), ...itemMods(G.eq.armor, 'eq'));
+  dropMods('eq'); for (const k of GEAR_SLOTS) G.hero.mods.push(...itemMods(G.eq[k], 'eq'));
 }
 // 착용. 가방에 있던 장비면 빼고, 벗은 장비는 가방으로 간다. 늘어난 최대 체력만큼은 바로 채운다.
 export function wear(it) {
@@ -97,8 +98,8 @@ export function hunt(stage) { if (G.hero.dead || !isBossStage(stage) || stage >=
 export function endHunt() { if (G.hero.dead) return; G.hunt = false; G.push = true; G.stage = G.best; loadStage(); }
 // 상점 장비는 사는 즉시 착용한다. 지금 것보다 약하면 살 수 없다.
 export function buyGear(slot, i) {
-  const it = slot === 'weapon' ? SHOP.weapon[G.cls][i] : SHOP.armor[i], price = it[it.length - 1];
-  const item = shopItem(G.cls, slot, i);
+  const it = shopList(G.cls, slot, G.job)[i], price = it[it.length - 1];
+  const item = shopItem(G.cls, slot, i, G.job);
   if (G.lv < it[1] || G.gold < price || power(item) <= power(G.eq[slot])) return false;
   G.gold -= price; wear(item); return true;
 }
@@ -108,10 +109,11 @@ export function useItem(k) {
   if (k === 'hp' || k === 'mp') {
     if (G.potT > 0 || h[k] >= stat(k) - 1) return false;
     const amt = stat(k) * 0.4; h[k] = Math.min(stat(k), h[k] + amt); G.potT = 3;
+    show(k === 'hp' ? 'potHp' : 'potMp', h, { follow: true });
     G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: k === 'hp' ? '#7ccf5a' : '#7ab0ff', a: 0, d: 0.8 });
   } else {
     addBuff(it.name, 60, it.buff);
-    G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.5, col: '#f0c24b', fill: true, a: 0, d: 0.6 });
+    show('scroll', h, { follow: true });
   }
   G.bag[k]--; emit('hud'); return true;
 }
@@ -154,7 +156,7 @@ function spawn(boss, near) {
 function bossSkill(m) {
   const B = m.def2, s = B.skills[m.sk++ % B.skills.length], h = G.hero;
   const zone = (x, y, o = {}) => G.zones.push({ x, y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, col: B.col, src: m, ...o });
-  if (s.t === 'summon') { for (let i = 0; i < s.n; i++) spawn(false, m); G.fx.push({ t: 'ring', x: m.x, y: m.y, r: 2.5, col: B.col, fill: true, a: 0, d: 0.6 }); return; }
+  if (s.t === 'summon') { for (let i = 0; i < s.n; i++) spawn(false, m); show('bossSummon', m, { r: 2.5, col: B.col }); return; }
   if (s.t === 'slam') { zone(m.x, m.y); m.root = s.wait; }
   if (s.t === 'leap') { zone(h.x, h.y, { leap: true }); m.root = s.wait; }
   if (s.t === 'rain') for (let i = 0; i < s.n; i++) { const a = rnd(0, 6.28), r = i ? rnd(1.2, 3) : 0; zone(h.x + Math.cos(a) * r, h.y + Math.sin(a) * r, { fall: true }); }
@@ -164,13 +166,16 @@ function updateZones(dt) {
   for (const z of G.zones) {
     z.t += dt; if (z.t < z.d) continue;
     if (z.leap && !blocked(G.world, z.x, z.y)) { z.src.x = z.x; z.src.y = z.y; }
-    G.fx.push({ t: 'ring', x: z.x, y: z.y, r: z.r, col: z.col, fill: true, a: 0, d: 0.4 }); G.shake = Math.max(G.shake, 0.4);
+    show('bossHit', z, { r: z.r, col: z.col }); G.shake = Math.max(G.shake, 0.4);
     if (dist(z, h) <= z.r) heroHit(z);
     if (h.dead) break;
   }
   G.zones = h.dead ? [] : G.zones.filter(z => z.t < z.d);
 }
 export function challenge() { if (G.hunt) return endHunt(); G.push = true; emit('hud'); }
+
+// 그림만 남기는 효과. 모양은 js/fx.js가 이름(look)으로 고른다. o: r 범위, col 색, n 몇 번째, follow 주인공을 따라다님
+const show = (look, p, o = {}) => G.fx.push({ t: 'fx', look, x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o });
 
 /* ----- 피해 ----- */
 function hurt(m, mul, o = {}) {
@@ -184,7 +189,7 @@ function hurt(m, mul, o = {}) {
   if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: String(d), col: o.col || '#c79aff', a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
   m.flash = 0.1;
   G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14, s: String(d), col: crit ? '#ffd040' : '#ffffff', big: crit, a: 0, d: 0.7 });
-  G.fx.push({ t: 'spark', x: m.x, y: m.y, z: 6 + m.fly, a: 0, d: 0.15 });
+  show('hit', m, { z: 7 + m.fly + (m.size - 1) * 7 });
   if (G.eq.weapon && G.eq.weapon.g === MYTHIC) G.fx.push({ t: 'mythHit', x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
   if (!o.pet && !o.proc) weaponProc(m);
   if (crit || m.boss) G.shake = Math.max(G.shake, crit ? 0.35 : 0.15);
@@ -198,26 +203,26 @@ function weaponProc(m) {
     procAt[id] = G.time + SPECIAL.gap;
     if (id === 'bolt') after(0.05, () => {
       let p = { x: m.x, y: m.y };
-      G.fx.push({ t: 'fall', x: p.x, y: p.y, col: e.col, a: 0, d: 0.15 });
+      show('zap', p);
       for (const q of around(p, e.r).sort((a, b) => dist(a, m) - dist(b, m)).slice(0, e.hits)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: q.x, y2: q.y, col: e.col, a: 0, d: 0.3 }); p = { x: q.x, y: q.y }; hurt(q, e.mul, { proc: true }); }
     });
     if (id === 'burn') { m.dots = m.dots.filter(x => x.name !== e.name); m.dots.push({ name: e.name, mul: e.mul, t: e.dur, n: 1, col: e.col }); }
     if (id === 'frost') m.slow = Math.max(m.slow, e.dur);
-    if (id !== 'bolt') G.fx.push({ t: 'ring', x: m.x, y: m.y, r: 0.9, col: e.col, fill: true, a: 0, d: 0.4 });
+    if (id !== 'bolt') show(id, m);
   }
 }
 function kill(m) {
-  G.mons.splice(G.mons.indexOf(m), 1); G.gold += m.gold; G.exp += m.exp;
+  G.mons.splice(G.mons.indexOf(m), 1); G.gold += Math.round(m.gold * (1 + stat('gold'))); G.exp += Math.round(m.exp * (1 + stat('exp')));
   if (!G.hero.dead) for (const k of ['hp', 'mp']) G.hero[k] = Math.min(stat(k), G.hero[k] + stat(k) * stat(k === 'hp' ? 'killHp' : 'killMp'));
-  G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 24, s: '+' + m.gold + 'G', col: '#f0c24b', a: 0, d: 0.9 });
-  G.fx.push({ t: 'ring', x: m.x, y: m.y, r: 0.7, col: '#ffffff', a: 0, d: 0.25 });
+  G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 24, s: '+' + Math.round(m.gold * (1 + stat('gold'))) + 'G', col: '#f0c24b', a: 0, d: 0.9 });
+  show('die', m);
   if (levelUps()) {
     const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp');
     G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 34, s: 'LEVEL UP', col: '#7ccf5a', big: true, a: 0, d: 1.2 });
-    G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 2.2, col: '#7ccf5a', a: 0, d: 0.6 }); emit('levelup');
+    show('level', h, { follow: true }); emit('levelup');
   }
   if (m.boss) {
-    const it = rollDrop(G.cls, G.stage, G.lv, m.boss === 2); G.boss = null;
+    const it = rollDrop(G.cls, G.stage, G.lv, m.boss === 2, G.job); G.boss = null;
     if (!G.hunt) { G.stage++; G.best = Math.max(G.best, G.stage); }
     emit('clear', { hunt: G.hunt }); loadStage(); if (it) gain(it); return;
   }
@@ -247,12 +252,12 @@ const around = (p, r) => G.mons.filter(m => dist(m, p) <= r);
 function face(t) { const h = G.hero, dx = t.x - h.x, dy = t.y - h.y; if (Math.abs(dx - dy) > 0.05) h.flip = dx - dy < 0; h.back = dx + dy < -0.05; }
 function mend(pct) {
   const h = G.hero, amt = stat('hp') * pct * stat('heal'); h.hp = Math.min(stat('hp'), h.hp + amt);
-  G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.2, col: '#7ccf5a', fill: true, a: 0, d: 0.6 }, { t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 });
+  show('치유', h, { follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 });
 }
 // 범위 타격. f.n이 있으면 gap초 간격으로 여러 번 터진다(p가 주인공이면 따라다닌다)
-function burst(p, f, col) { blast(p, f, col); for (let n = 1; n < (f.n || 1); n++) after(n * f.gap, () => G.hero.dead || blast(p, f, col)); }
-function blast(p, f, col) {
-  G.fx.push({ t: 'ring', x: p.x, y: p.y, r: f.r, col, fill: true, a: 0, d: 0.45 }); G.shake = Math.max(G.shake, 0.3);
+function burst(p, f, col) { blast(p, f, col); for (let n = 1; n < (f.n || 1); n++) after(n * f.gap, () => G.hero.dead || blast(p, f, col, n)); }
+function blast(p, f, col, n = 0) {
+  show(f.name, p, { r: f.r, col, n, follow: p === G.hero }); G.shake = Math.max(G.shake, 0.3);
   for (const m of around(p, f.r)) hurt(m, f.mul, f);
 }
 /* ----- 연계: 앞 스킬을 쓰고 LINK_T초 안에 다음 스킬을 쓰면 link 효과가 붙는다. 사이에 다른 스킬을 써도 끊기지 않는다 ----- */
@@ -274,20 +279,20 @@ export function cast(id) {
   const s = skillMap[id], h = G.hero; if (!s || !G.sk[id] || h.dead || G.cd[id] > 0 || h.mp < s.mp) return false;
   const link = linked(s), f = { ...fxAt(s, G.sk[id], link), skill: true, name: s.name }, t = target(); if (link) f.mul *= 1 + stat('link');
   const col = f.col || jobInfo().fx, reach = Math.max(stat('range') * 1.25, 1.6);
-  if (f.type === 'heal') { const amt = stat('hp') * f.pct * stat('heal'); h.hp = Math.min(stat('hp'), h.hp + amt); G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.2, col: '#7ccf5a', fill: true, a: 0, d: 0.6 }, { t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 }); }
-  else if (f.type === 'buff') { addBuff(s.name, f.dur, f); if (f.stealth) h.stealth = f.stealth; G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.5, col, fill: true, a: 0, d: 0.6 }); }
+  if (f.type === 'heal') { const amt = stat('hp') * f.pct * stat('heal'); h.hp = Math.min(stat('hp'), h.hp + amt); show('치유', h, { follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(amt), col: '#7ccf5a', a: 0, d: 0.8 }); }
+  else if (f.type === 'buff') { addBuff(s.name, f.dur, f); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; if (f.pct) mend(f.pct); burst(h, f, col); }
-  else if (f.type === 'shield') { h.shield = stat('hp') * f.pct * stat('heal'); h.shieldT = f.dur; G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.4, col, fill: true, a: 0, d: 0.7 }); }
-  else if (f.type === 'summon') { G.pets = Array.from({ length: f.n }, (_, k) => ({ x: h.x, y: h.y, side: k ? 1 : -1, t: f.dur, mul: f.mul, slow: f.slow, acd: 0.3 + k * 0.3, swing: 0, flip: false, back: false, moving: false })); G.fx.push({ t: 'ring', x: h.x, y: h.y, r: 1.8, col, fill: true, a: 0, d: 0.7 }); }
+  else if (f.type === 'shield') { h.shield = stat('hp') * f.pct * stat('heal'); h.shieldT = f.dur; show(s.name, h, { r: 1.4, col, follow: true }); }
+  else if (f.type === 'summon') { G.pets = Array.from({ length: f.n }, (_, k) => ({ x: h.x, y: h.y, side: k ? 1 : -1, t: f.dur, mul: f.mul, slow: f.slow, acd: 0.3 + k * 0.3, swing: 0, flip: false, back: false, moving: false })); show(s.name, h, { r: 1.8, col }); }
   else {
     if (!t) return false; const d = dist(t, h);
-    if (f.type === 'dash') { if (d > 6 || !clearLine(G.world, h.x, h.y, t.x, t.y)) return false; const k = Math.max(0, d - 0.8) / (d || 1); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col, a: 0, d: 0.2 }); h.x += (t.x - h.x) * k; h.y += (t.y - h.y) * k; hurt(t, f.mul, f); }
+    if (f.type === 'dash') { if (d > 6 || !clearLine(G.world, h.x, h.y, t.x, t.y)) return false; const k = Math.max(0, d - 0.8) / (d || 1); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col, look: 'dash', a: 0, d: 0.3 }); face(t); show(s.name, t, { col }); h.x += (t.x - h.x) * k; h.y += (t.y - h.y) * k; hurt(t, f.mul, f); }
     else if (d > reach) return false;
-    else if (f.type === 'hit') { for (let n = 0; n < (f.n || 1); n++) after(n * 0.09, () => hurt(t, f.mul, f)); }
+    else if (f.type === 'hit') { for (let n = 0; n < (f.n || 1); n++) after(n * 0.09, () => { if (t.hp > 0) show(s.name, t, { col, n }); hurt(t, f.mul, f); }); }
     else if (f.type === 'trap') G.traps.push({ x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
-    else if (f.type === 'proj') G.shots.push({ x: h.x, y: h.y, t, col, spd: 14, hit: () => hurt(t, f.mul, f) });
-    else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, a: 0, d: 0.25 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
-    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) G.shots.push({ x: h.x, y: h.y, t: p, col, spd: 12, hit: () => burst(p, f, col) }); else { G.fx.push({ t: 'fall', x: p.x, y: p.y, col, a: 0, d: 0.3 }); after(0.3, () => burst(p, f, col)); } }
+    else if (f.type === 'proj') G.shots.push({ x: h.x, y: h.y, t, col, look: s.name, spd: 14, hit: () => { show(s.name, t, { col }); hurt(t, f.mul, f); } });
+    else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
+    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) G.shots.push({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); after(0.3, () => burst(p, f, col)); } }
     face(t);
   }
   if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });
@@ -341,7 +346,7 @@ export function update(dt) {
   }
   if (t && d <= range && !h.moving) {
     face(t);
-    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) G.shots.push({ x: h.x, y: h.y, t, col: jobInfo().fx, spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
+    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = v ? { dot: v, dotT: 3, name: '독' } : {}; if (range > 2) G.shots.push({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().weapon === 'ranger' ? 'arrow' : '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
   }
   if (G.auto && t && G.gcd <= 0) {
     for (const s of autoOrder()) {

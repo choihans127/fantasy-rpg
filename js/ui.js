@@ -3,7 +3,7 @@ import { G, stat, cast, allocate, allocateRec, challenge, buyGear, buyItem, useI
 import { CLASSES, CLASS_IDS, JOB_LV, NEXT_LV, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, UP_AT, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
-import { shopItem, power } from './items.js';
+import { shopItem, shopList, power, traitText } from './items.js';
 import { initGear, gearPane } from './gearui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -37,6 +37,7 @@ export function initHud({ onReset }) {
   const tab = (name) => { for (const t of TABS) { $('pane' + t).hidden = t !== name; $('tab' + t).setAttribute('aria-pressed', t === name); } $('menu').classList.toggle('wide', name === 'Skill'); menu(); };
   for (const t of TABS) $('tab' + t).onclick = () => tab(t);
   initGear();
+  portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
   $('potHp').onclick = () => useItem('hp'); $('potMp').onclick = () => useItem('mp');
   $('rec').onclick = () => allocateRec();
   // 창 바깥(게임 화면)을 누르면 닫힌다. 창 안에서 누른 채 밖으로 끌고 나온 것은 닫기로 치지 않는다
@@ -65,7 +66,7 @@ export function hud() {
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
   portrait($('face'), heroKey(G.cls, G.job), 'face');
-  $('potHp').innerHTML = `체력<br>${G.bag.hp}`; $('potMp').innerHTML = `마나<br>${G.bag.mp}`; $('potHp').disabled = !G.bag.hp; $('potMp').disabled = !G.bag.mp;
+  for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').disabled = !G.bag.hp; $('potMp').disabled = !G.bag.mp;
   const left = G.pts + G.sp;
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
   $('tabSkill').textContent = canJob() ? '스킬 · 전직!' : G.sp ? `스킬 · 전직 +${G.sp}` : '스킬 · 전직';
@@ -91,10 +92,10 @@ function shop() {
   for (const k in SHOP.use) if (G.bag[k]) shopRow($('bag'), `${SHOP.use[k].name} × ${G.bag[k]}`, SHOP.use[k].desc, '사용', true, () => useItem(k));
   if (!$('bag').children.length) $('bag').innerHTML = '<div class="off"><span>비어 있음</span></div>';
   const gear = (box, slot, list, text) => list.forEach((it, i) => {
-    const price = it[it.length - 1], now = G.eq[slot], own = !!now && now.g === 0 && now.name === it[0], old = !own && power(shopItem(G.cls, slot, i)) <= power(now);
-    shopRow(box, it[0], `${text(it)} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
+    const price = it[it.length - 1], now = G.eq[slot], own = !!now && now.g === 0 && now.name === it[0], old = !own && power(shopItem(G.cls, slot, i, G.job)) <= power(now);
+    shopRow(box, it[0], `${text(it, i)} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
   });
-  gear($('shopW'), 'weapon', SHOP.weapon[G.cls], (it) => `공격력 +${it[2]}`);
+  gear($('shopW'), 'weapon', shopList(G.cls, 'weapon', G.job), (it, i) => { const t = traitText(shopItem(G.cls, 'weapon', i, G.job)); return `공격력 +${it[2]}${t ? `, ${t}` : ''}`; });
   gear($('shopA'), 'armor', SHOP.armor, (it) => `방어력 +${it[2]}, 체력 +${it[3]}`);
   for (const k in SHOP.use) { const it = SHOP.use[k]; shopRow($('shopU'), it.name, it.desc, `${num(it.price)} G`, G.gold >= it.price, () => buyItem(k)); }
 }

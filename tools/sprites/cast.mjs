@@ -40,6 +40,9 @@ export const SPECS = {
     ['dry', { leaf: R('#a8903a'), leaf2: R('#c08a34'), stone: R('#a8705a'), bloom: R('#e0c8a0'), bloom2: R('#e0703a'), wood: R('#8a6248') }],
     ['snow', { leaf: R('#3a7a78'), leaf2: R('#4a8a88'), stone: R('#8c9cb8'), bloom: R('#8ad8f8'), bloom2: R('#c04858'), snow: RAMPS.white }],
   ].map(([kind, ramp], i) => ['map-' + i, { key: 'map:' + i, w: 88, h: 108, ax: 44, ay: 94, model: scenery(kind), rows: [[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ i }))], ramp }])),
+  // 물약
+  'potion-hp': { key: 'item:hp', w: 30, h: 34, ax: 15, ay: 30, model: M.potion, rows: [[{}]], ramp: { jelly: R('#e0303c'), glass: R('#9ab4cc'), foam: R('#ff8a80') }, info: { full: [0, 0, 30, 34] } },
+  'potion-mp': { key: 'item:mp', w: 30, h: 34, ax: 15, ay: 30, model: M.potion, rows: [[{}]], ramp: { jelly: R('#2f78e0'), glass: R('#9ab4cc'), foam: R('#8ad0ff') }, info: { full: [0, 0, 30, 34] } },
   // 소환 해골
   'skeleton': mon('pet:skeleton', { ...MON, ...bony, top: 26 }, ['club', 'slash', 0], { eye: R('#a860ff') }),
   // 일반 몬스터(색은 게임에서 지역 색으로 바꾼다)와 두목
