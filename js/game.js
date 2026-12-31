@@ -1,6 +1,7 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, PARTY_SHARE } from './data.js';
+import { CLASSES, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, FAIRY, newFairy, PARTY_SHARE } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods, setMods } from './items.js';
+import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { fxTime, fallOf } from './fx.js';
 import { FIELDS } from './save.js';
 import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
@@ -11,6 +12,7 @@ export const G = {
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   party: null, lead: null,   // 레이드에서 함께 싸우는 캐릭터들과 그중 지금 조작하는 캐릭터. 평소에는 null
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
+  fairy: newFairy(),   // 페어리(js/fairy.js)
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 입장, 오늘은 저절로 들어가지 않을 날짜
   joy: { on: false, x: 0, y: 0 }, events: [],   // events: 화면(UI)에 알릴 일
 };
@@ -25,7 +27,7 @@ const MINE = [...FIELDS, 'hero', 'cd', 'combo', 'gcd', 'potT', 'pets'];   // 캐
 let cur = null;   // 지금 G에 들어 있는 파티원
 function swap(p) { for (const k of MINE) cur[k] = G[k]; cur.map = skillMap; for (const k of MINE) G[k] = p[k]; skillMap = p.map; cur = p; }
 function as(p, fn) { if (!p || !G.party || p === cur) return fn(); const was = cur; swap(p); try { return fn(); } finally { if (G.party) swap(was); } }
-const each = (fn) => { if (!G.party) return fn(); for (const p of G.party) if (!p.hero.dead) as(p, fn); };
+export const each = (fn) => { if (!G.party) return fn(); for (const p of G.party) if (!p.hero.dead) as(p, fn); };
 const heroes = () => G.party ? G.party.map(p => p.hero).filter(h => !h.dead) : G.hero.dead ? [] : [G.hero];
 export const team = () => G.party ? G.party.map(p => p === cur ? G : p) : [G];   // 그리기용. 파티원 모두를 G와 같은 모양으로
 const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, stealth: 0 });
@@ -36,12 +38,12 @@ function gather(list, home) {
   for (const p of G.party) {
     Object.assign(p, { hero: freshHero(), cd: {}, combo: null, gcd: 0, potT: 0, pets: [], auto: true, bag: { ...p.bag }, map: skillMap }); p.hero.who = p; if (p === cur) for (const k of MINE) G[k] = p[k];
   }
-  for (const p of G.party) as(p, () => { applyGear(); applySkills(); G.hero.hp = stat('hp'); G.hero.mp = stat('mp'); });
+  for (const p of G.party) as(p, () => { applyGear(); applySkills(); applyLab(); G.hero.hp = stat('hp'); G.hero.mp = stat('mp'); });
 }
 // 원래 캐릭터로 돌아온다. 레이드에서 쓴 물약은 줄지 않는다
 function disband() {
   if (!G.party) return; const home = G.party.find(p => p.home); if (home !== cur) swap(home);
-  G.party = G.lead = cur = null; G.bag = home.bagWas; G.pets = []; G.hero = freshHero(); applyGear(); applySkills(); refill(1);
+  G.party = G.lead = cur = null; G.bag = home.bagWas; G.pets = []; G.hero = freshHero(); applyGear(); applySkills(); applyLab(); refill(1);
 }
 // 조작할 캐릭터를 바꾼다. 놓아둔 캐릭터는 스스로 싸운다
 export function takeLead(i) {
@@ -49,7 +51,7 @@ export function takeLead(i) {
   swap(p); G.lead = p; G.joy.on = false; emit('hud'); return true;
 }
 const manual = () => !G.party || cur === G.lead;
-const shoot = (o) => G.shots.push({ who: cur, ...o });
+export const shoot = (o) => G.shots.push({ who: cur, ...o });
 
 /* ----- 능력치: 기본값 + 수정치 목록(출처별로 넣고 뺀다) ----- */
 export function stat(name) {
@@ -119,6 +121,12 @@ export function chooseJob(j) {   // j: 2차에서 고른 갈래. 다른 차수�
   keepPools(() => { if (fork) G.job = j; G.tier++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, G.eq.off, ...G.inv]) toJob(it, G.cls, G.job); applyGear(); });
   const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp'); h.swing = 0.25;
   show('job', h, { r: 3, col: jobInfo().fx }); emit('job', { name: jobInfo().name }); return true;
+}
+/* ----- 길드 연구 ----- */
+function applyLab() { dropMods('lab'); for (const m of labMods()) G.hero.mods.push({ src: 'lab', ...m }); }
+export function research(id) {
+  const c = labCost(id); if (c === null || G.gold < c) return false;
+  keepPools(() => { G.gold -= c; lab[id] = labLv(id) + 1; applyLab(); }); saveGuild(); emit('hud'); return true;
 }
 /* ----- 상점과 소지품 ----- */
 function applyGear() {
@@ -198,7 +206,7 @@ const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 /* ----- 시작 / 스테이지 ----- */
 export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 앞 캐릭터의 전투 상태가 남지 않게 비운다
   Object.assign(G, { cd: {}, pets: [], fx: [], events: [], combo: null, gcd: 0, potT: 0, shake: 0, run: null, party: null, lead: null }, save); procAt = {}; cur = null; G.hero = freshHero();
-  applyGear(); applySkills(); loadStage(true);
+  applyGear(); applySkills(); applyLab(); loadStage(true);
   G.hero.hp = stat('hp'); G.hero.mp = stat('mp');
 }
 let worldKey = '';
@@ -268,17 +276,17 @@ function updateZones(dt) {
 export function challenge() { if (G.hunt) return endHunt(); G.push = true; emit('hud'); }
 
 // 그림만 남기는 효과. 모양은 js/fx.js가 이름(look)으로 고른다. o: r 범위, col 색, n 몇 번째, follow 주인공을 따라다님
-const show = (look, p, o = {}) => G.fx.push({ t: 'fx', look, x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o, follow: o.follow ? G.hero : null });
+export const show = (look, p, o = {}) => G.fx.push({ t: 'fx', look, x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o, follow: o.follow ? G.hero : null });
 
 /* ----- 피해 ----- */
-// 지금 싸우는 곳의 약점 속성 id(없으면 undefined)와, 내 속성 힘으로 더 주는 피해
+// 지금 싸우는 곳의 약점 속성 id(없으면 undefined)와, 내 속성 힘과 페어리로 더 주는 피해
 export const weakHere = () => ELEMENTS[elOf(G.world.region)]?.weak;
-const elemUp = () => ELEM.up * (G.elem[weakHere()] || 0);
-function hurt(m, mul, o = {}) {
+const elemUp = () => { const w = weakHere(); return w ? ELEM.up * (G.elem[w] || 0) + (G.fairy.on === w ? FAIRY.weak[G.fairy.own[w][0]] : 0) : 0; };
+export function hurt(m, mul, o = {}) {
   if (m.hp <= 0 || !G.mons.includes(m)) return;   // 이미 쓰러졌거나 지난 단계의 몬스터
   const h = G.hero, crit = !o.tick && Math.random() < stat('crit') + (o.crit || 0);
   const d = reduce(stat('atk') * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()) * Math.max(LV_GAP.min, 1 - lvGap() * LV_GAP.give), m.def, 40 + foeLv() * 2);
-  m.hp -= d; if (o.stun) m.stun = Math.max(m.stun, o.stun * (m.boss ? 0.5 : 1)); if (o.slow) m.slow = Math.max(m.slow, o.slow);   // 두목은 기절이 절반
+  m.hp -= d; if (o.stun) m.stun = Math.max(m.stun, o.stun * (m.boss ? (G.party ? 0.2 : 0.5) : 1)); if (o.slow) m.slow = Math.max(m.slow, o.slow);   // 두목은 기절이 절반. 레이드에서는 넷이 번갈아 묶어 둘 수 없게 더 짧다
   if (o.vuln && (m.vuln <= 0 || o.vuln >= m.vulnV)) { m.vuln = o.vulnT; m.vulnV = o.vuln; }
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ who: cur, name: o.name, mul: o.dot, t: o.dotT, n: 1, col: o.dotCol }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) h.hp = Math.min(stat('hp'), h.hp + d * steal);

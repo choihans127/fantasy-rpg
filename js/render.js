@@ -4,7 +4,7 @@ import { iso, N, TW, TH } from './world.js';
 import { draw, heroKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { drawFx, drawShot, drawLink, drawTrap, drawZone, drawFall, auraShield, auraBuff, marks, ailments } from './fx.js';
-import { MYTHIC } from './data.js';
+import { MYTHIC, GRADES, ELEMENTS } from './data.js';
 import { lookOf } from './items.js';
 
 let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0;
@@ -71,7 +71,7 @@ export function render() {
       ailments(ctx, m, x, y - fly, 14 * sc, G.time); marks(ctx, m, x, top, bw, G.time);
     } });
   }
-  for (const C of team()) { const h = C.hero; if (!h.dead) list.push({ d: h.x + h.y + 0.01, f: () => {
+  for (const C of team()) { const h = C.hero; if (h.dead) continue; list.push({ d: h.x + h.y + 0.01, f: () => {
     const [x, y] = P(h.x, h.y), lunge = h.swing > 0 ? (h.flip ? -2 : 2) : 0;
     shadow(x, y, 10);
     if (G.party) { ctx.strokeStyle = C === G ? '#ffd36a' : '#ffffff55'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); }   // 지금 조작하는 캐릭터는 금빛 고리
@@ -85,7 +85,16 @@ export function render() {
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (myth) mythOrbs(x, y, G.time, true);
     if (G.party) { ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - 7), Math.round(y - 32), 14, 2); ctx.fillStyle = '#7ccf5a'; ctx.fillRect(Math.round(x - 7), Math.round(y - 32), Math.max(0, Math.round(14 * h.hp / (h.max || 1))), 2); }
-  } }); }
+    } });
+    const pal = h.pal; if (pal && C.fairy.own[pal.id]) {   // 페어리: 등급이 높을수록 둘레에 빛 조각이 많다
+      const p = pal, g = C.fairy.own[p.id][0], key = `fairy:${p.id}:${g}`;
+      if (hasArt(key)) list.push({ d: p.x + p.y, f: () => {
+        const [x, y] = P(p.x, p.y), z = y - 13 + Math.sin(G.time * 2.6) * 1.8; shadow(x, y, 6);
+        for (let i = 0; i < 2 + g * 2; i++) { const k = (G.time * 0.6 + i * 0.37) % 1; ctx.globalAlpha = 0.9 * (1 - k); ctx.fillStyle = i % 3 ? ELEMENTS[p.id].col : g > 1 ? GRADES[g].col : '#fff'; ctx.fillRect(Math.round((x + Math.sin(i * 5.3 + G.time) * (6 + g)) * 2) / 2, Math.round((z + 2 - k * 6 + (i % 4) * 2.5 - 8) * 2) / 2, i % 2 ? 0.5 : 1, i % 2 ? 0.5 : 1); }
+        ctx.globalAlpha = 1; draw(ctx, key, { back: p.back, action: p.swing > 0 ? 'attack' : 'walk', t: G.time, p: 1 - p.swing / 0.4 }, x, z, p.flip);
+      } });
+    }
+  }
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
 
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'up');

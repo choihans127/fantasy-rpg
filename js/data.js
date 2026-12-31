@@ -982,7 +982,7 @@ export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화
 export const RAID = {
   lv: 50, min: 2,                 // 참가할 수 있는 레벨과 가장 적은 인원
   tiers: [50, 60, 70, 80, 90, 100, 110, 120],   // 고를 수 있는 난이도 = 보스 레벨
-  limit: 180, hp: (lv) => 95 + (lv - 50) * 1.45, atk: (lv) => Math.min(7, 3.7 + (lv - 50) * 0.087),   // 제한 시간(초), 지역 보스에 곱하는 배율
+  limit: 180, hp: (lv) => 95 + (lv - 50) * 1.75, atk: (lv) => Math.min(7.5, 3.5 + (lv - 50) * 0.095),   // 제한 시간(초), 지역 보스에 곱하는 배율
   gold: 60, stone: (lv) => 30 + (lv - 50), gear: [0, 0, 50, 32, 15, 3],   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석, 자기 직업 장비 하나의 등급 비율
   chance: (lv) => 0.3 + (lv - 50) * 0.005,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65%)
   frag: (lv) => 5 + Math.floor((lv - 50) / 20), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)
@@ -992,7 +992,7 @@ const raidFloor = (g, stone, edge, sky) => ({ ...towerFloor(g, stone, edge, sky)
 export const RAID_BOSSES = [
   { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14'), mons: ['iceslime', 'snowisp', 'icewolf'],
     skills: [{ t: 'slam', r: 3.4, wait: 1.4, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'summon', n: 2 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] },
-  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: 1.45, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806'), mons: ['imp', 'lavascorp'],
+  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: 1.6, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806'), mons: ['imp', 'lavascorp'],
     skills: [{ t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }] },
   { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812'), mons: ['guard', 'wraith'],
     skills: [{ t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }] },
@@ -1014,3 +1014,43 @@ export const SETS = {
   oath: { name: '검은 맹세', what: '치명타와 공격 속도', col: '#b08aff', fx: [[['crit', 'flat', 0.03]], [['aspd', 'pct', -0.05]], [['cdmg', 'flat', 0.15]], [['hp', 'pct', 0.08], ['dodge', 'flat', 0.03]], [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.2], ['atk', 'pct', 0.06], ['hp', 'pct', 0.2]]] },
   star: { name: '별빛', what: '스킬과 마나', col: '#ffe08a', fx: [[['mp', 'pct', 0.12]], [['sdmg', 'flat', 0.06]], [['cdr', 'flat', 0.06]], [['hp', 'pct', 0.08], ['mpr', 'pct', 0.2]], [['sdmg', 'flat', 0.17], ['atk', 'pct', 0.12], ['hp', 'pct', 0.22]]] },
 };
+
+/* ===== 길드 연구소 ===== */
+// 골드로 올리는 영구 능력. 캐릭터가 아니라 길드의 것이라 모든 캐릭터가 함께 받는다(저장: js/guild.js)
+// up: 단계마다 오르는 값, kind: 능력치에 더하는 방식(derive의 수치 이름 stat). 비용은 cost(다음 단계)
+export const LAB = {
+  max: 30, cost: (n) => round2(60 * n ** 2.95),
+  list: [
+    { id: 'atk', name: '무기 연구', text: '공격력', stat: 'atk', kind: 'pct', up: 0.01 },
+    { id: 'def', name: '방어구 연구', text: '방어력', stat: 'def', kind: 'pct', up: 0.01 },
+    { id: 'hp', name: '체력 단련', text: '최대 체력', stat: 'hp', kind: 'pct', up: 0.01 },
+    { id: 'cdmg', name: '급소 연구', text: '치명타 피해', stat: 'cdmg', kind: 'flat', up: 0.01 },
+    { id: 'gold', name: '상단 계약', text: '골드', stat: 'gold', kind: 'flat', up: 0.015 },
+    { id: 'exp', name: '전투 교본', text: '경험치', stat: 'exp', kind: 'flat', up: 0.005 },
+  ],
+};
+function round2(v) { const u = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / u) * u; }   // 앞 두 자리만 남긴 값
+
+/* ===== 페어리 ===== */
+// 속성마다 하나씩 부르고, 한 번에 하나를 데리고 다닌다. 레벨은 골드로, 등급(GRADES와 같은 6단계)은 같은 속성의 속성석과 골드로 올린다. 그림: tools/sprites/fairies.mjs
+// call: 부르는 값, perG: 등급마다 늘어나는 레벨 한도, cd: 공격 간격(초), range: 공격 거리(칸)
+// 공격 한 번 = 내 공격력 × hit[등급] × (1 + hitLv × (레벨 - 1)). 약점 속성의 몬스터에게는 weakHit배
+// weak[등급]: 데리고 다니는 동안, 그 속성에 약한 몬스터에게 내가 주는 모든 피해가 느는 비율(속성 힘과 더한다)
+// up: 등급 올리기. g+1등급(Rare는 1등급)의 속성석 gem[g]개와 골드 gold[g]
+export const FAIRY = {
+  lv: 10, call: 1000, perG: 20, cd: 2, range: 6, hit: [0.5, 0.65, 0.8, 0.95, 1.1, 1.3], hitLv: 0.01, weakHit: 1.5,
+  weak: [0.02, 0.04, 0.06, 0.08, 0.1, 0.12], cost: (next) => round2(4 * next ** 1.95),
+  up: { gem: [5, 8, 10, 12, 15], gold: [3000, 20000, 80000, 300000, 1200000] },
+};
+// 속성마다 다른 도움. v: 등급마다의 값, fx: 공격에 붙는 효과(js/fairy.js의 strike가 쓴다)
+export const FAIRIES = {
+  fire: { text: '3초 동안 초당 #% 화상', v: [0.08, 0.11, 0.14, 0.17, 0.2, 0.25], names: ['불씨', '등불', '화롯불', '들불', '용암', '태양을 품은'] },
+  water: { text: '공격할 때마다 체력 #% 회복', v: [0.006, 0.009, 0.011, 0.014, 0.016, 0.02], names: ['이슬', '시냇물', '소나기', '여울', '파도', '심해를 품은'] },
+  wind: { text: '적 #명을 함께 공격', v: [2, 2, 3, 3, 4, 5], names: ['산들바람', '민들레', '돌개바람', '하늬바람', '폭풍', '하늘을 품은'] },
+  earth: { text: '#초 기절', v: [0.3, 0.4, 0.5, 0.6, 0.7, 0.9], names: ['새싹', '조약돌', '이끼', '수정', '산맥', '대지를 품은'] },
+  light: { text: '공격할 때마다 마나 #% 회복', v: [0.012, 0.016, 0.02, 0.024, 0.028, 0.036], names: ['반딧불', '별빛', '달무리', '무지개', '새벽빛', '은하를 품은'] },
+  dark: { text: '4초 동안 받는 피해 #% 증가', v: [0.04, 0.05, 0.06, 0.08, 0.1, 0.13], names: ['그늘', '땅거미', '초승달', '그믐', '월식', '밤을 품은'] },
+};
+export const fairyName = (id, g) => FAIRIES[id].names[g] + ' 페어리';
+export const fairyMul = (g, lv) => FAIRY.hit[g] * (1 + FAIRY.hitLv * (lv - 1));
+export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니는 속성, own: 속성 → [등급, 레벨]

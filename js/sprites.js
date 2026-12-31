@@ -13,8 +13,8 @@ const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율
 //   줄 순서: 6줄 = 앞(서기, 걷기, 공격), 뒤(서기, 걷기, 공격) / 4줄 = 앞(움직임, 공격), 뒤(움직임, 공격) / 1줄 = frame 번호 그대로
 export function registerSheet(key, img, info) { sheets[key] = { k: 0.5, ...info, img, looks: {} }; cache.clear(); }
-// 직업, 소환수, 물건 그림은 처음에 모두 받고, 몬스터와 지역 그림은 그 지역에 갈 때 받는다(지역이 많아 한꺼번에 받으면 느리고 메모리도 많이 쓴다)
-const lazy = (key) => /^(mon|map):/.test(key), waits = {}, failed = {};
+// 직업, 소환수, 물건 그림은 처음에 모두 받고, 몬스터와 지역 그림은 그 지역에 갈 때, 페어리 그림은 보일 때 받는다(많아서 한꺼번에 받으면 느리고 메모리도 많이 쓴다)
+const area = (key) => /^(mon|map):/.test(key), lazy = (key) => area(key) || key.startsWith('fairy:'), waits = {}, failed = {};
 const loadSheet = (key) => sheets[key] ? Promise.resolve() : waits[key] ||= new Promise(ok => {
   const im = new Image(), done = () => { delete waits[key]; ok(); };
   im.onload = () => { registerSheet(key, im, SHEETS[key]); done(); }; im.onerror = () => { failed[key] = 1; done(); }; im.src = SHEETS[key].src;   // 못 받으면 코드로 그린 그림을 쓴다
@@ -24,7 +24,7 @@ export const getArt = (key) => SHEETS[key] ? loadSheet(key) : Promise.resolve();
 const coming = (key) => !sheets[key] && !!SHEETS[key] && !failed[key];   // 아직 받는 중인 그림
 // 이 지역들의 그림만 남긴다. 첫 지역을 먼저 받고 나머지는 이어서 미리 받는다. 첫 지역이 준비되면 끝나는 약속을 돌려준다
 export function useArt(...lists) {
-  const all = new Set(lists.flat()); for (const k in sheets) if (lazy(k) && !all.has(k)) delete sheets[k];
+  const all = new Set(lists.flat()); for (const k in sheets) if (area(k) && !all.has(k)) delete sheets[k];
   for (const k in failed) if (all.has(k)) delete failed[k];
   const get = (l) => Promise.all(l.filter(k => SHEETS[k]).map(loadSheet)), first = get(lists[0]); first.then(() => lists.slice(1).forEach(get)); return first;
 }

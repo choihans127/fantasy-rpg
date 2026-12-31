@@ -1,10 +1,11 @@
 import { G, weakHere, start, update, offlineReward } from './game.js';
 import { initRender, resize, render } from './render.js';
-import { MONSTERS, ELEMENTS, newGems, FORK, ro, regionOf, lapName, artOf, artOfRun } from './data.js';
+import { MONSTERS, ELEMENTS, newGems, newFairy, FORK, ro, regionOf, lapName, artOf, artOfRun } from './data.js';
 import { startScreen, slotScreen, initHud, hud, frame, toast } from './ui.js';
 import { showDrop } from './gearui.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
+import { fairyTick } from './fairy.js';
 import { load, save, wipe, slots, slotNow, useSlotNo } from './save.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
@@ -33,11 +34,11 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: ['0a0', null, null, null, null, null], tower: 0,
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' } });
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true, skip: '' }, fairy: newFairy() });
 function loop(t) {
   if (!running) { last = t; return void requestAnimationFrame(loop); }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-  dungeonTick(); update(dt); render(); frame();
+  dungeonTick(); update(dt); fairyTick(dt); render(); frame();
   if (G.events.length) {
     if (G.events.some(e => e.type === 'stage')) art(G.stage, G.run);
     for (const e of G.events) {

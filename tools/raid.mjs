@@ -1,10 +1,11 @@
 // 레이드 모의 전투: 전사, 도적, 마법사, 성직자가 같은 레벨, 같은 등급의 장비로 자동 전투를 한다
-// 쓰는 법: node tools/raid.mjs [레벨] (안 적으면 50, 80, 120). 화면이 없는 node에서 돌리려고 저장과 캔버스를 흉내 낸다
+// 쓰는 법: node tools/raid.mjs [레벨] [bare] (레벨을 안 적으면 50, 80, 120). 페어리와 길드 연구는 그 레벨쯤 키웠을 만큼(GROW) 넣고, bare를 적으면 하나도 없이 싸운다. 화면이 없는 node에서 돌리려고 저장과 캔버스를 흉내 낸다
 const ctx = new Proxy({}, { get: (t, k) => k === 'createImageData' || k === 'getImageData' ? (...a) => { const [w, h] = a.slice(-2); return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h }; } : t[k] ?? (() => ({ addColorStop() {} })), set: (t, k, v) => (t[k] = v, true) });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => ctx, style: {} }) }; globalThis.Image = class {};
 globalThis.localStorage = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = String(v); }, removeItem(k) { delete this.d[k]; } };
 const R = '../js/';
-const D = await import(R + 'data.js'), I = await import(R + 'items.js'), S = await import(R + 'save.js'), g = await import(R + 'game.js'), A = await import(R + 'raid.js');
+const D = await import(R + 'data.js'), I = await import(R + 'items.js'), S = await import(R + 'save.js'), g = await import(R + 'game.js'), A = await import(R + 'raid.js'), F = await import(R + 'fairy.js'), L = await import(R + 'guild.js');
+const bare = process.argv.includes('bare'), GROW = (lv) => ({ fairy: [lv < 65 ? 1 : lv < 100 ? 2 : 3, Math.round(lv * 0.5)], lab: Math.round(lv / 8) });
 const { G } = g;
 function hero(cls, lv, job, gr, enh = 0.6) {
   const c = D.CLASSES[cls], a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y); for (const k in c.rec) a[k] = Math.floor((lv - 1) * D.POINTS_PER_LV * c.rec[k] / sum);
@@ -12,14 +13,15 @@ function hero(cls, lv, job, gr, enh = 0.6) {
   const all = D.allSkills(cls, job, tier).reverse(); for (const s of all) sk[s.id] = 1; sp -= all.length; for (const s of all) while (sp > 0 && sk[s.id] < 5) { sk[s.id]++; sp--; }
   const eq = I.newEq(); for (const p of D.PLACES) eq[p.id] = I.makeItem(cls, p.slot, lv, gr, lv, job); const e = I.newEnh(); for (const k in e) e[k] = Math.floor(D.ENH.cap(lv) * enh);
   const bar = all.filter(s => s.kind === 'a').slice(0, 6).map(s => s.id); while (bar.length < 6) bar.push(null);
-  return { v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' } };
+  return { v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: 'fire', own: { fire: GROW(lv).fairy } } };
 }
 function run(team, lv, week) {
+  for (const x of D.LAB.list) L.lab[x.id] = bare ? 0 : GROW(lv).lab;
   team.forEach((s, i) => S.put(i, s)); for (let i = team.length; i < 4; i++) S.wipe(i); g.start(S.load(0)); A.raid.week = 0; let res = null;
   const spec = A.raidSpec(lv, week);
   g.enterRun({ ...spec, party: { list: team, home: 0 }, clear: () => { res = 'win'; }, fail: (w) => { res = w; } });
-  let t = 0, left = 1; while (!res && t < 200) { if (G.boss) left = G.boss.hp / G.boss.max; g.update(1 / 30); t += 1 / 30; G.events.length = 0; }
+  let t = 0, left = 1; while (!res && t < 200) { if (G.boss) left = G.boss.hp / G.boss.max; g.update(1 / 30); F.fairyTick(1 / 30); t += 1 / 30; G.events.length = 0; }
   return { res, t: Math.round(t), left: Math.round(left * 100) };
 }
 const party = (lv, gr) => [hero('warrior', lv, 0, gr), hero('thief', lv, 0, gr), hero('mage', lv, 0, gr), hero('cleric', lv, 0, gr)];
-for (const lv of process.argv[2] ? [+process.argv[2]] : [50, 80, 120]) for (const gr of [0, 2, 3]) console.log(`Lv.${lv} ${D.GRADES[gr].name}`.padEnd(14), D.RAID_BOSSES.map((B, w) => { const r = run(party(lv, gr), lv, w); return `${B.name} ${r.res === 'win' ? '승리' : r.res === 'time' ? '시간 초과' : '전멸'} ${r.t}초${r.res === 'win' ? '' : ` (남은 체력 ${r.left}%)`}`; }).join(' | '));
+for (const lv of +process.argv[2] ? [+process.argv[2]] : [50, 80, 120]) for (const gr of [0, 2, 3]) console.log(`Lv.${lv} ${D.GRADES[gr].name}`.padEnd(14), D.RAID_BOSSES.map((B, w) => { const r = run(party(lv, gr), lv, w); return `${B.name} ${r.res === 'win' ? '승리' : r.res === 'time' ? '시간 초과' : '전멸'} ${r.t}초${r.res === 'win' ? '' : ` (남은 체력 ${r.left}%)`}`; }).join(' | '));

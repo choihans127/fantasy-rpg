@@ -7,6 +7,7 @@ import * as M from './monsters.mjs';
 import * as B from './beasts.mjs';
 import * as D from './beasts2.mjs';
 import { scenery } from './scenery.mjs';
+import { FAIRY_SPECS } from './fairies.mjs';
 const { human, poses } = H, both = (...f) => (X) => f.forEach(g => g(X)), all = both;
 const HERO = { w: 128, h: 108, ax: 60, ay: 86 };
 // wk: 드는 무기 종류(weapons.mjs의 KIND). 몸 그림에는 무기가 없고, 무기 그림은 디자인마다 따로 만들어 겹친다
@@ -157,5 +158,7 @@ export const SPECS = {
   ...folk('ogre', { body: 'leather', chest: 'skin', sleeve: 'skin', fore: 'leather', hand: 'skin', legMat: 'skin', boot: 'leather', belt: 'fur', headMat: 'skin', bulk: 1.42, armR: 1.4, arm: 1.08, leg: 1.2, skirt: { h: 6, r: 5.4, mat: 'fur' }, head: D.ogreHead, weapon: D.maul }, ['club', 'slash', 0], 1.1, 28, { skin: TINT, fur: R('#6a5040'), hair: R('#3a2430') }),
   ...folk('seraph', { body: 'plate', legMat: 'white', boot: 'steel', hand: 'steel', headMat: 'steel', pauldron: true, head: D.seraphHelm, weapon: B.greatsword(20, 2), gear: C.wings('white', .9, 4) }, ['sword', 'slash', 0], 1, 28, { steel: TINT, cloth: R('#e8e0f0'), glow: R('#7ae8ff') }, { steel: R('#e8d8a0'), cloth: R('#5a7ad8'), blade: R('#fff0a0') }, { gear: all(C.wings('white', 1.35, 6), C.sunCrown(11, 14, 6), C.chestGem, C.tabard('white')), weapon: B.greatsword(28, 3) }),
   'boss-end': mon('mon:end:boss', { ...MON, body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', headMat: 'dark', bulk: 1.5, arm: 1.15, armR: 1.5, leg: 1.4, k: 2.3, pauldron: 1.45, cape: 'cloth', capeTrim: 'gem', capeLen: 17, head: all(B.helm(1), C.spikedCrown('gem', 9, 8), C.sunCrown(12, 16, 7)), gear: all(C.wings('dark', 1.35, 6), C.shoulderSpikes('gem', 1.3, 2), C.chestGem, C.tabard('cloth', 'gem')), weapon: B.greatsword(30, 3.8), top: 72 }, ['sword', 'slash', 1], { steel: R('#3a3458'), dark: R('#2e2848'), cloth: R('#4a1648'), gem: R('#ff5a9a'), glow: R('#ff8ac0'), blade: R('#ff8ab8'), gold: R('#c8508a') }, ['#4a0a4a', '#c02a7a', '#ff8ac0', '#ffffff']),
+  // 페어리: fairy-속성-등급(0 Normal ~ 5 Mythic)
+  ...FAIRY_SPECS,
 };
 export { weapon };

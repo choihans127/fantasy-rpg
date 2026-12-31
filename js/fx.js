@@ -113,6 +113,7 @@ const LOOK = {
   '회오리 화살': { d: 0.45, up: e => { gust(e, GALE, 14); cross4(e, e.y - 9, 11, WHITE); } },
   '바람길 사격': { d: 0.4, up: e => gust(e, GALE, 11) },
   '폭풍의 눈': { d: 0.45, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, GALE), dn: e => shock(e, GALE, 3), up: e => { gust(e, GALE, e.rx * 0.9); for (let i = 0; i < 7; i++) { const a = rnd(e.q + i) * TAU, r = Math.sqrt(rnd(e.q + i * 3)) * e.rx, h = Math.max(0, 1 - e.k * 3.2 + rnd(e.q + i * 7) * 0.5) * 70; al(h > 0 ? 1 : out(e.k, 0.6)); arrow(e.x + Math.cos(a) * r - h * 0.25, e.y + Math.sin(a) * r / 2 - h - 3, 1.32); } al(1); } },
+  '페어리': { d: 0.4, up: e => { chips(e, 7, e.c, 11, 9); al(out(e.k, 0.4)); star(e.x, e.y - 9, 6 * (1 - e.k) + 2, e.c[4]); al(1); } },
   // 3차 마법사
   '타오르는 숨결': { d: 0.7, dn: e => { flash(e, FIRE[5]); cracks(e, FIRE, 8); shock(e, FIRE); }, up: e => { flames(e, 24, FIRE, 30); chips(e, 12, FIRE, 24); } },
   '서리 결박': { d: 0.8, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, ICE), dn: e => { flash(e, ICE[5]); rune(e, ICE, e.rx, 6, -1); }, up: e => { spikes(e, 15, ICE, 20, e.rx * 0.95); chips(e, 10, ICE, 16); } },
