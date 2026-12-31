@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, stat, cast, allocate, allocateRec, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, chooseJob } from './game.js';
-import { CLASSES, CLASS_IDS, JOB_LV, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, tierSkills, describe, modText } from './data.js';
+import { CLASSES, CLASS_IDS, JOB_LV, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, SHOP, SLOTS, SP_JOB, SKILL_MAX, UP_AT, tierSkills, describe, upText, modText } from './data.js';
 import { sprite, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, power } from './items.js';
@@ -131,6 +131,7 @@ function skillPane() {
   const s = m ? tierSkills(G.cls, +m[1], 2).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `액티브 · 마나 ${s.mp} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + describe(s, r)));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${describe(s, r + 1)}`));
+  if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${upText(s, i)}</li>`).join('')));
   if (m) { D.append(el('small', '', `${c.jobs[m[1]].name}로 전직하면 배울 수 있습니다.`)); return; }
   const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => learn(s.id); D.append(b);
   if (s.kind === 'a' && r) {

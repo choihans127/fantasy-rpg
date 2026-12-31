@@ -50,3 +50,11 @@ for (const [id, c] of Object.entries(CLASSES)) {
   const avg = GRADES.map((_, g) => { let t = 0; for (let i = 0; i < n; i++) t += dps(makeItem(id, 'weapon', L, g)); return t / n; });
   console.log(c.name.padEnd(5), avg.map((v, g) => `${GRADES[g].name} ${Math.round(v / avg[0] * 100)}`).join('  '));
 }
+
+// 스킬 추가 효과의 영향: 5레벨 스킬 한 번의 피해가 추가 효과(up) 덕분에 몇 % 느는지. 지속 피해는 끝까지, 받는 피해 증가는 기본 공격 기준으로 본다.
+import { fxAt } from '../js/data.js';
+console.log('\n5레벨 스킬 한 번의 피해: 추가 효과 없이 → 있을 때 (공격력 배수, 치명타 포함. 범위와 대상 수는 한 명 기준)');
+for (const c of Object.values(CLASSES)) for (const [who, src] of [[c.name, c], ...c.jobs.map(j => [j.name, j])]) {
+  const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return (f.mul * (f.type === 'chain' ? 1 : f.n || 1) + (f.vuln ? f.vuln * f.vulnT / c.base.aspd : 0)) * cr + (f.dot || 0) * (f.dotT || 0); };
+  console.log(who.padEnd(6), src.skills.filter(s => s.fx.mul && s.fx.type !== 'summon').map(s => { const a = dmg(fxAt({ ...s, up: null }, 5)), b = dmg(fxAt(s, 5)); return `${s.name} ${a.toFixed(1)} → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)`; }).join('  '));
+}
