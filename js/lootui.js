@@ -9,7 +9,7 @@ import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier } from './raid.js';
 import { rush } from './rush.js';
 import { gearIcon } from './icons.js';
-import { GOAL } from './fit.js';
+import { GOAL, ownFit } from './fit.js';
 import { matText } from './trialui.js';
 import { prizeText } from './questui.js';
 
@@ -23,6 +23,8 @@ const pay = (s, S) => `${num(s.gold * S.gold)} G · 경험치 ${num(s.exp * S.ex
 
 let at = 'Stage', val = {}, grade = -1, slot = 'weapon';   // 보고 있는 곳, 곳마다 고른 값, 고른 등급(-1이면 가장 잘 나오는 등급)과 부위
 // view(값)가 돌려주는 것: title, sub, prev·next(값, 없으면 null), tabs [[이름, 값, 골랐는지]], loot(장비 표), lines [[이름, 내용]], note
+// 이곳에서 얻는 의상 한 줄(js/fit.js의 GOAL)
+const fitLine = (id) => [`${FITS[id].name} 의상`, `${GOAL[id][0]} (${ownFit(id) ? '얻음' : `지금 ${Math.min(GOAL[id][1], GOAL[id][2]())}/${GOAL[id][1]}`}). 능력치 없이 겉모습만 바꿉니다`];
 const PLACES_OF = {
   Stage: { name: '사냥터 · 보스', now: () => G.stage, view: (s) => {
     const big = isBossStage(s), first = s - (s - 1) % BOSS_EVERY, last = Math.max(REGIONS.length * BOSS_EVERY, Math.ceil(Math.max(G.best, G.stage) / BOSS_EVERY) * BOSS_EVERY), m = monStat(s), mini = big ? s - 1 : s;
@@ -50,18 +52,18 @@ const PLACES_OF = {
   Rush: { name: '보스 연속전', now: () => (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile, view: (n) => {
     const w = rushWeekly(G.lv), top = Math.max(RUSH.mile * 6, (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile);
     return { title: `${n}명 이어서 잡기`, sub: n <= rush.best ? '이미 받음' : `최고 기록 ${rush.best}명`, prev: n > RUSH.mile ? n - RUSH.mile : null, next: n < top ? n + RUSH.mile : null, tabs: [], loot: rushLoot(n, G.lv),
-      lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], ['매주, 잡은 보스마다', `${num(w.gold)} G · 강화석 ${w.stone}개`]], note: `장비와 속성석은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 한 주에 한 번 받습니다. 기록과 보상은 모든 캐릭터가 함께 쓰고, 기록을 세운 캐릭터가 받습니다.` };
+      lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], ['매주, 잡은 보스마다', `${num(w.gold)} G · 강화석 ${w.stone}개`], fitLine('suit')], note: `장비와 속성석은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 한 주에 한 번 받습니다. 기록과 보상은 모든 캐릭터가 함께 쓰고, 기록을 세운 캐릭터가 받습니다.` };
   } },
   Raid: { name: '주간 레이드', now: () => bestTier(), view: (lv) => {
     const S = SETS[raidBoss(raidWeek()).set], i = RAID.tiers.indexOf(lv);
     return { title: raidBoss(raidWeek()).name, sub: `이번 주 보스 · Lv.${lv}`, prev: RAID.tiers[i - 1], next: RAID.tiers[i + 1], tabs: RAID.tiers.map(t => [t, t, t === lv]), loot: raidLoot(lv, G.lv),
-      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="color:${S.col}">${S.name}</b> 세트 장비`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `레이드 조각 ${RAID.frag(lv)}개 (${RAID.swap}개로 원하는 세트 장비와 교환)`]],
+      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="color:${S.col}">${S.name}</b> 세트 장비`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `레이드 조각 ${RAID.frag(lv)}개 (${RAID.swap}개로 원하는 세트 장비와 교환)`], fitLine('black')],
       note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다.' };
   } },
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
     const day = v === 'day', tabs = [['일일 임무', 'day', day], ['업적', 'feat', !day]];
-    return day ? { title: '일일 임무', sub: '캐릭터마다 하루 한 번', tabs, lines: [], steps: [...DAILY.list.map(Q => [questText(Q, Q.n), prizeText(Q.r, G.lv)]), ['모두 끝내면', prizeText(DAILY.all, G.lv)]], note: '장비는 나오지 않습니다. 골드는 받을 때의 레벨을 따릅니다.' }
-      : { title: '업적', sub: '모든 캐릭터가 함께 쌓음', tabs, lines: [[`${FITS.white.name} 의상`, `${GOAL.white[0]} (지금 ${GOAL.white[2]()}번). 능력치 없이 겉모습만 바꿉니다`]], steps: FEAT.list.flatMap(F => F.at.map((n, i) => [questText(F, n), prizeText(featPrize(F, i), G.lv)])), note: '장비는 나오지 않습니다. 강화석과 골드는 캐릭터 모두가 받고, 레이드 조각은 함께 씁니다. 골드는 받는 캐릭터의 레벨을 따릅니다.' };
+    return day ? { title: '일일 임무', sub: '캐릭터마다 하루 한 번', tabs, lines: [fitLine('hanbok')], steps: [...DAILY.list.map(Q => [questText(Q, Q.n), prizeText(Q.r, G.lv)]), ['모두 끝내면', prizeText(DAILY.all, G.lv)]], note: '장비는 나오지 않습니다. 골드는 받을 때의 레벨을 따릅니다.' }
+      : { title: '업적', sub: '모든 캐릭터가 함께 쌓음', tabs, lines: [fitLine('white')], steps: FEAT.list.flatMap(F => F.at.map((n, i) => [questText(F, n), prizeText(featPrize(F, i), G.lv)])), note: '장비는 나오지 않습니다. 강화석과 골드는 캐릭터 모두가 받고, 레이드 조각은 함께 씁니다. 골드는 받는 캐릭터의 레벨을 따릅니다.' };
   } },
 };
 

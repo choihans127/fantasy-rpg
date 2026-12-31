@@ -1209,6 +1209,9 @@ export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날
 // who: 2차 갈래마다의 이름. 그림은 tools/sprites/outfits.mjs(fit-의상-직업-갈래). price: 상점 값(G). 값이 없는 것은 js/fit.js의 GOAL을 채우면 얻는다
 export const FITS = {
   white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '하얀 해골', 'cleric:0': '천사', 'cleric:1': '빛의 성기사' } },
+  black: { name: '블랙', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤의 왕관', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양' } },
+  hanbok: { name: '한복', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포' } },
+  suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '밤의 귀족', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도' } },
   love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사' } },
 };
 const FIT_JOB = { warrior: 1 };   // 2차 전직 전에 입는 갈래의 옷. 적지 않으면 0. 드는 무기가 같은 쪽으로 고른다
