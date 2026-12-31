@@ -60,9 +60,9 @@ export function initHud({ onReset }) {
   $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
   // 조이스틱: 왼쪽 아래 넓은 곳 어디든 누르면 그 자리에 생기고, 떼면 제자리로 돌아간다
   const Z = $('joyZone'), J = $('joy'), K = $('knob'); let cx = 0, cy = 0;
-  const mv = (e) => { let x = e.clientX - cx, y = e.clientY - cy; const l = Math.hypot(x, y), m = J.offsetWidth / 2 - 12; if (l > m) { x *= m / l; y *= m / l; } K.style.transform = `translate(${x}px,${y}px)`; G.joy.on = l > 8; G.joy.x = x / m; G.joy.y = y / m; };
+  const mv = (e) => { let x = e.clientX - cx, y = e.clientY - cy; const l = Math.hypot(x, y), z = J.currentCSSZoom || 1, m = (J.offsetWidth / 2 - 12) * z; if (l > m) { x *= m / l; y *= m / l; } K.style.transform = `translate(${x / z}px,${y / z}px)`; G.joy.on = l > 8; G.joy.x = x / m; G.joy.y = y / m; };
   const end = () => { G.joy.on = false; K.style.transform = ''; J.style.transform = ''; };
-  Z.addEventListener('pointerdown', (e) => { Z.setPointerCapture(e.pointerId); J.style.transform = ''; const r = J.getBoundingClientRect(); cx = e.clientX; cy = e.clientY; J.style.transform = `translate(${cx - r.left - r.width / 2}px,${cy - r.top - r.height / 2}px)`; mv(e); });
+  Z.addEventListener('pointerdown', (e) => { Z.setPointerCapture(e.pointerId); J.style.transform = ''; const r = J.getBoundingClientRect(), z = J.currentCSSZoom || 1; cx = e.clientX; cy = e.clientY; J.style.transform = `translate(${(cx - r.left - r.width / 2) / z}px,${(cy - r.top - r.height / 2) / z}px)`; mv(e); });
   Z.addEventListener('pointermove', (e) => { if (Z.hasPointerCapture(e.pointerId)) mv(e); });
   Z.addEventListener('pointerup', end); Z.addEventListener('pointercancel', end);
   const keys = {}, kj = () => { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); G.joy.on = !!(x || y); G.joy.x = x; G.joy.y = y; };
@@ -86,12 +86,16 @@ export function hud() {
   $('tabChar').textContent = G.pts ? `캐릭터 +${G.pts}` : '캐릭터';
   if (!$('menu').hidden) { if (held) dirty = true; else menu(); }
 }
+let xpLv = 0;
 // 매 프레임 바뀌는 것
 export function frame() {
   const h = G.hero, mhp = stat('hp'), mmp = stat('mp');
   $('hp').style.width = h.hp / mhp * 100 + '%'; $('mp').style.width = h.mp / mmp * 100 + '%';
   $('hpt').textContent = `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield > 0 ? ` +${Math.ceil(h.shield)}` : ''}`; $('mpt').textContent = `${Math.floor(h.mp)}/${Math.round(mmp)}`;
-  $('xp').style.width = G.exp / expNeed(G.lv) * 100 + '%';
+  const need = expNeed(G.lv), xt = `EXP ${(Math.floor(G.exp / need * 1000) / 10).toFixed(1)}%  ·  다음 레벨까지 ${num(Math.max(1, need - G.exp))}`;
+  $('xp').style.width = G.exp / need * 100 + '%';
+  if ($('xpt').textContent !== xt) $('xpt').textContent = xt;
+  if (G.lv !== xpLv) { if (xpLv && G.lv > xpLv) { const x = $('xpBar'); x.classList.remove('up'); void x.offsetWidth; x.classList.add('up'); } xpLv = G.lv; }   // 레벨이 오르면 한 번 빛난다
   if (G.boss) $('bosshp').style.width = Math.max(0, G.boss.hp / G.boss.max * 100) + '%';
   const sec = (b, t) => { const e = b.querySelector('em'), v = t > 0 ? String(Math.ceil(t)) : ''; if (e.textContent !== v) e.textContent = v; };
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
