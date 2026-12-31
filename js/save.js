@@ -47,9 +47,9 @@ const MIGRATE = {
   12: (s) => ({ ...s, v: 13, fairy: newFairy() }),
   // 13 → 14: 무한의 탑 자동 도전
   13: (s) => ({ ...s, v: 14, tw: { auto: true, skip: '', stuck: null } }),
-  // 14 → 15: 탑의 5층마다 강화석과 속성석 추가. 이미 깬 층의 몫을 한 번에 준다. gift: 시작할 때 알리고 저장하지 않는다
+  // 14 → 15: 탑의 5층마다 강화석과 속성석 추가. 이미 깬 층의 몫을 한 번에 준다. 탑에서 직접 나간 뒤 쉬는 것은 날짜가 아니라 시각으로 바꾼다. gift: 시작할 때 알리고 저장하지 않는다
   14: (s) => {
-    const r = { ...s, v: 15, bag: { ...s.bag }, gem: structuredClone(s.gem) }, gift = { f: s.tower, stone: 0, gem: 0 };
+    const r = { ...s, v: 15, bag: { ...s.bag }, gem: structuredClone(s.gem), tw: { ...s.tw, skip: 0, stuck: null } }, gift = { f: s.tower, stone: 0, gem: 0 };
     for (let f = 1; f <= s.tower; f++) { const m = towerMats(f); if (!m) continue; giveMats(r, m); gift.stone += m.stone; for (const e in m.gem) gift.gem += m.gem[e]; }
     return gift.stone ? { ...r, gift } : r;
   },

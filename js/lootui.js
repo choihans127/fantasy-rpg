@@ -34,7 +34,7 @@ const PLACES_OF = {
     const from = Array.from({ length: ELEM.grades }, (_, i) => i * 4 + 1).filter(s => s > n).concat(n).sort((a, b) => a - b);
     return { title: D.name, sub: `${dungeonOpen() ? '' : `레벨 ${DUNGEON.lv}에 열림 · `}${n}단계 · Lv.${stepLv(n)}`, tabs: DUNGEONS.map(X => [X.id === 'stone' ? '강화석' : ELEMENTS[X.id].name, X.id, X.id === id]),
       steps: from.map(s => { const x = dungeonReward(D, s); return [`${s}단계 <i>Lv.${stepLv(s)}</i>`, `${E ? `${x.g}등급 ` : ''}${what} <b>${x.n}개</b>`, s === n]; }),
-      lines: [['깰 때마다', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], ['쓰는 곳', E ? `${E.name} 속성 힘을 올립니다(도전 탭의 요일 던전)` : '장비 칸을 강화합니다(장비 탭)']],
+      lines: [['깰 때마다', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], ['쓰는 곳', E ? `${E.name} 속성 힘을 올립니다(성장 탭의 속성)` : '장비 칸을 강화합니다(성장 탭의 장비)']],
       note: '보스를 잡으면 반드시 나옵니다. 장비는 나오지 않습니다.' };
   } },
   Tower: { name: '무한의 탑', now: () => G.tower + 1, view: (f) => {

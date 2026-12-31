@@ -7,13 +7,19 @@ import { shopItem, shopList, power, placeFor, mainText, traitText, lookOf } from
 import { initGear, gearPane, closeWin } from './gearui.js';
 import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
+import { slotNow } from './save.js';
 import { partyFrame } from './raidui.js';
-import { initGuild, guildPane, resetGuild } from './guildui.js';
+import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
+import { elemPane } from './dungeonui.js';
 import { trialPane, trialFrame } from './trialui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const TABS = ['Char', 'Skill', 'Gear', 'Trial', 'Guild', 'Shop', 'Set'];   // index.html의 tab○○, pane○○
+// 왼쪽 탭과 그 안의 창. 강해지는 것은 성장, 던전류는 도전(js/trialui.js)에 모은다. 새 창은 index.html의 growSeg와 pane○○, 아래 PANES에 더한다
+const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab'], Skill: ['Skill'], Trial: ['Trial'], Shop: ['Shop'], Set: ['Set'] };
+const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Skill: () => skillPane(), Trial: () => trialPane(), Shop: () => shop(), Set: () => {} };
+const lastIn = {};     // 묶음마다 마지막에 본 창
+let shown = 'Char';    // 지금 보이는 창
 let toastT = 0;
 export function toast(msg, sec = 2.2) { $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000); }
 
@@ -66,15 +72,23 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   $('chal').onclick = () => challenge();
   $('menuBtn').onclick = () => { if (busy()) return;   // 전직할 수 있으면 전직 버튼으로, 새로 찍을 것이 생겼으면 그 탭을, 아니면 마지막에 보던 탭을 연다
     const fresh = G.pts + G.sp > seen, can = ownSkills().some(s => !learnBlock(s)); seen = G.pts + G.sp; place = ''; $('menu').hidden = false;
-    if (canJob()) { pick = 'job0'; armJob = -1; tab('Skill'); $('tree').querySelector('.jobBtn').scrollIntoView({ block: 'start' }); } else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill'); else menu();
+    if (canJob()) { pick = 'job0'; armJob = -1; tab('Skill'); $('tree').querySelector('.jobBtn').scrollIntoView({ block: 'start' }); } else if (fresh && G.pts) tab('Char'); else if (fresh && can) tab('Skill'); else { showOn(); menu(); }
   };
   $('fsBtn').onclick = async () => {   // 전체화면 + 가로 고정 (지원하지 않는 환경에서는 조용히 넘어간다)
     try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch { /* 미지원 */ }
   };
-  const tab = (name) => { place = ''; for (const t of TABS) { $('pane' + t).hidden = t !== name; $('tab' + t).setAttribute('aria-pressed', t === name); } $('menu').classList.toggle('wide', name === 'Skill'); menu(); };
-  for (const t of TABS) $('tab' + t).onclick = () => tab(t);
+  const tab = (name) => {   // name: 창 이름 또는 묶음 이름(마지막에 본 창을 연다)
+    if (GROUPS[name]) name = lastIn[name] || GROUPS[name][0];
+    const group = Object.keys(GROUPS).find(k => GROUPS[k].includes(name)); lastIn[group] = shown = name; place = '';
+    for (const p in PANES) $('pane' + p).hidden = p !== name;
+    for (const g in GROUPS) $('tab' + g).setAttribute('aria-pressed', g === group);
+    if (group === 'Grow') { $('pane' + name).prepend($('growSeg')); for (const b of $('growSeg').children) b.setAttribute('aria-pressed', b.dataset.v === name); }
+    showOn(); menu();
+  };
+  for (const g in GROUPS) $('tab' + g).onclick = () => tab(g);
+  for (const b of $('growSeg').children) b.onclick = () => tab(b.dataset.v);
   openTab = (name, view) => { if (G.party) return; $('menu').hidden = false; tab(name); if (view) trialPane(view); };
-  initGear(); initLoot(); initGuild();
+  initGear(); initLoot();
   portrait($('potHp').querySelector('canvas'), 'item:hp', 'full'); portrait($('potMp').querySelector('canvas'), 'item:mp', 'full');
   for (const [b, k] of [['potHp', 'hp'], ['potMp', 'mp']]) $(b).onclick = () => { if (!useItem(k)) tip(potWhy(k)); };
   document.querySelectorAll('.sk .ic,.pots .ic').forEach(x => x.append(document.createElement('em')));   // 남은 초
@@ -85,7 +99,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (held) setTimeout(() => { held = false; if (dirty && !M.hidden) menu(); }, 80); }, true);   // 누름(click)이 처리된 다음에
   M.addEventListener('pointerdown', (e) => { outside = e.target === M; });
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
-  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', onReset, true);
+  $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구는 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', () => { for (const k in folds) if (k.startsWith(slotNow() + ':')) delete folds[k]; onReset(); }, true);
   $('toSlots').onclick = () => { M.hidden = true; onSlots(); };
   $('saveOut').onclick = () => { $('saveMsg').textContent = `휴대폰의 다운로드 폴더에 저장합니다: ${onExport()}`; };
   $('saveIn').onclick = onImport;
@@ -115,7 +129,7 @@ export function hud() {
   const left = G.pts + G.sp; seen = Math.min(seen, left);
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
   $('tabSkill').textContent = canJob() ? '스킬 · 전직!' : G.sp ? `스킬 · 전직 +${G.sp}` : '스킬 · 전직';
-  $('tabChar').textContent = G.pts ? `캐릭터 +${G.pts}` : '캐릭터';
+  $('tabGrow').textContent = G.pts ? `성장 +${G.pts}` : '성장'; $('growSeg').firstElementChild.textContent = G.pts ? `능력치 +${G.pts}` : '능력치';
   if (!$('menu').hidden) { if (held) dirty = true; else menu(); }
 }
 let xpLv = 0;
@@ -184,18 +198,33 @@ function slotPad(D, s) {
   }
   const ok = el('button', 'main', at >= 0 ? '완료' : placeMsg ? '나중에' : '취소'); ok.onclick = () => { place = ''; menu(); }; D.append(pad, ok);
 }
+/* 단계(기본, 1차, 2차…)마다 접고 편다. 다 찍은 단계와 아직 전직하지 않은 단계는 접혀 있고, 직접 접거나 편 것은 이 기기에 기억한다 */
+const FOLD = 'fantasy-rpg-fold';
+let folds = {}; try { folds = JSON.parse(localStorage.getItem(FOLD)) || {}; } catch { /* 저장 불가 환경 */ }
+const foldKey = (t) => `${slotNow()}:${G.cls}:${t}`;
+const isOpen = (t, auto) => folds[foldKey(t)] ?? auto;
+function foldBtn(t, open, name) {
+  const b = el('button', 'fold', open ? '−' : '+'); b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', `${name} 스킬 ${open ? '접기' : '펴기'}`);
+  b.onclick = () => { folds[foldKey(t)] = !open; try { localStorage.setItem(FOLD, JSON.stringify(folds)); } catch { /* 무시 */ } menu(); }; return b;
+}
 let drawn = '';
 function skillPane() {
   if (place !== pick) place = '';
   // 바뀐 것이 없으면 다시 그리지 않는다. 사냥 중에 다시 그리면 누르고 있던 버튼이 사라져 터치가 씹힌다
-  const now = JSON.stringify([G.cls, G.lv, G.job, G.tier, G.sk, G.sp, G.bar, pick, armJob, place, placeMsg]); if (now === drawn) return; drawn = now;
+  const now = JSON.stringify([G.cls, G.lv, G.job, G.tier, G.sk, G.sp, G.bar, pick, armJob, place, placeMsg, folds, slotNow()]); if (now === drawn) return; drawn = now;
   const c = CLASSES[G.cls], T = $('tree'), D = $('detail'); T.innerHTML = ''; D.innerHTML = '';
   const rows = (tier, job, preview) => { const l = tierSkills(G.cls, job, tier); skillRow(T, '액티브', l.filter(s => s.kind === 'a'), preview); skillRow(T, '패시브', l.filter(s => s.kind === 'p'), preview); };
-  for (let t = 0; t <= G.tier; t++) { T.append(el('h3', '', `${t ? t + '차 ' : ''}${tierOf(G.cls, G.job, t).name}${t ? '' : `<b>남은 스킬포인트 ${G.sp}</b>`}`)); rows(t, G.job); }
+  T.append(el('div', 'spLeft', `남은 스킬포인트 <b>${G.sp}</b>`));
+  for (let t = 0; t <= G.tier; t++) {
+    const l = tierSkills(G.cls, G.job, t), sum = l.reduce((a, s) => a + (G.sk[s.id] || 0), 0), max = l.length * SKILL_MAX, name = `${t ? t + '차' : '기본'} ${tierOf(G.cls, G.job, t).name}`, open = isOpen(t, sum < max);
+    const h = el('div', 'tHead', `<h3>${name}</h3><small>${sum === max ? '모두 배움' : `${sum}/${max}`}</small>`), b = foldBtn(t, open, name); h.append(b); h.onclick = (e) => { if (e.target !== b) b.click(); };
+    T.append(h); if (open) rows(t, G.job);
+  }
   const tier = G.tier + 1, fork = tier === FORK, next = tier in TIER_LV ? fork ? c.jobs : [tierOf(G.cls, G.job, tier)] : [];   // 다음 전직
   next.forEach((j, i) => {
     const b = el('button', 'jobBtn' + (canJob() ? ' can' : ''), `<b>${tier}차 ${j.name}</b><small>${j.role}</small>`); b.setAttribute('aria-pressed', pick === 'job' + i);
-    b.onclick = () => { pick = 'job' + i; armJob = -1; menu(); }; T.append(b); rows(tier, fork ? i : G.job, `job${i}:`);
+    b.onclick = () => { pick = 'job' + i; armJob = -1; menu(); };
+    const key = `${tier}-${i}`, open = isOpen(key, canJob()), h = el('div', 'tHead'); h.append(b, foldBtn(key, open, `${tier}차 ${j.name}`)); T.append(h); if (open) rows(tier, fork ? i : G.job, `job${i}:`);
   });
   const m = /^job(\d)(?::(.+))?$/.exec(pick), i = m && fork ? +m[1] : G.job, j = m && next[m[1]];   // 미리 보는 전직의 갈래와 직업
   if (m ? !j || (m[2] && m[2][0] != tier) : !skillOf(pick)) { pick = '0a0'; return skillPane(); }
@@ -223,13 +252,7 @@ function skillPane() {
   }
 }
 function menu() {
-  dirty = false;
-  if (!$('paneShop').hidden) return shop();
-  if (!$('paneGear').hidden) return gearPane();
-  if (!$('paneSkill').hidden) return skillPane();
-  if (!$('paneTrial').hidden) return trialPane();
-  if (!$('paneGuild').hidden) return guildPane();
-  charPane();
+  dirty = false; PANES[shown]();
 }
 /* ----- 능력치: 먼저 나눠 보고 "적용"을 눌러야 찍힌다 ----- */
 let draft = {};   // 아직 적용하지 않은 포인트
