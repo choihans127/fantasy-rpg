@@ -27,7 +27,7 @@ function loop(t) {
       if (e.type === 'clear' && !G.events.some(x => x.type === 'drop')) toast(e.hunt ? '보스 처치!' : '단계 돌파!', 1.2);
       if (e.type === 'drop') { showDrop(e.item, e.note); save(G); }
       if (e.type === 'boss') toast(e.big ? `지역 보스\n${e.name}` : '두목 등장', e.big ? 2 : 1.2);
-      if (e.type === 'jobReady') toast('2차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 길을 고르세요', 4);
+      if (e.type === 'jobReady') toast(`${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === 2 ? '길을 고르세요' : '전직하세요'}`, 4);
       if (e.type === 'job') toast(`${e.name}로 전직했습니다`, 3);
     }
     G.events.length = 0; hud();
@@ -42,4 +42,4 @@ await loadSheets();
 const s = load();
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000);
 else startScreen((cls) => begin({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: { weapon: null, armor: null, acc: null }, inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0 },
-  job: -1, sk: { '1a0': 1 }, sp: 0, bar: ['1a0', null, null, null, null, null] }, 0));
+  job: -1, adv: 0, sk: { '1a0': 1 }, sp: 0, bar: ['1a0', null, null, null, null, null] }, 0));

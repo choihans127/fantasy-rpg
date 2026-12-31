@@ -1,17 +1,18 @@
 // 밸런스 점검표: node tools/balance.mjs
 // 2차 갈래마다 한 표. 스킬포인트는 절반을 패시브에 앞에서부터 찍었다고 보고, 장비는 넣지 않는다.
 // 포인트를 직업 추천 비율대로 찍었다고 보고, 같은 레벨 몬스터를 몇 대에 잡고 몇 대를 버티는지 본다.
-import { CLASSES, monStat, expNeed, derive, POINTS_PER_LV, JOB_LV, SP_JOB, SP_PER_LV, SKILL_MAX, tierSkills, passiveMods } from '../js/data.js';
+import { CLASSES, monStat, expNeed, derive, POINTS_PER_LV, JOB_LV, NEXT_LV, SP_JOB, SP_PER_LV, SKILL_MAX, tierSkills, passiveMods } from '../js/data.js';
 const red = (d, def, K) => Math.max(1, d * K / (K + def));
 function passives(id, job, L) {
-  let left = Math.floor(((L - 1) * SP_PER_LV + (job >= 0 ? SP_JOB : 0)) / 2); const sk = {};
-  for (const tier of [2, 1]) for (const s of tierSkills(id, job, tier)) if (s.kind === 'p' && L >= s.lv) { const n = Math.min(left, SKILL_MAX); sk[s.id] = n; left -= n; }
-  return passiveMods(id, job, sk);
+  const adv = job < 0 ? 0 : NEXT_LV.filter(v => L >= v).length;
+  let left = Math.floor(((L - 1) * SP_PER_LV + (job >= 0 ? SP_JOB : 0) + adv * SP_JOB) / 2); const sk = {};
+  for (const tier of [3, 2, 1].filter(t => t < 3 || adv)) for (const s of tierSkills(id, job, tier)) if (s.kind === 'p' && L >= s.lv) { const n = Math.min(left, SKILL_MAX); sk[s.id] = n; left -= n; }
+  return passiveMods(id, job, sk, adv);
 }
 for (const [id, c] of Object.entries(CLASSES)) for (const branch of [0, 1]) {
   console.log(`\n${c.name} → ${c.jobs[branch].name}  (레벨 = 스테이지, 추천 분배)`);
   console.log('    Lv  체력  공격  잡는타수 버티는타수 레벨업(마리)');
-  for (const L of [1, 5, 10, 20, 30, 50]) {
+  for (const L of [1, 5, 10, 20, 30, 40, 50, 60]) {
     const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
     for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
     const s = derive(id, L, a), mods = passives(id, L >= JOB_LV ? branch : -1, L), m = monStat(L);
@@ -54,7 +55,7 @@ for (const [id, c] of Object.entries(CLASSES)) {
 // 스킬 추가 효과의 영향: 5레벨 스킬 한 번의 피해가 추가 효과(up) 덕분에 몇 % 느는지. 지속 피해는 끝까지, 받는 피해 증가는 기본 공격 기준으로 본다.
 import { fxAt } from '../js/data.js';
 console.log('\n5레벨 스킬 한 번의 피해: 추가 효과 없이 → 있을 때 (공격력 배수, 치명타 포함. 범위와 대상 수는 한 명 기준)');
-for (const c of Object.values(CLASSES)) for (const [who, src] of [[c.name, c], ...c.jobs.map(j => [j.name, j])]) {
+for (const c of Object.values(CLASSES)) for (const [who, src] of [[c.name, c], ...c.jobs.flatMap(j => [j, ...j.next]).map(j => [j.name, j])]) {
   const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return (f.mul * (f.type === 'chain' ? 1 : f.n || 1) + (f.vuln ? f.vuln * f.vulnT / c.base.aspd : 0)) * cr + (f.dot || 0) * (f.dotT || 0); };
   console.log(who.padEnd(6), src.skills.filter(s => s.fx.mul && s.fx.type !== 'summon').map(s => { const a = dmg(fxAt({ ...s, up: null }, 5)), b = dmg(fxAt(s, 5)); return `${s.name} ${a.toFixed(1)} → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)`; }).join('  '));
 }
@@ -70,3 +71,10 @@ for (const [id, c] of Object.entries(CLASSES)) c.jobs.forEach((j, n) => {
   const ehp = (m) => 1 + s.def * (1 + (m.def || 0)) / (30 + L * 2);
   console.log(j.name.padEnd(6), W.name.padEnd(8), `공격 ${Math.round(dmg(W.k, t) / dmg(1, {}) * 100)}  버티기 ${Math.round(ehp(t) / ehp({}) * 100)}`);
 });
+
+// 연계의 영향: 5레벨 3차 스킬을 따로 쓸 때와 순서대로 이어 쓸 때의 한 번 피해 (대상 한 명, 연계 패시브 제외)
+console.log('\n3차 연계: 따로 쓸 때 → 이어 쓸 때');
+for (const c of Object.values(CLASSES)) for (const j of c.jobs) for (const n of j.next) {
+  const dmg = (f) => { const cr = 1 + Math.min(1, c.base.crit + (f.crit || 0)) * 0.8; return f.mul * (f.type === 'chain' ? 1 : f.n || 1) * cr + (f.dot || 0) * (f.dotT || 0); };
+  console.log(n.name.padEnd(6), n.skills.map(s => { const a = dmg(fxAt(s, 5)), b = dmg(fxAt(s, 5, true)); return `${s.name} ${a.toFixed(1)}${s.link ? ` → ${b.toFixed(1)} (+${Math.round((b / a - 1) * 100)}%)` : ''}`; }).join('  '));
+}

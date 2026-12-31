@@ -1,6 +1,6 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
 import { shopItem, addSpecial, toJobWeapon } from './items.js';
-const KEY = 'fantasy-rpg-save', VERSION = 7;
+const KEY = 'fantasy-rpg-save', VERSION = 8;
 const MIGRATE = {
   // 1 → 2: 골드 강화를 없애고 레벨업 포인트로 바꿈. 지금 레벨만큼 포인트를 돌려준다.
   1: (s) => { const { up, ...r } = s; return { ...r, v: 2, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: (s.lv - 1) * 5 }; },
@@ -17,8 +17,10 @@ const MIGRATE = {
   5: (s) => { for (const it of [s.eq.weapon, ...s.inv]) addSpecial(it); return { ...s, v: 6 }; },
   // 6 → 7: 장신구 칸 추가. 이미 2차 전직을 했으면 가진 무기를 직업 무기로 바꾼다
   6: (s) => { for (const it of [s.eq.weapon, ...s.inv]) toJobWeapon(it, s.cls, s.job); return { ...s, v: 7, eq: { ...s.eq, acc: null } }; },
+  // 7 → 8: 3차 전직(2차 뒤로 전직한 횟수) 추가
+  7: (s) => ({ ...s, v: 8, adv: 0 }),
 };
-const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'inv', 'hunt', 'bag', 'job', 'sk', 'sp', 'bar'];
+const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'inv', 'hunt', 'bag', 'job', 'adv', 'sk', 'sp', 'bar'];
 
 export function load() {
   try {

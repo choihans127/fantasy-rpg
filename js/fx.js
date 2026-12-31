@@ -50,7 +50,7 @@ const cross4 = (e, y, r, c) => { const s = r * (e.k < 0.3 ? e.k / 0.3 : 1 - (e.k
 const smoke = (e, n, c, v = 9, h = 8) => { al(out(e.k, 0.35) * 0.8); const L = []; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(e.q + i), r = v * ease(e.k) * (0.6 + rnd(e.q + i * 3) * 0.5); L.push([e.x + Math.cos(a) * r, e.y - 3 + Math.sin(a) * r / 2 - h * e.k * rnd(e.q + i * 5), (3.8 - 2.6 * e.k) * (0.7 + rnd(e.q + i) * 0.6)]); } blobs(L, c, 0); al(1); };
 // 타오르는 불꽃: 아래는 굵고 위로 갈수록 뾰족해지며 흔들린다
 const flames = (e, n, c, h = 18, w = e.rx * 0.75) => { n = Math.round(n * Math.max(1, w / 16)); const L = []; for (let i = 0; i < n; i++) { const d = rnd(e.q + i * 3) * 0.3, t = (e.k - d) / 0.7; if (t <= 0 || t >= 1) continue; const a = rnd(e.q + i) * TAU, r = Math.sqrt(rnd(e.q + i * 9)) * w, up = 0.4 + rnd(e.q + i * 7) * 0.6; L.push([e.x + Math.cos(a) * r * (1 - t * 0.35), e.y + Math.sin(a) * r / 2 - t * h * up, (w > 16 ? 4.6 : 3.7) * Math.sin(Math.PI * (0.3 + t * 0.7)) * (0.55 + rnd(e.q + i * 5) * 0.6), Math.sin(e.a * 16 + i)]); } L.sort((a, b) => a[1] - b[1]); blobs(L, c, 1, 2.6); };
-const GOLD = tone('#ffd060'), FIRE = ['#4a1014', '#8f2016', '#d8441a', '#ff8a22', '#ffcc40', '#fff4b4'], ICE = tone('#8ad4ff'), WHITE = tone('#dfe8f6'), PLUME = ['', '#b4bcd8', '', '#eef2ff', '', '#ffffff'], EARTH = tone('#9a7048'), DUST = tone('#b8a48c'), BLOOD = tone('#d02a3a'), ZAP = tone('#ffe04a'), SHADE = tone('#7a48c0'), VENOM = tone('#8ad04a'), HEAL = tone('#5ad07a');
+const GOLD = tone('#ffd060'), FIRE = ['#4a1014', '#8f2016', '#d8441a', '#ff8a22', '#ffcc40', '#fff4b4'], ICE = tone('#8ad4ff'), WHITE = tone('#dfe8f6'), PLUME = ['', '#b4bcd8', '', '#eef2ff', '', '#ffffff'], EARTH = tone('#9a7048'), DUST = tone('#b8a48c'), BLOOD = tone('#d02a3a'), ZAP = tone('#ffe04a'), SHADE = tone('#7a48c0'), VENOM = tone('#8ad04a'), HEAL = tone('#5ad07a'), GALE = tone('#8ae8b8');
 const cracks = (e, c, n = 7) => { al(out(e.k, 0.6)); for (let i = 0; i < n; i++) { let a = i / n * TAU + rnd(e.q + i) * 0.5, x = e.x, y = e.y; const L = e.rx * Math.min(1, e.k * 4) * (0.6 + rnd(e.q + i * 3) * 0.4); for (let j = 0; j < 4; j++) { const x2 = x + Math.cos(a) * L / 4, y2 = y + Math.sin(a) * L / 8; line(x, y + 0.5, x2, y2 + 0.5, INK, 2 - j * 0.4); line(x, y, x2, y2, c[4], 1); x = x2; y = y2; a += (rnd(e.q + i * 5 + j) - 0.5) * 1.3; } } al(1); };
 const spikes = (e, n, c, h, r = e.rx * 0.8) => { const up = e.k < 0.18 ? ease(e.k / 0.18) : e.k > 0.7 ? (1 - e.k) / 0.3 : 1, L = []; for (let i = 0; i < n; i++) { const a = i * 2.4 + rnd(e.q + i), R = r * Math.sqrt((i + 0.4) / n); L.push([e.x + Math.cos(a) * R, e.y + Math.sin(a) * R / 2, h * (0.6 + rnd(e.q + i * 3) * 0.6) * (1.15 - R / r * 0.5), Math.cos(a) * 0.3 * R / r]); } L.sort((a, b) => a[1] - b[1]).forEach(([x, y, q, l]) => shard(x, y, q * up, 1.6 + q * 0.09, l, c)); };
 const spinBlades = (e, n, c, turns = 1.3) => { const R = e.rx * (0.75 + 0.25 * ease(e.k)), a = e.k * TAU * turns * e.s; al(out(e.k, 0.6)); for (let i = 0; i < n; i++) { const b = a + i / n * TAU; crescent(e.x, e.y - 7, R, b - e.s * TAU / n * 0.85, b, 6, c, 0.5); } al(1); };
@@ -99,7 +99,35 @@ const LOOK = {
   '성스러운 강타': { d: 0.5, dn: e => { shock({ ...e, rx: 20 }, GOLD); cracks({ ...e, rx: 17 }, GOLD, 6); }, up: e => { pillar(e, 6, 60, GOLD); cross4(e, e.y - 9, 17, GOLD); chips(e, 9, GOLD, 14, 16); } },
   '신성 지대': { d: 0.7, dn: e => { al(0.3 * out(e.k, 0.4)); disc(e.x, e.y, e.rx, GOLD[4], e.rx / 2); al(1); rune(e, GOLD, e.rx, 4, 0.8); }, up: e => motes(e, 18, GOLD, 26) },
   '빛의 돌격': { d: 0.5, dn: e => shock({ ...e, rx: 22 }, GOLD), up: e => { cross4(e, e.y - 9, 20, GOLD); feathers(e, 6, 15); chips(e, 9, GOLD, 12, 18); } },
+  // 3차 전사
+  '방벽 돌진': { d: 0.5, dn: e => shock({ ...e, rx: 22 }, e.c), up: e => { crest({ ...e, k: Math.min(1, e.k * 1.2) }, e.c); cross4(e, e.y - 9, 18, e.c); smoke(e, 7, DUST, 15, 4); } },
+  '무쇠 파동': { d: 0.7, dn: e => { flash(e, WHITE[4]); for (const o of [0, 0.15, 0.3]) if (e.k > o) shock({ ...e, k: (e.k - o) / (1 - o) }, o === 0.15 ? e.c : WHITE); }, up: e => { chips(e, 16, WHITE, 16); smoke(e, 8, DUST, e.rx * 0.8, 4); } },
+  '성채의 심판': { d: 0.8, dn: e => { flash(e, e.c[5], 0.45); cracks(e, e.c, 11); shock(e); }, up: e => { spikes(e, 16, WHITE, 19, e.rx * 0.95); pillar(e, 8, 130, e.c); chips(e, 14, EARTH, 24); } },
+  '상처 벌리기': { d: 0.3, up: e => { flurry(e, BLOOD, e.n * 2); chips(e, 8, BLOOD, 12, 15); } },
+  '피의 소용돌이': { d: 0.5, dn: e => shock(e, BLOOD, 4), up: e => { spinBlades({ ...e, q: e.q + e.n }, 3, BLOOD, 1.5); chips(e, 9, BLOOD, 16); } },
+  '붉은 종말': { d: 0.8, dn: e => { flash(e, BLOOD[5], 0.45); cracks(e, BLOOD, 12); shock(e, BLOOD); }, up: e => { flames(e, 20, BLOOD, 34); chips(e, 16, BLOOD, 28); } },
+  // 3차 도적
+  '어둠 찌르기': { d: 0.45, up: e => { smoke(e, 10, SHADE, 15, 12); const L = 26 * Math.min(1, e.k * 4); al(out(e.k, 0.4)); stroke(e.x - e.s * L, e.y - 9, e.x + e.s * L, e.y - 9, 6, e.c); al(1); star(e.x, e.y - 9, 11 * (1 - e.k), e.c[4]); } },
+  '그믐 난무': { d: 0.26, up: e => { flurry(e, e.c, e.n); slashAt(e, e.n * 1.9, 18, 5, SHADE); } },
+  '달을 삼킨 칼': { d: 0.7, fall: 0.3, drop: e => { al(Math.min(1, e.k * 3)); disc(e.x, e.y - 34, 9, SHADE[1]); hoop(e.x, e.y - 34, 9, 9, 1, GOLD[4]); al(1); }, dn: e => { al(0.45 * out(e.k, 0.4)); disc(e.x, e.y, e.rx, SHADE[1], e.rx / 2); al(1); shock(e); }, up: e => { slashAt(e, e.s > 0 ? -0.4 : Math.PI + 0.4, 27, 11, e.c, e.y - 10, e.s * 3); smoke(e, 9, SHADE, 17, 12); } },
+  '회오리 화살': { d: 0.45, up: e => { gust(e, GALE, 14); cross4(e, e.y - 9, 11, WHITE); } },
+  '바람길 사격': { d: 0.4, up: e => gust(e, GALE, 11) },
+  '폭풍의 눈': { d: 0.45, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, GALE), dn: e => shock(e, GALE, 3), up: e => { gust(e, GALE, e.rx * 0.9); for (let i = 0; i < 7; i++) { const a = rnd(e.q + i) * TAU, r = Math.sqrt(rnd(e.q + i * 3)) * e.rx, h = Math.max(0, 1 - e.k * 3.2 + rnd(e.q + i * 7) * 0.5) * 70; al(h > 0 ? 1 : out(e.k, 0.6)); arrow(e.x + Math.cos(a) * r - h * 0.25, e.y + Math.sin(a) * r / 2 - h - 3, 1.32); } al(1); } },
+  // 3차 마법사
+  '타오르는 숨결': { d: 0.7, dn: e => { flash(e, FIRE[5]); cracks(e, FIRE, 8); shock(e, FIRE); }, up: e => { flames(e, 24, FIRE, 30); chips(e, 12, FIRE, 24); } },
+  '서리 결박': { d: 0.8, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, ICE), dn: e => { flash(e, ICE[5]); rune(e, ICE, e.rx, 6, -1); }, up: e => { spikes(e, 15, ICE, 20, e.rx * 0.95); chips(e, 10, ICE, 16); } },
+  '원혼 폭풍': { d: 0.5, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, SHADE, e.rx, 5), dn: e => shock(e, SHADE, 2), up: e => wisps({ ...e, a: e.a + e.n }, 7, e.c) },
+  '망자의 손아귀': { d: 0.8, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, VENOM, e.rx, 5), dn: e => { al(0.4 * out(e.k, 0.4)); disc(e.x, e.y, e.rx, SHADE[1], e.rx / 2); al(1); shock(e, SHADE); }, up: e => { spikes(e, 12, tone('#a8b89a'), 17); smoke(e, 8, SHADE, e.rx * 0.7, 8); } },
+  '저승의 문': { d: 1, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, e.c, e.rx, 5), dn: e => { al(0.6 * out(e.k, 0.5)); disc(e.x, e.y, e.rx, INK, e.rx / 2); al(1); rune(e, e.c, e.rx, 8, -2.4); }, up: e => { pillar(e, 13, 110, SHADE, 1); wisps(e, 9, e.c); al(out(e.k, 0.5)); for (const i of [-1, 0, 1]) skull(e.x + i * 15, e.y - 14 - e.k * (18 + i * 4), 1); al(1); } },
+  // 3차 성직자
+  '여명의 빛': { d: 0.7, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, GOLD), dn: e => { flash(e, GOLD[5], 0.45); shock(e, GOLD); }, up: e => { pillar(e, 11, 130, GOLD, 1); motes(e, 14, GOLD, 30); } },
+  '은총의 비': { d: 0.5, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, e.c, e.rx, 8), dn: e => shock(e, e.c, 3), up: e => { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + e.n, r = e.rx * 0.6; pillar({ ...e, x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r / 2 }, 2.5, 100, e.c); } motes(e, 9, HEAL, 22); } },
+  '첫 새벽': { d: 1, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, GOLD, e.rx, 8), dn: e => { flash(e, '#fff', 0.55); shock(e, GOLD); rune(e, GOLD, e.rx, 8); }, up: e => { pillar(e, 19, 180, GOLD); feathers(e, 14, e.rx * 0.8); motes(e, 16, GOLD, 40); } },
+  '서광 돌파': { d: 0.5, dn: e => shock({ ...e, rx: 24 }, GOLD), up: e => { cross4(e, e.y - 9, 22, GOLD); pillar(e, 5, 70, GOLD); chips(e, 11, GOLD, 14, 20); } },
+  '빛의 고리': { d: 0.5, dn: e => { shock(e, GOLD); rune(e, GOLD, e.rx, 8, 3); }, up: e => { spinBlades(e, 2, GOLD, 1.2); motes(e, 8, GOLD, 22); } },
+  '태양 내리치기': { d: 0.8, dn: e => { flash(e, GOLD[5], 0.5); cracks(e, GOLD, 10); shock(e, FIRE); }, up: e => { al(out(e.k, 0.45)); holySword(e.x, e.y - 14, 1); al(1); flames(e, 14, FIRE, 24); pillar(e, 9, 150, GOLD); } },
   // 공통
+  link: { d: 0.7, dn: e => { shock(e, GOLD); rune(e, GOLD, e.rx * 0.8, 6, 3); }, up: e => motes(e, 12, GOLD, 34, 12) },   // 연계가 이어질 때 발밑의 금빛 고리
   hit: { d: 0.22, up: e => { cross4(e, e.y - e.z, 7, WHITE); for (let i = 0; i < 5; i++) { const a = i * 1.26 + e.q, r = 3 + 8 * ease(e.k); al(1 - e.k); dot(e.x + Math.cos(a) * r, e.y - e.z + Math.sin(a) * r, i % 2 ? '#fff' : GOLD[4], 2); } al(1); } },
   die: { d: 0.4, up: e => { smoke(e, 7, WHITE, 9, 12); motes(e, 4, WHITE, 18, 7); } },
   level: { d: 1.1, dn: e => { rune({ ...e, rx: 24 }, GOLD, 24, 8); }, up: e => { pillar(e, 13, 100, GOLD, 1); motes(e, 16, GOLD, 44, 16); } },
@@ -113,6 +141,8 @@ const LOOK = {
   burst: { d: 0.5, dn: e => { flash(e, e.c[4]); shock(e); }, up: e => chips(e, 12, e.c, 16) },
 };
 /* ----- 작은 그림 ----- */
+// 휘감아 오르는 바람
+function gust(e, c, R) { al(out(e.k, 0.55)); for (let i = 0; i < 5; i++) { const h = i * 6 * ease(Math.min(1, e.k * 2)), r = R * (0.5 + i * 0.14), a = e.k * 9 * e.s + i * 1.3; hoop(e.x, e.y - 1 - h, r, r * 0.4, i % 2 ? 0.5 : 1, c[3 + i % 3], a, a + 3.6); } al(1); }
 function knife(x, y, a) { const c = Math.cos(a), s = Math.sin(a); line(x - c * 4, y - s * 4, x + c * 4.5, y + s * 4.5, INK, 2); line(x - c * 3.5, y - s * 3.5, x - c * 1.5, y - s * 1.5, EARTH[3], 1); line(x - c, y - s, x + c * 4, y + s * 4, WHITE[4], 1); }
 function arrow(x, y, a, c = WHITE) { const k = Math.cos(a), s = Math.sin(a); line(x - k * 8, y - s * 8, x + k * 2, y + s * 2, INK, 1.5); line(x - k * 8, y - s * 8, x + k * 2, y + s * 2, EARTH[4]); line(x + k, y + s, x + k * 4, y + s * 4, c[4], 1.5); dot(x + k * 4.5, y + s * 4.5, '#fff', 2); for (const o of [0, 1.6]) for (const m of [-1, 1]) line(x - k * (7 - o), y - s * (7 - o), x - k * (9 - o) + s * 1.8 * m, y - s * (9 - o) - k * 1.8 * m, BLOOD[4]); }
 function skull(x, y) { disc(x, y, 5, INK); disc(x, y, 4.5, '#efe6cc'); g.fillStyle = INK; g.fillRect(H(x) - 2.5, H(y) + 3, 5, 3); g.fillStyle = '#d2c4a4'; g.fillRect(H(x) - 2, H(y) + 3, 4, 2.5); disc(x - 1.9, y + 0.6, 1.4, INK); disc(x + 1.9, y + 0.6, 1.4, INK); dot(x - 2, y + 0.5, '#d08aff', 2); dot(x + 1.6, y + 0.5, '#d08aff', 2); for (const i of [-1, 0, 1]) { g.fillStyle = INK; g.fillRect(H(x) + i * 1.5, H(y) + 4, 0.5, 1.5); } }
@@ -134,9 +164,9 @@ export function drawFx(ctx, f, part, x, y, unit) {
 // 날아가는 것. look이 없으면 직업의 기본 공격
 export function drawShot(ctx, s, x, y, tx, ty, time) {
   g = ctx; const a = Math.atan2(ty - y, tx - x), c = tone(s.col), k = Math.cos(a), v = Math.sin(a);
-  if (s.look === '화염구') { blobs(Array.from({ length: 8 }, (_, i) => [x - k * i * 2.4 + Math.sin(time * 30 + i) * 0.7, y - v * i * 2.4 - i * 0.35, 5.6 - i * 0.62]), FIRE, 1); disc(x + k, y + v, 1.6, '#fff'); }
+  if (s.look === '화염구' || s.look === '타오르는 숨결') { blobs(Array.from({ length: 8 }, (_, i) => [x - k * i * 2.4 + Math.sin(time * 30 + i) * 0.7, y - v * i * 2.4 - i * 0.35, 5.6 - i * 0.62]), FIRE, 1); disc(x + k, y + v, 1.6, '#fff'); }
   else if (s.look === '얼음창') { stroke(x - k * 15, y - v * 15, x + k * 9, y + v * 9, 6, ICE); for (let i = 1; i < 6; i++) { al(1 - i / 6); star(x - k * i * 5 + (rnd(i + Math.floor(time * 20)) - 0.5) * 7, y - v * i * 5 + (rnd(i * 3) - 0.5) * 6, 1.5, ICE[4]); } al(1); }
-  else if (s.look === '강철 화살' || s.look === 'arrow') { const big = s.look !== 'arrow'; for (let i = 0; i < (big ? 3 : 1); i++) { al(0.5); line(x - k * 9, y - v * 9 + (i - (big ? 1 : 0)) * 2, x - k * (big ? 26 : 16), y - v * (big ? 26 : 16) + (i - (big ? 1 : 0)) * 2, big ? WHITE[4] : c[4]); } al(1); arrow(x, y, a); if (big) stroke(x - k * 3, y - v * 3, x + k * 8, y + v * 8, 4, WHITE); }
+  else if (s.look === '강철 화살' || s.look === '회오리 화살' || s.look === 'arrow') { const big = s.look !== 'arrow'; for (let i = 0; i < (big ? 3 : 1); i++) { al(0.5); line(x - k * 9, y - v * 9 + (i - (big ? 1 : 0)) * 2, x - k * (big ? 26 : 16), y - v * (big ? 26 : 16) + (i - (big ? 1 : 0)) * 2, big ? WHITE[4] : c[4]); } al(1); arrow(x, y, a); if (big) stroke(x - k * 3, y - v * 3, x + k * 8, y + v * 8, 4, WHITE); }
   else if (s.look === '신성타격') { for (let i = 5; i > 0; i--) { al(1 - i / 6); disc(x - k * i * 3.4, y - v * i * 3.4, 3.4 - i * 0.5, GOLD[3]); } al(1); star(x, y, 7 + Math.sin(time * 40), GOLD[4]); disc(x, y, 2.5, '#fff'); }
   else { for (let i = 5; i > 0; i--) { al(1 - i / 6.5); disc(x - k * i * 2.6, y - v * i * 2.6, 3 - i * 0.45, c[i > 2 ? 2 : 3]); } al(1); disc(x, y, 3.5, c[1]); disc(x, y, 3, c[3]); disc(x - 0.5, y - 0.5, 1.8, c[5]); dot(x - 1, y - 1, '#fff', 2); }
   ctx.globalAlpha = 1;
@@ -146,7 +176,8 @@ export function drawLink(ctx, f, x, y, x2, y2) {
   g = ctx; const k = f.a / f.d, c = tone(f.col);
   if (f.look === 'dash') { for (let i = -2; i <= 2; i++) { const o = 1 - Math.abs(i) * 0.25, s = k * 0.8; al((1 - k) * o); stroke(x + (x2 - x) * s, y + (y2 - y) * s + i * 3.4, x2, y2 + i * 2.4, 4 * o, c); } }
   else if (f.look === '영혼 착취') { const n = 9; for (let i = 0; i < n; i++) { const t = 1 - ((k * 1.1 + i / n) % 1), w = Math.sin(t * Math.PI * 2 + i) * 5; al(1 - k * 0.7); puff(x + (x2 - x) * t, y + (y2 - y) * t + w, 3.2 - i * 0.2, c); } al(1 - k); bolt(x, y, x2, y2, c, 3, 0.4); }
-  else { al(k < 0.6 ? 1 : (1 - k) / 0.4); bolt(x, y, x2, y2, ZAP, Math.floor(f.a * 24) * 13 + (f.q || 0), f.look === '천둥 사슬' ? 1.6 : 1); star(x2, y2, 8 * (1 - k), ZAP[4]); if (f.look === '천둥 사슬') bolt(x2 + 5, y2 - 90, x2, y2, ZAP, Math.floor(f.a * 24) + 5, 0.8); }
+  else if (f.look === '바람길 사격') { for (const o of [-3, 0, 3]) { al((1 - k) * (o ? 0.6 : 1)); stroke(x + (x2 - x) * k * 0.6, y + (y2 - y) * k * 0.6 + o, x2, y2 + o * 0.4, o ? 2 : 3.6, GALE); } al(1 - k); arrow(x + (x2 - x) * ease(k), y + (y2 - y) * ease(k), Math.atan2(y2 - y, x2 - x)); }
+  else { const big = f.look === '천둥 사슬' || f.look === '하늘 벼락'; al(k < 0.6 ? 1 : (1 - k) / 0.4); bolt(x, y, x2, y2, ZAP, Math.floor(f.a * 24) * 13 + (f.q || 0), big ? 1.6 : 1); star(x2, y2, 8 * (1 - k), ZAP[4]); if (big) bolt(x2 + 5, y2 - 90, x2, y2, ZAP, Math.floor(f.a * 24) + 5, 0.8); }
   ctx.globalAlpha = 1;
 }
 export function drawTrap(ctx, p, x, y, time) {
