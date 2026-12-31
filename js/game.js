@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, costAt, manaOf, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { fxTime, fallOf } from './fx.js';
@@ -251,7 +251,7 @@ function loadStage(fresh) {
   if (key !== worldKey || fresh) { const moved = worldKey && !isNaN(worldKey) && key !== worldKey; worldKey = key; G.world = makeWorld(R ? R.region : regionOf(G.stage), R ? R.seed : zone + 1, inBack); Object.assign(G.hero, G.world.start); if (moved && !G.hunt && !R) emit('region'); }
   G.hero.ven = 0; G.hero.chill = 0;
   G.mons = []; G.shots = []; G.zones = []; G.timers = []; G.traps = []; for (const p of G.pets) { p.x = G.hero.x; p.y = G.hero.y; } G.kills = 0; G.boss = null;
-  for (let i = 0; i < (R ? R.count : 7); i++) spawn();
+  if (R) for (let i = 0; i < R.count; i++) spawn(); else while (G.mons.length < HUNT.count) spawnPack();
   if (R && R.boss && !R.late) spawn(true);
   if (G.party) G.party.forEach((p, i) => { p.hero.x = G.world.start.x + (i % 2) * 1.2; p.hero.y = G.world.start.y + (i >> 1) * 1.2; });
   emit('stage');
@@ -305,13 +305,18 @@ const pickMon = () => { const L = G.run ? G.run.mons : monsOf(G.stage); return L
 function spawn(boss, near) {
   const w = G.world, h = G.hero; let x, y, n = 0;
   do { const c = w.free[Math.random() * w.free.length | 0]; x = (c % N) + 0.5; y = ((c / N) | 0) + 0.5; n++; }
-  while ((near ? Math.hypot(x - near.x, y - near.y) > 2.5 : Math.hypot(x - h.x, y - h.y) < 4 || Math.hypot(x - h.x, y - h.y) > (boss ? 7 : 11)) && n < 200);
+  while ((near ? Math.hypot(x - near.x, y - near.y) > 2.5 : Math.hypot(x - h.x, y - h.y) < 4 || Math.hypot(x - h.x, y - h.y) > (boss ? 7 : G.run ? 11 : HUNT.near)) && n < 200);
   const R = G.run, lv = foeLv(), at = R && !R.lap ? 1 : lv, own = R && typeof R.boss === 'object' ? R.boss : null, b = boss ? (own ? 2 : R ? R.boss : isBossStage(lv) ? 2 : 1) : 0, B = b === 2 ? own || bossOf(lv) : null, S = b ? (B ? BOSS_STAT.boss : BOSS_STAT.mini) : { hp: 1, atk: 1, exp: 1, gold: 1, hit: 1.05, size: 1 };   // boss: 1 두목, 2 지역 보스 / at: 121레벨부터 붙는 이름, 색, 세기(LAPS)를 정하는 레벨. 던전처럼 고유한 몬스터가 나오는 곳에는 붙지 않는다
   const kind = B ? B.kind : pickMon(), K = MONSTERS[kind], s = monStat(lv), pay = !R || R.loot ? 1 : 0;
   const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : lapName((b ? '두목 ' : '') + K.name, at), lap: lapOf(at)?.col || '', def2: B, hit: S.hit, size: S.size * (B?.size || 1), scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * lapPow(at)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * lapPow(at), def: s.def * (K.def || 1),
     exp: s.exp * S.exp * pay, gold: s.gold * S.gold * pay, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, slow: 0, root: 0, vuln: 0, vulnV: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
     tint: B ? B.tint : K.tint, hue: B?.hue || '' };
   m.hp = m.max; G.mons.push(m); if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }
+}
+// 사냥터의 한 무리. 첫 마리 둘레에 나머지를 놓는다
+function spawnPack() {
+  const [a, b] = HUNT.pack, n = Math.min(HUNT.count - G.mons.filter(x => !x.boss).length, a + (Math.random() * (b - a + 1) | 0)); spawn(); const m = G.mons[G.mons.length - 1];
+  for (let i = 1; i < n; i++) spawn(false, m);
 }
 const call = (p, s, col) => G.fx.push({ t: 'txt', x: p.x, y: p.y, z: 40, s, col, big: true, a: 0, d: 1.6 });   // 머리 위에 뜨는 짧은 말. 화면 가운데를 가리지 않는다
 // 지역 보스의 기술. 바닥에 원을 먼저 보여 주고 wait초 뒤에 터진다.
@@ -402,7 +407,7 @@ function kill(m) {
   }
   G.kills++;
   if (G.push && G.kills >= KILLS_PER_STAGE && !G.boss) spawn(true);
-  after(0.6, () => { if (G.mons.length < 7 + (G.boss ? 1 : 0)) spawn(); });
+  after(HUNT.back, () => { if (HUNT.count - G.mons.filter(x => !x.boss).length >= HUNT.pack[0]) spawnPack(); });
   emit('hud');
 }
 // 몬스터의 공격에 붙는 이상 상태. 보호막이나 회피로 막은 공격에는 걸리지 않는다
@@ -604,6 +609,7 @@ export function update(dt) {
   each(() => { for (const p of G.pets) updatePet(p, dt); G.pets = G.pets.filter(p => p.t > 0); });
 
   updateZones(dt); each(() => updateAil(dt)); if (h.dead && !G.party) return;
+  const chase = HUNT.chase[Math.min(2, Math.floor(G.stage / 15))], far = G.run || G.mons.length <= chase ? null : new Set(G.mons.filter(m => !m.boss).map(m => [dist(m, G.hero), m]).sort((a, b) => a[0] - b[0]).slice(chase).map(x => x[1]));   // 사냥터에서 덤비지 않고 기다리는 몬스터
   for (const m of [...G.mons]) {   // 반격이나 지속 피해로 도중에 쓰러질 수 있어 복사본을 돈다
     for (const x of m.dots) { x.t -= dt; x.n -= dt; if (x.n <= 0) { x.n += 1; as(x.who, () => hurt(m, x.mul, { tick: true, col: x.col })); if (m.hp <= 0) break; } }
     if (m.hp <= 0 || !G.mons.includes(m)) continue;
@@ -614,7 +620,7 @@ export function update(dt) {
     const dm = dist(m, h), sp = m.spd * (m.slow > 0 ? 0.4 : 1), hit = m.hit;
     if (m.root > 0) { m.root -= dt; continue; }   // 기술을 준비하는 동안 멈춘다
     if (m.def2 && h.stealth <= 0 && dm < 7 && (m.scd -= dt) <= 0) { m.scd = m.def2.cd; bossSkill(m); continue; }
-    if (h.stealth <= 0 && dm < (m.boss ? 30 : 5.5)) {
+    if (h.stealth <= 0 && dm < (m.boss ? 30 : 5.5) && !far?.has(m)) {
       const T = m.tr, shot = !m.def2 && T.shot, reach = shot && dm <= shot.r && clearLine(G.world, m.x, m.y, h.x, h.y) ? shot.r : hit;
       m.chg -= dt; m.dash = Math.max(0, m.dash - dt);
       if (T.charge && !m.def2 && m.chg <= 0 && dm > CHARGE.min && dm < CHARGE.max && clearLine(G.world, m.x, m.y, h.x, h.y)) { m.chg = CHARGE.cd; m.root = CHARGE.wait; m.dash = CHARGE.t; m.acd = 0; continue; }   // 웅크리기 → 돌진

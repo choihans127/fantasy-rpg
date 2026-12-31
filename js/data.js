@@ -521,7 +521,9 @@ export function describe(s, rank) {
   if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
   const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? Math.round(f[k] * 100) : f[k]);
 }
-export const KILLS_PER_STAGE = 10;   // 보스가 나오는 처치 수
+export const KILLS_PER_STAGE = 8;   // 보스가 나오는 처치 수
+// 사냥터의 몬스터. count: 한 번에 있는 수, pack: 한 무리의 수(최소, 최대), back: 쓰러진 뒤 다음 무리가 나오기까지(초), chase: 한꺼번에 덤비는 수(15단계 아래, 30단계 아래, 그 뒤. 가까운 순서이고 나머지는 제자리에서 어슬렁거린다), near: 나타나는 거리의 한도(칸)
+export const HUNT = { count: 18, pack: [3, 4], back: 0.4, chase: [1, 2, 3], near: 9 };
 
 // 몬스터. art: 그림(tools/sprites/cast.mjs), tint: 색, hp·atk: monStat에 곱하는 배율, spd: 이동 속도
 //  특징  shot: 멀리서 쏨 { r 거리(칸), col 색 } / venom: 맞으면 중독 / chill: 맞으면 둔화 / charge: 웅크렸다가 돌진 / def: 방어력 배율
@@ -635,7 +637,7 @@ export const monStat = (lv) => ({
 });
 // 다음 레벨까지 필요한 경험치. LV_FAST까지는 자동 사냥으로 30분 안쪽, 그 뒤로 점차 느려진다. LV_SLOW부터는 더 가파르게 늘지 않는다(걸리는 시간은 tools/pace.cjs로 잰다)
 export const LV_FAST = 50, LV_SLOW = 120;
-export const expNeed = (lv) => Math.round(22 * Math.pow(lv, 1.3) * Math.pow(Math.max(1, Math.min(lv, LV_SLOW) / LV_FAST), 5) * Math.max(1, lv / LV_SLOW));
+export const expNeed = (lv) => Math.round(19 * Math.pow(lv, 1.3) * Math.pow(Math.max(1, Math.min(lv, LV_SLOW) / LV_FAST), 5.4) * Math.max(1, lv / LV_SLOW));
 // 레벨 차이: 몬스터가 나보다 free레벨 넘게 높으면 1레벨마다 내가 주는 피해는 give씩 줄고(최소 min) 받는 피해는 take씩 는다. 단계만 앞서 나가는 것을 막는다
 export const LV_GAP = { free: 2, give: 0.04, take: 0.18, min: 0.2 };
 export const gapOf = (heroLv, monLv) => Math.max(0, monLv - heroLv - LV_GAP.free);
