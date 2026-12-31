@@ -226,7 +226,7 @@
 .sheet .list div.shop button.danger:not(:disabled){color:#e07a78}
 /* 주간 레이드 */
 .party{position:absolute;left:max(8px,env(safe-area-inset-left));top:84px;display:flex;gap:6px;z-index:2} .party button{width:44px;height:50px;padding:0;border:1.5px solid var(--bronze);background:#0d0f16cc;border-radius:3px;display:flex;flex-direction:column;align-items:center} .party button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.party button{position:relative} .party .aim::after{content:'';position:absolute;top:-5px;left:50%;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#ff5a4a;border:1.5px solid #0d0f16} /* 보스가 노리는 캐릭터 */
+.boss .aim{width:max-content;margin:3px 0 0 auto;padding:2px 7px;font-size:12px;font-weight:600;line-height:1.3;color:#ffb09e;background:#0d0f16d9;border:1px solid #ff5a4a88} .boss .aim[hidden]{display:none}
 .party .pf{width:38px;height:38px} .party i{width:36px;height:5px;background:#000} .party u{display:block;height:100%;background:#7ccf5a} .party .down{opacity:.4;filter:grayscale(1)}
 .pf{image-rendering:pixelated} .tTop.rTop{grid-template-columns:1fr 128px} .rTop .tNext>b{font-size:17px;color:var(--gold)}
 .rCrew{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .rCrew div{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:2px;min-height:112px;padding:6px 2px;text-align:center;border:1px solid var(--rule);opacity:.55;font-size:12px;line-height:1.4} .rCrew .ok{opacity:1;border-color:var(--bronze)} .rCrew canvas{width:44px;height:60px;image-rendering:pixelated} .rCrew small{color:var(--dim);font-size:11px} .rCrew .ok small{color:var(--good)}
