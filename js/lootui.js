@@ -2,7 +2,7 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say } from './game.js';
-import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, RIFT, RUNES, riftLv, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
+import { GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, RIFT, RUNES, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { runeChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
@@ -56,6 +56,13 @@ const PLACES_OF = {
       lines: [['깰 때마다', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], [`각인석 ${Object.keys(RUNES).length}종 중 무작위`, Object.values(RUNES).map(x => x.name).join(', ')], ['지금 차례의 수호자', D.boss.name]],
       note: `몫은 하루 ${RIFT.day}번씩 ${RIFT.max}번까지 쌓입니다. 깊을수록 하나 더 나올 확률이 오릅니다. 장비는 나오지 않습니다.` };
   } },
+  Temple: { name: '봉인된 신전', now: () => 'B', view: (id) => {
+    const T = TEMPLE.grades, g = T.find(x => x.id === id), p = templePay(g, G.lv), all = sum(g.w);
+    return { title: `${id}등급`, sub: `${G.lv < TEMPLE.lv ? `레벨 ${TEMPLE.lv}에 열림 · ` : ''}${g.at ? `${g.at}점부터` : '셋째 봉인까지 풀면'}`, tabs: T.map(x => [x.id, x.id, x === g]),
+      steps: GRADES.map((R, i) => g.w[i] && [`<b style="color:${R.col}">${R.name}</b> 권능석`, pct(g.w[i] / all)]).filter(Boolean),
+      lines: [['함께 받는 것', `${num(p.gold)} G · 경험치 ${num(p.exp)}`], ...Object.keys(POWERS).map(k => [`<b style="color:${POWERS[k].col}">${POWERS[k].name}</b>`, say(powText(k, g.w.indexOf(Math.max(...g.w))))])],
+      note: `마지막 보스를 잡으면 권능석이 반드시 하나 나오고, 종류 ${Object.keys(POWERS).length}가지는 확률이 모두 같습니다. 같은 등급 ${POW.merge}개를 합치면 원하는 종류로 한 등급 위의 권능석이 됩니다.` };
+  } },
   Rush: { name: '보스 연속전', now: () => (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile, view: (n) => {
     const w = rushWeekly(G.lv), top = Math.max(RUSH.mile * 6, (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile);
     return { title: `${n}명 이어서 잡기`, sub: n <= rush.best ? '이미 받음' : `최고 기록 ${rush.best}명`, prev: n > RUSH.mile ? n - RUSH.mile : null, next: n < top ? n + RUSH.mile : null, tabs: [], loot: rushLoot(n, G.lv),
@@ -78,7 +85,7 @@ export function openLoot(where = 'Stage', v = PLACES_OF[where].now()) { at = whe
 export const closeLoot = () => { $('loot').hidden = true; };
 export function initLoot() {
   $('loot').onclick = (e) => { if (e.target === $('loot')) closeLoot(); };
-  $('info').onclick = () => { const R = G.run; if (!R) openLoot('Stage', G.stage); else if (R.id === 'tower') openLoot('Tower', R.f); else if (R.id === 'rift') openLoot('Rift', R.step); else if (R.id === 'rush') openLoot('Rush', Math.ceil(R.n / RUSH.mile) * RUSH.mile); else if (R.id === 'raid') openLoot('Raid', R.lv); else if (R.id === 'dungeon') openLoot('Dungeon', DUNGEONS.find(D => 'dungeon-' + D.id === R.key).id); };
+  $('info').onclick = () => { const R = G.run; if (!R) openLoot('Stage', G.stage); else if (R.id === 'tower') openLoot('Tower', R.f); else if (R.id === 'rift') openLoot('Rift', R.step); else if (R.id === 'rush') openLoot('Rush', Math.ceil(R.n / RUSH.mile) * RUSH.mile); else if (R.id === 'temple') openLoot('Temple', R.now?.id); else if (R.id === 'raid') openLoot('Raid', R.lv); else if (R.id === 'dungeon') openLoot('Dungeon', DUNGEONS.find(D => 'dungeon-' + D.id === R.key).id); };
 }
 export const lootBtn = (where, v) => btn('얻는 것', () => openLoot(where, v), 'lootBtn');
 

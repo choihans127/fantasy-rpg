@@ -4,6 +4,7 @@ import { DAILY, FEAT, RAID, SET_GRADE, featPrize, monStat, newDay } from './data
 import { feats, total, record, featVal, featGot, saveFeats } from './feats.js';
 import { lab } from './guild.js';
 import { ENTRIES, lvOf } from './codex.js';
+import { powTop } from './pow.js';
 import { today } from './dungeon.js';
 import { give, addFrag, raid } from './raid.js';
 import { slots, slotNow, save } from './save.js';
@@ -50,7 +51,7 @@ export function claimFeat(id) {   // id가 없으면 모두. 쌓인 단계를 �
 function look(s) {
   const own = Object.values(s.fairy.own);
   record('lv', s.lv); record('stage', s.best - 1); record('tier', s.tier); record('tower', s.tower);
-  record('enh', Object.values(s.enh).reduce((a, b) => a + b, 0)); record('fairy', own.length ? Math.max(...own.map(f => f[0])) + 1 : 0);
+  record('enh', Object.values(s.enh).reduce((a, b) => a + b, 0)); record('fairy', own.length ? Math.max(...own.map(f => f[0])) + 1 : 0); record('pow', powTop(s));
 }
 // 업적이 생기기 전의 기록 중 확실한 만큼만 센다. 깬 단계마다 몬스터 8마리와 두목 하나, 깨 본 던전마다 한 번, 가진 장비, 레이드를 이긴 적이 있으면 한 번
 function seed(all) {
@@ -89,4 +90,5 @@ export function questEvent(e) {   // 화면이나 뒤에서 끝난 던전, 탑, 
   if (e.type === 'riftClear') tally('rift');
   if (e.type === 'towerClear' || e.type === 'towerEnd') tally('tower');
   if (e.type === 'raidWin') tally('raid');
+  if (e.type === 'templeClear') { tally('temple'); if (e.g.id === 'S') tally('templeS'); }
 }
