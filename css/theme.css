@@ -269,7 +269,7 @@
 .fActs{display:grid;gap:6px} .fUp{display:flex;gap:6px} .fUp button{flex:1} .sheet .fActs button{min-height:44px;padding:0 4px;font-size:12px;line-height:1.35;word-break:keep-all} .sheet .fUp .mg{flex:none;width:58px}
 
 /* 스킬 단계 접고 펴기 */
-.spLeft{font-size:12px;color:var(--dim)} .spLeft b{color:var(--gold);font-weight:700;font-size:14px}
+.spLeft{font-size:12px;color:var(--dim);display:flex;align-items:center;justify-content:space-between} .sheet .spLeft button{min-height:36px;padding:4px 14px} .spLeft b{color:var(--gold);font-weight:700;font-size:14px}
 .tHead{display:flex;align-items:center;gap:8px;border-bottom:1px solid #7d623366} .sheet .tHead h3{flex:1;margin:0;padding:0;border:0} .tHead small{color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums} .tHead:has(.jobBtn){border:0} .tHead .jobBtn{flex:1;margin:0}
 .sheet .fold{flex:none;width:44px;height:42px;padding:0;font-size:20px;line-height:1;color:var(--gold);background:none;border:0}
 .dAuto.tAuto{grid-template-columns:1fr 150px;padding:0 12px}
