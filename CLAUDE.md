@@ -18,6 +18,7 @@
   `tools/sprites/`의 모형을 고치고 `node tools/sprites/make.mjs [이름]`으로 `img/`와 `js/sheets.js`를 다시 만든다(그림 파일을 손으로 고치지 않는다). `--preview 파일.png`로 먼저 볼 수 있다.
   `js/sprites.js`의 `registerSheet` 구조를 유지한다. 바닥은 `js/ground.js`가 칠한다.
 - 스킬 효과: `js/fx.js`의 `LOOK`에 스킬 이름으로 모양을 적는다. 새 스킬을 더하면 여기에도 더한다(없으면 기본 폭발로 보인다). 전투 화면 가운데에는 버튼을 두지 않는다.
+- 되돌릴 수 없는 일(전체 삭제, Epic 이상 판매)은 `js/ask.js`의 `ask()`로 먼저 묻는다. 메뉴는 누르고 있는 동안 다시 그리지 않는다(`js/ui.js`의 `held`).
 
 ## 아직 정해지지 않은 것
 
