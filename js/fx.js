@@ -127,6 +127,7 @@ const LOOK = {
   '빛의 고리': { d: 0.5, dn: e => { shock(e, GOLD); rune(e, GOLD, e.rx, 8, 3); }, up: e => { spinBlades(e, 2, GOLD, 1.2); motes(e, 8, GOLD, 22); } },
   '태양 내리치기': { d: 0.8, dn: e => { flash(e, GOLD[5], 0.5); cracks(e, GOLD, 10); shock(e, FIRE); }, up: e => { al(out(e.k, 0.45)); holySword(e.x, e.y - 14, 1); al(1); flames(e, 14, FIRE, 24); pillar(e, 9, 150, GOLD); } },
   // 공통
+  link: { d: 0.7, dn: e => { shock(e, GOLD); rune(e, GOLD, e.rx * 0.8, 6, 3); }, up: e => motes(e, 12, GOLD, 34, 12) },   // 연계가 이어질 때 발밑의 금빛 고리
   hit: { d: 0.22, up: e => { cross4(e, e.y - e.z, 7, WHITE); for (let i = 0; i < 5; i++) { const a = i * 1.26 + e.q, r = 3 + 8 * ease(e.k); al(1 - e.k); dot(e.x + Math.cos(a) * r, e.y - e.z + Math.sin(a) * r, i % 2 ? '#fff' : GOLD[4], 2); } al(1); } },
   die: { d: 0.4, up: e => { smoke(e, 7, WHITE, 9, 12); motes(e, 4, WHITE, 18, 7); } },
   level: { d: 1.1, dn: e => { rune({ ...e, rx: 24 }, GOLD, 24, 8); }, up: e => { pillar(e, 13, 100, GOLD, 1); motes(e, 16, GOLD, 44, 16); } },

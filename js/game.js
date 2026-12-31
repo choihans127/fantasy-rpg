@@ -297,7 +297,7 @@ export function cast(id) {
   }
   if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });
   const n = link ? G.combo.n + 1 : 1;
-  if (link) G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }, { t: 'ring', x: h.x, y: h.y, r: 1.6 + n * 0.4, col: '#ffd36a', a: 0, d: 0.5 });
+  if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }
   if (nextLink(id)) G.combo = { id, t: LINK_T, n }; else if (link) G.combo = null;
   G.cd[id] = s.cd * (1 - stat('cdr')); h.mp -= s.mp; h.swing = 0.25; emit('cast', { name: s.name }); return true;
 }
