@@ -66,6 +66,11 @@ export function load(i = slot) {
   } catch { return null; }
 }
 export function save(G) {
+  if (G.party) return;   // 레이드 중에는 G에 다른 캐릭터가 들어 있을 수 있다
   try { const s = { v: VERSION, t: Date.now() }; for (const k of FIELDS) s[k] = G[k]; localStorage.setItem(keyOf(slot), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ }
 }
+export function put(i, s) { try { localStorage.setItem(keyOf(i), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ } }   // 쉬는 캐릭터의 저장을 고친다. 자리를 비운 시각(t)은 그대로 둔다
+const RAID_KEY = 'fantasy-rpg-raid';   // 네 캐릭터가 함께 쓰는 레이드 기록
+export function loadRaid() { const d = { week: 0, frag: 0, loot: [], last: null }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
+export function saveRaid(r) { try { localStorage.setItem(RAID_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 export function wipe(i = slot) { try { localStorage.removeItem(keyOf(i)); } catch { /* 무시 */ } }
