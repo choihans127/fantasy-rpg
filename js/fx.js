@@ -15,7 +15,14 @@ const al = (v) => { g.globalAlpha = Math.max(0, Math.min(1, v)); }, out = (k, p 
 const dot = (x, y, c, s = 1) => { g.fillStyle = c; g.fillRect(H(x), H(y), s / 2, s / 2); };
 function disc(x, y, r, c, ry = r) { g.fillStyle = c; x = H(x); y = H(y); for (let j = -Math.round(ry * 2); j <= ry * 2; j++) { const w = H(r * Math.sqrt(Math.max(0, 1 - (j / 2 / (ry + 0.25)) ** 2))); if (w > 0) g.fillRect(x - w, y + j / 2, w * 2, 0.5); } }
 // 띠. 0~TAU 사이의 각도, w는 두께. gap을 주면 끊어진 띠
-function hoop(x, y, rx, ry, w, c, a0 = 0, a1 = TAU, gap = 0) { g.fillStyle = c; const n = Math.ceil(Math.max(rx, ry) * 2 * (a1 - a0) * 1.1); for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; if (gap && rnd(Math.floor(t * 5) + gap) < 0.35) continue; g.fillRect(H(x + Math.cos(t) * rx), H(y + Math.sin(t) * ry), w, w); } }
+function hoop(x, y, rx, ry, w, c, a0 = 0, a1 = TAU, gap = 0) {
+  g.fillStyle = c; const n = Math.ceil(Math.max(rx, ry) * 2 * (a1 - a0) * 1.1), d = (a1 - a0) / n, C = Math.cos(d), S = Math.sin(d); let u = Math.cos(a0), v = Math.sin(a0), at = NaN, off = false;   // (u, v)를 한 점마다 d만큼 돌린다. 점마다 sin, cos을 부르면 느리다
+  for (let i = 0; i <= n; i++) {
+    if (gap) { const k = Math.floor((a0 + d * i) * 5); if (k !== at) { at = k; off = rnd(k + gap) < 0.35; } }
+    if (!off) g.fillRect(H(x + u * rx), H(y + v * ry), w, w);
+    const t = u * C - v * S; v = u * S + v * C; u = t;
+  }
+}
 function line(x, y, x2, y2, c, w = 0.5) { g.fillStyle = c; const n = Math.ceil(Math.max(Math.abs(x2 - x), Math.abs(y2 - y)) * 2) || 1; for (let i = 0; i <= n; i++) g.fillRect(H(x + (x2 - x) * i / n - w / 2), H(y + (y2 - y) * i / n - w / 2), w, w); }
 // 끝이 뾰족한 획: 어두운 테두리 → 색 → 밝은 심
 function stroke(x, y, x2, y2, w, c) { for (const [k, col] of [[1, c[1]], [0.68, c[3]], [0.3, c[5]]]) { g.fillStyle = col; const n = Math.ceil(Math.hypot(x2 - x, y2 - y) * 2) || 1; for (let i = 0; i <= n; i++) { const t = i / n, r = w * k * Math.sin(Math.PI * (0.08 + t * 0.9)); if (r > 0.2) g.fillRect(H(x + (x2 - x) * t - r / 2), H(y + (y2 - y) * t - r / 2), H(r) || 0.5, H(r) || 0.5); } } }
@@ -211,6 +218,19 @@ function holySword(x, y) { for (let j = 0; j < 44; j++) { const w = j > 34 ? (44
 function crest(e, c) { al(out(e.k, 0.5)); const s = Math.min(1, e.k * 5), W = 11 * s, T = e.y - 25; for (let j = 0; j < 52 * s; j++) { const t = j / 52, w = H(W * (t < 0.45 ? 1 : Math.sqrt(Math.max(0, 1 - ((t - 0.45) / 0.56) ** 2)))), y = T + j / 2; g.globalAlpha *= 1; g.fillStyle = c[1]; g.fillRect(H(e.x) - w - 1, y, w * 2 + 2, 0.5); g.fillStyle = c[3]; g.fillRect(H(e.x) - w, y, w * 2, 0.5); g.fillStyle = c[4]; g.fillRect(H(e.x) - w + 1.5, y, Math.max(0, w - 2), 0.5); } g.fillStyle = GOLD[4]; g.fillRect(H(e.x) - 1, T + 4, 2, 15 * s); g.fillRect(H(e.x) - 5 * s, T + 8, 10 * s, 2); al(1); }
 function wisps(e, n, c) { for (let i = 0; i < n; i++) { const a = i / n * TAU + e.a * 4, r = e.rx * (0.8 - e.k * 0.5); al(out(e.k, 0.6)); blobs(Array.from({ length: 7 }, (_, j) => { const b = a - j * 0.07; return [e.x + Math.cos(b) * r, e.y + Math.sin(b) * r / 2 - e.k * 24 * (0.5 + rnd(e.q + i)) - 2 + j * 0.4, 3.4 - j * 0.45]; }), c, 1); } al(1); }
 function feathers(e, n, w = 14) { for (let i = 0; i < n; i++) { const t = Math.min(1, e.k * (0.8 + rnd(e.q + i) * 0.5)), x = e.x + (rnd(e.q + i * 3) - 0.5) * 2 * w + Math.sin(e.a * 6 + i) * 3, y = e.y - 36 + t * 32 - rnd(e.q + i * 7) * 10, a = Math.sin(e.a * 6 + i) * 0.6 + 0.6; al(out(e.k, 0.6)); stroke(x - Math.cos(a) * 3, y - Math.sin(a) * 3, x + Math.cos(a) * 3, y + Math.sin(a) * 3, 2.2, PLUME); } al(1); }
+
+/* ----- 각인석의 효과(data.js의 RUNES) ----- */
+Object.assign(LOOK, {
+  '별무리 낙하': { d: 0.55, fall: 0.3, drop: e => rune({ ...e, k: e.k * 0.6 }, STAR, e.rx, 8, 2), dn: e => { shock(e, STAR, 3); }, up: e => { for (let i = 0; i < 6; i++) { const a = rnd(e.q + i + e.n * 5) * TAU, r = Math.sqrt(rnd(e.q + i * 3 + e.n)) * e.rx, t = Math.min(1, e.k * (2.2 + rnd(i) * 1.4)), h = (1 - t) * 80, x = e.x + Math.cos(a) * r + h * 0.4, y = e.y + Math.sin(a) * r / 2 - h - 2; if (t < 1) { line(x, y, x + 8, y - 20, STAR[3], 1); star(x, y, 3.5, STAR[4]); } else { al(out(e.k, 0.5)); star(x, y, 7 * (1 - e.k) + 1, STAR[5]); al(1); } } chips(e, 6, STAR, 12, e.rx * 0.8, 1); } },
+  '심연의 창': { d: 0.6, dn: e => { al(0.5 * out(e.k, 0.4)); disc(e.x, e.y, 15, SHADE[1], 7.5); al(1); rune({ ...e, rx: 18 }, SHADE, 18, 5); }, up: e => { const L = 34 * ease(Math.min(1, e.k * 3)), t = Math.max(0, e.k - 0.35) * 24; al(out(e.k, 0.45)); stroke(e.x - e.s * (34 - t), e.y - 32 + t * 0.6, e.x - e.s * (34 - 2 * L), e.y - 32 + L * 1.3, 8, e.c); al(1); cross4(e, e.y - 10, 16, e.c); wisps({ ...e, rx: 20 }, 3, SHADE); } },
+  '얼어붙은 시간': { d: 0.9, dn: e => { flash(e, ICE[5], 0.4); rune(e, ICE, e.rx, 12, 0.3); shock(e, ICE); }, up: e => { spikes(e, 13, ICE, 13, e.rx * 0.9); const o = out(e.k, 0.5), y = e.y - 34; al(o); hoop(e.x, y, 11, 11, 1, ICE[4]); line(e.x, y, e.x, y - 8, ICE[5], 1); line(e.x, y, e.x + 5, y + 2, ICE[5], 1); al(1); motes(e, 12, ICE, 22); } },
+  '굶주린 덩굴': { d: 0.95, dn: e => { cracks(e, VENOM, 9); shock(e, VENOM, 2); }, up: e => { const n = 9, h = Math.min(1, e.k * 4) * (e.k > 0.7 ? (1 - e.k) / 0.3 : 1); for (let i = 0; i < n; i++) { const a = i * 2.4, r = e.rx * 0.85 * Math.sqrt((i + 0.4) / n), x = e.x + Math.cos(a) * r, y = e.y + Math.sin(a) * r / 2, H0 = (17 + rnd(e.q + i) * 11) * h; for (const [w, c] of [[3, INK], [2, LEAF[3]], [0.5, LEAF[5]]]) for (let j = 0; j < H0 * 2; j++) { const t = j / 2 / 26; g.fillStyle = c; g.fillRect(H(x + Math.sin(t * 6 + e.a * 5 + i) * 4 * t - w / 2), H(y - j / 2), Math.max(0.5, w * (1.2 - t)), 0.5); } if (h > 0.5) leaf(x + Math.sin(e.a * 5 + i) * 2, y - H0 * 0.6, i); } } },
+  '돌 심장': { d: 0.8, dn: e => { cracks({ ...e, rx: 16 }, AMBER, 6); shock({ ...e, rx: 19 }, EARTH); }, up: e => { crest(e, EARTH); chips(e, 9, EARTH, 16, 16); motes(e, 6, AMBER, 26, 12); } },
+  '전쟁의 낙인': { d: 0.8, dn: e => { rune({ ...e, rx: 20 }, FIRE, 20, 5, 2); shock({ ...e, rx: 22 }, BLOOD); }, up: e => { flames(e, 12, FIRE, 30, 12); cross4(e, e.y - 34, 11, e.c); } },
+  '연쇄 폭발': { d: 0.4, dn: e => { flash(e, FIRE[5], 0.5); shock(e, FIRE); }, up: e => { flames(e, 9, FIRE, 16, e.rx * 0.5); chips(e, 9, FIRE, 18); } },
+  '꺼지지 않는 불씨': { d: 1.1, dn: e => { flash(e, FIRE[5]); rune(e, FIRE, e.rx, 8); }, up: e => { pillar(e, 9, 80, FIRE, 1); flames(e, 16, FIRE, 36, 13); motes(e, 12, FIRE, 44, 16); } },
+  메아리: { d: 0.5, dn: e => { for (const o of [0, 0.25]) if (e.k > o) shock({ ...e, k: (e.k - o) / (1 - o) }, ICE); } },
+});
 
 /* ----- 나중에 더한 직업의 효과(js/jobs/○○-fx.js) -----
    파일마다 (붓) => ({ look, shot, link })를 내보낸다. look은 LOOK과 같은 모양, shot은 날아가는 것 { 이름: ({ x, y, a 방향, c 색 단계, time }) => {} },
