@@ -1,5 +1,5 @@
 // 화면 위 정보창과 조작부
-import { G, say, stat, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, equip, putSkill, chooseJob, linked } from './game.js';
+import { G, say, stat, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
 import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
 import { portrait, heroKey } from './sprites.js';
 import { iconUrl } from './icons.js';
@@ -231,10 +231,14 @@ let drawn = '';
 function skillPane() {
   if (place !== pick) place = '';
   // 바뀐 것이 없으면 다시 그리지 않는다. 사냥 중에 다시 그리면 누르고 있던 버튼이 사라져 터치가 씹힌다
-  const now = JSON.stringify([G.cls, G.lv, G.job, G.tier, G.sk, G.sp, G.bar, pick, armJob, place, placeMsg, folds, slotNow()]); if (now === drawn) return; drawn = now;
+  const now = JSON.stringify([G.cls, G.lv, G.job, G.tier, G.sk, G.sp, G.bar, pick, armJob, place, placeMsg, folds, slotNow(), resetsLeft()]); if (now === drawn) return; drawn = now;
   const c = CLASSES[G.cls], T = $('tree'), D = $('detail'); T.innerHTML = ''; D.innerHTML = '';
   const rows = (tier, job, preview) => { const l = tierSkills(G.cls, job, tier); skillRow(T, '액티브', l.filter(s => s.kind === 'a'), preview); skillRow(T, '패시브', l.filter(s => s.kind === 'p'), preview); };
-  T.append(el('div', 'spLeft', `남은 스킬포인트 <b>${G.sp}</b>`));
+  const sp = el('div', 'spLeft', `<span>남은 스킬포인트 <b>${G.sp}</b></span>`); T.append(sp);
+  if (resetsLeft() > 0) {
+    const b = el('button', '', `스킬 초기화권 ${resetsLeft()}장`); b.disabled = spentSp() < 1; sp.append(b);
+    b.onclick = () => ask('스킬을 초기화할까요?', `스킬에 찍은 ${spentSp()}포인트를 모두 돌려받아 다시 찍습니다.\n직업과 능력치는 그대로입니다. 초기화권 1장을 쓰고, 되돌릴 수 없습니다.`, '초기화', () => { if (resetSkills()) { place = ''; pick = '0a0'; armJob = -1; menu(); } });
+  }
   for (let t = 0; t <= G.tier; t++) {
     const l = tierSkills(G.cls, G.job, t), sum = l.reduce((a, s) => a + (G.sk[s.id] || 0), 0), max = l.length * SKILL_MAX, name = `${t ? t + '차' : '기본'} ${tierOf(G.cls, G.job, t).name}`, open = isOpen(t, sum < max);
     const h = el('div', 'tHead', `<h3>${name}</h3><small>${sum === max ? '모두 배움' : `${sum}/${max}`}</small>`), b = foldBtn(t, open, name); h.append(b); h.onclick = (e) => { if (e.target !== b) b.click(); };

@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
+import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, regionOf, KILLS_PER_STAGE, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { fxTime, fallOf } from './fx.js';
@@ -10,6 +10,7 @@ export const G = {
   cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 }, potT: 0,
   job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~4), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
+  rst: { used: 0, seen: 0 },   // 스킬 초기화권
   party: null, lead: null,   // 레이드에서 함께 싸우는 캐릭터들과 그중 지금 조작하는 캐릭터. 평소에는 null
   tw: { auto: true, stuck: null },   // 탑 자동 진행: 켰는지, 막혔을 때의 { f 층, lv 레벨, p 전투력, t 시각 }
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
@@ -116,6 +117,20 @@ export function learn(id) {
   const s = skillMap[id]; if (!s || learnBlock(s)) return false;
   keepPools(() => { G.sp--; G.sk[id] = (G.sk[id] || 0) + 1; applySkills(); });
   if (s.kind === 'a' && G.sk[id] === 1) equip(id);   // 처음 배운 액티브는 빈칸이 있으면 바로 올린다
+  emit('hud'); return true;
+}
+/* 스킬 초기화권: 받은 수는 레벨로 정해지고, G.rst에는 쓴 수(used)와 받았다고 알린 수(seen)만 둔다 */
+const resetsGot = () => RESET_LV.filter(v => G.lv >= v).length;
+export const resetsLeft = () => resetsGot() - G.rst.used;
+export function newResets() { if (G.party) return 0; const n = resetsGot() - G.rst.seen; if (n > 0) G.rst.seen += n; return Math.max(0, n); }   // 아직 알리지 않은 초기화권 수
+const FREE = '0a0';   // 처음부터 배우고 있는 스킬. 포인트를 쓰지 않은 1레벨은 초기화해도 남는다
+export const spentSp = () => Object.values(G.sk).reduce((a, b) => a + b, 0) - 1;   // 스킬에 찍은 포인트
+export function resetSkills() {
+  if (G.party || resetsLeft() < 1 || spentSp() < 1) return false;
+  G.rst.used++; G.sp += spentSp(); G.sk = { [FREE]: 1 };
+  G.bar = G.bar.map(id => id === FREE ? id : null); if (!G.bar.includes(FREE)) G.bar[0] = FREE;
+  G.combo = null; G.pets = []; applySkills();
+  const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp'));
   emit('hud'); return true;
 }
 // 스킬 칸에 올리고 내린다. 칸이 가득 차 있으면 false
