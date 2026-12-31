@@ -110,5 +110,5 @@
 /* 브라우저 주소창이 보여 화면이 더 낮을 때도 캐릭터·스킬 창이 한 화면에 들어오게 */
 @media (max-height:400px){
   .stats div{min-height:28px} .ups{gap:4px} .ups div{min-height:50px;padding-block:2px}
-  .sheet .node{height:60px} .treeCol{gap:6px}
+  .sheet .node{height:60px} .node.can::after{top:-6px} .treeCol{gap:6px}
 }
