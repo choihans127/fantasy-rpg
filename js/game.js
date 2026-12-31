@@ -1,6 +1,6 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE } from './data.js';
-import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, power, sellPrice, itemMods, setMods } from './items.js';
+import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { fxTime, fallOf } from './fx.js';
 import { FIELDS } from './save.js';
@@ -89,7 +89,10 @@ export function might(o = {}) {
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
 }
 // 지금 낀 것과 바꾸면 전투력이 오르는지. 가방의 ▲ 표시, 저절로 착용하기, 상점이 모두 이것을 쓴다
-export const better = (it, place = placeFor(G.eq, it), now = might()) => might({ gear: it, place }) > now;
+// 끼었을 때 전투력이 가장 높아지는 칸. 반지와 귀걸이는 두 칸을 모두 대 본다. at: 살펴볼 칸
+export const bestPlace = (it, at = placesOf(it.slot)) => at.length < 2 ? at[0] : at.map(p => [p, might({ gear: it, place: p })]).reduce((a, b) => b[1] > a[1] ? b : a)[0];
+// 끼면 전투력이 오르는가. place를 정하지 않으면 어느 칸에든 끼어서 오르면 된다
+export const better = (it, place, now = might()) => (place ? [place] : placesOf(it.slot)).some(p => might({ gear: it, place: p }) > now);
 // 포인트 찍기. 최대 체력·마나가 늘면 늘어난 만큼만 현재 값에 더한다.
 export function allocate(k, n = 1) {
   n = Math.min(n, G.pts); if (n <= 0) return false;
@@ -171,7 +174,7 @@ function applyGear() {
   dropMods('eq'); for (const p of PLACES) G.hero.mods.push(...itemMods(G.eq[p.id], 'eq', G.enh[p.id])); G.hero.mods.push(...setMods(G.eq, 'eq'));
 }
 // 착용. 가방에 있던 장비면 빼고, 벗은 장비는 가방으로 간다. 늘어난 최대 체력만큼은 바로 채운다.
-export function wear(it, place = placeFor(G.eq, it)) {
+export function wear(it, place = bestPlace(it)) {
   const i = G.inv.indexOf(it), old = G.eq[place], hp = stat('hp'); if (i >= 0) G.inv.splice(i, 1);
   G.eq[place] = it; applyGear(); if (old) stash(old);
   const h = G.hero; h.hp = Math.min(stat('hp'), h.hp + Math.max(0, stat('hp') - hp)); h.mp = Math.min(stat('mp'), h.mp); emit('hud');
@@ -185,15 +188,14 @@ export function enhance(place) {
 }
 // 저절로 팔거나 한꺼번에 팔아도 되는 장비. 잠근 것, 세트, Mythic은 안 된다
 const loose = (it) => !it.lock && !it.set && it.g < MYTHIC;
-// 가방에 넣기. 가득 차면 팔아도 되는 것 중 가장 낮은 등급의 약한 장비부터 판다. 그런 것이 없으면 팔지 않고 칸을 넘겨 담는다.
+// 가방에 넣기. 가득 차면 팔아도 되는 것 중 끼어도 전투력이 오르지 않는 것을, 등급이 낮고 약한 것부터 판다. 그런 것이 없으면 팔지 않고 칸을 넘겨 담는다.
 function stash(it) {
   G.inv.push(it); if (G.inv.length <= GEAR.bagMax) return null;
-  const free = G.inv.filter(loose); if (!free.length) return null;
-  const worst = free.reduce((a, b) => (b.g - a.g || power(b) - power(a)) < 0 ? b : a); sellItem(worst); return worst;
+  const free = weakItems(MYTHIC); if (!free.length) return null;
+  const low = Math.min(...free.map(x => x.g)), worst = free.filter(x => x.g === low).map(x => [x, might({ gear: x, place: bestPlace(x) })]).reduce((a, b) => b[1] < a[1] ? b : a)[0]; sellItem(worst); return worst;
 }
 export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
-const worn = (it) => G.eq[placeFor(G.eq, it)];   // 이 장비와 바꿔 낄, 지금 낀 장비
-export const weakItems = (g) => { const now = might(); return G.inv.filter(it => loose(it) && it.g <= g && power(it) <= power(worn(it)) && !better(it, undefined, now)); };   // 지금 것보다 약한, 등급 g 이하의 장비
+export const weakItems = (g) => { const now = might(); return G.inv.filter(it => loose(it) && it.g <= g && !better(it, undefined, now)); };   // 끼어도 전투력이 오르지 않는, 등급 g 이하의 장비
 // 여러 개를 한꺼번에 판다. 그사이 착용했거나 잠근 것은 건너뛴다
 export function sellAll(l) {
   const go = new Set(l.filter(it => loose(it) && G.inv.includes(it)));
@@ -202,8 +204,8 @@ export function sellAll(l) {
 export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
-  const h = G.hero, up = G.auto && !worn(it)?.set && better(it); let sold = null;   // 세트는 저절로 벗지 않는다
-  if (up) wear(it); else sold = stash(it);
+  const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length ? bestPlace(it, open) : null, up = !!at && better(it, at); let sold = null;   // 세트는 저절로 벗지 않는다
+  if (up) wear(it, at); else sold = stash(it);
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, myth: it.g === MYTHIC, a: 0, d: it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g === MYTHIC) G.shake = 1;
   emit('drop', { item: it, note: up ? '바로 착용했습니다' : sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣었습니다' });

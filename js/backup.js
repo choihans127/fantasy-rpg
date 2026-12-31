@@ -20,6 +20,7 @@ export function unpack(text) {
   const data = Object.fromEntries(Object.entries(f.data).filter(([k]) => k.startsWith(PRE))), heroes = [];
   for (let i = 0; i < SLOT_MAX; i++) if (data[keyOf(i)]) heroes.push({ i, ...hero(data[keyOf(i)]) });
   if (!heroes.length) bad('파일에 캐릭터가 없습니다.');
+  if (!obj(data[PRE + 'sell'])) delete data[PRE + 'sell'];   // 잠깐 숫자로 저장하던 판매 등급. 없어도 되는 값이다
   for (const [k, v] of Object.entries(data)) if (k !== PRE + 'slot' && !obj(v)) bad(BROKEN);
   return { t: f.t, data, heroes };
 }
