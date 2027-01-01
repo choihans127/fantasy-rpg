@@ -748,7 +748,7 @@ export function cast(id) {
     if (!t) return false; const d = dist(t, h);
     if (f.type === 'dash') { if (d > 6 || !clearLine(G.world, h.x, h.y, t.x, t.y)) return false; const k = Math.max(0, d - 0.8) / (d || 1); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col, look: 'dash', a: 0, d: 0.3 }); face(t); show(s.name, t, { col }); h.x += (t.x - h.x) * k; h.y += (t.y - h.y) * k; hurt(t, f.mul, f); }
     else if (d > reach) return false;
-    else if (f.type === 'hit') { for (let n = 0; n < (f.n || 1); n++) after(n * 0.09, () => { if (t.hp > 0) show(s.name, t, { col, n, of: f.n || 1 }); hurt(t, f.mul, f); }); }
+    else if (f.type === 'hit') { const d = fallOf(s.name); if (d) { show(s.name, t, { col, drop: true, d, of: f.n || 1 }); G.fx.at(-1).follow = t; } for (let n = 0; n < (f.n || 1); n++) after(d + n * 0.09, () => { if (t.hp > 0) show(s.name, t, { col, n, of: f.n || 1 }); hurt(t, f.mul, f); }); }
     else if (f.type === 'trap') G.traps.push({ who: cur, x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
     else if (f.type === 'proj') shoot({ x: h.x, y: h.y, t, col, look: s.name, spd: 14, hit: () => { show(s.name, t, { col }); hurt(t, f.mul, f); } });
     else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
