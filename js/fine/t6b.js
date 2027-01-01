@@ -3,6 +3,7 @@
 import plus from './plus.js';
 import bulk from './bulk.js';
 import holys from './holy.js';
+import brawl from './brawl.js';
 import { films } from './reel.js';
 export default (B, K0) => {
   const K = plus(B, K0), { sin, cos, abs, sqrt, hypot, floor, round, min, max, TAU, INK, rnd, al, ease, dot, disc, hoop, line, star, seg, cl, LAVA, HOLY, STONE, DIRT, SOOT, STEEL, STAR, INKS, JADE, WATER, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, slash, glyph, circle, gather, ring, wave, pool, whirl, beam, fog, pow, flower, petal, drift, drops, lifts, plus: cross, fist, note, coil, at, pic, puffs, limb, poly, spark4 } = K;
@@ -60,6 +61,7 @@ export default (B, K0) => {
   const bubble = (x, y, r, o = 1) => { if (r < 0.8 || o <= 0) return; al(o * 0.35); disc(x, y, r, DEEP[2]); al(o); hoop(x, y, r, r, 0.6, DEEP[4]); hoop(x, y, r * 0.72, r * 0.72, 1, '#ffffff', 3.5, 4.5); dot(x + r * 0.35, y + r * 0.35, DEEP[3], 1); al(1); };
 
   const hl = films('holy', B, holys(B, K, bulk(B, K)));   // 성직자의 입체 그림
+  const br = films('brawl', B, brawl(B, K, bulk(B, K)));   // 격투가의 입체 그림
   const look = {
     /* ----- 계시성자 ----- */
     '심판의 저울': { d: 1.9, fall: 0.4, cast: 0.35, ready: e => gather(e, HOLY, 14, -16),
@@ -90,19 +92,18 @@ export default (B, K0) => {
     '백팔 타격': { d: 0.55, dn: e => { if (e.n % 4 === 0) ring(e, 26 + e.n * 1.6, e.a / 0.3, CHI, 1.5); if (e.n >= 8) ring(e, 46, e.a / 0.34, CHI, 3); },
       // 주먹 그림자가 사방에서 쏟아지고, 둘레를 염주가 돈다
       up: e => { const t = e.a, n = e.n, y = e.y - 18; for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + n * 0.42 + t * 3, o = 1 - seg(t, 0.2, 0.5); al(o); const X = e.x + cos(a) * 30, Y = y + sin(a) * 12; disc(X, Y, 2.5, INK); disc(X, Y, 1.8, i % 9 ? CHI[1] : CHI[4]); dot(X - 1, Y - 1, CHI[3], 1); } al(1); for (let i = 0; i < 5; i++) { const d = i * 0.016, a = (n * 5 + i) * 2.4, k = seg(t, d, 0.07 + d), g = seg(t, 0.1 + d, 0.26 + d); if (k <= 0 || g >= 1) continue; const R = 32 * (1 - k) + 7 + rnd(n + i * 3) * 9, x = e.x + cos(a) * R, Y = y + sin(a) * R * 0.85; al((1 - g) * (i < 2 ? 1 : 0.6)); line(x, Y, x + cos(a) * 13, Y + sin(a) * 11, CHI[2], 4); disc(x, Y, 4.6, INK); disc(x, Y, 3.8, CHI[3]); disc(x - 0.8, Y - 0.8, 2.2, CHI[5]); for (let j = -1; j < 2; j++) line(x - cos(a) * 3.6 - sin(a) * j * 2.2, Y - sin(a) * 3.6 + cos(a) * j * 2.2, x - cos(a) * 1.4 - sin(a) * j * 2.2, Y - sin(a) * 1.4 + cos(a) * j * 2.2, CHI[1], 0.8); al(1); pow(x - cos(a) * 5, Y - sin(a) * 5, 9, (t - 0.06 - d) / 0.14, CHI, n + i, 6); } if (n >= 8) { pow(e.x, y, 44, t / 0.28, CHI, e.q, 18); for (let i = 0; i < 18; i++) { const k = seg(t, 0, 0.5), a = i / 18 * TAU, r = 30 + 40 * ease(k); al(1 - k); disc(e.x + cos(a) * r, y + sin(a) * r * 0.6 + k * k * 20, 1.8, CHI[i % 9 ? 2 : 4]); } al(1); } } },
-    '별 부수기': { d: 2.2, fall: 0.5, cast: 0.4, ready: e => gather(e, CHI, 16, -14, 22),
+    '별 부수기': { d: 2.2, fall: 0.5, cast: 0.4, back: 0.6, ...br('burst'), ready: e => gather(e, CHI, 16, -14, 22),
       mark: e => { al(0.6 * e.k); disc(e.x, e.y, 34 * e.k, INK, 15 * e.k); al(1); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = e.rx * (1.3 - 0.5 * e.k); line(e.x + cos(a) * r, e.y + sin(a) * r / 2, e.x + cos(a) * (r + 9), e.y + sin(a) * (r + 9) / 2, CHI[3], 1.6); } },
       // 하늘에서 끌어내린 별을 맞받아 부순다
-      drop: e => { const k = e.k, y = e.y - 30 - (1 - k) * 60, r = 15 + 6 * k; for (let i = 0; i < 12; i++) { const a = -1.9 + i * 0.07, L = 30 + rnd(i) * 30; line(e.x + (i - 6) * 2.4, y - 8, e.x + (i - 6) * 2.4 + 8, y - L, CHI[2 + i % 3], 2); } pic({ ...e, a: 0 }, 'star', e.x, y, -r - 1, -r - 1, r + 1, r + 1, ['#1c1410', '#3a2418', '#6a3c20', '#a85c24', '#ffae3c', '#fff0b0'], (u, v) => { const d = hypot(u, v) / r; if (d > 1) return -1; if (d > 0.93) return 0; const n = nz(u * 7 + 20, v * 7 + k * 20), m = abs(nz(u * 4 + 60, v * 4) - 0.5); return m < 0.03 + k * 0.03 ? 5 : m < 0.06 + k * 0.04 ? 4 : n + (-u - v) / r * 0.3 > 0.72 ? 3 : n > 0.45 ? 2 : 1; }); },
       dn: e => { const t = e.a, gone = seg(t, 1.5, 2.2); scorch(e, e.rx * 1.1, 0.6, SOOT, gone); al(1 - gone); rift(e, 11, e.rx * 1.1, seg(t, 0, 0.12), 1.2 - t / 1.5, CHI, 4); al(1); flare(e, t / 0.26, CHI, e.rx * 1.35); ring(e, e.rx * 1.35, t / 0.3, CHI, 4); ring(e, e.rx * 1.35, (t - 0.12) / 0.34, LAVA, 2); wave(e, 'w', e.rx * 1.2, t / 0.5, CHI, 0.45); },
-      up: e => { const t = e.a, y = e.y - 30, k = seg(t, 0, 0.06); const o = 1 - seg(t, 0.14, 0.34); if (o > 0) { al(o); for (let i = 7; i > 0; i--) { al(o * (1 - i / 8) * 0.5); disc(e.x, e.y - 30 * k + i * 6, 13 - i * 1.3, CHI[2 + i % 3]); } al(o); fist(e, e.x, e.y - 8 - 30 * k, 19, e.s, seg(t, 0.14, 0.32)); al(1); } for (let i = 0; i < 16; i++) { const q = seg(t, 0.03, 0.55 + rnd(i) * 0.3), a = i * 2.4, r = 66 * ease(q) * (0.5 + rnd(i * 3) * 0.6), z = 5.4 * (1 - q * 0.6) * (0.6 + rnd(i * 5) * 0.6), X = e.x + cos(a) * r, Y = y + sin(a) * r * 0.7 + q * q * 46; if (q <= 0 || q >= 1) continue; al(min(1, (1 - q) * 3)); poly([0, 1, 2, 3, 4].map(j => { const b = j / 5 * TAU + i + q * 5; return [X + cos(b) * z, Y + sin(b) * z * (0.7 + rnd(j + i) * 0.4)]; }), '#6a3c20', '#1c1410'); disc(X - 1, Y - 1, z * 0.4, LAVA[5]); } al(1); pow(e.x, y, 70, (t - 0.03) / 0.26, CHI, e.q, 22); sparks(at(e, e.x, y + 6), 24, CHI, 280, t - 0.03, 0.44); embers(e, 20, LAVA, e.rx, 60, t - 0.1, 1.6); } },
+      up: e => { const t = e.a; sparks(at(e, e.x, e.y - 50), 22, LAVA, 280, t - 0.04, 0.42); embers(e, 18, LAVA, e.rx, 60, t - 0.15, 1.5); }},
 
     /* ----- 연화진인 ----- */
     '연꽃탄': { d: 1.1, dn: e => { const t = e.a, gone = seg(t, 0.7, 1.1); pool(e, 'pond', 32 * ease(seg(t, 0, 0.16)), PAD, 0.45, gone, 6); pads(e, 5, 28, gone); for (const i of [0, 1]) ring(e, 38, (t - i * 0.1) / 0.34, LOTUS, 2 - i); },
       up: e => { const t = e.a, k = ease(seg(t, 0, 0.16)), o = 1 - seg(t, 0.32, 0.52); lotus(e.x, e.y - 3, 31 * k, k, LOTUS, o); pow(e.x, e.y - 14, 30, t / 0.2, LOTUS, e.q, 12); disc(e.x, e.y - 14, 5 * o * k, SUNNY[4]); drift(e, 16, 34, 42, t - 0.06, 1, (x, y, a) => petal(x, y, a, LOTUS, 1.3)); } },
-    '연화대': { d: 1.25, dn: e => { const t = e.a, gone = seg(t, 0.8, 1.25); if (e.n % 3 === 0) { pool({ ...e, q: e.q + e.n }, 'pond', e.rx * 1.02, PAD, 0.5, gone, 5); pads({ ...e }, 15, e.rx * 0.95, gone); } for (const i of [0, 1]) ring(e, e.rx * (0.4 + 0.1 * e.n), (t - i * 0.12) / 0.4, PAD, 1.5); ring(e, e.rx * 1.1, t / 0.4, LOTUS, 1.5); },
+    '연화대': { d: 2.5, back: 0.6, ...br('lotus'), dn: e => { const t = e.a; if (e.n || t > 2.4) return; pool(e, 'pond', e.rx * 1.02, PAD, 0.5, seg(t, 1.8, 2.4), 5); pads(e, 15, e.rx * 0.95, seg(t, 1.8, 2.4)); },
       // 가운데의 큰 연꽃 둘레로 작은 연꽃이 차례로 핀다
-      up: e => { const t = e.a, n = e.n; for (let i = 0; i < 4; i++) { const a = (n * 4 + i) * 2.4, r = e.rx * (0.5 + 0.42 * rnd(n * 4 + i)), x = e.x + cos(a) * r, y = e.y + sin(a) * r / 2, k = ease(seg(t, i * 0.03, 0.2 + i * 0.03)), o = 1 - seg(t, 0.36, 0.56); lotus(x, y + 1, 15 * k, k, i % 2 ? LOTUS : ['#8a6a2c', '#d8c48a', '#fff0cc', '#ffffff', '#ffffff', '#ffffff'], o); } if (n % 2 === 0) { const k = ease(seg(t, 0, 0.18)), o = 1 - seg(t, 0.38, 0.58); lotus(e.x, e.y + 2, 36 * k, k, LOTUS, o); } drift({ ...e, q: e.q + n }, 7, e.rx, 50, t, 1.1, (x, y, a) => petal(x, y, a, LOTUS, 1.1)); cross(e.x + (n % 3 - 1) * 20, e.y - 24 - t * 30, 4 * (1 - seg(t, 0.4, 0.7)), PAD[4]); } },
+      up: () => {}},
 
     /* ----- 창세화가 ----- */
     '무지개 다리': { d: 1.8, fall: 0.35, cast: 0.3, ready: e => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + e.k * 5; disc(e.x + cos(a) * 20 * (1 - e.k * 0.5), e.y - 16 + sin(a) * 12, 2.6, BOW[i]); } },

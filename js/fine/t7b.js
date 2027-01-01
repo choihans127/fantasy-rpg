@@ -3,6 +3,7 @@
 import plus from './plus.js';
 import bulk from './bulk.js';
 import holys from './holy.js';
+import brawl from './brawl.js';
 import { films } from './reel.js';
 export default (B, K0) => {
   const K = plus(B, K0), { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, INK, rnd, al, ease, dot, disc, hoop, line, seg, LAVA, HOLY, STONE, DIRT, SOOT, INKS, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, slash, circle, gather, ring, wave, pool, pow, petal, flower, drift, drops, lifts, beam, sound, fist, note, plus: cross, at, pic, puffs, limb, poly, spark4 } = K;
@@ -42,9 +43,6 @@ export default (B, K0) => {
   /* ----- 무량선존 ----- */
   // 접은 학. (x, y)에서 a로 날아간다
   const crane = (x, y, a, s, f, o = 1) => { if (o <= 0) return; al(o); const m = cos(a) < 0 ? -1 : 1, b = m > 0 ? a : Math.PI - a, C = cos(b), S = sin(b), P = (u, v) => [x + m * (C * u - S * v) * s, y + (S * u + C * v) * s], w = sin(f) * 9; poly([P(-4, 0), P(3, -1), P(-7, -12 - w), P(-13, -9 - w)], CRANE[1], INK); poly([P(-12, 1), P(-3, -3), P(8, 0), P(-3, 4)], CRANE[2], INK); line(...P(6, 0), ...P(17, -5), INK, 3.2 * s); line(...P(6, 0), ...P(17, -5), CRANE[3], 1.9 * s); line(...P(17, -5), ...P(23, -4), INK, 1.5 * s); disc(...P(17, -5.6), 1.8 * s, CRANE[4]); line(...P(-11, 1), ...P(-20, 3), CRANE[5], 2.6 * s); poly([P(-5, 0), P(4, 0), P(-2, -14 - w), P(-9, -15 - w * 1.1)], CRANE[3], INK); line(...P(-3, -13 - w), ...P(-9, -14 - w), CRANE[5], 2 * s); al(1); };
-  const palmPrint = (x, y, s, o) => { if (o <= 0) return; al(o); disc(x, y, 6 * s, AMBER[1], 3.4 * s); disc(x, y, 5 * s, AMBER[3], 2.7 * s); for (let i = 0; i < 4; i++) { const X = x + (i - 1.5) * 2.8 * s; line(X, y - 3 * s, X + (i - 1.5) * 0.5 * s, y - (6.4 - abs(i - 1.5) * 0.7) * s, AMBER[3], 1.8 * s); } line(x + 5 * s, y, x + 8.4 * s, y - 2 * s, AMBER[3], 1.8 * s); al(1); };
-  // 정면을 보고 내리누르는 금빛 손바닥. 가운데에 바퀴 무늬
-  const buddha = (e, key, x, y, s, o, gone) => { if (o <= 0 || gone >= 1) return; al(o); pic(e, key, x, y, -17 * s, -36 * s, 20 * s, 2 * s, PALM, (U, V) => { const u = U / s, v = -V / s; if (gone > 0 && nz(U * 4 + 8, V * 4) < gone * 1.12) return -1; let d = 9; const cap = (x0, y0, x1, y1, r) => { const dx = x1 - x0, dy = y1 - y0, t = max(0, min(1, ((u - x0) * dx + (v - y0) * dy) / (dx * dx + dy * dy))), q = hypot(u - x0 - dx * t, v - y0 - dy * t) - r; if (q < d) d = q; }; cap(-8, 16, -10, 27, 2.6); cap(-3, 17, -3.6, 31, 2.7); cap(2.4, 17, 2.8, 32, 2.7); cap(7.6, 16, 9, 28, 2.6); cap(9, 8, 15, 17, 2.8); cap(-4, 9, 5, 9, 6.6); cap(-4, 14, 5, 14, 6); cap(0, 2, 0, 6, 6); if (d > 0) return -1; if (d > -0.9) return 0; const r = hypot(u - 0.4, v - 11); if (abs(r - 4) < 0.6 || r < 1.2) return 6; if (r < 4 && abs(sin(Math.atan2(v - 11, u) * 4)) < 0.3) return 6; if (v > 17 && (abs(v - 21.5) < 0.5 || abs(v - 26) < 0.5)) return 2; return d > -2 && u < 4 ? 5 : u < 0 ? 4 : 3; }); al(1); };
   const bead = (x, y, r) => { disc(x, y, r + 1, BEAD[0]); disc(x, y, r, BEAD[2]); disc(x - r * 0.2, y - r * 0.2, r * 0.66, BEAD[3]); disc(x - r * 0.35, y - r * 0.4, r * 0.28, '#ffffff'); };
 
   /* ----- 만색화신 ----- */
@@ -75,6 +73,7 @@ export default (B, K0) => {
   const stage = (e, x, y, w, h, open, rise, o) => { if (o <= 0) return; al(o); pic(e, 'stage', x, y, -w, -h, w, 2, [...VELVET, ...LUNA.slice(1), ...NIGHT.slice(0, 4)], (u, v) => { const A = abs(u), H = -v; if (H < 0) return -1; const val = h - 11 - 5 * abs(sin(u * 0.12)); if (H > h - 4) return H > h - 1 || H < h - 3.2 ? 0 : 5; if (H > val) return H < val + 1.2 ? 5 : abs(sin(u * 0.12 + 1.57)) > 0.9 ? 1 : 3; const edge = w * (0.06 + 0.66 * open) + (H < h * 0.42 ? (h * 0.42 - H) * 0.16 : -(H - h * 0.42) * 0.3 * open); if (A > edge) { if (A > w - 1 || A < edge + 1) return 0; if (abs(H - h * 0.4) < 1.5) return 5; const f = sin((A - edge) * (0.62) + sin(H * 0.07)); return f > 0.55 ? 4 : f > 0 ? 3 : f > -0.6 ? 2 : 1; } const r = w * 0.4, d = hypot(u, H - h * (0.1 + 0.34 * rise)) / r; if (d < 1) { if (d > 0.95) return 7; const n = nz(u * 4 + 21, H * 4); return n > 0.72 ? 6 : n > 0.62 ? 7 : d < 0.6 || u < 0 ? 9 : 8; } if (d < 1.22) return 13; const s = rnd(floor(u) * 13.7 + floor(H) * 71.3); return s > 0.988 ? 9 : H > h * 0.6 ? 10 : 11; }); al(1); };
 
   const hl = films('holy', B, holys(B, K, bulk(B, K)));   // 성직자의 입체 그림
+  const br = films('brawl', B, brawl(B, K, bulk(B, K)));   // 격투가의 입체 그림
   const look = {
     /* ----- 구원성신 ----- */
     '흰 신전': { d: 1.8, fall: 0.35, cast: 0.35, ready: e => gather(e, HOLY, 14, -16),
@@ -105,17 +104,16 @@ export default (B, K0) => {
     '그림자 난타': { d: 0.55, dn: e => { if (e.n % 3 === 0) { scorch({ ...e, q: e.q + e.n }, 26, 0.4, SOOT, seg(e.a, 0.3, 0.55)); ring(e, 32, e.a / 0.28, UMBRA, 1.8); } },
       // 주먹이 저마다 다른 쪽에서 날아와 몸에 박힌다. 마지막은 셋이 함께
       up: e => { const t = e.a, n = e.n, last = n === 9, y = e.y - 16; for (let i = 0; i < (last ? 3 : 2); i++) { const a = last ? -2.4 + i * 2.1 : n * 2.4 + i * 2.7, d = i * 0.03, k = ease(seg(t, d, 0.07 + d)), g = seg(t, 0.13 + d, 0.3 + d), r = 40 * (1 - k) + 8, x = e.x - cos(a) * r, Y = y - sin(a) * r * 0.8; shadowFist(x, Y, a, last ? 1.5 : 1.12, (1 - g) * min(1, k * 3)); pow(e.x + cos(a) * 3, y + sin(a) * 3, last ? 34 : 21, (t - 0.06 - d) / 0.18, UMBRA, n + i, 10); } } },
-    '하늘 주먹': { d: 1.8, fall: 0.35, cast: 0.35, ready: e => gather(e, TIGER, 15, -16),
+    '하늘 주먹': { d: 1.8, fall: 0.35, cast: 0.35, back: 0.6, ...br('colossus'), ready: e => gather(e, TIGER, 15, -16),
       mark: e => { al(0.6 * e.k); disc(e.x, e.y, 34 * e.k, INK, 16 * e.k); al(1); for (let i = 0; i < 3; i++) { const k = (e.k * 2 + i / 3) % 1; al(k); hoop(e.x, e.y, e.rx * (1.5 - k * 0.8), e.rx * (1.5 - k * 0.8) / 2, 1.5, TIGER[2]); } al(1); },
-      drop: e => { const y = e.y - 30 - (1 - e.k) ** 0.8 * 90; puffs(at(e, e.x, y - 46), 12, 40, 0, 0.25, CLOUD, 9); fist(e, e.x, y, 27, e.s); },
       dn: e => { const t = e.a, gone = seg(t, 1.2, 1.8); scorch(e, e.rx * 1.05, 0.55, SOOT, gone); al(0.7 * (1 - gone)); disc(e.x, e.y, 32, '#1c0c0c', 14); al(1 - gone); rift(e, 12, e.rx * 1.2, seg(t, 0, 0.1), 1 - t, LAVA, 3.6); al(1); flare(e, t / 0.24, TIGER, e.rx * 1.3); for (let i = 0; i < 3; i++) ring(e, e.rx * (1.4 - i * 0.08), (t - i * 0.08) / 0.32, i % 2 ? STONE : TIGER, 4 - i); },
-      up: e => { const t = e.a, g = seg(t, 0.28, 0.5), y = e.y - 26; if (t < 0.36) puffs(at(e, e.x, y - 46), 14, 46, 0, 0.25 + t * 1.6, CLOUD, 10); fist(e, e.x, y, 28, e.s, g); pow(e.x, e.y, 58, t / 0.24, TIGER, e.q, 20, 0.45); rubble(e, 22, STONE, 190, 170, t, 1.1, 2.8, LAVA); dust(e, e.rx * 1.35, 14, t / 0.6, DIRT); } },
+      up: e => { const t = e.a; sparks(e, 22, TIGER, 290, t, 0.42, { up: 60 }); embers(e, 18, LAVA, e.rx, 60, t - 0.15, 1.5); }},
 
     /* ----- 무량선존 ----- */
     '학 날리기': { d: 1, dn: e => ring(e, 38, e.a / 0.34, AMBER, 2.2),
       up: e => { const t = e.a, o = 1 - seg(t, 0.2, 0.5); pow(e.x, e.y - 15, 30, t / 0.24, AMBER, e.q, 12); crane(e.x + e.s * 30 * seg(t, 0, 0.5), e.y - 20 - 46 * ease(seg(t, 0, 0.5)), e.s > 0 ? -0.9 : Math.PI + 0.9, 1.05, t * 24, o); drift(e, 12, 24, 44, t, 0.95, (x, y, a) => petal(x, y, a, ['#9ab0d0', '#c8d8f0', '#ffffff', '#ffffff', '#ffffff', '#ffffff'], 1.3)); } },
-    '천 개의 손바닥': { d: 0.85, dn: e => { const t = e.a; if (e.n % 4 === 0) circle({ ...e, a: t + e.n * 0.2 }, e.rx, AMBER, 1, 8, 0.8, seg(t, 0.5, 0.85)); for (let i = 0; i < 3; i++) { const a = (i + e.n * 3) * 2.4 + 1, r = e.rx * (0.12 + 0.74 * rnd(i + e.n * 3 + 7)), x = e.x + cos(a) * r, y = e.y + sin(a) * r / 2; if (t > 0.08) palmPrint(x, y, 1.5, 1 - seg(t, 0.4, 0.85)); ring(at(e, x, y), 20, (t - 0.08) / 0.26, AMBER, 1.6); } },
-      up: e => { const t = e.a, L = []; for (let i = 0; i < 3; i++) { const a = (i + e.n * 3) * 2.4 + 1, r = e.rx * (0.12 + 0.74 * rnd(i + e.n * 3 + 7)); L.push([e.x + cos(a) * r, e.y + sin(a) * r / 2, i]); } L.sort((a, b) => a[1] - b[1]); for (const [x, y, i] of L) { const d = i * 0.02, k = seg(t, d, 0.09 + d); buddha(e, 'p' + i, x, y + 3 - 74 * (1 - k), 1.02, min(1, k * 3), seg(t, 0.17 + d, 0.36 + d)); pow(x, y - 2, 22, (t - 0.08 - d) / 0.2, AMBER, i + e.n, 10, 0.5); } } },
+    '천 개의 손바닥': { d: 2.3, back: 0.6, ...br('palms'), dn: e => { const t = e.a; if (e.n || t > 2.2) return; circle(e, e.rx, AMBER, 1, 8, 0.8, seg(t, 1.6, 2.2)); },
+      up: () => {}},
 
     /* ----- 만색화신 ----- */
     '물감 해일': { d: 1.8, fall: 0.35, cast: 0.3, ready: e => HUES.forEach((c, i) => gather({ ...e, q: e.q + i * 7 }, c, 3, -14, 18)),
