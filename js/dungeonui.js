@@ -44,7 +44,7 @@ export function elemPane(box) {
     const n = G.elem[id], max = n >= ELEM.max, foe = Object.keys(ELEMENTS).find(k => ELEMENTS[k].weak === id), at = REGIONS.filter(R => REGION_EL[R.name] === foe).map(R => R.name);
     const c = elemNeed(id), have = c && gemHave(id, c.g), own = G.gem[id].map((v, i) => v ? `<b>${i + 1}등급</b> ${v}` : '').filter(Boolean).join(' · ');
     const d = div('elem', `<span>${el(id)} ${n}단계<i>${n ? `+${Math.round(n * ELEM.up * 100)}%` : ''}</i></span><small>속성석 ${own || '없음'}</small><small>${ELEMENTS[foe].name} 속성에게 강함: ${at.join(', ')}</small>`);
-    const m = btn('합치기', mergeGems(id, true), () => mergeGems(id)), b = btn('', !max && have >= c.n, () => raiseElem(id)); b.innerHTML = max ? '최고 단계' : `올리기<br>${c.g}등급 ${have}/${c.n}`; b.className = 'up'; d.append(m); d.append(b); power.append(d);
+    const m = btn('합치기', mergeGems(id, true), () => mergeGems(id)), b = btn('', !max && have >= c.n, () => raiseElem(id)); b.innerHTML = max ? '최고 단계' : `올리기<br>${c.g}등급 ${have}/${c.n}`; b.className = 'up'; b.dataset.rep = 'elem-' + id; d.append(m); d.append(b); power.append(d);
   }
   const gn = document.createElement('p'); gn.className = 'tNote'; gn.textContent = `속성석은 도전 탭의 요일 던전에서 나옵니다. 던전 단계가 높을수록 높은 등급의 속성석이 나옵니다. 낮은 등급 ${ELEM.merge}개는 위 등급 1개로 합칠 수 있고, 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`;
   box.replaceChildren(h3(`속성 힘<i>약한 몬스터에게 주는 피해가 단계마다 ${Math.round(ELEM.up * 100)}%씩 늘어납니다</i>`), power, gn);

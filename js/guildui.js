@@ -18,6 +18,7 @@ export const resetGuild = () => { pick = 'fire'; };   // 캐릭터를 바꿀 때
 // 가진 골드만 바뀌면 다시 그리지 않고 숫자와 버튼만 고친다. 사냥 중에는 골드가 계속 바뀐다
 const purse = (box) => { box.querySelector('.uGold').textContent = num(G.gold) + ' G'; for (const b of box.querySelectorAll('[data-g]')) b.disabled = G.gold < +b.dataset.g || !!b.dataset.no; };
 const pay = (b, gold, no) => { b.dataset.g = gold; if (no) b.dataset.no = 1; return b; };
+const rep = (b, key) => { b.dataset.rep = key; return b; };   // 길게 누르면 이어서(js/hold.js)
 
 /* ----- 연구소 ----- */
 let labKey = '';
@@ -26,9 +27,9 @@ export function labPane(box) {
   const list = node('div', 'labs');
   for (const r of LAB.list) {
     const n = labLv(r.id), c = labCost(r.id), d = node('div', 'lab', `<b>${r.name}<i>${n}/${LAB.max}</i></b><small>${bothWord(r.text)} <em>+${pc(r.up * n)}%</em>${c === null ? '' : ` → +${pc(r.up * (n + 1))}%`}</small><u><s style="width:${n / LAB.max * 100}%"></s></u>`);
-    d.append(c === null ? btn('완료', false) : pay(btn(`연구하기<br>${num(c)} G`, true, () => research(r.id)), c)); list.append(d);
+    d.append(c === null ? btn('완료', false) : rep(pay(btn(`연구하기<br>${num(c)} G`, true, () => research(r.id)), c), 'lab-' + r.id)); list.append(d);
   }
-  box.replaceChildren(node('h3', '', '길드 연구소<i class="uGold"></i>'), node('p', 'tNote', '골드로 연구하면 능력이 영구히 오릅니다. 모든 캐릭터가 함께 받고, 새로 만드는 캐릭터도 받습니다.'), list); purse(box);
+  box.replaceChildren(node('h3', '', '길드 연구소<i class="uGold"></i>'), node('p', 'tNote', '골드로 연구하면 능력이 영구히 오릅니다. 모든 캐릭터가 함께 받고, 새로 만드는 캐릭터도 받습니다. 버튼을 길게 누르면 이어서 연구합니다.'), list); purse(box);
 }
 
 /* ----- 페어리 ----- */
@@ -55,7 +56,7 @@ export function fairyPane(box) {
     acts.append(btn(G.fairy.on === pick ? '쉬게 하기' : '데리고 다니기', true, () => takeFairy(pick), G.fairy.on === pick ? '' : 'main'));
     const top = lv >= maxLv(g), up = node('div', 'fUp');
     if (top) up.append(btn(gradeNeed(g) ? '등급을 올리면 더 올릴 수 있습니다' : '최고 레벨', false));
-    else for (const n of [1, 10]) { const c = lvCost(pick, n); if (n > 1 && c.n < 2) continue; up.append(pay(btn(`레벨 +${c.n}<br>${num(c.gold)} G`, true, () => raiseLv(pick, n)), c.gold)); }
+    else for (const n of [1, 10]) { const c = lvCost(pick, n); if (n > 1 && c.n < 2) continue; up.append(rep(pay(btn(`레벨 +${c.n}<br>${num(c.gold)} G`, true, () => raiseLv(pick, n)), c.gold), `fairy-${pick}-${g}-${n}`)); }
     acts.append(up); const c = gradeNeed(g);
     if (c) {
       const have = gemHave(pick, c.g), low = have < c.n, gr = node('div', 'fUp');
