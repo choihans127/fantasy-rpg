@@ -1,9 +1,9 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, runeOf, runeKey, slotsFor } from './data.js';
+import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, runeOf, runeKey, slotsFor } from './data.js';
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 32;
+export const VERSION = 33;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -125,8 +125,10 @@ const MIGRATE = {
   30: (s) => ({ ...s, v: 31, rst: { ...s.rst, attr: 0 } }),
   // 31 → 32: 기사의 스킬이 방어력으로 계산되어 힘이 덜 중요해졌다. 그 전에 능력치 초기화를 쓴 기사에게만 한 번 더 준다
   31: (s) => ({ ...s, v: 32, rst: s.cls === 'warrior' && s.job === 0 && s.tier >= 2 && s.rst.attr === 2 ? { ...s.rst, attr: 0 } : s.rst }),
+  // 32 → 33: 날개
+  32: (s) => ({ ...s, v: 33, wing: newWing() }),
 };
-export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul'];
+export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing'];
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */

@@ -9,8 +9,9 @@ import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, drawShard, drawProp, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
-import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, POWERS } from './data.js';
+import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, POWERS, WINGS } from './data.js';
 import { lookOf } from './items.js';
+import { wingOf } from './wing.js';
 import { brush } from './clock.js';
 import { drawGold } from './coin.js';
 import { bossBack, bossCrest } from './bossmark.js';
@@ -26,6 +27,8 @@ export function resize(cssW, cssH) {
 }
 const P = (x, y, z = 0) => { const [a, b] = iso(x, y); return [a - camX + W / 2, b - camY + H * 0.5 - z]; };
 function shadow(x, y, w) { ctx.fillStyle = '#100a2255'; const a = w * 0.62, b = Math.max(2, Math.round(a * 0.42 * Q)); x = Math.round(x); y = Math.round(y); for (let j = -b; j <= b; j++) { const k = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2) * Q) / Q; ctx.fillRect(x - k, y + j / Q, k * 2, 1 / Q); } }
+// 3단계부터 날개 둘레에 흩날리는 빛 조각
+function wingMotes(x, y, w) { const c = WINGS[w.on].col; for (let i = 0; i < w.g * 2 - 2; i++) { const q = (G.time * (0.3 + i % 3 * 0.06) + i * 0.618) % 1, a = Math.sin(i * 7.7) * (8 + w.g * 3); ctx.globalAlpha = Math.min(1, q * 6) * (1 - q); ctx.fillStyle = c[i % c.length]; const s = i % 2 ? 0.5 : 1; ctx.fillRect(Math.round((x + a + Math.sin(G.time * 2 + i) * 2) * 2) / 2, Math.round((y - 24 + Math.cos(i * 3.1) * 6 + q * 22) * 2) / 2, s, s); } ctx.globalAlpha = 1; }
 function ellipse(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, 7); }
 
 // Mythic 전용 이펙트: 금빛과 붉은빛이 섞인 문양, 떠오르는 불씨, 몸을 도는 빛 구슬
@@ -139,6 +142,7 @@ export function render() {
   }
   for (const C of team()) { const h = C.hero; if (h.dead) continue; list.push({ d: h.x + h.y + 0.01, f: () => {
     const [x, y] = P(h.x, h.y), A = motion(h), lunge = A && A.p >= 0.4 ? (h.flip ? -2 : 2) : 0;
+    { const W = wingOf(C); if (W) { ctx.globalAlpha = 0.55; shadow(x, y, 15 + C.wing.g * 3); ctx.globalAlpha = 1; } }   // 펼친 날개의 옅은 그림자
     shadow(x, y, 10);
     if (G.party) { ctx.strokeStyle = C === G ? '#ffd36a' : '#ffffff55'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); }   // 지금 조작하는 캐릭터는 금빛 고리
     const top = Math.max(0, ...Object.values(C.eq).map(e => e ? e.g : 0)), div = top >= DIVINE, myth = top === MYTHIC;
@@ -148,7 +152,11 @@ export function render() {
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
-    draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: A?.turn >= 0 ? A.turn > 1 : h.back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, pose: A?.pose, p: A?.p }, x + lunge, y, A?.turn >= 0 ? A.turn === 1 || A.turn === 2 : h.flip); ctx.globalAlpha = 1;
+    const W = wingOf(C), back = A?.turn >= 0 ? A.turn > 1 : h.back, flip = A?.turn >= 0 ? A.turn === 1 || A.turn === 2 : h.flip;   // 날개: 앞을 보면 몸 뒤에, 돌아서면 몸 앞에
+    const wing = (front) => { if (W && front === !!back) draw(ctx, W, { back, action: 'idle', t: h.moving ? G.time * 1.8 : G.time }, x + lunge, y, flip); };
+    wing(false);
+    draw(ctx, lookKey(C), { bare: !!W, arm: lookOf(C.eq.weapon), back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, pose: A?.pose, p: A?.p }, x + lunge, y, flip); wing(true); ctx.globalAlpha = 1;
+    if (W && C.wing.g > 2) wingMotes(x, y, C.wing);
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0 || h.soak > 0 && h.mp >= 1) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'up');

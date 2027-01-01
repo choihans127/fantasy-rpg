@@ -1233,6 +1233,20 @@ const RAW = ['stun', 'n', 'dur'];
 export const powAt = (id, g) => Object.fromEntries(Object.entries(POWERS[id]).map(([k, v]) => [k, Array.isArray(v) ? v[g] : v]));
 export const powText = (id, g) => { const v = powAt(id, g); return v.text.replace(/\{(\w+)\}/g, (_, k) => RAW.includes(k) ? v[k] : +(v[k] * 100).toFixed(1)); };
 export const powName = (id) => `${POWERS[id].name}의 권능석`;
+// 날개: 원정 던전에서만 나온다. 마지막 보스가 모양을, 중간 보스가 깃털을 준다(js/wing.js). 캐릭터마다 모으고 키우고, 단계는 모양이 아니라 캐릭터에 쌓여서 모양을 바꿔도 그대로다
+// cost: 다음 단계로 키우는 깃털, mods: 단계마다의 능력치(모양과 상관없이 같다). mid: 중간 보스 하나의 깃털, last: 마지막 보스에서 새 모양이 나오지 않았을 때의 깃털, other: 그 던전의 모양을 가진 뒤 다른 모양이 나올 확률
+// 그림은 tools/sprites/wings.mjs의 wing-모양-단계. 모양을 더하면 둘 다에 같은 id로 적는다. col: 흩날리는 빛 조각
+export const WING = { cost: [20, 40, 80, 140], mid: 3, last: 4, other: 0.1, mods: [['atk', 'pct', [0.02, 0.035, 0.05, 0.07, 0.1]], ['hp', 'pct', [0.02, 0.035, 0.05, 0.07, 0.1]], ['spd', 'pct', [0.02, 0.03, 0.04, 0.06, 0.08]]] };
+export const WINGS = {
+  night: { name: '밤하늘 날개', col: ['#70e0ff', '#3cc4ff', '#9a78d8'] },
+  dawn: { name: '연보라 날개', col: ['#ffffff', '#d0c8fc', '#9480ec'] },
+  gold: { name: '황금 날개', col: ['#fff6c8', '#ffe07a', '#f6c244'] },
+  flame: { name: '불꽃 날개', col: ['#ffee88', '#ff9428', '#f05c24'] },
+  twin: { name: '두 빛 날개', col: ['#ee5050', '#64d6d4', '#ffffff'] },
+  light: { name: '빛무늬 날개', col: ['#ffffff', '#fff0b0', '#8ae0b4'] },
+};
+export const wingMods = (g) => g ? WING.mods.map(([k, kind, v]) => [k, kind, v[g - 1]]) : [];
+export const newWing = () => ({ g: 0, f: 0, own: [], on: '', hide: false });   // g: 단계(0이면 아직 없음), f: 가진 깃털, own: 얻은 모양, on: 단 모양, hide: 모습만 숨김
 export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(STONES.length).fill(0)])) });   // on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
 export const newTemple = () => ({ day: '', n: 0, best: null, auto: false, stuck: null });   // 날짜, 오늘 깬 횟수, 가장 높은 점수, 자동 진행, 뒤에서 졌을 때의 { lv, p 전투력, t 시각 }
 
