@@ -1,5 +1,6 @@
 // 캐릭터 머리 위의 칭호. 등급마다 모양이 다르다. 한 번 그려 둔 그림을 매 프레임 옮기기만 한다.
 // 한 점은 CSS 1px(캐릭터 그림의 한 점과 같다)이고 글자만 화면 해상도로 쓴다
+import { onLost } from './lost.js';
 const INK = '#1c100a';
 // 등급마다의 색: 가장 어두운 것부터 밝은 것까지 다섯
 const C = [
@@ -59,6 +60,7 @@ function make(name, g, f, D) {
 }
 // 글꼴을 받은 다음에 그려야 그림에 다른 글꼴이 남지 않는다. 못 받으면 기본 글꼴로 그린다
 export const plateFont = (text) => document.fonts.load(FONT(1), text).catch(() => {});
+onLost(() => { now = null; });
 let now = null;   // 마지막에 쓴 칭호의 그림만 갖고 있는다
 export function drawPlate(tx, name, g, x, y, D, t) {   // (x, y): 아래 가운데, 화면의 점. D: 한 점의 크기
   if (now?.name !== name || now.D !== D) { const n = now = { name, D, L: [], ok: false }; plateFont(name).then(() => { n.ok = true; }); }

@@ -6,6 +6,7 @@ import fine from './fx-fine.js';
 import { dots } from './dots.js';
 import { Q } from './ground.js';
 import { fault } from './guard.js';
+import { onLost } from './lost.js';
 let g = null;
 // 그림 하나가 잘못돼도 그것만 빠지고 화면은 이어진다. 한 번 실패한 것은 다시 그리지 않는다(반쯤 그려진 것이 깜박이지 않게)
 const broken = new Set();
@@ -115,6 +116,7 @@ export function drawFall(ctx, x, y, col, fire, time) { g = ctx; SHOTS[fire ? 'bo
 // 몸에 붙어 있는 상태
 // 움직이지 않는 부분은 한 번만 찍어 두고 옮긴다(레이드에서는 네 명 몫을 매 프레임 그려서)
 const still = {};
+onLost(() => { for (const k in still) delete still[k]; });
 function stillAt(ctx, key, w, h, x, y, draw) { let c = still[key]; if (!c) { c = still[key] = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const o = c.getContext('2d'), d = dots(); d.resize(w, h, Q); g = d; draw(w / 2, h / 2); o.scale(Q, Q); d.flush(o); } ctx.globalAlpha = 1; ctx.drawImage(c, H(x) - w / 2, H(y) - h / 2, w, h); }
 export function auraShield(ctx, x, y, t, col, part) {
   g = ctx; const c = tone(col); y -= 12; if (part === 'dn') { al(0.6); hoop(x, y + 12, 14, 6.5, 0.5, c[4]); al(1); return; }
