@@ -354,8 +354,8 @@ export const CLASSES = {
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
           skills: [
             { name: '왕의 숨결', lv: 120, cd: 11, mp: 44, desc: '왕관을 쓴 네 빛깔의 숨결이 최대 {n}명에게 번져 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'chain', n: 7, mul: 3.8, slow: 3, col: '#8ae8ff' }, up: [{ vuln: 0.12, vulnT: 5, ail: 'brand' }, { dot: 0.5, dotT: 4, ail: 'sprite' }] },
-            { name: '정령 행진', lv: 128, cd: 12, mp: 50, desc: '왕관을 쓴 정령들이 줄지어 달려 지나며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.3, col: '#8affd8' }, up: [{ n: 1 }, { dot: 0.5, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-            { name: '네 왕의 강림', lv: 140, cd: 14, mp: 60, desc: '네 정령왕의 왕관이 하늘에서 내려앉아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 정령불', pose: 'down', fx: { ail: 'sprite', type: 'aoe', at: 'target', r: 3, mul: 5.4, dot: 0.5, dotT: 5, col: '#ffe6a0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'brand' }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+            { name: '정령 행진', lv: 128, cd: 12, mp: 50, desc: '왕관을 쓴 정령들이 줄지어 달려 지나며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.3, col: '#8affd8' }, up: [{ n: 1 }, { dot: 0.5, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.65 }, { ls: 0.03 }] },
+            { name: '네 왕의 강림', lv: 140, cd: 14, mp: 60, desc: '네 정령왕의 왕관이 하늘에서 내려앉아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 정령불', pose: 'down', fx: { ail: 'sprite', type: 'aoe', at: 'target', r: 3, mul: 5.4, dot: 0.5, dotT: 5, col: '#ffe6a0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'brand' }], link: [{ mul: 0.75 }, { dotT: 3 }] },
           ],
           passives: [
             { name: '왕과의 약속', lv: 120, mods: [['atk', 'pct', 0.03]] },
@@ -531,7 +531,7 @@ export function chainOf(cls, job, s) { const l = pathOf(cls, job)[s.name]?.line;
 // 공격 칸 n개에 올릴 스킬: 배운 연계마다 첫 스킬 하나씩, 이어지는 피해를 모두 더해 센 것부터
 export function bestBar(cls, job, tier, sk, n = SLOTS) {
   const own = allSkills(cls, job, tier).filter(s => s.kind === 'a' && sk[s.id] && !isBuff(s)), worth = (s) => (s.fx.mul || 0) * (s.fx.n && s.fx.type !== 'chain' ? s.fx.n : 1) * (s.fx.type === 'aoe' || s.fx.type === 'chain' ? 1.5 : 1), sum = (s) => { const nx = own.find(k => k.from === s.id); return worth(s) + (nx ? sum(nx) : 0); };
-  return own.filter(s => !own.some(k => k.id === s.from)).map(s => [s.id, sum(s)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => id);
+  return own.filter(s => !own.some(k => k.id === s.from)).map(s => [s.id, sum(s) / s.cd ** 0.6]).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => id);
 }
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {

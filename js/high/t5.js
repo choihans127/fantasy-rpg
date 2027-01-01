@@ -60,7 +60,7 @@ export const tiers = {
     { name: '각성 대마도사', role: '광역 · 뒤섞인 원소', desc: '원소가 나뉘기 전의 힘을 꺼내 세상의 순서를 뒤섞는다.', fx: '#ff9af0',
       bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.04], ['mp', 'pct', 0.1]],
       skills: [
-        { name: '푸른 냉기', lv: 160, cd: 11, mp: 54, desc: '얼어붙는 불길이 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 동상', pose: 'point', fx: { ail: 'frost', el: 'ice', type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5.2, dot: 0.6, dotT: 4, col: '#7ad8ff' }, up: [{ r: 0.3 }, { stun: 1, ail: 'freeze' }] },
+        { name: '푸른 냉기', lv: 160, cd: 11, mp: 54, desc: '땅에서 푸른 냉기와 얼음이 솟구쳐 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 동상', pose: 'point', fx: { ail: 'frost', el: 'ice', type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5.2, dot: 0.6, dotT: 4, col: '#7ad8ff' }, up: [{ r: 0.3 }, { stun: 1, ail: 'freeze' }] },
         { name: '뇌우 감옥', lv: 168, cd: 12, mp: 62, desc: '번개 창살에 가둬 범위에 {mul}% 피해를 {n}번 준다', pose: 'down', fx: { el: 'bolt', type: 'aoe', at: 'target', r: 2.6, mul: 1.1, n: 5, gap: 0.3, col: '#c8a8ff' }, up: [{ n: 1 }, { stun: 0.7, ail: 'shock' }], link: [{ vuln: 0.2, vulnT: 6 }, { slow: 2 }] },
         { name: '빛의 무덤', lv: 180, cd: 14, mp: 74, desc: '빛을 삼키는 구멍이 열려 주변 {pull}칸의 적까지 끌어모은 뒤 터져 넓은 범위에 {mul}% 피해', pose: 'raise', fx: { el: 'star', type: 'aoe', at: 'target', r: 3.1, pull: 4.5, mul: 8, col: '#ff9af0' }, up: [{ crit: 0.15 }, { vuln: 0.14, vulnT: 5, ail: 'crush' }], link: [{ mul: 0.5 }, { dot: 0.6, dotT: 4 }] },
       ],
@@ -73,8 +73,8 @@ export const tiers = {
       bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
       skills: [
         { name: '세계수의 씨앗', lv: 160, cd: 11, mp: 54, desc: '씨앗이 터지며 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5, slow: 3, col: '#c8f06a' }, up: [{ vuln: 0.14, vulnT: 5, ail: 'crack' }, { stun: 0.7, ail: 'bind' }] },
-        { name: '네 계절의 춤', lv: 168, cd: 12, mp: 62, desc: '봄, 여름, 가을, 겨울이 차례로 지나며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.6, n: 4, gap: 0.4, col: '#a8ff8a' }, up: [{ r: 0.3 }, { stun: 0.7, ail: 'freeze' }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-        { name: '세계수 강림', lv: 180, cd: 14, mp: 74, desc: '하늘까지 닿는 나무가 솟아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 6.8, dot: 0.6, dotT: 5, col: '#a8ff8a' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'crush' }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+        { name: '네 계절의 춤', lv: 168, cd: 12, mp: 62, desc: '봄, 여름, 가을, 겨울이 차례로 지나며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.6, n: 4, gap: 0.4, col: '#a8ff8a' }, up: [{ r: 0.3 }, { stun: 0.7, ail: 'freeze' }], link: [{ mul: 0.65 }, { ls: 0.03 }] },
+        { name: '세계수 강림', lv: 180, cd: 14, mp: 74, desc: '하늘까지 닿는 나무가 솟아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 6.8, dot: 0.6, dotT: 5, col: '#a8ff8a' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'crush' }], link: [{ mul: 0.75 }, { dotT: 3 }] },
       ],
       passives: [
         { name: '나무의 기억', lv: 160, mods: [['atk', 'pct', 0.02], ['pet', 'flat', 0.02]] },
