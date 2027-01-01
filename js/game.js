@@ -772,7 +772,7 @@ function autoOrder() {
 }
 // 켜져 있는 버프의 남은 시간(초). 꺼져 있으면 0
 export function buffLeft(s) {
-  const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? s.fx.soak ? h.soak > 0 ? h.soakT : 0 : h.shield > 0 ? h.shieldT : 0 : t === 'summon' ? G.pets.find(p => p.name === s.name)?.t || 0 : 0;
+  const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? s.fx.soak ? h.soak > 0 ? h.soakT : 0 : h.shield > 0 ? h.shieldT : 0 : t === 'summon' || s.fx.spirit ? G.pets.find(p => p.name === s.name)?.t || 0 : 0;
 }
 // 강화와 연주를 걸고 동료에게도 나눈다
 function cheer(name, t, f) {
@@ -907,6 +907,7 @@ function heroTick(dt) {
       if (f.type === 'buff' && (d > 5 || buffLeft(s) > 1)) continue;   // 끊기기 직전에 다시 쓴다
       if (f.type === 'shield' && (f.by === 'mp' ? d > 6 : d > 3 || h.shield > 0)) continue;   // 마나로 만드는 보호막은 남아 있어도 새로 채운다
       if (f.type === 'summon' && (d > 8 || buffLeft(s) > 0)) continue;
+      if (f.spirit && buffLeft(s) > 1) continue;   // 나타나며 때리는 정령은 떠나기 직전에 다시 부른다
       if (f.type === 'trap' && G.traps.length > 1) continue;
       if (f.type === 'dash' && range > 2) continue;   // 원거리 직업은 일부러 붙지 않는다
       if (cast(s.id)) { G.gcd = 0.6; break; }

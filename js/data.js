@@ -317,9 +317,9 @@ export const CLASSES = {
         trait: { name: '정령 공명', short: '공명', bond: 0.05, max: 6, pip: '#8affd8', worth: { out: 1.15 }, text: '함께 나와 있는 정령 하나마다 내가 주는 모든 피해가 {bond}% 커진다. 각인석으로 부른 정령도 센다(최대 {max}).' },
         bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.1]],
         skills: [
-          { name: '불의 정령', lv: 50, cd: 9, mp: 22, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상. 불의 정령이 {petT}초 동안 함께 싸우며 불덩이를 던진다', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 1.5, dot: 0.3, dotT: 4, spirit: 'fire', petT: 14, petK: 0.5, col: '#ff8a3a' }, up: [{ r: 0.4 }, { petT: 4 }] },
+          { name: '불의 정령', lv: 50, cd: 9, mp: 22, desc: '불의 정령을 불러 {petT}초 동안 함께 싸운다. 나타나며 범위 {mul}% 피해와 {dotT}초 동안 초당 {dot}% 화상을 주고, 그 뒤로 불덩이를 던진다', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 1.5, dot: 0.3, dotT: 4, spirit: 'fire', petT: 14, petK: 0.5, col: '#ff8a3a' }, up: [{ r: 0.4 }, { petT: 4 }] },
           { name: '물의 정령', lv: 56, cd: 24, mp: 36, desc: '{dur}초 동안 물의 정령을 부른다. 3초마다 체력을 {tend}% 채워 주고 {mul}% 피해로 싸운다', fx: { type: 'summon', spirit: 'water', dur: 22, mul: 0.6, tend: 0.02, col: '#5ab4ff' }, up: [{ dur: 4 }, { slow: 1 }] },
-          { name: '바람의 정령', lv: 64, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번. 바람의 정령이 {petT}초 동안 함께 싸우며 공격 속도를 {aspd}% 올려 준다', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 0.7, n: 4, gap: 0.25, spirit: 'wind', petT: 16, petK: 0.7, aspd: 0.12, col: '#a8f0c8' }, up: [{ n: 1 }, { aspd: 0.05 }] },
+          { name: '바람의 정령', lv: 64, cd: 12, mp: 34, desc: '바람의 정령을 불러 {petT}초 동안 함께 싸우며 공격 속도가 {aspd}% 오른다. 나타나며 범위에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 0.7, n: 4, gap: 0.25, spirit: 'wind', petT: 16, petK: 0.7, aspd: 0.12, col: '#a8f0c8' }, up: [{ n: 1 }, { aspd: 0.05 }] },
         ],
         passives: [
           { name: '정령 친화', lv: 50, mods: [['atk', 'pct', 0.03]] },
@@ -329,7 +329,7 @@ export const CLASSES = {
         next: [{ name: '상급 정령술사', role: '소환 · 상급 정령', desc: '정령들이 상급으로 자라고 땅의 정령이 앞을 막아선다.', fx: '#5ae0b0',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '땅의 정령', lv: 80, cd: 11, mp: 34, desc: '범위 {mul}% 피해. 땅의 정령이 {petT}초 동안 곁을 지키며 방어력을 {def}% 올리고, 5초마다 최대 체력 {wall}%의 보호막을 두른다', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 2.8, spirit: 'earth', petT: 16, petK: 0.25, def: 0.15, wall: 0.06, col: '#d8a860' }, up: [{ slow: 3 }, { stun: 1 }] },
+            { name: '땅의 정령', lv: 80, cd: 11, mp: 34, desc: '땅의 정령을 불러 {petT}초 동안 방어력이 {def}% 오르고, 5초마다 최대 체력 {wall}%의 보호막을 두른다. 나타나며 범위 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 2.8, spirit: 'earth', petT: 16, petK: 0.25, def: 0.15, wall: 0.06, col: '#d8a860' }, up: [{ slow: 3 }, { stun: 1 }] },
             { name: '정령 합창', lv: 88, cd: 12, mp: 38, desc: '네 정령이 번갈아 덮쳐 범위에 {mul}% 피해가 {n}번', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.35, col: '#8affd8' }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
             { name: '뿌리 깊은 분노', lv: 98, cd: 14, mp: 46, desc: '넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.2, dot: 0.4, dotT: 5, col: '#9ad85a' }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
           ],
@@ -482,8 +482,8 @@ export const SP_PER_LV = 1;          // 레벨업마다 받는 스킬포인트
 export const SP_JOB = 3;             // 전직할 때 받는 스킬포인트
 export const RESET_LV = [100, 150];  // 스킬 초기화권을 한 장씩 받는 레벨
 export const SLOTS = 6;              // 화면에 올리는 공격 스킬 칸 수
-export const BUFFS = 6;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 5개라 각인 스킬 하나까지 모두 들어간다
-export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?.type);   // 버프 칸에 들어가는 스킬: 강화, 회복, 보호막, 소환. 때리면서 돕는 것은 공격 스킬이다
+export const BUFFS = 7;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 5개라 각인 스킬까지 모두 들어간다(정령술사만 각인 스킬 둘: 빛과 어둠의 정령)
+export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?.type) || !!s.fx?.spirit;   // 버프 칸에 들어가는 스킬: 강화, 회복, 보호막, 소환, 정령(나타나며 때리는 것도). 그 밖에 때리면서 돕는 것은 공격 스킬이다
 // 전투 화면에 보이는 버프의 두 글자 이름. 서로 겹치지 않게 짓는다(빠지거나 겹치면 tools/balance.mjs가 알려 준다)
 export const BUFF_SHORT = {
   '힘의 주문서': '공격', '수호의 주문서': '방어',
@@ -493,7 +493,7 @@ export const BUFF_SHORT = {
   ...Object.fromEntries(Object.values(RUNES).flatMap(R => R.of).filter(R => R.buff).map(R => [R.name, R.buff])),   // 각인 스킬
 };
 export const buffName = (name) => BUFF_SHORT[name] || name.slice(0, 2);
-export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 6칸은 버프)
+export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 7칸은 버프)
 export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)

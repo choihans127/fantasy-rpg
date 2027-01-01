@@ -134,8 +134,8 @@ import { RUNES, runeSkill, CLASS_IDS as IDS, allSkills as skillsOf, isBuff, BUFF
   const need = new Set(Object.values(STORE.use).filter(u => u.buff).map(u => u.name));
   for (const c of IDS) for (const j of [0, 1]) for (const s of skillsOf(c, j, TIER_LV.length - 1)) if (s.kind === 'a' && (isBuff(s) || s.fx.guard || (s.up || []).some(u => u.guard))) need.add(s.name);
   for (const id in RUNES) for (const j of [0, 1]) { const s = runeSkill(id, j); if (s && (isBuff(s) || s.up.some(u => u.guard))) need.add(s.name); }
-  // 각인석: 한 자리의 두 갈래 돌은 종류가 같아야 저장된 스킬 칸이 어긋나지 않는다. 이름은 모두 다르다
-  const kind = (id, j) => { const s = runeSkill(id, j); return s ? isBuff(s) ? '버프' : '공격' : '효과'; }, odd = Object.keys(RUNES).filter(id => kind(id, 0) !== kind(id, 1)), all = [...Object.values(RUNES).flatMap(R => R.of.map(r => r.name)), ...new Set(IDS.flatMap(c => [0, 1].flatMap(j => skillsOf(c, j, TIER_LV.length - 1).map(s => s.name))))], twice = all.filter((n, i) => all.indexOf(n) !== i);
+  // 각인석: 한 자리의 두 갈래 돌은 종류가 같아야 저장된 스킬 칸이 어긋나지 않는다. 이름은 모두 다르다. 어둠의 정령만 예외다: 정령은 모두 버프 칸에 두고, 저장은 js/save.js의 29가 옮긴다
+  const kind = (id, j) => { const s = runeSkill(id, j); return s ? isBuff(s) ? '버프' : '공격' : '효과'; }, odd = Object.keys(RUNES).filter(id => kind(id, 0) !== kind(id, 1) && !(runeSkill(id, 0) && runeSkill(id, 1)?.fx.spirit)), all = [...Object.values(RUNES).flatMap(R => R.of.map(r => r.name)), ...new Set(IDS.flatMap(c => [0, 1].flatMap(j => skillsOf(c, j, TIER_LV.length - 1).map(s => s.name))))], twice = all.filter((n, i) => all.indexOf(n) !== i);
   console.log(odd.length || twice.length ? `!! 각인석: 갈래끼리 종류가 다른 자리 ${odd.join(', ') || '없음'} / 겹치는 이름 ${twice.join(', ') || '없음'}` : `각인석 ${Object.keys(RUNES).length}자리, 갈래마다 다른 돌 확인`);
   const names = [...need].map(n => BUFF_SHORT[n]), miss = [...need].filter(n => BUFF_SHORT[n]?.length !== 2), same = names.filter((n, i) => n && names.indexOf(n) !== i);
   if (miss.length || same.length) console.log(`!! 버프 두 글자 이름(BUFF_SHORT) 빠짐: ${miss.join(', ') || '없음'} / 겹침: ${same.join(', ') || '없음'}`); else console.log(`버프 두 글자 이름 ${need.size}개 확인`);
