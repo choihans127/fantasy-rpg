@@ -478,7 +478,7 @@ export const SP_PER_LV = 1;          // 레벨업마다 받는 스킬포인트
 export const SP_JOB = 3;             // 전직할 때 받는 스킬포인트
 export const RESET_LV = [100, 150];  // 스킬 초기화권을 한 장씩 받는 레벨
 export const SLOTS = 6;              // 화면에 올리는 공격 스킬 칸 수
-export const BUFFS = 4;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 4개라 배운 것이 모두 들어간다
+export const BUFFS = 6;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 5개라 각인 스킬 하나까지 모두 들어간다
 export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?.type);   // 버프 칸에 들어가는 스킬: 강화, 회복, 보호막, 소환. 때리면서 돕는 것은 공격 스킬이다
 // 전투 화면에 보이는 버프의 두 글자 이름. 서로 겹치지 않게 짓는다(빠지거나 겹치면 tools/balance.mjs가 알려 준다)
 export const BUFF_SHORT = {
@@ -488,13 +488,13 @@ export const BUFF_SHORT = {
   ...Object.fromEntries(Object.values(RUNES).filter(R => R.buff).map(R => [R.name, R.buff])),   // 각인 스킬
 };
 export const buffName = (name) => BUFF_SHORT[name] || name.slice(0, 2);
-export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 4칸은 버프)
+export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 6칸은 버프)
 export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(4).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
-export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
-const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak'];   // 스킬 레벨에 따라 커지는 값
+export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
+const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr'];   // 스킬 레벨에 따라 커지는 값
 const PERCENT = [...SCALED, 'crit', 'ls', 'burst'];
 
 // 한 차수의 스킬 목록
@@ -523,7 +523,8 @@ function plusText(u, f) {
   if (u.dotT) return `지속 피해 시간 +${u.dotT}초`;
   if (u.vuln) return `${u.vulnT}초 동안 적이 받는 피해 ${p(u.vuln)}% 증가`;
   if (u.weak) return `${u.weakT}초 동안 적의 공격력 ${p(u.weak)}% 감소`;
-  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복']]) if (u[k]) return `${n} +${pc(u[k])}%`;
+  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복'], ['sdmg', '스킬 피해'], ['cdmg', '치명타 피해']]) if (u[k]) return `${n} +${pc(u[k])}%`;
+  if (u.cdr) return `재사용 시간 -${pc(u.cdr)}%`;
   if (u.guard) return `${u.guardT}초 동안 방어력 ${p(u.guard)}% 상승`;
   if (u.stun) return more('stun', '기절 시간', '초') || `${u.stun}초 기절`;
   if (u.paint) return `색이 ${u.paint}번 더 쌓임`;

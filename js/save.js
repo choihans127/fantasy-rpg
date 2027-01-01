@@ -3,7 +3,7 @@ import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLO
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 25;
+export const VERSION = 26;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -89,6 +89,16 @@ const MIGRATE = {
     const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), by = Object.fromEntries(own.map(k => [k.id, k])), trails = (k) => !!k?.link && (s.bar.includes(k.prev) || trails(by[k.prev]));
     const spare = own.filter(k => !isBuff(k) && !s.bar.includes(k.id) && !trails(k)).reverse();
     return { ...s, v: 25, bar: s.bar.map(id => trails(by[id]) && spare.length ? spare.shift().id : id) };
+  },
+  // 25 → 26: 버프 칸을 6개로 늘리고, 전투 악사의 3차와 4차 첫 스킬이 공격에서 연주로 바뀌었다. 공격 칸에 있던 것은 버프 칸으로 옮기고 그 자리에는 같은 차수의 다음 공격을 올린다. 찍은 스킬 레벨은 그대로다
+  25: (s) => {
+    const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), by = Object.fromEntries(own.map(k => [k.id, k])), bar = Array.from({ length: SLOTS + BUFFS }, (_, i) => s.bar[i] || null);
+    for (let i = 0; i < SLOTS; i++) {
+      const k = by[bar[i]]; if (!k || !isBuff(k)) continue;
+      const to = bar.findIndex((v, j) => j >= SLOTS && !v), nx = own.find(n => n.prev === k.id && !isBuff(n) && !bar.includes(n.id)) || own.findLast(n => !isBuff(n) && !n.link && !bar.includes(n.id)); if (to >= 0) bar[to] = k.id; bar[i] = nx?.id || null;
+    }
+    for (const k of own) if (isBuff(k) && !bar.includes(k.id)) { const to = bar.findIndex((v, j) => j >= SLOTS && !v); if (to >= 0) bar[to] = k.id; }
+    return { ...s, v: 26, bar };
   },
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp'];

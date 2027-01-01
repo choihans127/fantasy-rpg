@@ -281,7 +281,7 @@ function skillPane() {
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${say(describe(s, r + 1))}`));
   if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
   if (s.fx?.song) D.append(el('small', '', '연주는 레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주가 여럿이면 가장 센 하나만 듣습니다.'));
-  if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link)) {
+  if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link && (x.id === s.id || x.prev === s.id))) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
     D.append(el('div', 'linkBox', `<b>연계</b>${s.link ? `<p>${pv.name} 뒤에 이어 쓰면 ${linkText(s)}</p>` : ''}${nx ? `<p>쓰고 나면 ${nx.name}${josa(nx.name)} 저절로 이어집니다. 배우기만 하면 되고 칸은 필요 없습니다.</p>` : ''}`));
   }

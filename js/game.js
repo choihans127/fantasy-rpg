@@ -440,10 +440,10 @@ const elemUp = () => { const w = weakHere(); return w ? ELEM.up * (G.elem[w] || 
 function credit(m, d, o) {
   const h = G.hero, up = new Map(), add = (by, k) => { if (by && by !== h && k > 1) up.set(by, (up.get(by) || 0) + Math.log(k)); };
   if (m.vuln > 0) add(m.vulnBy, 1 + m.vulnV);
-  for (const k of ['atk', 'crit', 'aspd']) {
-    if (k === 'aspd' ? o.skill || o.tick || o.pet || o.proc : k === 'crit' && o.tick) continue;   // 공격 속도는 기본 공격만 늘린다
+  for (const k of ['atk', 'crit', 'aspd', 'sdmg', 'cdmg', 'cdr']) {
+    if (k === 'aspd' ? o.skill || o.tick || o.pet || o.proc : k === 'sdmg' || k === 'cdr' ? !o.skill : k !== 'atk' && o.tick) continue;   // 공격 속도는 기본 공격만, 스킬 피해와 재사용 시간은 스킬만 늘린다
     const l = h.mods.filter(x => x.by && x.stat === k), top = Math.max(...h.mods.filter(x => x.song && x.stat === k).map(x => Math.abs(x.value)), 0), used = l.filter(x => !x.song || Math.abs(x.value) === top); if (!used.length) continue;
-    const now = stat(k), was = h.mods; for (const x of used) { h.mods = was.filter(y => y !== x); const off = stat(k); add(x.by, k === 'atk' ? now / off : k === 'aspd' ? off / now : (1 + Math.min(1, now) * (stat('cdmg') - 1)) / (1 + Math.min(1, off) * (stat('cdmg') - 1))); } h.mods = was;
+    const worth = { atk: () => stat('atk'), aspd: () => 1 / stat('aspd'), sdmg: () => 1 + stat('sdmg'), cdr: () => 1 / (1 - stat('cdr')) }[k] || (() => 1 + Math.min(1, stat('crit')) * (stat('cdmg') - 1)), now = worth(), was = h.mods; for (const x of used) { h.mods = was.filter(y => y !== x); add(x.by, now / worth()); } h.mods = was;
   }
   let all = 0; for (const v of up.values()) all += v; if (all) for (const [by, v] of up) by.help += d * (1 - Math.exp(-all)) * v / all;
 }
