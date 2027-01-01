@@ -191,6 +191,25 @@ export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
   if (flip) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(s.img, -s.ax * scale, y - s.ay * scale, w, h); ctx.restore(); }
   else ctx.drawImage(s.img, x - s.ax * scale, y - s.ay * scale, w, h);
 }
+// 몬스터의 몸을 따라 빛나는 테두리(js/bossmark.js). 그리려는 칸만 한 번 만들어 두고 옮긴다. 안쪽(n점까지, col)은 또렷하게, 바깥(f점까지, glow)은 흐리게
+const RIM = 7, RING = (r) => Array.from({ length: 16 }, (_, i) => [Math.round(Math.cos(i * Math.PI / 8) * r), Math.round(Math.sin(i * Math.PI / 8) * r)]);
+export function drawRim(ctx, key, st, x, y, flip, col, glow, n, f) {
+  const sh = sheetOf(key); if (!sh) return; const s = cell(sh, st, ''), w = s.w + RIM * 2, h = s.h + RIM * 2, i = s.sx / s.w, j = s.sy / s.h, id = 'rim' + col, k = s.k;
+  const o = sh.looks[id] ||= { c: mk(w * Math.max(...sh.n), h * sh.n.length), done: new Set() };
+  if (!o.done.has(j * 64 + i)) {
+    o.done.add(j * 64 + i); const a = mk(w, h), b = mk(w, h), A = a.getContext('2d'), B = b.getContext('2d'), g = o.c.getContext('2d');
+    A.drawImage(sh.img, s.sx, s.sy, s.w, s.h, RIM, RIM, s.w, s.h); A.globalCompositeOperation = 'source-in';
+    for (const [r, c, al] of [[f, glow, 0.5], [n, col, 1]]) { A.fillStyle = c; A.fillRect(0, 0, w, h); B.clearRect(0, 0, w, h); for (const [dx, dy] of RING(r)) B.drawImage(a, dx, dy); g.globalAlpha = al; g.drawImage(b, i * w, j * h); }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.drawImage(a, i * w, j * h); g.globalCompositeOperation = 'source-over';   // 몸 안쪽은 비워 보스가 비쳐 보일 때도 색이 덮이지 않게
+  }
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (flip) ctx.scale(-1, 1); ctx.drawImage(o.c, i * w, j * h, w, h, -(s.ax + RIM) * k, -(s.ay + RIM) * k, w * k, h * k); ctx.restore();
+}
+// 그림의 머리 끝이 발밑에서 얼마나 높은지(게임 단위). 치켜든 무기나 날개는 빼고 몸 가운데만 본다
+export function headOf(key) {
+  const sh = sheetOf(key); if (!sh || sh.head !== undefined) return sh?.head ?? 0;
+  const w = Math.round(sh.w * 0.2), g = mk(w, sh.h).getContext('2d', { willReadFrequently: true }); g.drawImage(sh.img, sh.ax - w / 2, 0, w, sh.h, 0, 0, w, sh.h);
+  const p = g.getImageData(0, 0, w, sh.h).data, i = p.findIndex((v, n) => n % 4 === 3 && v); return sh.head = i < 0 ? sh.top : (sh.ay - (i / 4 / w | 0)) * sh.k;
+}
 export function tree(leaf) {
   const c = mk(16, 28), g = c.getContext('2d');
   g.fillStyle = '#0004'; g.fillRect(2, 25, 12, 3); g.fillStyle = '#5a3a22'; g.fillRect(7, 19, 3, 7);

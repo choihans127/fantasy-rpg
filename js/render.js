@@ -4,13 +4,14 @@ import { drawPlate } from './plate.js';
 import { G, team, giftPips, skillOf, formOf } from './game.js';
 import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
-import { draw, lookKey, topOf, hasArt } from './sprites.js';
+import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
 import { fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
 import { brush } from './clock.js';
+import { bossBack, bossCrest } from './bossmark.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
 let inked = true;   // 글자용 캔버스에 지울 것이 있는지
@@ -116,13 +117,16 @@ export function render() {
       shadow(x, y, 10 * sc);
       if (sc > 2 && m.x + m.y > h.x + h.y && Math.hypot(m.x - h.x, m.y - h.y) < 2.2) ctx.globalAlpha = 0.7;   // 큰 보스가 내 캐릭터를 가리면 비쳐 보이게
       const key = 'mon:' + m.art + (m.def2 ? ':boss' : m.boss ? ':mini' : ''), hi = topOf(key), fly = hi === null ? m.fly * sc : m.fly * 0.5, hitT = m.cdm - m.acd;   // 때린 직후와 기술 준비 중에는 공격 동작
-      draw(ctx, key, { lap: m.lap, back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 }, x, y - fly, m.flip, sc, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
+      const st = { lap: m.lap, back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 };
+      if (m.boss && hi !== null) bossBack(ctx, m.boss, key, st, x, y - fly, m.flip, hi, G.time + m.ph);   // 두목과 보스는 빛나는 테두리와 기운으로 구별한다
+      draw(ctx, key, st, x, y - fly, m.flip, sc, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
       const top = y - (hi ?? (m.art === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
       if (m !== G.boss) {   // 두목의 체력은 위쪽 이름판에만
         ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
         ctx.fillStyle = m.boss ? '#f0c24b' : '#e0524a'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(0, Math.round(bw * m.hp / m.max)), 2);
       }
-      ailments(ctx, m, x, y - fly, 14 * sc, G.time); marks(ctx, m, x, top, bw, G.time); if (m.mark > 0) sign(ctx, x, top - 7, '#d08aff', 3); if (m.elT > 0) sign(ctx, x - bw / 2 - 4, top - 1, EL_COL[m.el], 2);
+      if (m.boss) bossCrest(ctx, m.boss, x, Math.round(hi === null ? top : y - fly - headOf(key)), G.time);
+      ailments(ctx, m, x, y - fly, 14 * sc, G.time); marks(ctx, m, x, top, bw, G.time); if (m.mark > 0) sign(ctx, m.boss ? x + 18 : x, top - 7, '#d08aff', 3); if (m.elT > 0) sign(ctx, x - bw / 2 - 4, top - 1, EL_COL[m.el], 2);
     } });
   }
   for (const C of team()) { const h = C.hero; if (h.dead) continue; list.push({ d: h.x + h.y + 0.01, f: () => {
