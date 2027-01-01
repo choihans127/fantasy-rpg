@@ -11,7 +11,7 @@ import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
 export const G = {
   cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 }, potT: 0,
-  job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~4), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어지는 중인 연계들(없으면 null)
+  job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~TIER_LV의 끝), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어지는 중인 연계들(없으면 null)
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   rst: { used: 0, seen: 0 },   // 스킬 초기화권
   party: null, lead: null,   // 레이드에서 함께 싸우는 캐릭터들과 그중 지금 조작하는 캐릭터. 평소에는 null
@@ -685,6 +685,11 @@ function autoOrder() {
 export function buffLeft(s) {
   const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? h.shield > 0 ? h.shieldT : 0 : t === 'summon' ? G.pets.find(p => p.name === s.name)?.t || 0 : 0;
 }
+// 강화와 연주를 걸고 동료에게도 나눈다
+function cheer(name, t, f) {
+  const n = share(), v = { ...f }, h = G.hero; if (f.song) for (const k in BUFF_KEYS) if (v[k]) v[k] *= 1 + stat('song');
+  addBuff(name, t, v); help(() => addBuff(name, t, { song: f.song, ...Object.fromEntries(Object.keys(BUFF_KEYS).map(k => [k, (v[k] || 0) * n])) }, h));
+}
 export function cast(id) {
   const s = skillMap[id], h = G.hero; if (!s || !rankOf(id) || h.dead || G.cd[id] > 0 || h.mp < mpOf(s)) return false;
   const was = comboOf(s), link = !!was, f = { ...fxAt(s, rankOf(id), link), skill: true, name: s.name }, t = target(); if (link) f.mul *= 1 + stat('link');
@@ -693,7 +698,7 @@ export function cast(id) {
   const blood = bloodFor(f); if (blood) f.mul *= 1 + f.bloodUp;
   const col = f.col || jobInfo().fx, reach = Math.max(stat('range') * 1.25, 1.6);
   if (f.type === 'heal') { mend(f.pct, true, !s.rune && drawn(s.name) ? s.name : undefined); if (s.rune) show(s.name, h, { r: 1.4, follow: true }); }
-  else if (f.type === 'buff') { const n = share(); if (f.song) for (const k in BUFF_KEYS) if (f[k]) f[k] *= 1 + stat('song'); addBuff(s.name, f.dur, f); help(() => addBuff(s.name, f.dur, { song: f.song, ...Object.fromEntries(Object.keys(BUFF_KEYS).map(k => [k, (f[k] || 0) * n])) }, h)); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
+  else if (f.type === 'buff') { cheer(s.name, f.dur, f); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; if (f.pct) mend(f.pct); burst(h, f, col); }
   else if (f.type === 'shield') { const own = shieldOf(f), n = share(), give = f.by && own * n; h.shield = own; h.shieldT = f.dur; help(() => { const q = G.hero; q.shield = Math.max(q.shield, give || stat('hp') * f.pct * n); q.shieldT = f.dur; }); show(s.name, h, { r: 1.4, col, follow: true }); }
   else if (f.type === 'summon') { if (f.spirit) spirit(s.name, f, f.dur, f.mul); else bring(s.name, f.n, { pet: f.pet, t: f.dur, mul: f.mul, slow: f.slow, paint: f.paint }); show(s.name, h, { r: 1.8, col }); }
@@ -705,7 +710,7 @@ export function cast(id) {
     else if (f.type === 'trap') G.traps.push({ who: cur, x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
     else if (f.type === 'proj') shoot({ x: h.x, y: h.y, t, col, look: s.name, spd: 14, hit: () => { show(s.name, t, { col }); hurt(t, f.mul, f); } });
     else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
-    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); if (f.pull) pullIn(p, f.pull); after(0.3, () => burst(p, f, col)); } if (f.petT && !f.spirit) after(0.4, () => { const n = s.id[0] - 2; bring(s.name, 1, { pet: f.pet, side: -n, far: 0.8 + 0.8 * n, fly: 13, x: (h.x + p.x) / 2, y: (h.y + p.y) / 2, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
+    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); if (f.pull) pullIn(p, f.pull); after(0.3, () => burst(p, f, col)); } if (f.petT && !f.spirit) after(0.4, () => { const n = s.id[0] - 2; bring(s.name, 1, { pet: f.pet, side: n > 2 ? n - 1.5 : -n, far: 0.8 + 0.8 * n, fly: 13, x: (h.x + p.x) / 2, y: (h.y + p.y) / 2, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
     if (f.spirit) { const p = { x: (h.x + t.x) / 2, y: (h.y + t.y) / 2 }; after(0.4, () => G.hero.dead || spirit(s.name, f, f.petT, f.mul * f.petK, p)); }
     face(t);
   }
@@ -713,6 +718,7 @@ export function cast(id) {
   if (big) release();
   if (blood) { h.hp -= blood; G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 30, s: '-' + Math.round(blood), col: '#ff5a5a', a: 0, d: 0.7 }); }
   if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });
+  if (f.songT) cheer(s.name, f.songT, { song: 1, ...Object.fromEntries(Object.keys(BUFF_KEYS).map(k => [k, f[k]])) });
   const n = link ? was.n + 1 : 1;
   if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }
   const rest = (G.combo || []).filter(c => c !== was && c.id !== id), nx = nextLink(id); if (nx) { rest.push({ id, t: LINK_T, n }); G.gcd = Math.max(G.gcd, 0.6); }   // 다음 것이 바로 겹쳐 나가지 않게 조금 띄운다
