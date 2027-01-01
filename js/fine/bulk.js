@@ -79,5 +79,5 @@ export default (B, K) => {
   const net = (e, key, r, c, time, gone = 0, o = 0.82) => { if (r < 2 || gone >= 1) return; if (!FI) fill(); al(o); const I = [0.1, 0.3, 0.5, 0.7, 0.9], dry = gone * 1.6 - 0.1, W = 0.032 * (1 - gone * 0.75); field(e, key, e.x, e.y, -r * 1.06, -r * 0.53, r * 1.06, r * 0.53, c, (u, v) => { const p = hypot(u, v * 2) / r; if (p > 1.05) return 0; const n = sm(u * 1.1 + e.q * 9, v * 2.2), edge = p + (n - 0.5) * 0.5; if (edge > 0.9) return 0;
       const x = u * 0.95 + sin(v * 0.22 + time * 2.2) * 2.4, y = v * 2 + sin(u * 0.13 - time * 1.7) * 2.4, m = sm(x + time * 5, y), k = sm(x * 0.8 + 70, y * 0.8 - time * 6); if (edge > 0.875) return gone < 0.3 ? I[4] : 0; if (n > gone * 0.8) { if (abs(m - 0.5) < W) return I[4]; if (abs(k - 0.5) < W * 0.8) return I[3]; }
       return gone > 0 && sm(u * 0.9 + 60, v * 1.8 + e.q) < dry ? 0 : m > 0.6 ? I[2] : k < 0.42 ? I[0] : I[1]; }, 0); al(1); };
-  return { solid, billow, geyser, net, fluke };
+  return { solid, billow, geyser, net, fluke, mound };
 };
