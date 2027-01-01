@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads } from './game.js';
-import { byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
+import { brief, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -193,7 +193,7 @@ let chips = '';
 export function frame() {
   const h = G.hero, mhp = stat('hp'), mmp = stat('mp');
   size($('hp'), 'width', h.hp / mhp * 100); size($('mp'), 'width', h.mp / mmp * 100);
-  text($('hpt'), `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield + h.ward > 0 ? ` +${Math.ceil(h.shield + h.ward)}` : ''}`); text($('mpt'), `${Math.floor(h.mp)}/${Math.round(mmp)}`);
+  text($('hpt'), `${brief(Math.min(Math.ceil(h.hp), Math.round(mhp)))}/${brief(mhp)}${h.shield + h.ward > 0 ? ` +${brief(h.shield + h.ward)}` : ''}`); text($('mpt'), `${brief(Math.floor(h.mp))}/${brief(mmp)}`);
   const need = expNeed(G.lv), xt = `EXP ${(Math.floor(G.exp / need * 1000) / 10).toFixed(1)}%  ·  다음 레벨까지 ${num(Math.max(1, need - G.exp))}`;
   size($('xp'), 'width', G.exp / need * 100, 0.05); text($('xpt'), xt);
   if (G.lv !== xpLv) { if (xpLv && G.lv > xpLv) { const x = $('xpBar'); x.classList.remove('up'); void x.offsetWidth; x.classList.add('up'); } xpLv = G.lv; }   // 레벨이 오르면 한 번 빛난다
@@ -317,7 +317,7 @@ function skillPane() {
   }
   const s = m ? tierSkills(G.cls, i, tier).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   if (place) return slotPad(D, s);
-  D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${mpOf(s)} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
+  D.append(el('div', 'dHead', `<img alt="" src="${iconUrl(s.name)}"><b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${say(describe(s, r + 1))}`));
   if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
   if (s.fx?.mul && byDefOf(G.cls, i)) D.append(el('small', '', say(defText(i)) + (m ? '' : ` 지금 방어력에서 +${num(stat('def') * byDefOf(G.cls, i))}`)));

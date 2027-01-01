@@ -679,10 +679,17 @@ export const MONSTERS = {
 export const SHOT_CD = 1.9;   // 멀리서 쏘는 몬스터의 공격 간격(초). 가까이서 때리는 몬스터는 1.2초
 export const AILMENT = { venom: 0.12, venomT: 3, chill: 0.35, chillT: 1.6 };   // 중독: 1초마다 공격력의 비율, 둔화: 이동 속도 감소. 중독만으로는 쓰러지지 않는다
 export const CHARGE = { cd: 5, min: 1.8, max: 4.5, wait: 0.55, t: 0.5, spd: 7, mul: 1.4 };   // 돌진: min~max칸 떨어졌을 때 wait초 웅크렸다가 달려든다
-export const monStat = (lv) => ({
-  hp: Math.round((40 + 16 * lv) * (1 + Math.min(0.3, Math.max(0, lv - 60) / 200))),   // 60레벨부터 120레벨까지 1.3배로 서서히 단단해진다
-  atk: Math.round(5 + 3.2 * lv),
-  def: Math.round(lv * 0.6),
+// 레벨이 오를수록 커지는 배율. 캐릭터, 장비, 몬스터의 공격력·방어력·체력·마나에 똑같이 곱해서 숫자는 가파르게 커지고 같은 레벨끼리의 싸움은 그대로다(1레벨 1배, 50레벨 4.8배, 80레벨 11배, 110레벨 20배)
+// 장비는 자기 레벨의 배율을 쓰고 저장하지 않고 읽을 때 곱한다(js/items.js의 baseOf). 위의 네 수치를 퍼센트가 아닌 값으로 더하는 것을 새로 만들면 이것을 곱한다
+export const SWELL = 25;   // 작을수록 가파르다
+export const swell = (lv) => 1 + ((lv - 1) / SWELL) ** 2;
+// 전투 화면의 피해와 체력처럼 자리가 좁은 곳에 적는 수. 백만부터는 만 단위로 줄인다
+export const brief = (n) => (n = Math.round(n), n < 1e6 ? String(n) : n < 1e7 ? (n / 1e4).toFixed(1) + '만' : n < 1e8 ? Math.round(n / 1e4) + '만' : (n / 1e8).toFixed(1) + '억');
+// at: 배율을 정하는 레벨. 탑처럼 내 레벨보다 높은 몬스터와 싸우는 곳은 내 레벨을 넣는다(js/game.js의 foeAt)
+export const monStat = (lv, at = lv) => ({
+  hp: Math.round((40 + 16 * lv) * (1 + Math.min(0.3, Math.max(0, lv - 60) / 200)) * swell(at)),   // 60레벨부터 120레벨까지 1.3배로 서서히 단단해진다
+  atk: Math.round((5 + 3.2 * lv) * swell(at)),
+  def: Math.round(lv * 0.6 * swell(at)),
   exp: 6 + 3 * lv,
   gold: 4 + 2 * lv,
 });
@@ -713,13 +720,13 @@ export const growOf = (cls, job = -1, tier = 0) => (tier >= FORK && CLASSES[cls]
 export const MANA = { magic: { rate: 0.018, wis: 0.002 }, melee: { rate: 0.05, wis: 0.002 } };   // 마나 회복: 초당 최대 마나의 rate만큼, 지혜 1마다 wis만큼 더. 마법 직업은 다 쓰면 차는 데 30초쯤 걸린다
 export const manaOf = (cls) => MANA[CLASSES[cls].magic ? 'magic' : 'melee'];
 // 스킬에 드는 마나. 마나가 많이 자라는 직업은 레벨이 오르는 만큼 더 쓴다(grow의 cost: 10레벨부터 1마다 더 드는 비율)
-export const costAt = (s, cls, lv, job, tier) => Math.round(s.mp * (1 + (growOf(cls, job, tier).cost || 0) * Math.max(0, lv - 10)));
+export const costAt = (s, cls, lv, job, tier) => Math.round(s.mp * (1 + (growOf(cls, job, tier).cost || 0) * Math.max(0, lv - 10)) * swell(lv));
 export function derive(cls, lv, a, job, tier) {
-  const c = CLASSES[cls], b = c.base, g = growOf(cls, job, tier); let atk = b.atk;
+  const c = CLASSES[cls], b = c.base, g = growOf(cls, job, tier), up = swell(lv); let atk = b.atk;
   for (const k in c.atkBy) atk += c.atkBy[k] * a[k];
   return {
-    atk, hp: b.hp + g.hp * (14 * a.con + 6 * (lv - 1)), mp: b.mp + g.mp * (5 * a.wis + 3 * a.int + 2 * (lv - 1)),
-    def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
+    atk: atk * up, hp: (b.hp + g.hp * (14 * a.con + 6 * (lv - 1))) * up, mp: (b.mp + g.mp * (5 * a.wis + 3 * a.int + 2 * (lv - 1))) * up,
+    def: (b.def + 0.6 * a.con + 0.2 * (lv - 1)) * up, crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + manaOf(cls).wis * a.wis, range: b.range, spd: b.spd,
     regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, pet: 0, link: 0, paint: 0, song: 0, aid: 0, hold: 0, near: 0, far: 0,   // 패시브로 올리는 수치
     giant: 0, echo: 0, blast: 0, revive: 0, keep: 0,   // 각인석(RUNES)으로만 오르는 수치
