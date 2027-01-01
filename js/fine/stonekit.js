@@ -4,7 +4,7 @@ export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, pet
   // 1 외곽선, 그다음은 어두운 것부터 여섯씩
   const C = ['#120c18'], ramp6 = (s) => { const i = C.length + 1; C.push(...s.split(' ').map(h => '#' + h)); return [0, 1, 2, 3, 4, 5].map(j => i + j); };
   const ROCK = ramp6('2c2420 50443a 7a6a5a a08e7a c6b49c ece0cc'), STEEL = ramp6('1c2434 3c4a64 68789a 9aaccc ccdcf0 ffffff'), FIRE = ramp6('701408 b8340c f0640c ffa020 ffdc60 fffbe0'), GOLD = ramp6('6a3c0c b0701c e8a430 ffcc50 ffeca0 fffdf0'), BLOOD = ramp6('3c0410 780c1c b81c2c f04448 ff8c7c ffe4d8'), VIO = ramp6('1c0c34 3a1a68 6430a8 9458e0 c498ff f4e8ff'), NIGHT = ramp6('080c28 141c50 26388c 4468cc 88b0ff e4f2ff'), LEAF = ramp6('10301c 1c5428 348038 5cb048 a0dc68 ecffc0'), AQUA = ramp6('08384c 0c6484 1c9cb8 4cd0dc a0f4f0 f4ffff'), PINK = ramp6('5c1448 a42c74 e8589c ff90bc ffc4dc fff4f8'), BONE = ramp6('5c4c3c 94806a c8b898 e6dabc f8f2e0 ffffff'), DARK = ramp6('06040c 120c20 20183a 342a58 54487c 8478ac');
-  const scene = (key, draw) => (e, t) => solid(e, key, -190, -144, 190, 62, C, S => draw(S, e, t));
+  const scene = (key, draw) => (e, t) => solid(e, key, -190, -144, 190, 70, C, S => draw(S, e, t));
   const spot = (e, i, q = 0) => { const a = i * 2.4 + 0.5 + q, r = e.rx * sqrt(((i * 7) % 11 + 0.6) / 11.4) * 0.92; return [cos(a) * r, sin(a) * r]; };
   const eat = (die, f, q = 0) => (u, v, l, k) => die > 0 && nz(u * 30 + q, v * 14 + q) < die * 1.15 ? 0 : f(u, v, l, k);
   // 한 번에 m개씩 e.of번 쏟아지는 것. f(i, T, x, y, 첫째인지): T는 그것이 닿은 뒤 흐른 시간(떨어지는 동안은 음수)
