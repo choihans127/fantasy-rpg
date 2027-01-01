@@ -46,12 +46,12 @@ export default {
           { name: '군악의 박자', lv: 54, mods: [['song', 'flat', 0.02], ['atk', 'pct', 0.01]] },
           { name: '행군의 다리', lv: 60, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.03]] },
         ],
-        next: [{ name: '전장의 지휘자', role: '연주 · 지휘', desc: '지휘 한 번에 북과 나팔이 함께 적진을 울린다.', fx: '#ffa04a',
+        next: [{ name: '전장의 지휘자', role: '연주 · 지휘', desc: '지휘봉을 들어 동료의 기세를 모으고, 북과 나팔로 적진을 울린다.', fx: '#ffa04a',
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '돌격 신호', lv: 80, cd: 11, mp: 30, desc: '{mul}% 피해', fx: { type: 'proj', mul: 3.6 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.7 }] },
-            { name: '천둥 합주', lv: 88, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번 울린다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.68, n: 5, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.3 }, { stun: 0.5 }] },
-            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.2 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '돌격 신호', lv: 80, cd: 18, mp: 32, desc: '연주: {dur}초 동안 스킬 피해 {sdmg}%, 치명타 피해 {cdmg}% 상승', fx: { type: 'buff', song: 1, dur: 20, sdmg: 0.05, cdmg: 0.08 }, up: [{ cdmg: 0.05 }, { sdmg: 0.02 }] },
+            { name: '천둥 합주', lv: 88, cd: 11, mp: 34, desc: '범위에 {mul}% 피해가 {n}번 울린다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.9, n: 5, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }] },
+            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.8 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '지휘봉의 끝', lv: 80, mods: [['atk', 'pct', 0.03]] },
@@ -61,9 +61,9 @@ export default {
         { name: '영웅담의 악장', role: '연주 · 전설', desc: '노래한 싸움이 전설이 되고, 전설이 다시 싸움을 이끈다.', fx: '#ff8a3a',
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '선봉의 나팔', lv: 120, cd: 11, mp: 40, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 6, mul: 3.8 }, up: [{ vuln: 0.12, vulnT: 5 }, { n: 2 }] },
-            { name: '만군의 행군', lv: 128, cd: 12, mp: 46, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.7, n: 6, gap: 0.27 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { stun: 0.5 }] },
-            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 4.8 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '선봉의 나팔', lv: 120, cd: 18, mp: 42, desc: '연주: {dur}초 동안 방어력 {def}% 상승, 스킬 재사용 시간 {cdr}% 감소', fx: { type: 'buff', song: 1, dur: 20, def: 0.12, cdr: 0.03 }, up: [{ def: 0.05 }, { cdr: 0.015 }] },
+            { name: '만군의 행군', lv: 128, cd: 11, mp: 46, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.82, n: 6, gap: 0.27 }, up: [{ n: 1 }, { slow: 2 }] },
+            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.2 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '전설의 음색', lv: 120, mods: [['atk', 'pct', 0.03]] },
@@ -123,7 +123,7 @@ export default {
     { name: '전투 류트', myth: '함성을 기억하는 현', k: 1, mods: [['crit', 'flat', 0.04]] },
     { name: '하프', myth: '달이 잠든 하프', k: 1, mods: [['heal', 'pct', 0.12]] },
   ],
-  buffs: { '용기의 노래': '용기', '쉼표의 위로': '쉼표', '질주의 행진곡': '질주', '생명의 노래': '활력' },
+  buffs: { '용기의 노래': '용기', '쉼표의 위로': '쉼표', '질주의 행진곡': '질주', '돌격 신호': '돌격', '선봉의 나팔': '선봉', '생명의 노래': '활력' },
   // 악보, 악기 조각은 아래 glyphs에 있다
   icons: {
     '튕긴 음표': ['#1e4a4a', ['speed', TEAL], ['note', MINT, '#ffffff']], '용기의 노래': ['#5a3a14', ['rays', CREAM], ['lute']], 되울림: ['#1e4452', ['waves', TEAL], ['note', FOAM]], '큰 울림': ['#1a4a48', ['dome', TEAL], ['notes', MINT]],
