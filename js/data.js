@@ -1042,7 +1042,7 @@ export function towerMats(f) {   // 두목 층과 보스 층의 재료 { stone �
 export function giveMats(s, m) { if (!m) return; s.bag.stone = (s.bag.stone || 0) + m.stone; for (const e in m.gem) s.gem[e][m.g - 1] += m.gem[e]; }   // s: G 또는 저장된 캐릭터
 export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 높아도 내 레벨까지만 쳐 준다
   const b = towerBoss(f), k = b ? TOWER.bossK : 1, m = monStat(Math.min(towerLv(f), lv));
-  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k), gear: towerGear(f), mats: towerMats(f) };
+  return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k) * expUp(), gear: towerGear(f), mats: towerMats(f) };
 }
 export const isBossStage = (stage) => stage % BOSS_EVERY === 0;
 export const bossOf = (stage) => { const B = BOSSES[Math.floor((stage - 1) / 5) % BOSSES.length]; return { ...B, name: lapName(B.name, stage) }; };
@@ -1187,7 +1187,7 @@ export const TEMPLE_BOSSES = [
 ];
 export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
 export const templeGrade = (score) => TEMPLE.grades.find(g => score >= g.at);
-export function templePay(g, lv) { const m = monStat(lv); return { gold: Math.round(m.gold * g.gold), exp: Math.round(Math.min(m.exp * g.exp, expNeed(lv) * TEMPLE.expCap)) }; }
+export function templePay(g, lv) { const m = monStat(lv); return { gold: Math.round(m.gold * g.gold), exp: Math.round(Math.min(m.exp * g.exp, expNeed(lv) * TEMPLE.expCap)) * expUp() }; }
 
 /* ===== 권능석 ===== */
 // 오른손 칸에 끼우는 돌. 무기를 바꿔도 남고 언제든 바꿔 낄 수 있다. 공격이나 스킬이 맞을 때 chance 확률로 터지고, 돌마다 gap초에 한 번까지만 터진다. 같은 종류를 둘 끼울 수는 없다
@@ -1264,6 +1264,10 @@ export const RAID_BOSSES = [
     grow: [RING('별무리 고리'), ARMS('별빛 뿌리')],
     more: [{ t: 'slam', r: 3.3, wait: 1.4, mul: 1.7 }, { t: 'leap', r: 2.1, wait: 1, mul: 1.8 }] },
 ];
+// 경험치 행사(사용자가 정함): until까지만 mul배이고, 그 뒤에는 새로 올리지 않아도 저절로 1배다. 사냥과 던전, 틈, 탑, 신전에 곱하고 자리를 비운 보상에는 곱하지 않는다
+export const EXP_EVENT = { mul: 10, until: Date.parse('2027-01-01T16:55:00+09:00') };
+export const expLeft = (now = Date.now()) => Math.max(0, EXP_EVENT.until - now) / 1000;   // 남은 시간(초)
+export const expUp = (now) => expLeft(now) > 0 ? EXP_EVENT.mul : 1;
 export const raidWeek = (d = new Date()) => Math.floor((Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) + 3) / 7);   // 휴대폰 시각으로 월요일 0시마다 1씩 는다
 export const freeWeek = (week = raidWeek()) => week === 2974;   // 횟수 제한 없이 몇 번이든 이길 수 있는 주. 2974는 2026-12-28(월) ~ 2027-01-03(일)이고, 그 뒤에는 저절로 주 1회로 돌아간다
 // 그 주의 보스. 보스 레벨(lv)에 맞는 모습으로 이름, 색(lap), 기술이 바뀐다

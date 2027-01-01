@@ -1,6 +1,6 @@
 // 시공의 틈: 정해진 시각마다 사냥터에 열리는 던전. 이기면 각인석을 얻는다. 수치는 data.js의 RIFT·RIFTS, 전투 공간은 game.js의 enterRun
 import { G, enterRun, reward, refill, emit, backRun, stopBack, gainRunes } from './game.js';
-import { RIFT, RIFTS, REGIONS, monStat, expNeed, riftLv, riftPow } from './data.js';
+import { RIFT, RIFTS, REGIONS, monStat, expNeed, expUp, riftLv, riftPow } from './data.js';
 
 const MIN = 6e4, DAY = 1440 * MIN;
 const here = (t) => t - new Date(t).getTimezoneOffset() * MIN;   // 휴대폰 시각으로 센 시간
@@ -31,7 +31,7 @@ export function riftStep() {
 }
 export const riftUse = () => Math.min(RIFT.use, riftHave());   // 이번에 깨면 쓸 몫
 export function riftReward(step) {   // 골드와 경험치는 내 레벨까지만 쳐 준다. n: 꼭 나오는 각인석, luck: 하나 더 나올 확률
-  const m = monStat(Math.min(riftLv(step), G.lv)); return { gold: Math.round(m.gold * RIFT.gold), exp: Math.round(Math.min(m.exp * RIFT.exp, expNeed(G.lv) * RIFT.expCap)), n: riftUse() * RIFT.per, luck: RIFT.luck(step) };
+  const m = monStat(Math.min(riftLv(step), G.lv)); return { gold: Math.round(m.gold * RIFT.gold), exp: Math.round(Math.min(m.exp * RIFT.exp, expNeed(G.lv) * RIFT.expCap)) * expUp(), n: riftUse() * RIFT.per, luck: RIFT.luck(step) };
 }
 function spec(way, back) {
   const { no } = riftNow(), D = riftOf(no), step = riftStep(); if (!back) emit('riftStart', { D, step });
