@@ -1,4 +1,7 @@
 // 도적의 세밀한 스킬 효과. 부품은 kit.js. 그림자 계열은 어둠과 달, 활 계열은 바람과 번개
+import bulk from './bulk.js';
+import nights from './night.js';
+import { films } from './reel.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, INK, tone, rnd, al, ease, dot, disc, hoop, line, star, seg, LAVA, NOIR, VIOLET, DIRT, SOOT, DUSK, REDS, STEEL, WINDS, BOLTS, TOXIC, AMBERS, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, slash, circle, gather, ring, wave, pool, whirl, funnel, fire, fog, swing, stab, pow, air, thunder, ghost, petal, drift, drops, crown, dagger, shaft, moon } = K;
   const MOONLIT = ['#2a1c50', '#5a3a9a', '#a88ae0', '#f0d8a0', '#fff0c0', '#ffffff'], GOLDS = tone('#ffd060'), DIRS = [0.5, 2.5, -0.4, 3.5, 1.2, -1.1, 2.1, 0];
@@ -13,6 +16,7 @@ export default (B, K) => {
   const volley = (e, n, c, fl, high = 84, tail = WINDS) => { const t = e.a; for (let i = 0; i < n; i++) { const d = rnd(e.q + i * 3) * 0.12, k = seg(t, d, d + 0.1); if (k >= 1) continue; const [x, y] = spot(e, i, n), z = (1 - k) * high; al(0.55); line(x - z * 0.25 - 11, y - z - 44, x - z * 0.25 - 4, y - z - 16, tail[tail.length - 2], 1); al(1); shaft(x - z * 0.25, y - z, 1.32, c, 13, fl); } };
   const stuck = (e, n, c, fl, end) => { const t = e.a, L = []; for (let i = 0; i < n; i++) { const d = rnd(e.q + i * 3) * 0.12 + 0.1; if (t >= d) L.push([...spot(e, i, n), t - d]); } L.sort((a, b) => a[1] - b[1]); al(1 - seg(t, end - 0.3, end)); for (const [x, y, q] of L) { if (q < 0.2) hoop(x, y, 7 * ease(q / 0.2), 3.5 * ease(q / 0.2), 0.5, tone('#d8c8a8')[4]); shaft(x + 0.8, y + 1, 1.32 + sin(q * 60) * max(0, 0.12 - q) * 1.5, c, 10, fl); } al(1); };
   const breeze = (e, R, h, t, c, q = 0) => { if (t <= 0 || t >= 1) return; al(min(1, (1 - t) * 1.8)); for (let i = 0; i < 4; i++) { const a = e.a * 11 * e.s + i * 1.7 + q, r = R * (0.55 + i * 0.16), y = e.y - 2 - i * h * 0.27 * ease(min(1, t * 2)); hoop(e.x, y, r, r * 0.4, 1, c[c.length - 3], a, a + 2.9); hoop(e.x, y - 0.5, r, r * 0.4, 0.5, c[c.length - 1], a + 1.4, a + 2.9); } al(1); };
+  const nt = films('night', B, nights(B, K, bulk(B, K)));   // 큰 기술의 입체 그림
   const look = {
     /* ----- 처음과 1차 ----- */
     급소찌르기: { d: 0.6,
@@ -47,24 +51,22 @@ export default (B, K) => {
     '그믐 난무': { d: 0.55,
       dn: e => { if (e.n % 3 === 0) ring(e, 25, e.a / 0.3, VIOLET); if (e.n === 0) pool(e, 'pool', 22, DUSKY, 0.7, seg(e.a, 0.3, 0.55), 12); },
       up: e => { const t = e.a, a = e.n * 1.9, d = e.n % 2 ? 1 : -1; swing(e, 'a', e.x, e.y - 11, 22 + (e.n % 3) * 3, a, a + d * 3, 8, MOONLIT, seg(t, 0, 0.08), seg(t, 0.09, 0.28), 0.75); cut(e, e.n + 2, 40, 3.8, VIOLET, t - 0.02); if (e.n % 3 === 2) pow(e.x, e.y - 10, 14, t / 0.2, VIOLET, e.q); sparks({ ...e, q: e.q + e.n }, 4, VIOLET, 140, t, 0.24); } },
-    '달을 삼킨 칼': { d: 1.5, fall: 0.3, cast: 0.35,
+    '달을 삼킨 칼': { d: 1.5, fall: 0.3, cast: 0.35, back: 0.6, ...nt('moonblade'),
       ready: e => gather(e, VIOLET, 12),
       mark: e => { pool(e, 'pool', e.rx * e.k, DUSKY, 0.8, 0, 14); circle(e, e.rx * 0.9, VIOLET, e.k * 1.4, 5, 2); },
-      drop: e => { moon(e, 'moon', e.x, e.y - 46, 15 * ease(e.k), MOONLIT, e.k * 0.55); },
       dn: e => { const t = e.a; pool(e, 'pool', e.rx * 1.04, DUSKY, 0.85, seg(t, 0.8, 1.5), 14); ring(e, e.rx * 1.2, (t - 0.06) / 0.36, GOLDS, 1.5); },
-      up: e => { const t = e.a, s = e.s; if (t < 0.4) { al(1 - seg(t, 0.15, 0.4)); moon(e, 'moon', e.x, e.y - 46, 15, MOONLIT, 0.55 + 0.45 * seg(t, 0, 0.12)); al(1); } swing(e, 'cut', e.x - s * 2, e.y - 14, 41, s > 0 ? -2.3 : -0.84, (s > 0 ? -2.3 : -0.84) + s * 3.9, 15, MOONLIT, seg(t, 0, 0.1), seg(t, 0.13, 0.42), 0.78); slash(e.x, e.y - 14, s * 0.6, 74, -10, 6, seg(t, 0.05, 0.12), seg(t, 0.16, 0.4), VIOLET, e.q); shade(e, 'fog', 24, 15, seg(t, 0.03, 0.1) * (1 - seg(t, 0.15, 0.5))); pow(e.x, e.y - 10, 20, (t - 0.03) / 0.22, MOONLIT, e.q, 13); embers(e, 16, GOLDS, e.rx * 0.8, 36, t - 0.15, 1.3); sparks(e, 12, VIOLET, 190, t - 0.04, 0.34); } },
+      up: e => { const t = e.a; sparks(e, 18, GOLDS, 250, t, 0.4, { up: 60 }); embers(e, 14, VIOLET, e.rx * 0.9, 44, t - 0.15, 1.3); }},
     '월식 걸음': { d: 1.3,
       dn: e => { const t = e.a; pool(e, 'pool', 32 * ease(seg(t, 0, 0.18)), DUSKY, 0.9, seg(t, 0.75, 1.3), 18); al(1 - seg(t, 0.7, 1.3)); hoop(e.x, e.y, 31, 15.5, 1, GOLDS[3], 0, TAU * seg(t, 0, 0.2)); hoop(e.x, e.y, 29, 14.5, 0.5, GOLDS[5], 0, TAU * seg(t, 0, 0.25)); al(1); ring(e, 38, (t - 0.05) / 0.32, GOLDS, 1.5); },
       up: e => { const t = e.a, s = e.s, y = e.y - 11; for (let i = 4; i > 0; i--) if (t < 0.34) { al(0.65 * (1 - t / 0.34) * (1 - i * 0.16)); figure(e.x - s * (i * 12 - t * 30), e.y, s); } al(1); for (const [i, a] of [[0, 0.42], [1, Math.PI - 0.42]]) { slash(e.x, y, a, 70, i ? 9 : -9, 8, seg(t, i * 0.05, 0.06 + i * 0.05), seg(t, 0.13 + i * 0.04, 0.4), NOIR3, e.q + i); slash(e.x, y, a, 62, i ? 9 : -9, 3.4, seg(t, 0.01 + i * 0.05, 0.07 + i * 0.05), seg(t, 0.13 + i * 0.04, 0.36), MOONLIT, e.q + i + 7); } if (t < 0.5) { const o = 1 - seg(t, 0.2, 0.5), r = 15; al(o); field(e, 'ecl', e.x, y - 26, -26, -26, 26, 26, MOONLIT, (u, v) => { const d = hypot(u, v) / r; if (d < 0.9) return 0.08; if (d > 1.7) return 0; const a = Math.atan2(v, u) / TAU + 1; return 1.15 - (d - 0.9) * 1.7 + (nz(a * 128, d * 14 - t * 30) - 0.55) * 1.1; }, 0.8); al(1); } shade(e, 'fog', 26, 17, 1 - seg(t, 0.06, 0.45)); pow(e.x, y, 19, (t - 0.02) / 0.22, MOONLIT, e.q, 13); embers(e, 16, GOLDS, 26, 38, t - 0.1, 1.15); } },
     '빛을 벤 자리': { d: 0.6,
       dn: e => { if (e.n % 2 === 0) ring(e, 28, e.a / 0.3, e.n % 4 ? GOLDS : VIOLET); if (e.n === 0) pool(e, 'pool', 26, DUSKY, 0.75, seg(e.a, 0.35, 0.6), 12); },
       up: e => { const t = e.a, y = e.y - 11, a = DIRS[e.n % 8] + 0.15, open = seg(t, 0.05, 0.1) * (1 - seg(t, 0.16, 0.42)); if (open > 0) { const C = cos(a), S = sin(a); field(e, 'rip', e.x, y, -30, -24, 30, 24, GAP, (u, v) => { const l = (u * C + v * S) / 32; if (l > 1 || l < -1) return 0; const d = abs(-u * S + v * C), W = 4.6 * open * (1 - l * l) * (0.6 + nz(l * 40 + e.q * 7, t * 60) * 0.8); return d > W ? 0 : 1 - d / W; }, 0.5); } slash(e.x, y, a, 62, e.n % 2 ? 5 : -5, 3.6, seg(t, -0.02, 0.04), seg(t, 0.06, 0.2), WHITES, e.q); if (e.n % 3 === 1) swing(e, 'a', e.x, y, 27, e.n * 2.3, e.n * 2.3 + 3.2, 8, MOONLIT, seg(t, 0, 0.08), seg(t, 0.1, 0.3), 0.75); sparks({ ...e, q: e.q + e.n }, 6, GOLDS, 170, t, 0.26); if (t < 0.1) star(e.x, y, 15 * (1 - t / 0.1), '#fff'); } },
-    '그림자 장례': { d: 1.9, fall: 0.35, cast: 0.45,
+    '그림자 장례': { d: 1.9, fall: 0.35, cast: 0.45, back: 0.6, ...nt('funeral'),
       ready: e => { gather(e, VIOLET, 14); hoop(e.x, e.y, 15 * e.k, 7.5 * e.k, 1, VIOLET[4], 0, TAU, 3); },
       mark: e => { pool(e, 'pool', e.rx * 1.05 * ease(e.k), DUSKY, 0.9, 0, 14); circle(e, e.rx, VIOLET, e.k * 1.5, 7, 1.6); },
-      drop: e => { moon(e, 'moon', e.x, e.y - 58, 18 * ease(min(1, e.k * 1.6)), MOONLIT, seg(e.k, 0.3, 1) * 0.98); },
-      dn: e => { const t = e.a, gone = seg(t, 1.2, 1.9); pool(e, 'pool', e.rx * 1.08, DUSKY, 0.9, gone, 14); circle({ ...e, a: t + 0.35 }, e.rx, VIOLET, 1, 7, 1.6, gone); ring(e, e.rx * 1.25, (t - 0.12) / 0.36, GOLDS, 2); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.4, d = 0.02 + i * 0.02; if (t < d + 0.06) continue; al(1 - gone); grave(e.x + cos(a) * e.rx * 0.72, e.y + sin(a) * e.rx * 0.36, (rnd(i) - 0.5) * 0.3); al(1); } },
-      up: e => { const t = e.a, s = e.s; if (t < 0.6) { al(1 - seg(t, 0.3, 0.6)); moon(e, 'moon', e.x, e.y - 58, 18, MOONLIT, 0.98); field(e, 'cor', e.x, e.y - 58, -30, -30, 30, 30, GOLDS, (u, v) => { const d = hypot(u, v) / 18; if (d < 0.95 || d > 1.65) return 0; const a = Math.atan2(v, u) / TAU + 1; return 1 - (d - 0.95) * 1.6 + (nz(a * 128, d * 14 - t * 40) - 0.6) * 1.2; }, 0.8); al(1); } for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.4, d = 0.02 + i * 0.02, k = seg(t, d - 0.04, d + 0.06); if (k > 0 && k < 1) { const x = e.x + cos(a) * e.rx * 0.72, y = e.y + sin(a) * e.rx * 0.36 - (1 - k) * 80; al(0.6); bar(x - 0.5, y - 50, 1, 34, VIOLET[4]); al(1); dagger(x, y, 1.57, 11, STEEL); } } swing(e, 'cut', e.x, e.y - 14, 52, s > 0 ? -2.5 : -0.64, (s > 0 ? -2.5 : -0.64) + s * 5, 18, MOONLIT, seg(t, 0.1, 0.21), seg(t, 0.23, 0.5), 0.7); slash(e.x, e.y - 14, s * 0.55, 96, -14, 8, seg(t, 0.12, 0.2), seg(t, 0.24, 0.48), NOIR3, e.q); shade(e, 'fog', 32, 19, seg(t, 0.05, 0.14) * (1 - seg(t, 0.2, 0.52)), 10); pow(e.x, e.y - 10, 28, (t - 0.12) / 0.24, MOONLIT, e.q, 15); for (let i = 0; i < 6; i++) { const k = seg(t, 0.2 + i * 0.05, 0.95 + i * 0.1); if (k > 0 && k < 1) { const a = i * 2.4 + t * 1.4, r = e.rx * (0.55 + 0.2 * sin(i)); al(min(1, (1 - k) * 2) * 0.9); ghost(e.x + cos(a) * r, e.y - 6 - k * 40 + sin(a) * r / 2, -1.57 + sin(t * 5 + i) * 0.5, 0.85, NOIR3, t * 14 + i); } } al(1); embers(e, 22, GOLDS, e.rx * 0.85, 48, t - 0.2, 1.6); } },
+      dn: e => { const t = e.a; const gone = seg(t, 1.2, 1.9); pool(e, 'pool', e.rx * 1.08, DUSKY, 0.9, gone, 14); circle({ ...e, a: t + 0.35 }, e.rx, VIOLET, 1, 7, 1.6, gone); ring(e, e.rx * 1.25, (t - 0.1) / 0.34, VIOLET, 2.5); },
+      up: e => { const t = e.a; sparks(e, 16, VIOLET, 230, t - 0.08, 0.4, { up: 50 }); embers(e, 18, VIOLET, e.rx * 0.95, 54, t - 0.15, 1.6); }},
 
     /* ----- 활 계열 ----- */
     '강철 화살': { d: 0.6,
@@ -80,19 +82,18 @@ export default (B, K) => {
     '회오리 화살': { d: 0.95,
       dn: e => { whirl(e, 'v', 26, WINDS, 3, 1.8 * e.s, 0.8 * (1 - seg(e.a, 0.3, 0.8))); ring(e, 27, e.a / 0.3, WINDS); },
       up: e => { const t = e.a, s = e.s, y = e.y - 10; funnel(e, 'fun', e.x, e.y + 2, 42 * ease(seg(t, 0, 0.12)) + 1, 16, WINDS, 0.95 * (1 - seg(t, 0.2, 0.55)), 3); pow(e.x, y, 18, t / 0.2, WINDS, e.q); air(e.x, y, s, 17, t / 0.4, WINDS); drift(e, 9, 20, 26, t, 0.9, (x, yy, a) => petal(x, yy, a, LEAFY)); sparks(e, 8, WINDS, 170, t, 0.3); } },
-    '폭풍의 눈': { d: 0.85, fall: 0.3,
+    '폭풍의 눈': { d: 2.3, fall: 0.3, back: 0.6, ...nt('eye'),
       mark: e => { whirl(e, 'v', e.rx * 1.05, WINDS, 3, 1.6, e.k * 0.8); },
-      drop: e => funnel(e, 'fun', e.x, e.y + 2, 54 * e.k, 10 + 12 * e.k, WINDS, e.k * 0.8, 2.4),
-      dn: e => { if (e.n % 2 === 0) whirl(e, 'v', e.rx * 1.06, WINDS, 3, 1.6, 0.85 * (1 - seg(e.a, 0.3, 0.8))); stuck(e, 5, STEEL, WINDS[3], 0.85); },
-      up: e => { const t = e.a; if (e.n % 2 === 0) funnel({ ...e, a: t + e.n * 0.3 }, 'fun', e.x, e.y + 2, 58, 23, WINDS, 0.92 * (1 - seg(t, 0.35, 0.7)), 2.4); volley(e, 5, STEEL, WINDS[3]); breeze({ ...e, a: t + e.n }, e.rx * 0.9, 26, t / 0.5, WINDS); } },
+      dn: e => { const t = e.a; if (e.n || t > 2) return; whirl(e, 'v', e.rx * 1.06, WINDS, 3, 1.6, 0.85 * (1 - seg(t, 1.5, 2))); },
+      up: e => { const t = e.a; if (t > 0.3) return; sparks({ ...e, q: e.q + e.n }, 8, WINDS, 190, t, 0.28, { up: 40 }); }},
     '벼락 화살': { d: 1,
       dn: e => { const t = e.a; flare(e, t / 0.2, BOLTS, 28); al(1 - seg(t, 0.5, 1)); rift(e, 8, 27, seg(t, 0, 0.09), 1.2 - t * 1.4, BOLTS, 1.6); al(1); ring(e, 32, t / 0.3, BOLTS, 1.5); },
       up: e => { const t = e.a, y = e.y - 10, f = floor(t * 24); if (t < 0.32 && f % 4 !== 3) { thunder(e.x + 10, e.y - 150, e.x, e.y - 3, BOLTS, f * 7 + e.q, 1.7 * (1 - t * 1.8)); } pow(e.x, y, 24, t / 0.24, BOLTS, e.q, 13); if (t < 0.45) for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + f, r = 14 + rnd(f + i) * 12; al(1 - t / 0.45); thunder(e.x, e.y - 4, e.x + cos(a) * r, e.y - 2 + sin(a) * r / 2, BOLTS, f + i * 5, 0.5); } al(1); air(e.x, y, e.s, 19, t / 0.36, BOLTS); sparks(e, 16, BOLTS, 220, t, 0.36, { up: 40 }); embers(e, 8, BOLTS, 20, 26, t - 0.1, 0.8); } },
-    '하늘을 덮는 화살': { d: 0.95, fall: 0.35, cast: 0.4,
+    '하늘을 덮는 화살': { d: 2.4, fall: 0.35, cast: 0.4, back: 0.6, ...nt('volley'),
       ready: e => { gather(e, WINDS, 12); for (let i = 0; i < 4; i++) { const k = seg(e.k, 0.4 + i * 0.1, 0.9 + i * 0.1); if (k > 0 && k < 1) { al(1 - k); shaft(e.x + (i - 1.5) * 4, e.y - 26 - k * 70, -1.57 + (i - 1.5) * 0.1, STEEL, 12, BOLTS[3]); } } al(1); },
       mark: e => { circle(e, e.rx, WINDS, e.k * 1.5, 8, 1.6); al(0.3 * e.k); disc(e.x, e.y, e.rx, INK, e.rx / 2); al(1); },
-      dn: e => { if (e.n === 0) circle({ ...e, a: e.a + 0.35 }, e.rx, WINDS, 1, 8, 1.6, seg(e.a, 0.6, 0.95)); stuck(e, 8, STEEL, BOLTS[3], 0.95); },
-      up: e => { const t = e.a, f = floor(t * 24); volley(e, 8, STEEL, BOLTS[3], 96, BOLTS); if (e.n % 2 === 0 && t < 0.24 && f % 3 !== 2) { const [x, y] = spot(e, 3, 8); thunder(x + 8, y - 140, x, y, BOLTS, f * 7 + e.q, 1.3 * (1 - t * 2.4)); } if (e.n % 2 === 0 && t < 0.3) { const [x, y] = spot(e, 3, 8); pow(x, y - 2, 15, t / 0.3, BOLTS, e.q, 9, 0.7); } breeze({ ...e, a: t + e.n }, e.rx * 0.95, 20, t / 0.5, WINDS); dust({ ...e, q: e.q + e.n }, e.rx, 3, (t - 0.08) / 0.34, DIRT); } },
+      dn: e => { const t = e.a; if (t > 0.95) return; if (e.n === 0) circle({ ...e, a: t + 0.35 }, e.rx, WINDS, 1, 8, 1.6, seg(t, 0.6, 0.95)); },
+      up: e => { const t = e.a; if (t > 0.3) return; breeze({ ...e, a: t + e.n }, e.rx * 0.95, 20, t / 0.5, WINDS); }},
     '그림자 베기': { d: 1,
       dn: e => { const t = e.a, R = 25 * ease(seg(t, 0, 0.2)), gone = seg(t, 0.5, 1); if (R < 1) return; al(0.8); field(e, 'pool', e.x, e.y, -R, -R / 2, R, R / 2, DUSK, (u, v) => { const p = hypot(u, v * 2) / R, n = nz(u * 3 + t * 26 + e.q * 5, v * 6 - t * 9); return p + n * 0.55 > 1.12 - gone * 0.9 ? 0 : 1.1 - p - n * 0.25; }, 1.2); al(1); },
       up: e => { const t = e.a, y = e.y - 10, a = 0.62, b = Math.PI - 0.62, s = e.s, open = seg(t, 0.13, 0.2) * (1 - seg(t, 0.3, 0.56));

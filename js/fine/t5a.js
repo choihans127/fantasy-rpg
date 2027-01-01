@@ -4,6 +4,7 @@ import bulk from './bulk.js';
 import woods from './woods.js';
 import war from './war.js';
 import elem from './elem.js';
+import nights from './night.js';
 import { films } from './reel.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, hypot, round, floor, min, max, TAU, INK, tone, rnd, al, ease, dot, disc, hoop, line, star, seg, cl, LAVA, NOIR, HOLY, STONE, DIRT, SOOT, REDS, STEEL, FROST, WINDS, BOLTS, LIFE, STAR, MOON, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, slash, glyph, circle, gather, ring, spokes, wave, pool, whirl, frost, flake, beam, fog, swing, stab, pow, streaks, crystal, grove, around, thunder, skull, ghost, flower, petal, drift, drops, crown, lifts, sun, night, funnel } = K;
@@ -41,9 +42,6 @@ export default (B, K) => {
     for (const [d, k] of [[1.1, INK], [0, PALE[2]], [-1.1, PALE[3]], [-2, PALE[5]]]) for (let i = 0; i <= 40; i++) { const t = i / 40, b = t * 1.9, w = 4.6 * (1 - t) ** 0.7 * min(1, 0.55 + t * 3) + d; if (w > 0) disc(...P(23 - 20 * (1 - cos(b)) * 0.75 - (d < 0 ? d * 0.7 : 0), 21 * sin(b) * 1.15 - 1), w * s, k); } disc(...P(23, 0), 2.6 * s, INK); disc(...P(23, 0), 1.6 * s, '#c8b8ff'); al(1); };
   // 두건을 쓴 그림자 하나
   const shade = (x, y, s, o, lean = 0) => { if (o <= 0) return; al(o); for (const [d, k] of [[1, PALE[2]], [0, GRIM[1]]]) { for (let i = -3; i <= 3; i++) { const L = 7 + rnd(i + 9) * 6; for (let j = 0; j <= 14; j++) { const t = j / 14; disc(x + lean * 9 + i * (0.9 + t * 0.9) - lean * t * (9 + L * 1.2), y - 15 + t * (L + 2), (2.3 * (1 - t) ** 0.7 + d * 0.8), k); } } disc(x + lean * 11, y - 18, 3.7 + d, k); disc(x + lean * 7, y - 20, 2.4 + d, k); line(x + lean * 12, y - 12, x + lean * 24, y - 15, k, 2 + d * 2); } line(x + lean * 24, y - 15, x + lean * 38, y - 17, PALE[5], 1.2); for (const u of [0.6, 2.6]) dot(x + lean * 11 + s * u - 0.5, y - 18.5, '#e8e0ff', 2); al(1); };
-  // 사신의 윗몸. 아래는 너덜거리며 흩어진다
-  const reaper = (e, x, y, s, o) => { if (o <= 0) return; al(min(1, o * 1.4)); pic(e, 'reaper', x, y, -34 * s, -62 * s, 34 * s, 12 * s, GRIM, (U, V) => { const u = U / s, v = V / s, n = nz(U * 2 + e.q * 7, V * 2 + e.a * 60); if (n < 1 - o) return -1; const hu = u / 11, hv = (v + 46) / 14, h = hu * hu + hv * hv * (hv < 0 ? 0.8 : 1) - (hv < 0 ? (1 - abs(hu)) * 0.16 : 0); if (h < 1) { const fu = u / 7, fv = (v + 43) / 10; if (fu * fu + fv * fv < 1) return 1; return h > 0.86 ? 0 : u < -4 ? 5 : n > 0.6 ? 4 : 3; }
-      if (v < -36) return -1; const w = 12 + (v + 36) * 0.44 + sin(v * 0.4 + e.a * 9) * 1.4, A = abs(u); if (A > w || (v > -8 && n * 26 < v + 10)) return -1; if (A > w - 1.1) return 0; const f = sin(u * 0.55 + v * 0.05) + (n - 0.5); return f > 0.7 ? 5 : f > 0 ? 4 : f > -0.6 ? 3 : 2; }); skull(x, y - 43 * s, 1.35 * s, '#d4caff'); al(1); };
 
   /* ----- 천랑사수 ----- */
   // 빛으로 된 늑대의 머리. (x, y) 코끝 조금 뒤, a 방향, open 벌린 입
@@ -64,6 +62,7 @@ export default (B, K) => {
   const wood = films('woods', B, woods(B, K, bulk(B, K)));   // 입체 그림
   const big = films('war', B, war(B, K, bulk(B, K)));   // 입체 그림
   const el = films('elem', B, elem(B, K, bulk(B, K)));   // 원소술사의 입체 그림
+  const nt = films('night', B, nights(B, K, bulk(B, K)));   // 도적의 입체 그림
   const look = {
     /* ----- 천공성주 ----- */
     '하늘 닻': { d: 1.7, fall: 0.3, cast: 0.35, ready: e => gather(e, AIRY, 13, -16),
@@ -97,19 +96,18 @@ export default (B, K) => {
       up: e => { const t = e.a, s = e.s, y = e.y - 14, k = ease(seg(t, 0, 0.16)); streaks(e.x, y, s, 12, 54, 22, t / 0.3, PALE, e.q); for (let i = 3; i >= 0; i--) { const q = cl(k - i * 0.13), a = side(s, -2.5 + 3.3 * q); scythe(e.x + cos(a) * 8 - s * 4, y + sin(a) * 8, a, 1.12, s, (i ? 0.24 : 1) * (1 - seg(t, 0.2, 0.36))); } swing(e, 'cut', e.x - s * 3, y, 42, side(s, -2.3), side(s, 0.9), 13, NOIR, seg(t, 0.01, 0.15), seg(t, 0.14, 0.4), 0.78); pow(e.x, y + 2, 28, (t - 0.07) / 0.22, PALE, e.q, 11); for (let i = 0; i < 9; i++) { const q = seg(t, 0.1 + i * 0.02, 0.5 + i * 0.02); if (q > 0 && q < 1) { al(1 - q); glyph(e.x + (i - 4) * 5 + s * q * 16, e.y - 6 - q * (16 + rnd(i) * 20), i + e.q, PALE[5]); } } al(1); sparks(e, 12, PALE, 210, t - 0.05, 0.34); } },
     '천 겹 그림자': { d: 0.5, dn: e => { if (e.n % 3 === 0) ring(e, 30, e.a / 0.34, PALE, 1.5); pool({ ...e, q: e.q + e.n }, 'dark', 20, GRIM, 0.5, seg(e.a, 0.16, 0.5)); },
       up: e => { const t = e.a, s = (e.n % 2 ? -1 : 1) * e.s, k = ease(seg(t, 0, 0.12)), y = e.y + (rnd(e.n) - 0.5) * 9, o = 1 - seg(t, 0.14, 0.34); for (let i = 2; i >= 0; i--) shade(e.x - s * (38 - 54 * cl(k - i * 0.2)), y, s, o * (i ? 0.34 - i * 0.1 : 0.95), 0.5 * s); const a = side(s, [-0.5, 0.45, -0.1, 0.8, -0.85][e.n % 5]); slash(e.x, e.y - 12, a, 46, 7 * s, 4.4, seg(t, 0.03, 0.11), seg(t, 0.12, 0.32), PALE, e.n); pow(e.x, e.y - 12, 15, (t - 0.05) / 0.18, PALE, e.q + e.n, 8); if (e.n === 8) { pow(e.x, e.y - 12, 34, (t - 0.05) / 0.26, PALE, e.q, 14); sparks(e, 14, PALE, 230, t - 0.05, 0.36); } } },
-    '마지막 숨': { d: 1.9, fall: 0.32, cast: 0.4, ready: e => { gather(e, PALE, 14, -16, 22); scythe(e.x, e.y - 34, -0.6 - e.k * 1.2, 0.6, 1, seg(e.k, 0.1, 0.5)); },
+    '마지막 숨': { d: 1.9, fall: 0.32, cast: 0.4, back: 0.6, ...nt('reaper'), ready: e => { gather(e, PALE, 14, -16, 22); scythe(e.x, e.y - 34, -0.6 - e.k * 1.2, 0.6, 1, seg(e.k, 0.1, 0.5)); },
       mark: e => { pool(e, 'grave', e.rx * e.k, GRIM, 0.85); circle(e, e.rx, PALE, e.k * 1.5, 7, -1.2); },
-      drop: e => reaper(e, e.x, e.y + 8 - 14 * e.k, 1, e.k * 0.85),
-      dn: e => { const t = e.a, gone = seg(t, 1.25, 1.9); pool(e, 'grave', e.rx * 1.05, GRIM, 0.85, gone); circle({ ...e, a: -t }, e.rx, PALE, 1, 7, 1.2, gone); swing(e, 'mow', e.x, e.y, e.rx * 1.1, side(e.s, -2.9), side(e.s, 2.5), 12, NOIR, seg(t, 0.04, 0.2), seg(t, 0.5, 1.1), 0.5); ring(e, e.rx * 1.25, (t - 0.1) / 0.32, PALE, 2.5); },
-      up: e => { const t = e.a, s = e.s, o = 1 - seg(t, 0.3, 0.55), k = ease(seg(t, 0.02, 0.18)); reaper(e, e.x, e.y - 6, 1, o * 0.95); for (let i = 3; i >= 0; i--) { const a = side(s, -2.7 + 3.5 * cl(k - i * 0.12)); scythe(e.x + cos(a) * 20, e.y - 24 + sin(a) * 16, a, 1.35, s, (i ? 0.2 : 1) * o); } pow(e.x, e.y - 10, 42, (t - 0.1) / 0.25, PALE, e.q, 15, 0.8); for (let i = 0; i < 7; i++) { const q = seg(t, 0.2 + i * 0.05, 1.1 + i * 0.08); if (q > 0 && q < 1) { const a = i / 7 * TAU + e.q; al(sin(q * 3.14) * 0.85); ghost(e.x + cos(a) * e.rx * 0.6 + sin(q * 8 + i) * 4, e.y + sin(a) * e.rx * 0.3 - q * 62, -1.57, 0.85, PALE, t * 9 + i); } } al(1); sparks(e, 16, PALE, 240, t - 0.08, 0.38); } },
+      dn: e => { const t = e.a; const gone = seg(t, 1.25, 1.9); pool(e, 'grave', e.rx * 1.05, GRIM, 0.85, gone); circle({ ...e, a: -t }, e.rx, PALE, 1, 7, 1.2, gone); ring(e, e.rx * 1.25, (t - 0.12) / 0.32, PALE, 2.5); },
+      up: e => { const t = e.a; pow(e.x, e.y - 10, 42, (t - 0.1) / 0.25, PALE, e.q, 15, 0.6); embers(e, 16, PALE, e.rx, 60, t - 0.2, 1.4); }},
 
     /* ----- 천랑사수 ----- */
     '천랑 화살': { d: 1, dn: e => { const t = e.a, gone = seg(t, 0.6, 1); flare(e, t / 0.2, WOLF, 32); ring(e, 40, t / 0.3, WOLF, 2); al(1 - gone); for (let i = 0; i < 5; i++) { const x = e.x + (i - 2) * 10 * e.s, y = e.y + (i % 2 ? 4 : -3); disc(x, y, 2.6, WOLF[2], 1.6); for (let j = -1; j <= 1; j++) disc(x + j * 2, y - 2.2 + abs(j) * 0.6, 0.9, WOLF[4], 0.7); } al(1); },
       up: e => { const t = e.a, s = e.s, o = 1 - seg(t, 0.2, 0.38), snap = seg(t, 0.04, 0.12); wolfHead(e.x + s * (6 + 12 * ease(seg(t, 0, 0.2))), e.y - 15, side(s, 0.05), 1.75, 1.15 - snap, o, t); pow(e.x, e.y - 12, 34, (t - 0.06) / 0.24, WOLF, e.q, 13); stab(e.x - s * 34, e.y - 14, side(s, 0), 62, 4, WOLF, seg(t, -0.02, 0.05), seg(t, 0.06, 0.26), e.q); sparks(e, 16, WOLF, 230, t - 0.05, 0.38); embers(e, 10, WOLF, 20, 28, t - 0.1, 0.9); } },
-    '밤하늘 몰이': { d: 0.95, fall: 0.3, cast: 0.4, ready: e => { gather(e, WOLF, 14, -18); wolfHead(e.x + e.s * 4, e.y - 40, side(e.s, -1), 0.9, 0.8 * e.k, seg(e.k, 0.1, 0.4) * 0.9, e.a); },
+    '밤하늘 몰이': { d: 2.3, fall: 0.3, cast: 0.4, back: 0.6, ...nt('hunt'), ready: e => { gather(e, WOLF, 14, -18); wolfHead(e.x + e.s * 4, e.y - 40, side(e.s, -1), 0.9, 0.8 * e.k, seg(e.k, 0.1, 0.4) * 0.9, e.a); },
       mark: e => { night({ ...e, a: e.a }, e.rx * e.k, 0); circle(e, e.rx, WOLF, e.k * 1.5, 5, 0.8); },
-      dn: e => { const t = e.a; if (e.n % 2 === 0) night({ ...e, a: t + e.n * 0.25 }, e.rx * 1.04, seg(t, 0.5, 0.95)); ring(e, e.rx * 1.1, t / 0.34, WOLF, 1.5); },
-      up: e => { const t = e.a, m = e.n % 2 ? -1 : 1, k = seg(t, 0, 0.36), y0 = ((e.n * 3) % 5 - 2) * e.rx * 0.17; for (let i = 0; i < 5; i++) { const a = i * 2.4 + e.n * 1.7, r = e.rx * sqrt((i + 0.5) / 5) * 0.9, x = e.x + cos(a) * r, y = e.y + sin(a) * r / 2, q = seg(t, i * 0.02, 0.09 + i * 0.02), g = seg(t, 0.2 + i * 0.02, 0.42); if (q <= 0 || g >= 1) continue; const z = (1 - q) * 90; al(1 - g); for (let j = 0; j < 12; j++) { al((1 - j / 12) * (1 - g)); dot(x - m * (z * 0.3 + j * 0.8), y - z - j * 2.6, WOLF[5 - floor(j / 3)], j < 4 ? 2 : 1); } al(1 - g); star(x - m * z * 0.3, y - z - 1, 4.6, WOLF[4]); al(1); pow(x, y - 2, 12, seg(t, 0.08 + i * 0.02, 0.26 + i * 0.02), WOLF, i + e.n, 7, 0.6); } if (k > 0 && k < 1) for (let i = 2; i >= 0; i--) { const q = cl(k - i * 0.07); wolf(e.x + m * (q * 2 - 1) * e.rx * 1.05, e.y + y0 - sin(q * 3.14) * 17, m, 1.25, q * 15, min(1, sin(k * 3.14) * 3) * (i ? 0.25 : 1), -m * cos(q * 3.14) * 0.3 * m); } sparks({ ...e, q: e.q + e.n }, 8, WOLF, 180, t, 0.3, { flat: 0.5 }); } },
+      dn: e => { const t = e.a; if (e.n || t > 2.2) return; night({ ...e, a: t }, e.rx * 1.04, seg(t, 1.6, 2.2)); ring(e, e.rx * 1.1, t / 0.34, WOLF, 1.5); },
+      up: () => {}},
 
     /* ----- 혼돈현자 ----- */
     // 타오르던 불길이 그대로 얼어붙는다
