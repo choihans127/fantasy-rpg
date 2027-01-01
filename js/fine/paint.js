@@ -1,4 +1,4 @@
-// 화공의 입체 그림. 오색 주먹(차례로 내리꽂히는 물감 주먹 다섯), 하늘 채색(온갖 색이 섞인 커다란 주먹). 형식은 woods.js와 같다
+// 화공의 입체 그림. 오색 주먹(차례로 내리꽂히는 물감 주먹 다섯), 무지개 주먹(온갖 색이 섞인 커다란 주먹). 형식은 woods.js와 같다
 export default (B, K, { plunge, solid, limb, wet, fist }) => {
   const { sin, cos, abs, sqrt, min, max, TAU, rnd, ease, seg, nz, dive } = K, PI = Math.PI;
   // 1 외곽선, 2~7 분홍, 8~13 노랑, 14~19 파랑, 20~25 풀빛, 26~31 보라
@@ -13,7 +13,7 @@ export default (B, K, { plunge, solid, limb, wet, fist }) => {
   /* ----- 오색 주먹 ----- */
   const fists = scene('fists', (S, e, t) => { const R = e.rx, P = [[0, -0.05, 1.05, 0], [-0.82, -0.36, 0.74, 0.1], [0.8, -0.42, 0.74, 0.2], [0.68, 0.56, 0.7, 0.3], [-0.68, 0.6, 0.7, 0.4]]; P.forEach(([x, y, s, d], i) => { const T = t - d, c = HUE[i], m = seg(T, 0.42, 0.85), sq = T > 0 && T < 0.12 ? sin(T / 0.12 * PI) * 0.16 : 0; if (T < -0.6 || T > 1) return; fist(S, x * R, y * R, land(T, 56 - i * 2, 0.6), s * (T < 0 ? min(1, 0.15 + (T + 0.6) * 4) * (1 - 0.45 * dive(T)) : 1), () => c, t, min(1, m + sq), T < 0 ? 44 : 44 * (1 - seg(T, 0, 0.16)), i * 9); splash(S, T - 0.01, x * R, y * R, (i ? 30 : 46), (i ? 30 : 46), i ? 9 : 13, () => c, i * 7); }); spray(S, t, 26, R * 1.8, 210, 2.6, 3); });
 
-  /* ----- 하늘 채색: 다섯 빛깔이 소용돌이치며 섞인 주먹 하나 ----- */
+  /* ----- 무지개 주먹: 다섯 빛깔이 소용돌이치며 섞인 주먹 하나 ----- */
   const sky = scene('skyfist', (S, e, t) => { const R = e.rx, mix = (u, v) => HUE[(Math.floor(u * 5 + v * 1.6 + nz(u * 14 + 30, v * 9) * 1.2 + 20.3) % 5 + 5) % 5], m = seg(t, 0.62, 1.2), sq = t > 0 && t < 0.16 ? sin(t / 0.16 * PI) * 0.2 : 0; fist(S, 0, -2, land(t, 64, 0.35), 1.7, mix, t, min(1, m + sq), t < 0 ? 34 : 34 * (1 - seg(t, 0.02, 0.25)), 5); splash(S, t - 0.01, 0, 0, R * 1.05, 84, 20, i => HUE[i % 5], 2, 0.8); splash(S, t - 0.12, 0, 0, R * 0.72, 52, 13, i => HUE[(i * 2 + 1) % 5], 9, 0.7); splash(S, t - 0.95, 0, 0, R * 0.5, 24, 11, i => HUE[i % 5], 5, 0.5); spray(S, t, 64, R * 2, 270, 3.4, 3);
     // 하늘에 남은 물감이 비처럼 떨어진다
     for (let i = 0; i < 26; i++) { const T = t - 0.25 - 0.9 * rnd(i * 3), z = 128 - 330 * max(0, T), c = HUE[i % 5], a = i * 2.4, r = R * sqrt((i + 0.5) / 26); if (T < 0) continue; const x = cos(a) * r, y = sin(a) * r; if (z > 0) { limb(S, 5, v => [x, y, z + 17 * v], v => 3.4 * (1 - v) ** 0.7, (u) => wet(c, 0.6 - u * 0.5, 0.5)); } else splash(S, T - 0.39, x, y, 8, 9, 5, () => c, i, 0.3); } });

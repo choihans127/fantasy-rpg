@@ -9,10 +9,10 @@ export default {
     base: { hp: 205, mp: 65, atk: 15, def: 5.5, range: 1.1, aspd: 0.55, spd: 3.6, crit: 0.14 },
     attr: { str: 8, con: 7, dex: 9, int: 2, wis: 3 }, atkBy: { str: 0.65, dex: 0.55 }, rec: { str: 2, dex: 2, con: 1 }, grow: { hp: 1, mp: 1.55 },
     skills: [
-      { name: '주먹 잇기', lv: 1, cd: 3, mp: 6, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.8, n: 3 }, up: [{ vuln: 0.1, vulnT: 4 }, { n: 1 }] },
-      { name: '한 바퀴 차기', lv: 3, cd: 6, mp: 12, desc: '주변 모든 적에게 {mul}% 피해', fx: { type: 'aoe', at: 'self', r: 1.8, mul: 1.6 }, up: [{ r: 0.4 }, { slow: 2 }] },
-      { name: '파고들기', lv: 6, cd: 7, mp: 12, desc: '적에게 파고들어 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 1.9, stun: 1 }, up: [{ stun: 0.5 }, { crit: 0.15 }] },
-      { name: '모아 지르기', lv: 10, cd: 9, mp: 16, desc: '{mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'hit', mul: 2.4, burst: 0.08 }, up: [{ stun: 1 }, { burst: 0.02 }] },
+      { name: '주먹 잇기', lv: 1, cd: 3, mp: 6, desc: '두 주먹을 번갈아 질러 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 0.8, n: 3 }, up: [{ vuln: 0.1, vulnT: 4 }, { n: 1 }] },
+      { name: '한 바퀴 차기', lv: 3, cd: 6, mp: 12, desc: '한 바퀴 돌려 차 주변 모든 적에게 {mul}% 피해', pose: 'spin', fx: { type: 'aoe', at: 'self', r: 1.8, mul: 1.6 }, up: [{ r: 0.4 }, { slow: 2 }] },
+      { name: '파고들기', lv: 6, cd: 7, mp: 12, desc: '낮게 파고들며 주먹을 질러 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'dash', mul: 1.9, stun: 1 }, up: [{ stun: 0.5 }, { crit: 0.15 }] },
+      { name: '모아 지르기', lv: 10, cd: 9, mp: 16, desc: '힘을 모아 주먹을 크게 질러 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', pose: 'point', fx: { type: 'hit', mul: 2.4, burst: 0.08 }, up: [{ stun: 1 }, { burst: 0.02 }] },
     ],
     passives: [
       { name: '굳은살', lv: 2, mods: [['atk', 'pct', 0.03]] },
@@ -23,8 +23,8 @@ export default {
     first: { name: '연격가', role: '근접 · 연타', desc: '손과 발이 따로 쉬지 않는다. 기합으로 몸을 달구고 더 빠르게 몰아친다.', fx: '#ffa04a',
       bonus: [['hp', 'pct', 0.08], ['crit', 'flat', 0.02]],
       skills: [
-        { name: '두 손 밀치기', lv: 20, cd: 5, mp: 14, desc: '{mul}% 피해로 {n}번 연속 공격, {stun}초 기절', fx: { type: 'hit', mul: 1.5, n: 2, stun: 0.7 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.15 }] },
-        { name: '돌개바람 차기', lv: 26, cd: 9, mp: 20, desc: '주변에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'self', r: 2.3, mul: 0.85, n: 3, gap: 0.22 }, up: [{ r: 0.4 }, { n: 1 }] },
+        { name: '두 손 밀치기', lv: 20, cd: 5, mp: 14, desc: '두 손바닥으로 힘껏 밀쳐 {mul}% 피해로 {n}번 연속 공격, {stun}초 기절', pose: 'point', fx: { type: 'hit', mul: 1.5, n: 2, stun: 0.7 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.15 }] },
+        { name: '돌개바람 차기', lv: 26, cd: 9, mp: 20, desc: '바람을 일으키며 돌려 차 주변에 {mul}% 피해를 {n}번 준다', pose: 'whirl', fx: { type: 'aoe', at: 'self', r: 2.3, mul: 0.85, n: 3, gap: 0.22 }, up: [{ r: 0.4 }, { n: 1 }] },
         { name: '기합', lv: 34, cd: 20, mp: 20, desc: '{dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 10, atk: 0.22, aspd: 0.12 }, up: [{ dur: 3 }, { crit: 0.1 }] },
       ],
       passives: [
@@ -37,8 +37,8 @@ export default {
         grow: { hp: 1.04, mp: 1.5 },
         bonus: [['atk', 'pct', 0.03], ['hp', 'pct', 0.1]],
         skills: [
-          { name: '쉼 없는 주먹', lv: 50, cd: 7, mp: 18, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.54, n: 6 }, up: [{ n: 1 }, { crit: 0.15 }] },
-          { name: '산 울리기', lv: 56, cd: 9, mp: 24, desc: '{mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'hit', mul: 2.8, burst: 0.06 }, up: [{ stun: 1 }, { burst: 0.02 }] },
+          { name: '쉼 없는 주먹', lv: 50, cd: 7, mp: 18, desc: '주먹을 쉬지 않고 내질러 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 0.54, n: 6 }, up: [{ n: 1 }, { crit: 0.15 }] },
+          { name: '산 울리기', lv: 56, cd: 9, mp: 24, desc: '산봉우리가 솟도록 주먹을 질러 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', pose: 'point', fx: { type: 'hit', mul: 2.8, burst: 0.06 }, up: [{ stun: 1 }, { burst: 0.02 }] },
           { name: '타오르는 투지', lv: 64, cd: 24, mp: 28, desc: '{dur}초 동안 공격력 {atk}%, 치명타 확률 {crit}% 상승', fx: { type: 'buff', dur: 12, atk: 0.16, crit: 0.1 }, up: [{ dur: 3 }, { ls: 0.03 }] },
         ],
         passives: [
@@ -49,9 +49,9 @@ export default {
         next: [{ name: '파산권사', role: '연타 · 파괴', desc: '한 걸음에 파고들어 소나기처럼 두드리고, 마지막 주먹으로 산을 연다.', fx: '#ff6a3a',
           bonus: [['atk', 'pct', 0.02], ['cdmg', 'flat', 0.04], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '성큼 딛기', lv: 80, cd: 11, mp: 20, desc: '적에게 뛰어들어 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 3.4, stun: 1 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
-            { name: '소나기 주먹', lv: 88, cd: 12, mp: 26, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.6, n: 7 }, up: [{ n: 1 }, { crit: 0.15 }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '산 가르기', lv: 98, cd: 14, mp: 34, desc: '대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 2.9, burst: 0.04 }, up: [{ r: 0.4 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
+            { name: '성큼 딛기', lv: 80, cd: 11, mp: 20, desc: '성큼 뛰어들어 땅이 갈라지도록 내리밟아 {mul}% 피해, {stun}초 기절', pose: 'stomp', fx: { type: 'dash', mul: 3.4, stun: 1 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
+            { name: '소나기 주먹', lv: 88, cd: 12, mp: 26, desc: '주먹을 소나기처럼 내리꽂아 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 0.6, n: 7 }, up: [{ n: 1 }, { crit: 0.15 }], link: [{ n: 2 }, { crit: 0.2 }] },
+            { name: '산 가르기', lv: 98, cd: 14, mp: 34, desc: '솟아오른 산을 내리쳐 둘로 갈라 대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', pose: 'down', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 2.9, burst: 0.04 }, up: [{ r: 0.4 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
           ],
           passives: [
             { name: '갈라진 바위', lv: 80, mods: [['cdmg', 'flat', 0.04]] },
@@ -61,9 +61,9 @@ export default {
         { name: '천타권왕', role: '연타 · 초월', desc: '천 번을 두드려도 지치지 않고, 마지막 한 번에 하늘이 멈춘다.', fx: '#ffd04a',
           bonus: [['atk', 'pct', 0.03], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '우레 딛기', lv: 120, cd: 11, mp: 28, desc: '적에게 뛰어들어 {mul}% 피해, {stun}초 기절', fx: { type: 'dash', mul: 4.5, stun: 1 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
-            { name: '천 번의 파도', lv: 128, cd: 12, mp: 34, desc: '{mul}% 피해로 {n}번 연속 공격', fx: { type: 'hit', mul: 0.7, n: 8 }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '하늘 멈추기', lv: 140, cd: 14, mp: 44, desc: '대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.6, burst: 0.04 }, up: [{ r: 0.4 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
+            { name: '우레 딛기', lv: 120, cd: 11, mp: 28, desc: '벼락을 두른 발로 내리밟아 {mul}% 피해, {stun}초 기절', pose: 'stomp', fx: { type: 'dash', mul: 4.5, stun: 1 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
+            { name: '천 번의 파도', lv: 128, cd: 12, mp: 34, desc: '파도처럼 밀려드는 주먹으로 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 0.7, n: 8 }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
+            { name: '하늘 멈추기', lv: 140, cd: 14, mp: 44, desc: '금빛 주먹이 내리꽂혀 튀어 오른 바위까지 허공에 멈추며 대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.6, burst: 0.04 }, up: [{ r: 0.4 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
           ],
           passives: [
             { name: '왕의 주먹', lv: 120, mods: [['atk', 'pct', 0.03]] },
@@ -74,9 +74,9 @@ export default {
         grow: { hp: 0.94, mp: 1.8 },
         bonus: [['range', 'flat', 2.5], ['heal', 'pct', 0.1], ['atk', 'pct', 0.05]],
         skills: [
-          { name: '숨결 장풍', lv: 50, cd: 4, mp: 14, desc: '{mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'proj', mul: 2.7, ls: 0.08 }, up: [{ vuln: 0.1, vulnT: 4 }, { slow: 1.5 }] },
+          { name: '숨결 장풍', lv: 50, cd: 4, mp: 14, desc: '손바닥에서 기운을 내뿜어 {mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', pose: 'point', fx: { type: 'proj', mul: 2.7, ls: 0.08 }, up: [{ vuln: 0.1, vulnT: 4 }, { slow: 1.5 }] },
           { name: '기 돌리기', lv: 56, cd: 16, mp: 24, desc: '최대 체력의 {pct}% 회복. 쌓인 연타를 모두 써서 하나마다 회복량 +{burst}%', fx: { type: 'heal', pct: 0.16, burst: 0.05 }, up: [{ guard: 0.2, guardT: 6 }, { pct: 0.05 }] },
-          { name: '맥 터뜨리기', lv: 64, cd: 12, mp: 32, desc: '범위 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 2, mul: 2.7, burst: 0.06, proj: 1 }, up: [{ r: 0.4 }, { stun: 1 }] },
+          { name: '맥 터뜨리기', lv: 64, cd: 12, mp: 32, desc: '기운을 흘려보내 맥을 터뜨려 범위 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2, mul: 2.7, burst: 0.06, proj: 1 }, up: [{ r: 0.4 }, { stun: 1 }] },
         ],
         passives: [
           { name: '기의 흐름', lv: 50, mods: [['atk', 'pct', 0.03]] },
@@ -86,9 +86,9 @@ export default {
         next: [{ name: '구름손', role: '원거리 · 흐름', desc: '구름을 밀듯 부드럽게 손을 저어 적을 휘감고, 그 기운을 거두어 숨을 고른다.', fx: '#7ad8ff',
           bonus: [['atk', 'pct', 0.03], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '구름 미는 손', lv: 80, cd: 11, mp: 20, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 3.8, slow: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { ls: 0.1 }] },
-            { name: '흐르는 기운', lv: 88, cd: 12, mp: 26, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 5, mul: 3.1 }, up: [{ crit: 0.1 }, { slow: 2 }], link: [{ mul: 0.4 }, { ls: 0.05 }] },
-            { name: '푸른 소용돌이', lv: 98, cd: 14, mp: 34, desc: '체력을 {pct}% 회복하고 넓은 범위에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.88, n: 6, gap: 0.25, pct: 0.06 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ mul: 0.5 }, { pct: 0.05 }] },
+            { name: '구름 미는 손', lv: 80, cd: 11, mp: 20, desc: '구름을 밀어 보내 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'proj', mul: 3.8, slow: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { ls: 0.1 }] },
+            { name: '흐르는 기운', lv: 88, cd: 12, mp: 26, desc: '물처럼 흐르는 기운이 최대 {n}명을 차례로 휘감아 {mul}% 피해', pose: 'point', fx: { type: 'chain', n: 5, mul: 3.1 }, up: [{ crit: 0.1 }, { slow: 2 }], link: [{ mul: 0.4 }, { ls: 0.05 }] },
+            { name: '푸른 소용돌이', lv: 98, cd: 14, mp: 34, desc: '푸른 기운이 소용돌이쳐 체력을 {pct}% 회복하고 넓은 범위에 {mul}% 피해를 {n}번 준다', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.88, n: 6, gap: 0.25, pct: 0.06 }, up: [{ r: 0.4 }, { slow: 2 }], link: [{ mul: 0.5 }, { pct: 0.05 }] },
           ],
           passives: [
             { name: '구름의 결', lv: 80, mods: [['atk', 'pct', 0.02], ['range', 'flat', 0.08]] },
@@ -98,9 +98,9 @@ export default {
         { name: '하늘숨', role: '원거리 · 순환', desc: '하늘과 같은 숨을 쉰다. 내쉬면 별이 흔들리고 들이쉬면 상처가 사라진다.', fx: '#a8f0ff',
           bonus: [['atk', 'pct', 0.04], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '하늘 미는 손', lv: 120, cd: 11, mp: 28, desc: '{mul}% 피해, {stun}초 기절', fx: { type: 'proj', mul: 5.0, stun: 0.7 }, up: [{ vuln: 0.12, vulnT: 5 }, { ls: 0.1 }] },
-            { name: '별 잇기', lv: 128, cd: 12, mp: 34, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 6, mul: 4.1 }, up: [{ n: 2 }, { slow: 2 }], link: [{ mul: 0.4 }, { ls: 0.05 }] },
-            { name: '온 하늘의 숨', lv: 140, cd: 14, mp: 44, desc: '체력을 {pct}% 회복하고 넓은 범위에 {mul}% 피해를 {n}번 준다', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 0.98, n: 7, gap: 0.25, pct: 0.07 }, up: [{ r: 0.3 }, { slow: 2 }], link: [{ mul: 0.5 }, { pct: 0.05 }] },
+            { name: '하늘 미는 손', lv: 120, cd: 11, mp: 28, desc: '하늘만 한 손바닥으로 밀어붙여 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 5.0, stun: 0.7 }, up: [{ vuln: 0.12, vulnT: 5 }, { ls: 0.1 }] },
+            { name: '별 잇기', lv: 128, cd: 12, mp: 34, desc: '별과 별을 잇는 기운이 최대 {n}명에게 번져 {mul}% 피해', pose: 'point', fx: { type: 'chain', n: 6, mul: 4.1 }, up: [{ n: 2 }, { slow: 2 }], link: [{ mul: 0.4 }, { ls: 0.05 }] },
+            { name: '온 하늘의 숨', lv: 140, cd: 14, mp: 44, desc: '푸른 용과 금빛 용의 기운이 휘감아 올라 체력을 {pct}% 회복하고 넓은 범위에 {mul}% 피해를 {n}번 준다', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 0.98, n: 7, gap: 0.25, pct: 0.07 }, up: [{ r: 0.3 }, { slow: 2 }], link: [{ mul: 0.5 }, { pct: 0.05 }] },
           ],
           passives: [
             { name: '하늘의 맥', lv: 120, mods: [['atk', 'pct', 0.03]] },
@@ -157,7 +157,7 @@ export default {
     '기의 흐름': ['#1c3e48', ['swirl', JADE]], '맑은 숨': ['#244a44', ['plus']], '넓은 그릇': ['#1c3a54', ['orb', '#4a9ae0']],
     '구름 미는 손': ['#24486a', ['waves', '#b0e4ff'], ['palm']], '흐르는 기운': ['#1c4460', ['arcs', '#7ad8ff'], ['orb', '#5ab8f0']], '푸른 소용돌이': ['#14385a', ['swirl', '#7ad8ff'], ['plus', '#8ae8d0', '#ffffff']],
     '구름의 결': ['#2a4660', ['waves', '#d8f0ff']], '아무는 숨': ['#1c4a50', ['heart', '#4ac8c0', '#d0fff8']], '이어지는 숨결': ['#1c3c5a', ['swirl', '#8ae0ff'], ['orb', '#4ab0e0']],
-    '하늘 미는 손': ['#2a3a7a', ['rays', '#b8e8ff'], ['palm', '#d8f0ff', '#ffffff']], '별 잇기': ['#1c2a5a', ['arcs', '#a8f0ff'], ['star', '#a8e8ff', '#ffffff']], '온 하늘의 숨': ['#1c3a6a', ['swirl', '#d0f8ff'], ['star', '#ffe07a', '#ffffff']],
+    '하늘 미는 손': ['#2a3a7a', ['rays', '#b8e8ff'], ['palm', '#d8f0ff', '#ffffff']], '별 잇기': ['#1c2a5a', ['arcs', '#a8f0ff'], ['star', '#a8e8ff', '#ffffff']], '온 하늘의 숨': ['#1c3a6a', ['swirl', '#d0f8ff'], ['dragonUp', '#5ac0f0', '#ffffff']],
     '하늘의 맥': ['#24346a', ['beam', '#8ad8ff']], '마르지 않는 숨': ['#1c4a6a', ['drop', '#5ac8f0', '#e0ffff']], '돌고 도는 기운': ['#243a6a', ['hoops', '#7ad8ff', '#ffffff']],
   },
   gearArt: { cloth: ['#c87838', '#ffb870'], arms: [['knuckle'], ['knuckle', '#c0503a', '#ffb090'], ['hoops']], offs: [['knuckle', '#8a94a8', '#d8e0ec'], ['knuckle', '#8a3a34', '#e09080'], ['beads']], head: ['sash'], body: ['dobok'] },
