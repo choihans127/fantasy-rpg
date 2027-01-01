@@ -1,26 +1,29 @@
 // 장비 탭과 드롭 알림
 import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, enhance, enhCost, canEnhance } from './game.js';
-import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, PARTS, partOf, partJobs, RAID, modText } from './data.js';
+import { GRADES, MYTHIC, DIVINE, DIVINE_LV, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, PARTS, partOf, partJobs, RAID, RAID_FORMS, raidForm, modText } from './data.js';
 import { portraitOf, lookKey } from './sprites.js';
 import { fitCards, fitsKey } from './fitui.js';
-import { power, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
+import { power, lookOf, sellPrice, mainText, traitText, optText, fxText, setNow, setTier, nextGrade } from './items.js';
 import { ask } from './ask.js';
 import { save } from './save.js';
 import { gearIcon } from './icons.js';
-import { raid, raise, canRaise, melt, meltOf, swapsOf, swapSet } from './raid.js';
+import { raid, fragOf, raise, canRaise, raiseCost, melt, meltOf, swapsOf, swapSet } from './raid.js';
 import { toast } from './ui.js';
 import { powBox, powWin, powTag } from './powui.js';
 import { morph } from './morph.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-export const gradeName = (it) => `<b class="gn ${it.g === MYTHIC ? 'myth' : ''}" style="--g:${GRADES[it.g].col}">${it.name}</b>`;
+const topCls = (g) => g >= DIVINE ? 'div' : g === MYTHIC ? 'myth' : '';   // 전용 글자색
+export const topCard = (g) => g >= DIVINE ? ' divCard' : g === MYTHIC ? ' mythCard' : '';   // 전용 바탕
+export const gradeName = (it) => `<b class="gn ${topCls(it.g)}" style="--g:${GRADES[it.g].col}">${it.name}</b>`;
 
 const fxHtml = (it) => fxText(it).map(t => `<small class="sp">◆ ${t}</small>`).join('');
 // 세트: 지금 낀 개수와 다음 효과. full이면 5단계를 모두 보여 준다
-export const setList = (id, n = 0, m = 0, word = say) => `<ul class="setFx">${SET_AT.map((a, i) => `<li class="${m >= a ? 'on up' : n >= a ? 'on' : ''}"><b>${a}개</b><span>${word(modText(setTier(id, i, m >= a)))}${m >= a ? ' <i>Mythic</i>' : ''}</span></li>`).join('')}</ul>`;
-const setHtml = (it, full) => { if (!it.set) return ''; const S = SETS[it.set], n = setCount(G.eq, it.set), m = setCount(G.eq, it.set, MYTHIC), i = SET_AT.findIndex(a => a > n);
-  return `<small class="set" style="--c:${S.col}">${S.name} 세트 ${n}/10 · ${PARTS[S.part].name}용${full && m ? ` (Mythic ${m})` : ''}${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${say(modText(S.fx[i]))}`}</small>` + (full ? setList(it.set, n, m) : ''); };
+// now: setNow의 결과. 없으면 바탕 값을 보여 준다. lv: 아직 못 채운 단계를 이 레벨의 장비로 채웠을 때의 값으로 적는다
+export const setList = (id, now, lv = 0, word = say) => `<ul class="setFx">${SET_AT.map((a, i) => { const t = now?.at[i], on = t?.on, top = on && t.g >= MYTHIC; return `<li class="${top ? 'on up' : on ? 'on' : ''}"><b>${a}개</b><span>${word(modText(on ? setTier(id, i, t.g, t.lv) : setTier(id, i, undefined, lv)))}${top ? ` <i class="${topCls(t.g)}">${GRADES[t.g].name}</i>` : ''}</span></li>`; }).join('')}</ul>`;
+const setHtml = (it, full) => { if (!it.set) return ''; const S = SETS[it.set], now = setNow(G.eq, it.set), i = SET_AT.findIndex(a => a > now.n);
+  return `<small class="set" style="--c:${S.col}">${S.name} 세트 ${now.n}/10 · ${PARTS[S.part].name}용${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${say(modText(setTier(it.set, i, undefined, it.lv)))}`}</small>` + (full ? setList(it.set, now, it.lv) : ''); };
 // 세트에 맞는 역할과 직업 한 줄. 지금 캐릭터에게 맞으면 알려 준다
 export const partLine = (id) => `<small class="part"><b style="--c:${SETS[id].col}">${PARTS[SETS[id].part].name}용</b> ${partJobs(SETS[id].part).join(', ')}</small>`;
 const traitHtml = (it) => traitText(it) ? `<small class="tr">${say(traitText(it))}</small>` : '';
@@ -45,15 +48,15 @@ function sell(it) {
   ask('장비를 팔까요?', `${GRADES[it.g].name} ${it.name}\n${num(sellPrice(it))} G를 받습니다. 되돌릴 수 없습니다.`, '팔기', () => sellItem(it), true);
 }
 function meltAsk(it) {   // 세트 장비를 레이드 조각으로
-  ask('세트 장비를 분해할까요?', `${GRADES[it.g].name} ${it.name}\n레이드 조각 ${meltOf(it)}개를 받습니다. 되돌릴 수 없습니다.`, '분해', () => { const n = melt(it); if (n) toast(`레이드 조각 ${n}개를 받았습니다\n모은 조각 ${raid.frag}개`, 1.8); gearPane(); }, true);
+  ask('세트 장비를 분해할까요?', `${GRADES[it.g].name} ${it.name}\n${raidForm(it.lv).piece} ${meltOf(it)}개를 받습니다. 되돌릴 수 없습니다.`, '분해', () => { const n = melt(it); if (n) toast(`${raidForm(it.lv).piece} ${n}개를 받았습니다\n모은 조각 ${fragOf(it.lv)}개`, 1.8); gearPane(); }, true);
 }
 let sel = 'weapon', all = true;   // 고른 장비 칸, 가방을 모두 볼지 고른 칸의 부위만 볼지
 function card(it, cmp = '') {
-  const d = document.createElement('div'); d.className = 'gear' + (it.g === MYTHIC ? ' mythCard' : ''); d.style.setProperty('--g', GRADES[it.g].col);
+  const d = document.createElement('div'); d.className = 'gear' + topCard(it.g); d.style.setProperty('--g', GRADES[it.g].col);
   d.innerHTML = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${say(mainText(it))}</small>${traitHtml(it)}${it.opts.length ? `<small class="op">${say(optText(it))}</small>` : ''}${fxHtml(it)}${setHtml(it, !cmp)}${cmp}`;
   return d;
 }
-const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];   // 등급마다 그림 바탕색
+const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32', '#544a78'];   // 등급마다 그림 바탕색
 export const pic = (it) => `<img src="${gearIcon(it, G.cls, BG[it.g])}" alt="">`;
 const ROW = 10;   // 가방 한 줄의 칸 수(css의 #inv와 같게)
 const none = (t) => { const d = document.createElement('div'); d.className = 'off'; d.textContent = t; return d; };
@@ -72,14 +75,14 @@ function drawBody() {
   bodyOf = key + arm; portraitOf(doll, G, 'full', arm); return body;
 }
 function tile({ id, name }) {
-  const it = G.eq[id], b = document.createElement('button'); b.className = 'slot' + (it && it.g === MYTHIC ? ' mythCard' : ''); b.style.gridArea = id;
+  const it = G.eq[id], b = document.createElement('button'); b.className = 'slot' + (it ? topCard(it.g) : ''); b.style.gridArea = id;
   if (it) b.style.setProperty('--g', GRADES[it.g].col);
   b.innerHTML = `${it ? pic(it) : '<u></u>'}<div><span>${name}${enhTag(id)}${id === 'weapon' ? powTag() : ''}</span>${it ? gradeName(it) : '<b class="no">없음</b>'}</div>`;
   b.onclick = () => { sel = id; openWin({ worn: true }); }; return b;
 }
 // 가방의 아이템 한 칸
 function cell(it, now) {
-  const b = document.createElement('button'), up = better(it, undefined, now); b.className = 'cell' + (it.g === MYTHIC ? ' mythCard' : ''); b.style.setProperty('--g', GRADES[it.g].col);
+  const b = document.createElement('button'), up = better(it, undefined, now); b.className = 'cell' + topCard(it.g); b.style.setProperty('--g', GRADES[it.g].col);
   b.setAttribute('aria-label', `${GRADES[it.g].name} ${it.name}${up ? ', 더 강함' : ''}${it.lock ? ', 잠김' : ''}`);
   b.innerHTML = `${pic(it)}<span>Lv.${it.lv}</span>${up ? '<i class="up">▲</i>' : ''}${it.lock ? '<i class="lock"></i>' : ''}`;
   b.onclick = () => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = bestPlace(it); openWin({ it }); }; return b;
@@ -103,10 +106,11 @@ function drawWin() {
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
     cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox(), ...(sel === 'weapon' ? [powBox(openPow)] : [])));
-    if (now?.set && now.g === SET_GRADE) {
-      const c = RAID.up(now.slot);
-      foot.append(btn(`Mythic으로 올리기 (조각 ${raid.frag}/${c})`, canRaise(now) ? () => ask('Mythic으로 올릴까요?', `${now.name}\n레이드 조각 ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { raise(now); gearPane(); }) : null));
-    }
+    const g = nextGrade(now);
+    if (g) {
+      const c = raiseCost(now), N = GRADES[g].name, piece = raidForm(now.lv).piece;
+      foot.append(btn(`${N}으로 올리기 (${now.lv < RAID_FORMS[1].at ? '조각' : piece} ${fragOf(now.lv)}/${c})`, canRaise(now) ? () => ask(`${N}으로 올릴까요?`, `${now.name}\n${piece} ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { raise(now); gearPane(); }) : null));
+    } else if (now?.set && now.g === MYTHIC) foot.append(btn(`Lv.${DIVINE_LV}부터 Divine 가능`));
     foot.append(...swapBtn(now), btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
   }
   foot.append(btn('닫기', closeWin)); morph($('gWinIn'), [cols, foot]);
@@ -137,7 +141,7 @@ function drawBulk() {
     b.onclick = () => { upTo = g; try { localStorage.setItem(UPTO, g); } catch { /* 무시 */ } drawBulk(); }; segs.append(b);
   }
   box.innerHTML = `<div class="gt"><b>약한 장비 팔기</b><em>${GRADES[upTo].name}까지</em></div>`; box.append(segs);
-  box.insertAdjacentHTML('beforeend', '<small>끼어도 전투력이 오르지 않는 장비만 팝니다. 잠근 장비, 세트 장비, Mythic은 팔지 않습니다.</small>');
+  box.insertAdjacentHTML('beforeend', '<small>끼어도 전투력이 오르지 않는 장비만 팝니다. 잠근 장비, 세트 장비, Mythic 이상은 팔지 않습니다.</small>');
   const go = () => { sellAll(l); save(G); closeWin(); };
   const rare = () => ask(`장비 ${l.length}개를 팔까요?`, `${GRADES.map((r, g) => [r.name, l.filter(it => it.g === g).length]).filter(x => x[1]).map(([n, c]) => `${n} ${c}개`).join(', ')}\n${num(gold(l))} G를 받습니다. 되돌릴 수 없습니다.`, '모두 팔기', go, true);
   foot.append(btn(l.length ? `${l.length}개 팔기 (${num(gold(l))} G)` : '팔 장비가 없습니다', l.length ? () => (l.some(it => it.g > SURE) ? rare() : go()) : null, 'main'), btn('닫기', closeWin));

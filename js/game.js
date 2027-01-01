@@ -1,6 +1,6 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, traitOf, byDefOf, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, RUNES, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
-import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, setMods } from './items.js';
+import { NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, expNeed, LV_GAP, gapOf, derive, traitOf, byDefOf, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, RUNES, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
+import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
 import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance } from './rune.js';
@@ -77,7 +77,8 @@ export function stat(name) {
   let flat = 0, pct = 0, song = 0;
   for (const m of h.mods) if (m.stat === name) { if (m.song) { if (Math.abs(m.value) > Math.abs(song)) song = m.value; } else if (m.kind === 'flat') flat += m.value; else pct += m.value; }
   if (BUFF_KEYS[name] === 'flat') flat += song; else pct += song;   // 연주는 같은 능력치를 올리는 것이 여럿이어도 가장 센 하나만 듣는다
-  return (base + flat) * (1 + pct);
+  if (name === 'aspd') pct = Math.max(STAT_CAP.aspd, pct);
+  const v = (base + flat) * (1 + pct); return name === 'cdr' ? Math.min(STAT_CAP.cdr, v) : v;
 }
 function dropMods(src) { G.hero.mods = G.hero.mods.filter(m => m.src !== src); }
 // 능력치나 장비 하나를 바꾸면 수치가 어떻게 되는지 미리 계산한다. 잠깐 걸린 강화 효과는 뺀다
@@ -92,7 +93,7 @@ export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, ge
 // 속성과 페어리의 약점 보너스는 여섯 속성에 고르게 나눠 센다. 페어리의 속성마다 다른 도움(회복, 기절 등)은 넣지 않고, 큰 기술은 어느 속성이든 같은 값(FAIRY.big.worth)으로 센다
 export function might(o = {}) {
   const s = preview(o), F = G.fairy.own[G.fairy.on], n = Object.keys(ELEMENTS).length, more = (w) => Object.entries(w).reduce((a, [k, v]) => a + s[k] * v, 1);
-  const proc = ((o.gear && (o.place || placeFor(G.eq, o.gear)) === 'weapon' ? o.gear : G.eq.weapon)?.fx || []).reduce((a, [id, v]) => a + (EFFECTS[id].proc ? v * EFFECTS[id].score : 0), 0);
+  const proc = fxOf((o.gear && (o.place || placeFor(G.eq, o.gear)) === 'weapon' ? o.gear : G.eq.weapon)).reduce((a, [id, v]) => a + (EFFECTS[id].proc ? v * EFFECTS[id].score : 0), 0);
   const weak = (Object.values(G.elem).reduce((a, b) => a + b, 0) * ELEM.up + (F ? FAIRY.weak[F[0]] : 0)) / n, ranks = [...Object.entries(G.sk), ...wornSkills(G).map(s => [s.id, s.rank])], active = ranks.reduce((a, [id, lv]) => a + (id[1] === 'a' ? lv : skillMap[id]?.rune ? lv + MIGHT.rune : 0), 0);
   const pow = (guard) => G.eq.weapon || o.gear ? G.pow.on.reduce((a, p) => a + (p && !!POWERS[p[0]].guard === guard ? POW.worth[p[1]] : 0), 1) : 1;   // 권능석
   const T = trait()?.worth || {};
@@ -266,8 +267,8 @@ function gain(it) {
   if (it.g >= SET_GRADE) tally('legend');
   const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length ? bestPlace(it, open) : null, up = !!at && better(it, at); let sold = null;   // 세트는 저절로 벗지 않는다
   if (up) wear(it, at); else sold = stash(it);
-  G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, myth: it.g === MYTHIC, a: 0, d: it.g === MYTHIC ? 3.5 : 1.4 });
-  if (it.g === MYTHIC) G.shake = 1;
+  G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, g: it.g, a: 0, d: it.g > MYTHIC ? 4.5 : it.g === MYTHIC ? 3.5 : 1.4 });
+  if (it.g >= MYTHIC) G.shake = 1;
   emit('drop', { item: it, worn: up, note: up ? '바로 착용' : sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣음' });
 }
 export function refit() { keepPools(applyGear); emit('hud'); }   // 낀 장비의 수치가 바뀌었을 때
@@ -394,7 +395,7 @@ function spawn(boss, near) {
   while ((near ? Math.hypot(x - near.x, y - near.y) > 2.5 : Math.hypot(x - h.x, y - h.y) < 4 || Math.hypot(x - h.x, y - h.y) > (boss ? 7 : G.run ? 11 : HUNT.near)) && n < 200);
   const R = G.run, lv = foeLv(), at = R && !R.lap ? 1 : lv, own = R && typeof R.boss === 'object' ? R.boss : null, b = boss ? (own ? 2 : R ? R.boss : isBossStage(lv) ? 2 : 1) : 0, B = b === 2 ? own || bossOf(lv) : null, S = b ? (B ? BOSS_STAT.boss : BOSS_STAT.mini) : { hp: 1, atk: 1, exp: 1, gold: 1, hit: 1.05, size: 1 };   // boss: 1 두목, 2 지역 보스 / at: 121레벨부터 붙는 이름, 색, 세기(LAPS)를 정하는 레벨. 던전처럼 고유한 몬스터가 나오는 곳에는 붙지 않는다
   const kind = B ? B.kind : pickMon(), K = MONSTERS[kind], s = monStat(lv), pay = !R || R.loot ? 1 : 0;
-  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : lapName((b ? '두목 ' : '') + K.name, at), lap: lapOf(at)?.col || '', def2: B, hit: S.hit, size: S.size * (B?.size || 1), scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * lapPow(at)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * lapPow(at), def: s.def * (K.def || 1),
+  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : (own?.pre ? own.pre + ' ' : '') + lapName((b ? '두목 ' : '') + K.name, at), lap: own?.lap || lapOf(at)?.col || '', def2: B, hit: S.hit, size: S.size * (B?.size || 1), scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * lapPow(at)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * lapPow(at), def: s.def * (K.def || 1),
     exp: s.exp * S.exp * pay, gold: s.gold * S.gold * pay, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, slow: 0, root: 0, vuln: 0, vulnV: 0, vulnBy: null, weak: 0, weakV: 0, paint: 0, paintT: 0, paintAt: 0, mark: 0, el: '', elT: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
     tint: B ? B.tint : K.tint, hue: B?.hue || '' };
   m.hp = m.max; G.mons.push(m); if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }
@@ -510,7 +511,7 @@ export function hurt(m, mul, o = {}) {
   m.flash = 0.1;
   G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14, s: String(d), col: crit ? '#ffd040' : '#ffffff', big: crit, a: 0, d: 0.7 });
   show('hit', m, { z: 7 + m.fly + (m.size - 1) * 7 });
-  if (G.eq.weapon && G.eq.weapon.g === MYTHIC) G.fx.push({ t: 'mythHit', x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
+  if (G.eq.weapon && G.eq.weapon.g >= MYTHIC) G.fx.push({ t: 'mythHit', g: G.eq.weapon.g, x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
   if (!o.pet && !o.proc) { weaponProc(m); powProc(m); }
   if (o.paint && m.hp > 0) stain(m, o.paint);
   if (crit || m.boss) G.shake = Math.max(G.shake, crit ? 0.35 : 0.15);
@@ -548,7 +549,7 @@ function care(p, dt) {
 // 무기 특수 효과 발동. 피해 계산이 끝난 뒤에 터지도록 조금 늦춰 예약한다(단계가 바뀌면 사라진다).
 let procAt = {};
 function weaponProc(m) {
-  for (const [id, v] of (G.eq.weapon && G.eq.weapon.fx) || []) {
+  for (const [id, v] of fxOf(G.eq.weapon)) {
     const e = EFFECTS[id]; if (!e.proc || G.time < (procAt[id] || 0) || Math.random() >= v) continue;
     procAt[id] = G.time + SPECIAL.gap;
     if (id === 'bolt') after(0.05, () => {

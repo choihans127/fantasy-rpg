@@ -1,6 +1,6 @@
 // 권능석 화면: 장비 탭에서 오른손 칸을 누르면 나오는 상자와, 권능석을 고르고 합치는 창. 규칙은 js/pow.js
 import { G, say, might } from './game.js';
-import { POW, POWERS, GRADES, powText, powName } from './data.js';
+import { POW, POWERS, GRADES, STONES, powText, powName } from './data.js';
 import { powOpen, powHas, setPow, offPow, mergeCost, mergePow } from './pow.js';
 import { powIcon } from './icons.js';
 import { ask } from './ask.js';
@@ -25,7 +25,7 @@ export function powWin(box, back, close) {
   const K = Object.keys(POWERS), on = G.pow.on, count = (id, g) => G.pow.own[id][g] + (on.some(p => p && p[0] === id && p[1] === g) ? 1 : 0);
   sel ||= on.find(Boolean) || [K[0], 0];
   const draw = () => powWin(box, back, close), wrap = el('div', 'powWrap'), grid = el('div', 'powGrid'), card = el('div', 'powCard');
-  for (const id of K) for (let g = 0; g < GRADES.length; g++) {
+  for (const id of K) for (let g = 0; g < STONES.length; g++) {
     const n = count(id, g), worn = on.findIndex(p => p && p[0] === id && p[1] === g), b = btn(`${pic(id, g)}${n ? `<span>${n}</span>` : ''}${worn >= 0 ? '<i>E</i>' : ''}`, () => { sel = [id, g]; draw(); }, n ? '' : 'no');
     b.setAttribute('aria-pressed', sel[0] === id && sel[1] === g); b.setAttribute('aria-label', `${GRADES[g].name} ${powName(id)} ${n}개${worn >= 0 ? ', 끼움' : ''}`); b.style.setProperty('--g', GRADES[g].col); grid.append(b);
   }

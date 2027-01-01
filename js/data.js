@@ -832,8 +832,18 @@ export const GRADES = [
   { id: 'elite', name: 'Elite', col: '#3fe0a8', mul: 1.5, opts: 3, sell: 8, pre: '맹세의' },
   { id: 'legendary', name: 'Legendary', col: '#ffae3a', mul: 1.7, opts: 4, sell: 20 },   // 이름 앞에 보스의 이름표가 붙는다
   { id: 'mythic', name: 'Mythic', col: '#ff4f7a', mul: 2, opts: 5, sell: 60 },           // 직업별 고유 이름과 전용 이펙트
+  { id: 'divine', name: 'Divine', col: '#d9c8ff', mul: 2.4, opts: 6, sell: 150 },        // 진주빛에 무지갯빛이 흐른다. DIVINE_LV부터의 장비에만 있다(장비만의 등급이라 페어리, 권능석, 칭호에는 없다)
 ];
-export const MYTHIC = 5;
+export const MYTHIC = 5, DIVINE = 6;
+export const STONES = GRADES.slice(0, DIVINE);   // 페어리와 권능석의 여섯 등급
+// Divine: 장비 레벨이 DIVINE_LV 이상일 때 지역 보스와 레이드에서만 나온다. drop은 등급 비율(합 100)에 더하는 몫
+export const DIVINE_LV = 200, DIVINE_DROP = { boss: 0.1, raid: 0.7 };
+export const withDivine = (w, lv, p) => lv >= DIVINE_LV ? [...w, p] : w;
+// 옵션, 특수 효과, 세트 효과는 장비 레벨이 높을수록 세진다. 저장에는 바탕 값만 있고 읽을 때마다 곱하니, 갖고 있던 장비도 함께 세진다
+//  50레벨까지 그대로, at[1]레벨에 v[1]배, 그 뒤로 더 가파르게 올라 at[2]레벨에 v[2]배, 마지막 레벨부터는 그대로다(200레벨 1.43배, 240레벨 1.6배, 350레벨 1.9배). 재사용 시간과 공격 간격은 0에 가까워지지 않게 slow만큼만 오른다
+export const GROWTH = { at: [50, 120, 240, 350], v: [1, 1.1, 1.6, 1.9], slow: 0.5 };
+export const growAt = (lv, stat) => { const { at, v, slow } = GROWTH, i = lv < at[1] ? 0 : lv < at[2] ? 1 : 2, k = Math.min(1, Math.max(0, (lv - at[i]) / (at[i + 1] - at[i]))), n = v[i] + (v[i + 1] - v[i]) * k; return stat === 'cdr' || stat === 'aspd' ? 1 + (n - 1) * slow : n; };
+export const STAT_CAP = { cdr: 0.6, aspd: -0.65 };   // 재사용 시간 감소의 끝, 공격 간격이 줄어드는 비율의 끝
 // 장비 기본 수치(Normal 기준). k: 직업별 배율. 상점 장비와 비슷한 선에 맞춘다.
 export const GEAR = {
   weapon: { base: (lv) => ({ atk: 3 + 1.4 * lv }), k: { warrior: 1, thief: 0.93, mage: 1.15, cleric: 0.9 } },
@@ -867,6 +877,17 @@ export const GEAR_NAME = {
 export const ACC_NAME = { ring: ['반지', '인장 반지', '고리'], ear: ['귀걸이', '귀고리', '귀찌'] };
 // 직업에 상관없는 부위의 Mythic 이름
 export const MYTH_NAME = { helm: '새벽을 머리에 인 관', glove: '하늘을 움켜쥔 손', legs: '천 개의 고개를 넘은 각반', boots: '땅에 닿지 않는 걸음', ring: '맹세를 새긴 반지', ear: '이름 없는 왕의 귀걸이' };
+// Divine 이름. arms와 off는 2차 갈래 순서. 여기에 없으면(새 직업, 전직 전) Mythic 이름 앞에 PRE가 붙는다
+export const DIVINE_NAME = {
+  pre: '하늘이 내린', all: { helm: '별들이 씌운 관', glove: '빛을 빚는 손', legs: '은하를 건넌 각반', boots: '구름 위의 발자국', ring: '하늘과 맺은 반지', ear: '첫 별의 메아리' },
+  warrior: { arms: ['하늘에 바친 맹세', '해를 쪼갠 대검'], off: ['신들이 기댄 방패', '하늘을 묶은 사슬'], armor: '별이 벼린 갑주' },
+  thief: { arms: ['새벽이 잊은 칼날', '별똥을 쏘는 활'], off: ['거울 속의 새벽', '유성이 담긴 화살통'], armor: '빛마저 놓친 옷' },
+  mage: { arms: ['태초의 불씨를 쥔 지팡이', '정령들의 첫 나무'], off: ['세상이 태어난 구슬', '모든 이름의 첫 장'], armor: '은하를 두른 로브' },
+  cleric: { arms: ['하늘 문을 여는 홀', '천둥을 담은 망치'], off: ['하늘의 눈물을 받은 성배', '아침이 머무는 방패'], armor: '빛으로 짠 성의' },
+  fighter: { arms: ['별을 부순 쇄권', '숨결이 된 고리'], off: ['하늘의 대답', '별을 꿴 염주'], armor: '구름을 두른 도복' },
+  painter: { arms: ['무지개를 찍은 붓', '하늘을 그린 먹붓'], off: ['세상의 첫 물감', '은하를 간 벼루'], armor: '첫 노을을 입은 옷' },
+  bard: { arms: ['천둥을 노래하는 현', '별들이 켜는 하프'], off: ['아침을 부르는 나팔', '별빛이 맺힌 방울'], armor: '합창이 깃든 예복' },
+};
 // 왼손에 드는 것. 직업마다 [이름, 기본 수치 종류, Mythic 이름]이고 jobs는 2차 갈래 순서. 전직하면 가진 것도 바뀐다
 export const OFF_BASE = {
   guard: (lv) => ({ def: 1 + 0.2 * lv, hp: 4 + 1.6 * lv }),   // 방패: 버티는 힘
@@ -911,10 +932,10 @@ export const ACC_OPTS = [
   ['mpr', '마나 회복', 0.08, 0.15, 'pct'], ['gold', '골드 획득', 0.08, 0.15, 'flat'], ['exp', '경험치 획득', 0.05, 0.1, 'flat'],
 ];
 // 무기 특수 효과. 옵션 개수는 GRADES.opts대로 등급마다 하나씩 늘고, 무기는 첫 옵션(basic개)만 기본 옵션, 나머지는 특수 효과다.
-// 그래서 Epic 1개, Elite 2개, Legendary 3개, Mythic 4개. k: 등급별 세기 배율(Normal → Mythic)
+// 그래서 Epic 1개, Elite 2개, Legendary 3개, Mythic 4개, Divine 5개. k: 등급별 세기 배율(Normal → Divine)
 //  mod  : 능력치로 더한다 / proc: 공격이나 스킬이 맞을 때 값(확률)만큼 발동한다. gap초에 한 번까지만
 //  score: 장비 비교 점수에 반영하는 비중
-export const SPECIAL = { basic: 1, k: [0, 0, 1, 1.1, 1.2, 1.4], gap: 0.5 };
+export const SPECIAL = { basic: 1, k: [0, 0, 1, 1.1, 1.2, 1.4, 1.6], gap: 0.5 };
 export const EFFECTS = {
   ls: { name: '흡혈', lo: 0.02, hi: 0.03, mod: true, score: 2.5, text: '준 피해의 #만큼 체력 회복' },
   cdmg: { name: '치명', lo: 0.2, hi: 0.3, mod: true, score: 0.25, text: '치명타 피해 +#' },
@@ -1165,7 +1186,7 @@ const RAW = ['stun', 'n', 'dur'];
 export const powAt = (id, g) => Object.fromEntries(Object.entries(POWERS[id]).map(([k, v]) => [k, Array.isArray(v) ? v[g] : v]));
 export const powText = (id, g) => { const v = powAt(id, g); return v.text.replace(/\{(\w+)\}/g, (_, k) => RAW.includes(k) ? v[k] : +(v[k] * 100).toFixed(1)); };
 export const powName = (id) => `${POWERS[id].name}의 권능석`;
-export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(GRADES.length).fill(0)])) });   // on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
+export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(STONES.length).fill(0)])) });   // on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
 export const newTemple = () => ({ day: '', n: 0, best: null, auto: false, stuck: null });   // 날짜, 오늘 깬 횟수, 가장 높은 점수, 자동 진행, 뒤에서 졌을 때의 { lv, p 전투력, t 시각 }
 
 /* ===== 주간 레이드 ===== */
@@ -1173,37 +1194,56 @@ export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화
 // 저장된 캐릭터를 불러 모아 싸운다. 보스는 월요일마다 RAID_BOSSES 순서로 바뀌고, 한 주에 한 번 이길 수 있다. 지는 것은 횟수에 들지 않는다
 export const RAID = {
   lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
-  tiers: [50, 60, 70, 80, 90, 100, 110, 120],   // 고를 수 있는 난이도 = 보스 레벨
-  limit: 180, hp: (lv) => (135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013) * (lv < POW.at[0] ? 1.1 : 1.21) * (1 + Math.min(0.16, (lv - 50) * 0.008)) * (1 + Math.min(0.15, Math.max(0, lv - 80) * 0.0075)) * (RAID.fresh.includes(lv) ? 1.04 : 0.95), fresh: [50, 60, 80, 120], atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더, 갈래의 특성만큼 모두 10% 더, 각인석만큼 70레벨까지 차츰 16% 더. 연계가 저절로 이어져 남는 칸만큼 80레벨부터 100레벨까지 차츰 15% 더. fresh: 새 전직 스킬을 막 배워 캐릭터가 앞서는 레벨이라 4% 더, 나머지는 5% 덜
+  step: 10, tiers: Array.from({ length: 31 }, (_, i) => 50 + i * 10),   // 고를 수 있는 난이도 = 보스 레벨(50~350). 레이드에서 나오는 장비의 레벨도 step씩만 오른다(raidGearLv). 130부터 강화된, 240부터 타락한 레이드다(RAID_FORMS)
+  limit: 180, hp: (lv) => (lv <= 120 ? 135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013 : 372 + (lv - 120) * 4 - (lv - 120) ** 2 * 0.0085) * (lv < POW.at[0] ? 1.1 : 1.21) * (1 + Math.min(0.16, (lv - 50) * 0.008)) * (1 + Math.min(0.15, Math.max(0, lv - 80) * 0.0075)) * (RAID.fresh.includes(lv) ? 1.04 : 0.95), fresh: [50, 60, 80, 120], atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더, 갈래의 특성만큼 모두 10% 더, 각인석만큼 70레벨까지 차츰 16% 더. 연계가 저절로 이어져 남는 칸만큼 80레벨부터 100레벨까지 차츰 15% 더. 120레벨 다음은 4차까지의 세기에 맞춘 다른 식을 쓴다. fresh: 새 전직 스킬을 막 배워 캐릭터가 앞서는 레벨이라 4% 더, 나머지는 5% 덜
   tries: 3, again: 30, retry: 0.05, turn: 180,   // 자동 반복: 이만큼 이어서 지면 쉬고, 쉬는 시간(분), 파티 전투력이 이만큼 늘면 바로 다시. turn: 탑도 자동이면 레이드 한 판마다 탑이 이 시간(초)만큼 오른다
-  gold: 60, stone: (lv) => 30 + (lv - 50), gear: [0, 0, 50, 32, 15, 3],   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석, 자기 직업 장비 하나의 등급 비율
-  chance: (lv) => 0.3 + (lv - 50) * 0.005,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65%)
-  frag: (lv) => 5 + Math.floor((lv - 50) / 20), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)
-  melt: 0.6,   // 세트 장비를 분해하면 돌려받는 몫. 바꾸는 데 드는 조각(Mythic은 올릴 때 쓴 것까지)에 곱한다: Legendary 6, Mythic 12, 양손은 반씩. 1보다 작아야 분해와 교환을 되풀이해도 조각이 늘지 않는다
+  gold: 60, stone: (lv) => 30 + (lv - 50),   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석. 자기 직업 장비 하나의 등급 비율은 RAID_FORMS의 gear
+  chance: (lv) => lv <= 120 ? 0.3 + (lv - 50) * 0.005 : 0.65 + (lv - 120) * 0.001,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65% → Lv.350 88%)
+  frag: (lv) => Math.min(9, 5 + Math.floor((lv - 50) / 20)), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)
+  divine: (slot) => slot === 'weapon' || slot === 'off' ? 8 : 15,   // DIVINE_LV 이상의 Mythic 세트 장비 하나를 Divine으로 올리는 데 드는 조각
+  melt: 0.6,   // 세트 장비를 분해하면 돌려받는 몫. 바꾸는 데 드는 조각(Mythic은 올릴 때 쓴 것까지)에 곱한다: Legendary 6, Mythic 12, Divine 21, 양손은 반씩. 1보다 작아야 분해와 교환을 되풀이해도 조각이 늘지 않는다
 };
+export const raidGearLv = (lv) => Math.max(1, Math.floor(lv / RAID.step) * RAID.step);   // 레이드 장비의 레벨. 127레벨이면 120
+// 보스 레벨이 오르면 같은 보스가 더 강한 모습으로 나온다. 이름 앞의 말과 색은 사냥터와 같은 LAPS의 것이다
+// at: 이 보스 레벨부터, piece·key: 이 레이드에서 나오는 조각의 이름과 저장하는 칸(그 레벨의 세트 장비를 만들고 올릴 때만 쓴다), atk: 보스 공격력에 곱한다, cd: 기술 간격에 곱한다, more: RAID_BOSSES의 more에서 더 쓰는 기술의 수, gear: 참가한 캐릭터마다 받는 장비의 등급 비율
+export const RAID_FORMS = [
+  { at: 50, name: '레이드', pre: '', lap: '', piece: '레이드 조각', key: 'frag', atk: 1, cd: 1, more: 0, gear: [0, 0, 50, 32, 15, 3] },
+  { at: 130, name: '강화된 레이드', pre: LAPS[0].pre, lap: LAPS[0].col, piece: '강화된 조각', key: 'frag1', atk: 1.3, cd: 0.9, more: 1, gear: [0, 0, 35, 38, 22, 5] },
+  { at: 240, name: '타락한 레이드', pre: LAPS[1].pre, lap: LAPS[1].col, piece: '타락한 조각', key: 'frag2', atk: 1.6, cd: 0.8, more: 2, gear: [0, 0, 20, 40, 32, 8] },
+];
+export const raidForm = (lv) => RAID_FORMS.findLast(F => lv >= F.at) || RAID_FORMS[0];
+export const formTiers = (F) => RAID.tiers.filter(t => raidForm(t) === F);
 const raidFloor = (g, stone, edge, sky) => ({ ...towerFloor(g, stone, edge, sky), name: '주간 레이드', disc: 10.5 });
-//  size: 지역 보스보다 큰 정도 / hp: (lv) 이 보스만의 체력 배율(없으면 1) / share: 한 명에게 떨어지는 큰 기술. 원 안의 사람 수만큼 피해를 나눈다 / spread: 모두의 발밑에 떨어진다
+//  more: 강화된 레이드는 첫째까지, 타락한 레이드는 둘째까지 더 쓰는 기술 / size: 지역 보스보다 큰 정도 / hp: (lv) 이 보스만의 체력 배율(없으면 1) / share: 한 명에게 떨어지는 큰 기술. 원 안의 사람 수만큼 피해를 나눈다 / spread: 모두의 발밑에 떨어진다
 export const RAID_BOSSES = [
   { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, hp: () => 0.93, cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14'), mons: ['iceslime', 'snowisp', 'icewolf'],
-    skills: [{ t: 'slam', r: 3.4, wait: 1.4, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'summon', n: 2 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] },
+    skills: [{ t: 'slam', r: 3.4, wait: 1.4, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'summon', n: 2 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }],
+    more: [{ t: 'rain', n: 8, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }] },
   { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: (lv) => 1.46 - (lv - 50) * 0.0014, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806'), mons: ['imp', 'lavascorp'],
-    skills: [{ t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }] },
+    skills: [{ t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }],
+    more: [{ t: 'slam', r: 3.3, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }] },
   { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812'), mons: ['guard', 'wraith'],
-    skills: [{ t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }] },
+    skills: [{ t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }],
+    more: [{ t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }] },
   { name: '별을 삼킨 고목', set: 'star', kind: 'treant', tint: '#5a7ad0', col: '#ffe08a', size: 1.15, cd: 4, floor: raidFloor('#2c3a34', '#8a9a72', '#1c2822', '#060c0a'), mons: ['moonwisp', 'moonwolf'],
-    skills: [{ t: 'rain', n: 9, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'summon', n: 2 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }] },
+    skills: [{ t: 'rain', n: 9, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'summon', n: 2 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }],
+    more: [{ t: 'slam', r: 3.3, wait: 1.4, mul: 1.7 }, { t: 'leap', r: 2.1, wait: 1, mul: 1.8 }] },
 ];
 export const raidWeek = (d = new Date()) => Math.floor((Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) + 3) / 7);   // 휴대폰 시각으로 월요일 0시마다 1씩 는다
 export const freeWeek = (week = raidWeek()) => week === 2974;   // 횟수 제한 없이 몇 번이든 이길 수 있는 주. 2974는 2026-12-28(월) ~ 2027-01-03(일)이고, 그 뒤에는 저절로 주 1회로 돌아간다
-export const raidBoss = (week) => RAID_BOSSES[week % RAID_BOSSES.length];
+// 그 주의 보스. 보스 레벨(lv)에 맞는 모습으로 이름, 색(lap), 기술이 바뀐다
+export const raidBoss = (week, lv = 0) => {
+  const B = RAID_BOSSES[week % RAID_BOSSES.length], F = raidForm(lv); if (!F.pre) return B;
+  return { ...B, name: `${F.pre} ${B.name}`, pre: F.pre, lap: F.lap, cd: B.cd * F.cd, skills: [...B.skills, ...B.more.slice(0, F.more)] };
+};
 
 /* ----- 세트 장비: 레이드에서만 나온다. Legendary와 같은 수치에 세트 효과가 붙는다 -----
    11칸 중 오른손과 왼손은 둘 다 갖춰야 1개로 쳐서 모두 10개. SET_AT개를 낄 때마다 fx가 하나씩 더해진다
-   개수는 Legendary와 Mythic을 합쳐 센다. Mythic만으로 그 개수를 채운 단계는 효과가 SET_MYTH배가 된다
+   개수는 Legendary와 Mythic을 합쳐 센다. Mythic 이상만으로 그 개수를 채운 단계는 효과가 SET_UP[등급]배가 되고, 그 개수를 채운 장비의 레벨만큼 더 세진다(growAt)
    10개를 모두 갖추면 모든 칸이 Mythic인 것과 비슷하다(공격은 조금 높고 체력은 조금 낮다). 섞어 껴도 손해가 없게 맞춘다
    세트마다 맞는 역할(part)이 하나씩 있다. 어느 직업이든 낄 수는 있다. 고치면 node tools/raid.mjs gear=2 set=fit으로 본다 */
 export const NEAR = 2.5;   // near와 far를 가르는 거리(칸)
-export const SET_GRADE = 4, SET_MYTH = 1.2, SET_AT = [2, 4, 6, 8, 10];
+export const SET_GRADE = 4, SET_UP = [1, 1, 1, 1, 1, 1.2, 1.45], SET_AT = [2, 4, 6, 8, 10];
 export const SET_KINDS = ['weapon', 'helm', 'armor', 'glove', 'legs', 'boots', 'ring', 'ring', 'ear', 'ear'];   // 나오는 부위. weapon은 오른손과 왼손 한 묶음
 export const PARTS = { tank: { name: '탱커', short: '탱커' }, melee: { name: '근접 딜러', short: '근접' }, ranged: { name: '마법 · 원거리 딜러', short: '마법·원거리' }, aid: { name: '보조', short: '보조' } };
 // 2차 갈래마다의 역할. 새 직업을 더하면 여기에도 적는다(빠지면 tools/balance.mjs가 알려 준다)
