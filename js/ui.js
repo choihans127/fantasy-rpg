@@ -27,12 +27,14 @@ const SEGS = { Grow: 'growSeg', Skill: 'skillSeg', Quest: 'questSeg' };   // 묶
 const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Rune: () => runePane($('gRune')), Trial: () => trialPane(), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
-let toastT = 0, holdT = 0;
+let toastT = 0, holdT = 0, tapped = false;   // tapped: 지금 창 안을 누른 일을 처리하는 중
+addEventListener('click', (e) => { if (e.target.closest?.('.sheet,.ask')) { tapped = true; setTimeout(() => { tapped = false; }); } }, true);
 // hold: 놓치면 안 되는 알림. 떠 있는 동안 뒤이은 알림은 끝날 때까지 기다린다
-export function toast(msg, sec = 2.2, hold = false) {
-  const left = holdT - performance.now(); if (left > 0) return void setTimeout(() => toast(msg, sec, hold), left + 50);
-  if (hold) holdT = performance.now() + sec * 1000;
-  $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000);
+// 창 안을 눌러서 뜬 알림은 창 위에, 사냥 중에 저절로 뜬 알림은 창 뒤에 보인다
+export function toast(msg, sec = 2.2, hold = false, over = tapped) {
+  const left = over ? 0 : holdT - performance.now(); if (left > 0) return void setTimeout(() => toast(msg, sec, hold, false), left + 50);
+  if (hold || over) holdT = performance.now() + sec * 1000;
+  $('toast').classList.toggle('over', over); $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000);
 }
 
 let tipT = 0;   // 스킬이나 물약을 못 쓴 이유. 화면 아래에 잠깐 보인다
@@ -97,7 +99,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
     for (const p in PANES) $('pane' + p).hidden = p !== name;
     for (const g in GROUPS) $('tab' + g).setAttribute('aria-pressed', g === group);
     const S = $(SEGS[group]); if (S) { $('pane' + name).prepend(S); for (const b of S.children) b.setAttribute('aria-pressed', b.dataset.v === name); }
-    showOn(); menu();
+    showOn(); if (name === 'Skill') toLearn(); else menu();
   };
   for (const g in GROUPS) $('tab' + g).onclick = () => tab(g);
   for (const k in SEGS) for (const b of $(SEGS[k]).children) b.onclick = () => tab(b.dataset.v, true);
@@ -219,6 +221,12 @@ function skillRow(box, label, list, preview) {
 }
 const josa = (w) => (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '이' : '가';   // 이름 뒤에 붙는 '이/가'
 const ownSkills = () => allSkills(G.cls, G.job, G.tier);   // 지금 직업으로 볼 수 있는 스킬
+// 스킬 창을 열 때: 찍을 포인트가 남았는데 고른 스킬을 더 못 올리면, 올릴 수 있는 스킬을 골라 보이는 곳까지 넘겨 준다
+function toLearn() {
+  const go = G.sp > 0 && !/^job/.test(pick) && (!skillOf(pick) || learnBlock(skillOf(pick))) && ownSkills().filter(s => !learnBlock(s)).at(-1);
+  if (go) { pick = ownSkills().find(s => s.tier === go.tier && !learnBlock(s)).id; armJob = -1; } menu();
+  if (go) $('tree').querySelector('.node[aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
+}
 /* 스킬 칸 고르기: 지금 올려 둔 칸을 전투 화면과 같은 자리에 보여 주고, 누른 칸에 바로 올린다 */
 const PAD = [5, 2, 3, 4, 1, 0];   // 전투 화면의 배치 (윗줄, 아랫줄)
 let place = '', placeMsg = '';    // place: 칸을 고르는 중인 스킬 id
