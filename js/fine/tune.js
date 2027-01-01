@@ -1,19 +1,10 @@
 // 음유시인의 입체 그림. 소나기 선율(쏟아지는 음표), 영웅 교향(내리꽂히는 높은음자리표와 음표들). 형식은 woods.js와 같다
-export default (B, K, { solid, limb, pick, orb, puff, shards }) => {
+export default (B, K, { solid, limb, puff, shards, note }) => {
   const { sin, cos, abs, hypot, floor, min, max, TAU, rnd, ease, seg } = K, PI = Math.PI;
   // 1 외곽선, 2~7 보라, 8~13 민트, 14~19 금, 20~25 분홍, 26~31 하늘, 32~34 먼지
   const C = ['#140e24', '#33206a', '#5636a4', '#7e58d8', '#a888f8', '#d0bcff', '#f6f0ff', '#0c4450', '#14747c', '#24a89c', '#5cd8b8', '#a8f4d4', '#f0fff8', '#6a3a0c', '#aa661a', '#e09a2c', '#ffc848', '#ffe88c', '#fffce4', '#6a1440', '#a82868', '#e04c8c', '#ff80b0', '#ffb8d0', '#fff0f6', '#143a7a', '#2264b0', '#3c94e0', '#70c0ff', '#b4e0ff', '#f0faff', '#c8c0dc', '#e4dff0', '#ffffff'];
   const HUE = [2, 8, 14, 20, 26].map(i => [0, 1, 2, 3, 4, 5].map(j => i + j)), GOLD = HUE[2], SONG = [0, 1, 3, 4, 2];
   const scene = (key, draw) => (e, t) => solid(e, key, -190, -144, 190, 62, C, S => draw(S, e, t));
-  const gloss = (c, k = 0.5) => (u) => abs(u + 0.42) < 0.13 ? c[5] : pick(c.slice(0, 5), k + 0.14 - u * 0.42);   // 둥글고 반들거리는 결
-  // 높은음자리표의 한 붓 길
-  const CLEF = [[0.02, 0.3], [0.13, 0.38], [0.24, 0.3], [0.17, 0.15], [-0.04, 0.12], [-0.25, 0.25], [-0.24, 0.46], [-0.02, 0.64], [0.17, 0.82], [0.17, 0.98], [0.06, 1.04], [-0.04, 0.9], [0, 0.66], [0.07, 0.3], [0.12, 0], [0.04, -0.13], [-0.1, -0.1]], road = (P, v) => { const q = min(P.length - 1.001, v * (P.length - 1)), i = floor(q), f = q - i, g = (k) => P[max(0, min(P.length - 1, k))], [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; return [0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f ** 3)); };
-  // 음표. (x, y, z)는 머리의 밑, s 크기, kind 0 깃발 하나, 1 둘이 이어진 것, 2 깃발 둘, 3 높은음자리표. a 기울기, q 눌린 정도
-  const note = (S, x, y, z, s, kind, c, a = 0, q = 0) => { if (s <= 0.03) return; const CA = cos(a), SA = sin(a), w = 1 + q * 0.5, h = 1 - q * 0.45, P = (X, Z, Y = 0) => [x + (X * CA + Z * SA) * s * w, y + Y * s, z + (Z * CA - X * SA) * s * h], G = gloss(c);
-    if (kind === 3) { limb(S, 64, v => { const [X, Z] = road(CLEF, v); return P(X * 56, Z * 56 + 9, v > 0.68 ? 5 : 0); }, v => (v < 0.06 ? 2.2 + v * 30 : v < 0.5 ? 4.1 : v < 0.68 ? 3 : 2.9) * s, G); const p = P(-6.5, 5.5, 6); S.ball(p[0], p[1], p[2], 4.6 * s, c[4], c[2]); return; }
-    const head = (X) => limb(S, 12, v => P(X + (v * 2 - 1) * 8.6, 6.4 + (v * 2 - 1) * 2.6, 2), v => 6.3 * s * Math.sqrt(max(0, 1 - (v * 2 - 1) ** 2)) + 0.3, (u, v) => hypot(u + 0.42, (v - 0.36) * 1.7) < 0.24 ? c[5] : pick(c.slice(0, 5), 0.66 - u * 0.42 - (v - 0.5) * 0.34)), stem = (X, H) => limb(S, 3, v => P(X + 7.4, 8 + (H - 8) * v), () => 1.7 * s, G);
-    if (kind === 1) { head(-12); head(13); stem(-12, 37); stem(13, 41); for (const o of [0, 8]) limb(S, 6, v => P(-5.6 + 27 * v, 36.5 - o + 4.4 * v, 1), () => 3 * s, gloss(c, 0.45)); return; }
-    head(0); stem(0, 42); for (const o of kind ? [0, 10] : [0]) limb(S, 10, v => P(7.6 + 15 * sin(v * 2.3) * (1 - v * 0.25), 42 - o - 22 * v ** 1.15, 1), v => (4.4 * (1 - v) ** 0.8 + 0.5) * s, G); };
   const fall = (t, t0, d, H) => { const k = (t0 - t) / d; return k > 0 ? k ** 1.3 * H : 0; };
   const burst = (S, t, x, y, r, c, q) => { if (t <= 0 || t > 0.4) return; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + q, k = ease(t / 0.4), R = r * (0.35 + 0.9 * k), s = (1 - k) * r * 0.2; S.ball(x + cos(a) * R, y + sin(a) * R, 4 + 13 * sin(k * PI), s, i % 2 ? c[4] : 34, c[2]); } };   // 떨어진 자리에서 튀는 소리 방울
 
