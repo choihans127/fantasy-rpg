@@ -340,20 +340,20 @@ function skillPane() {
   }
   const s = m ? tierSkills(G.cls, i, tier).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   if (place) return slotPad(D, s);
-  D.append(el('div', 'dHead', `${iconBox(s)}<span><b>${s.name}</b><small>${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}</small></span>`), el('p', '', (r ? '' : '1레벨: ') + say(tell(s, r), i)));
+  D.append(el('div', 'dHead', `${iconBox(s)}<span><b>${s.name}</b><small>${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · ${r}/${SKILL_MAX}</small><small>마나 ${num(mpOf(s))} · ${s.cd}초` : `패시브 · ${r}/${SKILL_MAX}</small><small>항상 적용`}</small></span>`), el('p', '', (r ? '' : '1레벨: ') + say(tell(s, r), i)));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${s.kind === 'p' ? say(describe(s, r + 1), i) : nextOf(say(describe(s, r)), say(describe(s, r + 1)))}`));
   if (s.up) D.insertAdjacentHTML('beforeend', upRows(s, r, say));
   if (s.fx?.mul && byDefOf(G.cls, i)) D.append(el('small', '', `방어력의 ${Math.round(byDefOf(G.cls, i) * 100)}%로 계산` + (m ? '' : ` (${num(stat('def') * byDefOf(G.cls, i))})`)));
   if (s.fx?.song) D.append(el('small', '', '동료에게는 절반만큼 갑니다. 같은 능력치는 가장 센 연주만 듣습니다.'));
   if (s.kind === 'a') chainBox(D, s, i, !m);
   if (m) { D.append(el('small', '', `${ro(j.name)} 전직하면 배울 수 있습니다.`)); return; }
-  const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id) && !trails(s)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; D.append(b);
-  if (s.kind === 'a' && r) {
-    const on = G.bar.includes(s.id), row = el('div', 'dBtns'), add = (t, fn) => { const x = el('button', '', t); x.onclick = fn; row.append(x); };
-    if (isBuff(s)) { D.append(el('small', '', '버프 칸에서 저절로 씁니다.')); add(G.mute.includes(s.id) ? '저절로 쓰기 켜기' : '저절로 쓰기 끄기', () => toggleBuff(s.id)); }
+  const why = learnBlock(s), b = el('button', 'main', r ? why.replace('스킬포인트', '포인트') || '레벨 올리기' : why || '배우기'); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id) && !trails(s)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; if (s.kind !== 'a' || !r) D.append(b);
+  else {   // 배운 액티브는 버튼을 한 줄에 모아 긴 설명도 넘기지 않고 보이게 한다
+    const on = G.bar.includes(s.id), row = el('div', 'dBtns'), add = (t, fn) => { const x = el('button', '', t); x.onclick = fn; row.append(x); }; row.append(b);
+    if (isBuff(s)) { D.append(el('small', '', '버프 칸에서 저절로 씁니다.')); add(G.mute.includes(s.id) ? '자동 켜기' : '자동 끄기', () => toggleBuff(s.id)); }
     else {
       if (trails(s)) D.append(el('small', '', on ? '칸에서 내려도 저절로 이어집니다.' : '칸에 없어도 저절로 이어집니다.'));
-      add(on ? '칸 옮기기' : '스킬 칸에 올리기', () => openPad(s)); if (on) add('내리기', () => equip(s.id));
+      add(on ? '옮기기' : '칸에 올리기', () => openPad(s)); if (on) add('내리기', () => equip(s.id));
     }
     D.append(row);
   }
