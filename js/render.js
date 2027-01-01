@@ -1,7 +1,7 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { titleOf } from './feats.js';
 import { drawPlate } from './plate.js';
-import { G, team, giftPips, skillOf, formOf } from './game.js';
+import { G, team, giftPips, skillOf, formOf, each, used, rankOf } from './game.js';
 import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
@@ -94,8 +94,8 @@ export function render() {
   ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
 
   let turn = fxFrame(G.time); if (seen !== w) { seen = w; turn = 0; }   // 찍지 않는 판은 지난번 그림을 화면이 움직인 만큼 밀어 쓴다
-  const lowOn = turn !== 2, highOn = turn !== 1, UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y), dn = part === 'dn'; drawFx((dn ? lowOn : highOn) ? dn ? low : high : null, f, part, x, y, UNIT); };
-  if (fresh) for (const id of G.bar) { const s = skillOf(id); if (s) { const f = atRank(s, G.sk[id] || 1); warmFx(s.name, (f.r || 1.8) * UNIT, f.n || 1, formOf()); } }   // 무거운 스킬 그림은 쓰기 전에 미리 그려 둔다
+  const lowOn = turn < 2, highOn = turn === 0 || turn === 2, UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y), dn = part === 'dn'; drawFx((dn ? lowOn : highOn) ? dn ? low : high : null, f, part, x, y, UNIT); };
+  if (fresh) each(() => { for (const s of used()) { const f = atRank(s, rankOf(s.id) || 1); warmFx(s.name, (f.r || (f.type === 'summon' ? 1.8 : 1)) * UNIT, f.n || 1, formOf()); } });   // 무거운 스킬 그림은 쓰기 전에 미리 그려 둔다. 레이드에서는 네 명의 것 모두
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
   if (lowOn) for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
   if (lowOn) for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share, z); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
