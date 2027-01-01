@@ -3,7 +3,7 @@ import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLO
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 27;
+export const VERSION = 28;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -101,6 +101,15 @@ const MIGRATE = {
     }
     for (const k of own) if (isBuff(k) && !bar.includes(k.id)) { const to = bar.findIndex((v, j) => j >= SLOTS && !v); if (to >= 0) bar[to] = k.id; }
     return { ...s, v: 27, bar };
+  },
+  // 27 → 28: 흑마법사가 정령술사로 바뀌었다. 레벨, 장비, 능력치, 각인석은 그대로 두고 찍은 스킬포인트를 모두 돌려준다. 칸에는 첫 스킬과 각인 스킬만 남는다. 전용 무기와 왼손 장비는 이름만 바뀐다. spiritNew: 시작할 때 알리고 저장하지 않는다
+  27: (s) => {
+    const names = [['해골 지팡이', '정령 지팡이'], ['마지막 왕의 두개골', '네 왕이 맺은 약속'], ['금지된 마도서', '정령의 서'], ['이름을 지운 책', '네 이름이 적힌 책']];
+    for (const it of [...Object.values(s.eq), ...s.inv]) if (it?.name) for (const [a, b] of names) it.name = it.name.replace(a, b);
+    if (s.cls !== 'mage' || s.job !== 1) return { ...s, v: 28 };
+    // 빛의 정령과 어둠의 정령은 예전 돌(마력 폭주, 공허의 창)과 같은 칸을 쓰니 자리가 그대로다
+    const bar = s.bar.map(id => id === '0a0' || id?.startsWith('x:') ? id : null); if (!bar.includes('0a0')) { const i = bar.indexOf(null); if (i >= 0 && i < SLOTS) bar[i] = '0a0'; }
+    return { ...s, v: 28, sp: s.sp + Object.values(s.sk).reduce((a, b) => a + b, 0) - 1, sk: { '0a0': 1 }, bar, mute: (s.mute || []).filter(id => id.startsWith('x:')), spiritNew: true };
   },
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp'];
