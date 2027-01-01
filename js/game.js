@@ -267,11 +267,11 @@ export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
   if (it.g >= SET_GRADE) tally('legend');
-  const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length ? bestPlace(it, open) : null, up = !!at && better(it, at); let sold = null;   // 세트는 저절로 벗지 않는다
+  const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length ? bestPlace(it, open) : null, was = might(), up = !!at && better(it, at, was), old = up ? G.eq[at] : null; let sold = null;   // 세트는 저절로 벗지 않는다
   if (up) wear(it, at); else sold = stash(it);
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, g: it.g, a: 0, d: it.g > MYTHIC ? 4.5 : it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g >= MYTHIC) G.shake = 1;
-  emit('drop', { item: it, worn: up, note: up ? '바로 착용' : sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣음' });
+  emit('drop', { item: it, worn: up && { old, place: at, d: might() - was }, note: sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣음' });
 }
 export function refit() { keepPools(applyGear); emit('hud'); }   // 낀 장비의 수치가 바뀌었을 때
 export function stow(it) { if (it.g >= SET_GRADE) tally('legend'); stash(it); emit('hud'); }   // 바로 끼지 않고 가방에 넣는다
