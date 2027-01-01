@@ -36,36 +36,45 @@
 #app .lItems img,#app .powHead .powIc{border-width:2px} #app .fPick{border-bottom-color:var(--g)}
 #app .sheet .jobBtn{border:6px solid;border-image:var(--card) 12 fill;background:none} #app .sheet .jobBtn.can{border-image-source:var(--go);color:#fff4d8} #app .sheet .jobBtn[aria-pressed="true"]{border-image-source:var(--sel);color:var(--gold)}
 
-/* ----- 전투 화면 ----- */
-#app .who{left:max(8px,env(safe-area-inset-left));top:8px;padding:2px 8px 3px 4px}
+/* ----- 전투 화면 -----
+   앞 카메라는 화면 왼쪽(돌려 쥐면 오른쪽) 끝의 세로 가운데에 있다. 위와 아래의 것은 카메라 여백(safe-area) 없이 끝에서 --rim만 띄우고,
+   세로 가운데에 걸리는 것(피해량 표, 레이드의 버프)만 여백을 지킨다. 오른쪽 끝의 가운데에는 아무것도 두지 않는다. */
+.hud{--rim:8px}
+#app .who{left:var(--rim);top:5px;padding:2px 8px 3px 4px}
 .face{width:48px;height:48px;background:#2b1a10;margin:2px 6px 2px 4px;border:0;box-shadow:0 0 0 2px var(--dark),0 0 0 4px #c08a52,0 0 0 6px var(--dark);clip-path:none}
-.who .bar{width:134px;height:15px;border:2px solid var(--dark);background:#2b1a10;transform:none} .who .bar span{transform:none;line-height:11px;text-shadow:1px 1px var(--dark)} .bar i{box-shadow:none}
+.who .bar{width:134px;height:15px;border:2px solid var(--dark);background:#2b1a10;transform:none} .who .bar span{transform:none;line-height:13.5px;text-shadow:1px 1px var(--dark)} .bar i{box-shadow:none}
 #hp{background:linear-gradient(#f0876a 2px,#c0402f 2px 8px,#8a2a20 8px)} #mp{background:linear-gradient(#8ab8f0 2px,#3f6fb5 2px 8px,#2c4f88 8px)} #bosshp{background:linear-gradient(#ffd970 2px,#e0a83a 2px)}
 .boss .bar{border:2px solid var(--dark);background:#2b1a10} .boss>span,.boss .aim{background:#45301e;border:2px solid var(--dark)} .boss .aim{color:#ffb09e}
 .who b,.info b{color:var(--text)} .who .cp b{color:var(--gold)}
-#app .info{right:max(10px,env(safe-area-inset-right));top:20px;padding:2px 10px 3px 14px;gap:1px} .info::before,.info::after{content:"";position:absolute;top:-28px;width:4px;height:24px;border:solid var(--dark);border-width:0 1px;background:repeating-linear-gradient(#dcc094 0 2px,#8a6a3c 2px 4px)} .info::before{left:14px} .info::after{right:14px}   /* 간판을 매단 밧줄 */
+#app .info{right:var(--rim);top:12px;padding:2px 10px 3px 14px;gap:1px} .info::before,.info::after{content:"";position:absolute;top:-20px;width:4px;height:16px;border:solid var(--dark);border-width:0 1px;background:repeating-linear-gradient(#dcc094 0 2px,#8a6a3c 2px 4px)} .info::before{left:14px} .info::after{right:14px}   /* 간판을 매단 밧줄 */
 .info u{border:0;color:var(--dim);text-decoration:underline;text-underline-offset:2px}
-.buffs{top:90px} .app:has(.party:not([hidden])) .buffs{top:214px} .buffs span{background:#45301e;border:2px solid var(--dark);color:#f4dcae;padding:1px 5px}
+.buffs{left:var(--rim);top:84px} .party{left:var(--rim)} .app:has(.party:not([hidden])) .buffs{left:max(8px,env(safe-area-inset-left));top:214px} .buffs span{background:#45301e;border:2px solid var(--dark);color:#f4dcae;padding:1px 5px}
 .menuBtn::before,.sheet .tabs button::before{content:"";flex:none;width:24px;height:24px;background:var(--i) center/contain no-repeat;image-rendering:pixelated}
-#app .menuBtn{--i:url(../img/ui/i-menu.png);top:98px;right:max(10px,env(safe-area-inset-right));width:98px;padding:0;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap} .menuBtn.gift::after{right:-9px;top:-9px}
-#app .fsBtn{top:98px;right:calc(max(10px,env(safe-area-inset-right)) + 102px)}
-.riftBtn{top:98px;right:calc(max(10px,env(safe-area-inset-right)) + 150px);padding:0 6px;background:none;border:0;color:var(--dim);text-shadow:var(--edge)} #app .riftBtn.on{border:6px solid;border-radius:0;background:none;border-image:var(--go) 12 fill;color:#fff4d8;text-shadow:none;padding:0 4px;animation:none} .riftBtn.on b{color:#ffe0b0}
+#app .menuBtn{--i:url(../img/ui/i-menu.png);top:90px;right:var(--rim);width:98px;padding:0;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap} .menuBtn.gift::after{right:-9px;top:-9px}
+#app .fsBtn{top:90px;right:calc(var(--rim) + 102px)}
+.riftBtn{top:90px;right:calc(var(--rim) + 150px);padding:0 6px;background:none;border:0;color:var(--dim);text-shadow:var(--edge)} #app .riftBtn.on{border:6px solid;border-radius:0;background:none;border-image:var(--go) 12 fill;color:#fff4d8;text-shadow:none;padding:0 4px;animation:none} .riftBtn.on b{color:#ffe0b0}
 #app .chal{padding:3px 14px} .runNext{background:none;border:0;text-shadow:var(--edge)} #app .run{padding:0 0 0 8px} .run button{min-height:34px}
-.app:has(.chal:not([hidden])) .runNext{top:54px} .upd{top:72px}
-#app #auto{border:6px solid;border-radius:0;background:none;width:72px;right:58px;padding:0;border-image:var(--off) 12 fill;color:#5a4426} #app #auto[aria-pressed="true"]{border-image-source:var(--btn);color:var(--cream)} #auto[aria-pressed="true"]::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;background:#8fd06a;outline:2px solid var(--dark);vertical-align:1px}
-/* 스킬과 물약 칸 */
+.app:has(.chal:not([hidden])) .runNext{top:54px} .app:has(.boss:not([hidden])) .runNext{top:48px} .app:has(.run:not([hidden])):has(.boss:not([hidden])) .runNext{top:92px} .upd{top:72px}
+#app #auto{border:6px solid;border-radius:0;background:none;width:72px;height:36px;right:0;bottom:138px;padding:0;border-image:var(--off) 12 fill;color:#5a4426} #app #auto[aria-pressed="true"]{border-image-source:var(--btn);color:var(--cream)} #auto[aria-pressed="true"]::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;background:#8fd06a;outline:2px solid var(--dark);vertical-align:1px}
+/* 스킬과 물약 칸. 스킬 여섯은 같은 크기로 세 칸씩 두 줄, 그 위 한 줄에 물약 둘과 자동 버튼, 왼쪽에 버프가 세 칸씩 두 줄로 선다.
+   --c1은 칸의 크기, --g1은 칸 사이. 버튼(.sk)은 그림보다 --g1만큼 넓어 빈틈 없이 눌린다 */
+.skills{--c1:50px;--g1:8px;right:var(--rim);bottom:17px;width:166px;height:132px}
+#app .skills>.sk{width:calc(var(--c1) + var(--g1));right:calc(var(--g1)/-2 + var(--x)*(var(--c1) + var(--g1)));bottom:calc(var(--y)*67px)} #app .skills>.sk .ic{width:var(--c1);height:var(--c1)}
+#s0{--x:0;--y:0} #s1{--x:1;--y:0} #s4{--x:2;--y:0} #s3{--x:0;--y:1} #s2{--x:1;--y:1} #s5{--x:2;--y:1}
+#app .skills .bufs{right:174px;bottom:14px;display:grid;grid-template-rows:repeat(3,38px);grid-auto-flow:column;gap:2px;direction:rtl}
+#app .pots{top:auto;right:calc(var(--rim) + 75px);bottom:155px;flex-direction:row} .pots button{width:45px;height:36px} #app .pots .ic{width:36px;height:36px}
 #app .ic{clip-path:none;border:6px solid;border-image:var(--btn) 12 fill;background:none;overflow:visible} .ic::before{inset:-1px;clip-path:none;background:#2b1a10} #app .ic img{clip-path:none}
-.sk .ic img{width:36px;height:36px;margin:-18px} #s0 .ic img{width:46px;height:46px;margin:-23px} .bufs .sk .ic img{width:22px;height:22px;margin:-11px} .pad .slot .ic img{width:40px;height:40px;margin:-20px}
+.sk .ic img,#s0 .ic img{width:40px;height:40px;margin:-20px} .bufs .sk .ic img{width:22px;height:22px;margin:-11px} .pad .slot .ic img{width:40px;height:40px;margin:-20px}
 #app .ic u{left:-1px;right:-1px;bottom:-1px;max-height:calc(100% + 2px)} .ic em{inset:-6px;text-shadow:var(--edge),0 2px var(--dark)}
 #app .sk.on .ic,#app .sk.chain .ic,#app .pad .slot.me .ic{border-image-source:var(--sel);filter:none} #app .sk.nomp .ic::before{background:#2c4f88} #app :is(.sk.locked,.sk.off,.pots .none) .ic{border-image-source:var(--off)}
 @keyframes chain{from{transform:none}to{transform:translateY(-2px)}}
-.sk span{font-size:10.5px;letter-spacing:-.5px;text-shadow:var(--edge)} .skills .bufs{right:134px}
-@media (min-height:401px){.pots{top:146px}}
-#app .pots canvas{left:-2px;top:-5px} .pots b{background:var(--dark);border:0;padding:0 3px;color:var(--cream)}
-.joy{border:0;background:url(../img/ui/joy.png) center/100% 100%;image-rendering:pixelated;opacity:.85} .joy i{border:0;background:url(../img/ui/knob.png) center/100% 100%;image-rendering:pixelated;opacity:1}
-.xp{height:18px;border:0;background:#2b1a10;box-shadow:inset 0 2px var(--dark),inset 0 4px #6b4222} .xp i{box-shadow:none;background:linear-gradient(#0000 4px,#b6e07a 4px 6px,#6fae45 6px 14px,#4a7f30 14px)} .xp::after{background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),var(--dark) calc(10% - 2px) 10%)} .xp span{line-height:20px;text-shadow:var(--edge)}
-.fps{bottom:20px;background:none;text-shadow:var(--edge)} .tip{background:#45301e;border:2px solid var(--dark);color:var(--cream)}
-#app .toast{padding:8px 32px} #app .drop{padding:4px 18px} #app .mtPop{left:max(8px,env(safe-area-inset-left));top:86px;padding:2px 12px} .mythDrop{outline:2px solid #ff4f7a}
+.sk span{font-size:10.5px;letter-spacing:-.5px;text-shadow:var(--edge)}
+#app .pots canvas{left:-1px;top:-4px} .pots b{background:var(--dark);border:0;padding:0 3px;color:var(--cream)}
+.joy{left:var(--rim);bottom:20px;border:0;background:url(../img/ui/joy.png) center/100% 100%;image-rendering:pixelated;opacity:.85} .joy i{border:0;background:url(../img/ui/knob.png) center/100% 100%;image-rendering:pixelated;opacity:1}
+.xp{height:12px;border:0;background:#2b1a10;box-shadow:inset 0 2px var(--dark)} .xp i{box-shadow:none;background:linear-gradient(#0000 2px,#b6e07a 2px 4px,#6fae45 4px 10px,#4a7f30 10px)} .xp::after{background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),var(--dark) calc(10% - 2px) 10%)} .xp span{font-size:10.5px;line-height:14.5px;text-shadow:var(--edge)}
+.fps{left:132px;bottom:14px;background:none;text-shadow:var(--edge)} .tip{background:#45301e;border:2px solid var(--dark);color:var(--cream)}
+#app .toast{top:76px;padding:1px 16px;font-size:13px;line-height:1.5} #app:has(.run:not([hidden])):has(.boss:not([hidden])) .toast{top:100px} #app:has(.drop:not([hidden])) .toast{top:84px} #app:has(.run:not([hidden])):has(.drop:not([hidden])) .toast{top:126px} #app#app#app .toast.over{top:34%;padding:8px 24px}   /* 사냥 중의 알림은 위쪽 가운데. 캐릭터를 가리지 않는다 */
+ #app .drop{padding:4px 18px} #app .mtPop{left:8px;top:80px;padding:2px 12px} .mythDrop{outline:2px solid #ff4f7a}
 .toast.over{z-index:4} #app .party button{padding:0;border-image-source:var(--hole)} #app .party button[aria-pressed="true"]{border-image-source:var(--btn)} .party i{width:32px} .party .pf{width:32px;height:32px}
 .dps div{background:#45301ee0} .dps i{background:#a06b3c}
 
@@ -98,6 +107,6 @@
 /* ----- 시작 화면 ----- */
 .start{background:url(../img/ui/wood.png) 0 0/192px 128px;image-rendering:pixelated} .start .card[aria-pressed="true"]{border-image-source:var(--sel)!important}
 #app .start .card{padding:4px} #app .start .jobs .card{padding:6px 0}
-@media (max-height:400px){.ups{gap:3px} #app .ups div{min-height:46px} .sheet .cHead{margin-bottom:3px;padding-bottom:3px} .pots{bottom:186px}}
+@media (max-height:400px){.ups{gap:3px} #app .ups div{min-height:46px} .sheet .cHead{margin-bottom:3px;padding-bottom:3px}}
 /* 등급, 속성 같은 자료의 색으로 쓰는 글자. 화면 코드는 style="--c:색"으로 적는다. 종이 위에서는 짙게 바뀐다 */
 #app [style^="--c"]{color:color-mix(in srgb,var(--c) var(--gm),var(--deep))}
