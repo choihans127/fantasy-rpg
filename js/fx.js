@@ -5,7 +5,11 @@ import { ramp } from './ramp.js';
 import fine from './fx-fine.js';
 import { dots } from './dots.js';
 import { Q } from './ground.js';
+import { fault } from './guard.js';
 let g = null;
+// 그림 하나가 잘못돼도 그것만 빠지고 화면은 이어진다. 한 번 실패한 것은 다시 그리지 않는다(반쯤 그려진 것이 깜박이지 않게)
+const broken = new Set();
+function safely(key, draw) { if (broken.has(key)) return; try { draw(); } catch (e) { broken.add(key); fault('효과 ' + key, e); } }
 const TAU = Math.PI * 2, memo = {}, INK = '#160f1e';
 export const tone = (col) => memo[col] ||= ramp(col).map(v => `rgb(${v.join()})`);
 const H = (v) => Math.round(v * 2) / 2, rnd = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -66,24 +70,24 @@ export function drawFx(ctx, f, part, x, y, unit) {
   const L = LOOK[f.look] || LOOK.burst, draw = f.cast ? part === 'up' && L.ready : f.drop ? L[part === 'up' ? 'drop' : 'mark'] : L[part]; if (!draw) return;
   // 많이 겹치면(또는 "가벼운 효과"면) 터진 뒤의 흔적만 빨리 흐르게 한다. 빠르기는 효과가 처음 보일 때 정해 도중에 바뀌지 않는다
   let t = f.a; if (!L.last && !f.cast && !f.drop && t > 0.3) { t = 0.3 + (t - 0.3) * (f.fast ||= light ? 2.2 : load > 16 ? 1.6 : load > 10 ? 1.3 : 1); if (t >= f.d) return; }
-  drawnNow++; if (!ctx) return; const e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, s: f.s || 1, q: f.q || 0, z: f.z || 9 };
+  drawnNow++; if (!ctx) return; const key = `${f.look} ${f.cast ? 'ready' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, s: f.s || 1, q: f.q || 0, z: f.z || 9 };
   e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
   if (part === 'dn' && ctx.paste) {
-    const s = sheetFor(f, f.drop ? 'mark' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; draw({ ...e, x: s.w / 2, y: s.h / 2 }); }
+    const s = sheetFor(f, f.drop ? 'mark' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
     ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
-  } else { g = ctx; draw(e); }
+  } else { g = ctx; safely(key, () => draw(e)); }
   ctx.globalAlpha = 1;
 }
 // 날아가는 것. look이 없으면 직업의 기본 공격
 export function drawShot(ctx, s, x, y, tx, ty, time) {
   g = ctx; const a = Math.atan2(ty - y, tx - x), c = tone(s.col);
-  (SHOTS[s.look] || SHOTS.base)({ x, y, a, c, time });
+  safely(`${s.look} shot`, () => (SHOTS[s.look] || SHOTS.base)({ x, y, a, c, time }));
   ctx.globalAlpha = 1;
 }
 // 두 곳을 잇는 효과: 번개, 영혼, 돌진 자국
 export function drawLink(ctx, f, x, y, x2, y2) {
   g = ctx; const k = f.a / f.d, c = tone(f.col);
-  (LINKS[f.look] || LINKS['연쇄번개'])({ x, y, x2, y2, k, c, a: f.a, q: f.q || 0 });
+  safely(`${f.look} link`, () => (LINKS[f.look] || LINKS['연쇄번개'])({ x, y, x2, y2, k, c, a: f.a, q: f.q || 0 }));
   ctx.globalAlpha = 1;
 }
 export function drawTrap(ctx, p, x, y, time) {
