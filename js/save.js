@@ -126,7 +126,7 @@ export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'aut
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */
-export const SLOT_MAX = 10;
+export const SLOT_MAX = 20;
 const NOW = 'fantasy-rpg-slot';
 export const keyOf = (i) => i ? `${KEY}-${i + 1}` : KEY;
 let slot = 0; try { slot = Math.min(SLOT_MAX - 1, Math.max(0, +localStorage.getItem(NOW) || 0)); } catch { /* 저장 불가 환경 */ }

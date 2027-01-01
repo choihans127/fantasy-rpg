@@ -84,12 +84,13 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
     const b = el('button', 'card' + (s ? '' : ' empty')); b.setAttribute('aria-pressed', i === now);
     if (s) {
       const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portraitOf(cv, s, 'full', lookOf(s.eq.weapon));
-      b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${j.name}</b><span>Lv.${s.lv}</span><small>전투력</small><span>${mightText(mightOf(s))}</span>${i === now ? '<em>플레이 중</em>' : ''}</div>`);
+      b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${j.name}</b><span>Lv.${s.lv}</span><span>${mightText(mightOf(s))}</span></div>`);
       b.onclick = done(i === now ? onClose : () => onPick(i));
     } else { b.innerHTML = '<i>+</i><small>새 캐릭터</small>'; b.onclick = done(() => onNew(i)); }
     box.append(b);
   });
-  $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
+  $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slotN').textContent = `${list.filter(Boolean).length}/${list.length}`; $('slots').hidden = false;
+  if (box.children[now]) box.scrollTop = box.children[now].offsetTop - box.offsetTop - (box.clientHeight - box.children[now].offsetHeight) / 2; else box.scrollTop = 0;   // 플레이 중인 캐릭터가 보이는 자리부터
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
 function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetRune(); resetCraft(); mt = null; resetGains(); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
