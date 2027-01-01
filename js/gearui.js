@@ -29,7 +29,8 @@ const setHtml = (it, full) => { if (!it.set) return ''; const S = SETS[it.set], 
 export const partLine = (id) => `<small class="part"><b style="--c:${SETS[id].col}">${PARTS[SETS[id].part].name}용</b> ${partJobs(SETS[id].part).join(', ')}</small>`;
 const traitHtml = (it) => traitText(it) ? `<small class="tr">${say(traitText(it))}</small>` : '';
 // 착용하면 달라지는 수치. [이름, 수치, 퍼센트로 적을지, 낮을수록 좋은지]
-const DIFF = [['공격력', 'atk'], ['방어력', 'def'], ['체력', 'hp'], ['마나', 'mp'], ['치명타', 'crit', 1], ['공격 간격', 'aspd', 2, 1], ['치명타 피해', 'cdmg', 1], ['스킬 피해', 'sdmg', 1], ['재사용 감소', 'cdr', 1], ['흡혈', 'ls', 1], ['마나 회복', 'mpr', 1], ['사거리', 'range', 3], ['골드', 'gold', 1], ['경험치', 'exp', 1]];
+const DIFF = [['공격력', 'atk'], ['방어력', 'def'], ['체력', 'hp'], ['마나', 'mp'], ['치명타', 'crit', 1], ['공격 간격', 'aspd', 2, 1], ['치명타 피해', 'cdmg', 1], ['스킬 피해', 'sdmg', 1], ['재사용 감소', 'cdr', 1], ['흡혈', 'ls', 1], ['마나 회복', 'mpr', 1], ['회피 확률', 'dodge', 1], ['초당 체력 회복', 'regen', 1], ['회복량', 'heal', 1], ['반격 피해', 'thorns', 1], ['가까운 적 피해', 'near', 1], ['먼 적 피해', 'far', 1], ['동료에게 가는 효과', 'aid', 1], ['도발 시간', 'hold', 1],
+  ['사거리', 'range', 3], ['골드', 'gold', 1], ['경험치', 'exp', 1]];   // 세트 효과까지, 장비로 달라질 수 있는 수치는 모두 적는다
 function diffHtml(it, now, place) {
   const to = preview({ gear: it, place });
   const l = DIFF.map(([n, k, u, low]) => {
