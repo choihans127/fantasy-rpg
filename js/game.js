@@ -886,7 +886,7 @@ export function update(dt) {
   G.shake = Math.max(0, G.shake - dt * 2.5);
   const due = G.timers.filter(x => (x.t -= dt) <= 0); G.timers = G.timers.filter(x => x.t > 0);
   { const w = G.mons; for (const x of due) if (G.mons === w) x.fn(); }   // 단계가 바뀌면 mons가 새 배열이 된다
-  for (const f of G.fx) f.a += dt; G.fx = G.fx.filter(f => f.a < f.d);
+  for (const f of G.fx) f.a += dt; G.fx = G.fx.filter(f => f.a < f.d || f.drop && (f.late = (f.late || 0) + dt) <= 0.02 && (f.a = f.d - 1e-4, true));   // 떨어지던 것은 맞는 그림이 나올 때까지 한 프레임 더 둬야 깜박이지 않는다
   if (h.dead && !G.party) { h.dead -= dt; if (h.dead <= 0) { h.dead = 0; h.hp = stat('hp'); h.mp = stat('mp'); Object.assign(h, G.world.start); loadStage(true); } return; }
   if (updateRun(dt)) return;
   each(() => heroTick(dt));

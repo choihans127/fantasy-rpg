@@ -51,7 +51,7 @@ export default {
           skills: [
             { name: '색 소용돌이', lv: 80, cd: 11, mp: 24, desc: '주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.1, pull: 3.8, mul: 2.9, slow: 3, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.7 }] },
             { name: '꽃비', lv: 88, cd: 12, mp: 30, desc: '범위에 {mul}% 피해가 {n}번 쏟아지고, 한 번마다 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.3, paint: 1 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ mul: 0.4 }, { slow: 2 }] },
-            { name: '오색 폭포', lv: 98, cd: 14, mp: 38, desc: '넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.6, paint: 3 }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
+            { name: '오색 주먹', lv: 98, cd: 14, mp: 38, desc: '물감 주먹이 하늘에서 내리꽂혀 넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.6, paint: 3 }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
           ],
           passives: [
             { name: '겹겹의 무늬', lv: 80, mods: [['paint', 'flat', 0.06]] },
@@ -63,7 +63,7 @@ export default {
           skills: [
             { name: '온누리 색실', lv: 120, cd: 11, mp: 34, desc: '주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.3, pull: 4.2, mul: 3.9, stun: 0.8, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { r: 0.3 }] },
             { name: '꽃보라', lv: 128, cd: 12, mp: 40, desc: '범위에 {mul}% 피해가 {n}번 휘몰아치고, 한 번마다 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.25, paint: 1 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { dot: 0.4, dotT: 4 }] },
-            { name: '하늘 채색', lv: 140, cd: 14, mp: 50, desc: '넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 6.0, paint: 3 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
+            { name: '하늘 채색', lv: 140, cd: 14, mp: 50, desc: '온갖 색이 섞인 커다란 주먹이 떨어져 넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 6.0, paint: 3 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
           ],
           passives: [
             { name: '마르지 않는 팔레트', lv: 120, mods: [['paint', 'flat', 0.06], ['mpr', 'pct', 0.04]] },
@@ -146,7 +146,7 @@ export default {
     '겹쳐 바르기': ['#4a2a4a', ['splat', '#ff8a6a'], ['drop', '#ffc83a', '#fff6c0']], 굳은살: ['#5a3a2a', ['fist'], ['up']], '색을 보는 눈': ['#2a3a5a', ['eye', '#4ac0e0']],
     '꽃물 뿌리기': ['#5a2440', ['splat', '#ff9ac0'], ['bloom', '#ff5a8a']], '색실 그물': ['#3a2450', ['net']], 만발: ['#2a4a34', ['flowers']],
     '오색 물감': ['#4a3a5a', ['tri'], ['up']], '빠른 붓질': ['#5a3a50', ['speed', '#ffb0d0'], ['brush', '#ff7aa8']], 꽃향기: ['#3a4a5a', ['wind', '#ffd0e0'], ['bloom', '#ff7aa8', '#ffe07a', 14, 13, 3]],
-    '색 소용돌이': ['#4a2a10', ['swirl', '#ffa03a'], ['splat', '#ff5a7a']], 꽃비: ['#34406a', ['rain', '#ffb0d0'], ['bloom', '#ff8ab0', '#fff6c0', 12, 14, 3]], '오색 폭포': ['#1c3a5a', ['beam', '#3ab8e8'], ['drop', '#ff5a7a', '#ffb0c0']],
+    '색 소용돌이': ['#4a2a10', ['swirl', '#ffa03a'], ['splat', '#ff5a7a']], 꽃비: ['#34406a', ['rain', '#ffb0d0'], ['bloom', '#ff8ab0', '#fff6c0', 12, 14, 3]], '오색 주먹': ['#1c3a5a', ['beam', '#3ab8e8'], ['drop', '#ff5a7a', '#ffb0c0']],
     '겹겹의 무늬': ['#4a2a5a', ['ring', '#ffc83a'], ['bloom', '#ff7aa8']], '선명한 색': ['#5a4024', ['palette'], ['up']], '이어지는 색': ['#4a3a14', ['cycle', '#ffa03a'], ['brush', '#ff7aa8']],
     '온누리 색실': ['#3a1c5a', ['orb', '#4a9ae0'], ['net', '#e07aff', '#ffc83a']], 꽃보라: ['#4a2450', ['wind', '#ffc0e0'], ['flowers', '#ff7aa8', '#e07aff', '#ffffff']], '하늘 채색': ['#2a4a8a', ['dome', '#ffc83a'], ['brush', '#e07aff']],
     '마르지 않는 팔레트': ['#4a2a4a', ['halo'], ['palette', '#e0b880']], '무지개 옷자락': ['#3a3a6a', ['dome', '#ff7aa8'], ['robe', '#e0a0ff', '#ffffff']], '끝없는 그림': ['#3a2a5a', ['cycle', '#e07aff'], ['palette']],
