@@ -7,7 +7,8 @@ import { power, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, 
 import { ask } from './ask.js';
 import { save } from './save.js';
 import { gearIcon } from './icons.js';
-import { raid, raise, canRaise } from './raid.js';
+import { raid, raise, canRaise, melt, meltOf } from './raid.js';
+import { toast } from './ui.js';
 import { powBox, powWin, powTag } from './powui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -39,6 +40,9 @@ const SURE = 2;   // 이 등급(Epic)부터는 팔기 전에 묻는다
 function sell(it) {
   if (it.g < SURE) return sellItem(it);
   ask('장비를 팔까요?', `${GRADES[it.g].name} ${it.name}\n${num(sellPrice(it))} G를 받습니다. 되돌릴 수 없습니다.`, '팔기', () => sellItem(it), true);
+}
+function meltAsk(it) {   // 세트 장비를 레이드 조각으로
+  ask('세트 장비를 분해할까요?', `${GRADES[it.g].name} ${it.name}\n레이드 조각 ${meltOf(it)}개를 받습니다. 되돌릴 수 없습니다.`, '분해', () => { const n = melt(it); if (n) toast(`레이드 조각 ${n}개를 받았습니다\n모은 조각 ${raid.frag}개`, 1.8); gearPane(); }, true);
 }
 let sel = 'weapon', all = true;   // 고른 장비 칸, 가방을 모두 볼지 고른 칸의 부위만 볼지
 function card(it, cmp = '') {
@@ -92,7 +96,7 @@ function drawWin() {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
     if (same.length > 1) for (const p of same) { const b = btn(p.name, () => { sel = p.id; drawWin(); }); b.setAttribute('aria-pressed', p.id === sel); pick.append(b); }
     cols.append(col('고른 장비', card(it, diffHtml(it, preview(), sel))), col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다'), ...(same.length > 1 ? [pick] : [])));
-    foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn('잠김') : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), lockBtn(it));
+    foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn(it.set ? '잠김 · 풀면 분해 가능' : '잠김') : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), ...(it.set && !it.lock ? [btn(`분해 (조각 ${meltOf(it)}개)`, () => meltAsk(it))] : []), lockBtn(it));
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
     cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox(), ...(sel === 'weapon' ? [powBox(openPow)] : [])));

@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText } from './data.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -319,11 +319,24 @@ function initPoints() {
   $('ptNo').onclick = () => { draft = {}; charPane(); };
   $('ptOk').onclick = () => { const d = draft; draft = {}; for (const k in d) allocate(k, d[k]); charPane(); };
 }
+/* 능력치 창에 보이는 수치. [이름, 값(능력치 모음 s), 적는 법, 보일 조건]. derive()에 능력치를 더하면 여기에도 더한다 */
+const pct = (v) => +(v * 100).toFixed(1) + '%', dec = (t) => (v) => +v.toFixed(2) + t, per = (v) => '초당 ' + (+v.toFixed(1)).toLocaleString(), at = (k) => (s) => s[k];
+const inRune = (k) => () => runesOf(G.cls).some(id => RUNES[id].mods?.some(m => m[0] === k));   // 이 직업의 각인석에 있는 것만
+const STATS = [
+  ['공격', [['공격력', at('atk'), num], ['치명타 확률', at('crit'), pct], ['치명타 피해', at('cdmg'), pct], ['공격 간격', at('aspd'), dec('초')], ['사거리', at('range'), dec('칸')], ['스킬 피해', at('sdmg'), pct], ['재사용 시간 감소', at('cdr'), pct], ['연계 피해', at('link'), pct], ['지속 피해', at('dotUp'), pct], ['기본 공격 독', at('venom'), pct], ['반격 피해', at('thorns'), pct],
+    ['보스 피해', at('giant'), pct, inRune('giant')], ['스킬 연발', at('echo'), pct, inRune('echo')], ['처치 폭발', at('blast'), pct, inRune('blast')], ['남는 연타', at('keep'), pct, inRune('keep')], ['색 터짐 피해', at('paint'), pct, () => paintOf(G.cls, G.job)], ['연주 효과', at('song'), pct, () => allSkills(G.cls, G.job, G.tier).some(x => x.fx?.song)]]],
+  ['생존 · 보조', [['체력', at('hp'), num], ['방어력', at('def'), num], ['회피 확률', at('dodge'), pct], ['체력 회복', (s) => s.hp * s.regen, per], ['흡혈', at('ls'), pct], ['처치 시 체력', at('killHp'), pct], ['회복량', at('heal'), pct], ['되살아남', at('revive'), pct, inRune('revive')], ['마나', at('mp'), num], ['마나 회복', (s) => s.mp * s.mpr * manaOf(G.cls).rate, per], ['처치 시 마나', at('killMp'), pct], ['이동 속도', at('spd'), dec('칸')], ['골드 획득', at('gold'), pct], ['경험치 획득', at('exp'), pct]]],
+];
 function charPane() {
   const c = CLASSES[G.cls], n = used(), attr = { ...G.attr }; for (const k in draft) attr[k] += draft[k];
-  const pow = might(), plus = might({ attr }) - pow, now = preview(), to = preview({ attr }), row = (k, v, s, f = num, sc = 1) => { const d = s ? to[s] - now[s] : 0; return `<div><span>${k}</span><b>${v}${Math.abs(d) * sc >= 0.5 ? `<i>${d > 0 ? '+' : '−'}${f(Math.abs(d))}</i>` : ''}</b></div>`; }, pct = (v) => +(v * 100).toFixed(1) + '%';
-  $('stats').innerHTML = row('직업', jobInfo().name) + row('레벨', G.lv) + `<div class="mtRow"><span>전투력</span><b>${num(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${num(Math.abs(plus))}</i>` : ''}</b></div>` + row(say('공격력'), num(stat('atk')), 'atk') + row('방어력', num(stat('def')), 'def') + row('체력', num(stat('hp')), 'hp') + row('마나', num(stat('mp')), 'mp')
-    + row('치명타', Math.round(stat('crit') * 100) + '%', 'crit', pct, 1000) + row('공격 간격', stat('aspd').toFixed(2) + '초', 'aspd', (v) => v.toFixed(2), 100) + row('골드', num(G.gold) + ' G') + row('최고 기록', stageLabel(G.best));
+  const pow = might(), plus = might({ attr }) - pow, now = preview(), to = preview({ attr }), cur = {}; for (const k in now) cur[k] = stat(k);
+  const row = ([name, get, f, when]) => {
+    const v = get(cur); if (when && !v && !when()) return '';
+    const d = n ? get(to) - get(now) : 0, t = d && f(Math.abs(d)).replace(/초당 |초/g, '');
+    return `<div${v ? '' : ' class="zero"'}><span>${say(name)}</span><b>${f(v)}${parseFloat(t) ? `<i>${d > 0 ? '+' : '−'}${t}</i>` : ''}</b></div>`;
+  };
+  $('stats').innerHTML = `<div class="mtRow"><span>${jobInfo().name} Lv.${G.lv}</span><span>전투력</span><b>${num(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${num(Math.abs(plus))}</i>` : ''}</b></div>`
+    + STATS.map(([t, l]) => `<section><h4>${t}</h4>${l.map(row).join('')}</section>`).join('') + `<div><span>골드</span><b>${num(G.gold)} G</b></div><div><span>최고 기록</span><b>${stageLabel(G.best)}</b></div>`;
   $('ptsLabel').textContent = `능력치 · 남은 포인트 ${G.pts - n}`; $('rec').hidden = n > 0; $('rec').disabled = !G.pts; $('ptNo').hidden = $('ptOk').hidden = !n;
   for (const d of $('ups').children) {
     const k = d.dataset.k, v = draft[k] || 0, [minus, plus] = d.querySelectorAll('button');

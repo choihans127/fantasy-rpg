@@ -85,7 +85,7 @@ export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, ge
   const h = G.hero, was = [G.attr, h.mods];
   G.attr = attr; h.mods = h.mods.filter(m => m.src !== 'buff' && m.src !== 'scr' && !(gear && m.src === 'eq'));
   if (gear) { const eq = { ...G.eq, [place]: gear }; for (const p of PLACES) h.mods.push(...itemMods(eq[p.id], 'eq', G.enh[p.id])); h.mods.push(...setMods(eq, 'eq')); }
-  const r = {}; for (const k of ['atk', 'def', 'hp', 'mp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'ls', 'mpr', 'range', 'gold', 'exp', 'dodge', 'paint', ...Object.keys(MIGHT.out), ...Object.keys(MIGHT.live)]) r[k] = stat(k);
+  const r = {}; for (const k in derive(G.cls, G.lv, G.attr, G.job, G.tier)) r[k] = stat(k);
   [G.attr, h.mods] = was; return r;
 }
 // 전투력: 능력치, 장비와 칸 강화, 세트, 스킬, 연구, 속성 힘, 페어리를 모두 합친다. o는 preview와 같다. 잠깐 걸린 강화 효과와 지금 있는 지역은 빼서 어디서나 값이 같다
