@@ -1,7 +1,7 @@
 import { G, newResets, weakHere, start, update, offlineReward, stopBack, unstick } from './game.js';
 import { run, onFault } from './guard.js';
 import { initRender, resize, render } from './render.js';
-import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, RUNES, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
+import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
 import { startScreen, slotScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
 import { gainItem, gainText } from './gains.js';
 import { initTrial, trialEvent } from './trialui.js';
@@ -98,7 +98,7 @@ function told(e, all) {
   if (e.type === 'clear' && !all.some(x => x.type === 'region')) news(e.hunt ? '보스 처치!' : '단계 돌파!', '', 1.2);
   if (e.type === 'drop') { gainItem(e.item, e.note, e.worn); save(G); }
   if (e.type === 'boss') bossIn(e.big);
-  if (e.type === 'rune') { gainText('각인석', e.ids.map(id => RUNES[id].name).join(' · ')); save(G); }
+  if (e.type === 'rune') { gainText('각인석', e.ids.map(id => runeOf(id, G.job).name).join(' · ')); save(G); }
   trialEvent(e); questEvent(e);
   if (e.type === 'jobReady') toast((all.some(x => x.type === 'trialOpen') ? '무한의 탑이 열렸습니다\n' : '') + `${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === FORK ? '길을 고르세요' : '전직하세요'}`, 4);
   if (e.type === 'job') toast(`${ro(e.name)} 전직했습니다`, 3);

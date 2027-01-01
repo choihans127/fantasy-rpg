@@ -1,5 +1,5 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, RUNES, runeKey, slotsFor } from './data.js';
+import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, runeOf, runeKey, slotsFor } from './data.js';
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
@@ -76,12 +76,12 @@ const MIGRATE = {
   22: (s) => ({ ...s, v: 23, rift: newRift() }),
   // 23 → 24: 각인석을 직업 계열마다 따로 둔다. 모은 돌의 레벨과 수를 그대로 계열의 돌로 바꾸고 끼운 칸과 스킬 칸도 채워 둔다(rune.js의 convert). 바뀐 돌은 한 번씩 다른 돌과 맞바꿀 수 있다. runeNew: 시작할 때 알리고 저장하지 않는다
   23: (s) => {
-    const r = { ...s, v: 24, rune: structuredClone(s.rune) }, map = convert(r), key = (id) => id?.startsWith('x:') ? map[id.slice(2)] && RUNES[map[id.slice(2)]].skill ? runeKey(map[id.slice(2)]) : null : id;
+    const r = { ...s, v: 24, rune: structuredClone(s.rune) }, map = convert(r), key = (id) => id?.startsWith('x:') ? map[id.slice(2)] && runeOf(map[id.slice(2)]).skill ? runeKey(map[id.slice(2)]) : null : id;
     const fits = (k, i) => { const [a, z] = slotsFor(k); return i >= a && i < z; }, own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]).reverse(), was = s.bar.map((id, i) => id?.startsWith('x:') ? i : -1);
-    r.bar = s.bar.map((id, i) => { const k = key(id); return k && k !== id && !fits(RUNES[k.slice(2)].skill, i) ? null : k; });
-    const worn = () => r.rune.on.find(id => id && RUNES[id].skill && !r.bar.includes(runeKey(id)));
-    for (const i of was) if (i >= 0 && !r.bar[i]) { const id = r.rune.on.find(id => id && RUNES[id].skill && !r.bar.includes(runeKey(id)) && fits(RUNES[id].skill, i)); r.bar[i] = id ? runeKey(id) : own.find(k => fits(k, i) && !r.bar.includes(k.id))?.id || null; }
-    for (let id; (id = worn());) { const i = r.bar.findIndex((v, i) => !v && fits(RUNES[id].skill, i)); if (i < 0) break; r.bar[i] = runeKey(id); }
+    r.bar = s.bar.map((id, i) => { const k = key(id); return k && k !== id && !fits(runeOf(k.slice(2)).skill, i) ? null : k; });
+    const worn = () => r.rune.on.find(id => id && runeOf(id).skill && !r.bar.includes(runeKey(id)));
+    for (const i of was) if (i >= 0 && !r.bar[i]) { const id = r.rune.on.find(id => id && runeOf(id).skill && !r.bar.includes(runeKey(id)) && fits(runeOf(id).skill, i)); r.bar[i] = id ? runeKey(id) : own.find(k => fits(k, i) && !r.bar.includes(k.id))?.id || null; }
+    for (let id; (id = worn());) { const i = r.bar.findIndex((v, i) => !v && fits(runeOf(id).skill, i)); if (i < 0) break; r.bar[i] = runeKey(id); }
     r.mute = (s.mute || []).map(key).filter(Boolean); if (r.rune.swap.length) r.runeNew = true; return r;
   },
   // 24 → 25: 연계는 앞 스킬만 칸에 있으면 저절로 이어진다. 칸에 있던 뒤쪽 연계 스킬의 자리를, 배우고도 못 올린 공격 스킬로 바꿔 준다(높은 차수부터. 더 없으면 그대로 둔다)

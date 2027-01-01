@@ -1,6 +1,6 @@
 // "도전" 탭의 시공의 틈 화면, 전투 화면의 틈 단추, 결과 알림. 규칙은 js/rift.js
 import { G, backRun } from './game.js';
-import { RIFT, RUNES, ELEMENTS, MONSTERS, riftLv } from './data.js';
+import { RIFT, runeOf, ELEMENTS, MONSTERS, riftLv } from './data.js';
 import { riftNow, riftOf, riftOpen, riftDone, riftWay, riftStep, riftReward, riftHave, riftUse, riftStuck, canForce, startRift } from './rift.js';
 import { last } from './auto.js';
 import { gotText } from './trialui.js';
@@ -15,7 +15,7 @@ const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLoca
 const node = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const two = (n) => String(n).padStart(2, '0'), clock = (t) => { const d = new Date(t); return `${two(d.getHours())}:${two(d.getMinutes())}`; }, mmss = (s) => `${s / 60 | 0}:${two(s % 60)}`;
 // 뽑힌 각인석을 이름마다 묶는다
-export const runeNames = (l) => { const n = {}; for (const id of l) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, k]) => RUNES[id].name + (k > 1 ? ` ${k}개` : '')).join(', '); };
+export const runeNames = (l) => { const n = {}; for (const id of l) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, k]) => runeOf(id, G.job).name + (k > 1 ? ` ${k}개` : '')).join(', '); };
 export const riftPrize = (r) => `각인석 ${r.n ? `<b>${r.n}개</b> · ${pc(r.luck)}% 확률로 1개 더` : `${pc(r.luck)}% 확률로 1개`}`;
 
 export function initRift() { const go = () => openTab('Trial', 'Rift'); $('riftBtn').onclick = go; $('cv').onclick = (e) => { const r = $('cv').getBoundingClientRect(); if (hitRift(e.clientX - r.left, e.clientY - r.top)) go(); }; }   // 사냥터에 보이는 틈을 눌러도 열린다
