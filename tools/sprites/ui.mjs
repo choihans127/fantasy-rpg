@@ -71,6 +71,7 @@ const ICONS = {
   grow: '.....kk.....|....kNNk....|...kNNNnk...|..kNNNNnnk..|.kNNNNNnnnk.|kkkkNNnnkkkk|...kNNnnk...|...kNNnnk...|...kkkkkk...|...kNNnnk...|...kkkkkk...|............',
   skill: '............|.kkkkk.kkkkk|kuUUUUkUUUuk|kuUwwUkUwwuk|kuUUUUkUUUuk|kuUwwUkUwwuk|kuUUUUkUUUuk|kuUwwUkUwwuk|kuUUUUkUUUuk|kuuuuukuuuuk|.kkkkkkkkkk.|............',
   trial: 'kkk......kkk|kSSk....kSSk|kSsSk..kSsSk|.kSsSkkSsSk.|..kSsSSsSk..|...kSssSk...|...kSssSk...|.kkSsSSsSkk.|.kgkSkkSkgk.|.kbgk..kgbk.|kbkkk..kkkbk|kk........kk',
+  craft: '....kkkkkk..|...kSSSSsk..|...kSssssk..|....kkBkk...|.....kBk....|kkkkkkkkkkkk|kSSSSSSSSSsk|.kkSSSSSskk.|...kSSssk...|..kkSsskk...|.kSSssssssk.|.kkkkkkkkkk.',
   quest: '.kkkkkkkkkk.|kwwwwwwwwwBk|kBwwwwwwwwkk|.kwrrrrrwwk.|.kwwwwwwwwk.|.kwrrrrwwwk.|.kwwwwwwwwk.|.kwrrrrrwwk.|.kwwwwwwwwk.|kkwwwwwwwwBk|kBBBBBBBBBBk|.kkkkkkkkkk.',
   shop: '...kkkkkk...|..kyyyyggk..|.kyywyyyggk.|kyywkkkkyggk|kyyykyyyyggk|kyyykkkyyggk|kyyyyyykyggk|kyyykkkkyggk|kyyyyyyyyggk|.kyyyyyyggk.|..kggggggk..|...kkkkkk...',
   set: '....kkkk....|.kk.kSSk.kk.|kSSkkSSkkSsk|kSSSSSSSSSsk|.kSSSkkSSsk.|kkSSk..kSskk|kSSSk..kSssk|.kSSSkkSssk.|kSSSSSSSsssk|kSskkSskkssk|.kk.kSsk.kk.|....kkkk....',

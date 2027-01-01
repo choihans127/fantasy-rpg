@@ -73,7 +73,7 @@
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabGrow" aria-pressed="true">성장</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabQuest" aria-pressed="false">임무</button><button id="tabShop" aria-pressed="false">상점</button><button id="tabSet" aria-pressed="false">설정</button></div><button class="menuX" id="menuX">닫기</button></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabGrow" aria-pressed="true">성장</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabCraft" aria-pressed="false">제작</button><button id="tabQuest" aria-pressed="false">임무</button><button id="tabShop" aria-pressed="false">상점</button><button id="tabSet" aria-pressed="false">설정</button></div><button class="menuX" id="menuX">닫기</button></div>
       <div class="pane" id="paneChar">
         <div class="segs" id="growSeg"><button data-v="Char">능력치</button><button data-v="Gear">장비</button><button data-v="Elem">속성</button><button data-v="Fairy">페어리</button><button data-v="Lab">연구소</button><button data-v="Codex">도감</button></div>
         <div class="cGrid">
@@ -103,6 +103,12 @@
         <div class="gView" id="tRush" hidden></div>
         <div class="gView" id="tRaid" hidden></div>
       </div>
+      <div class="pane" id="paneFuse" hidden><div class="segs" id="craftSeg"><button data-v="Fuse">장비 합성</button><button data-v="Forge">세트 만들기</button><button data-v="Raise">등급 올리기</button><button data-v="Melt">분해</button><button data-v="PowUp">권능석</button><button data-v="RuneUp">각인석</button></div><div class="gView" id="gFuse"></div></div>
+      <div class="pane" id="paneForge" hidden><div class="gView" id="gForge"></div></div>
+      <div class="pane" id="paneRaise" hidden><div class="gView" id="gRaise"></div></div>
+      <div class="pane" id="paneMelt" hidden><div class="gView" id="gMelt"></div></div>
+      <div class="pane" id="panePowUp" hidden><div class="gView" id="gPowUp"></div></div>
+      <div class="pane" id="paneRuneUp" hidden><div class="gView" id="gRuneUp"></div></div>
       <div class="pane" id="paneRune" hidden><div class="gView" id="gRune"></div></div>
       <div class="pane" id="paneElem" hidden><div class="gView" id="gElem"></div></div>
       <div class="pane" id="paneFairy" hidden><div class="gView" id="gFairy"></div></div>

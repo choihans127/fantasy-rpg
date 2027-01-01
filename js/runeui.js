@@ -1,9 +1,10 @@
 // "스킬 · 전직" 탭의 각인석 창. 왼쪽은 끼운 칸과 돌 목록, 오른쪽은 고른 돌의 설명. 규칙은 js/rune.js와 game.js의 wearRune, 수치는 data.js의 RUNE, 돌은 runes.js
 import { G, say, mpOf, skillOf, putSkill, wearRune, tradePlace, runeAct, runeMight, might } from './game.js';
 import { RUNE, runesOf, runeOf as faceOf, CLASSES, SLOTS, BUFFS, UP_AT, isBuff, runeKey, runeSkill, runeText, upText } from './data.js';
-import { runeSlots, runeLv, runeLeft, runeCost, raiseRune, grindRune, tradeRune } from './rune.js';
+import { runeSlots, runeLv, runeLeft, runeCost, raiseRune } from './rune.js';
 import { iconUrl } from './icons.js';
 import { ask } from './ask.js';
+import { openCraft } from './craftui.js';
 import { save } from './save.js';
 
 const num = (n) => Math.round(n).toLocaleString();
@@ -27,7 +28,7 @@ export function runePane(box) {
     const id = i < open ? on[i] : null, b = el('button', id ? 'own' : '', `<i>${id ? img(id) : ''}</i><span>${id ? `<b>${runeOf(id).name}</b><small>${runeLv(G, id)}레벨</small>${lost(id) ? '<small>칸에 없음</small>' : ''}` : i < open ? '<b>빈칸</b>' : `<small>레벨 ${lv}에 열림</small>`}</span>`);
     b.disabled = i >= open; b.setAttribute('aria-pressed', !!id && id === pick); b.onclick = () => { if (mode === 'slot') return wear(i); if (id) { pick = id; mode = msg = ''; redo(); } else if (runeLv(G, pick) && !on.includes(pick)) wear(i); }; row.append(b);
   });
-  L.append(el('div', 'spLeft', `<span>각인석 조각 <b>${G.rune.dust}</b></span><small>조각 ${RUNE.trade}개로 원하는 각인석 1개</small>`), row);
+  L.append(el('div', 'spLeft', `<span>각인석 조각 <b>${G.rune.dust}</b></span><small>제작 탭에서 조각 ${RUNE.trade}개로 원하는 각인석 1개</small>`), row);
   for (const [name, list] of [['각인 스킬', IDS.filter(id => runeOf(id).skill)], ['각인 효과', IDS.filter(id => !runeOf(id).skill)]]) {
     const grid = el('div', 'rnGrid');
     for (const id of list) {
@@ -58,10 +59,7 @@ export function runePane(box) {
     if (c !== null) row.append(btn(`강화 (${runeLeft(G, id)}/${c})`, runeLeft(G, id) >= c, () => act(() => runeAct(() => raiseRune(G, id)), `${v + 1}레벨이 되었습니다.`), 'rnUp'));
   } else D.append(el('p', 'rnMsg', msg || '아직 얻지 못했습니다.'));
   if (G.rune.swap.includes(id)) D.append(btn('다른 돌로 바꾸기 (한 번)', true, () => { mode = 'swap'; msg = ''; redo(); }));
-  const two = el('div', 'dBtns');
-  if (v < RUNE.max) two.append(btn(`조각으로<br>1개 얻기`, G.rune.dust >= RUNE.trade, () => act(() => runeAct(() => tradeRune(G, id)), '1개를 얻었습니다.')));
-  if (runeLeft(G, id)) two.append(btn('남는 돌을<br>조각으로', true, () => ask('남는 돌을 조각으로 바꿀까요?', `${R.name} 각인석의 남는 돌 ${runeLeft(G, id)}개가 조각 ${runeLeft(G, id)}개가 됩니다.\n지금 레벨은 그대로입니다. 되돌릴 수 없습니다.`, '바꾸기', () => act(() => grindRune(G, id) > 0, '조각으로 바꿨습니다.'))));
-  if (two.firstChild) D.append(two);
+  if (v < RUNE.max || runeLeft(G, id)) D.append(btn(v < RUNE.max && G.rune.dust >= RUNE.trade ? '조각으로 만들기 (가능)' : '조각으로 만들기', true, () => openCraft('RuneUp', id)));
   box.replaceChildren(wrap(L, D), el('p', 'tNote', `${G.job >= 0 ? `${CLASSES[G.cls].jobs[G.job].name}의 각인석입니다.` : `2차 전직을 하면 그 직업에 맞는 각인석으로 바뀝니다.`} 시공의 틈에서 주로 나오고, 지역 보스(${RUNE.boss.stage}단계부터)도 낮은 확률로 줍니다. 같은 돌을 모으면 강화할 수 있고, 언제든 바꿔 끼울 수 있습니다.`));
 }
 const wrap = (...x) => { const w = el('div', 'treeWrap'); w.append(...x); return w; };
