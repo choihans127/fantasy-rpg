@@ -1,7 +1,7 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
-import { PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
-import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, fxOf, setMods } from './items.js';
+import { PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
 import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance } from './rune.js';
@@ -11,7 +11,7 @@ import { FIELDS } from './save.js';
 import { makeWorld, blocked, clearLine, nextStep } from './world.js';
 
 export const G = {
-  cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 }, potT: 0,
+  cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0, dust: 0 }, potT: 0,
   job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~TIER_LV의 끝), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어지는 중인 연계들(없으면 null)
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   rst: { used: 0, seen: 0, attr: 0 },   // 스킬 초기화권, 능력치 초기화(0 아직, 1 알림, 2 씀)
@@ -267,7 +267,7 @@ let off = null;   // { l: [[칸, 장비]], hold: 참인 동안은 얻은 장비�
 function dress(fn) { const h = G.hero, hp = h.hp / stat('hp'), mp = h.mp / stat('mp'); fn(); applyGear(); h.hp = stat('hp') * hp; h.mp = stat('mp') * mp; emit('hud'); }
 export const wornCount = () => PLACES.filter(p => G.eq[p.id]).length;
 export const offItems = () => off ? off.l.filter(([p, it]) => G.inv.includes(it) && !G.eq[p]) : [];
-export function stripAll(hold = () => false) {   // 가방이 넘쳐도 팔지 않고 모두 담는다
+export function stripAll(hold = () => false) {   // 가방이 넘쳐도 분해하지 않고 모두 담는다
   if (G.party || !wornCount()) return 0; const l = PLACES.filter(p => G.eq[p.id]).map(p => [p.id, G.eq[p.id]]);
   dress(() => { for (const [p, it] of l) { G.eq[p] = null; G.inv.push(it); } }); off = { l, hold }; return l.length;
 }
@@ -282,40 +282,42 @@ export function enhance(place) {
   if (!canEnhance(place)) return false;
   keepPools(() => { G.bag.stone -= enhCost(place); G.enh[place]++; applyGear(); }); emit('hud'); return true;
 }
-// 저절로 팔거나 한꺼번에 팔아도 되는 장비. 잠근 것, 세트, Mythic은 안 된다
+// 저절로 분해하거나 한꺼번에 분해해도 되는 장비. 잠근 것, 세트, Mythic은 안 된다
 export const loose = (it) => !it.lock && !it.set && it.g < MYTHIC;
-// 가방에 넣기. 가득 차면 팔아도 되는 것 중 끼어도 전투력이 오르지 않는 것을, 등급이 낮고 약한 것부터 판다. 그런 것이 없으면 팔지 않고 칸을 넘겨 담는다.
+// 가방에 넣기. 가득 차면 분해해도 되는 것 중 끼어도 전투력이 오르지 않는 것을, 등급이 낮고 약한 것부터 분해한다. 그런 것이 없으면 분해하지 않고 칸을 넘겨 담는다.
 function stash(it) {
   G.inv.push(it); if (G.inv.length <= GEAR.bagMax) return null;
   const free = weakItems(MYTHIC); if (!free.length) return null;
-  const low = Math.min(...free.map(x => x.g)), worst = free.filter(x => x.g === low).map(x => [x, might({ gear: x, place: bestPlace(x) })]).reduce((a, b) => b[1] < a[1] ? b : a)[0]; sellItem(worst); return worst;
+  const low = Math.min(...free.map(x => x.g)), worst = free.filter(x => x.g === low).map(x => [x, might({ gear: x, place: bestPlace(x) })]).reduce((a, b) => b[1] < a[1] ? b : a)[0]; breakItem(worst); return worst;
 }
-// 더 좋은 장비 판매 잠금. 켜져 있으면 Legendary 이하 중 끼면 전투력이 오르는 것은 하나씩도 한꺼번에도 팔 수 없다(값은 js/gearui.js가 기기에 기억한다)
-export const sale = { keep: true };
-export const kept = (it, now) => sale.keep && it.g < MYTHIC && better(it, undefined, now);
-export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock || kept(it)) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
+// keep 더 좋은 장비 분해 잠금: 켜져 있으면 Legendary 이하 중 끼면 전투력이 오르는 것은 하나씩도 한꺼번에도 분해할 수 없다
+// auto 자동 분해: 사냥 중에 얻은 이 등급까지의 장비를 가방에 넣지 않고 바로 분해한다(-1은 끔). 두 값은 js/gearui.js가 기기에 기억한다
+export const scrap = { keep: true, auto: -1 };
+export const kept = (it, now) => scrap.keep && it.g < MYTHIC && better(it, undefined, now);
+export function addDust(n) { const B = G.bag, d = (B.dust || 0) + n; B.dust = d % DUST.per; B.stone = (B.stone || 0) + Math.floor(d / DUST.per); }   // 가루가 모이면 저절로 강화석이 된다
+export function breakItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock || it.set || kept(it)) return; G.inv.splice(i, 1); addDust(dustOf(it)); emit('hud'); }   // 세트 장비는 세트 관리에서 레이드 조각으로 분해한다(js/raid.js의 melt)
 export const weakItems = (g) => { const now = might(); return G.inv.filter(it => loose(it) && it.g <= g && !better(it, undefined, now)); };   // 끼어도 전투력이 오르지 않는, 등급 g 이하의 장비
-// 한꺼번에 팔 수 있는, 등급 g 이하의 장비. 잠금을 끄면 더 좋은 것도 들어가지만 "전체 해제"로 벗어 둔 것은 늘 뺀다
-export const bulkItems = (g) => { const o = offItems().map(x => x[1]); return (sale.keep ? weakItems(g) : G.inv.filter(it => loose(it) && it.g <= g)).filter(it => !o.includes(it)); };
-// 여러 개를 한꺼번에 판다. 그사이 착용했거나 잠근 것, 더 좋아진 것은 건너뛴다
-export function sellAll(l) {
+// 한꺼번에 분해할 수 있는, 등급 g 이하의 장비. 잠금을 끄면 더 좋은 것도 들어가지만 "전체 해제"로 벗어 둔 것은 늘 뺀다
+export const bulkItems = (g) => { const o = offItems().map(x => x[1]); return (scrap.keep ? weakItems(g) : G.inv.filter(it => loose(it) && it.g <= g)).filter(it => !o.includes(it)); };
+// 여러 개를 한꺼번에 분해한다. 그사이 착용했거나 잠근 것, 더 좋아진 것은 건너뛴다
+export function breakAll(l) {
   const now = might(), go = new Set(l.filter(it => loose(it) && G.inv.includes(it) && !kept(it, now)));
-  for (const it of go) G.gold += sellPrice(it); G.inv = G.inv.filter(it => !go.has(it)); emit('hud'); return go.size;
+  for (const it of go) addDust(dustOf(it)); G.inv = G.inv.filter(it => !go.has(it)); emit('hud'); return go.size;
 }
 export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
   if (it.g >= SET_GRADE) tally('legend');
-  const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length && !off?.hold() ? bestPlace(it, open) : null, was = might(), up = !!at && better(it, at, was), old = up ? G.eq[at] : null; let sold = null;   // 세트는 저절로 벗지 않는다
-  if (up) wear(it, at); else sold = stash(it);
+  const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length && !off?.hold() ? bestPlace(it, open) : null, was = might(), up = !!at && better(it, at, was), old = up ? G.eq[at] : null; let full = null, dust = 0;   // 세트는 저절로 벗지 않는다
+  if (up) wear(it, at); else if (it.g <= scrap.auto && loose(it) && !better(it, undefined, was)) addDust(dust = dustOf(it)); else full = stash(it);   // 자동 분해는 더 좋은 장비를 건드리지 않는다
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, g: it.g, a: 0, d: it.g > MYTHIC ? 4.5 : it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g >= MYTHIC) G.shake = 1;
-  emit('drop', { item: it, worn: up && { old, place: at, d: might() - was }, note: sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣음' });
+  emit('drop', { item: it, worn: up && { old, place: at, d: might() - was }, dust, note: dust ? `자동 분해 · 강화석 가루 ${dust}개` : full ? `가방이 가득 차 ${full.name} 분해` : '가방에 넣음' });
 }
 export function refit() { keepPools(applyGear); emit('hud'); }   // 낀 장비의 수치가 바뀌었을 때
 export function stow(it) { if (it.g >= SET_GRADE) tally('legend'); stash(it); emit('hud'); }   // 바로 끼지 않고 가방에 넣는다
-// 쉬는 캐릭터(저장 내용 s)의 가방에 넣는다. 가득 찼을 때 파는 규칙은 화면의 캐릭터와 같다
-export function stowFor(s, items) { withChar(s, () => { items.forEach(stash); s.inv = G.inv; s.gold = G.gold; }); }
+// 쉬는 캐릭터(저장 내용 s)의 가방에 넣는다. 가득 찼을 때 분해하는 규칙은 화면의 캐릭터와 같다
+export function stowFor(s, items) { withChar(s, () => { items.forEach(stash); s.inv = G.inv; }); }
 // 이미 잡은 지역 보스를 되풀이해서 잡는다. 단계는 올라가지 않는다.
 export function hunt(stage) { if (G.hero.dead || !isBossStage(stage) || stage >= G.best) return; G.run = null; G.hunt = true; G.push = true; G.stage = stage; loadStage(); }
 export function endHunt() { if (G.hero.dead) return; G.run = null; G.hunt = false; G.push = true; G.stage = G.best; loadStage(); }
@@ -357,7 +359,8 @@ function buffMods(src, name, vals, by) {
 // 주문서: 남은 시간(G.scr)이 쌓이고 저장된다. 스킬 강화와 달리 쓰러지거나 게임을 껐다 켜도 남는다
 function applyScr() { dropMods('scr'); for (const k in G.scr) if (G.scr[k] > 0) buffMods('scr', SHOP.use[k].name, SHOP.use[k].buff); }
 export const after = (sec, fn) => { const who = cur; G.timers.push({ t: sec, fn: () => as(who, fn) }); };   // 게임 시간으로 세는 예약. 단계가 바뀌면 사라진다
-function levelUps() { let n = 0; const was = canJob(), low = G.lv < TOWER.lv; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (low && G.lv >= TOWER.lv) emit('trialOpen'); if (!was && canJob()) emit('jobReady', { tier: G.tier + 1 }); return n; }
+// even: 경험치 행사의 배수가 곱해진 경험치인지. 행사 레벨을 넘는 순간 남은 경험치는 배수를 뺀 만큼만 다음 레벨로 넘어간다
+function levelUps(even = true) { let n = 0; const was = canJob(), low = G.lv < TOWER.lv; while (G.exp >= expNeed(G.lv)) { const k = expUp(G.lv); G.exp -= expNeed(G.lv); G.lv++; if (even && k > expUp(G.lv)) G.exp = Math.round(G.exp / k); G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (low && G.lv >= TOWER.lv) emit('trialOpen'); if (!was && canJob()) emit('jobReady', { tier: G.tier + 1 }); return n; }
 // 방어력 K만큼이면 피해가 절반. 방어를 아무리 쌓아도 0이 되지 않는다.
 const hitK = () => (30 + foeLv() * 2) * swell(foeAt()) / lift();   // 몬스터에게 맞을 때의 K. 방어력이 커지는 만큼 함께 커진다
 const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
@@ -714,7 +717,7 @@ function kill(m) {
   tally('kill'); if (m.boss) tally('boss');
   { const T = trait(), h = G.hero; if (T?.mark && m.mark > 0 && G.time >= h.giftAt && !h.dead) { h.giftAt = G.time + T.gap; h.stealth = Math.max(h.stealth, T.hide); } }
   const gold = Math.round(m.gold * (1 + stat('gold'))), exp = Math.round(m.exp * (1 + stat('exp')));
-  book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += gold; G.exp += exp * expUp(); if (earning()) { G.haul.gold += gold; G.haul.exp += exp; }
+  book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += gold; G.exp += exp * expUp(G.lv); if (earning()) { G.haul.gold += gold; G.haul.exp += exp; }
   if (!G.hero.dead) for (const k of ['hp', 'mp']) G.hero[k] = Math.min(stat(k), G.hero[k] + stat(k) * stat(k === 'hp' ? 'killHp' : 'killMp'));
   if (gold) dropGold(G.fx, m, gold);
   show('die', m); const pop = stat('blast'), at = { x: m.x, y: m.y }; if (pop > 0) after(0.08, () => { show('연쇄 폭발', at, { r: 1.8, col: '#ff9a4a' }); for (const q of around(at, 1.8)) hurt(q, pop, { proc: true }); });   // 각인 효과: 터진 것이 또 쓰러뜨리면 이어서 터진다
@@ -1061,7 +1064,7 @@ export function offlineReward(sec) {
   sec = Math.min(sec, AWAY.max); if (!(sec >= AWAY.min)) return null;
   const r = earnRate(), gold = Math.round(sec * r.gold * AWAY.share), exp = Math.round(sec * r.exp * AWAY.share), kills = sec / 6;   // kills: 도감과 업적에만 쓴다
   const l = monsOf(Math.max(1, G.stage)); if (l.map(k => count(k, Math.floor(kills * CODEX.away / l.length))).some(Boolean)) keepPools(applyLab);
-  G.gold += gold; G.exp += exp; if (levelUps() && !G.hero.dead) leveled(); total('kill', Math.round(kills * 0.5));   // 업적에만 센다. 일일 임무는 켜 두고 한다
+  G.gold += gold; G.exp += exp; if (levelUps(false) && !G.hero.dead) leveled(); total('kill', Math.round(kills * 0.5));   // 업적에만 센다. 일일 임무는 켜 두고 한다
   return { sec, gold, exp };
 }
 

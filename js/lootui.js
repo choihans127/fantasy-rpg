@@ -22,7 +22,7 @@ const btn = (html, fn, cls = '', on) => { const b = el('button', cls, html); b.d
 const pct = (p) => { const v = p * 100; return !v ? '0%' : `${+v.toFixed(v >= 10 ? 1 : v >= 0.1 ? 2 : 3)}%`; };
 const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32', '#544a78'];   // 등급마다 그림 바탕색(gearui.js와 같다)
 const sum = (w) => w.reduce((a, b) => a + b);
-const pay = (s, S) => `${num(s.gold * S.gold)} G · 경험치 ${num(s.exp * S.exp * expUp())}`;
+const pay = (s, S) => `${num(s.gold * S.gold)} G · 경험치 ${num(s.exp * S.exp * expUp(G.lv))}`;
 
 let at = 'Stage', val = {}, grade = -1, slot = 'weapon';   // 보고 있는 곳, 곳마다 고른 값, 고른 등급(-1이면 가장 잘 나오는 등급)과 부위
 // view(값)가 돌려주는 것: title, sub, prev·next(값, 없으면 null), tabs [[이름, 값, 골랐는지]], loot(장비 표), lines [[이름, 내용]], note

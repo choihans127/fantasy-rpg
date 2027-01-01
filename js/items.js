@@ -129,7 +129,7 @@ export function power(it) {
   if (isAcc(it.slot)) return (baseOf(it, 'hp') + baseOf(it, 'mp')) / 11 * (1 + 3 * o);   // 반지와 귀걸이는 옵션의 비중이 크다
   return (baseOf(it, 'atk') + baseOf(it, 'def') + (baseOf(it, 'hp') + baseOf(it, 'mp')) / 11) * (1 + o);
 }
-export const sellPrice = (it) => Math.round(GEAR.sell(it.lv) * GRADES[it.g].sell);
+export const dustOf = (it) => GRADES[it.g].dust;   // 분해하면 나오는 강화석 가루
 // 캐릭터가 손에 든 모습의 디자인 번호(tools/sprites/weapons.mjs의 DESIGNS). Normal은 레벨에 따라 낡은 것, 강철, 명품이고 Rare부터는 등급마다 하나씩
 export const lookOf = (it) => !it ? 0 : it.g > 0 ? it.g + 2 : it.lv < 8 ? 0 : it.lv < (it.wt ? 28 : 16) ? 1 : 2;
 const optOf = (s) => OPTS.find(o => o[0] === s) || ACC_OPTS.find(o => o[0] === s);
