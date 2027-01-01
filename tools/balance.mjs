@@ -132,7 +132,7 @@ import { LAB, FAIRY, fairyMul } from '../js/data.js';
 import { RUNES, runeSkill, CLASS_IDS as IDS, allSkills as skillsOf, isBuff, BUFF_SHORT, SHOP as STORE } from '../js/data.js';
 {
   const need = new Set(Object.values(STORE.use).filter(u => u.buff).map(u => u.name));
-  for (const c of IDS) for (const j of [0, 1]) for (const s of skillsOf(c, j, 4)) if (s.kind === 'a' && (isBuff(s) || s.fx.guard || (s.up || []).some(u => u.guard))) need.add(s.name);
+  for (const c of IDS) for (const j of [0, 1]) for (const s of skillsOf(c, j, TIER_LV.length - 1)) if (s.kind === 'a' && (isBuff(s) || s.fx.guard || (s.up || []).some(u => u.guard))) need.add(s.name);
   for (const id in RUNES) { const s = runeSkill(id); if (s && (isBuff(s) || s.up.some(u => u.guard))) need.add(s.name); }
   const names = [...need].map(n => BUFF_SHORT[n]), miss = [...need].filter(n => BUFF_SHORT[n]?.length !== 2), same = names.filter((n, i) => n && names.indexOf(n) !== i);
   if (miss.length || same.length) console.log(`!! 버프 두 글자 이름(BUFF_SHORT) 빠짐: ${miss.join(', ') || '없음'} / 겹침: ${same.join(', ') || '없음'}`); else console.log(`버프 두 글자 이름 ${need.size}개 확인`);

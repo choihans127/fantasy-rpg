@@ -12,7 +12,7 @@ const SET = (process.argv.find(x => x.startsWith('set=')) || '').slice(4), SETG 
 export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } = {}) {
   const c = D.CLASSES[cls], a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y); for (const k in c.rec) a[k] = Math.floor((lv - 1) * D.POINTS_PER_LV * c.rec[k] / sum);
   const tier = D.TIER_LV.filter(l => lv >= l).length - 1, sk = {}; let sp = lv + D.SP_JOB * tier;   // 처음부터 배운 스킬 하나까지 센 포인트
-  const all = D.allSkills(cls, job, tier).reverse(); for (const s of all) sk[s.id] = 1; sp -= all.length; for (const s of all) while (sp > 0 && sk[s.id] < 5) { sk[s.id]++; sp--; }
+  const all = D.allSkills(cls, job, tier).filter(s => s.lv <= lv).reverse(); for (const s of all) sk[s.id] = 1; sp -= all.length; for (const s of all) while (sp > 0 && sk[s.id] < 5) { sk[s.id]++; sp--; }
   const eq = I.newEq(), set = SET === 'fit' ? D.fitSet(cls, job) : D.SETS[SET] ? SET : ''; for (const p of D.PLACES) { eq[p.id] = I.makeItem(cls, p.slot, lv, set ? SETG : gr, lv, job); if (set) eq[p.id].set = set; } const e = I.newEnh(); for (const k in e) e[k] = Math.floor(D.ENH.cap(lv) * enh);
   // 이어지는 연계 스킬은 칸에 없어도 나가니 올리지 않는다
   const act = all.filter(s => s.kind === 'a'), fill = (l, n) => Array.from({ length: n }, (_, i) => l[i]?.id || null), bar = [...fill(act.filter(s => !D.isBuff(s) && !s.link), D.SLOTS), ...fill(act.filter(D.isBuff), D.BUFFS)];
