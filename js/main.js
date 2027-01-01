@@ -109,7 +109,7 @@ function told(e, all) {
 }
 document.addEventListener('visibilitychange', () => { if (running && document.hidden) keep(); });
 addEventListener('pagehide', () => { if (running && !document.hidden) keep(); });   // 이미 가려져 있었으면 그때 저장했다. 다시 저장하면 자리를 비운 시간이 사라진다
-// 던전·탑·레이드, 두목전은 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
+// 던전·탑·레이드, 보스전은 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
 initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 
 initFps(); onFault((msg) => news('오류를 건너뛰고 계속합니다', msg, 6));

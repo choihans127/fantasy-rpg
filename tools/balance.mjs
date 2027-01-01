@@ -34,7 +34,7 @@ for (const [id, c] of Object.entries(CLASSES)) for (const L of [10, 30]) {
   console.log(`${c.name} Lv.${L}`.padEnd(12), [0, ...GRADES.map((_, g) => baseOf(makeItem(id, 'weapon', L, g), 'atk'))].map(w => hits(w).padStart(5)).join(''));
 }
 console.log('\n한 마리당 나올 확률(%)');
-for (const [k, d] of Object.entries(DROPS)) { const t = d.weights.reduce((x, y) => x + y); console.log(k === 'mini' ? '두목  ' : '보스  ', d.weights.map((w, i) => `${GRADES[i].name} ${(w / t * d.chance * 100).toFixed(2)}`).join('  ')); }
+for (const [k, d] of Object.entries(DROPS)) { const t = d.weights.reduce((x, y) => x + y); console.log(k === 'mini' ? '보스      ' : '지역 보스 ', d.weights.map((w, i) => `${GRADES[i].name} ${(w / t * d.chance * 100).toFixed(2)}`).join('  ')); }
 
 // 무기 등급별 종합 공격 성능 (같은 레벨 Normal 무기 = 100). 추가 옵션과 특수 효과의 평균까지 넣는다.
 // 피해의 절반이 스킬에서 나오고, 번개는 평균 1.5명에게 맞는다고 본다. 흡혈과 서리는 공격 성능이 아니라 빠진다.
@@ -100,7 +100,7 @@ for (const s of [1, 4, 5, 9, 13, 17, 21]) { const lv = DUNGEON.lv + (s - 1) * DU
 // 무한의 탑: 층마다 몬스터 레벨, 사냥터 몬스터에 곱하는 배율, 처음 깰 때 보상 (내 레벨 = 몬스터 레벨일 때 레벨업 필요량의 %)
 import { TOWER, towerLv, towerPow, towerBoss, towerReward } from '../js/data.js';
 console.log('\n무한의 탑: 층 / 몬스터 레벨 / 체력 배율 / 공격 배율 / 골드 / 경험치(레벨업의 %)');
-for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  두목', '  지역 보스'][towerBoss(f)]}${r.mats ? `  강화석 ${r.mats.stone} · ${r.mats.g}등급 속성석 ${Object.values(r.mats.gem).reduce((a, b) => a + b)}` : ''}`); }
+for (const f of [1, 5, 10, 20, 30, 50, 75, 100]) { const lv = towerLv(f), r = towerReward(f, lv); console.log(`${String(f).padStart(4)}층  Lv.${lv}  ×${(TOWER.hp * towerPow(f)).toFixed(2)}  ×${(TOWER.atk * towerPow(f)).toFixed(2)}  ${r.gold} G  ${r.exp} (${(r.exp / expNeed(lv) * 100).toFixed(1)}%)${['', '  보스', '  지역 보스'][towerBoss(f)]}${r.mats ? `  강화석 ${r.mats.stone} · ${r.mats.g}등급 속성석 ${Object.values(r.mats.gem).reduce((a, b) => a + b)}` : ''}`); }
 // 보스 연속전: 한 주에 받는 양과 처음 달성할 때의 보상. 몇 명까지 잡는지는 node tools/rush.mjs
 import { RUSH, rushPow, rushWeekly, rushFirst } from '../js/data.js';
 console.log('\n보스 연속전: 내 레벨 / 매주 15명까지 잡았을 때 골드·강화석 / 처음 15명일 때 강화석');

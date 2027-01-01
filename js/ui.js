@@ -34,7 +34,7 @@ let shown = 'Char';    // 지금 보이는 창
 let tapped = false;   // 지금 창 안을 누른 일을 처리하는 중
 addEventListener('click', (e) => { if (e.target.closest?.('.sheet,.ask')) { tapped = true; setTimeout(() => { tapped = false; }); } }, true);
 /* ----- 소식: 위쪽 가운데에 한 번에 하나씩. 겹치면 앞의 것이 읽힐 만큼(SOON) 지난 뒤에 차례로 뜬다 ----- */
-// 얻은 것은 여기가 아니라 js/gains.js로 왼쪽 끝에, 두목이 나온 것은 bossIn으로 위쪽 이름판에 알린다
+// 얻은 것은 여기가 아니라 js/gains.js로 왼쪽 끝에, 보스가 나온 것은 bossIn으로 위쪽 이름판에 알린다
 const SOON = 1.6, LINE = 4;   // 뒤이은 소식이 있을 때 한 소식이 떠 있는 가장 짧은 시간(초), 기다리는 소식의 최대 수
 let toastT = 0, nextT = 0, freeAt = 0, queue = [];
 function put(m) {
@@ -172,7 +172,7 @@ export const closeMenu = () => { $('menu').hidden = true; };
 export function hud() {
   $('nm').textContent = `Lv.${G.lv} ${jobInfo().name}`; $('stage').textContent = G.run ? G.run.name : stageLabel(G.stage); $('gold').textContent = num(G.gold) + ' G';
   $('info').classList.toggle('lite', !!G.run); $('prog').textContent = G.run ? `몬스터 Lv.${G.run.lv}` : G.push ? `${G.hunt ? '보스 사냥' : '처치'} ${Math.min(G.kills, KILLS_PER_STAGE)}/${KILLS_PER_STAGE}` : '반복 사냥 중';
-  $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss;
+  $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '보스에게 도전'; $('boss').hidden = !G.boss;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); if (i >= SLOTS) { const off = !!s && G.mute.includes(s.id); b.hidden = !s; b.classList.toggle('off', off); if (s) b.setAttribute('aria-label', `${s.name} ${off ? '꺼짐' : '자동'}`); } b.classList.toggle('locked', !s); b.classList.toggle('follow', !!s?.link); b.classList.toggle('opens', opens(s)); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
   showMight(); portraitOf($('face'), G, 'face'); palFace();

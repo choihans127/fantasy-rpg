@@ -48,7 +48,7 @@ function tick(dt) {
    큰 기술 BIG(FAIRY.big.cd초마다), 둘째 기술 TWO(Epic부터, FAIRY.two.cd초마다), 필살기 ULT(Mythic, 큰 기술을 every번 쓸 때마다 이어서)
    속성마다 { ready 지금 쓰기 좋은지, cast }. 큰 기술은 쓰기 좋은 때를 late초까지만 기다린다. 전투 중이 아니면 쓰지 않는다
    b: 이 등급의 값, near: 가까운 순서의 적, k: 평소 공격 한 번의 배율, g: 등급, o: hurt에 넘길 값. up(g)이면 각성해서 b의 w로 시작하는 값까지 쓴다 */
-const pack = (near) => near.length > 1 || !!near[0]?.boss;   // 여럿이 있거나 두목과 싸울 때
+const pack = (near) => near.length > 1 || !!near[0]?.boss;   // 여럿이 있거나 보스와 싸울 때
 const hurtAlly = (k) => G.party ? G.party.some(p => !p.hero.dead && p.hero.hp < p.hero.max * k) : G.hero.hp < stat('hp') * k;
 const crowd = (near, r) => near.map(m => [around(m, r).length + (m.boss ? 3 : 0), m]).sort((a, b) => b[0] - a[0])[0][1];   // 가장 많이 맞힐 수 있는 곳
 const up = (g) => g >= FAIRY.at.wake, formOf = (g) => g >= MYTHIC ? 3 : up(g) ? 2 : 1;   // 큰 기술의 그림은 각성과 Mythic에서 한 단계씩 커진다. 그림에는 of로 넘긴다(js/fine/fairies.js)

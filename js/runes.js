@@ -17,7 +17,7 @@
 const EDGE = [['atk', 'pct', 0.14, 0.04], ['hp', 'pct', -0.1, 0]], GIANT = [['giant', 'flat', 0.12, 0.03]], ECHO = [['echo', 'flat', 0.12, 0.03]], BLAST = [['blast', 'flat', 0.8, 0.2]], REVIVE = [['revive', 'flat', 0.3, 0.1]];
 const FLOW = [['mp', 'pct', 0.1, 0.03], ['mpr', 'pct', 0.15, 0.05], ['cdr', 'flat', 0.04, 0.01]];
 const T = {
-  edge: '공격력 {0}% 증가. 대신 최대 체력 10% 감소', giant: '두목과 보스에게 주는 피해 {0}% 증가', echo: '공격 스킬을 쓰면 {0}% 확률로 바로 다시 쓸 수 있음', blast: '적을 쓰러뜨리면 터져서 주변에 {0}% 피해',
+  edge: '공격력 {0}% 증가. 대신 최대 체력 10% 감소', giant: '보스에게 주는 피해 {0}% 증가', echo: '공격 스킬을 쓰면 {0}% 확률로 바로 다시 쓸 수 있음', blast: '적을 쓰러뜨리면 터져서 주변에 {0}% 피해',
   revive: '쓰러질 피해를 받으면 버티고 최대 체력의 {0}%로 되살아남(120초마다)', flow: '최대 마나 {0}%, 마나 회복 {1}% 증가, 재사용 시간 {2}% 감소',
 };
 
@@ -35,7 +35,7 @@ const KITS = {
     cliff: { name: '방패 너머의 칼', role: '반격 · 방어', icon: ['#34405a', ['shield', '#6a7488', '#bcc8dc'], ['sword']], text: '반격의 힘이 {0}% 더 세지고, 방어력 {1}%, 스킬 피해 {2}% 증가', mods: [['trait', 'flat', 0.2, 0.06], ['def', 'pct', 0.1, 0.03], ['sdmg', 'flat', 0.06, 0.02]] },
     oath: { name: '강철 서약', role: '방어 대신 공격', icon: ['#3a4050', ['halo', '#c8d0e0'], ['shield', '#8a94a8', '#dfe8f4']],
       text: '방어력 {0}%, 최대 체력 {1}% 증가, 맞으면 공격력의 {2}%로 반격. 대신 공격력 8% 감소', mods: [['def', 'pct', 0.15, 0.04], ['hp', 'pct', 0.1, 0.03], ['thorns', 'flat', 0.2, 0.05], ['atk', 'pct', -0.08, 0]] },
-    giant: { name: '성문의 파수꾼', role: '보스 · 도발', icon: ['#3a3c4a', ['castle'], ['target']], text: '두목과 보스에게 주는 피해 {0}%, 도발 시간 {1}%, 방어력 {2}% 증가', mods: [['giant', 'flat', 0.1, 0.025], ['hold', 'flat', 0.2, 0.05], ['def', 'pct', 0.05, 0.02]] },
+    giant: { name: '성문의 파수꾼', role: '보스 · 도발', icon: ['#3a3c4a', ['castle'], ['target']], text: '보스에게 주는 피해 {0}%, 도발 시간 {1}%, 방어력 {2}% 증가', mods: [['giant', 'flat', 0.1, 0.025], ['hold', 'flat', 0.2, 0.05], ['def', 'pct', 0.05, 0.02]] },
     ember: { name: '꺼지지 않는 불씨', role: '생존', icon: ['#3a1810', ['halo', '#ffb45a'], ['flame']], text: T.revive, mods: REVIVE },
   },
 
@@ -51,7 +51,7 @@ const KITS = {
       skill: { cd: 24, mp: 16, pose: 'raise', desc: '심장이 들끓어 {dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 증가', fx: { type: 'buff', dur: 12, atk: 0.14, aspd: 0.1, blood: 0.1, bloodUp: 0.4, col: '#ff4a3a' }, up: [{ dur: 3 }, { ls: 0.03 }] } },
     cliff: { name: '벼랑 끝의 검', role: '공격 대신 체력', icon: ['#5a1c1c', ['crack', '#3a1414', '#ff7a5a'], ['sword']], text: T.edge, mods: EDGE },
     oath: { name: '피로 쓴 서약', role: '흡혈', icon: ['#4a1018', ['script'], ['drop', '#e0303a', '#ffb0b0']], text: '준 피해의 {0}%만큼 체력 회복, 적을 쓰러뜨리면 체력 {1}% 회복, 최대 체력 {2}% 증가', mods: [['ls', 'flat', 0.012, 0.003], ['killHp', 'flat', 0.01, 0.003], ['hp', 'pct', 0.05, 0.02]] },
-    giant: { name: '거인 사냥꾼', role: '보스 · 광기', icon: ['#4a2420', ['skull', '#d8cfb8', '#ff5a5a'], ['target']], text: '두목과 보스에게 주는 피해 {0}% 증가, 피의 광기로 커지는 피해가 {1}% 더 커짐', mods: [['giant', 'flat', 0.1, 0.025], ['trait', 'flat', 0.15, 0.05]] },
+    giant: { name: '거인 사냥꾼', role: '보스 · 광기', icon: ['#4a2420', ['skull', '#d8cfb8', '#ff5a5a'], ['target']], text: '보스에게 주는 피해 {0}% 증가, 피의 광기로 커지는 피해가 {1}% 더 커짐', mods: [['giant', 'flat', 0.1, 0.025], ['trait', 'flat', 0.15, 0.05]] },
     ember: { name: '죽음을 비웃는 자', role: '생존 · 공격', icon: ['#2c0c10', ['halo', '#ff5a4a'], ['skull', '#e8dcc0', '#ff3a3a']], text: '쓰러질 피해를 받으면 버티고 최대 체력의 {0}%로 되살아남(120초마다). 공격력 {1}% 증가', mods: [['revive', 'flat', 0.2, 0.05], ['atk', 'pct', 0.05, 0.02]] },
   },
 
@@ -62,7 +62,7 @@ const KITS = {
     heart: { name: '심장 겨누기', role: '강적 하나 · 표식', icon: ['#4a1430', ['stabheart'], ['stabber']],
       skill: { cd: 18, mp: 22, pose: 'point', desc: '칼 한 자루로 심장을 꿰뚫어 {mul}% 피해, 치명타 확률 {crit}% 증가. 다른 적의 표식까지 거두어, 표식 하나마다 피해가 {per}% 커진다', fx: { type: 'hit', mul: 20, crit: 0.25, per: 0.1, use: 1, col: '#ff6a8a' }, up: [{ vuln: 0.12, vulnT: 6 }, { crit: 0.2 }] } },
     snare: { name: '그림자 손아귀', role: '모아서 제압 · 은신', icon: ['#1c1430', ['darkhands']],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '그림자로 된 두 손이 적을 움켜 모아 {mul}% 피해, {stun}초 기절. {stealth}초 동안 그림자에 몸을 감춘다. 두목은 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, stealth: 1.5, col: '#8a5af0' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '그림자로 된 두 손이 적을 움켜 모아 {mul}% 피해, {stun}초 기절. {stealth}초 동안 그림자에 몸을 감춘다. 보스는 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, stealth: 1.5, col: '#8a5af0' }, up: [{ slow: 4 }, { stun: 1 }] } },
     mist: { name: '독안개 장막', role: '지속 피해 · 표식', icon: ['#1c3c1c', ['skullfog']],
       skill: { cd: 18, mp: 22, pose: 'raise', desc: '해골 모양의 독안개가 퍼져 {mul}% 피해, {dotT}초 동안 초당 {dot}%. 표식이 있는 적에게는 독이 {markDot}% 더 독하다', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 9, dot: 2.3, dotT: 6, markDot: 0.5, col: '#8ae05a' }, up: [{ dotT: 2 }, { slow: 4 }] } },
     grin: { name: '웃는 단검', role: '치명타 · 표식', icon: ['#3a1c3a', ['slash', '#ff9ad0'], ['dagger']], text: '치명타 확률 {0}% 증가, 표식이 있는 적에게 더 커지는 치명타 피해가 {1}% 더 커짐', mods: [['crit', 'flat', 0.06, 0.015], ['trait', 'flat', 0.5, 0.15]] },
@@ -78,7 +78,7 @@ const KITS = {
     heart: { name: '용 잡는 쇠뇌', role: '강적 하나 · 집중', icon: ['#4a3420', ['ballista']],
       skill: { cd: 18, mp: 22, pose: 'point', desc: '통나무만 한 화살로 적 하나를 꿰뚫어 {mul}% 피해, {stun}초 기절. 쌓인 집중을 모두 실어 하나마다 피해가 {per}% 커진다', fx: { type: 'hit', mul: 20, stun: 1, per: 0.06, use: 1, wait: 6, col: '#e8b868' }, up: [{ vuln: 0.12, vulnT: 6 }, { crit: 0.2 }] } },
     snare: { name: '거미줄 올가미', role: '모아서 제압 · 집중', icon: ['#3a3454', ['web'], ['spider']],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '커다란 거미가 내려와 거미줄로 적을 끌어모아 {mul}% 피해, {stun}초 기절. 노린 적에게 집중이 {fill}번 쌓인다. 두목은 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, fill: 5, col: '#d8d4f0' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '커다란 거미가 내려와 거미줄로 적을 끌어모아 {mul}% 피해, {stun}초 기절. 노린 적에게 집중이 {fill}번 쌓인다. 보스는 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, fill: 5, col: '#d8d4f0' }, up: [{ slow: 4 }, { stun: 1 }] } },
     mist: { name: '가시덤불 밭', role: '지속 피해 · 거리', icon: ['#24381c', ['briar']],
       skill: { cd: 18, mp: 22, pose: 'raise', desc: '꽃 핀 가시덤불이 발밑을 뒤덮어 {mul}% 피해, {dotT}초 동안 초당 {dot}%. {slow}초 동안 느려짐. 멀리서 쓸수록 {farUp}%까지 더 아프다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 8.5, dot: 2.2, dotT: 6, slow: 3, farUp: 0.3, col: '#9ac85a' }, up: [{ dotT: 2 }, { crit: 0.2 }] } },
     grin: { name: '매의 눈동자', role: '먼 적 · 집중', icon: ['#3a3c1c', ['target'], ['eye', '#ffd04a']], text: '먼 적에게 주는 피해 {0}% 증가, 거리와 집중으로 커지는 피해가 {1}% 더 커짐', mods: [['far', 'flat', 0.08, 0.025], ['trait', 'flat', 0.2, 0.06]] },
@@ -116,7 +116,7 @@ const KITS = {
     echo: { name: '정령왕의 인장', role: '정령', icon: ['#1c4a44', ['ring', '#8affd8'], ['crown']], text: '정령이 주는 피해 {0}%, 공격력 {1}% 증가', mods: [['pet', 'flat', 0.25, 0.08], ['atk', 'pct', 0.06, 0.02]] },
     stream: { name: '이슬 맺힌 잎', role: '마나 · 체력', icon: ['#1c4a3c', ['leaf'], ['drop', '#5ab4ff', '#e4f6ff']], text: '최대 마나 {0}%, 마나 회복 {1}%, 최대 체력 {2}% 증가, 재사용 시간 {3}% 감소', mods: [['mp', 'pct', 0.1, 0.03], ['mpr', 'pct', 0.15, 0.05], ['hp', 'pct', 0.06, 0.02], ['cdr', 'flat', 0.03, 0.01]] },
     glass: { name: '고목의 심장', role: '생존', icon: ['#3a2c1c', ['tree'], ['heart', '#8ae05a', '#e4ffc0']], text: T.revive, mods: REVIVE },
-    spark: { name: '사냥 나선 정령들', role: '보스 · 정령', icon: ['#24383a', ['claws'], ['antler']], text: '두목과 보스에게 주는 피해 {0}%, 정령이 주는 피해 {1}% 증가', mods: [['giant', 'flat', 0.08, 0.02], ['pet', 'flat', 0.15, 0.04]] },
+    spark: { name: '사냥 나선 정령들', role: '보스 · 정령', icon: ['#24383a', ['claws'], ['antler']], text: '보스에게 주는 피해 {0}%, 정령이 주는 피해 {1}% 증가', mods: [['giant', 'flat', 0.08, 0.02], ['pet', 'flat', 0.15, 0.04]] },
   },
 
   /* ----- 성직자: 사제 ----- */
@@ -145,7 +145,7 @@ const KITS = {
       skill: { cd: 20, mp: 22, pose: 'down', desc: '큰 종이 울려 대상 주변에 {mul}% 피해, {stun}초 기절. 심판의 빛이 {twice}%의 힘으로 한 번 더 떨어진다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, twice: 0.5, col: '#ffe08a' }, up: [{ slow: 4 }, { stun: 1 }] } },
     spring: { name: '빛의 성채', role: '보호막 · 심판', buff: '성채', icon: ['#4a5a8a', ['citadel']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 빛의 성을 세운다. 그동안 맞으면 심판의 빛이 두 배로 모인다', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, gain: 1, col: '#ffe8a8' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
-    seal: { name: '성전의 문장', role: '보스 · 심판', icon: ['#5a2424', ['target'], ['cross']], text: '두목과 보스에게 주는 피해 {0}%, 심판의 빛 피해 {1}% 증가', mods: [['giant', 'flat', 0.1, 0.025], ['trait', 'flat', 0.25, 0.08]] },
+    seal: { name: '성전의 문장', role: '보스 · 심판', icon: ['#5a2424', ['target'], ['cross']], text: '보스에게 주는 피해 {0}%, 심판의 빛 피해 {1}% 증가', mods: [['giant', 'flat', 0.1, 0.025], ['trait', 'flat', 0.25, 0.08]] },
     oath: { name: '순례자의 맹세', role: '방어 대신 공격', icon: ['#3a4050', ['halo', '#ffe88a'], ['shield', '#c8c0a8', '#ffffff']],
       text: '방어력 {0}%, 최대 체력 {1}% 증가. 대신 공격력 6% 감소', mods: [['def', 'pct', 0.15, 0.04], ['hp', 'pct', 0.1, 0.03], ['atk', 'pct', -0.06, 0]] },
     dawn: { name: '무릎 꿇지 않는 기사', role: '생존 · 방어', icon: ['#4a3c24', ['banner'], ['helmet']], text: '쓰러질 피해를 받으면 버티고 최대 체력의 {0}%로 되살아남(120초마다). 방어력 {1}% 증가', mods: [['revive', 'flat', 0.25, 0.08], ['def', 'pct', 0.06, 0.02]] },
@@ -191,13 +191,13 @@ const KITS = {
     dot: { name: '쏟아진 팔레트', role: '강적 하나 · 색', icon: ['#5a3a6a', ['splat', '#4ac0e0', '#c8f4ff'], ['palette']],
       skill: { cd: 18, mp: 22, pose: 'down', desc: '커다란 팔레트가 떨어져 {mul}% 피해. 적에게 쌓여 있던 색 하나마다 {per}% 더 아프고, 네 색이 한꺼번에 더 쌓인다', fx: { type: 'hit', mul: 22, paint: 4, per: 0.08, col: '#ffb04a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
     scroll: { name: '액자 속 세상', role: '모아서 제압 · 색', icon: ['#3a2c5a', ['frame']],
-      skill: { cd: 20, mp: 22, pose: 'spin', desc: '금빛 액자가 적을 그림 속으로 끌어모아 {mul}% 피해, {stun}초 기절. 갇힌 적에게 다음에 터지는 색이 {prime}% 더 세다. 두목은 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 12, stun: 2, paint: 2, prime: 0.6, col: '#ffd87a' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'spin', desc: '금빛 액자가 적을 그림 속으로 끌어모아 {mul}% 피해, {stun}초 기절. 갇힌 적에게 다음에 터지는 색이 {prime}% 더 세다. 보스는 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 12, stun: 2, paint: 2, prime: 0.6, col: '#ffd87a' }, up: [{ slow: 4 }, { stun: 1 }] } },
     screen: { name: '열두 폭 병풍', role: '보호막 · 색', buff: '병풍', icon: ['#5a3020', ['folding']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 병풍을 두른다. 그동안 나를 때린 적에게 색이 {gain}번 쌓인다', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, gain: 1, col: '#e0b878' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
     well: { name: '마르지 않는 물감통', role: '색 · 재사용', icon: ['#3a5a6a', ['cycle', '#ffd04a'], ['pot']], text: '색이 터지는 피해 {0}% 증가, 재사용 시간 {1}% 감소', mods: [['paint', 'flat', 0.4, 0.1], ['cdr', 'flat', 0.03, 0.01]] },
     spread: { name: '흩날리는 꽃가루', role: '먼 적', icon: ['#5a3a54', ['wind', '#ffd0e8'], ['flowers']], text: '먼 적에게 주는 피해 {0}%, 스킬 피해 {1}% 증가', mods: [['far', 'flat', 0.1, 0.03], ['sdmg', 'flat', 0.06, 0.02]] },
     again: { name: '덧그리기', role: '스킬 연발', icon: ['#3a5a4a', ['swirl', '#a8f0c8'], ['brush']], text: T.echo, mods: ECHO },
-    stamp: { name: '벽화의 꿈', role: '보스 · 색', icon: ['#4a3c5a', ['wall'], ['rainbow']], text: '두목과 보스에게 주는 피해 {0}%, 색이 터지는 피해 {1}% 증가', mods: [['giant', 'flat', 0.09, 0.025], ['paint', 'flat', 0.15, 0.05]] },
+    stamp: { name: '벽화의 꿈', role: '보스 · 색', icon: ['#4a3c5a', ['wall'], ['rainbow']], text: '보스에게 주는 피해 {0}%, 색이 터지는 피해 {1}% 증가', mods: [['giant', 'flat', 0.09, 0.025], ['paint', 'flat', 0.15, 0.05]] },
   },
 
   /* ----- 화공: 묵객 ----- */
@@ -207,7 +207,7 @@ const KITS = {
     dot: { name: '혼을 담은 한 점', role: '강적 하나 · 색', icon: ['#e8e0d0', ['splat', '#d8402a', '#ff8a6a'], ['brush']],
       skill: { cd: 18, mp: 22, pose: 'down', desc: '붓끝에 온 힘을 모아 {mul}% 피해. 색이 단번에 가득 차 곧바로 터지고, 그 피해가 {prime}% 더 세다', fx: { type: 'hit', mul: 23, paint: 4, pop: 1, prime: 0.5, col: '#ff6a4a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
     scroll: { name: '두루마리 감옥', role: '모아서 제압 · 먹 짐승', icon: ['#4a3a24', ['scroll']],
-      skill: { cd: 20, mp: 22, pose: 'spin', desc: '펼친 두루마리가 적을 끌어모아 {mul}% 피해, {stun}초 기절. 먹으로 그린 짐승들이 {stay}초 더 머문다. 두목은 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, paint: 2, stay: 4, col: '#e8d8b0' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'spin', desc: '펼친 두루마리가 적을 끌어모아 {mul}% 피해, {stun}초 기절. 먹으로 그린 짐승들이 {stay}초 더 머문다. 보스는 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, paint: 2, stay: 4, col: '#e8d8b0' }, up: [{ slow: 4 }, { stun: 1 }] } },
     screen: { name: '먹구름 도포', role: '보호막 · 색', buff: '도포', icon: ['#c8c0b0', ['cloudrobe']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 먹구름을 걸친다. 그동안 가까운 적에게 1초마다 색이 {ooze}번 스민다', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, ooze: 1, col: '#8a90b8' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
     well: { name: '깊은 먹샘', role: '색 · 마나', icon: ['#2c2a3c', ['cycle', '#a8a0d0'], ['inkstone']], text: '색이 터지는 피해 {0}%, 최대 마나 {1}% 증가', mods: [['paint', 'flat', 0.45, 0.12], ['mp', 'pct', 0.1, 0.03]] },
