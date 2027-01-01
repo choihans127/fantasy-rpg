@@ -8,7 +8,7 @@ import { draw, lookKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { drawFx, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
-import { MYTHIC, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
+import { MYTHIC, DIVINE, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
 import { brush } from './clock.js';
 
@@ -44,6 +44,28 @@ function mythOrbs(x, y, t, front) {   // 몸 뒤쪽과 앞쪽으로 나눠 그�
     ctx.globalAlpha = 1 - j * 0.24; ctx.fillStyle = j ? MC[i] : MC[3]; const s = j ? 1 : 2; ctx.fillRect(Math.round(x + Math.cos(a) * 12), Math.round(y - 10 + Math.sin(a) * 5 + Math.sin(t * 2 + i) * 2), s, s);
   }
   if (front) for (let i = 0; i < 9; i++) { const k = (t * 0.7 + i * 0.37) % 1; ctx.globalAlpha = 1 - k; ctx.fillStyle = MC[i % 3]; ctx.fillRect(Math.round(x + Math.sin(i * 7.3) * 10 + Math.sin(t * 3 + i) * 1.5), Math.round(y - k * 30), 1, k < 0.5 ? 2 : 1); }
+  ctx.globalAlpha = 1;
+}
+
+/* Divine 전용 이펙트: 진주빛 바탕에 무지갯빛이 천천히 흐른다. 여섯 꽃잎 문양, 등 뒤의 빛 고리, 떠오르는 빛 결정, 꼬리를 끄는 구슬.
+   색은 한 번만 만들어 둔다. tone(k): k가 1 늘면 무지개를 한 바퀴 돈다 */
+const RB = Array.from({ length: 36 }, (_, i) => `hsl(${i * 10} 92% 76%)`), PEARL = '#fbf7ff', tone = (k) => RB[Math.floor((k % 1 + 1) % 1 * 36)];
+const gem = (x, y, r, col) => { x = Math.round(x); y = Math.round(y); ctx.fillStyle = col; for (let j = -r; j <= r; j++) ctx.fillRect(x - r + Math.abs(j), y + j, (r - Math.abs(j)) * 2 + 1, 1); };   // 마름모
+function divGround(x, y, t) {
+  for (const [r, sp, n] of [[18, 0.5, 48], [12, -0.8, 30]]) for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + t * sp; ctx.globalAlpha = i % 2 ? 0.95 : 0.6; ctx.fillStyle = i % 4 ? tone(i / n + t * 0.12) : PEARL; ctx.fillRect(Math.round((x + Math.cos(a) * r) * 2) / 2, Math.round((y + Math.sin(a) * r / 2) * 2) / 2, 1, 1); }
+  ctx.globalAlpha = 0.8; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.2832, r = 9 + 6 * Math.abs(Math.cos(a * 3 + t * 0.4)); ctx.fillStyle = tone(i / 48 - t * 0.12); ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r / 2), 1, 1); }   // 꽃잎
+  for (let i = 0; i < 6; i++) { const a = i * 1.0472 + t * 0.5; ctx.globalAlpha = 1; gem(x + Math.cos(a) * 18, y + Math.sin(a) * 9, 1, i % 2 ? PEARL : tone(i / 6 + t * 0.12)); }
+  const g = ctx.createRadialGradient(x, y - 10, 1, x, y - 10, 20); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, tone(t * 0.08)); g.addColorStop(1, '#ffffff00');
+  ctx.globalAlpha = 0.34 + 0.08 * Math.sin(t * 2.2); ctx.fillStyle = g; ctx.fillRect(x - 21, y - 31, 42, 42);
+  for (let i = 0; i < 40; i++) { const a = i / 40 * 6.2832; ctx.globalAlpha = 0.9; ctx.fillStyle = i % 5 ? tone(i / 40 + t * 0.15) : PEARL; ctx.fillRect(Math.round((x + Math.cos(a) * 11) * 2) / 2, Math.round((y - 15 + Math.sin(a) * 11) * 2) / 2, 1, 1); }   // 등 뒤의 고리
+  ctx.globalAlpha = 1;
+}
+function divOrbs(x, y, t, front) {
+  for (let i = 0; i < 4; i++) for (let j = 7; j >= 0; j--) {
+    const a = t * 2.4 + i * 1.5708 - j * 0.13; if ((Math.sin(a) > 0) !== front) continue;
+    const X = x + Math.cos(a) * 14, Y = y - 11 + Math.sin(a) * 5 + Math.sin(a * 2 + i) * 3; ctx.globalAlpha = 1 - j * 0.12; if (j) { ctx.fillStyle = tone(i / 4 + j * 0.06 + t * 0.12); ctx.fillRect(Math.round(X), Math.round(Y), 1, 1); } else gem(X, Y, 1, PEARL);
+  }
+  if (front) for (let i = 0; i < 12; i++) { const k = (t * 0.35 + i * 0.381) % 1, X = x + Math.sin(i * 7.3) * 14 + Math.sin(t * 1.6 + i) * 2, Y = y + 2 - k * 36; ctx.globalAlpha = Math.min(1, k * 6) * (1 - k); i % 3 ? (ctx.fillStyle = tone(i / 12 + t * 0.12), ctx.fillRect(Math.round(X), Math.round(Y), 1, 2)) : gem(X, Y, 1, PEARL); }
   ctx.globalAlpha = 1;
 }
 
@@ -100,8 +122,8 @@ export function render() {
     const [x, y] = P(h.x, h.y), lunge = h.swing > 0 ? (h.flip ? -2 : 2) : 0;
     shadow(x, y, 10);
     if (G.party) { ctx.strokeStyle = C === G ? '#ffd36a' : '#ffffff55'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); }   // 지금 조작하는 캐릭터는 금빛 고리
-    const myth = Object.values(C.eq).some(e => e && e.g === MYTHIC);
-    if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
+    const top = Math.max(0, ...Object.values(C.eq).map(e => e ? e.g : 0)), div = top >= DIVINE, myth = top === MYTHIC;
+    if (div) { divGround(x, y, G.time); divOrbs(x, y, G.time, false); } else if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
     if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
     if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
     { const p = giftPips(C); if (p) auraHits(ctx, x, y, p.n, p.max, G.time, p.col); }   // 쌓인 특성
@@ -113,7 +135,7 @@ export function render() {
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'up');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'up');
-    if (myth) mythOrbs(x, y, G.time, true);
+    if (div) divOrbs(x, y, G.time, true); else if (myth) mythOrbs(x, y, G.time, true);
     if (G.party) { ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - 7), Math.round(y - 32), 14, 2); ctx.fillStyle = '#7ccf5a'; ctx.fillRect(Math.round(x - 7), Math.round(y - 32), Math.max(0, Math.round(14 * h.hp / (h.max || 1))), 2); }
     } });
     const pal = h.pal; if (pal && C.fairy.own[pal.id]) {   // 페어리: 등급이 높을수록 둘레에 빛 조각이 많다
@@ -136,16 +158,17 @@ export function render() {
   { const T = !h.dead && titleOf(G); if (T) { inked = true; const [x, y] = P(h.x, h.y), q = SC * DPR; tx.globalAlpha = h.stealth > 0 ? 0.5 : 1; drawPlate(tx, T.name, T.g, x * q, (y - (G.party ? 34 : 29)) * q, DPR, G.time); tx.globalAlpha = 1; } }   // 칭호. 함께 싸울 때는 조작하는 캐릭터만 보여 위험 표시를 가리지 않는다
   for (const f of G.fx) {
     const k = f.a / f.d;
-    if (f.t === 'beam') {   // 드롭 빛기둥. 등급 색으로, Mythic은 더 굵고 오래 간다
-      const [x, y] = P(h.x, h.y), o = Math.min(1, k * 8) * (k > 0.7 ? (1 - k) / 0.3 : 1), w0 = (f.myth ? 13 : 5) + Math.sin(f.a * 18) * 1.5;
-      for (const [w1, al, col] of [[w0 * 2, 0.22, f.col], [w0, 0.45, f.myth ? MC[1] : f.col], [w0 * 0.35, 0.95, '#fff']]) { ctx.globalAlpha = al * o; ctx.fillStyle = col; ctx.fillRect(Math.round(x - w1 / 2), 0, Math.max(1, Math.round(w1)), Math.max(0, Math.round(y))); }
-      if (f.myth) for (let i = 0; i < 16; i++) { const a = i * 0.393 + f.a, r = (f.a * 40 + i * 9) % 60; ctx.globalAlpha = o * (1 - r / 60); ctx.fillStyle = MC[i % 4]; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r / 2), 2, 2); }
+    if (f.t === 'beam') {   // 드롭 빛기둥. 등급 색으로, Mythic은 더 굵고 오래 가고 Divine은 무지갯빛이 흐른다
+      const div = f.g >= DIVINE, myth = f.g >= MYTHIC, [x, y] = P(h.x, h.y), o = Math.min(1, k * 8) * (k > 0.7 ? (1 - k) / 0.3 : 1), w0 = (div ? 17 : myth ? 13 : 5) + Math.sin(f.a * 18) * 1.5;
+      for (const [w1, al, col] of [[w0 * 2, 0.22, div ? tone(f.a * 0.3) : f.col], [w0, 0.45, div ? tone(f.a * 0.3 + 0.35) : myth ? MC[1] : f.col], [w0 * 0.35, 0.95, '#fff']]) { ctx.globalAlpha = al * o; ctx.fillStyle = col; ctx.fillRect(Math.round(x - w1 / 2), 0, Math.max(1, Math.round(w1)), Math.max(0, Math.round(y))); }
+      if (div) for (let i = 0; i < 10; i++) { const X = x + (i - 4.5) * 3.4; ctx.globalAlpha = o * 0.5; ctx.fillStyle = tone(i / 10 + f.a * 0.3); ctx.fillRect(Math.round(X), 0, 1, Math.max(0, Math.round(y))); }   // 무지개 빛줄기
+      if (myth) for (let i = 0; i < (div ? 28 : 16); i++) { const a = i * (div ? 0.2244 : 0.393) + f.a, r = (f.a * 40 + i * 9) % (div ? 90 : 60); ctx.globalAlpha = o * (1 - r / (div ? 90 : 60)); ctx.fillStyle = div ? (i % 4 ? tone(i / 28 + f.a * 0.2) : PEARL) : MC[i % 4]; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r / 2), 2, 2); }
       ctx.globalAlpha = 1;
     }
-    if (f.t === 'mythHit') {   // Mythic 무기 타격: 교차하는 빛줄기와 흩어지는 조각
-      const [x, y] = P(f.x, f.y, f.z); ctx.globalAlpha = 1 - k;
-      for (let i = 0; i < 2; i++) { const a = f.rot + i * 1.4, l = 7 + k * 11, dx = Math.cos(a) * l, dy = Math.sin(a) * l * 0.7; ctx.strokeStyle = MC[i]; ctx.lineWidth = 3 * (1 - k) + 0.5; ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy); ctx.stroke(); }
-      for (let i = 0; i < 6; i++) { const a = f.rot + i * 1.047, r = 4 + k * 16; ctx.fillStyle = MC[i % 4]; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.7), 2, 2); }
+    if (f.t === 'mythHit') {   // Mythic 무기 타격: 교차하는 빛줄기와 흩어지는 조각. Divine은 세 줄기와 무지개 조각
+      const div = f.g >= DIVINE, [x, y] = P(f.x, f.y, f.z); ctx.globalAlpha = 1 - k;
+      for (let i = 0; i < (div ? 3 : 2); i++) { const a = f.rot + i * (div ? 1.047 : 1.4), l = 7 + k * 11, dx = Math.cos(a) * l, dy = Math.sin(a) * l * 0.7; ctx.strokeStyle = div ? tone(f.rot + i / 3) : MC[i]; ctx.lineWidth = 3 * (1 - k) + 0.5; ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy); ctx.stroke(); }
+      for (let i = 0; i < (div ? 10 : 6); i++) { const a = f.rot + i * (div ? 0.6283 : 1.047), r = 4 + k * (div ? 20 : 16); ctx.fillStyle = div ? (i % 3 ? tone(i / 10) : PEARL) : MC[i % 4]; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.7), 2, 2); }
       ctx.globalAlpha = 1;
     }
     if (f.t === 'txt') {

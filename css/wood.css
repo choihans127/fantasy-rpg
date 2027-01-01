@@ -87,7 +87,7 @@
 .xp{height:12px;border:0;background:#2b1a10;box-shadow:inset 0 2px var(--dark)} .xp i{box-shadow:none;background:linear-gradient(#0000 2px,#b6e07a 2px 4px,#6fae45 4px 10px,#4a7f30 10px)} .xp::after{background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),var(--dark) calc(10% - 2px) 10%)} .xp span{font-size:10.5px;line-height:14.5px;text-shadow:var(--edge)}
 .fps{left:132px;bottom:14px;background:none;text-shadow:var(--edge)} .tip{background:#45301e;border:2px solid var(--dark);color:var(--cream)}
 #app .toast{top:62px;padding:1px 16px;font-size:13px;line-height:1.5} #app:has(.aim:not([hidden])) .toast{top:86px} #app .toast.line{border-image:none;padding:0;font-size:17px;color:var(--cream);text-shadow:var(--edge)} .toast.line small{margin-left:7px;font-size:12.5px;color:var(--dim)} #app#app#app .toast.over{top:34%;padding:8px 24px}   /* 사냥 중의 알림은 위쪽 가운데. 캐릭터를 가리지 않는다 */
-#app .mtPop{left:8px;top:80px;padding:2px 12px} .mythDrop{outline:2px solid #ff4f7a}
+#app .mtPop{left:8px;top:80px;padding:2px 12px} .mythDrop{outline:2px solid #ff4f7a} .divDrop{outline:2px solid #e8dcff}
 .toast.over{z-index:4} #app .party button{padding:0;border-image-source:var(--hole)} #app .party button[aria-pressed="true"]{border-image-source:var(--btn)} .party i{width:32px} .party .pf{width:32px;height:32px}
 .dps div{background:#45301ee0} .dps i{background:#a06b3c}
 
@@ -113,7 +113,9 @@
 .chips span,.rushRow span{background:var(--row);border-color:var(--rule)}
 #app .lGrades button b{color:color-mix(in srgb,var(--g) var(--gm),var(--deep))}
 .sheet button.danger,.sheet .list div.shop button.danger:not(:disabled){color:var(--bad)}
-.mythCard{box-shadow:inset 0 0 0 2px #c2336466} .sheet .myth,.ask .myth{background-image:linear-gradient(90deg,#b81f4c,#a8590f,#b8401c,#b81f4c)}
+.mythCard{box-shadow:inset 0 0 0 2px #c2336466} .divCard{box-shadow:inset 0 0 0 2px #8f78cc,inset 0 0 0 4px #ffffffb0}
+.sheet .div,.ask .div{background-image:linear-gradient(90deg,#6a3aa0,#a02c70,#8a5208,#1f6e42,#1c5a94,#6a3aa0)}
+.sheet .myth,.ask .myth{background-image:linear-gradient(90deg,#b81f4c,#a8590f,#b8401c,#b81f4c)}
 
 #app .useRow .gb{gap:3px} #app .useRow .gb button{padding:0 2px;font-size:12px} #app .robe button{padding:0;font-size:11px;letter-spacing:-.3px} #paneSet{padding-top:6px}
 
@@ -130,3 +132,6 @@
 .setFx{font-size:11.5px;line-height:1.3} #app .setFx li{gap:4px} #app .setFx li b{min-width:28px;font-size:11.5px;line-height:1.3}
 #app .gWinIn .enh{gap:4px;padding:2px 6px 3px} #app .gWinIn .bulk{gap:6px} .gWinIn .powCard{gap:5px} .powCard small{line-height:1.35}
 #app .gWinIn .powGrid{padding-right:8px}   /* 여섯 줄이 다 들어오게 칸을 조금 작게 */
+/* Mythic과 Divine의 흐르는 글자색. 위의 글자색 규칙들이 글자를 덮지 않게 한다 */
+#app#app .gn:is(.myth,.div){color:transparent}
+.sheet .divCard .sp{color:#5a3a9c} #app .gWinIn .divCard{gap:2px;line-height:1.3} #app .lootIn .lGrades:has(:nth-child(7)){grid-template-columns:repeat(7,1fr)}
