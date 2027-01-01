@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, LV_GAP, gapOf, derive, traitOf, byDefOf, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, RUNES, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
+import { NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, LV_GAP, gapOf, derive, traitOf, byDefOf, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -201,13 +201,13 @@ export const runeAct = (fn) => { const r = fn(); if (r) reruned(); return r; }; 
 export function wearRune(id, i) {
   if (G.party || !(i < runeSlots(G)) || (id && !runeLv(G, id))) return false; const on = G.rune.on, at = id ? on.indexOf(id) : -1; if (at === i) return false;
   if (at >= 0) on[at] = on[i]; on[i] = id;
-  if (id && RUNES[id].skill && at < 0) { applySkills(); G.mute = G.mute.filter(x => x !== runeKey(id)); const gone = G.bar.findIndex((v, k) => v && !skillMap[v] && slotsFor(skillMap[runeKey(id)])[0] <= k && k < slotsFor(skillMap[runeKey(id)])[1]); if (gone >= 0) G.bar[gone] = runeKey(id); else equip(runeKey(id)); }   // 빠지는 각인 스킬이 있으면 그 자리를 물려받는다
+  if (id && runeOf(id, G.job).skill && at < 0) { applySkills(); G.mute = G.mute.filter(x => x !== runeKey(id)); const gone = G.bar.findIndex((v, k) => v && !skillMap[v] && slotsFor(skillMap[runeKey(id)])[0] <= k && k < slotsFor(skillMap[runeKey(id)])[1]); if (gone >= 0) G.bar[gone] = runeKey(id); else equip(runeKey(id)); }   // 빠지는 각인 스킬이 있으면 그 자리를 물려받는다
   reruned(); return true;
 }
 // 예전 돌에서 바뀐 돌 a를 b와 맞바꾼다(돌마다 한 번). 끼고 있었으면 스킬 칸도 b가 물려받는다
 export function tradePlace(a, b) {
   if (G.party || !swapRune(G, a, b)) return false; applySkills(); const at = G.bar.indexOf(runeKey(a)), k = runeKey(b);
-  if (G.rune.on.includes(b) && RUNES[b].skill && !G.bar.includes(k)) { const [x, z] = slotsFor(skillMap[k]); if (at >= x && at < z && !skillMap[runeKey(a)]) G.bar[at] = k; else equip(k); }
+  if (G.rune.on.includes(b) && runeOf(b, G.job).skill && !G.bar.includes(k)) { const [x, z] = slotsFor(skillMap[k]); if (at >= x && at < z && !skillMap[runeKey(a)]) G.bar[at] = k; else equip(k); }
   reruned(); return true;
 }
 export function runeMight(on) { const was = G.rune.on; G.rune.on = on; applySkills(); try { return might(); } finally { G.rune.on = was; applySkills(); } }   // 이렇게 끼면 전투력이 얼마인지

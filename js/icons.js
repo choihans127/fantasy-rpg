@@ -176,7 +176,7 @@ const ICONS = {
 };
 for (const J of JOBS) { Object.assign(ICONS, J.icons); Object.assign(G, J.glyphs); }   // 나중에 더한 직업(js/jobs/)
 for (const H of HIGH) { Object.assign(ICONS, H.icons); Object.assign(G, H.glyphs); }   // 5차부터의 전직(js/high/)
-for (const R of Object.values(RUNES)) ICONS[R.name] = R.icon;   // 각인석
+for (const R of Object.values(RUNES).flatMap(R => R.of)) ICONS[R.name] = R.icon;   // 각인석
 export const hasIcon = (name) => !!(given[name] || ICONS[name]);
 function build(name) { return render(ICONS[name] || ['#3b3350', ['star']]); }
 function render([bg, ...parts]) {

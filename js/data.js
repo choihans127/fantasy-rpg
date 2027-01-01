@@ -489,7 +489,7 @@ export const BUFF_SHORT = {
   전투함성: '함성', '숨 고르기': '호흡', '수호의 방패': '방패', '무쇠 파동': '무쇠', '무너지는 성벽': '성벽', 광폭화: '광폭', 은신: '은신',
   '마력 보호막': '마력', '불의 정령': '불꽃', '물의 정령': '물결', '바람의 정령': '바람', '땅의 정령': '바위', 치유: '치유', 축복: '축복', '수련의 기도': '기도', '빛의 장막': '장막',
   ...Object.assign({}, ...HIGH.map(H => H.buffs)),
-  ...Object.fromEntries(Object.values(RUNES).filter(R => R.buff).map(R => [R.name, R.buff])),   // 각인 스킬
+  ...Object.fromEntries(Object.values(RUNES).flatMap(R => R.of).filter(R => R.buff).map(R => [R.name, R.buff])),   // 각인 스킬
 };
 export const buffName = (name) => BUFF_SHORT[name] || name.slice(0, 2);
 export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 6칸은 버프)
@@ -1450,7 +1450,7 @@ const FIT_JOB = { warrior: 1 };   // 2차 전직 전에 입는 갈래의 옷. �
 export const fitJob = (s) => `${s.cls}:${s.job >= 0 ? s.job : FIT_JOB[s.cls] || 0}`;
 
 /* ===== 각인석 =====
-   끼우면 스킬이나 특별한 효과가 생기는 돌. 직업 계열마다 8종이 따로 있고 캐릭터마다 모은다. 돌의 자료는 js/runes.js, 규칙은 js/rune.js */
+   끼우면 스킬이나 특별한 효과가 생기는 돌. 직업 계열마다 8자리를 캐릭터마다 모으고, 같은 자리라도 2차 갈래마다 다른 돌이 된다. 돌의 자료는 js/runes.js, 규칙은 js/rune.js */
 export const RUNE = {
   at: [50, 70, 90, 110],           // 칸이 하나씩 열리는 레벨
   max: 5, need: (lv) => lv,        // 레벨 상한, lv에서 다음 레벨로 올릴 때 드는 같은 돌의 수(끝까지 모두 11개)
@@ -1459,9 +1459,10 @@ export const RUNE = {
   boss: { stage: 50, chance: 0.03, gap: 20 },   // 지역 보스: 이 단계부터, 내 레벨보다 gap 넘게 낮지 않으면 이 확률로 하나
 };
 export { RUNES };
+export const runeOf = (id, job) => RUNES[id].of[job === 1 ? 1 : 0];   // 이 갈래에게 이 돌이 무엇인지. 2차 전직 전(-1)에는 첫째 갈래의 것
 export const runesOf = (cls) => Object.keys(RUNES).filter(id => RUNES[id].cls === cls);   // 이 계열이 모으고 낄 수 있는 각인석
 export const newRune = () => ({ own: {}, on: RUNE.at.map(() => null), dust: 0, seen: 0, swap: [] });   // own: id → [레벨, 남는 돌], on: 칸마다 낀 id, dust: 조각, seen: 조각을 준 칸 수, swap: 모든 직업이 같은 돌을 쓰던 때의 돌에서 바뀌어, 한 번 다른 돌과 맞바꿀 수 있는 것
 export const runeKey = (id) => 'x:' + id;   // 각인 스킬의 스킬 id
-export const runeSkill = (id, lv = 1) => RUNES[id].skill && { ...RUNES[id].skill, name: RUNES[id].name, id: runeKey(id), kind: 'a', rune: id, rank: lv, prev: null };
-export const runeMods = (id, lv) => (RUNES[id].mods || []).map(([stat, kind, v, up]) => ({ stat, kind, value: Math.round((v + up * (lv - 1)) * 1000) / 1000 }));
-export const runeText = (id, lv) => { const s = runeSkill(id, lv), m = runeMods(id, lv); return s ? describe(s, lv) : RUNES[id].text.replace(/\{(\d)\}/g, (_, i) => Math.abs(Math.round(m[i].value * 1000) / 10)); };
+export const runeSkill = (id, job, lv = 1) => runeOf(id, job).skill && { ...runeOf(id, job).skill, name: runeOf(id, job).name, id: runeKey(id), kind: 'a', rune: id, rank: lv, prev: null };
+export const runeMods = (id, job, lv) => (runeOf(id, job).mods || []).map(([stat, kind, v, up]) => ({ stat, kind, value: Math.round((v + up * (lv - 1)) * 1000) / 1000 }));
+export const runeText = (id, job, lv) => { const s = runeSkill(id, job, lv), m = runeMods(id, job, lv); return s ? describe(s, lv) : runeOf(id, job).text.replace(/\{(\d)\}/g, (_, i) => Math.abs(Math.round(m[i].value * 1000) / 10)); };
