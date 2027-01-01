@@ -45,7 +45,7 @@ const heroes = () => G.party ? G.party.map(p => p.hero).filter(h => !h.dead) : G
 export const team = () => G.party ? G.party.map(p => p === cur ? G : p) : [G];   // 그리기용. 파티원 모두를 G와 같은 모양으로
 // 공격 동작(보이는 것만. 피해와 공격 간격에는 쓰지 않는다). 때릴 때마다 세 동작을 차례로 잇는다. move: 몇 번째 동작인지, swing: 남은 시간, long: 동작의 길이, gap: 공격 간격
 export const act = (o, gap, t = 0.34) => { o.move = ((o.move ?? -1) + 1) % 3; o.gap = gap; o.swing = o.long = Math.min(t, gap * 0.7); };
-const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, sip: 0, gift: 0, giftT: 0, giftAt: 0, aim: null, stealth: 0, hits: 0, hitsT: 0, rock: 0, rockT: 0, reviveT: 0, ward: 0, wardT: 0, powT: {}, dmg: 0, help: 0 });   // ward, wardT: 권능석 가호가 막아 줄 피해와 남은 시간, powT: 권능석마다 다시 터질 수 있는 시각, reviveT: 불씨 각인이 다시 살아날 때까지 남은 시간, rock: 페어리의 바위 갑옷이 줄이는 피해, rockT: 남은 시간, hits: 쌓인 연타(격투가), hitsT: 사라지기까지 남은 시간, dmg: 레이드에서 준 피해의 합, help: 내 강화와 약점 덕분에 동료가 더 준 피해의 합
+const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, soak: 0, soakT: 0, sip: 0, gift: 0, giftT: 0, giftAt: 0, aim: null, stealth: 0, hits: 0, hitsT: 0, rock: 0, rockT: 0, reviveT: 0, ward: 0, wardT: 0, powT: {}, dmg: 0, help: 0 });   // ward, wardT: 권능석 가호가 막아 줄 피해와 남은 시간, powT: 권능석마다 다시 터질 수 있는 시각, reviveT: 불씨 각인이 다시 살아날 때까지 남은 시간, rock: 페어리의 바위 갑옷이 줄이는 피해, rockT: 남은 시간, hits: 쌓인 연타(격투가), hitsT: 사라지기까지 남은 시간, dmg: 레이드에서 준 피해의 합, help: 내 강화와 약점 덕분에 동료가 더 준 피해의 합
 // list: 칸마다의 저장 내용(칸 번호 순서). home: 지금 플레이하는 캐릭터의 순서. 이 캐릭터만 G에서 그대로 가져온다
 function gather(list, home) {
   G.party = list.map((s, i) => ({ ...s, i, home: i === home })); cur = G.lead = G.party[home];
@@ -100,7 +100,7 @@ export function might(o = {}) {
   const pow = (guard) => G.eq.weapon || o.gear ? G.pow.on.reduce((a, p) => a + (p && !!POWERS[p[0]].guard === guard ? POW.worth[p[1]] : 0), 1) : 1;   // 권능석
   const T = trait()?.worth || {};
   const out = (T.out || 1) * pow(false) * (s.atk + s.def * byDefOf(G.cls, G.job) * MIGHT.byDef) * (1 + Math.min(1, s.crit) * (s.cdmg - 1)) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * (1 / FAIRY.cd + FAIRY.big.worth / FAIRY.big.cd) : 0) + (paintOf(G.cls, G.job)?.mul || 0) * (1 + s.paint) * MIGHT.paint) * (1 + weak) * more(MIGHT.out) * (1 + s[s.range > NEAR ? 'far' : 'near'] * 0.8) * (s.mp * s.mpr) ** MIGHT.mana;
-  const wall = ranks.reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
+  const wall = ranks.reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f?.soak ? s.mp * f.soak * MIGHT.soak / MIGHT.shield : f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
   const live = (T.live || 1) * pow(true) * (s.hp + wall) * (1 + s.def / ((30 + G.lv * 2) * swell(G.lv))) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
 }
@@ -649,13 +649,14 @@ function heroHit(m) {
   { const T = trait(); if (T?.counter) store(1, T.max); if (T?.store) store(d / stat('hp'), T.store); }   // 보호막으로 막은 것도 센다
   if (h.ward > 0) { const b = Math.min(h.ward, d); h.ward -= b; d = Math.round(d - b); if (d <= 0) note('막음', POWERS.ward.col); }
   if (h.shield > 0 && d > 0) { const b = Math.min(h.shield, d); h.shield -= b; d = Math.round(d - b); if (d <= 0) note('막음', '#9ac4ff'); }
+  if (h.soak > 0 && h.mp > 0 && d > 0) { const b = Math.min(h.mp * h.soak, d); h.mp = Math.max(0, h.mp - b / h.soak); d = Math.round(d - b); note('-' + brief(b), '#6ab0ff'); }   // 마나쉴드: 체력 대신 마나가 준다
   h.hp -= d; if (m.tr && d > 0) ail(m, note);
   if (d > 0) { note('-' + brief(d), '#ff6a5a'); G.shake = Math.max(G.shake, 0.12); }
   if (h.hp <= 0 && !(h.reviveT > 0) && stat('revive') > 0) {   // 각인 효과: 쓰러지지 않고 버틴다
     h.hp = stat('hp') * stat('revive'); h.reviveT = RUNE.revive; h.ven = 0; show('꺼지지 않는 불씨', h, { r: 1.6, follow: true }); call(h, '되살아남', '#ffb45a'); return;
   }
   if (h.hp <= 0) {
-    h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.ward = 0; h.rockT = 0; h.stealth = 0; h.gift = 0; h.aim = null; G.pets = []; G.combo = null; dropMods('buff');
+    h.hp = 0; h.dead = 2.5; h.ven = 0; h.chill = 0; h.buffs = []; h.shield = 0; h.soak = 0; h.ward = 0; h.rockT = 0; h.stealth = 0; h.gift = 0; h.aim = null; G.pets = []; G.combo = null; dropMods('buff');
     if (G.party) { h.dead = 1; call(h, '쓰러짐', '#ff6a5a'); if (!heroes().length) { G.run.wait = 2; G.zones = []; } return; }
     if (G.run) { const R = G.run; G.run = null; if (inBack) G.mons = []; emit('dead', { run: true }); R.fail('dead'); return; }   // 사냥터의 단계는 그대로 둔다
     const at = G.stage;
@@ -703,7 +704,7 @@ function autoOrder() {
 }
 // 켜져 있는 버프의 남은 시간(초). 꺼져 있으면 0
 export function buffLeft(s) {
-  const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? h.shield > 0 ? h.shieldT : 0 : t === 'summon' ? G.pets.find(p => p.name === s.name)?.t || 0 : 0;
+  const h = G.hero, t = s.fx.type; return t === 'buff' ? h.buffs.find(b => b.name === s.name)?.t || 0 : t === 'shield' ? s.fx.soak ? h.soak > 0 ? h.soakT : 0 : h.shield > 0 ? h.shieldT : 0 : t === 'summon' ? G.pets.find(p => p.name === s.name)?.t || 0 : 0;
 }
 // 강화와 연주를 걸고 동료에게도 나눈다
 function cheer(name, t, f) {
@@ -720,7 +721,7 @@ export function cast(id) {
   if (f.type === 'heal') { mend(f.pct, true, !s.rune && drawn(s.name) ? s.name : undefined); if (s.rune) show(s.name, h, { r: 1.4, follow: true }); }
   else if (f.type === 'buff') { cheer(s.name, f.dur, f); if (f.stealth) h.stealth = f.stealth; show(s.name, h, { r: 1.5, col, follow: true }); }
   else if (f.type === 'aoe' && f.at === 'self') { if (!around(h, f.r).length) return false; if (f.pct) mend(f.pct); burst(h, f, col); }
-  else if (f.type === 'shield') { const own = shieldOf(f), n = share(), give = f.by && own / swell(G.lv) * n; h.shield = own; h.shieldT = f.dur; help(() => { const q = G.hero; q.shield = Math.max(q.shield, give ? give * swell(G.lv) : stat('hp') * f.pct * n); q.shieldT = f.dur; }); show(s.name, h, { r: 1.4, col, follow: true }); }
+  else if (f.type === 'shield') { const own = shieldOf(f), n = share(), give = f.by && own / swell(G.lv) * n; if (f.soak) { h.soak = f.soak; h.soakT = f.dur; } else { h.shield = own; h.shieldT = f.dur; } help(() => { const q = G.hero; q.shield = Math.max(q.shield, give ? give * swell(G.lv) : stat('hp') * f.pct * n); q.shieldT = f.dur; }); show(s.name, h, { r: 1.4, col, follow: true }); }
   else if (f.type === 'summon') { if (f.spirit) spirit(s.name, f, f.dur, f.mul); else bring(s.name, f.n, { pet: f.pet, t: f.dur, mul: f.mul, slow: f.slow, paint: f.paint }); show(s.name, h, { r: 1.8, col }); }
   else {
     if (!t) return false; const d = dist(t, h);
@@ -802,7 +803,7 @@ function heroTick(dt) {
   h.buffs = h.buffs.filter(b => b.t > 0);
   for (const k in G.scr) if (G.scr[k] > 0 && (G.scr[k] = Math.max(0, G.scr[k] - dt)) === 0) applyScr();
   if (h.hits && (h.hitsT -= dt) <= 0) h.hits = 0;
-  h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0; h.wardT -= dt; if (h.wardT <= 0) h.ward = 0; h.rockT = Math.max(0, h.rockT - dt); h.reviveT = Math.max(0, h.reviveT - dt);
+  h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0; h.soakT -= dt; if (h.soakT <= 0) h.soak = 0; h.wardT -= dt; if (h.wardT <= 0) h.ward = 0; h.rockT = Math.max(0, h.rockT - dt); h.reviveT = Math.max(0, h.reviveT - dt);
   h.stealth = Math.max(0, h.stealth - dt); G.potT = Math.max(0, G.potT - dt);
   if (auto) { if (h.hp < stat('hp') * 0.35) useItem('hp'); if (h.mp < stat('mp') * 0.15) useItem('mp'); }   // 자동일 때는 물약도 알아서 마신다
   if (G.combo) { for (const c of G.combo) c.t -= dt; if (G.combo.some(c => c.t <= 0)) { G.combo = G.combo.filter(c => c.t > 0); if (!G.combo.length) G.combo = null; } }

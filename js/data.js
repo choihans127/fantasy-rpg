@@ -9,6 +9,7 @@
 //  heal  : 최대 체력의 pct 회복
 //  buff  : dur초 동안 능력치 상승 (atk/def/crit/aspd/ls), stealth초 동안 몬스터가 나를 찾지 못함
 //  shield: 최대 체력의 pct만큼 피해를 막는 보호막 (dur초). by: 'hp'면 회복량을 타지 않는다. by: 'mp'면 최대 마나의 pct이고 회복량을 타지 않으며, 재사용 시간보다 오래 가서 자동일 때 끊기지 않게 새로 쓴다
+//    soak(마나쉴드): 보호막을 두르는 대신 dur초 동안 받는 피해를 마나가 대신 받는다. 마나 1이 막는 피해. pct는 동료에게 나눠 주는 보호막에만 쓴다
 //  trap  : 대상 앞에 덫을 놓고, 밟으면 반경 r 폭발
 //  summon: dur초 동안 함께 싸우는 정령 하나 (spirit: 속성, mul: 한 대의 피해)
 // 타격 스킬 공통 덧붙임: stun 기절(초) / slow 느려짐(초) / dot 초당 피해 배율 + dotT(초)
@@ -267,7 +268,7 @@ export const CLASSES = {
       skills: [
         { name: '마력탄', lv: 20, cd: 4, mp: 18, desc: '{mul}% 피해', fx: { type: 'proj', mul: 3.2, col: '#9ab8ff' }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
         { name: '서리 고리', lv: 26, cd: 10, mp: 26, desc: '주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', fx: { el: 'ice', type: 'aoe', at: 'self', r: 2.4, mul: 2.4, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { stun: 0.7 }] },
-        { name: '마력 보호막', lv: 34, cd: 18, mp: 30, desc: '{dur}초 동안 최대 마나의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', by: 'mp', pct: 0.55, dur: 20 }, up: [{ dur: 2 }, { guard: 0.25, guardT: 7 }] },
+        { name: '마나쉴드', lv: 34, cd: 18, mp: 30, desc: '{dur}초 동안 받는 피해를 마나가 대신 받는다(마나 1당 피해 {soak}). 동료에게는 보호막을 나눈다', fx: { type: 'shield', soak: 2.5, by: 'mp', pct: 0.55, dur: 20 }, up: [{ dur: 2 }, { guard: 0.25, guardT: 7 }] },
       ],
       passives: [
         { name: '깊은 샘', lv: 20, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
@@ -487,7 +488,7 @@ export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?
 export const BUFF_SHORT = {
   '힘의 주문서': '공격', '수호의 주문서': '방어',
   전투함성: '함성', '숨 고르기': '호흡', '수호의 방패': '방패', '무쇠 파동': '무쇠', '무너지는 성벽': '성벽', 광폭화: '광폭', 은신: '은신',
-  '마력 보호막': '마력', '불의 정령': '불꽃', '물의 정령': '물결', '바람의 정령': '바람', '땅의 정령': '바위', 치유: '치유', 축복: '축복', '수련의 기도': '기도', '빛의 장막': '장막',
+  마나쉴드: '마나', '불의 정령': '불꽃', '물의 정령': '물결', '바람의 정령': '바람', '땅의 정령': '바위', 치유: '치유', 축복: '축복', '수련의 기도': '기도', '빛의 장막': '장막',
   ...Object.assign({}, ...HIGH.map(H => H.buffs)),
   ...Object.fromEntries(Object.values(RUNES).flatMap(R => R.of).filter(R => R.buff).map(R => [R.name, R.buff])),   // 각인 스킬
 };
@@ -496,6 +497,7 @@ export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS]; 
 export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
+export const SOAK_UP = 0.15;      // 마나쉴드: 스킬 레벨 1당 마나 1이 더 막는 피해
 const PREV_NEED = [[0, 1, 2, 3], ...Array(TIER_LV.length - 1).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
 export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat', mpr: 'pct', dodge: 'flat', near: 'flat', far: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
@@ -512,6 +514,7 @@ export function fxAt(s, rank, linked) {   // 스킬 레벨을 반영한 효과. 
   const f = { ...s.fx }, k = 1 + RANK_UP * (Math.max(1, rank) - 1);
   for (const n of SCALED) if (f[n]) f[n] *= k;
   if (f.type === 'buff' && f.crit) f.crit *= k;
+  if (f.soak) f.soak += SOAK_UP * (Math.max(1, rank) - 1);
   const add = (u) => { for (const n in u) f[n] = n === 'mul' ? f.mul * (1 + u.mul) : Math.round(((f[n] || 0) + u[n]) * 1000) / 1000; };
   (s.up || []).forEach((u, i) => { if (rank >= UP_AT[i]) add(u); });
   if (linked) (s.link || []).forEach(add);
@@ -558,7 +561,7 @@ const pc = (v) => String(Math.round(v * 1000) / 10);
 export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', (k === 'aspd' && v > 0 ? '+' : '') + pc(v * rank))).join(', ');
 export function describe(s, rank) {
   if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
-  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? k === 'regen' || k === 'tend' || k === 'wall' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]) + (f.blood ? `. 체력 ${pc(f.blood)}%를 써서 피해 ${pc(f.bloodUp)}% 증가` : '');
+  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => k === 'soak' ? Math.round(f[k] * 100) / 100 : PERCENT.includes(k) ? k === 'regen' || k === 'tend' || k === 'wall' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]) + (f.blood ? `. 체력 ${pc(f.blood)}%를 써서 피해 ${pc(f.bloodUp)}% 증가` : '');
 }
 // 색 쌓기: 스킬 fx의 paint만큼, 기본 공격은 한 번씩 적에게 색이 쌓이고 max에 이르면 터진다. t초 동안 더 쌓이지 않으면 마른다. 같은 적은 터진 뒤 gap초 안에는 다시 터지지 않는다
 // 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 두목의 기절은 hurt()가 줄인다
@@ -1063,7 +1066,7 @@ export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으
 export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
-export const MIGHT = { k: 6, byDef: 0.5, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, pet: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
+export const MIGHT = { k: 6, byDef: 0.5, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, soak: 0.2, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, pet: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
