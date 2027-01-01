@@ -1,14 +1,14 @@
-// 주간 레이드 화면: 도전 탭의 레이드, 보상 나누기(조각으로 만들고 분해하는 것은 js/craftui.js), 전투 중의 파티 표시
-import { G, team, takeLead, meter, backRun } from './game.js';
+// 주간 레이드 화면: 도전 탭의 레이드, 지난 보상(세트 장비를 나누고 만들고 분해하는 것은 js/craftui.js), 전투 중의 파티 표시
+import { G, team, takeLead, meter } from './game.js';
 import { brief, mightText, RAID, SETS, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, formTiers, jobOf } from './data.js';
-import { raid, crew, picked, togglePick, powerOf, doneThisWeek, bestTier, startRaid, assign, nameOf, setAuto, raidRest } from './raid.js';
+import { raid, crew, picked, togglePick, powerOf, doneThisWeek, bestTier, startRaid, nameOf, setAuto, raidRest } from './raid.js';
 import { portraitOf } from './sprites.js';
 import { lookOf } from './items.js';
-import { gradeName, partLine } from './gearui.js';
+import { gradeName } from './gearui.js';
 import { lootBtn } from './lootui.js';
-import { ask } from './ask.js';
 import { toast, closeMenu, openTab } from './ui.js';
 import { openCraft } from './craftui.js';
+import { autoBtn } from './autoui.js';
 import { slotNow } from './save.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,7 +19,7 @@ export const pieceName = (it) => `<b style="--c:${SETS[it.set].col}">${SETS[it.s
 const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.className = cls; portraitOf(c, s, 'face'); return c; };
 
 let fresh = false;   // 방금 싸우고 나왔으면 피해 기록을 위쪽에 보여 준다
-let tier = 0, pickKind = '', drawn = '';   // 고른 난이도, 나눠 줄 것 중 고른 묶음
+let tier = 0, drawn = '';   // 고른 난이도
 const hasSet = (s, it) => [...Object.values(s.eq), ...s.inv].some(x => x?.set === it.set && x.slot === it.kind);
 // 받을 캐릭터를 고르는 줄
 export function givers(fn, it, min = 0) {   // min: 이 레벨부터 받을 수 있다 / it: 이미 같은 세트 장비가 있는 캐릭터를 알려 준다
@@ -34,30 +34,16 @@ function meterBox(box) {
   const d = el('div', 'rMeter'); byDmg(M).forEach((p) => { const c = el('div', '', `<b>${p.name}</b><strong>${brief(p.dps)}<small>DPS</small></strong><i><u style="width:${p.part * 100}%"></u></i><span>${pct(p.part)} · 총 ${brief(p.dmg)}</span>${p.aid ? `<span class="aid">도움 +${brief(p.aid)}</span>` : ''}`); c.prepend(face(p)); d.append(c); });
   box.append(el('h3', '', `지난 전투 피해량 <small>Lv.${M.lv} ${M.name} · ${M.win ? '승리' : '실패'} · ${M.t}초 · 도움은 내 강화 덕분에 동료가 더 준 피해</small>`), d);
 }
-// 주인을 기다리는 세트 장비. 자동으로 돌면 많이 쌓이니 같은 것끼리 묶고, 묶음을 고르면 보스 레벨이 높은 것부터 준다
-function lootBox(box) {
-  const M = {}; raid.loot.forEach((it, n) => { const k = it.set + it.kind; (M[k] ||= []).push(n); });
-  if (!M[pickKind]) pickKind = Object.keys(M)[0]; const l = M[pickKind], n = l.reduce((a, b) => raid.loot[b].lv > raid.loot[a].lv ? b : a), it = raid.loot[n];
-  const d = el('div', 'rLoot', `<div>${pieceName(it)}${l.length > 1 ? ` <b>${l.length}개</b>` : ''}<small>누구에게 줄까요? 받는 캐릭터의 직업에 맞는 장비가 됩니다.${it.free ? ' 받은 뒤 장비 창에서 한 번 다른 세트로 바꿀 수 있습니다.' : ''}${raid.loot.length > 1 ? ` 나눠 줄 세트 장비가 모두 ${raid.loot.length}개 있습니다.` : ''}</small>${partLine(it.set)}</div>`);
-  if (Object.keys(M).length > 1) { const row = el('div', 'segs'); for (const k in M) { const x = raid.loot[M[k][0]], b = el('button', '', `${Object.values(M).some(m => raid.loot[m[0]].set !== it.set) ? SETS[x.set].name + ' ' : ''}${x.kind === 'weapon' ? '무기' : SLOT_NAME[x.kind]}${M[k].length > 1 ? ' ' + M[k].length : ''}`); b.setAttribute('aria-pressed', k === pickKind); b.onclick = () => { pickKind = k; raidPane(box); }; row.append(b); } d.append(row); }
-  const meltTo = el('button', '', '필요 없으면 분해하러 가기'); meltTo.onclick = () => openCraft('Melt');
-  d.append(givers((i, s) => ask('이 캐릭터에게 줄까요?', `${SETS[it.set].name} ${kindName(it.kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(raid.loot.indexOf(it), i); toast('가방에 넣었습니다', 1.5); raidPane(box); }), it), meltTo); return d;
-}
-// 자동 반복을 켜고 끄는 줄
-function autoRow(box, { mine, done, n, rest, run }) {
-  const A = raid.auto, can = mine && n >= RAID.min, free = freeWeek();
-  const say = !A.on ? `한 번 누르면 사냥하는 동안 뒤에서 되풀이합니다. 끌 때까지 이어집니다.` : !can ? `레벨 ${RAID.lv} 이상 캐릭터 ${RAID.min}명부터 돌 수 있습니다.` : run ? `뒤에서 도는 중: Lv.${A.lv} ${n}명` : done ? '이번 주는 이겼습니다. 다음 월요일에 저절로 다시 돕니다.' : rest ? `${A.lost.n}번 이어서 져서 쉽니다. 전투력이 ${RAID.retry * 100}% 늘거나 보스 레벨을 바꾸면 바로, 아니면 ${rest}분 뒤에 다시 갑니다.` : '곧 뒤에서 출발합니다. 틈, 던전, 신전이 먼저이고 탑과는 번갈아 돕니다.';
-  const d = el('div', 'dAuto tAuto', `<small>${say}${A.n ? `<br>켠 뒤로 ${A.n}번 승리 · 세트 장비 ${A.sets}개 · 조각 ${A.frag}개` : ''}</small>`), sw = el('button', A.on ? '' : 'tGo', A.on ? '자동 반복 멈추기' : free ? '자동으로 반복' : '매주 자동으로');
-  sw.disabled = !A.on && !can; sw.setAttribute('aria-pressed', A.on); sw.onclick = () => { setAuto(!A.on, tier); raidPane(box); }; d.append(sw); return d;
-}
+export const raidAt = () => raid.auto.on ? raid.auto.lv : tier || bestTier();   // 자동으로 돌 보스 레벨. 꺼져 있으면 레이드 창에서 고른 것
 export function raidPane(box) {
   const A = raid.auto; tier ||= A.on ? A.lv : bestTier();
-  const C = crew(), l = picked(C), pow = C.map((s, i) => s && powerOf(i)), week = raidWeek(), B = raidBoss(week, tier), S = SETS[B.set], done = doneThisWeek(), rest = A.on ? raidRest() : 0, run = backRun()?.id === 'raid';
-  const key = JSON.stringify([C.map(s => s && [s.lv, s.job, s.tier, s.eq.weapon?.name]), pow, l, week, done, tier, raid.loot, raid.frag, raid.frag1, raid.frag2, raid.last, raid.meter, fresh, A, rest, run, pickKind]); if (key === drawn && box.firstChild) return; drawn = key; box.innerHTML = '';
-  if (raid.loot.length) box.append(lootBox(box));   // 주인을 정하지 않은 세트 장비가 있으면 가장 먼저
+  const C = crew(), l = picked(C), pow = C.map((s, i) => s && powerOf(i)), week = raidWeek(), B = raidBoss(week, tier), S = SETS[B.set], done = doneThisWeek();
+  const key = JSON.stringify([C.map(s => s && [s.lv, s.job, s.tier, s.eq.weapon?.name]), pow, l, week, done, tier, raid.loot, raid.frag, raid.frag1, raid.frag2, raid.last, raid.meter, fresh, A.on, A.lv]); if (key === drawn && box.firstChild) return; drawn = key; box.innerHTML = '';
+  const own = (n) => { const d = el('div', 'dAuto tAuto', `<small>${n ? `<b>주인을 정하지 않은 세트 장비 ${n}개</b>` : RAID_FORMS.map(f => `${f.piece} <b>${raid[f.key]}개</b>`).join(' · ')}<br>${n ? '캐릭터에게 주거나 조각으로 분해하세요' : `세트 장비가 나오지 않으면 그 레벨의 조각을 받습니다. ${RAID.swap}개로 원하는 세트 장비를 만듭니다`}</small>`), b = el('button', n ? 'tGo' : '', '세트 관리'); b.onclick = () => openCraft('Kit'); d.append(b); return d; };   // 나눠 주고 만들고 올리고 분해하는 것은 모두 제작 탭에서 한다
+  if (raid.loot.length) box.append(own(raid.loot.length));
   const mine = C[slotNow()].lv >= RAID.lv, left = 7 - ((new Date().getDay() + 6) % 7), top = el('div', 'tTop rTop', `<div class="tNext"><b>${B.name}</b><small>이번 주 보스 · ${left}일 남음${freeWeek(week) ? ' · <b style="color:var(--good)">이번 주는 횟수 제한 없음</b>' : ''}</small><small>세트 장비 <b style="--c:${S.col}">${S.name}</b> (${PARTS[S.part].name}용) ${Math.round(RAID.chance(tier) * 100)}%</small></div>`), go = el('button', 'tGo');
   go.textContent = done ? '이번 주 완료' : !mine ? `레벨 ${RAID.lv} 필요` : l.length < RAID.min ? `${RAID.min}명부터` : `${l.length}명 직접 출발`; go.disabled = done || l.length < RAID.min || !mine;
-  go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top, autoRow(box, { mine, done, n: l.length, rest, run })); if (fresh) meterBox(box);
+  go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier), autoBtn('raid')); top.append(two); box.append(top); if (fresh) meterBox(box);
   const F = raidForm(tier), T = el('div', 'segs rTier'), forms = el('div', 'segs'), to = (t) => { tier = t; if (A.on) setAuto(true, t); raidPane(box); };
   for (const f of RAID_FORMS) { const L = formTiers(f), b = el('button', '', `${f.name} <small>Lv.${L[0]}~${L.at(-1)}</small>`); b.setAttribute('aria-pressed', f === F); b.onclick = () => { if (f !== F) to(L.includes(bestTier()) ? bestTier() : f.at < F.at ? L.at(-1) : L[0]); }; forms.append(b); }
   for (const t of formTiers(F)) { const b = el('button', '', `${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => to(t); T.append(b); }
@@ -71,8 +57,8 @@ export function raidPane(box) {
   if (raid.last) {
     const L = raid.last; box.append(el('h3', '', '지난 레이드 보상'), el('div', 'list rLast', L.rows.map(r => `<div><span>${r.who}</span><small>${gradeName(r.item)}</small></div>`).join('') + `<div><span>모두 똑같이</span><small>${num(L.gold)} G · 강화석 ${L.stone}개</small></div><div><span>공동 보상</span><small>${L.hit ? '세트 장비가 나왔습니다' : `${raidForm(L.lv || 0).piece} ${L.frag}개`}</small></div>`));
   }
-  const sw = el('div', 'dAuto tAuto', `<small>${RAID_FORMS.map(f => `${f.piece} <b>${raid[f.key]}개</b>`).join(' · ')}<br>세트 장비가 나오지 않으면 그 레벨의 조각을 받습니다. ${RAID.swap}개로 원하는 세트 장비를 만듭니다.</small>`), mk = el('button', '', '조각으로 만들기'); mk.onclick = () => openCraft('Forge'); sw.append(mk);
-  box.append(sw, el('p', 'tNote', `레벨 ${RAID.lv} 이상인 캐릭터 중에서 고른 ${RAID.min}~${RAID.max}명이 함께 싸웁니다. 지금 플레이하는 캐릭터는 꼭 들어가고, 고른 조합은 다음에도 남습니다. 한 명을 조작하고 나머지는 스스로 싸우며, 왼쪽 얼굴을 누르면 조작할 캐릭터가 바뀝니다. 보스가 노리는 캐릭터는 위쪽 이름판 아래에 나오고, 기사와 성기사의 도발 스킬로 자신을 노리게 할 수 있습니다. ${freeWeek(week) ? '이번 주는 몇 번이든 이길 수 있고 보상도 매번 받습니다. 다음 월요일부터는 한 주에 한 번 이길 수 있고, 져도' : '한 주에 한 번 이길 수 있고, 져도'} 다시 도전할 수 있습니다. 레이드에서 쓴 물약은 줄지 않습니다. Lv.${RAID_FORMS[1].at}부터는 ${RAID_FORMS[1].name}, Lv.${RAID_FORMS[2].at}부터는 ${RAID_FORMS[2].name}입니다. 보스가 기술을 더 자주, 더 여러 가지로 쓰고 캐릭터마다 받는 장비의 등급이 좋아집니다. 레이드 장비의 레벨은 ${RAID.step}레벨 단위이고, 보스와 받는 캐릭터의 레벨 중 낮은 쪽에 맞춥니다. 자동 반복은 고른 캐릭터와 보스 레벨로 뒤에서 돌고, 직접 싸울 때와 같은 보상을 받습니다. 나온 세트 장비는 여기에 모아 두니 나중에 주인을 정하거나 제작 탭에서 조각으로 분해하면 됩니다. 세트는 ${GRADES[SET_GRADE].name} 등급으로 나오고 제작 탭에서 조각으로 Mythic까지, 레벨 ${DIVINE_LV} 이상의 장비는 Divine까지 올릴 수 있습니다. Mythic으로 채운 단계는 세트 효과가 ${Math.round((SET_UP[MYTHIC] - 1) * 100)}%, Divine으로 채운 단계는 ${Math.round((SET_UP[DIVINE] - 1) * 100)}% 강해지고, 장비 레벨이 높을수록 더 강해집니다. 오른손과 왼손은 둘 다 껴야 1개로 칩니다. 세트마다 맞는 역할이 있지만 어느 직업이든 낄 수 있습니다.`));
+  if (!raid.loot.length) box.append(own(0));
+  box.append(el('p', 'tNote', `레벨 ${RAID.lv} 이상인 캐릭터 중에서 고른 ${RAID.min}~${RAID.max}명이 함께 싸웁니다. 지금 플레이하는 캐릭터는 꼭 들어가고, 고른 조합은 다음에도 남습니다. 한 명을 조작하고 나머지는 스스로 싸우며, 왼쪽 얼굴을 누르면 조작할 캐릭터가 바뀝니다. 보스가 노리는 캐릭터는 위쪽 이름판 아래에 나오고, 기사와 성기사의 도발 스킬로 자신을 노리게 할 수 있습니다. ${freeWeek(week) ? '이번 주는 몇 번이든 이길 수 있고 보상도 매번 받습니다. 다음 월요일부터는 한 주에 한 번 이길 수 있고, 져도' : '한 주에 한 번 이길 수 있고, 져도'} 다시 도전할 수 있습니다. 레이드에서 쓴 물약은 줄지 않습니다. Lv.${RAID_FORMS[1].at}부터는 ${RAID_FORMS[1].name}, Lv.${RAID_FORMS[2].at}부터는 ${RAID_FORMS[2].name}입니다. 보스가 기술을 더 자주, 더 여러 가지로 쓰고 캐릭터마다 받는 장비의 등급이 좋아집니다. 레이드 장비의 레벨은 ${RAID.step}레벨 단위이고, 보스와 받는 캐릭터의 레벨 중 낮은 쪽에 맞춥니다. 자동 반복은 고른 캐릭터와 보스 레벨로 뒤에서 돌고, 직접 싸울 때와 같은 보상을 받습니다. 나온 세트 장비는 제작 탭의 세트 관리에 모아 두니 나중에 주인을 정하거나 조각으로 분해하면 됩니다. 세트는 ${GRADES[SET_GRADE].name} 등급으로 나오고 제작 탭에서 조각으로 Mythic까지, 레벨 ${DIVINE_LV} 이상의 장비는 Divine까지 올릴 수 있습니다. Mythic으로 채운 단계는 세트 효과가 ${Math.round((SET_UP[MYTHIC] - 1) * 100)}%, Divine으로 채운 단계는 ${Math.round((SET_UP[DIVINE] - 1) * 100)}% 강해지고, 장비 레벨이 높을수록 더 강해집니다. 오른손과 왼손은 둘 다 껴야 1개로 칩니다. 세트마다 맞는 역할이 있지만 어느 직업이든 낄 수 있습니다.`));
 }
 /* ----- 전투 중의 파티 ----- */
 let shown = null, dpsAt = 0;

@@ -1,11 +1,12 @@
-// "제작" 탭: 재료로 만드는 것을 모두 모은 곳. 장비 합성(js/craft.js), 세트 장비 만들기·등급 올리기·분해(js/raid.js), 권능석(js/pow.js), 각인석(js/rune.js)
+// "제작" 탭: 재료로 만드는 것을 모두 모은 곳. 장비 합성(js/craft.js), 세트 장비 만들기와 관리(나눠 주기·올리기·분해·세트 바꾸기, js/raid.js), 속성석(js/dungeon.js), 권능석(js/pow.js), 각인석(js/rune.js)
 // 다른 창에는 만드는 버튼을 두지 않고 openCraft(창, 고를 것)로 여기를 연다. 새 제작은 index.html의 craftSeg와 pane○○, ui.js의 GROUPS·PANES에 더한다
 import { G, say, better, might, toggleLock, runeAct } from './game.js';
-import { FUSE, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, runesOf, runeOf, runeText, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
+import { FUSE, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, runesOf, runeOf, runeText, ELEMENTS, ELEM, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
 import { nextGrade } from './items.js';
 import { fuse, fuseList, fuseWeak, fuseLv, fuseGold, fusePlan } from './craft.js';
-import { raid, fragOf, crew, nameOf, trade, raise, canRaise, raiseCost, melt, meltOf, meltLoot, LOOT_MELT } from './raid.js';
+import { raid, fragOf, crew, nameOf, trade, assign, swapsOf, swapSet, raise, canRaise, raiseCost, melt, meltOf, meltLoot, LOOT_MELT } from './raid.js';
 import { mergeCost, mergePow } from './pow.js';
+import { mergeGems } from './dungeon.js';
 import { runeLv, runeLeft, runeCost, tradeRune, grindRune } from './rune.js';
 import { gradeName, pic, cell, setList, partLine, drawWin, closeWin, openItem } from './gearui.js';
 import { givers, kindName, pieceName } from './raidui.js';
@@ -26,12 +27,13 @@ const SURE = 2;   // 이 등급(Epic)부터는 재료로 쓰기 전에 묻는다
 let from = 0, slot = 'weapon', picks = new Set(), last = null, note = '';   // 합성: 재료 등급, 만들 부위, 고른 재료, 마지막에 누른 장비, 방금 한 일
 let made = null;                          // 방금 만든 장비
 let want = { set: '', kind: 'weapon' }, make = 0, drawn = '';   // 세트 만들기: 세트와 부위, 장비 레벨
-let first = null;                         // 등급 올리기와 분해에서 맨 앞에 보일 장비(장비 창에서 넘어왔을 때)
+let first = null, mode = '', swapTo = '';   // 세트 관리: 고른 장비(주인 없는 것은 묶음의 이름), 'give' 받을 캐릭터나 'swap' 바꿀 세트를 고르는 중, 바꿀 세트
+let gem = null;                           // 속성석: 만들 [속성, 등급]
 let stone = null, rune = '', said = '';   // 고른 권능석 [종류, 만들 등급], 고른 각인석, 방금 한 일
-export function resetCraft() { picks = new Set(); last = made = first = stone = null; note = said = rune = drawn = ''; make = 0; want.set = ''; }
+export function resetCraft() { picks = new Set(); last = made = first = stone = gem = null; mode = note = said = rune = drawn = ''; make = 0; want.set = ''; }
 export function openCraft(name, it = null) {
   if (G.party) return; said = '';
-  if (name === 'PowUp') { if (it) stone = [it[0], Math.max(1, it[1])]; } else if (name === 'RuneUp') rune = it || rune; else first = it;
+  if (name === 'PowUp') { if (it) stone = [it[0], Math.max(1, it[1])]; } else if (name === 'RuneUp') rune = it || rune; else if (name === 'GemUp') gem = it || gem; else if (name === 'Kit') { first = it; mode = ''; }
   closeWin(); openTab(name); document.getElementById('pane' + name).scrollTop = 0;
 }
 
@@ -80,28 +82,60 @@ export function forgePane(box) {
   sw.append(el('div', '', partLine(want.set) + setList(want.set, null, make, bothWord))); box.replaceChildren(sw);
 }
 
-/* ----- 세트 장비의 등급 올리기와 분해 ----- */
-const sets = (on) => { const l = [...(on ? Object.values(G.eq) : []), ...G.inv].filter(it => it?.set); return first && l.includes(first) ? [first, ...l.filter(it => it !== first)] : l; };
-function row(it, text, ...b) { const d = el('div', it === first ? 'pickd' : '', `${pic(it)}<div>${gradeName(it)}<small>${text}</small></div>`); d.style.setProperty('--g', GRADES[it.g].col); d.append(...b); return d; }
-const frags = () => el('p', 'tNote', `가진 조각: ${RAID_FORMS.map(f => `${f.piece} <b>${raid[f.key]}개</b>`).join(' · ')}`);
-export function raisePane(box) {
-  const worn = new Set(Object.values(G.eq)), list = el('div', 'list mkList'), l = sets(true).filter(it => nextGrade(it) || it.g === MYTHIC).sort((a, b) => (b === first) - (a === first) || canRaise(b) - canRaise(a) || worn.has(b) - worn.has(a));
-  for (const it of l) {
-    const g = nextGrade(it), c = g && raiseCost(it), N = g && GRADES[g].name, piece = raidForm(it.lv).piece;
-    list.append(row(it, `${worn.has(it) ? '착용 중 · ' : ''}Lv.${it.lv} ${SLOT_NAME[it.slot]}${g ? `<br>${piece} ${fragOf(it.lv)}/${c}` : ''}`, btn(g ? `${N}으로<br>올리기` : `Lv.${DIVINE_LV}부터<br>Divine`, g && canRaise(it) ? () => ask(`${N}으로 올릴까요?`, `${it.name}\n${piece} ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { if (raise(it)) toast(`${it.name}\n${N} 등급이 되었습니다`, 1.8); raisePane(box); }) : null)));
+/* ----- 세트 관리: 레이드에서 나와 주인이 없는 것 나눠 주기, 등급 올리기, 분해, 세트 바꾸기를 한곳에서 ----- */
+// 왼쪽은 세트 장비 목록, 오른쪽은 고른 것과 할 일. 주인 없는 것은 세트, 부위, 조각 종류가 같은 것끼리 묶는다
+const lootKey = (x) => x.set + x.kind + raidForm(x.lv).key;
+const frags = () => el('small', '', RAID_FORMS.map(f => `${f.piece} <b>${raid[f.key]}</b>`).join(' · '));
+export function kitPane(box) {
+  const redo = () => kitPane(box), worn = new Set(Object.values(G.eq)), M = {}; for (const x of raid.loot) (M[lootKey(x)] ||= []).push(x);
+  const own = [...worn, ...G.inv].filter(it => it?.set).sort((a, b) => canRaise(b) - canRaise(a) || worn.has(b) - worn.has(a) || b.g - a.g || b.lv - a.lv);
+  if (!(own.includes(first) || M[first])) { first = Object.keys(M)[0] || own[0] || null; mode = ''; }
+  const it = first, a = M[it] && [...M[it]].sort((x, y) => x.lv - y.lv), L = el('div', 'treeCol'), D = el('div', 'detail'), at = (x) => () => { first = x; mode = ''; redo(); };
+  const grid = (...k) => { const g = el('div', 'mkGrid'); g.append(...k); return g; }, head = (t, s) => el('div', 'tHead', `<h3>${t}</h3><small>${s}</small>`);
+  L.append(frags());
+  if (mode === 'give' && a) L.append(head('받을 캐릭터', '한 번 주면 다른 캐릭터에게 옮길 수 없습니다'), givers((i, s) => ask('이 캐릭터에게 줄까요?', `${SETS[a[0].set].name} ${kindName(a[0].kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(raid.loot.indexOf(a.at(-1)), i); toast('가방에 넣었습니다', 1.5); mode = ''; redo(); }), a[0]));
+  else if (mode === 'swap' && it?.free) {
+    const segs = el('div', 'segs'); for (const id in SETS) if (id !== it.set) segs.append(btn(`${SETS[id].name}<small>${PARTS[SETS[id].part].name}용</small>`, () => { swapTo = id; redo(); }, '', id === swapTo));
+    L.append(head('바꿀 세트', '등급, 수치, 옵션은 그대로이고 세트만 바뀝니다'), segs, el('div', '', partLine(swapTo) + setList(swapTo, null, it.lv)));
+  } else {
+    if (raid.loot.length) L.append(head('주인 없는 세트 장비', '레이드에서 나온 것'), grid(...Object.keys(M).map(k => {
+      const x = M[k][0], b = btn(`${pic({ slot: x.kind, g: SET_GRADE })}<span>${M[k].length}개</span>`, at(k), 'cell', k === it); b.style.setProperty('--g', SETS[x.set].col); b.setAttribute('aria-label', `${SETS[x.set].name} ${kindName(x.kind)} ${M[k].length}개`); return b; })));
+    L.append(head('이 캐릭터의 세트 장비', '낀 것과 가방에 있는 것'), own.length ? grid(...own.map(x => { const c = cell(x, undefined, at(x)); c.querySelector('.up')?.remove(); c.setAttribute('aria-pressed', x === it); if (worn.has(x)) c.querySelector('span').textContent = '착용 중'; if (canRaise(x)) c.insertAdjacentHTML('beforeend', '<i class="up">올림</i>'); return c; })) : el('p', 'tNote', '세트 장비가 없습니다. 주간 레이드에서 나오고, 조각으로 만들 수도 있습니다.'),
+      el('p', 'tNote', `"올림"은 조각이 모여 등급을 올릴 수 있는 것입니다. Legendary는 Mythic까지, 레벨 ${DIVINE_LV} 이상은 Divine까지 올립니다. 만들고 올리는 데는 그 장비 레벨의 레이드 조각을 쓰고, 분해하면 그 조각으로 돌려받습니다. 올린 것은 더 많이 돌려받습니다.`));
   }
-  morph(box, [frags(), l.length ? list : el('p', 'tNote', '올릴 수 있는 세트 장비가 없습니다.'), el('p', 'tNote', `Legendary 세트 장비를 조각으로 Mythic까지, 레벨 ${DIVINE_LV} 이상은 Divine까지 올립니다. 그 장비 레벨의 레이드에서 나오는 조각을 씁니다. 지금 캐릭터가 끼거나 가방에 둔 것만 보입니다.`)]); drawWin();
+  const got = (n, lv) => toast(`${raidForm(lv).piece} ${n}개를 받았습니다\n모은 조각 ${fragOf(lv)}개`, 1.8), sure = (text, fn) => ask('세트 장비를 분해할까요?', `${text}를 받습니다. 되돌릴 수 없습니다.`, '분해', () => { fn(); redo(); }, true), back = btn('뒤로', () => { mode = ''; redo(); });
+  if (a) {   // 하나만 분해할 때는 보스 레벨이 가장 낮은 것부터, 줄 때는 가장 높은 것부터
+    const x = a[0], top = a.at(-1), piece = raidForm(x.lv).piece, go = (n) => () => sure(`${SETS[x.set].name} ${kindName(x.kind)} ${n}개\n${piece} ${n * LOOT_MELT}개`, () => { const m = meltLoot(a.slice(0, n)); if (m) got(m, x.lv); });
+    D.append(el('div', '', pieceName(x)), el('small', '', `Lv.${x.lv}${top.lv > x.lv ? `~${top.lv}` : ''} · ${a.length}개`), el('div', '', partLine(x.set)), el('small', '', `받는 캐릭터의 직업에 맞는 장비가 됩니다.${top.free ? ' 받은 뒤 한 번 다른 세트로 바꿀 수 있습니다.' : ''}`));
+    if (mode) D.append(back); else D.append(btn('캐릭터에게 주기', () => { mode = 'give'; redo(); }, 'main'), btn(`1개 분해 (조각 ${LOOT_MELT}개)`, go(1)), ...(a.length > 1 ? [btn(`모두 분해 (조각 ${a.length * LOOT_MELT}개)`, go(a.length))] : []));
+  } else if (it) {
+    const g = nextGrade(it), c = g && raiseCost(it), N = g && GRADES[g].name, piece = raidForm(it.lv).piece, on = worn.has(it);
+    D.append(el('div', '', gradeName(it)), el('small', '', `${grade(it.g)} · Lv.${it.lv} ${SLOT_NAME[it.slot]}${on ? ' · 착용 중' : ''}`), el('div', '', partLine(it.set)));
+    if (mode === 'swap') {
+      const l = swapsOf(it.set), go = (list) => () => ask(`${SETS[swapTo].name} 세트로 바꿀까요?`, `${list.length > 1 ? `${SETS[it.set].name} 장비 ${list.length}개` : it.name}\n한 번 바꾸면 되돌릴 수 없습니다.`, '바꾸기', () => { const n = swapSet(list, swapTo); if (n) toast(`${SETS[swapTo].name} 세트로 ${n}개를 바꿨습니다`, 1.8); mode = ''; redo(); }, true);
+      D.append(el('small', '', '장비 하나마다 한 번만 바꿀 수 있습니다.'), btn('이 장비만 바꾸기', go([it]), 'main'), ...(l.length > 1 ? [btn(`${SETS[it.set].name} ${l.length}개 모두`, go(l))] : []), back);
+    } else {
+      D.append(btn(g ? `${N}으로 올리기<br>${piece} ${fragOf(it.lv)}/${c}` : it.g === MYTHIC ? `Lv.${DIVINE_LV}부터<br>Divine으로 올리기` : '가장 높은 등급', g && canRaise(it) ? () => ask(`${N}으로 올릴까요?`, `${it.name}\n${piece} ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { if (raise(it)) toast(`${it.name}\n${N} 등급이 되었습니다`, 1.8); redo(); }) : null, 'main'));
+      D.append(it.lock && !on ? btn('잠김 · 눌러서 풀기', () => { toggleLock(it); redo(); }) : btn(on ? '낀 장비는 분해 안 됨' : `분해 (조각 ${meltOf(it)}개)`, on ? null : () => sure(`${GRADES[it.g].name} ${it.name}\n${piece} ${meltOf(it)}개`, () => { const n = melt(it); if (n) got(n, it.lv); })));
+      if (it.free) D.append(btn('다른 세트로 바꾸기 (1번)', () => { const to = Object.keys(SETS).filter(id => id !== it.set); swapTo = to.find(id => SETS[id].part === partOf(G.cls, G.job)) || to[0]; mode = 'swap'; redo(); }));
+    }
+  } else D.append(el('small', '', '고른 세트 장비가 없습니다.'));
+  morph(box, [two(L, D)]); drawWin();
 }
-export function meltPane(box) {
-  const redo = () => meltPane(box), list = el('div', 'list mkList'), l = sets(false), M = {}; for (const x of raid.loot) (M[`${x.set}${x.kind}${raidForm(x.lv).key}`] ||= []).push(x);
-  const got = (n, lv) => toast(`${raidForm(lv).piece} ${n}개를 받았습니다\n모은 조각 ${fragOf(lv)}개`, 1.8), sure = (text, fn) => ask('세트 장비를 분해할까요?', `${text}를 받습니다. 되돌릴 수 없습니다.`, '분해', () => { fn(); redo(); }, true);
-  for (const k in M) {   // 레이드 창에 모여 아직 주인이 없는 것. 하나만 할 때는 보스 레벨이 가장 낮은 것부터
-    const a = [...M[k]].sort((x, y) => x.lv - y.lv), it = a[0], d = el('div', 'mkLoot', `<div>${pieceName(it)} ${a.length > 1 ? `${a.length}개` : ''}<small>레이드에서 나와 주인이 없는 것 · Lv.${it.lv}${a.at(-1).lv > it.lv ? `~${a.at(-1).lv}` : ''}</small></div>`);
-    const go = (n) => () => sure(`${SETS[it.set].name} ${kindName(it.kind)} ${n}개\n${raidForm(it.lv).piece} ${n * LOOT_MELT}개`, () => { const m = meltLoot(a.slice(0, n)); if (m) got(m, it.lv); });
-    d.append(btn(`1개 분해<br>조각 ${LOOT_MELT}개`, go(1)), ...(a.length > 1 ? [btn(`모두 분해<br>조각 ${a.length * LOOT_MELT}개`, go(a.length))] : [])); list.append(d);
-  }
-  for (const it of l) list.append(row(it, `${GRADES[it.g].name} · Lv.${it.lv} ${SLOT_NAME[it.slot]}<br>${raidForm(it.lv).piece} ${meltOf(it)}개`, it.lock ? btn('잠김<br>눌러서 풀기', () => { toggleLock(it); redo(); }) : btn('분해', () => sure(`${GRADES[it.g].name} ${it.name}\n${raidForm(it.lv).piece} ${meltOf(it)}개`, () => { const n = melt(it); if (n) got(n, it.lv); }))));
-  morph(box, [frags(), list.firstChild ? list : el('p', 'tNote', '분해할 세트 장비가 없습니다.'), el('p', 'tNote', '세트 장비를 레이드 조각으로 되돌립니다. Mythic이나 Divine으로 올린 것은 조각을 더 돌려받습니다. 낀 장비는 나오지 않습니다. 세트가 아닌 장비는 합성하거나 팔 수 있습니다.')]); drawWin();
+
+/* ----- 속성석 합치기 ----- */
+export function gemUpPane(box) {
+  const ids = Object.keys(ELEMENTS), redo = () => gemUpPane(box), L = el('div', 'treeCol'), D = el('div', 'detail'), grid = el('div', 'gemGrid');
+  gem ||= ids.flatMap(id => G.gem[id].map((_, i) => [id, i + 1])).filter(([id, g]) => g > 1 && mergeGems(id, true, g)).sort((a, b) => a[1] - b[1])[0] || [ids[0], 2];
+  const [id, g] = gem, E = ELEMENTS[id], low = G.gem[id][g - 2], one = low >= ELEM.merge, every = ids.filter(k => mergeGems(k, true, g));
+  let all = 0; for (let i = 0; i < g - 1; i++) all = Math.floor((G.gem[id][i] + all) / ELEM.merge);   // 아래 등급을 모두 합쳤을 때 늘어나는 수
+  const go = (fn) => () => { const was = G.gem[id][g - 1]; fn(); const n = G.gem[id][g - 1] - was; said = n > 0 ? `${g}등급 ${n}개를 만들었습니다.` : '합쳤습니다.'; save(G); redo(); };
+  grid.append(el('span'), ...G.gem[id].map((_, i) => el('small', '', `${i + 1}등급`)));
+  for (const k of ids) { grid.append(el('b', '', `<b style="--c:${ELEMENTS[k].col}">${ELEMENTS[k].name}</b>`)); G.gem[k].forEach((n, i) => { const b = btn(`${n}`, i ? () => { gem = [k, i + 1]; said = ''; redo(); } : null, i && Math.floor(G.gem[k][i - 1] / ELEM.merge) ? 'can' : '', k === id && i + 1 === g); b.setAttribute('aria-label', `${ELEMENTS[k].name} ${i + 1}등급 ${n}개`); grid.append(b); }); }
+  L.append(el('small', '', '만들 속성과 등급을 누르세요. 숫자는 가진 수이고, 초록색은 바로 만들 수 있는 것입니다.'), grid, el('p', 'tNote', `한 등급 아래 ${ELEM.merge}개로 1개를 만듭니다. 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나뉘니 합쳐도 손해가 없습니다. 속성석은 요일 던전에서 나오고, 성장 탭의 속성과 페어리에 씁니다.`));
+  D.append(el('div', '', `<b style="--c:${E.col}">${E.name}의 속성석 ${g}등급</b>`), el('small', '', `${G.gem[id][g - 1]}개 있음<br>재료: ${g - 1}등급 ${low}/${ELEM.merge}개`), ...(said ? [el('small', '', said)] : []),
+    btn('1개 만들기', one ? go(() => { G.gem[id][g - 2] -= ELEM.merge; G.gem[id][g - 1]++; }) : null, 'main'), btn(all ? `모두 합치기 (${all}개)` : '모두 합치기', mergeGems(id, true, g) ? go(() => mergeGems(id, false, g)) : null), btn(`모든 속성을 ${g}등급까지`, every.length ? go(() => every.forEach(k => mergeGems(k, false, g))) : null));
+  morph(box, [two(L, D)]);
 }
 
 /* ----- 권능석 합치기 ----- */

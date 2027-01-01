@@ -1,10 +1,11 @@
 // "성장" 탭의 연구소와 페어리. 규칙은 game.js의 research와 js/fairy.js, 수치는 data.js의 LAB·FAIRY·FAIRIES
 import { keepDrawn } from './lost.js';
 import { G, say, research } from './game.js';
-import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, STONES, REGIONS, REGION_EL, fairyName, fairyMul, artAt, bothWord } from './data.js';
+import { LAB, FAIRY, FAIRIES, ELEMENTS, GRADES, STONES, fairyName, fairyMul, artAt, bothWord } from './data.js';
 import { labLv, labCost } from './guild.js';
 import { fairyOpen, fairyOf, maxLv, callFairy, takeFairy, lvCost, raiseLv, gradeNeed, raiseGrade } from './fairy.js';
 import { gemHave, mergeGems } from './dungeon.js';
+import { openCraft } from './craftui.js';
 import { getArt, draw } from './sprites.js';
 import { save } from './save.js';
 import { toast } from './ui.js';
@@ -45,10 +46,10 @@ const blessText = (id, i, lv) => { const [, , up, name] = FAIRIES[id].bless.list
 // 등급마다 하나씩 열리는 것: [이름, 종류, 글]
 const steps = (id, g, lv) => { const F = FAIRIES[id], A = FAIRY.at, out = [[F.big.name, `${FAIRY.big.cd}초마다`, artText(id, 'big', g, lv)]];
   out[A.bless] = [F.bless.name, '축복', blessText(id, 0, lv)]; out[A.two] = [F.two.name, `${FAIRY.two.cd}초마다`, artText(id, 'two', Math.max(g, A.two), lv)];
-  out[A.wake] = [F.big.name + ' 각성', '', artText(id, 'big', Math.max(g, A.wake), lv, F.big.wake)]; out[A.bless2] = [F.bless.name, '축복 2', blessText(id, 1, lv)];
+  out[A.wake] = [F.big.name + ' 각성', '', artText(id, 'big', Math.max(g, A.wake), lv, F.big.wake)]; out[A.bless2] = [F.bless.name + ' 2', '', blessText(id, 1, lv)];
   out[A.ult] = [F.ult.name, '필살기', `큰 기술 ${FAIRY.ult.every}번마다 ` + artText(id, 'ult', Math.max(g, A.ult), lv)]; return out; };
 const el = (id) => `<b style="--c:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
-const grow = () => { if (raiseGrade(pick) === false) return false; const f = fairyOf(pick), s = steps(pick, ...f)[f[0]]; toast(`<b style="--c:${GRADES[f[0]].col}">${fairyName(pick, f[0])}</b><br>새로 열림: ${s[0]}${s[1] === '축복 2' ? ' 2' : ''}`, 3); };
+const grow = () => { if (raiseGrade(pick) === false) return false; const f = fairyOf(pick), s = steps(pick, ...f)[f[0]]; toast(`${fairyName(pick, f[0])}\n새로 열림: ${s[0]}`, 3); };
 let fairyKey = '';
 export function fairyPane(box) {
   const key = JSON.stringify([G.cls, pick, G.fairy, G.gem, fairyOpen()]); if (key === fairyKey && box.firstChild) return purse(box); fairyKey = key;
@@ -67,8 +68,8 @@ export function fairyPane(box) {
     else for (const n of [1, 10]) { const c = lvCost(pick, n); if (n > 1 && c.n < 2) continue; up.append(rep(pay(btn(`레벨 +${c.n}<br>${num(c.gold)} G`, true, () => raiseLv(pick, n)), c.gold), `fairy-${pick}-${g}-${n}`)); }
     acts.append(up);
     if (c) {
-      const gr = node('div', 'fUp'); gr.append(pay(btn(`${GRADES[g + 1].name}로 올리기<br>${c.g}등급 속성석 ${have}/${c.n} · ${num(c.gold)} G`, true, grow, !out && !low ? 'main' : ''), c.gold, low));
-      if (low && mergeGems(pick, true, c.g)) gr.append(btn('속성석<br>합치기', true, () => mergeGems(pick, false, c.g), 'mg')); acts.append(gr);
+      const gr = node('div', 'fUp'), mg = low && mergeGems(pick, true, c.g); gr.append(pay(btn(`${GRADES[g + 1].name}로 올리기<br>${c.g}등급 속성석 ${have}/${c.n}${mg ? '' : ` · ${num(c.gold)} G`}`, true, grow, !out && !low ? 'main' : ''), c.gold, low));
+      if (mg) gr.append(btn('합치러<br>가기', true, () => openCraft('GemUp', [pick, c.g]), 'mg')); acts.append(gr);
     }
     acts.append(btn(out ? '데리고 다니기' : '쉬게 하기', true, () => takeFairy(pick), out ? 'main' : ''));
   }
