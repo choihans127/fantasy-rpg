@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>스킬 미리보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@6.0.1/400.css">
+<style>
+html,body{margin:0;height:100%;background:#14111c;overflow:hidden;touch-action:manipulation}
+#app{position:fixed;inset:0} canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:12px;padding:10px max(14px,env(safe-area-inset-left));font:16px Jua,sans-serif;color:#fff3d6;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}
+#fps{text-align:right;white-space:pre-line}
+</style>
+</head>
+<body>
+<div id="app"><canvas id="cv"></canvas><canvas id="tv"></canvas></div>
+<div id="bar"><span id="name">불러오는 중</span><span id="fps"></span></div>
+<script>
+// 이 화면은 저장 데이터를 읽기만 한다. 같은 주소의 게임 저장을 건드리지 않게 쓰기와 지우기를 처음부터 막는다
+Storage.prototype.setItem = Storage.prototype.removeItem = Storage.prototype.clear = () => {};
+window.process = { argv: [] };   // tools/hero.mjs가 읽는다
+</script>
+<script type="module" src="js/preview.js"></script>
+</body>
+</html>
