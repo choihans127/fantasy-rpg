@@ -11,7 +11,7 @@ import { makeWorld, blocked, clearLine, nextStep, N } from './world.js';
 
 export const G = {
   cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 }, potT: 0,
-  job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~4), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어 쓸 수 있는 연계 { id 방금 쓴 스킬, t 남은 시간, n 이어 쓴 수 }
+  job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~4), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어지는 중인 연계들(없으면 null)
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
   rst: { used: 0, seen: 0 },   // 스킬 초기화권
   party: null, lead: null,   // 레이드에서 함께 싸우는 캐릭터들과 그중 지금 조작하는 캐릭터. 평소에는 null
@@ -149,7 +149,7 @@ function keepPools(fn) { const hp = stat('hp'), mp = stat('mp'), h = G.hero; fn(
 export function learn(id) {
   const s = skillMap[id]; if (!s || learnBlock(s)) return false;
   keepPools(() => { G.sp--; G.sk[id] = (G.sk[id] || 0) + 1; applySkills(); });
-  if (s.kind === 'a' && G.sk[id] === 1) equip(id);   // 처음 배운 액티브는 빈칸이 있으면 바로 올린다
+  if (s.kind === 'a' && G.sk[id] === 1 && !trails(s)) equip(id);   // 처음 배운 액티브는 빈칸이 있으면 바로 올린다. 저절로 이어지는 연계 스킬은 칸이 필요 없다
   emit('hud'); return true;
 }
 /* 스킬 초기화권: 받은 수는 레벨로 정해지고, G.rst에는 쓴 수(used)와 받았다고 알린 수(seen)만 둔다 */
@@ -190,8 +190,8 @@ export function chooseJob(j) {   // j: 2차에서 고른 갈래. 다른 차수�
 function reruned() {   // 낀 돌이나 레벨이 바뀐 뒤: 없어진 각인 스킬을 칸에서 내리고, 그 자리는 배우고도 못 올린 스킬로 채운다(높은 차수부터)
   keepPools(applySkills); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp'));
   G.bar.forEach((id, i) => {
-    if (!id || skillMap[id]) return; G.bar[i] = null; if (G.combo?.id === id) G.combo = null;
-    const s = Object.values(skillMap).reverse().find(s => s.kind === 'a' && rankOf(s.id) && !G.bar.includes(s.id) && slotsFor(s)[0] <= i && i < slotsFor(s)[1]); if (s) G.bar[i] = s.id;
+    if (!id || skillMap[id]) return; G.bar[i] = null;
+    const s = Object.values(skillMap).reverse().find(s => s.kind === 'a' && rankOf(s.id) && !G.bar.includes(s.id) && !trails(s) && slotsFor(s)[0] <= i && i < slotsFor(s)[1]); if (s) G.bar[i] = s.id;
   });
   emit('hud');
 }
@@ -647,20 +647,24 @@ function blast(p, f, col, n = 0) {
   show(f.name, p, { r: f.r, col, n, follow: p === G.hero && !stays(f.name) }); G.shake = Math.max(G.shake, 0.3);
   for (const m of around(p, f.r)) hurt(m, f.mul, f);
 }
-/* ----- 연계: 앞 스킬을 쓰고 LINK_T초 안에 다음 스킬을 쓰면 link 효과가 붙는다. 사이에 다른 스킬을 써도 끊기지 않는다 ----- */
+/* ----- 연계: 앞 스킬을 쓰고 LINK_T초 안에 다음 스킬을 쓰면 link 효과가 붙는다. 사이에 다른 스킬을 써도 끊기지 않는다 -----
+   앞 스킬만 칸에 있으면 배운 다음 스킬은 칸에 없어도 저절로 이어 나간다(자동 사냥이 꺼져 있어도). G.combo는 이어지는 중인 연계들 [{ id 방금 쓴 스킬, t 남은 시간, n 몇 번째 }]이고, 3차와 4차를 잇달아 눌러도 둘 다 이어진다 */
 const nextLink = (id) => Object.values(skillMap).find(s => s.link && s.prev === id);
-export const linked = (s) => !!s?.link && G.combo?.id === s.prev;
+const comboOf = (s) => s?.link && G.combo?.find(c => c.id === s.prev);
+export const linked = (s) => !!comboOf(s);
+export const trails = (s) => !!s?.link && rankOf(s.id) > 0 && (G.bar.includes(s.prev) || trails(skillMap[s.prev]));   // 앞 스킬을 따라 저절로 나가는 연계 스킬인지. 칸에 없어도 된다
+export const leads = (s) => { const n = s && nextLink(s.id); return !!n && !G.bar.includes(n.id) && trails(n) && (linked(n) || leads(n)); };   // 칸에 없는 다음 스킬이 지금 이어지는 중인지(칸을 빛나게 한다)
 // 자동 사냥에서 지금 쓸 액티브 순서. 연계 스킬은 순서가 맞을 때까지 아껴 두고, 연계에 쓸 마나를 남긴다
 function autoOrder() {
-  const h = G.hero, cd = (s) => G.cd[s.id] || 0, list = G.bar.map(skillOf).filter(s => s && !G.mute?.includes(s.id)).reverse().sort((a, b) => (b.fx.type === 'heal') - (a.fx.type === 'heal')), on = (s) => s && list.includes(s) ? s : null;   // 뒤 칸부터 먼저 쓴다. 그래서 회복, 버프, 공격 순서가 된다
-  const go = G.combo && on(nextLink(G.combo.id)), wait = go && cd(go) < G.combo.t ? go : null;
+  const h = G.hero, cd = (s) => G.cd[s.id] || 0, list = [...Object.values(skillMap).filter(s => !G.bar.includes(s.id) && trails(s)), ...G.bar.map(skillOf)].filter(s => s && !G.mute?.includes(s.id)).reverse().sort((a, b) => (b.fx.type === 'heal') - (a.fx.type === 'heal')), on = (s) => s && list.includes(s) ? s : null;   // 뒤 칸부터 먼저 쓴다. 그래서 회복, 버프, 공격 순서가 된다
+  const waits = (G.combo || []).map(c => { const s = on(nextLink(c.id)); return s && cd(s) < c.t ? s : null; }).filter(Boolean), need = waits.reduce((a, s) => a + mpOf(s), 0), wait = waits.length > 0;   // 지금 이어 쓸 것
   const ok = list.filter(s => {
-    if (s === wait || (s.link && on(skillMap[s.prev]))) return false;   // 연계 스킬은 앞 스킬부터 쓴다
-    if (wait && s.fx.type !== 'heal' && h.mp - mpOf(s) < mpOf(wait)) return false;
+    if (waits.includes(s) || (s.link && on(skillMap[s.prev]))) return false;   // 연계 스킬은 앞 스킬부터 쓴다
+    if (wait && s.fx.type !== 'heal' && h.mp - mpOf(s) < need) return false;
     const b = on(nextLink(s.id)), c = b && on(nextLink(b.id)); if (!b) return true;
     return !wait && cd(b) < LINK_T - 1 && (!c || cd(c) < LINK_T) && h.mp >= mpOf(s) + mpOf(b);   // 끝까지 이어 쓸 수 있을 때 시작한다
   });
-  return wait ? [wait, ...ok] : ok;
+  return [...waits, ...ok];
 }
 // 켜져 있는 버프의 남은 시간(초). 꺼져 있으면 0
 export function buffLeft(s) {
@@ -668,7 +672,7 @@ export function buffLeft(s) {
 }
 export function cast(id) {
   const s = skillMap[id], h = G.hero; if (!s || !rankOf(id) || h.dead || G.cd[id] > 0 || h.mp < mpOf(s)) return false;
-  const link = linked(s), f = { ...fxAt(s, rankOf(id), link), skill: true, name: s.name }, t = target(); if (link) f.mul *= 1 + stat('link');
+  const was = comboOf(s), link = !!was, f = { ...fxAt(s, rankOf(id), link), skill: true, name: s.name }, t = target(); if (link) f.mul *= 1 + stat('link');
   const hits = f.burst ? h.hits : 0; if (hits) for (const k of ['mul', 'pct']) if (f[k]) f[k] *= 1 + f.burst * hits;   // 모은 연타를 터뜨린다
   const big = bigHit(s); if (big && trait().counter) f.mul *= 1 + trait().counter * h.gift;
   const blood = bloodFor(f); if (blood) f.mul *= 1 + f.bloodUp;
@@ -693,9 +697,10 @@ export function cast(id) {
   if (big) release();
   if (blood) { h.hp -= blood; G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 30, s: '-' + Math.round(blood), col: '#ff5a5a', a: 0, d: 0.7 }); }
   if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });
-  const n = link ? G.combo.n + 1 : 1;
+  const n = link ? was.n + 1 : 1;
   if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }
-  if (nextLink(id)) G.combo = { id, t: LINK_T, n }; else if (link) G.combo = null;
+  const rest = (G.combo || []).filter(c => c !== was && c.id !== id), nx = nextLink(id); if (nx) { rest.push({ id, t: LINK_T, n }); G.gcd = Math.max(G.gcd, 0.6); }   // 다음 것이 바로 겹쳐 나가지 않게 조금 띄운다
+  G.combo = rest.length ? rest : null;
   const echo = !isBuff(s) && Math.random() < stat('echo'); if (echo) { show('메아리', h, { r: 1.3, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: '메아리', col: '#9ae4ff', a: 0, d: 0.8 }); }
   G.cd[id] = echo ? 0 : s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; if (castOf(s.name)) show(s.name, h, { col, cast: true, d: castOf(s.name), follow: true }); tally('skill'); emit('cast', { name: s.name }); return true;
 }
@@ -738,7 +743,7 @@ function heroTick(dt) {
   h.shieldT -= dt; if (h.shieldT <= 0) h.shield = 0; h.wardT -= dt; if (h.wardT <= 0) h.ward = 0; h.rockT = Math.max(0, h.rockT - dt); h.reviveT = Math.max(0, h.reviveT - dt);
   h.stealth = Math.max(0, h.stealth - dt); G.potT = Math.max(0, G.potT - dt);
   if (auto) { if (h.hp < stat('hp') * 0.35) useItem('hp'); if (h.mp < stat('mp') * 0.15) useItem('mp'); }   // 자동일 때는 물약도 알아서 마신다
-  if (G.combo && (G.combo.t -= dt) <= 0) G.combo = null;
+  if (G.combo) { for (const c of G.combo) c.t -= dt; if (G.combo.some(c => c.t <= 0)) { G.combo = G.combo.filter(c => c.t > 0); if (!G.combo.length) G.combo = null; } }
   const T = trait(); if (T?.sip) h.sip = Math.min(T.sip, h.sip + T.sip * dt);
   if (h.gift && (h.giftT -= dt) <= 0) { h.gift = 0; h.aim = null; }
   h.acd -= dt; h.swing = Math.max(0, h.swing - dt); G.gcd -= dt;
@@ -756,9 +761,9 @@ function heroTick(dt) {
     face(t);
     if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = { ...(v && { dot: v, dotT: 3, name: '독' }), ...(paintOf(G.cls, G.job) && { paint: 1 }) }; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
   }
-  if (t && G.gcd <= 0) {   // 버프는 자동 사냥이 꺼져 있어도 저절로 쓴다
+  if (t && G.gcd <= 0) {   // 버프와 이어지는 연계 스킬은 자동 사냥이 꺼져 있어도 저절로 쓴다
     for (const s of autoOrder()) {
-      const f = s.fx; if (!auto && !isBuff(s)) continue;
+      const f = s.fx; if (!auto && !isBuff(s) && !linked(s)) continue;
       if (f.taunt && G.party && !linked(s) && t.foc === h && t.tnt > G.time + 1) continue;   // 이미 나를 노리고 있으면 도발이 끊길 때까지 아껴 둔다
       if (f.burst && f.mul && !linked(s) && h.hits < CLASSES[G.cls].hits.max * 0.8) continue;   // 연타가 쌓일 때까지 아껴 둔다
       if (f.type === 'heal' && h.hp > stat('hp') * 0.6 && !(T?.over && d < 5 && h.ward <= 0 && h.mp > stat('mp') * 0.6) && !(G.party && G.party.some(p => !p.hero.dead && p.hero.hp < p.hero.max * 0.6))) continue;

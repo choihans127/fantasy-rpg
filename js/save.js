@@ -3,7 +3,7 @@ import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLO
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 24;
+export const VERSION = 25;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -83,6 +83,12 @@ const MIGRATE = {
     for (const i of was) if (i >= 0 && !r.bar[i]) { const id = r.rune.on.find(id => id && RUNES[id].skill && !r.bar.includes(runeKey(id)) && fits(RUNES[id].skill, i)); r.bar[i] = id ? runeKey(id) : own.find(k => fits(k, i) && !r.bar.includes(k.id))?.id || null; }
     for (let id; (id = worn());) { const i = r.bar.findIndex((v, i) => !v && fits(RUNES[id].skill, i)); if (i < 0) break; r.bar[i] = runeKey(id); }
     r.mute = (s.mute || []).map(key).filter(Boolean); if (r.rune.swap.length) r.runeNew = true; return r;
+  },
+  // 24 → 25: 연계는 앞 스킬만 칸에 있으면 저절로 이어진다. 칸에 있던 뒤쪽 연계 스킬의 자리를, 배우고도 못 올린 공격 스킬로 바꿔 준다(높은 차수부터. 더 없으면 그대로 둔다)
+  24: (s) => {
+    const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), by = Object.fromEntries(own.map(k => [k.id, k])), trails = (k) => !!k?.link && (s.bar.includes(k.prev) || trails(by[k.prev]));
+    const spare = own.filter(k => !isBuff(k) && !s.bar.includes(k.id) && !trails(k)).reverse();
+    return { ...s, v: 25, bar: s.bar.map(id => trails(by[id]) && spare.length ? spare.shift().id : id) };
   },
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp'];
