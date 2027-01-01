@@ -1,6 +1,7 @@
 // 도트 그림 만들기: node tools/sprites/make.mjs [이름...]  → img/*.png 와 js/sheets.js
 // 이름을 적으면 그 그림만 다시 만든다. --list는 그림은 두고 img/에 있는 것으로 js/sheets.js만 다시 쓴다(합치다 충돌했을 때). --preview <파일>을 붙이면 대표 장면만 모아 그린다(--weapon 0~8로 들 무기를 고른다).
 // --design 번호를 붙이면 몸과 다른 무기는 두고 그 디자인의 무기 그림만 만든다(디자인을 더했을 때).
+// 둘째와 셋째 공격 동작(moves)은 img/m/에 따로 만든다. --moves를 붙이면 이것만 만든다(동작을 고쳤을 때).
 // 직업 그림(wk가 있는 것)은 몸만 img/이름.png로, 무기는 디자인마다 img/w/이름-번호.png로 나눠 만든다. 게임이 둘을 겹쳐 그린다. 의상(outfits.mjs)은 2차 전직 전에 드는 무기도 이름-b번호.png로 만든다.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url'; import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads'; import os from 'node:os';
@@ -8,29 +9,35 @@ import { render, diff, png } from './engine.mjs'; import { SPECS, weapon } from 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const blit = (dst, DW, b, w, h, x0, y0) => { for (let y = 0; y < h; y++) b.copy(dst, ((y0 + y) * DW + x0) * 4, y * w * 4, (y + 1) * w * 4); };
 if (!isMainThread) {
-  const { names, preview, wn, only } = workerData, use = (n) => only < 0 || n === only;
+  const { names, preview, wn, only, moving } = workerData, use = (n) => only < 0 || n === only;
   for (const n of names) {
     const s = SPECS[n], pick = preview && s.rows.length > 1 && (s.rows.length > 4 ? [s.rows[0][0], s.rows[1][1], s.rows[2][2], s.rows[3][0], s.rows[5][2]] : [s.rows[0][0], s.rows[0][2], ...s.rows.slice(1).map(r => r[1])]);
-    const rows = preview && s.rows.length > 1 ? [pick] : s.rows, W = s.w * Math.max(...rows.map(r => r.length)), H = s.h * rows.length, out = Buffer.alloc(W * H * 4);
-    const kinds = s.wk && !preview ? [s.wk, s.wk0].filter(Boolean) : [], wo = kinds.map(() => DESIGNS.map(() => Buffer.alloc(W * H * 4)));   // wk0: 2차 전직 전에 드는 무기(의상만)
-    rows.forEach((r, j) => r.forEach((o, i) => {
-      const put = (dst, a) => blit(dst, W, Buffer.from(a), s.w, s.h, i * s.w, j * s.h);
-      if (s.wk && preview && wn >= 0) return put(out, render(s, { ...o, wp: weapon(s.wk, wn) }));
-      const a = render(s, s.wk ? { ...o, trail: null } : o); put(out, a); wo.forEach((l, i2) => l.forEach((b, n) => use(n) && put(b, diff(a, render(s, { ...o, wp: weapon(kinds[i2], n) }, a.hits)))));
-    }));
-    wo.forEach((l, i) => l.forEach((b, k) => use(k) && parentPort.postMessage([`w/${n}-${i ? 'b' : ''}${k}`, W, H, b])));
-    if (only < 0) parentPort.postMessage([n, W, H, out]);
+    // 그림 한 장: 몸은 img/to.png, 무기는 arm(몇 번째 종류, 디자인 번호)의 이름으로
+    const sheet = (s, rows, to, arm) => {
+      const W = s.w * Math.max(...rows.map(r => r.length)), H = s.h * rows.length, out = Buffer.alloc(W * H * 4);
+      const kinds = s.wk && !preview ? [s.wk, s.wk0].filter(Boolean) : [], wo = kinds.map(() => DESIGNS.map(() => Buffer.alloc(W * H * 4)));   // wk0: 2차 전직 전에 드는 무기(의상만)
+      rows.forEach((r, j) => r.forEach((o, i) => {
+        const put = (dst, a) => blit(dst, W, Buffer.from(a), s.w, s.h, i * s.w, j * s.h);
+        if (s.wk && preview && wn >= 0) return put(out, render(s, { ...o, wp: weapon(s.wk, wn) }));
+        const a = render(s, s.wk ? { ...o, trail: null, ring: null } : o); put(out, a); wo.forEach((l, i2) => l.forEach((b, n) => use(n) && put(b, diff(a, render(s, { ...o, wp: weapon(kinds[i2], n) }, a.hits)))));
+      }));
+      wo.forEach((l, i) => l.forEach((b, k) => use(k) && parentPort.postMessage([arm(i, k), W, H, b])));
+      if (only < 0) parentPort.postMessage([to, W, H, out]);
+    };
+    if (!moving) sheet(s, preview && s.rows.length > 1 ? [pick] : s.rows, n, (i, k) => `w/${n}-${i ? 'b' : ''}${k}`);
+    if (s.moves && !preview) { const pad = s.pad || 0; sheet({ ...s, h: s.h + pad, ay: s.ay + pad }, s.moves, 'm/' + n, (i, k) => `m/${n}-${i ? 'b' : 'w'}${k}`); }
   }
 } else {
-  const a = process.argv.slice(2), pi = a.indexOf('--preview'), preview = pi >= 0 && a.splice(pi, 2)[1], wi = a.indexOf('--weapon'), wn = wi >= 0 ? +a.splice(wi, 2)[1] : 2, di = a.indexOf('--design'), only = di >= 0 ? +a.splice(di, 2)[1] : -1, list = a[0] === '--list', names = list ? [] : a.length ? a : Object.keys(SPECS).filter(m => only < 0 || SPECS[m].wk), n = Math.min(os.cpus().length, names.length), got = {};
-  await Promise.all([...Array(n).keys()].map(k => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { names: names.filter((_, i) => i % n === k), preview, wn, only } }); w.on('message', ([m, W, H, b]) => { got[m] = [W, H, Buffer.from(b)]; }); w.on('error', no); w.on('exit', ok); })));
+  const a = process.argv.slice(2), pi = a.indexOf('--preview'), preview = pi >= 0 && a.splice(pi, 2)[1], wi = a.indexOf('--weapon'), wn = wi >= 0 ? +a.splice(wi, 2)[1] : 2, di = a.indexOf('--design'), only = di >= 0 ? +a.splice(di, 2)[1] : -1, mi = a.indexOf('--moves'), moving = mi >= 0 && !!a.splice(mi, 1), list = a[0] === '--list', names = list ? [] : a.length ? a : Object.keys(SPECS).filter(m => (only < 0 || SPECS[m].wk) && (!moving || SPECS[m].moves)), n = Math.min(os.cpus().length, names.length), got = {};
+  await Promise.all([...Array(n).keys()].map(k => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { names: names.filter((_, i) => i % n === k), preview, wn, only, moving } }); w.on('message', ([m, W, H, b]) => { got[m] = [W, H, Buffer.from(b)]; }); w.on('error', no); w.on('exit', ok); })));
   if (preview) { const L = names.map(m => got[m]), W = Math.max(...L.map(l => l[0])), H = L.reduce((s, l) => s + l[1], 0), o = Buffer.alloc(W * H * 4); for (let i = 0; i < o.length; i += 4) o.set([86, 150, 80, 255], i); let y = 0; for (const [w, h, b] of L) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (j * w + i) * 4; if (b[p + 3]) b.copy(o, ((y + j) * W + i) * 4, p, p + 4); } y += h; } fs.writeFileSync(preview, png(W, H, o)); }
   else {
-    fs.mkdirSync(root + '/img/w', { recursive: true }); for (const m of Object.keys(got)) fs.writeFileSync(`${root}/img/${m}.png`, png(...got[m]));
+    for (const d of ['w', 'm']) fs.mkdirSync(`${root}/img/${d}`, { recursive: true }); for (const m of Object.keys(got)) fs.writeFileSync(`${root}/img/${m}.png`, png(...got[m]));
     const hash = (m) => crypto.createHash('md5').update(fs.readFileSync(`${root}/img/${m}.png`)).digest('hex').slice(0, 8), has = (m) => fs.existsSync(`${root}/img/${m}.png`);
-    const arm = (key, m) => has(`w/${m}0`) ? [`  '${key}': ${JSON.stringify(DESIGNS.map((_, k) => { while (!has(`w/${m}${k}`)) k--; return `img/w/${m}${k}.png?v=${hash(`w/${m}${k}`)}`; }))},`] : [];
-    const wpn = Object.entries(SPECS).filter(([, s]) => s.wk).flatMap(([m, s]) => [...arm(s.key, m + '-'), ...(s.wk0 ? arm(s.key + ':b', m + '-b') : [])]);
-    const info = Object.entries(SPECS).filter(([m]) => has(m)).map(([m, s]) => `  '${s.key}': ${JSON.stringify({ src: `img/${m}.png?v=${hash(m)}`, w: s.w, h: s.h, ax: s.ax, ay: s.ay, n: s.rows.map(r => r.length), ...s.info })},`);
-    fs.writeFileSync(root + '/js/sheets.js', `// tools/sprites/make.mjs가 만든 파일. 직접 고치지 않는다.\n// 그림 목록: 한 칸 크기(w,h), 발 위치(ax,ay), 줄마다 장면 수(n), 게임 속 높이(top), 얼굴 칸(face)과 전신(full)의 [x,y,너비,높이]\nexport const SHEETS = {\n${info.join('\n')}\n};\n// 직업 그림에 겹치는 무기. 칸 배치는 같은 이름의 몸 그림과 같다. 순서는 tools/sprites/weapons.mjs의 DESIGNS\nexport const WEAPONS = {\n${wpn.join('\n')}\n};\n`);
+    const arm = (key, m) => has(m + 0) ? [`  '${key}': ${JSON.stringify(DESIGNS.map((_, k) => { while (!has(m + k)) k--; return `img/${m}${k}.png?v=${hash(m + k)}`; }))},`] : [];
+    const arms = (dir, w) => Object.entries(SPECS).filter(([, s]) => s.wk).flatMap(([m, s]) => [...arm(s.key, `${dir}/${m}-${w}`), ...(s.wk0 ? arm(s.key + ':b', `${dir}/${m}-b`) : [])]).join('\n');
+    const move = (m, s) => s.moves && has('m/' + m) ? { m: { src: `img/m/${m}.png?v=${hash('m/' + m)}`, n: s.moves.map(r => r.length), ...(s.pad && { h: s.h + s.pad, ay: s.ay + s.pad }) } } : {};
+    const info = Object.entries(SPECS).filter(([m]) => has(m)).map(([m, s]) => `  '${s.key}': ${JSON.stringify({ src: `img/${m}.png?v=${hash(m)}`, w: s.w, h: s.h, ax: s.ax, ay: s.ay, n: s.rows.map(r => r.length), ...s.info, ...move(m, s) })},`);
+    fs.writeFileSync(root + '/js/sheets.js', `// tools/sprites/make.mjs가 만든 파일. 직접 고치지 않는다.\n// 그림 목록: 한 칸 크기(w,h), 발 위치(ax,ay), 줄마다 장면 수(n), 게임 속 높이(top), 얼굴 칸(face)과 전신(full)의 [x,y,너비,높이], 둘째와 셋째 공격 동작(m)\nexport const SHEETS = {\n${info.join('\n')}\n};\n// 직업 그림에 겹치는 무기. 칸 배치는 같은 이름의 몸 그림과 같다. 순서는 tools/sprites/weapons.mjs의 DESIGNS\nexport const WEAPONS = {\n${arms('w', '')}\n};\n// 둘째와 셋째 공격 동작에 겹치는 무기\nexport const MOVE_ARMS = {\n${arms('m', 'w')}\n};\n`);
   }
 }

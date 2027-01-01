@@ -1,7 +1,7 @@
 // 정령술사의 정령: 6속성 × 3단계(0 처음, 1 상급, 2 정령왕). 날개 달린 아이 모습인 페어리와 헷갈리지 않게 모두 짐승 모습이다
 // 불 여우, 물 고래, 바람 제비, 땅 거북, 빛 사슴, 어둠 고양이. 이름은 spirit-속성, spirit-속성-1, spirit-속성-2
 import { R, RAMPS, add, mix, ap, mm, ry, rx, rz, cone, ell, box, blend } from './engine.mjs';
-import { gait, frame, eye, crown, chain } from './beasts.mjs';
+import { gait, tricks, frame, eye, crown, chain } from './beasts.mjs';
 import { bird } from './beasts2.mjs';
 const PI = Math.PI, S2 = [-1, 1], I = ry(0);
 const flame = (at, p, h, r, t, mat = 'glow') => { const s = Math.sin(t) * .9; cone(at(p), at([p[0] + s * .5, p[1] + h * .55, p[2] - h * .25]), r, r * .8, mat); cone(at([p[0] + s * .5, p[1] + h * .55, p[2] - h * .25]), at([p[0] + s, p[1] + h, p[2] - h * .5]), r * .8, .2, mat, () => ({ s: .12 })); };
@@ -87,4 +87,4 @@ const LIST = {
   dark: [cat, { fur: R('#3c2c64'), mark: R('#6a48b0'), glow: R('#a050f8'), white: R('#d8c8ff'), dark: R('#140c20') }, [72, 68, 36, 48]],
 };
 const K = [.95, 1.12, 1.3];
-export const SPIRITS = Object.fromEntries(Object.entries(LIST).flatMap(([el, [make, ramp, size]]) => K.map((k, g) => { const n = `spirit-${el}${g ? '-' + g : ''}`, z = size.map(v => Math.round(v * k * (1 + g * .1))); return [n, { key: 'pet:' + n, w: z[0], h: z[1], ax: z[2], ay: z[3], k, model: make(g), rows: gait(), ramp: { ...base, ...ramp }, info: { top: 26 } }]; })));
+export const SPIRITS = Object.fromEntries(Object.entries(LIST).flatMap(([el, [make, ramp, size]]) => K.map((k, g) => { const n = `spirit-${el}${g ? '-' + g : ''}`, z = size.map(v => Math.round(v * k * (1 + g * .1))); return [n, { key: 'pet:' + n, w: z[0], h: z[1], ax: z[2], ay: z[3], k, model: make(g), rows: gait(), moves: tricks(), pad: 12, ramp: { ...base, ...ramp }, info: { top: 26 } }]; })));
