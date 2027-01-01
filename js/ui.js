@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
-import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, LINK_T, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
+import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads } from './game.js';
+import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -173,10 +173,10 @@ export function frame() {
   trialFrame(); partyFrame();
   const sec = (b, t) => { const e = b.querySelector('em'), v = t > 0 ? String(Math.ceil(t)) : ''; if (e.textContent !== v) e.textContent = v; };
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
-  for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); b.classList.toggle('on', on > 0); b.querySelector('u').style.height = s && !on ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < mpOf(s)); b.classList.toggle('chain', linked(s)); }
+  for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); b.classList.toggle('on', on > 0); b.querySelector('u').style.height = s && !on ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < mpOf(s)); b.classList.toggle('chain', linked(s) || leads(s)); }
   const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
   for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr], v = t > 0 ? `남은 시간 ${clock(t)}` : ''; if (e.textContent !== v) e.textContent = v; }
-  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(G.combo.t)}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
+  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
 }
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
 function shopRow(box, name, desc, label, can, fn) {
@@ -217,6 +217,7 @@ function skillRow(box, label, list, preview) {
   });
   box.append(row);
 }
+const josa = (w) => (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '이' : '가';   // 이름 뒤에 붙는 '이/가'
 const ownSkills = () => allSkills(G.cls, G.job, G.tier);   // 지금 직업으로 볼 수 있는 스킬
 /* 스킬 칸 고르기: 지금 올려 둔 칸을 전투 화면과 같은 자리에 보여 주고, 누른 칸에 바로 올린다 */
 const PAD = [5, 2, 3, 4, 1, 0];   // 전투 화면의 배치 (윗줄, 아랫줄)
@@ -282,14 +283,17 @@ function skillPane() {
   if (s.fx?.song) D.append(el('small', '', '연주는 레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주가 여럿이면 가장 센 하나만 듣습니다.'));
   if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link)) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
-    D.append(el('div', 'linkBox', `<b>연계</b>${s.link ? `<p>${pv.name} 뒤 ${LINK_T}초 안에 쓰면 ${linkText(s)}</p>` : ''}${nx ? `<p>다음으로 이어지는 스킬: ${nx.name}</p>` : ''}`));
+    D.append(el('div', 'linkBox', `<b>연계</b>${s.link ? `<p>${pv.name} 뒤에 이어 쓰면 ${linkText(s)}</p>` : ''}${nx ? `<p>쓰고 나면 ${nx.name}${josa(nx.name)} 저절로 이어집니다. 배우기만 하면 되고 칸은 필요 없습니다.</p>` : ''}`));
   }
   if (m) { D.append(el('small', '', `${ro(j.name)} 전직하면 배울 수 있습니다.`)); return; }
-  const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; D.append(b);
+  const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id) && !trails(s)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; D.append(b);
   if (s.kind === 'a' && r) {
     const on = G.bar.includes(s.id), row = el('div', 'dBtns'), add = (t, fn) => { const x = el('button', '', t); x.onclick = fn; row.append(x); };
     if (isBuff(s)) { D.append(el('small', '', '버프 칸에서 저절로 씁니다.')); add(G.mute.includes(s.id) ? '저절로 쓰기 켜기' : '저절로 쓰기 끄기', () => toggleBuff(s.id)); }
-    else { add(on ? '칸 옮기기' : '스킬 칸에 올리기', () => openPad(s)); if (on) add('내리기', () => equip(s.id)); }
+    else {
+      if (trails(s)) D.append(el('small', '', on ? '앞 스킬이 칸에 있으니 내려도 저절로 이어집니다. 내리면 다른 스킬을 올릴 수 있습니다.' : '앞 스킬을 쓰면 저절로 이어집니다. 칸에 올리지 않아도 됩니다.'));
+      add(on ? '칸 옮기기' : '스킬 칸에 올리기', () => openPad(s)); if (on) add('내리기', () => equip(s.id));
+    }
     D.append(row);
   }
 }

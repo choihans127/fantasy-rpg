@@ -14,7 +14,7 @@ function run(team, lv, week) {
   team.forEach((s, i) => S.put(i, s)); for (let i = team.length; i < 4; i++) S.wipe(i); g.start(S.load(0)); A.raid.week = 0; let res = null, met = null;
   const spec = A.raidSpec(lv, week);
   g.enterRun({ ...spec, party: { list: team, home: 0 }, clear: (R) => { res = 'win'; met = R?.meter; }, fail: (w, R) => { res = w; met = R?.meter; } });
-  let t = 0, left = 1, aim = 0, all = 0; const tank = (h) => h.who.bar.some(id => D.allSkills(h.who.cls, h.who.job, h.who.tier).find(s => s.id === id)?.fx?.taunt); while (!res && t < 200) { if (G.boss) left = G.boss.hp / G.boss.max; g.update(1 / 30); if (G.boss?.foc && G.party) { all++; if (tank(G.boss.foc)) aim++; } F.fairyTick(1 / 30); t += 1 / 30; G.events.length = 0; }
+  let t = 0, left = 1, aim = 0, all = 0; const tank = (h) => D.allSkills(h.who.cls, h.who.job, h.who.tier).some(s => s.fx?.taunt && h.who.sk[s.id]); while (!res && t < 200) { if (G.boss) left = G.boss.hp / G.boss.max; g.update(1 / 30); if (G.boss?.foc && G.party) { all++; if (tank(G.boss.foc)) aim++; } F.fairyTick(1 / 30); t += 1 / 30; G.events.length = 0; }
   return { met, res, t: Math.round(t), left: Math.round(left * 100), aim: Math.round(aim / (all || 1) * 100) };
 }
 const HP = +(process.argv.find(x => x.startsWith('hp=')) || 'hp=1').slice(3); if (HP !== 1) { const f = D.RAID.hp; D.RAID.hp = (lv) => f(lv) * HP; }   // 보스 체력을 바꿔 가며 견줄 때
