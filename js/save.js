@@ -3,7 +3,7 @@ import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLO
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 34;
+export const VERSION = 35;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -134,6 +134,8 @@ const MIGRATE = {
     for (let i = 0; i < SLOTS && rest.length; i++) if (!bar[i]) bar[i] = rest.shift();
     return { ...s, v: 34, bar, ...(s.tier > 0 ? { linkNew: true } : {}) };
   },
+  // 34 → 35: 스킬 초기화권을 140레벨에만 준다. 100, 150레벨에서 이미 받은 것은 남는다
+  34: (s) => ({ ...s, v: 35, rst: { ...s.rst, old: [100, 150].filter(v => s.lv >= v).length } }),
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing'];
 
