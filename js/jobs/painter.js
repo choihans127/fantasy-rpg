@@ -9,8 +9,8 @@ export default {
     base: { hp: 160, mp: 75, atk: 15, def: 4, range: 3.2, aspd: 0.75, spd: 3.4, crit: 0.12 },
     attr: { str: 6, con: 5, dex: 9, int: 4, wis: 4 }, atkBy: { dex: 0.7, str: 0.4 }, rec: { dex: 3, con: 1, str: 1 }, grow: { hp: 0.83, mp: 1.8 },
     skills: [
-      { name: '물감 뿌리기', lv: 1, cd: 3, mp: 7, desc: '물감 덩이를 던져 터뜨려 범위 {mul}% 피해, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'aoe', at: 'target', proj: true, r: 1.2, mul: 1.7, paint: 1 }, up: [{ r: 0.3 }, { slow: 1 }] },
-      { name: '붓끝 찌르기', lv: 3, cd: 5, mp: 10, desc: '물감 묻힌 붓끝으로 찔러 {mul}% 피해, 색 {paint}번 쌓임', pose: 'point', fx: { type: 'hit', mul: 2.5, paint: 2 }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
+      { name: '물감 뿌리기', lv: 1, cd: 3, mp: 7, desc: '물감 덩이를 던져 터뜨려 범위 {mul}% 피해, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'aoe', at: 'target', proj: true, r: 1.2, mul: 1.7, paint: 1 }, up: [{ r: 0.3 }, { dot: 0.25, dotT: 3, ail: 'smear' }] },
+      { name: '붓끝 찌르기', lv: 3, cd: 5, mp: 10, desc: '물감 묻힌 붓끝으로 찔러 {mul}% 피해, 색 {paint}번 쌓임', pose: 'point', fx: { type: 'hit', mul: 2.5, paint: 2 }, up: [{ crit: 0.15 }, { dot: 0.25, dotT: 3, ail: 'smear' }] },
       { name: '색 물결', lv: 6, cd: 8, mp: 15, desc: '여러 빛깔의 물결이 일어 범위 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 2.0, slow: 2, paint: 1 }, up: [{ r: 0.3 }, { paint: 1 }] },
       { name: '떠오른 영감', lv: 10, cd: 20, mp: 18, desc: '{dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 상승', fx: { type: 'buff', dur: 10, atk: 0.2, aspd: 0.12 }, up: [{ dur: 3 }, { crit: 0.1 }] },
     ],
@@ -23,8 +23,8 @@ export default {
     first: { name: '색채가', role: '중거리 · 덧칠', desc: '색 위에 색을 덧칠해 물감이 마르기 전에 몰아붙인다.', fx: '#ff8a6a',
       bonus: [['atk', 'pct', 0.03], ['hp', 'pct', 0.08], ['paint', 'flat', 0.1]],
       skills: [
-        { name: '덧칠', lv: 20, cd: 5, mp: 15, desc: '같은 자리에 붓을 거듭 그어 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 1.0, n: 3, paint: 1 }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
-        { name: '물감 통 던지기', lv: 26, cd: 9, mp: 20, desc: '물감 통을 던져 쏟아부어 범위 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'aoe', at: 'target', proj: true, r: 1.9, mul: 2.4, slow: 2, paint: 2 }, up: [{ r: 0.3 }, { dot: 0.25, dotT: 3 }] },
+        { name: '덧칠', lv: 20, cd: 5, mp: 15, desc: '같은 자리에 붓을 거듭 그어 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 1.0, n: 3, paint: 1 }, up: [{ n: 1 }, { dot: 0.25, dotT: 3, ail: 'smear' }] },
+        { name: '물감 통 던지기', lv: 26, cd: 9, mp: 20, desc: '물감 통을 던져 쏟아부어 범위 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'aoe', at: 'target', proj: true, r: 1.9, mul: 2.4, slow: 2, paint: 2 }, up: [{ r: 0.3 }, { dot: 0.25, dotT: 3, ail: 'smear' }] },
         { name: '덧바른 막', lv: 34, cd: 18, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.22, dur: 9 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
       ],
       passives: [
@@ -37,9 +37,9 @@ export default {
         rec: { dex: 4, con: 1 }, paint: { r: 2.0, mul: 1.0, stun: 0.8 }, grow: { hp: 0.82, mp: 1.9 },
         bonus: [['atk', 'pct', 0.05], ['paint', 'flat', 0.15], ['hp', 'pct', 0.08], ['range', 'flat', 0.5]],
         skills: [
-          { name: '꽃물 뿌리기', lv: 50, cd: 6, mp: 20, desc: '꽃물을 뿌려 그 자리에 꽃이 피어나며 범위 {mul}% 피해, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', proj: true, r: 2.0, mul: 2.6, paint: 2 }, up: [{ r: 0.3 }, { dot: 0.25, dotT: 4 }] },
-          { name: '색실 그물', lv: 56, cd: 12, mp: 26, desc: '색실로 짠 그물이 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.0, pull: 3.4, mul: 1.8, stun: 1, paint: 1 }, up: [{ stun: 0.3 }, { vuln: 0.1, vulnT: 5 }] },
-          { name: '만발', lv: 64, cd: 13, mp: 34, desc: '넓은 범위에 꽃이 {n}번 피어나 {mul}% 피해, 한 번마다 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.3, paint: 1 }, up: [{ n: 1 }, { slow: 2 }] },
+          { name: '꽃물 뿌리기', lv: 50, cd: 6, mp: 20, desc: '꽃물을 뿌려 그 자리에 꽃이 피어나며 범위 {mul}% 피해, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', proj: true, r: 2.0, mul: 2.6, paint: 2 }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 4, ail: 'pollen' }] },
+          { name: '색실 그물', lv: 56, cd: 12, mp: 26, desc: '색실로 짠 그물이 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 속박, 색 {paint}번 쌓임', pose: 'spin', fx: { ail: 'bind', type: 'aoe', at: 'target', r: 2.0, pull: 3.4, mul: 1.8, stun: 1, paint: 1 }, up: [{ r: 0.3 }, { stun: 0.5, ail: 'bind' }] },
+          { name: '만발', lv: 64, cd: 13, mp: 34, desc: '넓은 범위에 꽃이 {n}번 피어나 {mul}% 피해, 한 번마다 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.3, paint: 1 }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4, ail: 'pollen' }] },
         ],
         passives: [
           { name: '오색 물감', lv: 50, mods: [['paint', 'flat', 0.06]] },
@@ -49,9 +49,9 @@ export default {
         next: [{ name: '만화경', role: '광역 · 소용돌이', desc: '색이 도는 소용돌이로 적을 빨아들여 겹겹의 무늬 속에 가둔다.', fx: '#ffa03a',
           bonus: [['atk', 'pct', 0.04], ['paint', 'flat', 0.1], ['hp', 'pct', 0.07]],
           skills: [
-            { name: '색 소용돌이', lv: 80, cd: 11, mp: 24, desc: '물감 소용돌이가 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.1, pull: 3.8, mul: 2.9, slow: 3, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.7 }] },
-            { name: '꽃비', lv: 88, cd: 12, mp: 30, desc: '하늘에서 꽃송이가 범위에 {n}번 쏟아져 {mul}% 피해, 한 번마다 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.3, paint: 1 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ mul: 0.4 }, { slow: 2 }] },
-            { name: '오색 주먹', lv: 98, cd: 14, mp: 38, desc: '물감 주먹이 하늘에서 내리꽂혀 넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.6, paint: 3 }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
+            { name: '색 소용돌이', lv: 80, cd: 11, mp: 24, desc: '물감 소용돌이가 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.1, pull: 3.8, mul: 2.9, slow: 3, paint: 2 }, up: [{ crit: 0.15 }, { dot: 0.4, dotT: 4, ail: 'smear' }] },
+            { name: '꽃비', lv: 88, cd: 12, mp: 30, desc: '하늘에서 꽃송이가 범위에 {n}번 쏟아져 {mul}% 피해, 한 번마다 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.3, paint: 1 }, up: [{ n: 1 }, { vuln: 0.12, vulnT: 5, ail: 'pollen' }], link: [{ mul: 0.4 }, { slow: 2 }] },
+            { name: '오색 주먹', lv: 98, cd: 14, mp: 38, desc: '물감 주먹이 하늘에서 내리꽂혀 넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.6, paint: 3 }, up: [{ r: 0.3 }, { dot: 0.4, dotT: 4, ail: 'smear' }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
           ],
           passives: [
             { name: '겹겹의 무늬', lv: 80, mods: [['paint', 'flat', 0.06]] },
@@ -61,9 +61,9 @@ export default {
         { name: '화백', role: '광역 · 만개', desc: '붓 한 번에 하늘빛이 바뀌고, 지나간 자리마다 꽃이 핀다.', fx: '#e07aff',
           bonus: [['atk', 'pct', 0.04], ['paint', 'flat', 0.1], ['hp', 'pct', 0.07]],
           skills: [
-            { name: '온누리 색실', lv: 120, cd: 11, mp: 34, desc: '커다란 색실 뭉치가 굴러 주변 {pull}칸의 적까지 끌어모아 묶고 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.3, pull: 4.2, mul: 3.9, stun: 0.8, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { r: 0.3 }] },
-            { name: '꽃보라', lv: 128, cd: 12, mp: 40, desc: '꽃잎이 회오리쳐 범위에 {mul}% 피해를 {n}번 주고, 한 번마다 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.25, paint: 1 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { dot: 0.4, dotT: 4 }] },
-            { name: '무지개 주먹', lv: 140, cd: 14, mp: 50, desc: '온갖 색이 섞인 커다란 주먹이 하늘에서 떨어져 넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 6.0, paint: 3 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
+            { name: '온누리 색실', lv: 120, cd: 11, mp: 34, desc: '커다란 색실 뭉치가 굴러 주변 {pull}칸의 적까지 끌어모아 묶고 {mul}% 피해, {stun}초 속박, 색 {paint}번 쌓임', pose: 'spin', fx: { ail: 'bind', type: 'aoe', at: 'target', r: 2.3, pull: 4.2, mul: 3.9, stun: 0.8, paint: 2 }, up: [{ r: 0.3 }, { stun: 0.5, ail: 'bind' }] },
+            { name: '꽃보라', lv: 128, cd: 12, mp: 40, desc: '꽃잎이 회오리쳐 범위에 {mul}% 피해를 {n}번 주고, 한 번마다 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.25, paint: 1 }, up: [{ n: 1 }, { vuln: 0.12, vulnT: 5, ail: 'pollen' }], link: [{ mul: 0.4 }, { dot: 0.4, dotT: 4 }] },
+            { name: '무지개 주먹', lv: 140, cd: 14, mp: 50, desc: '온갖 색이 섞인 커다란 주먹이 하늘에서 떨어져 넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 6.0, paint: 3 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4, ail: 'smear' }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
           ],
           passives: [
             { name: '마르지 않는 팔레트', lv: 120, mods: [['paint', 'flat', 0.06], ['mpr', 'pct', 0.04]] },
@@ -74,9 +74,9 @@ export default {
         rec: { dex: 3, con: 1, str: 1 }, paint: { r: 0, mul: 1.4, stun: 0.6 }, grow: { hp: 0.88, mp: 1.8 },
         bonus: [['atk', 'pct', 0.03], ['cdmg', 'flat', 0.08], ['hp', 'pct', 0.12]],
         skills: [
-          { name: '한 획', lv: 50, cd: 6, mp: 18, desc: '붓을 크게 한 번 그어 {mul}% 피해, 치명타 확률 +{crit}%, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'hit', mul: 3.0, crit: 0.2, paint: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.2 }] },
-          { name: '먹호랑이', lv: 56, cd: 24, mp: 30, desc: '{dur}초 동안 {mul}% 피해로 싸우는 먹호랑이를 그려 낸다. 물 때마다 색 {paint}번 쌓임', fx: { type: 'summon', n: 1, pet: 'inktiger', dur: 20, mul: 0.7, paint: 1 }, up: [{ dur: 4 }, { slow: 1 }] },
-          { name: '난필', lv: 64, cd: 12, mp: 32, desc: '붓을 마구 휘갈겨 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 0.7, n: 7, paint: 1 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }] },
+          { name: '한 획', lv: 50, cd: 6, mp: 18, desc: '붓을 크게 한 번 그어 {mul}% 피해, 치명타 확률 +{crit}%, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'hit', mul: 3.0, crit: 0.2, paint: 2 }, up: [{ crit: 0.2 }, { dot: 0.3, dotT: 4, ail: 'ink' }] },
+          { name: '먹호랑이', lv: 56, cd: 24, mp: 30, desc: '{dur}초 동안 {mul}% 피해로 싸우는 먹호랑이를 그려 낸다. 물 때마다 색 {paint}번 쌓임', fx: { type: 'summon', n: 1, pet: 'inktiger', dur: 20, mul: 0.7, paint: 1 }, up: [{ dur: 4 }, { dot: 0.1, dotT: 3, ail: 'bleed' }] },
+          { name: '난필', lv: 64, cd: 12, mp: 32, desc: '붓을 마구 휘갈겨 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 0.7, n: 7, paint: 1 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4, ail: 'ink' }] },
         ],
         passives: [
           { name: '진한 먹', lv: 50, mods: [['paint', 'flat', 0.06]] },
@@ -86,9 +86,9 @@ export default {
         next: [{ name: '수묵화사', role: '단일 · 범과 용', desc: '붓끝에서 범이 뛰쳐나가고 용이 몸을 일으킨다.', fx: '#7ab0c8',
           bonus: [['atk', 'pct', 0.03], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '범 그리기', lv: 80, cd: 11, mp: 22, desc: '먹으로 그린 범이 덮쳐 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'proj', mul: 3.8, stun: 0.7, paint: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.15 }] },
-            { name: '일필휘지', lv: 88, cd: 12, mp: 27, desc: '단숨에 글자를 써 내려가 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 0.75, n: 7, paint: 1 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '용 그리기', lv: 98, cd: 14, mp: 35, desc: '붓으로 그린 용이 솟구쳐 대상 주변에 {mul}% 피해, 그 뒤 {petT}초 동안 곁에서 함께 싸움', pose: 'up', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 4.6, paint: 2, pet: 'inkdragon', petT: 6, petK: 0.12 }, up: [{ petT: 2 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+            { name: '범 그리기', lv: 80, cd: 11, mp: 22, desc: '먹으로 그린 범이 덮쳐 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'proj', mul: 3.8, stun: 0.7, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5, ail: 'break' }, { dot: 0.4, dotT: 4, ail: 'bleed' }] },
+            { name: '일필휘지', lv: 88, cd: 12, mp: 27, desc: '단숨에 글자를 써 내려가 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 0.75, n: 7, paint: 1 }, up: [{ n: 1 }, { dot: 0.4, dotT: 4, ail: 'ink' }], link: [{ n: 2 }, { crit: 0.2 }] },
+            { name: '용 그리기', lv: 98, cd: 14, mp: 35, desc: '붓으로 그린 용이 솟구쳐 대상 주변에 {mul}% 피해, 그 뒤 {petT}초 동안 곁에서 함께 싸움', pose: 'up', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 4.6, paint: 2, pet: 'inkdragon', petT: 6, petK: 0.12 }, up: [{ petT: 2 }, { dot: 0.4, dotT: 4, ail: 'ink' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
           ],
           passives: [
             { name: '범의 눈', lv: 80, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
@@ -98,9 +98,9 @@ export default {
         { name: '화룡점정', role: '단일 · 용의 눈', desc: '마지막 점 하나로 그림 속 용을 살아 숨 쉬게 한다.', fx: '#5ad8d0',
           bonus: [['atk', 'pct', 0.04], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '산군의 도약', lv: 120, cd: 11, mp: 30, desc: '산을 다스리는 범이 덮쳐 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'proj', mul: 4.8, stun: 0.8, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
-            { name: '만 리 먹길', lv: 128, cd: 12, mp: 36, desc: '굽이치는 먹길을 긋고 길가에 먹산이 솟아 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 0.8, n: 8, paint: 1 }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '화룡점정', lv: 140, cd: 14, mp: 46, desc: '눈을 찍자 깨어난 용이 대상 주변에 {mul}% 피해, 그 뒤 {petT}초 동안 곁에서 함께 싸움', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 5.6, paint: 2, pet: 'inkdragon', petT: 8, petK: 0.13 }, up: [{ petT: 2 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+            { name: '산군의 도약', lv: 120, cd: 11, mp: 30, desc: '산을 다스리는 범이 덮쳐 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'proj', mul: 4.8, stun: 0.8, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5, ail: 'break' }, { dot: 0.5, dotT: 4, ail: 'bleed' }] },
+            { name: '만 리 먹길', lv: 128, cd: 12, mp: 36, desc: '굽이치는 먹길을 긋고 길가에 먹산이 솟아 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 0.8, n: 8, paint: 1 }, up: [{ n: 1 }, { dot: 0.5, dotT: 4, ail: 'ink' }], link: [{ n: 2 }, { crit: 0.2 }] },
+            { name: '화룡점정', lv: 140, cd: 14, mp: 46, desc: '눈을 찍자 깨어난 용이 대상 주변에 {mul}% 피해, 그 뒤 {petT}초 동안 곁에서 함께 싸움', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 5.6, paint: 2, pet: 'inkdragon', petT: 8, petK: 0.13 }, up: [{ petT: 2 }, { dot: 0.5, dotT: 4, ail: 'burn' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
           ],
           passives: [
             { name: '용의 눈', lv: 120, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },

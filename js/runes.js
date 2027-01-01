@@ -25,11 +25,11 @@ const KITS = {
   /* ----- 전사: 기사 ----- */
   'warrior:0': {
     split: { name: '무너지지 않는 방패', role: '강적 하나 · 도발 · 반격', buff: '방벽', icon: ['#3a4458', ['crack', '#2a3040', '#c8d8f0'], ['shield', '#8a94a8', '#dfe8f4']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '거대한 방패가 떨어져 적 하나에 {mul}% 피해, {taunt}초 동안 자신을 노리게 함. 반격의 힘이 {fill}번 쌓인다', fx: { type: 'hit', mul: 21, taunt: 10, fill: 5, col: '#bcd0f0' }, up: [{ guard: 0.25, guardT: 8 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '거대한 방패가 떨어져 적 하나에 {mul}% 피해, {taunt}초 동안 자신을 노리게 함. 반격의 힘이 {fill}번 쌓인다', fx: { type: 'hit', mul: 21, taunt: 10, fill: 5, col: '#bcd0f0' }, up: [{ guard: 0.25, guardT: 8 }, { vuln: 0.12, vulnT: 6, ail: 'break' }] } },
     cyclone: { name: '창의 숲', role: '넓은 범위 · 반격', icon: ['#2c3c54', ['spearwood']],
-      skill: { cd: 20, mp: 22, pose: 'down', desc: '땅에서 창이 줄지어 솟아 주변에 {mul}% 피해를 {n}번 준다. 반격의 힘이 {need}번 이상 쌓였으면 {more}번 더 솟는다', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.5, n: 5, gap: 0.3, need: 5, more: 2, col: '#a8c4f0' }, up: [{ r: 0.4 }, { mul: 0.25 }] } },
+      skill: { cd: 20, mp: 22, pose: 'down', desc: '땅에서 창이 줄지어 솟아 주변에 {mul}% 피해를 {n}번 준다. 반격의 힘이 {need}번 이상 쌓였으면 {more}번 더 솟는다', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.5, n: 5, gap: 0.3, need: 5, more: 2, col: '#a8c4f0' }, up: [{ r: 0.4 }, { dot: 0.9, dotT: 5, ail: 'bleed' }] } },
     roar: { name: '대지의 포효', role: '제압 · 반격', icon: ['#5a3a1c', ['golem']],
-      skill: { cd: 20, mp: 22, pose: 'shout', desc: '돌 거인의 머리가 솟아 포효해 주변에 {mul}% 피해, {stun}초 기절. 맞은 적 하나마다 반격의 힘이 {fillFoe}번 쌓인다', fx: { type: 'aoe', at: 'self', r: 3, mul: 12, stun: 2.5, fillFoe: 2, col: '#e8b070' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'shout', desc: '돌 거인의 머리가 솟아 포효해 주변에 {mul}% 피해, {stun}초 기절. 맞은 적 하나마다 반격의 힘이 {fillFoe}번 쌓인다', fx: { type: 'aoe', at: 'self', r: 3, mul: 12, stun: 2.5, fillFoe: 2, col: '#e8b070' }, up: [{ stun: 1 }, { weak: 0.08, weakT: 6, ail: 'fear' }] } },
     heart: { name: '돌 심장', role: '보호막 · 반격', buff: '돌심', icon: ['#4a3a2a', ['wall'], ['heart', '#a8896a', '#e8d0a8']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '심장을 돌처럼 굳혀 {dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는다. 그동안 맞을 때마다 반격의 힘이 {gain}번 더 쌓인다', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, gain: 2, col: '#d8b88a' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
     cliff: { name: '방패 너머의 칼', role: '반격 · 방어', icon: ['#34405a', ['shield', '#6a7488', '#bcc8dc'], ['sword']], text: '반격의 힘이 {0}% 더 세지고, 방어력 {1}%, 스킬 피해 {2}% 증가', mods: [['trait', 'flat', 0.2, 0.06], ['def', 'pct', 0.1, 0.03], ['sdmg', 'flat', 0.06, 0.02]] },
@@ -42,11 +42,11 @@ const KITS = {
   /* ----- 전사: 광전사 ----- */
   'warrior:1': {
     split: { name: '산맥 가르기', role: '강적 하나 · 피', icon: ['#4a3426', ['ridge']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '산맥을 가르듯 내리쳐 돌산이 솟으며 적 하나에 {mul}% 피해', fx: { type: 'hit', mul: 20, blood: 0.12, bloodUp: 0.45, col: '#ffb45a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '산맥을 가르듯 내리쳐 돌산이 솟으며 적 하나에 {mul}% 피해', fx: { type: 'hit', mul: 20, blood: 0.12, bloodUp: 0.45, col: '#ffb45a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6, ail: 'crack' }] } },
     cyclone: { name: '강철 회오리', role: '넓은 범위 · 흡혈', icon: ['#3a4456', ['swirl', '#c8d4e4'], ['axe']],
-      skill: { cd: 20, mp: 22, pose: 'spin', desc: '칼바람을 두르고 주변에 {mul}% 피해를 {n}번 주고 준 피해의 {ls}%만큼 체력 회복. 체력이 60% 아래면 {more}번 더 돈다', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.5, n: 5, gap: 0.3, ls: 0.02, need: 4, more: 2, col: '#c8d8f0' }, up: [{ r: 0.4 }, { mul: 0.25 }] } },
+      skill: { cd: 20, mp: 22, pose: 'spin', desc: '칼바람을 두르고 주변에 {mul}% 피해를 {n}번 주고 준 피해의 {ls}%만큼 체력 회복. 체력이 60% 아래면 {more}번 더 돈다', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.5, n: 5, gap: 0.3, ls: 0.02, need: 4, more: 2, col: '#c8d8f0' }, up: [{ r: 0.4 }, { dot: 0.9, dotT: 5, ail: 'bleed' }] } },
     roar: { name: '핏빛 울부짖음', role: '제압 · 피', icon: ['#3a0a12', ['waves', '#ff6a5a'], ['wolf']],
-      skill: { cd: 20, mp: 22, pose: 'shout', desc: '피로 된 늑대가 울부짖어 주변에 {mul}% 피해, {stun}초 기절. 맞은 적 하나마다 체력 {sipFoe}%를 되찾는다', fx: { type: 'aoe', at: 'self', r: 3, mul: 10.5, stun: 2, blood: 0.08, bloodUp: 0.35, sipFoe: 0.015, col: '#ff5a4a' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'shout', desc: '피로 된 늑대가 울부짖어 주변에 {mul}% 피해, {stun}초 기절. 맞은 적 하나마다 체력 {sipFoe}%를 되찾는다', fx: { type: 'aoe', at: 'self', r: 3, mul: 10.5, stun: 2, blood: 0.08, bloodUp: 0.35, sipFoe: 0.015, col: '#ff5a4a' }, up: [{ stun: 1 }, { weak: 0.08, weakT: 6, ail: 'fear' }] } },
     heart: { name: '들끓는 심장', role: '공격 강화 · 피', buff: '들끓', icon: ['#3a0a10', ['boilheart']],
       skill: { cd: 24, mp: 16, pose: 'raise', desc: '심장이 들끓어 {dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 증가', fx: { type: 'buff', dur: 12, atk: 0.14, aspd: 0.1, blood: 0.1, bloodUp: 0.4, col: '#ff4a3a' }, up: [{ dur: 3 }, { ls: 0.03 }] } },
     cliff: { name: '벼랑 끝의 검', role: '공격 대신 체력', icon: ['#5a1c1c', ['crack', '#3a1414', '#ff7a5a'], ['sword']], text: T.edge, mods: EDGE },
@@ -58,13 +58,13 @@ const KITS = {
   /* ----- 도적: 암살자 ----- */
   'thief:0': {
     stars: { name: '밤하늘 표창', role: '넓은 범위 · 표식', icon: ['#1c2a50', ['ninjastar', 4, 5, 4], ['ninjastar', 20, 19, 4], ['ninjastar', 12, 12, 9, '#8a98e0']],
-      skill: { cd: 20, mp: 22, pose: 'point', desc: '표창이 {n}번 쏟아져 범위 안의 적에게 {mul}% 피해씩. 표식이 있는 적에게는 {marked}% 더 아프다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.8, n: 5, gap: 0.3, marked: 0.25, col: '#a8b8ff' }, up: [{ r: 0.4 }, { n: 2 }] } },
+      skill: { cd: 20, mp: 22, pose: 'point', desc: '표창이 {n}번 쏟아져 범위 안의 적에게 {mul}% 피해씩. 표식이 있는 적에게는 {marked}% 더 아프다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.8, n: 5, gap: 0.3, marked: 0.25, col: '#a8b8ff' }, up: [{ r: 0.4 }, { dot: 1.5, dotT: 5, ail: 'bleed' }] } },
     heart: { name: '심장 겨누기', role: '강적 하나 · 표식', icon: ['#4a1430', ['stabheart'], ['stabber']],
-      skill: { cd: 18, mp: 22, pose: 'point', desc: '칼 한 자루로 심장을 꿰뚫어 {mul}% 피해, 치명타 확률 {crit}% 증가. 다른 적의 표식까지 거두어, 표식 하나마다 피해가 {per}% 커진다', fx: { type: 'hit', mul: 20, crit: 0.25, per: 0.1, use: 1, col: '#ff6a8a' }, up: [{ vuln: 0.12, vulnT: 6 }, { crit: 0.2 }] } },
+      skill: { cd: 18, mp: 22, pose: 'point', desc: '칼 한 자루로 심장을 꿰뚫어 {mul}% 피해, 치명타 확률 {crit}% 증가. 다른 적의 표식까지 거두어, 표식 하나마다 피해가 {per}% 커진다', fx: { type: 'hit', mul: 20, crit: 0.25, per: 0.1, use: 1, col: '#ff6a8a' }, up: [{ crit: 0.2 }, { dot: 0.9, dotT: 5, ail: 'bleed' }] } },
     snare: { name: '그림자 손아귀', role: '모아서 제압 · 은신', icon: ['#1c1430', ['darkhands']],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '그림자로 된 두 손이 적을 움켜 모아 {mul}% 피해, {stun}초 기절. {stealth}초 동안 그림자에 몸을 감춘다. 보스는 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, stealth: 1.5, col: '#8a5af0' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '그림자로 된 두 손이 적을 움켜 모아 {mul}% 피해, {stun}초 속박. {stealth}초 동안 그림자에 몸을 감춘다. 보스는 끌려오지 않음', fx: { ail: 'bind', type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, stealth: 1.5, col: '#8a5af0' }, up: [{ weak: 0.08, weakT: 6, ail: 'fear' }, { stun: 1, ail: 'bind' }] } },
     mist: { name: '독안개 장막', role: '지속 피해 · 표식', icon: ['#1c3c1c', ['skullfog']],
-      skill: { cd: 18, mp: 22, pose: 'raise', desc: '해골 모양의 독안개가 퍼져 {mul}% 피해, {dotT}초 동안 초당 {dot}%. 표식이 있는 적에게는 독이 {markDot}% 더 독하다', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 9, dot: 2.3, dotT: 6, markDot: 0.5, col: '#8ae05a' }, up: [{ dotT: 2 }, { slow: 4 }] } },
+      skill: { cd: 18, mp: 22, pose: 'raise', desc: '해골 모양의 독안개가 퍼져 {mul}% 피해, {dotT}초 동안 초당 {dot}%. 표식이 있는 적에게는 독이 {markDot}% 더 독하다', fx: { ail: 'poison', type: 'aoe', at: 'target', r: 2.5, mul: 9, dot: 2.3, dotT: 6, markDot: 0.5, col: '#8ae05a' }, up: [{ dotT: 2 }, { dot: 0.4, ail: 'poison' }] } },
     grin: { name: '웃는 단검', role: '치명타 · 표식', icon: ['#3a1c3a', ['slash', '#ff9ad0'], ['dagger']], text: '치명타 확률 {0}% 증가, 표식이 있는 적에게 더 커지는 치명타 피해가 {1}% 더 커짐', mods: [['crit', 'flat', 0.06, 0.015], ['trait', 'flat', 0.5, 0.15]] },
     fang: { name: '독 품은 송곳니', role: '중독', icon: ['#24341c', ['poison'], ['fangs']], text: '기본 공격에 3초 동안 초당 공격력 {0}% 독, 지속 피해 {1}% 증가', mods: [['venom', 'flat', 0.25, 0.06], ['dotUp', 'flat', 0.15, 0.05]] },
     chain: { name: '소리 없는 마무리', role: '처치', icon: ['#241c38', ['moon'], ['dagger', '#8a94c8', '#ffffff']], text: '적을 쓰러뜨리면 체력 {0}%와 마나 {1}% 회복, 스킬 피해 {2}% 증가', mods: [['killHp', 'flat', 0.015, 0.005], ['killMp', 'flat', 0.015, 0.005], ['sdmg', 'flat', 0.06, 0.02]] },
@@ -74,13 +74,13 @@ const KITS = {
   /* ----- 도적: 사냥꾼 ----- */
   'thief:1': {
     stars: { name: '까마귀 떼', role: '넓은 범위 · 집중', icon: ['#5a6a8a', ['crow', -4, -6], ['crow', 3, 5]],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '길들인 까마귀 떼가 {n}번 내리꽂혀 범위 안의 적에게 {mul}% 피해씩. 집중이 {need}번 이상 쌓인 적이면 {more}번 더 내리꽂힌다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.9, n: 5, gap: 0.3, need: 5, more: 2, col: '#8a9ac8' }, up: [{ r: 0.4 }, { mul: 0.25 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '길들인 까마귀 떼가 {n}번 내리꽂혀 범위 안의 적에게 {mul}% 피해씩. 집중이 {need}번 이상 쌓인 적이면 {more}번 더 내리꽂힌다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.9, n: 5, gap: 0.3, need: 5, more: 2, col: '#8a9ac8' }, up: [{ r: 0.4 }, { dot: 0.9, dotT: 5, ail: 'bleed' }] } },
     heart: { name: '용 잡는 쇠뇌', role: '강적 하나 · 집중', icon: ['#4a3420', ['ballista']],
-      skill: { cd: 18, mp: 22, pose: 'point', desc: '통나무만 한 화살로 적 하나를 꿰뚫어 {mul}% 피해, {stun}초 기절. 쌓인 집중을 모두 실어 하나마다 피해가 {per}% 커진다', fx: { type: 'hit', mul: 20, stun: 1, per: 0.06, use: 1, wait: 6, col: '#e8b868' }, up: [{ vuln: 0.12, vulnT: 6 }, { crit: 0.2 }] } },
+      skill: { cd: 18, mp: 22, pose: 'point', desc: '통나무만 한 화살로 적 하나를 꿰뚫어 {mul}% 피해, {stun}초 기절. 쌓인 집중을 모두 실어 하나마다 피해가 {per}% 커진다', fx: { type: 'hit', mul: 20, stun: 1, per: 0.06, use: 1, wait: 6, col: '#e8b868' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6, ail: 'break' }] } },
     snare: { name: '거미줄 올가미', role: '모아서 제압 · 집중', icon: ['#3a3454', ['web'], ['spider']],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '커다란 거미가 내려와 거미줄로 적을 끌어모아 {mul}% 피해, {stun}초 기절. 노린 적에게 집중이 {fill}번 쌓인다. 보스는 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, fill: 5, col: '#d8d4f0' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '커다란 거미가 내려와 거미줄로 적을 끌어모아 {mul}% 피해, {stun}초 속박. 노린 적에게 집중이 {fill}번 쌓인다. 보스는 끌려오지 않음', fx: { ail: 'bind', type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, fill: 5, col: '#d8d4f0' }, up: [{ slow: 4 }, { stun: 1, ail: 'bind' }] } },
     mist: { name: '가시덤불 밭', role: '지속 피해 · 거리', icon: ['#24381c', ['briar']],
-      skill: { cd: 18, mp: 22, pose: 'raise', desc: '꽃 핀 가시덤불이 발밑을 뒤덮어 {mul}% 피해, {dotT}초 동안 초당 {dot}%. {slow}초 동안 느려짐. 멀리서 쓸수록 {farUp}%까지 더 아프다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 8.5, dot: 2.2, dotT: 6, slow: 3, farUp: 0.3, col: '#9ac85a' }, up: [{ dotT: 2 }, { crit: 0.2 }] } },
+      skill: { cd: 18, mp: 22, pose: 'raise', desc: '꽃 핀 가시덤불이 발밑을 뒤덮어 {mul}% 피해, {dotT}초 동안 초당 {dot}% 출혈. {slow}초 동안 느려짐. 멀리서 쓸수록 {farUp}%까지 더 아프다', fx: { ail: 'bleed', type: 'aoe', at: 'target', r: 2.6, mul: 8.5, dot: 2.2, dotT: 6, slow: 3, farUp: 0.3, col: '#9ac85a' }, up: [{ dotT: 2 }, { dot: 0.4, ail: 'bleed' }] } },
     grin: { name: '매의 눈동자', role: '먼 적 · 집중', icon: ['#3a3c1c', ['target'], ['eye', '#ffd04a']], text: '먼 적에게 주는 피해 {0}% 증가, 거리와 집중으로 커지는 피해가 {1}% 더 커짐', mods: [['far', 'flat', 0.08, 0.025], ['trait', 'flat', 0.2, 0.06]] },
     fang: { name: '겹시위', role: '스킬 연발', icon: ['#2c4434', ['cycle', '#a8f0c8'], ['bow']], text: '공격 스킬을 쓰면 {0}% 확률로 바로 다시 쓸 수 있음, 공격 간격 {1}% 감소', mods: [['echo', 'flat', 0.12, 0.03], ['aspd', 'pct', -0.05, -0.01]] },
     chain: { name: '터지는 발자국', role: '무리 사냥', icon: ['#5a2410', ['rays', '#ffb050'], ['boot']], text: T.blast, mods: BLAST },
@@ -90,11 +90,11 @@ const KITS = {
   /* ----- 마법사: 원소술사 ----- */
   'mage:0': {
     comet: { name: '혜성 소나기', role: '넓은 범위 · 융합', icon: ['#2a1c3a', ['tricomet']],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '불, 얼음, 번개 혜성이 번갈아 {n}번 떨어져 범위 안의 적에게 {mul}% 피해씩. 떨어질 때마다 원소가 바뀌어 저절로 융합한다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.3, n: 5, gap: 0.3, el: 'fire', els: 1, col: '#ff9a5a' }, up: [{ r: 0.4 }, { n: 2 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '불, 얼음, 번개 혜성이 번갈아 {n}번 떨어져 범위 안의 적에게 {mul}% 피해씩. 떨어질 때마다 원소가 바뀌어 저절로 융합한다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.3, n: 5, gap: 0.3, el: 'fire', els: 1, col: '#ff9a5a' }, up: [{ r: 0.4 }, { dot: 1.5, dotT: 5, ail: 'burn' }] } },
     void: { name: '뇌신의 창', role: '강적 하나 · 융합', icon: ['#2a2058', ['boltspear']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '번개로 빚은 창이 적 하나에 내리꽂혀 {mul}% 피해. 불이나 얼음이 남은 적이면 {mix}% 더 아프다', fx: { type: 'hit', mul: 20, el: 'bolt', mix: 0.35, col: '#d8b8ff' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '번개로 빚은 창이 적 하나에 내리꽂혀 {mul}% 피해. 불이나 얼음이 남은 적이면 {mix}% 더 아프다', fx: { type: 'hit', mul: 20, el: 'bolt', mix: 0.35, col: '#d8b8ff' }, up: [{ crit: 0.2 }, { stun: 1, ail: 'shock' }] } },
     still: { name: '멈춘 시간', role: '제압 · 융합', icon: ['#1c4a6a', ['snow'], ['hourglass', '#bfe8ff']],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '대상 주변의 시간을 얼려 {mul}% 피해, {stun}초 기절. 맞은 적에게 다음에 터지는 원소 융합이 {prime}% 더 세다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, el: 'ice', prime: 1, col: '#9ae4ff' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '대상 주변의 시간을 얼려 {mul}% 피해, {stun}초 빙결. 맞은 적에게 다음에 터지는 원소 융합이 {prime}% 더 세다', fx: { ail: 'freeze', type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, el: 'ice', prime: 1, col: '#9ae4ff' }, up: [{ slow: 4 }, { stun: 1, ail: 'freeze' }] } },
     surge: { name: '세 원소의 고리', role: '공격 강화 · 융합', buff: '삼색', icon: ['#2a2444', ['cycle', '#ffe07a'], ['tri']],
       skill: { cd: 28, mp: 18, pose: 'raise', desc: '{dur}초 동안 불, 얼음, 번개를 두른다. 공격력 {atk}%, 스킬 피해 {sdmg}% 증가. 기본 공격에도 세 원소가 번갈아 실려 융합을 일으킨다', fx: { type: 'buff', dur: 14, atk: 0.14, sdmg: 0.08, ring: 1, col: '#ffd890' }, up: [{ dur: 3 }, { cdr: 0.04 }] } },
     echo: { name: '메아리 주문', role: '스킬 연발', icon: ['#24406a', ['waves', '#9ae4ff'], ['orb', '#5ab4ff']], text: T.echo, mods: ECHO },
@@ -106,9 +106,9 @@ const KITS = {
   /* ----- 마법사: 정령술사 ----- */
   'mage:1': {
     comet: { name: '씨앗 소나기', role: '넓은 범위 · 정령', icon: ['#1c4430', ['seeds']],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '빛나는 씨앗이 {n}번 쏟아져 꽃을 피우며 범위 안의 적에게 {mul}% 피해씩. 정령이 {need} 이상 나와 있으면 {more}번 더 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.5, n: 5, gap: 0.3, need: 3, more: 2, col: '#c8f06a' }, up: [{ r: 0.4 }, { mul: 0.25 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '빛나는 씨앗이 {n}번 쏟아져 꽃을 피우며 범위 안의 적에게 {mul}% 피해씩. 정령이 {need} 이상 나와 있으면 {more}번 더 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.5, n: 5, gap: 0.3, need: 3, more: 2, col: '#c8f06a' }, up: [{ r: 0.4 }, { vuln: 0.12, vulnT: 6, ail: 'pollen' }] } },
     void: { name: '어둠의 정령', role: '강적 하나 · 정령', buff: '어둠', icon: ['#1a1030', ['orb', '#3a2470', '#5a3ca0'], ['darkcat']],
-      skill: { cd: 18, mp: 22, pose: 'raise', desc: '검은 고양이 모습의 정령이 적 하나를 할퀴어 {mul}% 피해를 주고 {petT}초 동안 함께 싸운다', fx: { type: 'hit', mul: 16, spirit: 'dark', petT: 14, petK: 0.05, col: '#a07aff' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'raise', desc: '검은 고양이 모습의 정령이 적 하나를 할퀴어 {mul}% 피해를 주고 {petT}초 동안 함께 싸운다', fx: { type: 'hit', mul: 16, spirit: 'dark', petT: 14, petK: 0.05, col: '#a07aff' }, up: [{ crit: 0.2 }, { dot: 0.9, dotT: 5, ail: 'curse' }] } },
     still: { name: '산거북의 걸음', role: '제압 · 정령', icon: ['#4a5a34', ['tortoise']],
       skill: { cd: 20, mp: 22, pose: 'down', desc: '산만 한 거북 정령이 발을 굴러 대상 주변에 {mul}% 피해, {stun}초 기절. 나와 있는 정령이 힘을 보태 하나마다 피해가 {per}% 커진다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 10.5, stun: 2.5, per: 0.08, col: '#d8b868' }, up: [{ slow: 4 }, { stun: 1 }] } },
     surge: { name: '빛의 정령', role: '공격 강화 · 정령', buff: '빛살', icon: ['#4a4020', ['rays'], ['stag']],
@@ -122,9 +122,9 @@ const KITS = {
   /* ----- 성직자: 사제 ----- */
   'cleric:0': {
     lances: { name: '빛의 창비', role: '넓은 범위 · 은총', icon: ['#5a4a24', ['lightrain']],
-      skill: { cd: 20, mp: 22, pose: 'raise', desc: '빛으로 된 창이 {n}번 쏟아져 범위 안의 적에게 {mul}% 피해씩. 적을 맞힐 때마다 체력 {hitPct}%가 차고, 넘치면 은총의 보호막이 된다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.6, n: 5, gap: 0.3, hitPct: 0.012, col: '#fff0a8' }, up: [{ r: 0.4 }, { n: 2 }] } },
+      skill: { cd: 20, mp: 22, pose: 'raise', desc: '빛으로 된 창이 {n}번 쏟아져 범위 안의 적에게 {mul}% 피해씩. 적을 맞힐 때마다 체력 {hitPct}%가 차고, 넘치면 은총의 보호막이 된다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.6, n: 5, gap: 0.3, hitPct: 0.012, col: '#fff0a8' }, up: [{ r: 0.4 }, { dot: 1.5, dotT: 5, ail: 'holy' }] } },
     stake: { name: '천사의 눈물', role: '강적 하나 · 은총', icon: ['#2c4a7a', ['wings'], ['drop', '#a8d8ff', '#ffffff']],
-      skill: { cd: 18, mp: 22, pose: 'raise', desc: '하늘에서 떨어진 눈물이 적 하나를 적셔 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가. 은총의 보호막을 모두 담아, 가득 찼으면 피해가 50% 커진다', fx: { type: 'hit', mul: 21.5, vuln: 0.08, vulnT: 6, per: 0.05, use: 1, col: '#a8d8ff' }, up: [{ crit: 0.2 }, { mul: 0.15 }] } },
+      skill: { cd: 18, mp: 22, pose: 'raise', desc: '하늘에서 떨어진 눈물이 적 하나를 적셔 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가. 은총의 보호막을 모두 담아, 가득 찼으면 피해가 50% 커진다', fx: { type: 'hit', mul: 21.5, vuln: 0.08, vulnT: 6, per: 0.05, use: 1, col: '#a8d8ff' }, up: [{ crit: 0.2 }, { vuln: 0.05 }] } },
     bell: { name: '감싸는 날개', role: '제압 · 은총', icon: ['#4a5a8a', ['halo', '#ffffff'], ['wings', '#e4ecff', '#ffffff']],
       skill: { cd: 20, mp: 22, pose: 'raise', desc: '커다란 날개가 대상 주변을 덮어 {mul}% 피해, {stun}초 기절. 체력 {pct}% 회복. 은총의 보호막이 가득 찼으면 회복과 피해가 30% 커진다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 10.5, stun: 2.2, pct: 0.08, per: 0.03, col: '#e4ecff' }, up: [{ slow: 4 }, { stun: 1 }] } },
     spring: { name: '생명의 샘', role: '회복 · 은총', buff: '생명', icon: ['#1c4a44', ['fountain']],
@@ -138,11 +138,11 @@ const KITS = {
   /* ----- 성직자: 성기사 ----- */
   'cleric:1': {
     lances: { name: '빛의 망치질', role: '넓은 범위 · 도발 · 심판', icon: ['#5a4014', ['lighthammer']],
-      skill: { cd: 20, mp: 22, pose: 'down', desc: '빛으로 된 망치가 주변을 {n}번 내리쳐 {mul}% 피해씩, {taunt}초 동안 자신을 노리게 함. 맞은 적 하나마다 심판의 빛이 {lightFoe}%씩 모인다', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.4, n: 5, gap: 0.3, taunt: 8, lightFoe: 0.02, col: '#ffe08a' }, up: [{ r: 0.4 }, { n: 2 }] } },
+      skill: { cd: 20, mp: 22, pose: 'down', desc: '빛으로 된 망치가 주변을 {n}번 내리쳐 {mul}% 피해씩, {taunt}초 동안 자신을 노리게 함. 맞은 적 하나마다 심판의 빛이 {lightFoe}%씩 모인다', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.4, n: 5, gap: 0.3, taunt: 8, lightFoe: 0.02, col: '#ffe08a' }, up: [{ r: 0.4 }, { vuln: 0.12, vulnT: 6, ail: 'break' }] } },
     stake: { name: '단죄의 말뚝', role: '강적 하나 · 심판', icon: ['#5a3414', ['stake']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '사슬 달린 말뚝이 하늘에서 떨어져 적 하나에 박혀 {mul}% 피해. 뒤따르는 심판의 빛이 {judgeUp}% 더 세다', fx: { type: 'hit', mul: 22, judgeUp: 0.6, col: '#ffd65a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '사슬 달린 말뚝이 하늘에서 떨어져 적 하나에 박혀 {mul}% 피해. 뒤따르는 심판의 빛이 {judgeUp}% 더 세다', fx: { type: 'hit', mul: 22, judgeUp: 0.6, col: '#ffd65a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6, ail: 'brand' }] } },
     bell: { name: '맹세의 종', role: '제압 · 심판', icon: ['#4a3c14', ['bell']],
-      skill: { cd: 20, mp: 22, pose: 'down', desc: '큰 종이 울려 대상 주변에 {mul}% 피해, {stun}초 기절. 심판의 빛이 {twice}%의 힘으로 한 번 더 떨어진다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, twice: 0.5, col: '#ffe08a' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'down', desc: '큰 종이 울려 대상 주변에 {mul}% 피해, {stun}초 기절. 심판의 빛이 {twice}%의 힘으로 한 번 더 떨어진다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, twice: 0.5, col: '#ffe08a' }, up: [{ stun: 1 }, { weak: 0.08, weakT: 6, ail: 'deaf' }] } },
     spring: { name: '빛의 성채', role: '보호막 · 심판', buff: '성채', icon: ['#4a5a8a', ['citadel']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 빛의 성을 세운다. 그동안 맞으면 심판의 빛이 두 배로 모인다', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, gain: 1, col: '#ffe8a8' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
     seal: { name: '성전의 문장', role: '보스 · 심판', icon: ['#5a2424', ['target'], ['cross']], text: '보스에게 주는 피해 {0}%, 심판의 빛 피해 {1}% 증가', mods: [['giant', 'flat', 0.1, 0.025], ['trait', 'flat', 0.25, 0.08]] },
@@ -155,11 +155,11 @@ const KITS = {
   /* ----- 격투가: 권사 ----- */
   'fighter:0': {
     fists: { name: '천 겹 주먹', role: '강적 하나', icon: ['#6a2418', ['speed', '#ffb060'], ['fist']],
-      skill: { cd: 18, mp: 22, pose: 'point', desc: '눈에 보이지 않는 주먹으로 {mul}% 피해를 {n}번. 연타가 가득 쌓인다', fx: { type: 'hit', mul: 1.9, n: 12, col: '#ffb060' }, up: [{ crit: 0.2 }, { n: 2 }] } },
+      skill: { cd: 18, mp: 22, pose: 'point', desc: '눈에 보이지 않는 주먹으로 {mul}% 피해를 {n}번. 연타가 가득 쌓인다', fx: { type: 'hit', mul: 1.9, n: 12, col: '#ffb060' }, up: [{ crit: 0.2 }, { dot: 0.9, dotT: 5, ail: 'wound' }] } },
     coil: { name: '용틀임 차기', role: '넓은 범위 · 연타', icon: ['#1c4a48', ['dragontail'], ['kick']],
-      skill: { cd: 20, mp: 22, pose: 'spin', desc: '용이 몸을 틀듯 돌려 차 주변에 {mul}% 피해를 {n}번 준다. 연타가 {need}번 이상 쌓였으면 {more}번 더 찬다(연타는 남는다)', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.3, n: 5, gap: 0.25, need: 6, more: 2, col: '#5ad8c0' }, up: [{ r: 0.4 }, { mul: 0.25 }] } },
+      skill: { cd: 20, mp: 22, pose: 'spin', desc: '용이 몸을 틀듯 돌려 차 주변에 {mul}% 피해를 {n}번 준다. 연타가 {need}번 이상 쌓였으면 {more}번 더 찬다(연타는 남는다)', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.3, n: 5, gap: 0.25, need: 6, more: 2, col: '#5ad8c0' }, up: [{ r: 0.4 }, { dot: 0.9, dotT: 5, ail: 'wound' }] } },
     burst: { name: '기혈 폭발', role: '연타 터뜨리기', icon: ['#4a140c', ['boilblood']],
-      skill: { cd: 20, mp: 22, pose: 'shout', desc: '끓어오른 기혈을 터뜨려 대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 7, burst: 0.12, col: '#ff8a4a' }, up: [{ stun: 1.5 }, { burst: 0.03 }] } },
+      skill: { cd: 20, mp: 22, pose: 'shout', desc: '끓어오른 기혈을 터뜨려 대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 7, burst: 0.12, col: '#ff8a4a' }, up: [{ burst: 0.03 }, { dot: 0.9, dotT: 5, ail: 'wound' }] } },
     mount: { name: '산 같은 몸', role: '보호막 · 연타', buff: '산몸', icon: ['#5a7a9a', ['mountain']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '산처럼 버티고 서서 {dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는다. 쌓인 연타 하나마다 {per}% 두꺼워진다(연타는 남는다)', fx: { type: 'shield', by: 'hp', pct: 0.24, dur: 8, per: 0.04, col: '#e8b878' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
     breath: { name: '이어 쉬는 숨', role: '연타', icon: ['#1c3c5a', ['cycle', '#8ad4ff'], ['fist']], text: '연타를 터뜨려도 {0}%가 남음, 재사용 시간 {1}% 감소', mods: [['keep', 'flat', 0.3, 0.1], ['cdr', 'flat', 0.03, 0.01]] },
@@ -171,11 +171,11 @@ const KITS = {
   /* ----- 격투가: 기공사 ----- */
   'fighter:1': {
     fists: { name: '하늘을 덮는 손바닥', role: '강적 하나 · 연타', icon: ['#1c3c5a', ['rays', '#8ad4ff'], ['palm']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '기운으로 빚은 거대한 손바닥이 적 하나를 {n}번 내리눌러 {mul}% 피해씩. 누를 때마다 연타가 {combo}번 더 쌓인다', fx: { type: 'hit', mul: 7.4, n: 3, combo: 2, col: '#8ad4ff' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '기운으로 빚은 거대한 손바닥이 적 하나를 {n}번 내리눌러 {mul}% 피해씩. 누를 때마다 연타가 {combo}번 더 쌓인다', fx: { type: 'hit', mul: 7.4, n: 3, combo: 2, col: '#8ad4ff' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6, ail: 'crush' }] } },
     coil: { name: '학의 춤', role: '넓은 범위 · 회복', icon: ['#3c5a7a', ['swirl', '#8ac0d8'], ['crane']],
-      skill: { cd: 20, mp: 22, pose: 'spin', desc: '기운으로 된 학들이 원을 그리며 날아 주변에 {mul}% 피해를 {n}번 준다. 적을 맞힐 때마다 기운을 물어 와 체력 {hitPct}% 회복', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.5, n: 5, gap: 0.3, hitPct: 0.01, col: '#d8f0ff' }, up: [{ r: 0.4 }, { n: 2 }] } },
+      skill: { cd: 20, mp: 22, pose: 'spin', desc: '기운으로 된 학들이 원을 그리며 날아 주변에 {mul}% 피해를 {n}번 준다. 적을 맞힐 때마다 기운을 물어 와 체력 {hitPct}% 회복', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.5, n: 5, gap: 0.3, hitPct: 0.01, col: '#d8f0ff' }, up: [{ r: 0.4 }, { dot: 1.5, dotT: 5, ail: 'bleed' }] } },
     burst: { name: '단전 열기', role: '연타 터뜨리기', icon: ['#24305a', ['lotus']],
-      skill: { cd: 20, mp: 22, pose: 'down', desc: '단전에 모은 기운이 연꽃처럼 피어나 대상 주변에 {mul}% 피해, 체력 {pct}% 회복. 쌓인 연타를 모두 써서 하나마다 +{burst}%', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 6.6, pct: 0.06, burst: 0.12, col: '#b0a0ff' }, up: [{ stun: 1.5 }, { burst: 0.03 }] } },
+      skill: { cd: 20, mp: 22, pose: 'down', desc: '단전에 모은 기운이 연꽃처럼 피어나 대상 주변에 {mul}% 피해, 체력 {pct}% 회복. 쌓인 연타를 모두 써서 하나마다 +{burst}%', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 6.6, pct: 0.06, burst: 0.12, col: '#b0a0ff' }, up: [{ burst: 0.03 }, { vuln: 0.12, vulnT: 6, ail: 'pollen' }] } },
     mount: { name: '고요한 물거울', role: '보호막 · 연타', buff: '거울', icon: ['#1c3c5a', ['watermirror']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 물거울을 띄운다. 그동안 연타가 식지 않고, 맞을 때마다 {gain}번 쌓인다', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, gain: 2, col: '#8ae0ff' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
     breath: { name: '고인 기운', role: '연타 · 마나', icon: ['#1c4a5a', ['ring', '#8affe0'], ['orb', '#4ad8c0', '#ffffff']], text: '연타를 터뜨려도 {0}%가 남음, 마나 회복 {1}%, 스킬 피해 {2}% 증가', mods: [['keep', 'flat', 0.25, 0.08], ['mpr', 'pct', 0.15, 0.05], ['sdmg', 'flat', 0.04, 0.01]] },
@@ -187,11 +187,11 @@ const KITS = {
   /* ----- 화공: 채색사 ----- */
   'painter:0': {
     rain: { name: '물감 폭죽', role: '넓은 범위 · 색', icon: ['#1c1a40', ['paintrocket']],
-      skill: { cd: 20, mp: 22, pose: 'up', desc: '물감이 든 폭죽이 {n}번 터져 {mul}% 피해씩. 맞을 때마다 색이 쌓인다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.9, n: 5, gap: 0.3, paint: 1, col: '#ff8ac0' }, up: [{ r: 0.4 }, { n: 2 }] } },
+      skill: { cd: 20, mp: 22, pose: 'up', desc: '물감이 든 폭죽이 {n}번 터져 {mul}% 피해씩. 맞을 때마다 색이 쌓인다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.9, n: 5, gap: 0.3, paint: 1, col: '#ff8ac0' }, up: [{ r: 0.4 }, { dot: 1.5, dotT: 5, ail: 'burn' }] } },
     dot: { name: '쏟아진 팔레트', role: '강적 하나 · 색', icon: ['#5a3a6a', ['splat', '#4ac0e0', '#c8f4ff'], ['palette']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '커다란 팔레트가 떨어져 {mul}% 피해. 적에게 쌓여 있던 색 하나마다 {per}% 더 아프고, 네 색이 한꺼번에 더 쌓인다', fx: { type: 'hit', mul: 22, paint: 4, per: 0.08, col: '#ffb04a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '커다란 팔레트가 떨어져 {mul}% 피해. 적에게 쌓여 있던 색 하나마다 {per}% 더 아프고, 네 색이 한꺼번에 더 쌓인다', fx: { type: 'hit', mul: 22, paint: 4, per: 0.08, col: '#ffb04a' }, up: [{ crit: 0.2 }, { dot: 0.9, dotT: 5, ail: 'smear' }] } },
     scroll: { name: '액자 속 세상', role: '모아서 제압 · 색', icon: ['#3a2c5a', ['frame']],
-      skill: { cd: 20, mp: 22, pose: 'spin', desc: '금빛 액자가 적을 그림 속으로 끌어모아 {mul}% 피해, {stun}초 기절. 갇힌 적에게 다음에 터지는 색이 {prime}% 더 세다. 보스는 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 12, stun: 2, paint: 2, prime: 0.6, col: '#ffd87a' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'spin', desc: '금빛 액자가 적을 그림 속으로 끌어모아 {mul}% 피해, {stun}초 속박. 갇힌 적에게 다음에 터지는 색이 {prime}% 더 세다. 보스는 끌려오지 않음', fx: { ail: 'bind', type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 12, stun: 2, paint: 2, prime: 0.6, col: '#ffd87a' }, up: [{ slow: 4 }, { stun: 1, ail: 'bind' }] } },
     screen: { name: '열두 폭 병풍', role: '보호막 · 색', buff: '병풍', icon: ['#5a3020', ['folding']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 병풍을 두른다. 그동안 나를 때린 적에게 색이 {gain}번 쌓인다', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, gain: 1, col: '#e0b878' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
     well: { name: '마르지 않는 물감통', role: '색 · 재사용', icon: ['#3a5a6a', ['cycle', '#ffd04a'], ['pot']], text: '색이 터지는 피해 {0}% 증가, 재사용 시간 {1}% 감소', mods: [['paint', 'flat', 0.4, 0.1], ['cdr', 'flat', 0.03, 0.01]] },
@@ -203,11 +203,11 @@ const KITS = {
   /* ----- 화공: 묵객 ----- */
   'painter:1': {
     rain: { name: '먹비', role: '넓은 범위 · 색', icon: ['#d8d0c0', ['inkdrops'], ['inkcloud']],
-      skill: { cd: 20, mp: 22, pose: 'up', desc: '먹빛 비가 {n}번 쏟아져 {mul}% 피해씩. 맞을 때마다 색이 쌓인다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.9, n: 5, gap: 0.3, paint: 1, col: '#7a74a8' }, up: [{ r: 0.4 }, { n: 2 }] } },
+      skill: { cd: 20, mp: 22, pose: 'up', desc: '먹빛 비가 {n}번 쏟아져 {mul}% 피해씩. 맞을 때마다 색이 쌓인다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.9, n: 5, gap: 0.3, paint: 1, col: '#7a74a8' }, up: [{ r: 0.4 }, { dot: 1.5, dotT: 5, ail: 'ink' }] } },
     dot: { name: '혼을 담은 한 점', role: '강적 하나 · 색', icon: ['#e8e0d0', ['splat', '#d8402a', '#ff8a6a'], ['brush']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '붓끝에 온 힘을 모아 {mul}% 피해. 색이 단번에 가득 차 곧바로 터지고, 그 피해가 {prime}% 더 세다', fx: { type: 'hit', mul: 23, paint: 4, pop: 1, prime: 0.5, col: '#ff6a4a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '붓끝에 온 힘을 모아 {mul}% 피해. 색이 단번에 가득 차 곧바로 터지고, 그 피해가 {prime}% 더 세다', fx: { type: 'hit', mul: 23, paint: 4, pop: 1, prime: 0.5, col: '#ff6a4a' }, up: [{ crit: 0.2 }, { dot: 0.9, dotT: 5, ail: 'ink' }] } },
     scroll: { name: '두루마리 감옥', role: '모아서 제압 · 먹 짐승', icon: ['#4a3a24', ['scroll']],
-      skill: { cd: 20, mp: 22, pose: 'spin', desc: '펼친 두루마리가 적을 끌어모아 {mul}% 피해, {stun}초 기절. 먹으로 그린 짐승들이 {stay}초 더 머문다. 보스는 끌려오지 않음', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, paint: 2, stay: 4, col: '#e8d8b0' }, up: [{ slow: 4 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'spin', desc: '펼친 두루마리가 적을 끌어모아 {mul}% 피해, {stun}초 속박. 먹으로 그린 짐승들이 {stay}초 더 머문다. 보스는 끌려오지 않음', fx: { ail: 'bind', type: 'aoe', at: 'target', r: 2.4, pull: 3.8, mul: 13, stun: 2, paint: 2, stay: 4, col: '#e8d8b0' }, up: [{ slow: 4 }, { stun: 1, ail: 'bind' }] } },
     screen: { name: '먹구름 도포', role: '보호막 · 색', buff: '도포', icon: ['#c8c0b0', ['cloudrobe']],
       skill: { cd: 20, mp: 16, pose: 'raise', desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 먹구름을 걸친다. 그동안 가까운 적에게 1초마다 색이 {ooze}번 스민다', fx: { type: 'shield', by: 'hp', pct: 0.28, dur: 8, ooze: 1, col: '#8a90b8' }, up: [{ guard: 0.25, guardT: 8 }, { pct: 0.1 }] } },
     well: { name: '깊은 먹샘', role: '색 · 마나', icon: ['#2c2a3c', ['cycle', '#a8a0d0'], ['inkstone']], text: '색이 터지는 피해 {0}%, 최대 마나 {1}% 증가', mods: [['paint', 'flat', 0.45, 0.12], ['mp', 'pct', 0.1, 0.03]] },
@@ -219,11 +219,11 @@ const KITS = {
   /* ----- 음유시인: 군악사 ----- */
   'bard:0': {
     storm: { name: '폭풍 서곡', role: '넓은 범위 · 연주', icon: ['#243058', ['tornado']],
-      skill: { cd: 20, mp: 22, pose: 'shout', desc: '오선이 회오리처럼 몰아쳐 {n}번 덮친다. 범위 안의 적에게 {mul}% 피해씩. 연주가 {need} 이상 흐르면 {more}번 더 덮친다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.2, n: 5, gap: 0.3, need: 2, more: 2, col: '#8ab8ff' }, up: [{ r: 0.4 }, { mul: 0.25 }] } },
+      skill: { cd: 20, mp: 22, pose: 'shout', desc: '오선이 회오리처럼 몰아쳐 {n}번 덮친다. 범위 안의 적에게 {mul}% 피해씩. 연주가 {need} 이상 흐르면 {more}번 더 덮친다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.2, n: 5, gap: 0.3, need: 2, more: 2, col: '#8ab8ff' }, up: [{ r: 0.4 }, { dot: 0.9, dotT: 5, ail: 'echo' }] } },
     pierce: { name: '유리를 깨는 고음', role: '강적 하나 · 연주', icon: ['#4a1c4a', ['goblet']],
-      skill: { cd: 18, mp: 22, pose: 'shout', desc: '유리잔이 깨질 만큼 높은 음으로 적 하나에게 {mul}% 피해. 흐르는 연주 하나마다 {per}% 더 크게 울린다', fx: { type: 'hit', mul: 21, per: 0.06, col: '#ff9ae0' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6 }] } },
+      skill: { cd: 18, mp: 22, pose: 'shout', desc: '유리잔이 깨질 만큼 높은 음으로 적 하나에게 {mul}% 피해. 흐르는 연주 하나마다 {per}% 더 크게 울린다', fx: { type: 'hit', mul: 21, per: 0.06, col: '#ff9ae0' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6, ail: 'crack' }] } },
     lull: { name: '하늘을 울리는 징', role: '제압 · 연주', icon: ['#5a3410', ['gong']],
-      skill: { cd: 20, mp: 22, pose: 'shout', desc: '큰 징을 쳐서 대상 주변에 {mul}% 피해, {stun}초 기절. 흐르는 연주가 {stay}초 더 이어진다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, stay: 3, col: '#ffc05a' }, up: [{ weak: 0.08, weakT: 6 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'shout', desc: '큰 징을 쳐서 대상 주변에 {mul}% 피해, {stun}초 기절. 흐르는 연주가 {stay}초 더 이어진다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, stay: 3, col: '#ffc05a' }, up: [{ stun: 1 }, { weak: 0.08, weakT: 6, ail: 'deaf' }] } },
     encore: { name: '횃불 행진', role: '공격 강화 · 연주', buff: '횃불', icon: ['#4a1c10', ['smalltorch'], ['torch']],
       skill: { cd: 24, mp: 18, pose: 'raise', desc: '{dur}초 동안 횃불을 두르고 행진한다. 공격력 {atk}%, 공격 속도 {aspd}% 증가. 흐르는 연주 하나마다 오르는 공격력이 {per}% 커진다', fx: { type: 'buff', dur: 12, atk: 0.16, aspd: 0.08, per: 0.08, col: '#ff9a4a' }, up: [{ dur: 3 }, { guard: 0.2, guardT: 8 }] } },
     body: { name: '낡은 지휘봉', role: '연주 · 공격', icon: ['#5a3a24', ['score', '#ffe8c0'], ['baton']], text: '연주 효과 {0}%, 스킬 피해 {1}% 증가', mods: [['song', 'flat', 0.15, 0.05], ['sdmg', 'flat', 0.05, 0.015]] },
@@ -235,11 +235,11 @@ const KITS = {
   /* ----- 음유시인: 현악사 ----- */
   'bard:1': {
     storm: { name: '달맞이꽃 노래', role: '넓은 범위 · 연주', icon: ['#24305a', ['moonbloom']],
-      skill: { cd: 20, mp: 22, pose: 'shout', desc: '달빛을 머금은 꽃이 {n}번 피어 범위 안의 적에게 {mul}% 피해씩. 체력 {pct}% 회복. 흐르는 연주 하나마다 피해와 회복이 {per}% 커진다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3, n: 5, gap: 0.3, pct: 0.07, per: 0.06, col: '#fff0a8' }, up: [{ r: 0.4 }, { n: 2 }] } },
+      skill: { cd: 20, mp: 22, pose: 'shout', desc: '달빛을 머금은 꽃이 {n}번 피어 범위 안의 적에게 {mul}% 피해씩. 체력 {pct}% 회복. 흐르는 연주 하나마다 피해와 회복이 {per}% 커진다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3, n: 5, gap: 0.3, pct: 0.07, per: 0.06, col: '#fff0a8' }, up: [{ r: 0.4 }, { vuln: 0.12, vulnT: 6, ail: 'pollen' }] } },
     pierce: { name: '은빛 소리굽쇠', role: '강적 하나 · 연주', icon: ['#2c3a5a', ['tuningfork']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '거대한 소리굽쇠가 적 하나를 울려 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가. 흐르는 연주 하나마다 {perT}초 더 울린다', fx: { type: 'hit', mul: 22, vuln: 0.08, vulnT: 5, perT: 1, col: '#dfe8f4' }, up: [{ crit: 0.2 }, { mul: 0.15 }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '거대한 소리굽쇠가 적 하나를 울려 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가. 흐르는 연주 하나마다 {perT}초 더 울린다', fx: { type: 'hit', mul: 22, vuln: 0.08, vulnT: 5, perT: 1, col: '#dfe8f4' }, up: [{ crit: 0.2 }, { dot: 0.9, dotT: 5, ail: 'echo' }] } },
     lull: { name: '깊은 밤의 자장가', role: '제압 · 연주', icon: ['#1c2450', ['nightcap']],
-      skill: { cd: 20, mp: 22, pose: 'shout', desc: '졸린 달이 떠서 대상 주변에 {mul}% 피해, {stun}초 동안 재운다. 흐르는 연주가 {stay}초 더 이어진다', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, stay: 3, col: '#a8a0ff' }, up: [{ weak: 0.08, weakT: 6 }, { stun: 1 }] } },
+      skill: { cd: 20, mp: 22, pose: 'shout', desc: '졸린 달이 떠서 대상 주변에 {mul}% 피해, {stun}초 동안 재운다. 흐르는 연주가 {stay}초 더 이어진다', fx: { ail: 'sleep', type: 'aoe', at: 'target', r: 2.8, mul: 12, stun: 2.5, stay: 3, col: '#a8a0ff' }, up: [{ weak: 0.08, weakT: 6 }, { stun: 1, ail: 'sleep' }] } },
     encore: { name: '앙코르', role: '회복 · 연주', buff: '앙콜', icon: ['#5a2438', ['curtain'], ['note', '#ffe07a']],
       skill: { cd: 22, mp: 18, pose: 'raise', desc: '막이 다시 오르고 박수가 쏟아져 최대 체력의 {pct}% 회복. 흐르는 연주가 모두 처음부터 다시 이어진다', fx: { type: 'heal', pct: 0.26, renew: 1 }, up: [{ guard: 0.2, guardT: 8 }, { pct: 0.1 }] } },
     body: { name: '오래된 울림통', role: '연주', icon: ['#4a3018', ['halo', '#ffd890'], ['lute']], text: '연주 효과 {0}%, 최대 체력 {1}% 증가', mods: [['song', 'flat', 0.2, 0.06], ['hp', 'pct', 0.05, 0.02]] },

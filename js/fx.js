@@ -2,6 +2,7 @@
 // 게임은 { t: 'fx', look: 스킬 이름, x, y, ... }만 남기고, 모양은 js/fine/의 look에서 정한다. 목록에 없는 이름은 기본 폭발로 보인다.
 //   효과가 받는 값 e: x,y(발밑 화면 좌표) k(진행 0~1) a(흐른 시간) rx(범위의 가로 반지름) c(색 단계) n(몇 번째 타격) form(정령이 자란 단계 0~2) s(방향 1/-1) q(난수 씨앗)
 import { ramp } from './ramp.js';
+import { AILS } from './data.js';
 import { DIVE } from './fine/kit.js';
 import fine from './fx-fine.js';
 import { dots } from './dots.js';
@@ -184,10 +185,32 @@ export function auraBuff(ctx, x, y, t, col) {
   for (const q of [0, Math.PI]) { const a = t * 2 + q; for (let i = 5; i >= 0; i--) { const b = a - i * 0.16, X = x + Math.cos(b) * 12.5, Y = y + Math.sin(b) * 6 - 1, r = 2 - i * 0.28; al(1); if (i < 2) disc(X, Y, r + 0.5, INK); disc(X, Y, r, c[i ? 4 : 3]); if (!i) disc(X - 0.5, Y - 0.5, 1, c[5]); } }
   for (let i = 0; i < 5; i++) { const k = (t * 0.8 + i * 0.37) % 1, X = H(x + Math.cos(i * 2.4) * 11.5), Y = H(y - k * 22), h = H(3 * (1 - k)); al(1 - k); g.fillStyle = c[3]; g.fillRect(X, Y, 1, h); g.fillStyle = c[5]; g.fillRect(X, Y, 0.5, h); } al(1);
 }
-export function marks(ctx, m, x, top, bw, t) {   // 몬스터 머리 위와 몸의 이상 상태
-  g = ctx; if (m.stun > 0) for (let i = 0; i < 3; i++) { const a = t * 5 + i / 3 * TAU; star(x + Math.cos(a) * 7, top - 3 + Math.sin(a) * 2.4, 2.5, ZAP[4]); }
-  if (m.paint) for (let i = 0; i < m.paint; i++) { const X = x - 6 + i * 3, c = ['#ff5a7a', '#ffc83a', '#6ad05a', '#3ab8e8', '#c07aff'][i]; disc(X, top + 5, 1.6, INK); disc(X, top + 5, 1.1, c); }   // 쌓인 색
-  if (m.vuln > 0) { const X = H(x + bw / 2 + 4); for (let j = 0; j < 3; j++) { line(X - 2 + j * 0.5, top - 1 + j, X + 2 - j * 0.5, top - 1 + j, SHADE[4]); } }
-  if (m.weak > 0) { const X = H(x - bw / 2 - 4); line(X, top - 4, X, top, BLOOD[4], 1); for (let j = 0; j < 3; j++) line(X - 2 + j, top + j - 0.5, X + 2 - j, top + j - 0.5, BLOOD[4]); }   // 공격력이 약해짐
+function held(a, x, y, w, t, ph) {   // 기절이 아니라 이름이 있는 멈춤
+  if (a === 'freeze') { al(0.3); disc(x, y - w * 0.45, w * 0.55, ICE[3], w * 0.55); al(0.9); for (let i = 0; i < 6; i++) { const u = (i - 2.5) / 2.5; shard(x + u * w * 0.55, y + (1 - Math.abs(u)) * 2.5, w * (0.35 + (i * 0.37 + ph) % 0.4), 2, u * 0.25, ICE); } }
+  else if (a === 'shock') { al(1); const s = Math.floor(t * 14); for (let i = 0; i < 3; i++) { let X = x + (rnd(s + i * 7) - 0.5) * w, Y = y - w * 0.95; for (let j = 1; j <= 4; j++) { const X2 = x + (rnd(s + i * 7 + j) - 0.5) * w * 1.1, Y2 = Y + w * 0.24; line(X, Y, X2, Y2, ZAP[3], 1); line(X, Y, X2, Y2, ZAP[5], 0.5); X = X2; Y = Y2; } } }
+  else if (a === 'bind') { al(1); const c = PAL(a); for (let i = 0; i < 3; i++) { const Y = y - 2 - i * w * 0.28, r = w * (0.5 - i * 0.05); hoop(x, Y + 0.5, r, r * 0.3, 2, INK, 0, Math.PI); hoop(x, Y, r, r * 0.3, 1.5, c[3], 0, Math.PI); hoop(x, Y - 0.5, r, r * 0.3, 0.5, c[5], 0.3, Math.PI - 0.3); } }
+  else if (a === 'sleep') { const c = PAL(a); for (let i = 0; i < 2; i++) { const k = (t * 0.7 + i * 0.5) % 1, X = x + 5 + k * 6, Y = y - w - k * 12, r = 1.5 + k * 1.5; al(1 - k * k); for (const [q, e] of [[INK, 1.5], [c[5], 0.5]]) { line(X - r, Y - r, X + r, Y - r, q, e); line(X + r, Y - r, X - r, Y + r, q, e); line(X - r, Y + r, X + r, Y + r, q, e); } } }
+  else if (a === 'halt') { const c = PAL(a), Y = y - w * 0.5; al(0.9); hoop(x, Y, w * 0.65, w * 0.65, 1, c[3]); for (let i = 0; i < 12; i++) { const q = i / 12 * TAU; dot(x + Math.cos(q) * w * 0.54, Y + Math.sin(q) * w * 0.54, c[5], 2); } line(x, Y, x, Y - w * 0.42, c[5], 1); line(x, Y, x + w * 0.28, Y, c[5], 1); }
+  al(1);
 }
-export function ailments(ctx, m, x, y, w, t) { g = ctx; for (const d of m.dots) { const c = /독/.test(d.name || '') ? VENOM : /화염|용암|숨결|태초|정오/.test(d.name || '') ? FIRE : tone('#b060ff'), hot = c === FIRE; for (let i = 0; i < 4; i++) { const k = (t * 1.1 + i * 0.27 + m.ph) % 1; al(1 - k * 0.7); puff(x + Math.sin(i * 2.6 + m.ph) * w * 0.4, y - 2 - k * w, (hot ? 2.2 : 1.6) * (1 - k * 0.6), c, 1); } } if (m.slow > 0) for (let i = 0; i < 4; i++) { const a = i * 1.7 + m.ph; shard(x + Math.cos(a) * w * 0.42, y + Math.sin(a) * w * 0.14 + 1, 3 + i % 2 * 2, 1, Math.cos(a) * 0.3, ICE); } al(1); }
+export function marks(ctx, m, x, top, bw, t) {   // 몬스터 머리 위와 몸의 이상 상태
+  g = ctx; if (m.stun > 0 && !m.stunA) for (let i = 0; i < 3; i++) { const a = t * 5 + i / 3 * TAU; star(x + Math.cos(a) * 7, top - 3 + Math.sin(a) * 2.4, 2.5, ZAP[4]); }
+  if (m.paint) for (let i = 0; i < m.paint; i++) { const X = x - 6 + i * 3, c = ['#ff5a7a', '#ffc83a', '#6ad05a', '#3ab8e8', '#c07aff'][i]; disc(X, top + 5, 1.6, INK); disc(X, top + 5, 1.1, c); }   // 쌓인 색
+  if (m.vuln > 0) { const X = H(x + bw / 2 + 4), c = m.vulnA ? PAL(m.vulnA)[4] : SHADE[4]; for (let j = 0; j < 3; j++) { line(X - 2 + j * 0.5, top - 1 + j, X + 2 - j * 0.5, top - 1 + j, c); } }
+  if (m.weak > 0) { const X = H(x - bw / 2 - 4), c = m.weakA ? PAL(m.weakA)[4] : BLOOD[4]; line(X, top - 4, X, top, c, 1); for (let j = 0; j < 3; j++) line(X - 2 + j, top + j - 0.5, X + 2 - j, top + j - 0.5, c); }   // 공격력이 약해짐
+}
+// 몸에 남은 상태 이상. 지속 피해는 이름(AILS)마다 색과 모양이 다르고, 멈춘 적은 얼음, 번개, 덩굴에 싸인다
+const PAL = (a) => a === 'burn' ? FIRE : a === 'bleed' ? BLOOD : a === 'poison' ? VENOM : tone(AILS[a || 'curse'].col), DROPS = ['#ff5a7a', '#ffc83a', '#3ab8e8', '#c07aff'];
+export function ailments(ctx, m, x, y, w, t) {
+  g = ctx; for (const d of m.dots) {
+    const a = d.ail || (/독/.test(d.name || '') ? 'poison' : 'curse'), c = PAL(a), L = AILS[a].look;
+    for (let i = 0; i < 4; i++) {
+      const k = (t * (L === 'ring' ? 0.6 : 1.1) + i * 0.27 + m.ph) % 1, X = x + Math.sin(i * 2.6 + m.ph) * w * 0.4;
+      if (L === 'drip') { const Y = y - w * (0.75 - k * k * 0.75), r = 1.5 - k * 0.3, q = a === 'smear' ? DROPS[i] : c[3]; al(1 - k * 0.3); disc(X, Y, r + 0.5, INK); disc(X, Y, r, q); line(X, Y - r - 2, X, Y - r, q, 1); dot(X - 0.5, Y - 0.5, c[5]); }
+      else if (L === 'star') { al(1 - k); star(X, y - 3 - ((i * 0.37 + m.ph) % 1) * w * 0.8, 1 + k * 3, c[4], c[5]); }
+      else if (L === 'ring') { if (i < 2) { al(1 - k); hoop(x, y - w * 0.45, w * (0.25 + k * 0.4), w * (0.18 + k * 0.28), 1, c[i ? 3 : 4]); } }
+      else { al(1 - k * 0.7); puff(X, y - 2 - k * w, (a === 'burn' ? 2.2 : 1.6) * (1 - k * 0.6), c, 1); }
+    }
+  }
+  if (m.stun > 0) held(m.stunA, x, y, w, t, m.ph);
+  if (m.slow > 0) for (let i = 0; i < 4; i++) { const a = i * 1.7 + m.ph; shard(x + Math.cos(a) * w * 0.42, y + Math.sin(a) * w * 0.14 + 1, 3 + i % 2 * 2, 1, Math.cos(a) * 0.3, ICE); } al(1); }

@@ -6,9 +6,9 @@ export const tiers = {
     { name: '초월 철옹성', role: '방어 · 별자리', desc: '하늘의 별자리를 갑옷으로 두르고, 별의 무게로 내리누른다.', fx: '#a8c0ff',
       bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.12], ['atk', 'pct', 0.05]],
       skills: [
-        { name: '별자리 사슬', lv: 200, cd: 12, mp: 42, desc: '별을 이은 사슬이 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.3, pull: 4.4, mul: 6.9, stun: 1, taunt: 14 }, up: [{ vuln: 0.15, vulnT: 5 }, { stun: 0.5 }] },
-        { name: '방패 유성', lv: 208, cd: 12, mp: 48, desc: '별빛 방패들이 주변에 떨어져 {mul}% 피해를 {n}번 주고 {slow}초 동안 느려지게 함', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3, mul: 1.85, n: 4, gap: 0.35, slow: 3 }, up: [{ guard: 0.25, guardT: 8 }, { n: 1 }], link: [{ mul: 0.4 }, { stun: 0.7 }] },
-        { name: '황도의 관문', lv: 220, cd: 14, mp: 62, desc: '별의 문이 열려 쏟아진 빛이 넓은 주변에 {mul}% 피해, {taunt}초 동안 자신을 노리게 함', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3.6, mul: 9.8, taunt: 14 }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4 }], link: [{ mul: 0.5 }, { guard: 0.4, guardT: 8 }] },
+        { name: '별자리 사슬', lv: 200, cd: 12, mp: 42, desc: '별을 이은 사슬이 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 속박, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { ail: 'bind', type: 'aoe', at: 'target', r: 2.3, pull: 4.4, mul: 6.9, stun: 1, taunt: 14 }, up: [{ vuln: 0.15, vulnT: 5, ail: 'brand' }, { stun: 0.5, ail: 'bind' }] },
+        { name: '방패 유성', lv: 208, cd: 12, mp: 48, desc: '별빛 방패들이 주변에 떨어져 {mul}% 피해를 {n}번 주고 {slow}초 동안 느려지게 함', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3, mul: 1.85, n: 4, gap: 0.35, slow: 3 }, up: [{ n: 1 }, { guard: 0.25, guardT: 8 }], link: [{ mul: 0.4 }, { stun: 0.7 }] },
+        { name: '황도의 관문', lv: 220, cd: 14, mp: 62, desc: '별의 문이 열려 쏟아진 빛이 넓은 주변에 {mul}% 피해, {taunt}초 동안 자신을 노리게 함', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3.6, mul: 9.8, taunt: 14 }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 5, ail: 'brand' }], link: [{ mul: 0.5 }, { guard: 0.4, guardT: 8 }] },
       ],
       passives: [
         { name: '별의 갑주', lv: 200, mods: [['hp', 'pct', 0.04], ['def', 'pct', 0.03]] },
@@ -18,9 +18,9 @@ export const tiers = {
     { name: '초월 수라', role: '광역 · 지옥', desc: '팔이 여섯이라도 모자란다. 벨 것이 남아 있는 한 멈추지 않는다.', fx: '#ff5a2a',
       bonus: [['atk', 'pct', 0.06], ['ls', 'flat', 0.02], ['hp', 'pct', 0.06]],
       skills: [
-        { name: '수라의 도끼', lv: 200, cd: 12, mp: 34, desc: '하늘에서 거대한 도끼가 내리찍혀 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 출혈', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 7.1, dot: 0.6, dotT: 4 }, up: [{ vuln: 0.15, vulnT: 5 }, { slow: 2 }] },
-        { name: '지옥의 팔', lv: 208, cd: 12, mp: 28, desc: '땅을 찢고 나온 팔들이 주변에 {mul}% 피해를 {n}번 준다', pose: 'down', fx: { type: 'aoe', at: 'self', r: 3, mul: 1.65, n: 5, gap: 0.3, blood: 0.08, bloodUp: 0.3 }, up: [{ r: 0.3 }, { n: 1 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-        { name: '터지는 심장', lv: 220, cd: 14, mp: 36, desc: '붉은 심장이 부풀다 터지며 넓은 주변에 {mul}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3.6, mul: 10.5, blood: 0.12, bloodUp: 0.4 }, up: [{ crit: 0.15 }, { dot: 0.55, dotT: 4 }], link: [{ mul: 0.5 }, { ls: 0.05 }] },
+        { name: '수라의 도끼', lv: 200, cd: 12, mp: 34, desc: '하늘에서 거대한 도끼가 내리찍혀 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 출혈', pose: 'down', fx: { ail: 'bleed', type: 'aoe', at: 'target', r: 2.4, mul: 7.1, dot: 0.6, dotT: 4 }, up: [{ vuln: 0.15, vulnT: 5, ail: 'break' }, { dot: 0.3, ail: 'bleed' }] },
+        { name: '지옥의 팔', lv: 208, cd: 12, mp: 28, desc: '땅을 찢고 나온 팔들이 주변에 {mul}% 피해를 {n}번 준다', pose: 'down', fx: { type: 'aoe', at: 'self', r: 3, mul: 1.65, n: 5, gap: 0.3, blood: 0.08, bloodUp: 0.3 }, up: [{ n: 1 }, { dot: 0.55, dotT: 4, ail: 'curse' }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
+        { name: '터지는 심장', lv: 220, cd: 14, mp: 36, desc: '붉은 심장이 부풀다 터지며 넓은 주변에 {mul}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3.6, mul: 10.5, blood: 0.12, bloodUp: 0.4 }, up: [{ crit: 0.15 }, { dot: 0.55, dotT: 4, ail: 'bleed' }], link: [{ mul: 0.5 }, { ls: 0.05 }] },
       ],
       passives: [
         { name: '수라의 팔', lv: 200, mods: [['atk', 'pct', 0.03]] },
@@ -32,9 +32,9 @@ export const tiers = {
     { name: '초월 무영', role: '치명타 · 멈춘 시간', desc: '칼이 닿는 순간만 시간이 흐른다.', fx: '#b08aff',
       bonus: [['crit', 'flat', 0.02], ['cdmg', 'flat', 0.07], ['hp', 'pct', 0.08]],
       skills: [
-        { name: '틈새 베기', lv: 200, cd: 11, mp: 42, desc: '공간을 갈라 적 곁으로 건너가며 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'up', fx: { type: 'dash', mul: 8, crit: 0.3 }, up: [{ vuln: 0.15, vulnT: 5 }, { stun: 1 }] },
-        { name: '거울 살해', lv: 208, cd: 12, mp: 50, desc: '깨진 거울마다 비친 칼이 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 1.42, n: 9 }, up: [{ n: 1 }, { dot: 0.55, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
-        { name: '멎은 시계', lv: 220, cd: 14, mp: 64, desc: '허공에 멈춰 세운 칼들이 한꺼번에 꽂혀 대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 10, crit: 0.2 }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+        { name: '틈새 베기', lv: 200, cd: 11, mp: 42, desc: '공간을 갈라 적 곁으로 건너가며 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'up', fx: { type: 'dash', mul: 8, crit: 0.3 }, up: [{ vuln: 0.15, vulnT: 5, ail: 'weakp' }, { dot: 0.55, dotT: 4, ail: 'bleed' }] },
+        { name: '거울 살해', lv: 208, cd: 12, mp: 50, desc: '깨진 거울마다 비친 칼이 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 1.42, n: 9 }, up: [{ n: 1 }, { dot: 0.55, dotT: 4, ail: 'bleed' }], link: [{ n: 2 }, { crit: 0.2 }] },
+        { name: '멎은 시계', lv: 220, cd: 14, mp: 64, desc: '허공에 멈춰 세운 칼들이 한꺼번에 꽂혀 대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 10, crit: 0.2 }, up: [{ r: 0.3 }, { stun: 0.7, ail: 'halt' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
       ],
       passives: [
         { name: '멎은 숨', lv: 200, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
@@ -44,9 +44,9 @@ export const tiers = {
     { name: '초월 천랑', role: '원거리 · 별무리', desc: '활시위를 당기면 은하가 함께 휜다.', fx: '#7ae0ff',
       bonus: [['atk', 'pct', 0.06], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
       skills: [
-        { name: '혜성 화살', lv: 200, cd: 11, mp: 42, desc: '꼬리를 끄는 혜성 화살을 쏘아 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 7.9, stun: 0.7 }, up: [{ vuln: 0.15, vulnT: 5 }, { crit: 0.15 }] },
-        { name: '번개매', lv: 208, cd: 12, mp: 50, desc: '번개로 빚은 매가 최대 {n}명을 차례로 낚아채 {mul}% 피해', pose: 'raise', fx: { type: 'chain', n: 7, mul: 6.5 }, up: [{ n: 2 }, { slow: 2 }], link: [{ mul: 0.4 }, { dot: 0.55, dotT: 4 }] },
-        { name: '은하 화살비', lv: 220, cd: 14, mp: 64, desc: '소용돌이치는 은하에서 별빛 화살이 넓은 범위에 {n}번 쏟아져 {mul}% 피해', pose: 'up', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 1.48, n: 7, gap: 0.25 }, up: [{ r: 0.3 }, { slow: 2 }], link: [{ mul: 0.5 }, { stun: 0.5 }] },
+        { name: '혜성 화살', lv: 200, cd: 11, mp: 42, desc: '꼬리를 끄는 혜성 화살을 쏘아 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 7.9, stun: 0.7 }, up: [{ vuln: 0.15, vulnT: 5, ail: 'break' }, { dot: 0.55, dotT: 4, ail: 'burn' }] },
+        { name: '번개매', lv: 208, cd: 12, mp: 50, desc: '번개로 빚은 매가 최대 {n}명을 차례로 낚아채 {mul}% 피해', pose: 'raise', fx: { type: 'chain', n: 7, mul: 6.5 }, up: [{ n: 2 }, { stun: 0.5, ail: 'shock' }], link: [{ mul: 0.4 }, { dot: 0.55, dotT: 4 }] },
+        { name: '은하 화살비', lv: 220, cd: 14, mp: 64, desc: '소용돌이치는 은하에서 별빛 화살이 넓은 범위에 {n}번 쏟아져 {mul}% 피해', pose: 'up', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 1.48, n: 7, gap: 0.25 }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 5, ail: 'brand' }], link: [{ mul: 0.5 }, { stun: 0.5 }] },
       ],
       passives: [
         { name: '별을 헤는 눈', lv: 200, mods: [['crit', 'flat', 0.01], ['range', 'flat', 0.08]] },
@@ -58,9 +58,9 @@ export const tiers = {
     { name: '초월 대마도사', role: '광역 · 세상의 처음', desc: '세상이 처음 태어나던 날의 불과 얼음을 다시 부른다.', fx: '#ffb04a',
       bonus: [['atk', 'pct', 0.06], ['sdmg', 'flat', 0.04], ['mp', 'pct', 0.1]],
       skills: [
-        { name: '용암 기둥', lv: 200, cd: 11, mp: 62, desc: '땅속의 불이 솟구쳐 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { el: 'fire', type: 'aoe', at: 'target', r: 2.3, mul: 6.5, dot: 0.7, dotT: 4, col: '#ff7a2a' }, up: [{ r: 0.3 }, { stun: 0.7 }] },
-        { name: '빙하기', lv: 208, cd: 12, mp: 72, desc: '얼음산이 차례로 솟아 범위에 {mul}% 피해를 {n}번 주고 느려지게 함', pose: 'raise', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.7, mul: 1.36, n: 5, gap: 0.3, slow: 2, col: '#a8e8ff' }, up: [{ n: 1 }, { stun: 0.7 }], link: [{ vuln: 0.2, vulnT: 6 }, { slow: 2 }] },
-        { name: '초신성', lv: 220, cd: 14, mp: 86, desc: '별 하나가 쪼그라들었다 터지며 넓은 범위에 {mul}% 피해', pose: 'raise', fx: { el: 'star', type: 'aoe', at: 'target', r: 3.2, mul: 10, col: '#ffe8a0' }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { dot: 0.7, dotT: 4 }] },
+        { name: '용암 기둥', lv: 200, cd: 11, mp: 62, desc: '땅속의 불이 솟구쳐 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', pose: 'raise', fx: { ail: 'burn', el: 'fire', type: 'aoe', at: 'target', r: 2.3, mul: 6.5, dot: 0.7, dotT: 4, col: '#ff7a2a' }, up: [{ r: 0.3 }, { dot: 0.35, ail: 'burn' }] },
+        { name: '빙하기', lv: 208, cd: 12, mp: 72, desc: '얼음산이 차례로 솟아 범위에 {mul}% 피해를 {n}번 주고 느려지게 함', pose: 'raise', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.7, mul: 1.36, n: 5, gap: 0.3, slow: 2, col: '#a8e8ff' }, up: [{ n: 1 }, { stun: 0.7, ail: 'freeze' }], link: [{ vuln: 0.2, vulnT: 6 }, { slow: 2 }] },
+        { name: '초신성', lv: 220, cd: 14, mp: 86, desc: '별 하나가 쪼그라들었다 터지며 넓은 범위에 {mul}% 피해', pose: 'raise', fx: { el: 'star', type: 'aoe', at: 'target', r: 3.2, mul: 10, col: '#ffe8a0' }, up: [{ crit: 0.15 }, { dot: 0.55, dotT: 4, ail: 'burn' }], link: [{ mul: 0.5 }, { dot: 0.7, dotT: 4 }] },
       ],
       passives: [
         { name: '처음의 불씨', lv: 200, mods: [['sdmg', 'flat', 0.04]] },
@@ -70,9 +70,9 @@ export const tiers = {
     { name: '초월 정령왕', role: '소환 · 깊은 숲', desc: '숲의 모든 숨결이 한 사람의 이름을 부른다.', fx: '#7affb0',
       bonus: [['atk', 'pct', 0.06], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
       skills: [
-        { name: '덩굴 손', lv: 200, cd: 11, mp: 62, desc: '거대한 덩굴 손이 적을 움켜쥐어 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 6.4, slow: 3, col: '#7ad84a' }, up: [{ vuln: 0.15, vulnT: 5 }, { stun: 0.7 }] },
-        { name: '반딧불 폭풍', lv: 208, cd: 12, mp: 72, desc: '반딧불 떼가 휘몰아치며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.6, n: 5, gap: 0.3, col: '#d8ff6a' }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-        { name: '숲의 눈', lv: 220, cd: 14, mp: 86, desc: '숲의 커다란 눈이 떠져 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 8.5, dot: 0.7, dotT: 5, col: '#7affb0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+        { name: '덩굴 손', lv: 200, cd: 11, mp: 62, desc: '거대한 덩굴 손이 적을 움켜쥐어 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 6.4, slow: 3, col: '#7ad84a' }, up: [{ vuln: 0.15, vulnT: 5, ail: 'crack' }, { stun: 0.7, ail: 'bind' }] },
+        { name: '반딧불 폭풍', lv: 208, cd: 12, mp: 72, desc: '반딧불 떼가 휘몰아치며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.6, n: 5, gap: 0.3, col: '#d8ff6a' }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
+        { name: '숲의 눈', lv: 220, cd: 14, mp: 86, desc: '숲의 커다란 눈이 떠져 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 8.5, dot: 0.7, dotT: 5, col: '#7affb0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'brand' }], link: [{ mul: 0.5 }, { dotT: 3 }] },
       ],
       passives: [
         { name: '숲의 숨결', lv: 200, mods: [['atk', 'pct', 0.02], ['pet', 'flat', 0.02]] },
@@ -84,9 +84,9 @@ export const tiers = {
     { name: '초월 성자', role: '치유 · 하늘의 뜻', desc: '하늘의 뜻을 받아 적고, 그 글자대로 빛이 내린다.', fx: '#fff0b8',
       bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.07], ['mp', 'pct', 0.1]],
       skills: [
-        { name: '심판의 저울', lv: 200, cd: 11, mp: 58, desc: '하늘의 저울이 기울며 범위에 {mul}% 피해, {stun}초 기절', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 7.2, stun: 0.7, col: '#ffe08a' }, up: [{ vuln: 0.15, vulnT: 5 }, { slow: 2 }] },
-        { name: '천 개의 촛불', lv: 208, cd: 12, mp: 68, desc: '둘레에 켜진 촛불이 범위에 {mul}% 피해를 {n}번 주고, 쓰면 최대 체력의 {pct}% 회복', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 1.8, n: 4, gap: 0.35, pct: 0.1, col: '#ffd88a' }, up: [{ n: 1 }, { pct: 0.05 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
-        { name: '하늘 계단', lv: 220, cd: 14, mp: 82, desc: '하늘에서 내려온 계단을 따라 빛이 쏟아져 넓은 범위에 {mul}% 피해, {stun}초 기절', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 9.8, stun: 1, col: '#ffffff' }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4 }], link: [{ mul: 0.5 }, { guard: 0.35, guardT: 8 }] },
+        { name: '심판의 저울', lv: 200, cd: 11, mp: 58, desc: '하늘의 저울이 기울며 범위에 {mul}% 피해, {stun}초 기절', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 7.2, stun: 0.7, col: '#ffe08a' }, up: [{ crit: 0.15 }, { vuln: 0.15, vulnT: 5, ail: 'crush' }] },
+        { name: '천 개의 촛불', lv: 208, cd: 12, mp: 68, desc: '둘레에 켜진 촛불이 범위에 {mul}% 피해를 {n}번 주고, 쓰면 최대 체력의 {pct}% 회복', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 1.8, n: 4, gap: 0.35, pct: 0.1, col: '#ffd88a' }, up: [{ pct: 0.05 }, { dot: 0.55, dotT: 4, ail: 'burn' }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
+        { name: '하늘 계단', lv: 220, cd: 14, mp: 82, desc: '하늘에서 내려온 계단을 따라 빛이 쏟아져 넓은 범위에 {mul}% 피해, {stun}초 기절', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 9.8, stun: 1, col: '#ffffff' }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4, ail: 'holy' }], link: [{ mul: 0.5 }, { guard: 0.35, guardT: 8 }] },
       ],
       passives: [
         { name: '받아 적은 말씀', lv: 200, mods: [['heal', 'pct', 0.05], ['atk', 'pct', 0.02]] },
@@ -96,9 +96,9 @@ export const tiers = {
     { name: '초월 대행자', role: '근접 · 성검', desc: '새벽마다 다시 태어나는 왕. 그의 깃발 아래에는 밤이 없다.', fx: '#ffc04a',
       bonus: [['atk', 'pct', 0.06], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
       skills: [
-        { name: '황금 사자', lv: 200, cd: 11, mp: 50, desc: '황금 사자와 함께 덮쳐 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'dash', mul: 8, stun: 1, taunt: 14 }, up: [{ stun: 0.5 }, { vuln: 0.15, vulnT: 5 }] },
-        { name: '깃발의 맹세', lv: 208, cd: 12, mp: 58, desc: '둘레에 꽂힌 깃발이 주변에 {mul}% 피해를 {n}번 준다', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3, mul: 1.52, n: 5, gap: 0.35 }, up: [{ n: 1 }, { slow: 1.5 }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
-        { name: '성검 강림', lv: 220, cd: 14, mp: 72, desc: '하늘만 한 성검이 내리꽂혀 주변 모든 적에게 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'down', fx: { type: 'aoe', at: 'self', r: 3.5, mul: 9.8, stun: 1, taunt: 14 }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4 }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
+        { name: '황금 사자', lv: 200, cd: 11, mp: 50, desc: '황금 사자와 함께 덮쳐 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'dash', mul: 8, stun: 1, taunt: 14 }, up: [{ stun: 0.5 }, { dot: 0.55, dotT: 4, ail: 'bleed' }] },
+        { name: '깃발의 맹세', lv: 208, cd: 12, mp: 58, desc: '둘레에 꽂힌 깃발이 주변에 {mul}% 피해를 {n}번 준다', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3, mul: 1.52, n: 5, gap: 0.35 }, up: [{ n: 1 }, { vuln: 0.15, vulnT: 5, ail: 'brand' }], link: [{ mul: 0.4 }, { pct: 0.1 }] },
+        { name: '성검 강림', lv: 220, cd: 14, mp: 72, desc: '하늘만 한 성검이 내리꽂혀 주변 모든 적에게 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'down', fx: { type: 'aoe', at: 'self', r: 3.5, mul: 9.8, stun: 1, taunt: 14 }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4, ail: 'holy' }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
       ],
       passives: [
         { name: '왕의 검', lv: 200, mods: [['atk', 'pct', 0.03]] },
@@ -110,9 +110,9 @@ export const tiers = {
     { name: '초월 권성', role: '연타 · 별 부수기', desc: '더 부술 산이 없어, 별을 향해 주먹을 든다.', fx: '#ff8a3a',
       bonus: [['atk', 'pct', 0.05], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
       skills: [
-        { name: '용오름', lv: 200, cd: 11, mp: 42, desc: '용의 기운을 두르고 솟구쳐 {mul}% 피해, {stun}초 기절', pose: 'up', fx: { type: 'dash', mul: 7.1, stun: 1 }, up: [{ vuln: 0.15, vulnT: 5 }, { crit: 0.15 }] },
-        { name: '백팔 타격', lv: 208, cd: 12, mp: 50, desc: '염주알이 도는 사이 금빛 주먹으로 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 1.1, n: 9 }, up: [{ n: 1 }, { dot: 0.55, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
-        { name: '별 부수기', lv: 220, cd: 14, mp: 64, desc: '떨어지는 별을 맨주먹으로 부숴 대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', pose: 'up', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 5.7, burst: 0.04 }, up: [{ r: 0.3 }, { burst: 0.02 }], link: [{ mul: 0.4 }, { stun: 1 }] },
+        { name: '용오름', lv: 200, cd: 11, mp: 42, desc: '용의 기운을 두르고 솟구쳐 {mul}% 피해, {stun}초 기절', pose: 'up', fx: { type: 'dash', mul: 7.1, stun: 1 }, up: [{ vuln: 0.15, vulnT: 5, ail: 'break' }, { dot: 0.55, dotT: 4, ail: 'burn' }] },
+        { name: '백팔 타격', lv: 208, cd: 12, mp: 50, desc: '염주알이 도는 사이 금빛 주먹으로 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 1.1, n: 9 }, up: [{ n: 1 }, { dot: 0.55, dotT: 4, ail: 'wound' }], link: [{ n: 2 }, { crit: 0.2 }] },
+        { name: '별 부수기', lv: 220, cd: 14, mp: 64, desc: '떨어지는 별을 맨주먹으로 부숴 대상 주변에 {mul}% 피해. 쌓인 연타를 모두 써서 하나마다 피해 +{burst}%', pose: 'up', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 5.7, burst: 0.04 }, up: [{ burst: 0.02 }, { dot: 0.55, dotT: 4, ail: 'burn' }], link: [{ mul: 0.4 }, { stun: 1 }] },
       ],
       passives: [
         { name: '무극의 주먹', lv: 200, mods: [['atk', 'pct', 0.03]] },
@@ -122,9 +122,9 @@ export const tiers = {
     { name: '초월 선인', role: '원거리 · 연꽃', desc: '진흙에서 핀 꽃처럼, 싸움 한가운데서 고요히 앉는다.', fx: '#ffa8d8',
       bonus: [['atk', 'pct', 0.06], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
       skills: [
-        { name: '연꽃탄', lv: 200, cd: 11, mp: 42, desc: '기운으로 빚은 연꽃을 쏘아 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 7.9, stun: 0.7 }, up: [{ vuln: 0.15, vulnT: 5 }, { ls: 0.1 }] },
-        { name: '구름용', lv: 208, cd: 12, mp: 50, desc: '구름으로 빚은 용이 최대 {n}명을 꿰뚫어 {mul}% 피해', pose: 'point', fx: { type: 'chain', n: 7, mul: 6.4 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { ls: 0.05 }] },
-        { name: '연화대', lv: 220, cd: 14, mp: 64, desc: '커다란 연꽃이 피어 체력을 {pct}% 회복하고 넓은 범위에 {mul}% 피해를 {n}번 준다', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 1.54, n: 7, gap: 0.25, pct: 0.07 }, up: [{ r: 0.3 }, { slow: 2 }], link: [{ mul: 0.5 }, { pct: 0.05 }] },
+        { name: '연꽃탄', lv: 200, cd: 11, mp: 42, desc: '기운으로 빚은 연꽃을 쏘아 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 7.9, stun: 0.7 }, up: [{ ls: 0.1 }, { vuln: 0.15, vulnT: 5, ail: 'pollen' }] },
+        { name: '구름용', lv: 208, cd: 12, mp: 50, desc: '구름으로 빚은 용이 최대 {n}명을 꿰뚫어 {mul}% 피해', pose: 'point', fx: { type: 'chain', n: 7, mul: 6.4 }, up: [{ n: 1 }, { stun: 0.5, ail: 'shock' }], link: [{ mul: 0.4 }, { ls: 0.05 }] },
+        { name: '연화대', lv: 220, cd: 14, mp: 64, desc: '커다란 연꽃이 피어 체력을 {pct}% 회복하고 넓은 범위에 {mul}% 피해를 {n}번 준다', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.9, mul: 1.54, n: 7, gap: 0.25, pct: 0.07 }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 5, ail: 'pollen' }], link: [{ mul: 0.5 }, { pct: 0.05 }] },
       ],
       passives: [
         { name: '고요한 못', lv: 200, mods: [['atk', 'pct', 0.03]] },
@@ -136,9 +136,9 @@ export const tiers = {
     { name: '초월 화백', role: '광역 · 새 세상', desc: '빈 종이 앞에서 세상이 숨을 죽이고 기다린다.', fx: '#ffd84a',
       bonus: [['atk', 'pct', 0.06], ['paint', 'flat', 0.1], ['hp', 'pct', 0.07]],
       skills: [
-        { name: '무지개 다리', lv: 200, cd: 11, mp: 50, desc: '무지개가 내려앉아 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'aoe', at: 'target', r: 2.5, pull: 4.6, mul: 6.1, stun: 0.8, paint: 2 }, up: [{ vuln: 0.15, vulnT: 5 }, { r: 0.3 }] },
-        { name: '색연필 비', lv: 208, cd: 12, mp: 58, desc: '범위에 색연필이 {n}번 꽂혀 {mul}% 피해, 한 번마다 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.24, n: 7, gap: 0.24, paint: 1 }, up: [{ n: 1 }, { slow: 2 }], link: [{ mul: 0.4 }, { dot: 0.55, dotT: 4 }] },
-        { name: '해바라기 들판', lv: 220, cd: 14, mp: 72, desc: '커다란 해바라기가 피어 넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 9.3, paint: 3 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
+        { name: '무지개 다리', lv: 200, cd: 11, mp: 50, desc: '무지개가 내려앉아 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'aoe', at: 'target', r: 2.5, pull: 4.6, mul: 6.1, stun: 0.8, paint: 2 }, up: [{ r: 0.3 }, { weak: 0.08, weakT: 5, ail: 'blind' }] },
+        { name: '색연필 비', lv: 208, cd: 12, mp: 58, desc: '범위에 색연필이 {n}번 꽂혀 {mul}% 피해, 한 번마다 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.24, n: 7, gap: 0.24, paint: 1 }, up: [{ n: 1 }, { dot: 0.55, dotT: 4, ail: 'smear' }], link: [{ mul: 0.4 }, { dot: 0.55, dotT: 4 }] },
+        { name: '해바라기 들판', lv: 220, cd: 14, mp: 72, desc: '커다란 해바라기가 피어 넓은 범위에 {mul}% 피해, 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 9.3, paint: 3 }, up: [{ crit: 0.15 }, { vuln: 0.15, vulnT: 5, ail: 'pollen' }], link: [{ mul: 0.5 }, { stun: 0.7 }] },
       ],
       passives: [
         { name: '첫 번째 색', lv: 200, mods: [['paint', 'flat', 0.06], ['mpr', 'pct', 0.04]] },
@@ -148,9 +148,9 @@ export const tiers = {
     { name: '초월 화룡점정', role: '단일 · 현무', desc: '먹 하나로 산을 세우고, 그 산이 걸어 나오게 한다.', fx: '#6ab0a0',
       bonus: [['atk', 'pct', 0.06], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
       skills: [
-        { name: '붓끝 낙하', lv: 200, cd: 11, mp: 46, desc: '하늘만 한 붓이 내리꽂혀 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'hit', mul: 7.6, stun: 0.8, paint: 2 }, up: [{ vuln: 0.15, vulnT: 5 }, { crit: 0.15 }] },
-        { name: '대나무 숲', lv: 208, cd: 12, mp: 54, desc: '솟아나는 대나무가 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 1.23, n: 9, paint: 1 }, up: [{ n: 1 }, { dot: 0.55, dotT: 4 }], link: [{ n: 2 }, { crit: 0.2 }] },
-        { name: '현무 그리기', lv: 220, cd: 14, mp: 66, desc: '거북과 뱀이 땅을 밟아 대상 주변에 {mul}% 피해, 그 뒤 {petT}초 동안 곁에서 함께 싸움', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 8.8, paint: 2, pet: 'inkturtle', petT: 8, petK: 0.13 }, up: [{ petT: 2 }, { slow: 3 }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+        { name: '붓끝 낙하', lv: 200, cd: 11, mp: 46, desc: '하늘만 한 붓이 내리꽂혀 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'hit', mul: 7.6, stun: 0.8, paint: 2 }, up: [{ vuln: 0.15, vulnT: 5, ail: 'break' }, { dot: 0.55, dotT: 4, ail: 'ink' }] },
+        { name: '대나무 숲', lv: 208, cd: 12, mp: 54, desc: '솟아나는 대나무가 {mul}% 피해로 {n}번 연속 공격, 한 번마다 색 {paint}번 쌓임', pose: 'flurry', fx: { type: 'hit', mul: 1.23, n: 9, paint: 1 }, up: [{ n: 1 }, { dot: 0.55, dotT: 4, ail: 'bleed' }], link: [{ n: 2 }, { crit: 0.2 }] },
+        { name: '현무 그리기', lv: 220, cd: 14, mp: 66, desc: '거북과 뱀이 땅을 밟아 대상 주변에 {mul}% 피해, 그 뒤 {petT}초 동안 곁에서 함께 싸움', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 8.8, paint: 2, pet: 'inkturtle', petT: 8, petK: 0.13 }, up: [{ petT: 2 }, { dot: 0.55, dotT: 4, ail: 'poison' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
       ],
       passives: [
         { name: '먹을 머금은 산', lv: 200, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
@@ -164,7 +164,7 @@ export const tiers = {
       skills: [
         { name: '천구의 서곡', lv: 200, cd: 13, mp: 58, desc: '별들이 도는 천구가 울려 범위에 {mul}% 피해. 이어서 {songT}초 동안 연주: 마나 회복 +{mpr}%, 회피 +{dodge}%', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 4.5, song: 1, songT: 18, mpr: 0.3, dodge: 0.05 }, up: [{ r: 0.3 }, { dodge: 0.02 }] },
         { name: '심벌즈 격돌', lv: 208, cd: 12, mp: 68, desc: '커다란 심벌즈가 맞부딪쳐 범위에 {mul}% 피해를 {n}번 준다', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.35, n: 6, gap: 0.28 }, up: [{ n: 1 }, { stun: 0.5 }], link: [{ mul: 0.4 }, { slow: 2 }] },
-        { name: '운명의 박자', lv: 220, cd: 14, mp: 82, desc: '거대한 박자기가 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 3.1, mul: 8.6 }, up: [{ crit: 0.15 }, { dot: 0.55, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+        { name: '운명의 박자', lv: 220, cd: 14, mp: 82, desc: '거대한 박자기가 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 3.1, mul: 8.6 }, up: [{ crit: 0.15 }, { dot: 0.55, dotT: 4, ail: 'echo' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
       ],
       passives: [
         { name: '별의 음계', lv: 200, mods: [['atk', 'pct', 0.03]] },
@@ -174,9 +174,9 @@ export const tiers = {
     { name: '초월 녹턴', role: '연주 · 바다 밑', desc: '가장 깊은 바다에서 건져 올린 노래를 뭍의 사람들에게 들려준다.', fx: '#5ad0e8',
       bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.07], ['hp', 'pct', 0.06]],
       skills: [
-        { name: '물방울 선율', lv: 200, cd: 11, mp: 58, desc: '커다란 물방울이 부풀다 터져 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 6.9, slow: 3 }, up: [{ vuln: 0.15, vulnT: 5 }, { stun: 0.7 }] },
+        { name: '물방울 선율', lv: 200, cd: 11, mp: 58, desc: '커다란 물방울이 부풀다 터져 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 6.9, slow: 3 }, up: [{ stun: 0.7 }, { vuln: 0.15, vulnT: 5, ail: 'wet' }] },
         { name: '진주 비', lv: 208, cd: 12, mp: 68, desc: '범위에 진주가 {n}번 쏟아져 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.72, n: 5, gap: 0.3, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
-        { name: '큰조개의 노래', lv: 220, cd: 14, mp: 82, desc: '큰조개가 입을 벌려 쏟아낸 빛이 넓은 범위에 {mul}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 9.8 }, up: [{ r: 0.3 }, { stun: 0.7 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+        { name: '큰조개의 노래', lv: 220, cd: 14, mp: 82, desc: '큰조개가 입을 벌려 쏟아낸 빛이 넓은 범위에 {mul}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 9.8 }, up: [{ r: 0.3 }, { weak: 0.08, weakT: 5, ail: 'blind' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
       ],
       passives: [
         { name: '진주 현', lv: 200, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
