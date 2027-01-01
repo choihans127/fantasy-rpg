@@ -1,13 +1,13 @@
 // 각인석의 규칙. s는 G나 저장된 캐릭터(rune 필드가 있는 것). 화면과 전투를 건드리지 않아 node에서도 돈다.
 // 끼운 결과를 전투에 넣는 것은 game.js의 applySkills, 끼고 빼는 것은 game.js의 wearRune이 한다. 수치는 data.js의 RUNE, 돌은 runes.js
-import { RUNE, RUNES, runesOf, runeSkill, runeMods } from './data.js';
+import { RUNE, RUNES, runesOf, runeOf, runeSkill, runeMods } from './data.js';
 
 export const runeSlots = (s) => RUNE.at.filter(v => s.lv >= v).length;   // 열린 칸 수
 export const runeLv = (s, id) => s.rune.own[id]?.[0] || 0;
 export const runeLeft = (s, id) => s.rune.own[id]?.[1] || 0;   // 강화에 쓸 수 있는 남는 돌
 const worn = (s) => s.rune.on.slice(0, runeSlots(s)).filter(id => RUNES[id]?.cls === s.cls && runeLv(s, id));
-export const wornSkills = (s) => worn(s).map(id => runeSkill(id, runeLv(s, id))).filter(Boolean);
-export const wornMods = (s) => worn(s).flatMap(id => runeMods(id, runeLv(s, id)));
+export const wornSkills = (s) => worn(s).map(id => runeSkill(id, s.job, runeLv(s, id))).filter(Boolean);
+export const wornMods = (s) => worn(s).flatMap(id => runeMods(id, s.job, runeLv(s, id)));
 
 export function rollRune(s) { const l = runesOf(s.cls); return l[Math.random() * l.length | 0]; }
 // 하나를 준다. 처음이면 1레벨로 갖고, 있으면 남는 돌이 된다. 끝까지 키운 돌은 조각이 된다
@@ -31,9 +31,9 @@ const copies = ([lv, n]) => Array.from({ length: lv - 1 }, (_, i) => RUNE.need(i
 export function convert(s) {
   const { own, on } = s.rune, ids = runesOf(s.cls), map = {}, next = {}, skill = ['starfall', 'abyss', 'stasis', 'vines', 'stone', 'brand', 'spring'];
   const old = Object.keys(own).filter(id => !RUNES[id]).sort((a, b) => on.includes(b) - on.includes(a) || own[b][0] - own[a][0] || own[b][1] - own[a][1]);
-  const home = (id) => ids.find(k => RUNES[k].was.includes(id)) || ids.find(k => !!RUNES[k].skill === skill.includes(id));
+  const home = (id) => ids.find(k => RUNES[k].was.includes(id)) || ids.find(k => !!runeOf(k).skill === skill.includes(id));
   for (const list of [old.filter(id => on.includes(id)), old]) for (const pass of [0, 1]) for (const id of list) {   // 낀 돌을 먼저 모두 놓고 나머지를 놓는다. 그때마다 자기 자리로 갈 수 있는 것부터 보내고, 자리가 겹친 것은 빈자리에 놓는다
-    if (map[id]) continue; const h = home(id), to = !next[h] ? h : pass ? ids.find(k => !next[k] && !!RUNES[k].skill === skill.includes(id)) || ids.find(k => !next[k]) : null;
+    if (map[id]) continue; const h = home(id), to = !next[h] ? h : pass ? ids.find(k => !next[k] && !!runeOf(k).skill === skill.includes(id)) || ids.find(k => !next[k]) : null;
     if (to) { map[id] = to; next[to] = [...own[id]]; }
   }
   const r = { ...s.rune, own: next, on: on.map(id => map[id] || null), swap: Object.values(map) };

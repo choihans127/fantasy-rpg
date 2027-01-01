@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads } from './game.js';
-import { brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
+import { brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -363,7 +363,7 @@ function initPoints() {
 }
 /* 능력치 창에 보이는 수치. [이름, 값(능력치 모음 s), 적는 법, 보일 조건]. derive()에 능력치를 더하면 여기에도 더한다 */
 const pct = (v) => +(v * 100).toFixed(1) + '%', dec = (t) => (v) => +v.toFixed(2) + t, per = (v) => '초당 ' + (+v.toFixed(1)).toLocaleString(), at = (k) => (s) => s[k];
-const inRune = (k) => () => runesOf(G.cls).some(id => RUNES[id].mods?.some(m => m[0] === k));   // 이 직업의 각인석에 있는 것만
+const inRune = (k) => () => runesOf(G.cls).some(id => runeOf(id, G.job).mods?.some(m => m[0] === k));   // 이 직업의 각인석에 있는 것만
 const STATS = [
   ['공격', [['공격력', at('atk'), num], ['치명타 확률', at('crit'), pct], ['치명타 피해', at('cdmg'), pct], ['공격 간격', at('aspd'), dec('초')], ['사거리', at('range'), dec('칸')], ['스킬 추가 방어력', (s) => s.def * byDefOf(G.cls, G.job), num, () => byDefOf(G.cls, G.job)], ['스킬 피해', at('sdmg'), pct], ['재사용 시간 감소', at('cdr'), pct], ['연계 피해', at('link'), pct], ['지속 피해', at('dotUp'), pct], ['정령·소환수 피해', at('pet'), pct, () => traitOf(G.cls, G.job)?.bond || allSkills(G.cls, G.job, G.tier).some(x => x.fx?.pet)], ['기본 공격 독', at('venom'), pct], ['가까운 적 피해', at('near'), pct, () => partOf(G.cls, G.job) === 'melee'], ['먼 적 피해', at('far'), pct, () => partOf(G.cls, G.job) === 'ranged'], ['반격 피해', at('thorns'), pct],
     ['보스 피해', at('giant'), pct, inRune('giant')], ['스킬 연발', at('echo'), pct, inRune('echo')], ['처치 폭발', at('blast'), pct, inRune('blast')], ['남는 연타', at('keep'), pct, inRune('keep')], ['색 터짐 피해', at('paint'), pct, () => paintOf(G.cls, G.job)], ['연주 효과', at('song'), pct, () => allSkills(G.cls, G.job, G.tier).some(x => x.fx?.song)]]],
