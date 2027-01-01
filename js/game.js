@@ -1,5 +1,5 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
-import { NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, LV_GAP, gapOf, derive, traitOf, byDefOf, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
+import { NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, isBuff, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -396,6 +396,7 @@ export function backTick(fn) {
 // 레이드는 보스의 수치가 하나라서, 보스보다 레벨이 낮은 동료가 주고받는 피해를 lift로 메운다
 const foeAt = () => G.run && !G.party ? Math.min(G.run.lv, G.lv) : foeLv();
 const lift = () => G.party ? swell(foeLv()) / swell(Math.min(foeLv(), G.lv)) : 1;
+const sting = () => G.run ? 1 : stingOf(G.stage) * (1 + lvGap() * LV_GAP.take);   // 사냥터에서 맞는 피해에 곱한다
 const lvGap = () => G.run ? 0 : gapOf(G.lv, G.stage);   // 레벨 차이 불이익은 사냥터에만 있다. 탑과 던전은 자기 배율로 세기를 맞춘다
 export const open = (x, y) => !blocked(G.world, x, y);
 const pickMon = () => { const L = G.run ? G.run.mons : monsOf(G.stage); return L[Math.random() * L.length | 0]; };
@@ -628,7 +629,7 @@ function kill(m) {
 // 몬스터의 공격에 붙는 이상 상태. 보호막이나 회피로 막은 공격에는 걸리지 않는다
 function ail(m, note) {
   const h = G.hero, A = AILMENT;
-  if (m.tr.venom) { if (!(h.ven > 0)) note('중독', '#a0e04a'); h.ven = A.venomT; h.venA = m.atk / lift() * A.venom; h.venN = h.venN > 0 ? h.venN : 1; }
+  if (m.tr.venom) { if (!(h.ven > 0)) note('중독', '#a0e04a'); h.ven = A.venomT; h.venA = m.atk / lift() * A.venom * sting(); h.venN = h.venN > 0 ? h.venN : 1; }
   if (m.tr.chill) { if (!(h.chill > 0)) note('둔화', '#9ae4ff'); h.chill = A.chillT; }
 }
 function updateAil(dt) {
@@ -643,7 +644,7 @@ function heroHit(m) {
   const note = (s, col) => G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 22, s, col, a: 0, d: 0.6 });
   if (Math.random() < stat('dodge')) { note('회피', '#b6f27a'); return; }
   const by = m.src || m, awe = 1 - Math.max(by.awe > 0 ? by.aweV : 0, by.weak > 0 ? by.weakV : 0);   // 권능석 위압이나 연주에 꺾인 몬스터(더 센 하나만)
-  let d = reduce(m.atk / lift() * awe * rnd(0.85, 1.15) * (1 + lvGap() * LV_GAP.take) * (h.rockT > 0 ? 1 - h.rock : 1), stat('def'), hitK());
+  let d = reduce(m.atk / lift() * awe * rnd(0.85, 1.15) * sting() * (h.rockT > 0 ? 1 - h.rock : 1), stat('def'), hitK());
   { const T = trait(); if (T?.counter) store(1, T.max); if (T?.store) store(d / stat('hp'), T.store); }   // 보호막으로 막은 것도 센다
   if (h.ward > 0) { const b = Math.min(h.ward, d); h.ward -= b; d = Math.round(d - b); if (d <= 0) note('막음', POWERS.ward.col); }
   if (h.shield > 0 && d > 0) { const b = Math.min(h.shield, d); h.shield -= b; d = Math.round(d - b); if (d <= 0) note('막음', '#9ac4ff'); }

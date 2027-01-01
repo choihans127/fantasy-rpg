@@ -13,7 +13,7 @@ const h = Object.assign(hero(cls, lv, job, 3, 0.6, { bare: true }), { stage, bes
 initRender($('cv'), $('tv')); const fit = () => resize(innerWidth, innerHeight); addEventListener('resize', fit); fit();
 await Promise.all([loadSheets(h), useArt(D.artOf(stage))]); start(h); G.auto = false; G.mute = G.bar.filter(Boolean);
 const list = D.allSkills(cls, job, G.tier), skill = list.find(s => s.name === ask.get('skill')) || list.find(s => s.name === '밤바다의 노래') || list.find(s => s.kind === 'a' && !D.isBuff(s));
-G.sk[skill.id] ||= 5; $('name').textContent = skill.name;
+G.sk[skill.id] ||= 5; if (!G.bar.includes(skill.id)) G.bar[0] = skill.id; $('name').textContent = skill.name;
 
 // 허수아비: 제자리에 서서 맞기만 한다
 const c = G.hero, self = skill.fx.at === 'self', X = c.x, Y = c.y, near = self ? 0 : 3; G.mons = G.mons.filter(m => !m.boss).slice(0, 5); G.world.objs = G.world.objs.filter(o => Math.hypot(o.x - X, o.y - Y) > 5);
