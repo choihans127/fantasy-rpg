@@ -235,6 +235,7 @@ export const SHEETS = {
   'mon:seraph:mini': {"src":"img/seraph-mini.png?v=0b649f52","w":175,"h":161,"ax":84,"ay":133,"n":[4,4,4,4],"top":52,"tint":true},
   'mon:seraph:boss': {"src":"img/boss-seraph.png?v=ae2f3729","w":215,"h":198,"ax":103,"ay":163,"n":[4,4,4,4],"top":65,"tint":false},
   'mon:end:boss': {"src":"img/boss-end.png?v=33ba55d8","w":230,"h":212,"ax":110,"ay":175,"n":[4,4,4,4],"top":72,"tint":false},
+  'mon:egg': {"src":"img/egg.png?v=05bf44d4","w":44,"h":44,"ax":22,"ay":32,"n":[4,4,4,4],"top":14,"tint":true},
   'mon:shard': {"src":"img/shard.png?v=37584d3e","w":101,"h":109,"ax":50,"ay":84,"n":[4,4,4,4],"top":22,"tint":true},
   'mon:shard:mini': {"src":"img/shard-mini.png?v=2314af9c","w":192,"h":208,"ax":96,"ay":160,"n":[4,4,4,4],"top":42,"tint":true},
   'mon:shard:boss': {"src":"img/boss-shard.png?v=cfe6550b","w":218,"h":236,"ax":109,"ay":181,"n":[4,4,4,4],"top":48,"tint":false},

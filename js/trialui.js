@@ -12,6 +12,7 @@ import { riftWay } from './rift.js';
 import { huntPane } from './huntui.js';
 import { rushPane, rushEvent } from './rushui.js';
 import { templePane, templeEvent } from './templeui.js';
+import { deepPane, deepEvent } from './deepui.js';
 import { raidPane, raidEvent } from './raidui.js';
 import { powsText } from './powui.js';
 import { lootBtn } from './lootui.js';
@@ -21,7 +22,7 @@ import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const VIEWS = { Auto: (box) => autoPane(box, (v) => { trialPane(v); $('paneTrial').scrollTop = 0; }), Tower: towerPane, Dungeon: dungeonPane, Rift: riftPane, Temple: templePane, Hunt: huntPane, Rush: rushPane, Raid: raidPane };
+const VIEWS = { Auto: (box) => autoPane(box, (v) => { trialPane(v); $('paneTrial').scrollTop = 0; }), Tower: towerPane, Dungeon: dungeonPane, Rift: riftPane, Temple: templePane, Hunt: huntPane, Rush: rushPane, Deep: deepPane, Raid: raidPane };
 let view = 'Auto';
 
 export function initTrial() {
@@ -67,6 +68,7 @@ export function trialEvent(e) {
   autoEvent(e); if (e.type === 'autoDone') { const [t, ...l] = gotText(e.log).split('\n'); gainText(t, l.join(' · '), 6); };
   dungeonEvent(e);
   raidEvent(e);
+  deepEvent(e);
   rushEvent(e);
   riftEvent(e);
   templeEvent(e);

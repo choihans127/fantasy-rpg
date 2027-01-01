@@ -4,7 +4,6 @@ import { TEMPLE, TEMPLE_BOSSES, TEMPLE_FLOORS, POWERS, templeGrade, templePay, m
 import { rollGrade } from './items.js';
 import { gainPow } from './pow.js';
 import { today } from './dungeon.js';
-import { N } from './world.js';
 
 const S = TEMPLE.score, F = TEMPLE.fall;
 export const templeOpen = () => G.lv >= TEMPLE.lv;
@@ -17,7 +16,7 @@ export function scoreOf(st, left) {
 }
 // 봉인 조각을 놓을 자리: 주인공에게서 떨어져 있고 서로도 떨어진 곳
 function scatter() {
-  const h = G.hero, l = [], all = G.world.free.map(c => ({ x: c % N + 0.5, y: Math.floor(c / N) + 0.5 }));
+  const h = G.hero, l = [], all = G.world.free.map(c => ({ x: c % G.world.n + 0.5, y: Math.floor(c / G.world.n) + 0.5 }));
   for (let i = 0; i < 400 && l.length < S.shards; i++) { const p = all[Math.random() * all.length | 0], d = Math.hypot(p.x - h.x, p.y - h.y); if (d > 4 && d < 9 && l.every(q => Math.hypot(p.x - q.x, p.y - q.y) > 4)) l.push(p); }
   return l;
 }

@@ -4,10 +4,10 @@ import { drawPlate } from './plate.js';
 import { G, team, skillOf, formOf, each, used, rankOf, bondLook, BOND_R } from './game.js';
 import { fairyLooks } from './fairy.js';
 import { riftSeen } from './rift.js';
-import { iso, N, TW, TH } from './world.js';
+import { iso, TW, TH } from './world.js';
 import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, drawShard, marks, ailments } from './fx.js';
+import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, drawShard, drawProp, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
 import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, POWERS } from './data.js';
 import { lookOf } from './items.js';
@@ -76,7 +76,7 @@ function divOrbs(x, y, t, front) {
 let rift = null;
 function riftAt() {
   const S = riftSeen(), w = G.world, h = G.hero; if (!S) return rift = null;
-  if (rift?.w !== w || rift.no !== S.no) { let b = 1e9; rift = { w, no: S.no, col: S.D.col, x: h.x, y: h.y }; for (const c of w.free) { const x = c % N + 0.5, y = (c / N | 0) + 0.5, d = Math.hypot(x - h.x - 1, y - h.y + 3); if (d < b) { b = d; rift.x = x; rift.y = y; } } }
+  if (rift?.w !== w || rift.no !== S.no) { let b = 1e9; rift = { w, no: S.no, col: S.D.col, x: h.x, y: h.y }; for (const c of w.free) { const x = c % w.n + 0.5, y = (c / w.n | 0) + 0.5, d = Math.hypot(x - h.x - 1, y - h.y + 3); if (d < b) { b = d; rift.x = x; rift.y = y; } } }
   return rift;
 }
 export function hitRift(px, py) { if (!rift) return false; const [x, y] = P(rift.x, rift.y); return Math.abs(px / SC - x) < 14 && py / SC > y - 44 && py / SC < y + 8; }   // 화면의 이 점(CSS 픽셀)이 틈 위인지
@@ -98,17 +98,18 @@ export function render() {
   camX = hx + (Math.random() - 0.5) * sh; camY = hy + (Math.random() - 0.5) * sh;
   ctx.setTransform(Q, 0, 0, Q, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(w.img, Math.round(W / 2 - camX - N * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
+  ctx.drawImage(w.img, Math.round(W / 2 - camX - w.n * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
 
   let turn = fxFrame(G.time); if (seen !== w) { seen = w; turn = 0; }   // 찍지 않는 판은 지난번 그림을 화면이 움직인 만큼 밀어 쓴다
   const lowOn = turn < 2, highOn = turn === 0 || turn === 2, UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y), dn = part === 'dn'; drawFx((dn ? lowOn : highOn) ? dn ? low : high : null, f, part, x, y, UNIT); };
   if (fresh) each(() => { for (const s of used().sort((a, b) => isBuff(b) - isBuff(a))) { const f = atRank(s, rankOf(s.id) || 1); warmFx(s.name, (f.r || { summon: 1.8, buff: 1.5, shield: 1.4, heal: s.rune ? 1.4 : 1 }[f.type] || 1) * UNIT, f.n || 1, formOf()); if (s.rune) { warmFx(bondLook(), BOND_R * UNIT, 1); if (f.more) warmFx(s.name, f.r * UNIT, f.n + f.more); } } for (const [name, r, of] of fairyLooks()) warmFx(name, r * UNIT, of); });   // 무거운 스킬 그림은 쓰기 전에 미리 그려 둔다. 버프는 들어가자마자 쓰니 먼저. 레이드에서는 네 명의 것 모두
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
   if (lowOn) for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
-  if (lowOn) for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share, z); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
+  if (lowOn) for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, Math.min(1, z.t / z.d), z.share ? '#7ce08a' : z.col, z.share, z); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
   if (lowOn) { low.flush(ctx); lowX = camX; lowY = camY; } else low.again(ctx, lowX - camX, lowY - camY);
   const list = [];
   for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
+  if (G.run?.props) for (const o of G.run.props()) { const [x, y] = P(o.x, o.y); if (x > -60 && x < W + 60 && y > -30 && y < H + 70) list.push({ d: o.x + o.y + (o.back || 0), f: () => drawProp(ctx, o, x, y, G.time) }); }   // 원정 던전의 문, 등불, 발판
   for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: p.move || 0, p: 0.99 - p.swing / (p.long || 0.18) }, x, y - (p.fly || 0), p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {
@@ -169,7 +170,7 @@ export function render() {
 
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'up');
   if (highOn) for (const s of G.shots) { const [x, y] = P(s.x, s.y, 11), [x2, y2] = P(s.t.x, s.t.y, 9); drawShot(high, s, x, y, x2, y2, G.time); }
-  if (highOn) for (const z of G.zones) if (z.fall) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); drawFall(high, x, y, z.col, z.src.def2?.fire, G.time); }
+  if (highOn) for (const z of G.zones) if (z.fall && !z.live) { const [x, y] = P(z.x, z.y, (1 - z.t / z.d) * 130); drawFall(high, x, y, z.col, z.src.def2?.fire, G.time); }
   if (highOn) for (const f of G.fx) if (f.t === 'line') { const [x, y] = P(f.x, f.y, 11), [x2, y2] = P(f.x2, f.y2, 9); drawLink(high, f, x, y, x2, y2); }
   if (highOn) { high.flush(ctx); highX = camX; highY = camY; } else high.again(ctx, highX - camX, highY - camY);
   if (inked) tx.clearRect(0, 0, tv.width, tv.height); inked = false; tx.textAlign = 'center'; tx.lineJoin = 'round';
