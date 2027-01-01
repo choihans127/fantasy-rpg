@@ -1,5 +1,5 @@
 // 61레벨부터 나오는 몬스터 모형: 게, 해파리, 뱀, 풍뎅이, 맹금, 식충꽃, 눈알과 인간형 머리·장비
-// kind: 0 일반, 1 두목(장식 추가), 2 지역 보스. 움직임은 beasts.mjs의 gait
+// kind: 0 일반, 1 보스(장식 추가), 2 지역 보스. 움직임은 beasts.mjs의 gait
 import { add, sub, mul, mix, norm, ap, mm, ry, rx, rz, basis, cone, ell, box, tri, skirt } from './engine.mjs';
 import { frame, eye, crown, chain } from './beasts.mjs';
 const PI = Math.PI, S2 = [-1, 1];

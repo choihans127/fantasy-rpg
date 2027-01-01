@@ -32,10 +32,10 @@ const FIRE = ['#8a1a1a', '#e0502a', '#ffb050', '#fff0c0'];
 const liz = { body: 'leather', skirt: { h: 5.4, r: 5.4, mat: 'cloth' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'skin', sleeve: 'skin', fore: 'leather', chest: 'leather', belt: 'fur', head: B.lizardHead, weapon: B.spear };
 const imp = { body: 'leather', skirt: { h: 4.4, r: 4.8, mat: 'dark' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'dark', sleeve: 'skin', fore: 'skin', chest: 'skin', belt: 'dark', head: B.impHead, weapon: B.fork };
 const kni = { body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', headMat: 'dark', pauldron: true, head: B.helm(0), weapon: B.greatsword(19, 2.2), gear: B.shield() };
-// 네발짐승·벌레·정령처럼 사람 모양이 아닌 것: 일반, 두목, (색을 주면) 지역 보스. size: 한 칸 [w, h, ax, ay], m: 일반 크기 배율, bk: 보스 크기
+// 네발짐승·벌레·정령처럼 사람 모양이 아닌 것: 일반, 보스, (색을 주면) 지역 보스. size: 한 칸 [w, h, ax, ay], m: 일반 크기 배율, bk: 보스 크기
 const trio = (id, model, rows, [w, h, ax, ay], top, ramp, boss, m = 1, bk = 2.5) => Object.fromEntries([['', m, ''], ['-mini', 1.7 * m, ':mini'], ...(boss ? [['boss', bk, ':boss']] : [])].map(([suf, k, key], i) => { const z = v => Math.round(v * k * (i ? 1.12 : 1)); return [suf === 'boss' ? 'boss-' + id : id + suf, beast('mon:' + id + key, model(i), { w: z(w), h: z(h), ax: z(ax), ay: z(ay), k, top: Math.round(top * k * .5 * (i ? 1.1 : 1)) }, rows, { ...ramp, ...(i === 2 && boss) })]; }));
 
-// 인간형 몬스터 한 벌: 일반, 두목, (색을 주면) 지역 보스. head는 kind(0~2)를 받는 함수
+// 인간형 몬스터 한 벌: 일반, 보스, (색을 주면) 지역 보스. head는 kind(0~2)를 받는 함수
 const folk = (id, c, move, k, top, ramp, boss, bc = {}, trail) => (ramp = { stone: R('#8a8698'), glow: R('#ffd060'), gem: R('#8ae4ff'), cloth: R('#8a5a3a'), ...ramp }, { [id]: mon('mon:' + id, { ...MON, ...c, head: c.head(0), k, top }, move, ramp, trail), [id + '-mini']: mon(`mon:${id}:mini`, { ...MON, bulk: 1.18 * (c.bulk || 1), armR: 1.2 * (c.armR || 1), ...c, head: c.head(1), k: k * 1.75, top: Math.round(top * 1.85) }, move, ramp, trail),
   ...(boss && { ['boss-' + id]: mon(`mon:${id}:boss`, { ...MON, pauldron: 1.3, cape: 'cloth', capeLen: 15, ...c, bulk: 1.45, arm: 1.15, armR: 1.45, leg: 1.35, head: c.head(2), k: 2.15, top: 65, ...bc }, move, { ...ramp, ...boss }, trail) }) });
 
@@ -145,7 +145,7 @@ export const SPECS = {
   // 정령술사의 정령. 해골은 그림이 없는 소환수의 기본 모습
   ...SPIRITS,
   'skeleton': mon('pet:skeleton', { ...MON, ...bony, top: 26 }, ['club', 'slash', 0], { eye: R('#a860ff') }),
-  // 일반 몬스터(색은 게임에서 지역 색으로 바꾼다)와 두목
+  // 일반 몬스터(색은 게임에서 지역 색으로 바꾼다)와 보스
   'goblin': mon('mon:goblin', { ...MON, ...gob, k: .92, top: 23 }, ['club', 'slash', 0], { skin: TINT }),
   'goblin-mini': mon('mon:goblin:mini', { ...MON, ...gob, bulk: 1.25, armR: 1.3, k: 1.7, head: both(M.goblinHead, H.horns('bone', .9), M.boneCap), pauldron: 1.1, pauldronMat: 'bone', cape: 'fur', capeTrim: 'fur', capeLen: 11, top: 45 }, ['club', 'slash', 0], { skin: TINT }),
   'slime': beast('mon:slime', M.slime(), { w: 44, h: 42, ax: 22, ay: 34, k: 1, top: 12 }, M.hop, { jelly: TINT }),
@@ -158,7 +158,7 @@ export const SPECS = {
   'boss-bat': beast('mon:bat:boss', M.bat('ember'), { w: 220, h: 176, ax: 110, ay: 140, k: 2.5, top: 50 }, M.flap, { fur: R('#b03a2a'), wing: R('#e0702a'), glow: R('#ffa030') }),
   'boss-frost': mon('mon:frost:boss', { ...MON, body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', scarf: 'white', bulk: 1.45, arm: 1.15, armR: 1.45, leg: 1.4, k: 2.2, cape: 'cloth', capeTrim: 'white', capeLen: 15.4, pauldron: 1.4, hair: X => { H.sides(X, -7); H.nape(X, -9); }, head: M.frostHead, weapon: M.iceBlade, top: 66 }, ['sword', 'slash', 0], { skin: R('#a8d4ec'), steel: R('#7aa0cc'), dark: R('#33426e'), cloth: R('#3a5aa8'), hair: R('#dcecf8'), ice: R('#8adcf8'), glow: R('#7af0ff'), gold: R('#c8d8f0') }, ['#3a70c0', '#7ac0f0', '#d0f4ff', '#ffffff']),
 
-  // 레벨 구간별 몬스터: 일반, 두목(-mini), 지역 보스(boss-). 이름은 js/data.js MONSTERS의 art와 같다
+  // 레벨 구간별 몬스터: 일반, 보스(-mini), 지역 보스(boss-). 이름은 js/data.js MONSTERS의 art와 같다
   ...trio('mush', B.mush, M.hop, [60, 58, 30, 46], 22, { cap: TINT }),
   ...trio('boar', k => B.quad('boar', k), B.gait, [76, 62, 38, 46], 22, { fur: TINT, mane: R('#4a3440'), snout: R('#d8908a') }, null, 1.15),
   ...trio('wolf', k => B.quad('wolf', k), B.gait, [84, 72, 42, 52], 28, { fur: TINT, mane: R('#d4d8e4'), horn: R('#9ad8f0'), glow: R('#7af0ff') }, { fur: R('#6a86b8'), mane: RAMPS.white, horn: R('#8adcf8') }, 1.2, 2.7),

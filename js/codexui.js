@@ -25,7 +25,7 @@ export function codexPane(box) {
   const segs = node('div', 'segs cxTabs'); for (const [t, label] of TABS) { const b = node('button', '', label); b.setAttribute('aria-pressed', t === tab); b.onclick = () => { tab = t; codexPane(box); }; segs.append(b); }
   const rows = pages.map(P => { const s = node('section', 'cxPage'), h = node('div', 'cxHead', `<b>${P.name}</b><small>${P.boss ? `Lv.${P.lv}~${P.boss}` : ''}</small>`), g = node('div', 'cxRow'); if (P.boss) h.append(...go(P)); g.append(...P.list.map(card)); s.append(h, g); return s; });
   box.replaceChildren(node('h3', '', `몬스터 도감<i>만난 몬스터 ${met}/${ENTRIES.length} · 채운 단계 ${done}/${ENTRIES.length * LV_MAX}</i>`), sum, segs, ...rows,
-    node('p', 'tNote', '몬스터를 많이 잡을수록 단계가 오르고 능력이 영구히 오릅니다. 모든 캐릭터가 함께 쌓고 함께 받습니다. 두목과 121레벨부터의 몬스터는 같은 종류로 세고, 무한의 탑, 던전, 시공의 틈, 레이드에서 잡은 것과 뒤에서 자동으로 잡은 것도 셉니다. 자리를 비운 동안에는 절반만 셉니다.'));
+    node('p', 'tNote', '몬스터를 많이 잡을수록 단계가 오르고 능력이 영구히 오릅니다. 모든 캐릭터가 함께 쌓고 함께 받습니다. 보스와 121레벨부터의 몬스터는 같은 종류로 세고, 무한의 탑, 던전, 시공의 틈, 레이드에서 잡은 것과 뒤에서 자동으로 잡은 것도 셉니다. 자리를 비운 동안에는 절반만 셉니다.'));
 }
 // 그 지역에서 사냥하는 버튼. 이미 보스를 잡은 지역만 갈 수 있다(game.js의 hunt)
 function go(P) {

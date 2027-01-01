@@ -1,5 +1,5 @@
 // 레벨 구간별 몬스터 모형: 버섯, 네발짐승, 거미, 전갈, 유령, 정령, 골렘, 나무, 용과 인간형 머리·장비
-// kind: 0 일반, 1 두목(장식 추가), 2 지역 보스
+// kind: 0 일반, 1 보스(장식 추가), 2 지역 보스
 import { add, sub, mul, mix, norm, ap, mm, ry, rx, rz, basis, cone, ell, box, tri, skirt, blend } from './engine.mjs';
 import { FRONT, BACK } from './human.mjs';
 const PI = Math.PI;

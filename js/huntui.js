@@ -13,7 +13,7 @@ export function huntPane(box) {
     d.innerHTML = `<span>Lv.${s} ${bossOf(s).name}</span><small>${stageLabel(s)}</small>`;
     b.textContent = G.run ? '도전 중' : on ? '그만하기' : '사냥하기'; b.disabled = !!G.run; b.onclick = () => { on ? endHunt() : hunt(s); closeMenu(); }; d.append(lootBtn('Stage', s), b); rows.unshift(d);
   }
-  box.innerHTML = `<h3>지역 보스<i>횟수 제한 없음</i></h3>${rows.length ? '' : `<p class="tNote">${stageLabel(BOSS_EVERY)}의 보스를 잡으면 열립니다.</p>`}`;
+  box.innerHTML = `<h3>지역 보스<i>횟수 제한 없음</i></h3>${rows.length ? '' : `<p class="tNote">${stageLabel(BOSS_EVERY)}의 지역 보스를 잡으면 열립니다.</p>`}`;
   list.append(...rows); box.firstChild.after(list);
-  const all = lootBtn('Stage', BOSS_EVERY); all.textContent = '아직 못 잡은 보스까지 얻는 것 보기'; box.append(all);
+  const all = lootBtn('Stage', BOSS_EVERY); all.textContent = '아직 못 잡은 지역 보스까지 얻는 것 보기'; box.append(all);
 }

@@ -22,7 +22,7 @@
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
 // song: 연주. 다른 강화처럼 동료에게 PARTY_SHARE만큼 가고, 연주끼리는 능력치마다 가장 센 것만 듣는다. 공격 스킬에 songT와 함께 적으면 때린 뒤 songT초 동안 연주가 이어진다(버프 칸을 쓰지 않는다) / weak: weakT초 동안 적의 공격력이 약해지는 비율
 // link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
-// paint 색 쌓기(PAINT). 효과의 pull: 이 거리(칸) 안의 적까지 한가운데로 끌어모은다(두목은 끌려오지 않는다), pet: 불러내는 짐승 그림(pet:이름), petT·petK: 때린 뒤 petT초 동안 스킬 피해의 petK배로 함께 싸운다
+// paint 색 쌓기(PAINT). 효과의 pull: 이 거리(칸) 안의 적까지 한가운데로 끌어모은다(보스는 끌려오지 않는다), pet: 불러내는 짐승 그림(pet:이름), petT·petK: 때린 뒤 petT초 동안 스킬 피해의 petK배로 함께 싸운다
 // spirit: 정령을 부른다(fire, water, wind, earth, light, dark. 규칙은 game.js의 spirit, 수치는 SPIRITS). summon이면 dur초, 공격 스킬이면 때린 뒤 petT초 동안 스킬 피해의 petK배로 싸운다. tend: 3초마다 채워 주는 체력, wall: 5초마다 두르는 보호막(최대 체력의 비율). BUFF_KEYS의 능력치를 함께 적으면 정령이 있는 동안 오른다
 // skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / bonus 전직 즉시 받는 능력치
 // first 1차 전직(갈래 없음) / jobs 2차 전직의 두 갈래 / next 3차부터 이어지는 전직(갈래 없음). 전직 레벨은 TIER_LV
@@ -567,7 +567,7 @@ export function describe(s, rank) {
   const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => k === 'soak' ? Math.round(f[k] * 100) / 100 : PERCENT.includes(k) ? ['regen', 'tend', 'wall', 'hitPct', 'sipFoe'].includes(k) ? pc(f[k]) : Math.round(f[k] * 100) : f[k]) + (f.blood ? `. 체력 ${pc(f.blood)}%를 써서 ${f.mul ? '피해' : '오르는 공격력'} ${pc(f.bloodUp)}% 증가` : '');
 }
 // 색 쌓기: 스킬 fx의 paint만큼, 기본 공격은 한 번씩 적에게 색이 쌓이고 max에 이르면 터진다. t초 동안 더 쌓이지 않으면 마른다. 같은 적은 터진 뒤 gap초 안에는 다시 터지지 않는다
-// 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 두목의 기절은 hurt()가 줄인다
+// 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 보스의 기절은 hurt()가 줄인다
 // 정령: 속성마다 떠 있는 높이 fly, 공격 간격 cd(초), 때리는 범위 r(없으면 하나), 좋아하는 자리 at(주인공에서 몇 칸)
 // 정령은 주인공에게 붙어 다니지 않고 곁을 스스로 돌아다닌다: go 걷는 빠르기(초에 몇 칸), rest 한곳에 머무는 시간(초, 최소와 최대), leash 주인공이 이만큼 멀어져야 따라나선다
 export const SPIRITS = {
@@ -979,11 +979,11 @@ export const EFFECTS = {
 export const DROP_SLOT = { weapon: 0.16, off: 0.1, helm: 0.08, armor: 0.12, glove: 0.08, legs: 0.08, boots: 0.08, ring: 0.15, ear: 0.15 };   // 떨어지는 장비의 부위 비율
 // 드롭: chance 확률로 하나가 나오고, 등급은 weights 비율(Normal → Mythic)로 정한다.
 export const DROPS = {
-  mini: { chance: 0.45, weights: [50, 33, 13, 3.4, 0.5, 0.1] },   // 매 단계 두목
+  mini: { chance: 0.45, weights: [50, 33, 13, 3.4, 0.5, 0.1] },   // 매 단계 보스
   boss: { chance: 1, weights: [0, 58, 27, 11, 3.4, 0.6] },    // 5단계마다 나오는 지역 보스
 };
 export const BOSS_EVERY = 5;
-// 두목·보스 배율. hit: 근접 공격이 닿는 거리(칸), size: 그림 크기
+// 보스·지역 보스 배율. hit: 근접 공격이 닿는 거리(칸), size: 그림 크기
 export const BOSS_STAT = {
   mini: { hp: 8, atk: 1.7, exp: 6, gold: 10, hit: 1.5, size: 2 },
   boss: { hp: 12, atk: 1.5, exp: 12, gold: 25, hit: 1.9, size: 3 },
@@ -1025,27 +1025,27 @@ export const artOfRun = (R) => { const B = typeof R.boss === 'object' ? R.boss :
 export const TOWER = {
   lv: 50,                         // 열리는 레벨. 1층 몬스터의 레벨이기도 하다
   count: 12, limit: 60,           // 보통 층: 이만큼을 제한 시간(초) 안에 모두 잡는다
-  mini: 5, big: 10, bossLimit: 90, guards: 4,   // 5층마다 두목, 10층마다 지역 보스. 부하 수
+  mini: 5, big: 10, bossLimit: 90, guards: 4,   // 5층마다 보스, 10층마다 지역 보스. 부하 수
   hp: 1.3, atk: 1.15, grow: 0.25,   // 같은 레벨 사냥터 몬스터에 곱하는 배율. 층이 오를수록 √층에 비례해 더 세진다(towerPow)
   late: 0.05, lateAt: 90,   // lateAt층을 넘으면 한 층마다 배율에 late를 더 더한다. 120레벨이 두 배 높은 몬스터까지 이기지 않게
   heal: 0.4,                      // 층을 깨면 회복하는 체력과 마나
   gold: 30, exp: 15, expCap: 0.05,   // 보상: 그 층 몬스터 n마리 몫. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
-  gem: { mini: 5, big: 2, grade: (f) => Math.min(ELEM.grades, 2 + Math.floor((f - 1) / 20)) },   // 속성석: 두목 층은 한 속성(불부터 차례로)으로 n개, 보스 층은 여섯 속성 모두 n개씩. 20층마다 등급이 오른다
+  gem: { mini: 5, big: 2, grade: (f) => Math.min(ELEM.grades, 2 + Math.floor((f - 1) / 20)) },   // 속성석: 보스 층은 한 속성(불부터 차례로)으로 n개, 지역 보스 층은 여섯 속성 모두 n개씩. 20층마다 등급이 오른다
   stoneK: { mini: 1, big: 2 },    // 강화석: 같은 레벨 강화석 던전 한 번 몫의 배율
   retry: 0.05, again: 30,   // 자동 도전: 막힌 뒤 레벨이 오르거나, 전투력이 retry만큼 늘거나, again분이 지나면 다시 도전한다
-  bossK: 2,                       // 두목 층과 보스 층의 골드·경험치 배율
-  gear: { mini: [0, 70, 24, 5, 0.9, 0.1], big: [0, 0, 70, 23, 6, 1] },   // 두목 층과 보스 층의 장비 등급 비율(Normal → Mythic). 반드시 하나 나온다
+  bossK: 2,                       // 보스 층과 지역 보스 층의 골드·경험치 배율
+  gear: { mini: [0, 70, 24, 5, 0.9, 0.1], big: [0, 0, 70, 23, 6, 1] },   // 보스 층과 지역 보스 층의 장비 등급 비율(Normal → Mythic). 반드시 하나 나온다
 };
 // 탑의 바닥: 허공에 뜬 둥근 돌바닥. 10층마다 색이 바뀐다. art: 바위 그림을 빌려 올 지역 번호
 const towerFloor = (g, stone, edge, sky) => ({ name: '무한의 탑', disc: 9.5, art: 9, g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
 const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06')];
 export const towerLv = (f) => TOWER.lv + f - 1;
-export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 두목, 2 지역 보스
+export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 보스, 2 지역 보스
 export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1) + TOWER.late * Math.max(0, f - TOWER.lateAt);
 export const towerZone = (f) => Math.floor((f - 1) / 10);
 export const towerRegion = (f) => TOWER_FLOORS[towerZone(f) % TOWER_FLOORS.length];
 export const towerGear = (f) => [null, TOWER.gear.mini, TOWER.gear.big][towerBoss(f)];   // 장비 등급 비율. 보통 층은 null
-export function towerMats(f) {   // 두목 층과 보스 층의 재료 { stone 강화석, g 속성석 등급, gem { 속성: 개수 } }. 보통 층은 null
+export function towerMats(f) {   // 보스 층과 지역 보스 층의 재료 { stone 강화석, g 속성석 등급, gem { 속성: 개수 } }. 보통 층은 null
   const b = towerBoss(f), k = b === 2 ? 'big' : 'mini', E = Object.keys(ELEMENTS); if (!b) return null;
   return { stone: DUNGEON.stone(towerLv(f)) * TOWER.stoneK[k], g: TOWER.gem.grade(f), gem: Object.fromEntries((b === 2 ? E : [E[Math.floor(f / TOWER.big) % E.length]]).map(e => [e, TOWER.gem[k]])) };
 }
@@ -1406,7 +1406,7 @@ export const CODEX_PAGES = [
   { id: 'raid', tab: 'Raid', name: '주간 레이드', list: RAID_BOSSES.map(B => inBook('r-' + B.set, 'raid', 0, B, B)) },
 ];
 const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), [TEMPLE_BOSSES[0].tag, 'd-temple'], ...RIFTS.map(D => [D.boss.tag, 't-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
-export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 두목은 그 종류로 센다
+export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 보스는 그 종류로 센다
 
 /* ===== 나중에 더한 직업 ===== */
 // 직업마다의 자료(js/jobs/)를 위의 표에 나눠 넣는다
@@ -1422,7 +1422,7 @@ for (const J of JOBS) {
 export const DAILY = {
   list: [
     { id: 'kill', name: '몬스터 사냥', text: '몬스터 #마리 처치', n: 1000, r: { gold: 40, stone: 2 } },
-    { id: 'boss', name: '우두머리 토벌', text: '두목이나 보스 #마리 처치', n: 10, r: { stone: 3 } },
+    { id: 'boss', name: '우두머리 토벌', text: '보스 #마리 처치', n: 10, r: { stone: 3 } },
     { id: 'skill', name: '기술 연마', text: '스킬 #번 사용', n: 300, r: { hp: 5, mp: 5 } },
     { id: 'scroll', name: '주문의 힘', text: '주문서 #장 사용', n: 1, r: { gold: 30 } },
     { id: 'dungeon', name: '던전 탐험', text: '요일 던전 #번 완료', n: 3, lv: DUNGEON.lv, r: { stone: 3 } },
@@ -1447,7 +1447,7 @@ export const FEAT = {
     { id: 'codex', name: '걸어 다니는 도감', text: '몬스터 도감 단계 합계 #', at: [20, 80, 180, 320, 500], r: 'gold' },
     { id: 'crew', name: '네 개의 깃발', text: `레벨 ${RAID.lv} 이상 캐릭터 #명`, at: [1, 2, 3, 4], r: 'gold', frag: [0, 2, 3, 5] },
     { id: 'kill', name: '사냥꾼', text: '몬스터 #마리 처치', at: [1000, 5000, 20000, 60000, 150000], r: 'stone' },
-    { id: 'boss', name: '우두머리 사냥꾼', text: '두목이나 보스 #마리 처치', at: [20, 100, 300, 800, 2000], r: 'stone' },
+    { id: 'boss', name: '우두머리 사냥꾼', text: '보스 #마리 처치', at: [20, 100, 300, 800, 2000], r: 'stone' },
     { id: 'dungeon', name: '던전의 주인', text: '요일 던전 #번 완료', at: [5, 30, 100, 250, 500], r: 'stone' },
     { id: 'rift', name: '틈을 닫는 자', text: '시공의 틈 #번 닫기', at: [3, 15, 50, 120, 250], r: 'stone' },
     { id: 'raid', name: '함께 싸우는 자들', text: '주간 레이드 #번 승리', at: [1, 3, 8, 15, 30], r: 'gold', frag: [2, 3, 5, 5, 10] },

@@ -1,5 +1,5 @@
 // 시공의 틈에서만 나오는 모형: 틈조각(떠다니는 깨진 거울 조각)과 시계 얼굴의 수호자
-// kind: 0 일반, 1 두목, 2 수호자. 움직임은 beasts.mjs의 gait
+// kind: 0 일반, 1 보스, 2 수호자. 움직임은 beasts.mjs의 gait
 import { add, mul, norm, ap, mm, rz, cone, ell, box } from './engine.mjs';
 import { frame } from './beasts.mjs';
 const PI = Math.PI, S2 = [-1, 1];
