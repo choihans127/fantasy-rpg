@@ -1,6 +1,6 @@
 // 주간 레이드 화면: 도전 탭의 레이드, 지난 보상(세트 장비를 나누고 만들고 분해하는 것은 js/craftui.js), 전투 중의 파티 표시
 import { G, team, takeLead, meter } from './game.js';
-import { brief, mightText, RAID, SETS, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, formTiers, jobOf } from './data.js';
+import { brief, mightText, RAID, SETS, setLabel, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, formTiers, jobOf } from './data.js';
 import { raid, crew, picked, togglePick, powerOf, doneThisWeek, bestTier, startRaid, nameOf, setAuto, raidRest } from './raid.js';
 import { portraitOf } from './sprites.js';
 import { lookOf } from './items.js';
@@ -15,7 +15,7 @@ const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 export const kindName = (k) => k === 'weapon' ? '무기(양손)' : SLOT_NAME[k];
-export const pieceName = (it) => `<b style="--c:${SETS[it.set].col}">${SETS[it.set].name} ${kindName(it.kind)}</b>`;
+export const pieceName = (it) => `<b style="--c:${SETS[it.set].col}">${setLabel(it.set, it.lv)} ${kindName(it.kind)}</b>`;
 const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.className = cls; portraitOf(c, s, 'face'); return c; };
 
 let fresh = false;   // 방금 싸우고 나왔으면 피해 기록을 위쪽에 보여 준다
@@ -41,7 +41,7 @@ export function raidPane(box) {
   const key = JSON.stringify([C.map(s => s && [s.lv, s.job, s.tier, s.eq.weapon?.name]), pow, l, week, done, tier, raid.loot, raid.frag, raid.frag1, raid.frag2, raid.last, raid.meter, fresh, A.on, A.lv]); if (key === drawn && box.firstChild) return; drawn = key; box.innerHTML = '';
   const own = (n) => { const d = el('div', 'dAuto tAuto', `<small>${n ? `<b>주인을 정하지 않은 세트 장비 ${n}개</b>` : RAID_FORMS.map(f => `${f.piece} <b>${raid[f.key]}개</b>`).join(' · ')}<br>${n ? '캐릭터에게 주거나 조각으로 분해하세요' : `세트 장비가 나오지 않으면 그 레벨의 조각을 받습니다. ${RAID.swap}개로 원하는 세트 장비를 만듭니다`}</small>`), b = el('button', n ? 'tGo' : '', '세트 관리'); b.onclick = () => openCraft('Kit'); d.append(b); return d; };   // 나눠 주고 만들고 올리고 분해하는 것은 모두 제작 탭에서 한다
   if (raid.loot.length) box.append(own(raid.loot.length));
-  const mine = C[slotNow()].lv >= RAID.lv, left = 7 - ((new Date().getDay() + 6) % 7), top = el('div', 'tTop rTop', `<div class="tNext"><b>${B.name}</b><small>이번 주 보스 · ${left}일 남음${freeWeek(week) ? ' · <b style="color:var(--good)">이번 주는 횟수 제한 없음</b>' : ''}</small><small>세트 장비 <b style="--c:${S.col}">${S.name}</b> (${PARTS[S.part].name}용) ${Math.round(RAID.chance(tier) * 100)}%</small></div>`), go = el('button', 'tGo');
+  const mine = C[slotNow()].lv >= RAID.lv, left = 7 - ((new Date().getDay() + 6) % 7), top = el('div', 'tTop rTop', `<div class="tNext"><b>${B.name}</b><small>이번 주 보스 · ${left}일 남음${freeWeek(week) ? ' · <b style="color:var(--good)">이번 주는 횟수 제한 없음</b>' : ''}</small><small>세트 장비 <b style="--c:${S.col}">${setLabel(B.set, tier)}</b> (${PARTS[S.part].name}용) ${Math.round(RAID.chance(tier) * 100)}%</small></div>`), go = el('button', 'tGo');
   go.textContent = done ? '이번 주 완료' : !mine ? `레벨 ${RAID.lv} 필요` : l.length < RAID.min ? `${RAID.min}명부터` : `${l.length}명 직접 출발`; go.disabled = done || l.length < RAID.min || !mine;
   go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier), autoBtn('raid')); top.append(two); box.append(top); if (fresh) meterBox(box);
   const F = raidForm(tier), T = el('div', 'segs rTier'), forms = el('div', 'segs'), to = (t) => { tier = t; if (A.on) setAuto(true, t); raidPane(box); };
@@ -74,7 +74,7 @@ export function partyFrame() {
 export function raidEvent(e) {
   if (e.back) {   // 뒤에서 끝난 판은 하던 것을 막지 않고 알리기만 한다
     const A = raid.auto, L = raid.last;
-    if (e.type === 'raidWin') toast(`레이드 자동 반복 · ${A.n}번째 승리\n${L.hit ? `세트 장비: ${SETS[raid.loot.at(-1).set].name} ${kindName(raid.loot.at(-1).kind)}` : `${raidForm(L.lv || 0).piece} ${L.frag}개`} · 강화석 ${L.stone}개`, 3);
+    if (e.type === 'raidWin') toast(`레이드 자동 반복 · ${A.n}번째 승리\n${L.hit ? `세트 장비: ${setLabel(raid.loot.at(-1).set, raid.loot.at(-1).lv)} ${kindName(raid.loot.at(-1).kind)}` : `${raidForm(L.lv || 0).piece} ${L.frag}개`} · 강화석 ${L.stone}개`, 3);
     if (e.type === 'raidEnd' && raidRest()) toast(`레이드에서 ${A.lost.n}번 이어서 졌습니다\n${RAID.again}분 쉬고 다시 도전합니다. 보스 레벨을 낮추면 바로 다시 돕니다`, 4);
     return;
   }

@@ -1,7 +1,7 @@
 // "제작" 탭: 재료로 만드는 것을 모두 모은 곳. 장비 합성(js/craft.js), 세트 장비 만들기와 관리(나눠 주기·올리기·분해·세트 바꾸기, js/raid.js), 속성석(js/dungeon.js), 권능석(js/pow.js), 각인석(js/rune.js)
 // 다른 창에는 만드는 버튼을 두지 않고 openCraft(창, 고를 것)로 여기를 연다. 새 제작은 index.html의 craftSeg와 pane○○, ui.js의 GROUPS·PANES에 더한다
 import { G, say, better, might, toggleLock, runeAct } from './game.js';
-import { FUSE, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, runesOf, runeOf, runeText, ELEMENTS, ELEM, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
+import { FUSE, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, runesOf, runeOf, runeText, ELEMENTS, ELEM, setLabel, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
 import { nextGrade } from './items.js';
 import { fuse, fuseList, fuseWeak, fuseLv, fuseGold, fusePlan } from './craft.js';
 import { raid, fragOf, crew, nameOf, trade, assign, swapsOf, swapSet, raise, canRaise, raiseCost, melt, meltOf, meltLoot, LOOT_MELT } from './raid.js';
@@ -77,7 +77,7 @@ export function forgePane(box) {
   for (const id in SETS) sets.append(btn(`${SETS[id].name}<small>${PARTS[SETS[id].part].name}</small>`, () => { want.set = id; redo(); }, '', id === want.set));
   for (const k of ['weapon', 'helm', 'armor', 'glove', 'legs', 'boots', 'ring', 'ear']) kinds.append(btn(k === 'weapon' ? '무기' : SLOT_NAME[k], () => { want.kind = k; redo(); }, '', k === want.kind));
   sw.append(forms, lvs, sets, kinds);
-  if (have >= RAID.swap) sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개로 Lv.${make} ${pieceName(want)}를 만듭니다. 받을 캐릭터를 고르세요. 레벨 ${make} 이상이어야 받을 수 있습니다.`), givers((i, s) => ask('세트 장비를 만들까요?', `${F.piece} ${RAID.swap}개 → Lv.${make} ${SETS[want.set].name} ${kindName(want.kind)}\n받는 캐릭터: ${nameOf(s)}`, '만들기', () => { if (trade(want.set, want.kind, i, make)) toast('가방에 넣었습니다', 1.5); redo(); }), want, make));
+  if (have >= RAID.swap) sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개로 Lv.${make} ${pieceName({ ...want, lv: make })}를 만듭니다. 받을 캐릭터를 고르세요. 레벨 ${make} 이상이어야 받을 수 있습니다.`), givers((i, s) => ask('세트 장비를 만들까요?', `${F.piece} ${RAID.swap}개 → Lv.${make} ${setLabel(want.set, make)} ${kindName(want.kind)}\n받는 캐릭터: ${nameOf(s)}`, '만들기', () => { if (trade(want.set, want.kind, i, make)) toast('가방에 넣었습니다', 1.5); redo(); }), want, make));
   else sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개를 모으면 Lv.${formTiers(F)[0]}~${formTiers(F).at(-1)}의 원하는 세트 장비를 만듭니다(지금 ${have}개). 조각은 주간 레이드에서 세트 장비가 나오지 않았을 때와 세트 장비를 분해할 때 받습니다.`));
   sw.append(el('div', '', partLine(want.set) + setList(want.set, null, make, bothWord))); box.replaceChildren(sw);
 }
@@ -93,19 +93,19 @@ export function kitPane(box) {
   const it = first, a = M[it] && [...M[it]].sort((x, y) => x.lv - y.lv), L = el('div', 'treeCol'), D = el('div', 'detail'), at = (x) => () => { first = x; mode = ''; redo(); };
   const grid = (...k) => { const g = el('div', 'mkGrid'); g.append(...k); return g; }, head = (t, s) => el('div', 'tHead', `<h3>${t}</h3><small>${s}</small>`);
   L.append(frags());
-  if (mode === 'give' && a) L.append(head('받을 캐릭터', '한 번 주면 다른 캐릭터에게 옮길 수 없습니다'), givers((i, s) => ask('이 캐릭터에게 줄까요?', `${SETS[a[0].set].name} ${kindName(a[0].kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(raid.loot.indexOf(a.at(-1)), i); toast('가방에 넣었습니다', 1.5); mode = ''; redo(); }), a[0]));
+  if (mode === 'give' && a) L.append(head('받을 캐릭터', '한 번 주면 다른 캐릭터에게 옮길 수 없습니다'), givers((i, s) => ask('이 캐릭터에게 줄까요?', `${setLabel(a[0].set, a[0].lv)} ${kindName(a[0].kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(raid.loot.indexOf(a.at(-1)), i); toast('가방에 넣었습니다', 1.5); mode = ''; redo(); }), a[0]));
   else if (mode === 'swap' && it?.free) {
     const segs = el('div', 'segs'); for (const id in SETS) if (id !== it.set) segs.append(btn(`${SETS[id].name}<small>${PARTS[SETS[id].part].name}용</small>`, () => { swapTo = id; redo(); }, '', id === swapTo));
     L.append(head('바꿀 세트', '등급, 수치, 옵션은 그대로이고 세트만 바뀝니다'), segs, el('div', '', partLine(swapTo) + setList(swapTo, null, it.lv)));
   } else {
     if (raid.loot.length) L.append(head('주인 없는 세트 장비', '레이드에서 나온 것'), grid(...Object.keys(M).map(k => {
-      const x = M[k][0], b = btn(`${pic({ slot: x.kind, g: SET_GRADE })}<span>${M[k].length}개</span>`, at(k), 'cell', k === it); b.style.setProperty('--g', SETS[x.set].col); b.setAttribute('aria-label', `${SETS[x.set].name} ${kindName(x.kind)} ${M[k].length}개`); return b; })));
+      const x = M[k][0], b = btn(`${pic({ slot: x.kind, g: SET_GRADE })}<span>${M[k].length}개</span>`, at(k), 'cell', k === it); b.style.setProperty('--g', SETS[x.set].col); b.setAttribute('aria-label', `${setLabel(x.set, x.lv)} ${kindName(x.kind)} ${M[k].length}개`); return b; })));
     L.append(head('이 캐릭터의 세트 장비', '낀 것과 가방에 있는 것'), own.length ? grid(...own.map(x => { const c = cell(x, undefined, at(x)); c.querySelector('.up')?.remove(); c.setAttribute('aria-pressed', x === it); if (worn.has(x)) c.querySelector('span').textContent = '착용 중'; if (canRaise(x)) c.insertAdjacentHTML('beforeend', '<i class="up">올림</i>'); return c; })) : el('p', 'tNote', '세트 장비가 없습니다. 주간 레이드에서 나오고, 조각으로 만들 수도 있습니다.'),
       el('p', 'tNote', `"올림"은 조각이 모여 등급을 올릴 수 있는 것입니다. Legendary는 Mythic까지, 레벨 ${DIVINE_LV} 이상은 Divine까지 올립니다. 만들고 올리는 데는 그 장비 레벨의 레이드 조각을 쓰고, 분해하면 그 조각으로 돌려받습니다. 올린 것은 더 많이 돌려받습니다.`));
   }
   const got = (n, lv) => toast(`${raidForm(lv).piece} ${n}개를 받았습니다\n모은 조각 ${fragOf(lv)}개`, 1.8), sure = (text, fn) => ask('세트 장비를 분해할까요?', `${text}를 받습니다. 되돌릴 수 없습니다.`, '분해', () => { fn(); redo(); }, true), back = btn('뒤로', () => { mode = ''; redo(); });
   if (a) {   // 하나만 분해할 때는 보스 레벨이 가장 낮은 것부터, 줄 때는 가장 높은 것부터
-    const x = a[0], top = a.at(-1), piece = raidForm(x.lv).piece, go = (n) => () => sure(`${SETS[x.set].name} ${kindName(x.kind)} ${n}개\n${piece} ${n * LOOT_MELT}개`, () => { const m = meltLoot(a.slice(0, n)); if (m) got(m, x.lv); });
+    const x = a[0], top = a.at(-1), piece = raidForm(x.lv).piece, go = (n) => () => sure(`${setLabel(x.set, x.lv)} ${kindName(x.kind)} ${n}개\n${piece} ${n * LOOT_MELT}개`, () => { const m = meltLoot(a.slice(0, n)); if (m) got(m, x.lv); });
     D.append(el('div', '', pieceName(x)), el('small', '', `Lv.${x.lv}${top.lv > x.lv ? `~${top.lv}` : ''} · ${a.length}개`), el('div', '', partLine(x.set)), el('small', '', `받는 캐릭터의 직업에 맞는 장비가 됩니다.${top.free ? ' 받은 뒤 한 번 다른 세트로 바꿀 수 있습니다.' : ''}`));
     if (mode) D.append(back); else D.append(btn('캐릭터에게 주기', () => { mode = 'give'; redo(); }, 'main'), btn(`1개 분해 (조각 ${LOOT_MELT}개)`, go(1)), ...(a.length > 1 ? [btn(`모두 분해 (조각 ${a.length * LOOT_MELT}개)`, go(a.length))] : []));
   } else if (it) {

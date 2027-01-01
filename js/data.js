@@ -1335,6 +1335,8 @@ export const RAID_FORMS = [
   { at: 240, name: '타락한 레이드', pre: LAPS[1].pre, lap: LAPS[1].col, piece: '타락한 조각', key: 'frag2', atk: 1.6, cd: 0.8, more: 2, gear: [0, 0, 20, 40, 32, 8] },
 ];
 export const raidForm = (lv) => RAID_FORMS.findLast(F => lv >= F.at) || RAID_FORMS[0];
+// 세트 장비의 이름에 적는 세트: 그 장비 레벨의 조각과 같은 말이 앞에 붙는다(Lv.130부터 강화된, 240부터 타락한)
+export const setLabel = (id, lv) => `${raidForm(lv).pre} ${SETS[id].name}`.trim();
 export const formTiers = (F) => RAID.tiers.filter(t => raidForm(t) === F);
 const raidFloor = (g, stone, edge, sky) => ({ ...towerFloor(g, stone, edge, sky), name: '주간 레이드', disc: 10.5 });
 //  more: 강화된 레이드는 첫째까지, 타락한 레이드는 둘째까지 더 쓰는 기술 / size: 지역 보스보다 큰 정도 / hp: (lv) 이 보스만의 체력 배율(없으면 1) / share: 한 명에게 떨어지는 큰 기술. 원 안의 사람 수만큼 피해를 나눈다 / spread: 모두의 발밑에 떨어진다
