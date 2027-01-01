@@ -131,6 +131,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/craft.js`, `js/craftui.js` | 장비 합성 규칙, 제작 탭의 모든 화면 |
 | `tools/rush.mjs`, `tools/hero.mjs` | 보스 연속전 모의 전투(직업마다 몇 명까지 잡는지), 모의 전투용 캐릭터 |
 | `tools/live.mjs` | 사냥터에서 얼마나 잘 버티는지 재는 모의 전투(쓰러진 횟수, 체력과 마나) |
+| `tools/ups.mjs` | 스킬의 3·5레벨 추가 효과가 전투에서 걸리고 설명에 나오는지 모든 스킬을 써 보는 확인 |
 | `tools/temple.mjs` | 봉인된 신전 모의 전투(직업마다 자동으로 어떤 등급이 나오는지) |
 | `js/trialui.js` | 도전 탭과 탑·던전의 위쪽 표시줄 |
 | `js/huntui.js` | 도전 탭의 보스 사냥 |

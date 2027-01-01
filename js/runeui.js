@@ -1,6 +1,6 @@
 // "스킬 · 전직" 탭의 각인석 창. 왼쪽은 끼운 칸과 돌 목록, 오른쪽은 고른 돌의 설명. 규칙은 js/rune.js와 game.js의 wearRune, 수치는 data.js의 RUNE, 돌은 runes.js
 import { G, say, mpOf, skillOf, putSkill, wearRune, tradePlace, runeAct, runeMight, might } from './game.js';
-import { RUNE, runesOf, runeOf as faceOf, SLOTS, BUFFS, UP_AT, isBuff, runeKey, runeSkill, runeText, upText } from './data.js';
+import { RUNE, runesOf, runeOf as faceOf, SLOTS, BUFFS, isBuff, runeKey, runeSkill, runeText, tell, upRows } from './data.js';
 import { runeSlots, runeLv, runeLeft, runeCost, raiseRune } from './rune.js';
 import { iconUrl } from './icons.js';
 import { ask } from './ask.js';
@@ -51,9 +51,9 @@ export function runePane(box) {
     D.append(btn('나중에', true, () => { mode = ''; redo(); }, 'main')); box.replaceChildren(wrap(L, D)); return;
   }
   if (mode === 'swap') { D.append(el('p', '', `왼쪽에서 바꿀 돌을 누르세요. ${v}레벨과 남는 돌이 그대로 옮겨 갑니다. 이미 가진 돌이면 서로 맞바꿉니다.`), btn('취소', true, () => { mode = ''; redo(); }, 'main')); box.replaceChildren(wrap(L, D)); return; }
-  D.append(el('p', '', (v ? '' : '1레벨: ') + say(runeText(id, G.job, Math.max(1, v)))));
+  D.append(el('p', '', (v ? '' : '1레벨: ') + say(s ? tell(s, Math.max(1, v)) : runeText(id, G.job, Math.max(1, v)))));
   if (v && v < RUNE.max) D.append(el('p', 'next', `다음 레벨: ${R.skill ? nextOf(say(runeText(id, G.job, v)), say(runeText(id, G.job, v + 1))) : say(runeText(id, G.job, v + 1))}`));
-  if (s) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${v >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
+  if (s) D.insertAdjacentHTML('beforeend', upRows(s, v, say));
   if (v) {   // 이 돌이 전투력을 얼마나 바꾸는지. 빈칸이 없으면 칸마다 바꿨을 때를 끼운 칸 고르기에서 본다
     const free = on.findIndex((x, i) => !x && i < open), base = might(), d = at >= 0 ? base - runeMight(on.map(x => x === id ? null : x)) : free >= 0 ? runeMight(on.map((x, i) => i === free ? id : x)) - base : null;
     if (d !== null) D.append(el('small', 'rnMt', `${at >= 0 ? '끼운 효과' : '끼우면'} 전투력 <b class="${d < 0 ? 'down' : ''}">${d < 0 ? '−' : '+'}${num(Math.abs(d))}</b>`));

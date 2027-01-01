@@ -139,7 +139,7 @@
 }
 /* 스킬 3·5레벨 추가 효과 */
 .rankUps{list-style:none;margin:0;padding:7px 0 0;border-top:1px solid var(--rule);display:grid;gap:4px;font-size:12px;line-height:1.4;color:var(--dim);word-break:keep-all}
-.rankUps li{display:flex;gap:6px} .rankUps b{flex:none;font-size:12px;color:inherit} .rankUps .on{color:var(--gold)}
+.rankUps li{display:flex;gap:6px} .rankUps b{flex:none;font-size:12px;color:inherit} .detail .got{color:var(--gold)}
 /* 장비 칸 11개를 캐릭터 둘레에 몸의 위치대로 놓고, 그 아래에 가방을 칸으로 늘어놓는다 */
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:5px;
   grid-template-areas:"ear1 helm helm ear2" "armor body body glove" "weapon body body off" "ring1 legs boots ring2"}
