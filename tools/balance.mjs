@@ -19,13 +19,13 @@ for (const [id, c] of Object.entries(CLASSES)) for (const branch of [0, 1]) {
     m.hp *= lapPow(L); m.atk *= lapPow(L);
     for (const k in s) { let flat = 0, pct = 0; for (const x of mods) if (x.stat === k) { if (x.kind === 'flat') flat += x.value; else pct += x.value; } s[k] = (s[k] + flat) * (1 + pct); }
     const kill = Math.ceil(m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, (40 + L * 2) * swell(L))), live = Math.ceil(s.hp / red(m.atk, s.def, (30 + L * 2) * swell(L)) / (1 - s.dodge));
-    console.log([L, Math.round(s.hp), Math.round(s.atk), kill, live, Math.ceil(expNeed(L) / m.exp)].map(v => String(v).padStart(6)).join(''));
+    console.log([L, Math.round(s.hp), Math.round(s.atk), kill, live, Math.ceil(expNeed(L) / m.exp)].map(v => String(v).padStart(8)).join(''));
   }
 }
 
 // 장비 등급별 영향: 같은 레벨 무기를 들었을 때 일반 몬스터를 잡는 타수 (추가 옵션 제외, 패시브 제외)
 import { GRADES, DROPS } from '../js/data.js';
-import { makeItem, baseOf } from '../js/items.js';
+import { makeItem, baseOf, optsOf, fxOf } from '../js/items.js';
 console.log('\n무기 등급별 잡는타수 (맨손 → ' + GRADES.map(g => g.name).join(' → ') + ')');
 for (const [id, c] of Object.entries(CLASSES)) for (const L of [10, 30]) {
   const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
@@ -44,7 +44,7 @@ for (const [id, c] of Object.entries(CLASSES)) {
   const L = 30, a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y), n = 4000;
   for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
   const s = derive(id, L, a), dps = (it) => {
-    const o = Object.fromEntries(it.opts), f = Object.fromEntries(it.fx || []), as = s.aspd * (1 + (o.aspd || 0)), rate = (v) => v / (as + v * Math.max(0, SPECIAL.gap - as));   // 초당 발동 횟수
+    const o = Object.fromEntries(optsOf(it)), f = Object.fromEntries(fxOf(it)), as = s.aspd * (1 + (o.aspd || 0)), rate = (v) => v / (as + v * Math.max(0, SPECIAL.gap - as));   // 초당 발동 횟수
     const hit = (s.atk + baseOf(it, 'atk')) * (1 + (o.atk || 0)) * (1 + (s.crit + (o.crit || 0)) * (s.cdmg + (f.cdmg || 0) - 1));
     const main = hit * (0.5 / as + 0.5 / s.aspd * (1 + (f.sdmg || 0)) / (1 - (f.cdr || 0)));
     return main + hit * ((f.bolt ? rate(f.bolt) * EFFECTS.bolt.mul * 1.5 : 0) + (f.burn ? Math.min(1, rate(f.burn) * EFFECTS.burn.dur) * EFFECTS.burn.mul : 0));

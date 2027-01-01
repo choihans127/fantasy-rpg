@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads } from './game.js';
-import { brief, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
+import { brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -84,7 +84,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
     const b = el('button', 'card' + (s ? '' : ' empty')); b.setAttribute('aria-pressed', i === now);
     if (s) {
       const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portraitOf(cv, s, 'full', lookOf(s.eq.weapon));
-      b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${j.name}</b><span>Lv.${s.lv}</span><small>전투력</small><span>${num(mightOf(s))}</span>${i === now ? '<em>플레이 중</em>' : ''}</div>`);
+      b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${j.name}</b><span>Lv.${s.lv}</span><small>전투력</small><span>${mightText(mightOf(s))}</span>${i === now ? '<em>플레이 중</em>' : ''}</div>`);
       b.onclick = done(i === now ? onClose : () => onPick(i));
     } else { b.innerHTML = '<i>+</i><small>새 캐릭터</small>'; b.onclick = done(() => onNew(i)); }
     box.append(b);
@@ -157,13 +157,13 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
 /* ----- 전투력 ----- */
 let mt = null, mtFrom = 0, mtT = 0;   // mt: 화면에 적힌 전투력(null이면 캐릭터가 막 바뀐 것), mtFrom: 알림이 뜨기 전의 값
 function showMight() {
-  const v = might(), was = mt; $('cp').textContent = num(v);
+  const v = might(), was = mt; $('cp').textContent = mightText(v);
   if (G.party) { mt = null; return; }   // 레이드에서는 조작하는 캐릭터의 값만 보여 준다
   mt = v; if (was === null || was === v) return;
   if ($('menu').hidden) return gainMight(v - was);   // 사냥 중에는 얻은 것 줄에
   if ($('mtPop').hidden) mtFrom = was;   // 이어서 바뀌면 처음 값에서 얼마나 달라졌는지 합쳐서 보여 준다
   const d = v - mtFrom, p = $('mtPop'); p.hidden = !d; if (!d) return;
-  p.className = 'mtPop ' + (d > 0 ? 'up' : 'down'); p.innerHTML = `전투력 ${num(v)} <b>${d > 0 ? '▲' : '▼'} ${num(Math.abs(d))}</b>`;
+  p.className = 'mtPop ' + (d > 0 ? 'up' : 'down'); p.innerHTML = `전투력 ${mightText(v)} <b>${d > 0 ? '▲' : '▼'} ${mightText(Math.abs(d))}</b>`;
   clearTimeout(mtT); mtT = setTimeout(() => { p.hidden = true; }, 1800);
 }
 // 가끔 바뀌는 것
@@ -193,7 +193,7 @@ let chips = '';
 export function frame() {
   const h = G.hero, mhp = stat('hp'), mmp = stat('mp');
   size($('hp'), 'width', h.hp / mhp * 100); size($('mp'), 'width', h.mp / mmp * 100);
-  text($('hpt'), `${brief(Math.min(Math.ceil(h.hp), Math.round(mhp)))}/${brief(mhp)}${h.shield + h.ward > 0 ? ` +${brief(h.shield + h.ward)}` : ''}`); text($('mpt'), `${brief(Math.floor(h.mp))}/${brief(mmp)}`);
+  text($('hpt'), `${brief(Math.min(Math.ceil(h.hp), Math.round(mhp)))}/${brief(mhp)}${h.shield + h.ward > 0 ? ` +${brief(h.shield + h.ward, 1e5)}` : ''}`); text($('mpt'), `${brief(Math.floor(h.mp))}/${brief(mmp)}`);
   const need = expNeed(G.lv), xt = `EXP ${(Math.floor(G.exp / need * 1000) / 10).toFixed(1)}%  ·  다음 레벨까지 ${num(Math.max(1, need - G.exp))}`;
   size($('xp'), 'width', G.exp / need * 100, 0.05); text($('xpt'), xt);
   if (G.lv !== xpLv) { if (xpLv && G.lv > xpLv) { const x = $('xpBar'); x.classList.remove('up'); void x.offsetWidth; x.classList.add('up'); } xpLv = G.lv; }   // 레벨이 오르면 한 번 빛난다
@@ -203,10 +203,11 @@ export function frame() {
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); flag(b, 'on', on > 0); size(b.querySelector('u'), 'height', s && !on ? (G.cd[s.id] || 0) / s.cd * 100 : 0, 0.5); flag(b, 'nomp', !!s && h.mp < mpOf(s)); flag(b, 'chain', !!(linked(s) || leads(s))); }
   const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
-  if (!$('menu').hidden) for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr]; text(e, t > 0 ? `남은 시간 ${clock(t)}` : ''); }
-  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + backChip() + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if (chips !== bf) $('buffs').innerHTML = chips = bf;
+  if (!$('menu').hidden) for (const e of document.querySelectorAll('#shopU [data-scr]')) text(e, scrLeft(e.dataset.scr));
+  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + backChip() + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if (chips !== bf) { chips = bf; morph($('buffs'), [...el('div', '', bf).childNodes]); }
 }
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
+const scrLeft = (k) => G.scr[k] > 0 ? `남은 시간 ${clock(G.scr[k])}` : '';   // 창을 그릴 때도 적어 둔다. 비워 두면 다음 프레임에 채울 때까지 깜박인다
 function shopRow(box, name, desc, label, can, fn) {
   const d = document.createElement('div'), b = document.createElement('button'); d.className = 'shop';
   d.innerHTML = `<span>${name}</span><small>${desc}</small>`; b.textContent = label; b.disabled = !can; b.onclick = fn; d.append(b); box.append(d);
@@ -223,7 +224,7 @@ function shop() {
   morph($('sOnly'), Object.entries(SLOT_NAME).map(([k, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === shopSlot); b.onclick = () => { shopSlot = k; shop(); }; return b; }));
   gear(W, shopSlot, shopList(G.cls, shopSlot, G.job));
   for (const k in SHOP.use) {
-    const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}"></i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${say(it.desc)}</small>`), row = el('div', 'gb');
+    const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}">${scrLeft(k)}</i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${say(it.desc)}</small>`), row = el('div', 'gb');
     const add = (t, can, fn) => { const x = el('button', '', t); x.disabled = !can; x.onclick = fn; row.append(x); };
     add('사용', G.bag[k], () => { if (!useItem(k)) toast(potWhy(k), 1.5); });
     if (it.dur) add('모두 사용', G.bag[k] > 1, () => useItem(k, G.bag[k]));
@@ -364,7 +365,7 @@ function initPoints() {
 const pct = (v) => +(v * 100).toFixed(1) + '%', dec = (t) => (v) => +v.toFixed(2) + t, per = (v) => '초당 ' + (+v.toFixed(1)).toLocaleString(), at = (k) => (s) => s[k];
 const inRune = (k) => () => runesOf(G.cls).some(id => RUNES[id].mods?.some(m => m[0] === k));   // 이 직업의 각인석에 있는 것만
 const STATS = [
-  ['공격', [['공격력', at('atk'), num], ['치명타 확률', at('crit'), pct], ['치명타 피해', at('cdmg'), pct], ['공격 간격', at('aspd'), dec('초')], ['사거리', at('range'), dec('칸')], ['스킬에 더하는 방어력', (s) => s.def * byDefOf(G.cls, G.job), num, () => byDefOf(G.cls, G.job)], ['스킬 피해', at('sdmg'), pct], ['재사용 시간 감소', at('cdr'), pct], ['연계 피해', at('link'), pct], ['지속 피해', at('dotUp'), pct], ['정령·소환수 피해', at('pet'), pct, () => traitOf(G.cls, G.job)?.bond || allSkills(G.cls, G.job, G.tier).some(x => x.fx?.pet)], ['기본 공격 독', at('venom'), pct], ['가까운 적 피해', at('near'), pct, () => partOf(G.cls, G.job) === 'melee'], ['먼 적 피해', at('far'), pct, () => partOf(G.cls, G.job) === 'ranged'], ['반격 피해', at('thorns'), pct],
+  ['공격', [['공격력', at('atk'), num], ['치명타 확률', at('crit'), pct], ['치명타 피해', at('cdmg'), pct], ['공격 간격', at('aspd'), dec('초')], ['사거리', at('range'), dec('칸')], ['스킬 추가 방어력', (s) => s.def * byDefOf(G.cls, G.job), num, () => byDefOf(G.cls, G.job)], ['스킬 피해', at('sdmg'), pct], ['재사용 시간 감소', at('cdr'), pct], ['연계 피해', at('link'), pct], ['지속 피해', at('dotUp'), pct], ['정령·소환수 피해', at('pet'), pct, () => traitOf(G.cls, G.job)?.bond || allSkills(G.cls, G.job, G.tier).some(x => x.fx?.pet)], ['기본 공격 독', at('venom'), pct], ['가까운 적 피해', at('near'), pct, () => partOf(G.cls, G.job) === 'melee'], ['먼 적 피해', at('far'), pct, () => partOf(G.cls, G.job) === 'ranged'], ['반격 피해', at('thorns'), pct],
     ['보스 피해', at('giant'), pct, inRune('giant')], ['스킬 연발', at('echo'), pct, inRune('echo')], ['처치 폭발', at('blast'), pct, inRune('blast')], ['남는 연타', at('keep'), pct, inRune('keep')], ['색 터짐 피해', at('paint'), pct, () => paintOf(G.cls, G.job)], ['연주 효과', at('song'), pct, () => allSkills(G.cls, G.job, G.tier).some(x => x.fx?.song)]]],
   ['생존 · 보조', [['체력', at('hp'), num], ['방어력', at('def'), num], ['회피 확률', at('dodge'), pct], ['체력 회복', (s) => s.hp * s.regen, per], ['흡혈', at('ls'), pct], ['처치 시 체력', at('killHp'), pct], ['회복량', at('heal'), pct], ['동료에게 가는 효과', at('aid'), pct, () => partOf(G.cls, G.job) === 'aid'], ['도발 시간', at('hold'), pct, () => partOf(G.cls, G.job) === 'tank'], ['되살아남', at('revive'), pct, inRune('revive')], ['마나', at('mp'), num], ['마나 회복', (s) => s.mp * s.mpr * manaOf(G.cls).rate, per], ['처치 시 마나', at('killMp'), pct], ['이동 속도', at('spd'), dec('칸')], ['골드 획득', at('gold'), pct], ['경험치 획득', at('exp'), pct]]],
 ];
@@ -376,7 +377,7 @@ function charPane() {
     const d = n ? get(to) - get(now) : 0, t = d && f(Math.abs(d)).replace(/초당 |초/g, '');
     return `<div${v ? '' : ' class="zero"'}><span>${say(name)}</span><b>${f(v)}${parseFloat(t) ? `<i>${d > 0 ? '+' : '−'}${t}</i>` : ''}</b></div>`;
   };
-  const made = el('div', ''); made.innerHTML = `<div class="mtRow"><span>${jobInfo().name} Lv.${G.lv}</span><span>전투력</span><b>${num(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${num(Math.abs(plus))}</i>` : ''}</b></div>`
+  const made = el('div', ''); made.innerHTML = `<div class="mtRow"><span>${jobInfo().name} Lv.${G.lv}</span><span>전투력</span><b>${mightText(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${mightText(Math.abs(plus))}</i>` : ''}</b></div>`
     + STATS.map(([t, l]) => `<section><h4>${t}</h4>${l.map(row).join('')}</section>`).join('') + `<div><span>골드</span><b>${num(G.gold)} G</b></div><div><span>최고 기록</span><b>${stageLabel(G.best)}</b></div>`; morph($('stats'), [...made.childNodes]);
   $('ptsLabel').textContent = `능력치 · 남은 포인트 ${G.pts - n}`; $('rec').hidden = n > 0; $('rec').disabled = !G.pts; $('ptNo').hidden = $('ptOk').hidden = !n;
   for (const d of $('ups').children) {

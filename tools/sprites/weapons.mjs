@@ -1,8 +1,8 @@
-// 캐릭터가 드는 무기. 종류(KIND)마다 여덟 가지 디자인이 있고, 게임은 착용한 장비에 맞는 것을 고른다(js/items.js의 lookOf).
+// 캐릭터가 드는 무기. 종류(KIND)마다 아홉 가지 디자인이 있고, 게임은 착용한 장비에 맞는 것을 고른다(js/items.js의 lookOf).
 import { R, add, mul, mix, norm, ap, mm, ry, basis, cone, ell, box, tri } from './engine.mjs';
 const PI = Math.PI, NV = [0, Math.sin(20 * PI / 180), Math.cos(20 * PI / 180)];
 /* ----- 디자인: 번호가 클수록 좋은 무기. 색(ramp)과 휘두른 자국(trail), 모양은 n으로 나눈다 -----
-   0 낡은 것, 1 강철, 2 명품(여기까지 Normal), 3 Rare, 4 Epic, 5 Elite, 6 Legendary, 7 Mythic */
+   0 낡은 것, 1 강철, 2 명품(여기까지 Normal), 3 Rare, 4 Epic, 5 Elite, 6 Legendary, 7 Mythic, 8 Divine(진주빛 바탕에 무지갯빛 p0~p4가 흐른다) */
 const D = (blade, gold, ruby, glow, steel, wood, trail) => ({ ramp: { blade: R(blade), gold: R(gold), ruby: R(ruby), glow: R(glow), steel: R(steel), wood: R(wood), cloth: R(ruby) }, trail, spark: trail.slice(1).reverse() });
 export const DESIGNS = [
   D('#8c7a6c', '#6e5a4c', '#7a5a48', '#b8a888', '#7c7068', '#6a4a34', ['#6a5a50', '#a89484', '#d8ccc0', '#f4ece0']),
@@ -13,10 +13,13 @@ export const DESIGNS = [
   D('#6ae8b4', '#e4d078', '#18b888', '#8affd0', '#2f9a7c', '#3a7a52', ['#128a6a', '#3fe0a8', '#b0ffe0', '#ffffff']),
   D('#ffc45a', '#f0a02a', '#ff5a2a', '#ffe27a', '#d88a34', '#a04a24', ['#d8501a', '#ff9a2a', '#ffe07a', '#ffffff']),
   D('#5e1838', '#ff6a90', '#ff2a5a', '#ff6a9a', '#5c2444', '#4a1c34', ['#a0103a', '#ff3a6a', '#ff9ab8', '#fff0f4']),
+  D('#b9aee6', '#f0dca0', '#5ab8ff', '#d8c8ff', '#a89cd8', '#7a6ab0', ['#a88af0', '#7ae0f0', '#ffc8e4', '#ffffff']),
 ];
+const TOP = 8, PRISM = { p0: R('#f0509c'), p1: R('#f0a830'), p2: R('#3cc880'), p3: R('#3a98f0'), p4: R('#8a5af0') };
+const hue = (v) => 'p' + ((Math.floor(v) % 5) + 5) % 5;   // v가 1 늘 때마다 다음 무지개색
 export const face = (d) => basis(d, norm(add(NV, [.35, .1, 0])));
 // 칼날의 명암과 가운데 빛줄기
-const edge = (n, h) => q => (n >= 6 && Math.abs(q[0]) < .72 && q[1] < h * .72) || (n === 4 && Math.abs(q[0]) < .6 && Math.abs(q[1]) < h * .5) ? { mat: 'glow', s: .15 } : { y: q[1], s: (Math.abs(q[0]) < .75 && q[1] < h - 4 ? -.27 : q[0] > 0 ? .12 : -.08) - (n === 0 && Math.sin(q[1] * 2.3 + q[0]) > .55 ? .22 : 0) };
+const edge = (n, h) => q => n === TOP && Math.abs(q[0]) < .8 && q[1] < h * .8 ? { mat: hue(q[1] / 3.4 + 40), s: .02 } : (n >= 6 && Math.abs(q[0]) < .72 && q[1] < h * .72) || (n === 4 && Math.abs(q[0]) < .6 && Math.abs(q[1]) < h * .5) ? { mat: 'glow', s: .15 } : { y: q[1], s: (Math.abs(q[0]) < .75 && q[1] < h - 4 ? -.27 : q[0] > 0 ? .12 : -.08) - (n === 0 && Math.sin(q[1] * 2.3 + q[0]) > .55 ? .22 : 0) };
 // 손잡이 위의 날밑: c 가운데, w 너비
 function guard(c, w, B, n) {
   const p = (x, y) => add(c, add(mul(B[0], x), mul(B[1], y))), I = B;
@@ -25,7 +28,8 @@ function guard(c, w, B, n) {
   if (n === 3 || n === 5) for (const s of [-1, 1]) cone(p(s * w, 0), p(s * (w + 1.6), n === 3 ? 2.8 : 3.4), 1, .3, 'gold');
   if (n === 4) for (const s of [-1, 1]) { cone(p(s * w * .7, 0), p(s * (w + 1), -2.6), 1, .25, 'gold'); cone(p(s * w * .7, 0), p(s * (w + .4), 2.6), 1, .25, 'gold'); }
   if (n === 6) for (const s of [-1, 1]) { cone(p(s * w * .8, .2), p(s * (w + 3.8), 4.4), 1.4, .25, 'gold'); cone(p(s * w * .6, .2), p(s * (w + 1.4), 5.4), 1, .25, 'gold'); cone(p(s * w * .8, 0), p(s * (w + 1.4), -2), .9, .3, 'gold'); }
-  if (n === 7) { ell(c, [2, 2, 1.8], I, 'glow'); for (const s of [-1, 1]) { cone(p(s * w * .7, 0), p(s * (w + 2.8), 4.8), 1.3, .2, 'gold'); cone(p(s * w * .7, 0), p(s * (w + 2.6), -2.8), 1.1, .2, 'gold'); } }
+  if (n >= 7) { ell(c, [2, 2, 1.8], I, 'glow'); for (const s of [-1, 1]) { cone(p(s * w * .7, 0), p(s * (w + 2.8), 4.8), 1.3, .2, 'gold'); cone(p(s * w * .7, 0), p(s * (w + 2.6), -2.8), 1.1, .2, 'gold'); } }
+  if (n === TOP) for (const s of [-1, 1]) for (const [i, l] of [6.6, 5.4, 4].entries()) cone(p(s * w * .6, i * .5), p(s * (w + l * .8), 6.6 - i * 2.9), 1.1, .2, i ? hue(i + 2) : 'glow');   // 펼친 깃
 }
 // 칼: h 손 위치, d 방향, L 날 길이, w 날 너비, g 손잡이 길이
 export function blade(h, d, L, w, n, g = 4) {
@@ -33,7 +37,7 @@ export function blade(h, d, L, w, n, g = 4) {
   cone(q(-g), q(2), .8, .8, 'leather'); ell(q(-g - .8), [1.25, 1.25, 1.25], B, n > 3 ? 'ruby' : 'gold'); guard(q(2.6), wd * 1.5, B, n);
   box(q(3.4 + L / 2), [wd, L / 2, .25], B, .3, 'blade', edge(n, L / 2), n === 5 ? -.16 : .08);
   box(q(3.4 + L + wd * .8), [wd * (n === 5 ? .62 : .49), wd * .95, .2], B, .3, 'blade', edge(0.5, -9), .88);
-  if (n === 4 || n === 7) for (const s of [-1, 1]) for (const t of n === 7 ? [.24, .5, .76] : [.2]) cone(side(3.4 + L * t, s * wd * .8), side(3.4 + L * t + (n === 7 ? 2 : 3), s * (wd + 2.7)), 1.25, .15, 'blade', () => ({ s: s * .08 }));
+  if (n === 4 || n >= 7) for (const s of [-1, 1]) for (const t of n >= 7 ? [.24, .5, .76] : [.2]) cone(side(3.4 + L * t, s * wd * .8), side(3.4 + L * t + (n >= 7 ? 2 : 3), s * (wd + 2.7)), 1.25, .15, n === TOP ? hue(t * 4) : 'blade', () => ({ s: s * .08 }));
   if (n === 6) for (const s of [-1, 1]) cone(side(3.4 + L * .12, s * wd * .8), side(3.4 + L * .34, s * (wd + 2.4)), 1.3, .2, 'blade');
   return q(4.6 + L + wd * 1.4);
 }
@@ -44,6 +48,7 @@ const shield = (r = 1) => (X, n) => {
   ell(c, [W, H, 1.5], F, n ? 'steel' : 'wood', q => { const a = Math.hypot(q[0] / W, q[1] / H); return a > .8 ? { mat: 'gold' } : n === 0 ? { s: Math.abs(q[0] % 2) < .4 ? -.2 : 0 } : Math.abs(q[0]) < .9 || Math.abs(q[1] - 1) < .9 ? { mat: n >= 6 ? 'glow' : 'steel', s: .12 } : { mat: n > 1 ? 'cloth' : 'steel', s: -.1 }; });
   ell(at([0, 1, 1.3]), [n > 3 ? 2 : 1.6, n > 3 ? 2 : 1.6, 1.1], F, n > 3 ? 'ruby' : 'gold');
   if (n >= 4) for (const s of [-1, 1]) cone(at([s * W * .7, H * .6, 0]), at([s * (W + .8), H * 1.12, .3]), 1.3, .25, 'gold'); if (n >= 6) { cone(at([0, H * .85, 0]), at([0, H * 1.32, .4]), 1.5, .25, 'gold'); cone(at([0, -H * .8, 0]), at([0, -H * 1.25, .3]), 1.5, .25, 'gold'); }
+  if (n === TOP) for (let i = 0; i < 5; i++) { const a = (i - 2) * .5; ell(at([Math.sin(a) * W * .62, Math.cos(a) * H * .62, 1.3]), [.9, .9, .7], F, hue(i)); }
 };
 const daggers = (X, n, dz) => { const L = n >= 6 ? 10.5 : 9, w = 1.35, d2 = ap(X.T, norm(X.o.blade2 || [.55, -.25, .6])); X.tip = blade(X.hrT, X.dir, L, w, n, 2); const t2 = blade(X.hl, d2, L, w, n, 2); glint(X, X.tip, n, dz, 4); glint(X, t2, n, dz, 4); };
 const staff = (kind) => (X, n, dz) => {
@@ -67,15 +72,17 @@ const staff = (kind) => (X, n, dz) => {
     if (n >= 6) { cone(F([0, 2, 0]), F([0, 7.6, 0]), 1.5, .2, 'glow'); ring(6, .45, 'gold', -.3, .3); }
     if (kind === 'trio') { const a = (o.ph || 0) * .5; for (const [i, m] of ['ember', 'icy', 'zap'].entries()) { const b = a + i / 3 * PI * 2; ell(F([Math.sin(b) * 6.4, Math.cos(b) * 5.4 + 1, Math.sin(b * 1) * 1.5]), [1.35, 1.35, 1.35], I, m, () => ({ s: .2 })); } }
   }
+  if (n === TOP) { const a0 = (o.ph || 0) * .3; for (let i = 0; i < 20; i++) { const a = a0 + i / 20 * PI * 2, b = a0 + (i + 1) / 20 * PI * 2, q = v => F([Math.sin(v) * 7.8, Math.cos(v) * 7.8 + .6, -1]); cone(q(a), q(b), .6, .6, hue(i / 4)); } }   // 무지개 고리
   if (g) X.sparks.push([top, X.c.spark && n < 3 ? X.c.spark : dz.spark, 12 + g * 9, 7 + g * 2.4, g * 3]); else glint(X, top, n, dz, 7); X.tip = top;
 };
 const bow = (X, n, dz) => {
   const { hr: nk, hl: hr, T, o } = X, f = ap(T, [0, 0, 1]), u = ap(T, norm(o.back ? [-.2, 1, 0] : [.2, 1, 0])), k = 12.5 + (n > 3 ? 1.2 : 0), P0 = (a, e = 0) => add(hr, add(mul(u, Math.sin(a) * (k + e)), mul(f, (Math.cos(a) - 1) * 6.4 + e))), N = 8, A = 1.25;
-  for (let i = 0; i < N; i++) { const a = -A + i / N * 2 * A, b = -A + (i + 1) / N * 2 * A, w = n > 2 ? 1.35 : 1.15; cone(P0(a), P0(b), w, w, i === 3 || i === 4 ? 'leather' : n > 2 && (i === 1 || i === 6) ? 'gold' : n > 3 ? 'blade' : 'wood'); }
+  for (let i = 0; i < N; i++) { const a = -A + i / N * 2 * A, b = -A + (i + 1) / N * 2 * A, w = n > 2 ? 1.35 : 1.15; cone(P0(a), P0(b), w, w, i === 3 || i === 4 ? 'leather' : n === TOP ? hue(i) : n > 2 && (i === 1 || i === 6) ? 'gold' : n > 3 ? 'blade' : 'wood'); }
   for (const s of [-1, 1]) { ell(P0(s * A), [1.3, 1.3, 1.3], T, n > 4 ? 'ruby' : 'gold'); if (n >= 3) cone(P0(s * A), add(P0(s * A), add(mul(u, s * 3.4), mul(f, 2.4))), 1, .2, 'gold'); if (n >= 4) cone(P0(s * .6), add(P0(s * .75), mul(f, n > 5 ? 4.4 : 3)), 1.2, .2, n > 5 ? 'gold' : 'blade'); if (n >= 6) cone(P0(s * .95), add(P0(s * 1.1), mul(f, 4)), 1.1, .2, 'gold'); }
   if (n >= 2) ell(add(hr, mul(f, 1.5)), [1.3, 1.5, 1.3], T, n > 5 ? 'glow' : 'ruby');
   const nock = o.draw ? nk : mix(P0(-A), P0(A), .5), st = n > 4 ? 'glow' : 'white'; cone(P0(-A), nock, .32, .32, st); cone(nock, P0(A), .32, .32, st);
   if (o.draw) { const d = norm(add(hr, mul(nock, -1))), e = add(hr, mul(d, 4.5)); cone(nock, e, .5, .5, n > 4 ? 'glow' : 'wood'); cone(e, add(e, mul(d, 3)), 1.2, .2, 'blade'); cone(nock, add(nock, mul(d, 2)), 1.1, .9, 'ruby'); }
+  if (n === TOP) for (const s of [-1, 1]) for (const [i, l] of [7, 5.6].entries()) cone(P0(s * (.5 + i * .35)), add(P0(s * (.75 + i * .4)), mul(f, l)), 1.1, .2, 'glow');
   glint(X, P0(A), n, dz, 5); X.tip = hr;
 };
 const hammer = (X, n, dz) => {
@@ -83,6 +90,7 @@ const hammer = (X, n, dz) => {
   cone(sp(-4), sp(14), .85, .85, n > 3 ? 'steel' : 'wood'); ell(sp(-4.6), [1.3, 1.3, 1.3], I, 'gold');
   box(c, [W, 2.6, 2.4], B, .7, n ? 'steel' : 'wood', q => Math.abs(q[0]) > W - 1.2 ? { mat: 'gold' } : n && Math.abs(q[0]) < 1.2 ? { mat: 'gold' } : null);
   if (n >= 2) ell(F([0, 0, 3]), [1.4, 1.4, .8], B, 'glow'); if (n >= 3) cone(F([0, 2.4, 0]), F([0, n > 5 ? 7 : 5.4, 0]), 1.4, .2, 'gold'); if (n >= 4) for (const s of [-1, 1]) cone(F([s * W, 0, 0]), F([s * (W + 2.6), 0, 0]), 1.6, .2, n > 5 ? 'glow' : 'blade'); if (n >= 6) for (const s of [-1, 1]) cone(F([s * W * .7, 2, 0]), F([s * (W + 1.6), 5.4, 0]), 1.2, .2, 'gold');
+  if (n === TOP) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) cone(F([s * (W - 1), 1.6 - i * 1.6, 1]), F([s * (W + 5.2 - i), 7 - i * 3.4, .5]), 1.2, .2, i ? hue(i + (s > 0 ? 2 : 0)) : 'glow');
   X.tip = sp(20); glint(X, c, n, dz, 7);
 };
 const both = (...f) => (...a) => f.forEach(g => g(...a));
@@ -92,4 +100,4 @@ export const KIND = {
   '지팡이': staff('orb'), '원소 지팡이': staff('trio'), '정령 지팡이': staff('spirit'), '철퇴': staff('mace'), '홀': staff('sun'), '망치와 방패': both(hammer, shield(1.1)),
 };
 const ELEM = { ember: R('#ff6a2a'), icy: R('#7ad0ff'), zap: R('#ffe04a'), leaf: R('#6ac84a') };
-export const weapon = (kind, n) => { const dz = DESIGNS[n]; return { ramp: { ...dz.ramp, ...ELEM }, trail: dz.trail, make: (X) => KIND[kind](X, n, dz) }; };
+export const weapon = (kind, n) => { const dz = DESIGNS[n]; return { ramp: { ...dz.ramp, ...ELEM, ...PRISM }, trail: dz.trail, make: (X) => KIND[kind](X, n, dz) }; };

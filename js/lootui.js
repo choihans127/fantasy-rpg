@@ -2,7 +2,7 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say } from './game.js';
-import { PARTS, CLASSES, GRADES, MYTHIC, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, RUNES, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
+import { PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, RUNES, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { runeChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
@@ -11,6 +11,7 @@ import { riftStep, riftReward, riftNow, riftOf, riftOpen } from './rift.js';
 import { riftPrize } from './riftui.js';
 import { rush } from './rush.js';
 import { gearIcon } from './icons.js';
+import { gradeName, topCard } from './gearui.js';
 import { GOAL, ownFit } from './fit.js';
 import { matText } from './trialui.js';
 import { prizeText } from './questui.js';
@@ -19,7 +20,7 @@ const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLoca
 const el = (tag, cls = '', html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const btn = (html, fn, cls = '', on) => { const b = el('button', cls, html); b.disabled = !fn; b.onclick = fn; if (on !== undefined) b.setAttribute('aria-pressed', on); return b; };
 const pct = (p) => { const v = p * 100; return !v ? '0%' : `${+v.toFixed(v >= 10 ? 1 : v >= 0.1 ? 2 : 3)}%`; };
-const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];   // 등급마다 그림 바탕색(gearui.js와 같다)
+const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32', '#544a78'];   // 등급마다 그림 바탕색(gearui.js와 같다)
 const sum = (w) => w.reduce((a, b) => a + b);
 const pay = (s, S) => `${num(s.gold * S.gold)} G · 경험치 ${num(s.exp * S.exp)}`;
 
@@ -27,6 +28,7 @@ let at = 'Stage', val = {}, grade = -1, slot = 'weapon';   // 보고 있는 곳,
 // view(값)가 돌려주는 것: title, sub, prev·next(값, 없으면 null), tabs [[이름, 값, 골랐는지]], loot(장비 표), lines [[이름, 내용]], note
 // 이곳에서 얻는 의상 한 줄(js/fit.js의 GOAL)
 const fitLine = (id) => [`${FITS[id].name} 의상`, `${GOAL[id][0]} (${ownFit(id) ? '얻음' : `지금 ${Math.min(GOAL[id][1], GOAL[id][2]())}/${GOAL[id][1]}`}). 능력치 없이 겉모습만 바꿉니다`];
+const DIVINE_NOTE = ` Divine은 레벨 ${DIVINE_LV} 이상의 장비에서만 나오고, 옵션은 장비 레벨이 높을수록 셉니다.`;
 const PLACES_OF = {
   Stage: { name: '사냥터 · 보스', now: () => G.stage, view: (s) => {
     const big = isBossStage(s), first = s - (s - 1) % BOSS_EVERY, last = Math.max(REGIONS.length * BOSS_EVERY, Math.ceil(Math.max(G.best, G.stage) / BOSS_EVERY) * BOSS_EVERY), m = monStat(s), mini = big ? s - 1 : s;
@@ -35,7 +37,7 @@ const PLACES_OF = {
       prev: first > 1 ? to(first - BOSS_EVERY) : null, next: first + BOSS_EVERY <= last ? to(first + BOSS_EVERY) : null,
       tabs: [['두목', mini, !big], ['지역 보스', first + BOSS_EVERY - 1, big]], loot: stageLoot(s, G.lv, big),
       lines: [[big ? '지역 보스' : '두목', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], ...(big && runeChance(s, G.lv) ? [['각인석', `${pct(runeChance(s, G.lv))} · ${CLASSES[G.cls].name} 계열 ${runesOf(G.cls).length}종 중 무작위 1개`]] : []), [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
-      note: '일반 몬스터는 장비를 떨어뜨리지 않습니다.' };
+      note: `일반 몬스터는 장비를 떨어뜨리지 않습니다.${big ? DIVINE_NOTE : ''}` };
   } },
   Dungeon: { name: '요일 던전', now: () => (DUNGEONS.find(D => D.day === new Date().getDay()) || DUNGEONS[0]).id, view: (id) => {
     const D = DUNGEONS.find(D => D.id === id), E = ELEMENTS[id], n = stepOf(D), r = dungeonReward(D, n), what = E ? `${E.name}의 속성석` : '강화석';
@@ -73,8 +75,8 @@ const PLACES_OF = {
   Raid: { name: '주간 레이드', now: () => bestTier(), view: (lv) => {
     const B = raidBoss(raidWeek(), lv), S = SETS[B.set], i = RAID.tiers.indexOf(lv), F = raidForm(lv), L = formTiers(F), from = Math.max(0, Math.min(L.length - 8, L.indexOf(lv) - 3));
     return { title: B.name, sub: `이번 주 보스 · Lv.${lv}`, prev: RAID.tiers[i - 1], next: RAID.tiers[i + 1], tabs: L.slice(from, from + 8).map(t => [t, t, t === lv]), loot: raidLoot(lv, G.lv),
-      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="--c:${S.col}">${S.name}</b> 세트 장비 (${PARTS[S.part].name}용)`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `${F.piece} ${RAID.frag(lv)}개 (${RAID.swap}개로 Lv.${L[0]}~${L.at(-1)}의 원하는 세트 장비를 만듦)`], ['세트 장비를 분해하면', `${F.piece} ${LOOT_MELT}개 (Mythic은 ${LOOT_MELT * 2}개, 오른손과 왼손은 반씩)`], fitLine('black'), fitLine(B.set)],
-      note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다. 레이드 장비의 레벨은 10레벨 단위입니다.' };
+      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="--c:${S.col}">${S.name}</b> 세트 장비 (${PARTS[S.part].name}용)`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `${F.piece} ${RAID.frag(lv)}개 (${RAID.swap}개로 Lv.${L[0]}~${L.at(-1)}의 원하는 세트 장비를 만듦)`], ['세트 장비를 분해하면', `${F.piece} ${LOOT_MELT}개 (올린 것은 더 많이, 오른손과 왼손은 반씩)`], fitLine('black'), fitLine(B.set)],
+      note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다. 레이드 장비의 레벨은 10레벨 단위입니다.' + DIVINE_NOTE };
   } },
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
     const day = v === 'day', tabs = [['일일 임무', 'day', day], ['업적', 'feat', !day]];
@@ -105,13 +107,13 @@ function draw() {
 function gear(L) {
   const all = sum(L.weights), rate = (g) => L.chance * L.weights[g] / all, best = L.weights.indexOf(Math.max(...L.weights)), g = L.weights[grade] ? grade : best, share = (s) => DROP_SLOT[s] / sum(Object.values(DROP_SLOT));
   const gs = el('div', 'lGrades'), grid = el('div', 'lItems');
-  GRADES.forEach((R, i) => { const b = btn(`<b>${R.name}</b><span>${L.weights[i] ? pct(rate(i)) : '안 나옴'}</span>`, L.weights[i] ? () => { grade = i; draw(); } : null, '', i === g); b.style.setProperty('--g', R.col); gs.append(b); });
+  GRADES.slice(0, L.weights.length).forEach((R, i) => { const b = btn(`<b>${R.name}</b><span>${L.weights[i] ? pct(rate(i)) : '안 나옴'}</span>`, L.weights[i] ? () => { grade = i; draw(); } : null, '', i === g); b.style.setProperty('--g', R.col); gs.append(b); });
   for (const s of GEAR_SLOTS) {
-    const { it } = lootInfo(G.cls, G.job, s, g, L), b = btn(`<img src="${gearIcon(it, G.cls, BG[g])}" alt=""><span>${SLOT_NAME[s]}<i>${pct(rate(g) * share(s))}</i></span>`, () => { slot = s; draw(); }, g === MYTHIC ? 'mythCard' : '', s === slot);
+    const { it } = lootInfo(G.cls, G.job, s, g, L), b = btn(`<img src="${gearIcon(it, G.cls, BG[g])}" alt=""><span>${SLOT_NAME[s]}<i>${pct(rate(g) * share(s))}</i></span>`, () => { slot = s; draw(); }, topCard(g).trim(), s === slot);
     b.style.setProperty('--g', GRADES[g].col); grid.append(b);
   }
   const { it, opts, fx } = lootInfo(G.cls, G.job, slot, g, L), trait = say(traitText(it)), list = (t, o, sep) => o.n ? `<small class="op"><b>${t} ${o.n}개</b> (아래 중 무작위)<br>${say(o.list.join(sep))}</small>` : '';
-  const card = el('div', 'gear' + (g === MYTHIC ? ' mythCard' : ''), `<div class="gt"><b class="gn ${g === MYTHIC ? 'myth' : ''}">${it.name}</b><em>${GRADES[g].name} · Lv.${it.lv} ${SLOT_NAME[slot]}</em></div><small>${say(mainText(it))}</small>${trait ? `<small class="tr">${trait}</small>` : ''}${list('옵션', opts, ' · ')}${list('특수 효과', fx, '<br>')}${opts.n ? '' : '<small class="op">추가 옵션 없음</small>'}`);
+  const card = el('div', 'gear' + topCard(g), `<div class="gt">${gradeName({ ...it, g })}<em>${GRADES[g].name} · Lv.${it.lv} ${SLOT_NAME[slot]}</em></div><small>${say(mainText(it))}</small>${trait ? `<small class="tr">${trait}</small>` : ''}${list('옵션', opts, ' · ')}${list('특수 효과', fx, '<br>')}${opts.n ? '' : '<small class="op">추가 옵션 없음</small>'}`);
   card.style.setProperty('--g', GRADES[g].col);
   const row = el('div', 'lRow'); row.append(grid, card);
   return [el('p', 'lChance', `장비 1개가 나올 확률 <b>${pct(L.chance)}</b>`), gs, row];
