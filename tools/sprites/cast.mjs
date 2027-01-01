@@ -32,10 +32,10 @@ const FIRE = ['#8a1a1a', '#e0502a', '#ffb050', '#fff0c0'];
 const liz = { body: 'leather', skirt: { h: 5.4, r: 5.4, mat: 'cloth' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'skin', sleeve: 'skin', fore: 'leather', chest: 'leather', belt: 'fur', head: B.lizardHead, weapon: B.spear };
 const imp = { body: 'leather', skirt: { h: 4.4, r: 4.8, mat: 'dark' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'dark', sleeve: 'skin', fore: 'skin', chest: 'skin', belt: 'dark', head: B.impHead, weapon: B.fork };
 const kni = { body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', headMat: 'dark', pauldron: true, head: B.helm(0), weapon: B.greatsword(19, 2.2), gear: B.shield() };
-// 네발짐승·벌레·정령처럼 사람 모양이 아닌 것: 일반, 두목, (색을 주면) 지역 보스. size: 한 칸 [w, h, ax, ay], m: 일반 크기 배율, bk: 보스 크기
+// 네발짐승·벌레·정령처럼 사람 모양이 아닌 것: 일반, 보스, (색을 주면) 지역 보스. size: 한 칸 [w, h, ax, ay], m: 일반 크기 배율, bk: 보스 크기
 const trio = (id, model, rows, [w, h, ax, ay], top, ramp, boss, m = 1, bk = 2.5) => Object.fromEntries([['', m, ''], ['-mini', 1.7 * m, ':mini'], ...(boss ? [['boss', bk, ':boss']] : [])].map(([suf, k, key], i) => { const z = v => Math.round(v * k * (i ? 1.12 : 1)); return [suf === 'boss' ? 'boss-' + id : id + suf, beast('mon:' + id + key, model(i), { w: z(w), h: z(h), ax: z(ax), ay: z(ay), k, top: Math.round(top * k * .5 * (i ? 1.1 : 1)) }, rows, { ...ramp, ...(i === 2 && boss) })]; }));
 
-// 인간형 몬스터 한 벌: 일반, 두목, (색을 주면) 지역 보스. head는 kind(0~2)를 받는 함수
+// 인간형 몬스터 한 벌: 일반, 보스, (색을 주면) 지역 보스. head는 kind(0~2)를 받는 함수
 const folk = (id, c, move, k, top, ramp, boss, bc = {}, trail) => (ramp = { stone: R('#8a8698'), glow: R('#ffd060'), gem: R('#8ae4ff'), cloth: R('#8a5a3a'), ...ramp }, { [id]: mon('mon:' + id, { ...MON, ...c, head: c.head(0), k, top }, move, ramp, trail), [id + '-mini']: mon(`mon:${id}:mini`, { ...MON, bulk: 1.18 * (c.bulk || 1), armR: 1.2 * (c.armR || 1), ...c, head: c.head(1), k: k * 1.75, top: Math.round(top * 1.85) }, move, ramp, trail),
   ...(boss && { ['boss-' + id]: mon(`mon:${id}:boss`, { ...MON, pauldron: 1.3, cape: 'cloth', capeLen: 15, ...c, bulk: 1.45, arm: 1.15, armR: 1.45, leg: 1.35, head: c.head(2), k: 2.15, top: 65, ...bc }, move, { ...ramp, ...boss }, trail) }) });
 
@@ -84,7 +84,7 @@ export const SPECS = {
   'mage-1-2': hero('mage:1:2', '정령 지팡이', { body: 'robe', skirt: { r: 8.3 }, front: 'gem', scarf: 'gold', cape: 'cloth2', capeLen: 19, capeTrim: 'gold', hair: H.long, head: all(C.longEars, C.leafWreath('gold', 14), C.antlers('gold', 1.16, 'gem'), C.sunCrown(11.6, 0, 0)), gear: all(C.leafCloak, C.chestGem, C.tabard('cloth2', 'gold'), C.orbit(['ember', 'icy', 'leaf', 'breeze'], 16, 6, 1)) }, ['staff', 'cast', 0], { cloth: R('#f0f4e8'), cloth2: R('#148a88'), hair: R('#f4fff0'), gem: R('#6affe0'), ember: R('#ff6a2a'), icy: R('#4aa8ff'), leaf: R('#6ac04a'), breeze: R('#b8ffe0') }, ['#0c4440', '#1aa890', '#a0ffe0'], { soft: 1 }),
   'cleric-0-2': hero('cleric:0:2', '홀', { body: 'robe', skirt: { r: 8 }, front: 'gold', scarf: 'gold', cape: 'white', capeLen: 18, capeTrim: 'gold', hair: H.long, head: all(H.veil, C.mitre, C.sunCrown(12, 16, 6)), gear: all(C.wings('white', 1.5, 6), C.chestGem, C.mantle('white', 1), C.tabard('cloth2')) }, ['staff', 'cast', 0], { cloth: R('#fbf8f0'), cloth2: R('#e08a4a'), hair: R('#fff0c0'), gem: R('#7ad8ff') }, BLUE, { soft: 1 }),
   'cleric-1-2': hero('cleric:1:2', '망치와 방패', { ...plate, pauldron: 1.48, pauldronMat: 'gold', capeLen: 19, capeTrim: 'gold', hair: H.bob, head: all(C.wingHelm(), C.sunCrown(12, 16, 6)), scarf: 'white', gear: all(C.shoulderSpikes('gem', 1.2, 3), C.chestGem, C.tabard('white'), C.mantle('white', .95), C.legSpikes, C.orbit(['gem', 'gem'], 16, 6, 1)) }, ['guard', 'slash', 0], { cloth: R('#d85a1c'), steel: R('#ffdc7a'), hair: R('#ffe488'), gem: R('#ff7a2a') }, AMBER, { trail: ['#c08a2a', '#ffd050', '#fff2b0', '#ffffff'] }),
-  // 5차부터(천공성주/혈해패왕, 무명사신/천랑사수, 혼돈현자/세계수지기, 천상주교/백야기사)
+  // 5차부터(각성 철옹성/각성 수라, 각성 무영/각성 천랑, 각성 대마도사/각성 정령왕, 각성 성자/각성 대행자)
   'warrior-0-3': hero('warrior:0:3', '검과 방패', { ...plate, legMat: 'steel', boot: 'gold', pauldron: 1.5, pauldronMat: 'white', capeLen: 20, capeTrim: 'gold', scarf: 'gold', head: all(C.wingHelm(), C.castleCrown('gold', 'white')), gear: all(C.wings('white', 1.25, 4), C.shoulderSpikes('gem', 1.3, 3), C.chestGem, C.tabard('cloth2'), C.mantle('white', 1.1), C.legSpikes, C.clouds('white', 12, -8)) }, ['guard', 'slash', 0], { cloth: R('#4a8ae0'), cloth2: R('#e8c050'), steel: R('#dfeaf8'), gem: R('#6af0ff') }, BLUE),
   'warrior-0-4': hero('warrior:0:4', '검과 방패', { ...plate, legMat: 'steel', boot: 'gold', pauldron: 1.6, pauldronMat: 'gold', capeLen: 20, capeTrim: 'gem', scarf: 'gold', head: C.starCrown('gem'), gear: all(C.constel(19), C.backFins('steel', 'gem', 3, 1.2), C.shoulderSpikes('gem', 1.4, 3), C.chestGem, C.tabard('cloth2', 'gem'), C.mantle('cloth2', 1.05), C.legSpikes, C.orbit(['gem', 'gold', 'gem'], 16, 2)) }, ['guard', 'slash', 0], { cloth: R('#23348e'), cloth2: R('#eef2ff'), steel: R('#4a62c4'), gold: R('#ffd970'), gem: R('#9ae4ff') }, BLUE),
   'warrior-0-5': hero('warrior:0:5', '검과 방패', { ...plate, legMat: 'steel', boot: 'gold', pauldron: 1.65, pauldronMat: 'rock', capeLen: 20, capeTrim: 'gold', scarf: 'white', head: C.wingHelm({ crest: 1 }), gear: all(C.giantArms('rock', 'white'), C.shoulderSpikes('gem', 1.3, 3), C.chestGem, C.tabard('cloth2', 'gold'), C.mantle('white', 1.1), C.legSpikes, C.clouds('white', 13, -8)) }, ['guard', 'slash', 0], { cloth: R('#2c6ac8'), cloth2: R('#f4faff'), steel: R('#e4eefa'), rock: R('#7c96bc'), gold: R('#ffd060'), gem: R('#5ae8ff') }, BLUE),
@@ -145,7 +145,7 @@ export const SPECS = {
   // 정령술사의 정령. 해골은 그림이 없는 소환수의 기본 모습
   ...SPIRITS,
   'skeleton': mon('pet:skeleton', { ...MON, ...bony, top: 26 }, ['club', 'slash', 0], { eye: R('#a860ff') }),
-  // 일반 몬스터(색은 게임에서 지역 색으로 바꾼다)와 두목
+  // 일반 몬스터(색은 게임에서 지역 색으로 바꾼다)와 보스
   'goblin': mon('mon:goblin', { ...MON, ...gob, k: .92, top: 23 }, ['club', 'slash', 0], { skin: TINT }),
   'goblin-mini': mon('mon:goblin:mini', { ...MON, ...gob, bulk: 1.25, armR: 1.3, k: 1.7, head: both(M.goblinHead, H.horns('bone', .9), M.boneCap), pauldron: 1.1, pauldronMat: 'bone', cape: 'fur', capeTrim: 'fur', capeLen: 11, top: 45 }, ['club', 'slash', 0], { skin: TINT }),
   'slime': beast('mon:slime', M.slime(), { w: 44, h: 42, ax: 22, ay: 34, k: 1, top: 12 }, M.hop, { jelly: TINT }),
@@ -158,7 +158,7 @@ export const SPECS = {
   'boss-bat': beast('mon:bat:boss', M.bat('ember'), { w: 220, h: 176, ax: 110, ay: 140, k: 2.5, top: 50 }, M.flap, { fur: R('#b03a2a'), wing: R('#e0702a'), glow: R('#ffa030') }),
   'boss-frost': mon('mon:frost:boss', { ...MON, body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', scarf: 'white', bulk: 1.45, arm: 1.15, armR: 1.45, leg: 1.4, k: 2.2, cape: 'cloth', capeTrim: 'white', capeLen: 15.4, pauldron: 1.4, hair: X => { H.sides(X, -7); H.nape(X, -9); }, head: M.frostHead, weapon: M.iceBlade, top: 66 }, ['sword', 'slash', 0], { skin: R('#a8d4ec'), steel: R('#7aa0cc'), dark: R('#33426e'), cloth: R('#3a5aa8'), hair: R('#dcecf8'), ice: R('#8adcf8'), glow: R('#7af0ff'), gold: R('#c8d8f0') }, ['#3a70c0', '#7ac0f0', '#d0f4ff', '#ffffff']),
 
-  // 레벨 구간별 몬스터: 일반, 두목(-mini), 지역 보스(boss-). 이름은 js/data.js MONSTERS의 art와 같다
+  // 레벨 구간별 몬스터: 일반, 보스(-mini), 지역 보스(boss-). 이름은 js/data.js MONSTERS의 art와 같다
   ...trio('mush', B.mush, M.hop, [60, 58, 30, 46], 22, { cap: TINT }),
   ...trio('boar', k => B.quad('boar', k), B.gait, [76, 62, 38, 46], 22, { fur: TINT, mane: R('#4a3440'), snout: R('#d8908a') }, null, 1.15),
   ...trio('wolf', k => B.quad('wolf', k), B.gait, [84, 72, 42, 52], 28, { fur: TINT, mane: R('#d4d8e4'), horn: R('#9ad8f0'), glow: R('#7af0ff') }, { fur: R('#6a86b8'), mane: RAMPS.white, horn: R('#8adcf8') }, 1.2, 2.7),

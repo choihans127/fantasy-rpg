@@ -5,7 +5,7 @@ const LINK = [['link', 'flat', 0.05]];
 // 직업 id → [첫째 갈래, 둘째 갈래]
 export const tiers = {
   warrior: [
-    { name: '천공성주', role: '방어 · 하늘 성', desc: '구름 위에 성을 세우고, 그 성을 통째로 내려 싸움을 끝낸다.', fx: '#c8f0ff',
+    { name: '각성 철옹성', role: '방어 · 하늘 성', desc: '구름 위에 성을 세우고, 그 성을 통째로 내려 싸움을 끝낸다.', fx: '#c8f0ff',
       bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.12], ['atk', 'pct', 0.04]],
       skills: [
         { name: '하늘 닻', lv: 160, cd: 12, mp: 36, desc: '구름을 뚫고 떨어진 닻이 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.2, pull: 4.2, mul: 5.6, stun: 1, taunt: 12 }, up: [{ vuln: 0.14, vulnT: 5 }, { stun: 0.5 }] },
@@ -17,7 +17,7 @@ export const tiers = {
         { name: '구름 갑옷', lv: 165, mods: [['thorns', 'flat', 0.1], ['regen', 'flat', 0.001]] },
         { name: '떠받치는 하늘', lv: 172, mods: LINK },
       ] },
-    { name: '혈해패왕', role: '광역 · 피바다', desc: '흘린 피가 바다가 되고, 그 바다가 적을 삼킨다.', fx: '#ff2a4a',
+    { name: '각성 수라', role: '광역 · 피바다', desc: '흘린 피가 바다가 되고, 그 바다가 적을 삼킨다.', fx: '#ff2a4a',
       bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.02], ['hp', 'pct', 0.06]],
       skills: [
         { name: '피의 해일', lv: 160, cd: 12, mp: 30, desc: '말려 들어온 핏빛 파도가 범위를 덮쳐 {mul}% 피해, {dotT}초 동안 초당 {dot}% 출혈', pose: 'up', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 5.8, dot: 0.5, dotT: 4 }, up: [{ vuln: 0.14, vulnT: 5 }, { slow: 2 }] },
@@ -31,7 +31,7 @@ export const tiers = {
       ] },
   ],
   thief: [
-    { name: '무명사신', role: '치명타 · 죽음', desc: '이름을 버린 그림자. 부르는 소리가 들리면 이미 늦었다.', fx: '#c8b8ff',
+    { name: '각성 무영', role: '치명타 · 죽음', desc: '이름을 버린 그림자. 부르는 소리가 들리면 이미 늦었다.', fx: '#c8b8ff',
       bonus: [['crit', 'flat', 0.02], ['cdmg', 'flat', 0.06], ['hp', 'pct', 0.08]],
       skills: [
         { name: '이름 지우기', lv: 160, cd: 11, mp: 36, desc: '적 곁으로 파고들어 큰 낫으로 비석째 베어 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'up', fx: { type: 'dash', mul: 6.6, crit: 0.3 }, up: [{ vuln: 0.14, vulnT: 5 }, { stun: 1 }] },
@@ -43,7 +43,7 @@ export const tiers = {
         { name: '잊힌 발자국', lv: 165, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
         { name: '끝없는 밤길', lv: 172, mods: LINK },
       ] },
-    { name: '천랑사수', role: '원거리 · 늑대 떼', desc: '하늘의 늑대와 함께 달리며 밤하늘째로 사냥감을 몬다.', fx: '#8ac8ff',
+    { name: '각성 천랑', role: '원거리 · 늑대 떼', desc: '하늘의 늑대와 함께 달리며 밤하늘째로 사냥감을 몬다.', fx: '#8ac8ff',
       bonus: [['atk', 'pct', 0.05], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
       skills: [
         { name: '천랑 화살', lv: 160, cd: 11, mp: 36, desc: '하늘의 늑대가 깃든 화살을 쏘아 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 6.4, stun: 0.7 }, up: [{ vuln: 0.14, vulnT: 5 }, { crit: 0.15 }] },
@@ -57,7 +57,7 @@ export const tiers = {
       ] },
   ],
   mage: [
-    { name: '혼돈현자', role: '광역 · 뒤섞인 원소', desc: '원소가 나뉘기 전의 힘을 꺼내 세상의 순서를 뒤섞는다.', fx: '#ff9af0',
+    { name: '각성 대마도사', role: '광역 · 뒤섞인 원소', desc: '원소가 나뉘기 전의 힘을 꺼내 세상의 순서를 뒤섞는다.', fx: '#ff9af0',
       bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.04], ['mp', 'pct', 0.1]],
       skills: [
         { name: '푸른 불', lv: 160, cd: 11, mp: 54, desc: '얼어붙는 불길이 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'point', fx: { el: 'ice', type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5.2, dot: 0.6, dotT: 4, col: '#7ad8ff' }, up: [{ r: 0.3 }, { slow: 3 }] },
@@ -69,7 +69,7 @@ export const tiers = {
         { name: '끝없는 샘', lv: 165, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
         { name: '꼬리 무는 혼돈', lv: 172, mods: LINK },
       ] },
-    { name: '세계수지기', role: '소환 · 세계수', desc: '모든 정령이 돌아가는 나무를 지키며, 그 뿌리를 어디든 내린다.', fx: '#a8ff8a',
+    { name: '각성 정령왕', role: '소환 · 세계수', desc: '모든 정령이 돌아가는 나무를 지키며, 그 뿌리를 어디든 내린다.', fx: '#a8ff8a',
       bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
       skills: [
         { name: '세계수의 씨앗', lv: 160, cd: 11, mp: 54, desc: '씨앗이 터지며 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5, slow: 3, col: '#c8f06a' }, up: [{ vuln: 0.14, vulnT: 5 }, { stun: 0.7 }] },
@@ -83,7 +83,7 @@ export const tiers = {
       ] },
   ],
   cleric: [
-    { name: '천상주교', role: '치유 · 대성당', desc: '서 있는 자리가 곧 하늘의 성당이 된다.', fx: '#f0f4ff',
+    { name: '각성 성자', role: '치유 · 대성당', desc: '서 있는 자리가 곧 하늘의 성당이 된다.', fx: '#f0f4ff',
       bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.06], ['mp', 'pct', 0.1]],
       skills: [
         { name: '하늘 종', lv: 160, cd: 11, mp: 50, desc: '큰 종이 떨어져 범위에 {mul}% 피해, {stun}초 기절', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 5.8, stun: 0.7, col: '#ffe8a8' }, up: [{ vuln: 0.14, vulnT: 5 }, { slow: 2 }] },
@@ -95,7 +95,7 @@ export const tiers = {
         { name: '은빛 향로', lv: 165, mods: [['mpr', 'pct', 0.06], ['hp', 'pct', 0.02]] },
         { name: '울려 퍼지는 종소리', lv: 172, mods: LINK },
       ] },
-    { name: '백야기사', role: '근접 · 지지 않는 빛', desc: '밤이 오지 않는 땅의 기사. 그가 선 곳에는 그림자가 없다.', fx: '#fff0d0',
+    { name: '각성 대행자', role: '근접 · 지지 않는 빛', desc: '밤이 오지 않는 땅의 기사. 그가 선 곳에는 그림자가 없다.', fx: '#fff0d0',
       bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
       skills: [
         { name: '백야 돌격', lv: 160, cd: 11, mp: 44, desc: '빛의 창을 앞세워 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'dash', mul: 6.6, stun: 1, taunt: 12 }, up: [{ stun: 0.5 }, { vuln: 0.14, vulnT: 5 }] },
@@ -109,7 +109,7 @@ export const tiers = {
       ] },
   ],
   fighter: [
-    { name: '파천권성', role: '연타 · 하늘 깨기', desc: '주먹이 하늘에 닿아, 마침내 하늘에 금이 간다.', fx: '#ffb040',
+    { name: '각성 권성', role: '연타 · 하늘 깨기', desc: '주먹이 하늘에 닿아, 마침내 하늘에 금이 간다.', fx: '#ffb040',
       bonus: [['atk', 'pct', 0.04], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
       skills: [
         { name: '하늘 밟기', lv: 160, cd: 11, mp: 36, desc: '허공을 딛고 올라 발끝으로 내리찍어 {mul}% 피해, {stun}초 기절', pose: 'stomp', fx: { type: 'dash', mul: 5.8, stun: 1 }, up: [{ vuln: 0.14, vulnT: 5 }, { crit: 0.15 }] },
@@ -121,7 +121,7 @@ export const tiers = {
         { name: '부서지지 않는 뼈', lv: 165, mods: [['hp', 'pct', 0.02], ['ls', 'flat', 0.003]] },
         { name: '숨 쉴 틈 없이', lv: 172, mods: LINK },
       ] },
-    { name: '태극선인', role: '원거리 · 음양', desc: '밝음과 어둠을 두 손에 쥐고 하나의 원으로 돌린다.', fx: '#c8fff0',
+    { name: '각성 선인', role: '원거리 · 음양', desc: '밝음과 어둠을 두 손에 쥐고 하나의 원으로 돌린다.', fx: '#c8fff0',
       bonus: [['atk', 'pct', 0.05], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
       skills: [
         { name: '음양탄', lv: 160, cd: 11, mp: 36, desc: '두 기운을 꼬아 쏘아 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 6.4, stun: 0.7 }, up: [{ vuln: 0.14, vulnT: 5 }, { ls: 0.1 }] },
@@ -135,7 +135,7 @@ export const tiers = {
       ] },
   ],
   painter: [
-    { name: '몽환화백', role: '광역 · 꿈속 그림', desc: '꿈을 그리면 꿈이 걸어 나오고, 현실은 그림 속에 갇힌다.', fx: '#ff9ae8',
+    { name: '각성 화백', role: '광역 · 꿈속 그림', desc: '꿈을 그리면 꿈이 걸어 나오고, 현실은 그림 속에 갇힌다.', fx: '#ff9ae8',
       bonus: [['atk', 'pct', 0.05], ['paint', 'flat', 0.1], ['hp', 'pct', 0.07]],
       skills: [
         { name: '꿈의 문', lv: 160, cd: 11, mp: 44, desc: '그림틀이 열려 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.4, pull: 4.4, mul: 5, stun: 0.8, paint: 2 }, up: [{ vuln: 0.14, vulnT: 5 }, { r: 0.3 }] },
@@ -147,7 +147,7 @@ export const tiers = {
         { name: '구름 물감', lv: 165, mods: [['hp', 'pct', 0.03], ['atk', 'pct', 0.02]] },
         { name: '깨지 않는 꿈', lv: 172, mods: LINK },
       ] },
-    { name: '봉황묵선', role: '단일 · 봉황', desc: '먹 한 방울에서 불새가 깨어나 종이 밖으로 날아오른다.', fx: '#ff8a5a',
+    { name: '각성 화룡점정', role: '단일 · 봉황', desc: '먹 한 방울에서 불새가 깨어나 종이 밖으로 날아오른다.', fx: '#ff8a5a',
       bonus: [['atk', 'pct', 0.05], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
       skills: [
         { name: '먹두루미', lv: 160, cd: 11, mp: 40, desc: '먹으로 그린 두루미가 내리꽂혀 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'proj', mul: 6.2, stun: 0.8, paint: 2 }, up: [{ vuln: 0.14, vulnT: 5 }, { crit: 0.15 }] },
@@ -161,7 +161,7 @@ export const tiers = {
       ] },
   ],
   bard: [
-    { name: '신화의 대지휘자', role: '연주 · 신화', desc: '지휘봉이 오르면 하늘과 땅이 악기가 되어 답한다.', fx: '#ffd06a',
+    { name: '각성 마에스트로', role: '연주 · 신화', desc: '지휘봉이 오르면 하늘과 땅이 악기가 되어 답한다.', fx: '#ffd06a',
       bonus: [['atk', 'pct', 0.03], ['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
       skills: [
         { name: '승전가', lv: 160, cd: 13, mp: 50, desc: '승리의 나팔이 울려 범위에 {mul}% 피해. 이어서 {songT}초 동안 연주: 준 피해의 {ls}%만큼 체력 회복, 초당 체력 {regen}% 회복', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.6, song: 1, songT: 18, ls: 0.02, regen: 0.006 }, up: [{ r: 0.3 }, { ls: 0.01 }] },
@@ -173,7 +173,7 @@ export const tiers = {
         { name: '하늘의 관현악', lv: 165, mods: [['song', 'flat', 0.02]] },
         { name: '멎지 않는 박수', lv: 172, mods: LINK },
       ] },
-    { name: '극광 시인', role: '연주 · 오로라', desc: '얼어붙은 밤하늘의 빛을 뽑아 현으로 삼는다.', fx: '#8affc8',
+    { name: '각성 녹턴', role: '연주 · 오로라', desc: '얼어붙은 밤하늘의 빛을 뽑아 현으로 삼는다.', fx: '#8affc8',
       bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.06], ['hp', 'pct', 0.06]],
       skills: [
         { name: '얼음 하프', lv: 160, cd: 11, mp: 50, desc: '얼음 하프가 솟아 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 5.6, slow: 3 }, up: [{ vuln: 0.14, vulnT: 5 }, { stun: 0.7 }] },

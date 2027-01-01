@@ -125,10 +125,10 @@ export function render() {
       if (sc > 2 && m.x + m.y > h.x + h.y && Math.hypot(m.x - h.x, m.y - h.y) < 2.2) ctx.globalAlpha = 0.7;   // 큰 보스가 내 캐릭터를 가리면 비쳐 보이게
       const key = 'mon:' + m.art + (m.def2 ? ':boss' : m.boss ? ':mini' : ''), hi = topOf(key), fly = hi === null ? m.fly * sc : m.fly * 0.5, hitT = m.cdm - m.acd;   // 때린 직후와 기술 준비 중에는 공격 동작
       const st = { lap: m.lap, back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 };
-      if (m.boss && hi !== null) bossBack(ctx, m.boss, key, st, x, y - fly, m.flip, hi, G.time + m.ph);   // 두목과 보스는 빛나는 테두리와 기운으로 구별한다
+      if (m.boss && hi !== null) bossBack(ctx, m.boss, key, st, x, y - fly, m.flip, hi, G.time + m.ph);   // 보스와 지역 보스는 빛나는 테두리와 기운으로 구별한다
       draw(ctx, key, st, x, y - fly, m.flip, sc, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
       const top = y - (hi ?? (m.art === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
-      if (m !== G.boss) {   // 두목의 체력은 위쪽 이름판에만
+      if (m !== G.boss) {   // 보스의 체력은 위쪽 이름판에만
         ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
         ctx.fillStyle = m.boss ? '#f0c24b' : '#e0524a'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(0, Math.round(bw * m.hp / m.max)), 2);
       }

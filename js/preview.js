@@ -1,5 +1,5 @@
 // 스킬 미리보기(preview.html): 키우지 않은 직업의 스킬을 실제 전투 화면으로 되풀이해 보고 fps를 잰다. 저장하지 않는다
-// 주소에 ?cls=bard&job=1&lv=125&skill=스킬 이름. 적지 않으면 치유 악사의 "밤바다의 노래"
+// 주소에 ?cls=bard&job=1&lv=125&skill=스킬 이름. 적지 않으면 현악사의 "밤바다의 노래"
 import { G, start, update, cast, stat } from './game.js';
 import { initRender, resize, render } from './render.js';
 import * as D from './data.js';

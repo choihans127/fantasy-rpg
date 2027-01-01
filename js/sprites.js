@@ -1,6 +1,6 @@
 // 그림 공급자. img/의 도트 그림(js/sheets.js 목록)을 쓰고, 그림이 없으면 코드로 그린다.
 // 그림을 바꿀 때는 registerSheet(key, image, 정보)만 호출하면 게임 쪽 코드는 그대로 두고 그림만 교체된다.
-//   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'mon:slime:mini'(두목), 'mon:slime:boss'(지역 보스), 'map:0'(지역 나무·바위) ...
+//   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'mon:slime:mini'(보스), 'mon:slime:boss'(지역 보스), 'map:0'(지역 나무·바위) ...
 //   state : { back(뒷모습), action('idle'|'walk'|'attack'), frame(0,1..), flash(피격 흰색), t(시간), p(공격 진행 0~1), move(몇 번째 공격 동작인지 0~2) }
 import { CLASSES, FORK, fitJob } from './data.js';
 import { SHEETS, WEAPONS, MOVE_ARMS, POSE_ARMS } from './sheets.js';
@@ -190,7 +190,7 @@ export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
     for (const a of [b, mv.arm]) if (a) ctx.drawImage(a.img, sx, sy, b.w, b.h, -b.ax * k, -b.ay * k, b.w * k, b.h * k);
     ctx.restore(); return;
   }
-  if (sh) {   // 두목·보스 그림은 이미 큰 크기로 그려져 있어 scale을 쓰지 않는다
+  if (sh) {   // 보스·지역 보스 그림은 이미 큰 크기로 그려져 있어 scale을 쓰지 않는다
     const s = cell(sh, st, tint), k = s.k; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
     ctx.drawImage(s.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
     const a = st.arm === undefined ? null : armOf(key, st.arm); if (a) ctx.drawImage(a.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);

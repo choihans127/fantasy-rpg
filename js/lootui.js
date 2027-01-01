@@ -1,4 +1,4 @@
-// "얻는 것" 창: 사냥터의 두목과 지역 보스, 요일 던전, 무한의 탑, 주간 레이드에서 나오는 것과 확률.
+// "얻는 것" 창: 사냥터의 보스와 지역 보스, 요일 던전, 무한의 탑, 주간 레이드에서 나오는 것과 확률.
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say, jobInfo } from './game.js';
@@ -32,11 +32,11 @@ const DIVINE_NOTE = ` Divine은 레벨 ${DIVINE_LV} 이상의 장비에서만 �
 const PLACES_OF = {
   Stage: { name: '사냥터 · 보스', now: () => G.stage, view: (s) => {
     const big = isBossStage(s), first = s - (s - 1) % BOSS_EVERY, last = Math.max(REGIONS.length * BOSS_EVERY, Math.ceil(Math.max(G.best, G.stage) / BOSS_EVERY) * BOSS_EVERY), m = monStat(s), mini = big ? s - 1 : s;
-    const to = (n) => big ? n + BOSS_EVERY - 1 : n;   // 옆 지역으로 가도 두목이면 두목, 보스면 보스를 본다
-    return { title: big ? bossOf(s).name : lapName(`${regionOf(s).name} 두목`, s), sub: `Lv.${s} · ${stageLabel(s)}`,
+    const to = (n) => big ? n + BOSS_EVERY - 1 : n;   // 옆 지역으로 가도 보스면 보스, 지역 보스면 지역 보스를 본다
+    return { title: big ? bossOf(s).name : lapName(`${regionOf(s).name} 보스`, s), sub: `Lv.${s} · ${stageLabel(s)}`,
       prev: first > 1 ? to(first - BOSS_EVERY) : null, next: first + BOSS_EVERY <= last ? to(first + BOSS_EVERY) : null,
-      tabs: [['두목', mini, !big], ['지역 보스', first + BOSS_EVERY - 1, big]], loot: stageLoot(s, G.lv, big),
-      lines: [[big ? '지역 보스' : '두목', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], ...(big && runeChance(s, G.lv) ? [['각인석', `${pct(runeChance(s, G.lv))} · ${jobInfo().name} ${runesOf(G.cls).length}종 중 무작위 1개`]] : []), [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
+      tabs: [['보스', mini, !big], ['지역 보스', first + BOSS_EVERY - 1, big]], loot: stageLoot(s, G.lv, big),
+      lines: [[big ? '지역 보스' : '보스', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], ...(big && runeChance(s, G.lv) ? [['각인석', `${pct(runeChance(s, G.lv))} · ${jobInfo().name} ${runesOf(G.cls).length}종 중 무작위 1개`]] : []), [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
       note: `일반 몬스터는 장비를 떨어뜨리지 않습니다.${big ? DIVINE_NOTE : ''}` };
   } },
   Dungeon: { name: '요일 던전', now: () => (DUNGEONS.find(D => D.day === new Date().getDay()) || DUNGEONS[0]).id, view: (id) => {
@@ -50,7 +50,7 @@ const PLACES_OF = {
   Tower: { name: '무한의 탑', now: () => G.tower + 1, view: (f) => {
     const b = towerBoss(f), r = towerReward(f, G.lv), up = (n) => f - (f - 1) % TOWER.big + n - 1;
     return { title: `${f}층`, sub: `${G.lv < TOWER.lv ? `레벨 ${TOWER.lv}에 열림 · ` : ''}몬스터 Lv.${towerLv(f)}${f <= G.tower ? ' · 이미 깸' : ''}`, prev: f > 1 ? Math.max(1, f - TOWER.big) : null, next: f + TOWER.big,
-      tabs: [['보통 층', b ? up(1) : f, !b], [`두목 ${up(TOWER.mini)}층`, up(TOWER.mini), b === 1], [`지역 보스 ${up(TOWER.big)}층`, up(TOWER.big), b === 2]], loot: towerLoot(f, G.lv),
+      tabs: [['보통 층', b ? up(1) : f, !b], [`보스 ${up(TOWER.mini)}층`, up(TOWER.mini), b === 1], [`지역 보스 ${up(TOWER.big)}층`, up(TOWER.big), b === 2]], loot: towerLoot(f, G.lv),
       lines: [['처음 깰 때', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], ...(r.mats ? [['함께 받는 재료', matText(r.mats, true)]] : [])], note: `보상은 층마다 처음 깰 때 한 번 받습니다. ${b ? '속성석은 20층마다 등급이 오릅니다.' : `장비, 강화석, 속성석은 ${TOWER.mini}층마다 나옵니다.`}` };
   } },
   Rift: { name: '시공의 틈', now: () => riftStep(), view: (s) => {
