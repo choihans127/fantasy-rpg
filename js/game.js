@@ -662,7 +662,7 @@ function mend(pct, own = true, look = '치유', T = trait()) {   // look: 효과
 // 범위 타격. f.n이 있으면 gap초 간격으로 여러 번 터진다(p가 주인공이면 따라다닌다)
 function burst(p, f, col) { blast(p, f, col); for (let n = 1; n < (f.n || 1); n++) after(n * f.gap, () => G.hero.dead || blast(p, f, col, n)); }
 function blast(p, f, col, n = 0) {
-  show(f.name, p, { r: f.r, col, n, follow: p === G.hero && !stays(f.name) }); G.shake = Math.max(G.shake, 0.3);
+  show(f.name, p, { r: f.r, col, n, of: f.n || 1, follow: p === G.hero && !stays(f.name) }); G.shake = Math.max(G.shake, 0.3);
   for (const m of around(p, f.r)) hurt(m, f.mul, f);
 }
 /* ----- 연계: 앞 스킬을 쓰고 LINK_T초 안에 다음 스킬을 쓰면 link 효과가 붙는다. 사이에 다른 스킬을 써도 끊기지 않는다 -----
@@ -708,7 +708,7 @@ export function cast(id) {
     else if (f.type === 'trap') G.traps.push({ who: cur, x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
     else if (f.type === 'proj') shoot({ x: h.x, y: h.y, t, col, look: s.name, spd: 14, hit: () => { show(s.name, t, { col }); hurt(t, f.mul, f); } });
     else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
-    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3 }); if (f.pull) pullIn(p, f.pull); after(0.3, () => burst(p, f, col)); } if (f.petT && !f.spirit) after(0.4, () => { const n = s.id[0] - 2; bring(s.name, 1, { pet: f.pet, side: -n, far: 0.8 + 0.8 * n, fly: 13, x: (h.x + p.x) / 2, y: (h.y + p.y) / 2, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
+    else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (fallOf(s.name)) show(s.name, p, { r: f.r, col, drop: true, d: 0.3, of: f.n || 1 }); if (f.pull) pullIn(p, f.pull); after(0.3, () => burst(p, f, col)); } if (f.petT && !f.spirit) after(0.4, () => { const n = s.id[0] - 2; bring(s.name, 1, { pet: f.pet, side: -n, far: 0.8 + 0.8 * n, fly: 13, x: (h.x + p.x) / 2, y: (h.y + p.y) / 2, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
     if (f.spirit) { const p = { x: (h.x + t.x) / 2, y: (h.y + t.y) / 2 }; after(0.4, () => G.hero.dead || spirit(s.name, f, f.petT, f.mul * f.petK, p)); }
     face(t);
   }

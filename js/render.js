@@ -6,7 +6,7 @@ import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { drawFx, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
+import { drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
 import { MYTHIC, DIVINE, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
@@ -147,6 +147,7 @@ export function render() {
       } });
     }
   }
+  for (const f of G.fx) if (f.t === 'fx' && midOf(f)) list.push({ d: Math.min(f.x + f.y - midOf(f), h.x + h.y - 0.02), f: () => drawMid(ctx, f, ...P(f.x, f.y), UNIT) });   // 큰 파도처럼 서 있는 효과. 내 캐릭터는 가리지 않는다
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
 
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'up');
