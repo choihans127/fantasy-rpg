@@ -1,6 +1,5 @@
 // 5차 전직(160레벨). 갈래마다 { tier: js/data.js의 갈래 next에 이어 붙일 한 차수, icons: 스킬 아이콘 }. 형식은 js/data.js와 js/icons.js와 같다
 // 효과 그림은 js/fine/t5a.js와 t5b.js, 모습은 tools/sprites/cast.mjs와 tools/sprites/jobs/에 있다. 다른 모듈을 불러오지 않는 자료 파일로 둔다
-const LINK = [['link', 'flat', 0.05]];
 
 // 직업 id → [첫째 갈래, 둘째 갈래]
 export const tiers = {
@@ -15,7 +14,7 @@ export const tiers = {
       passives: [
         { name: '하늘 성벽', lv: 160, mods: [['hp', 'pct', 0.04], ['def', 'pct', 0.03]] },
         { name: '구름 갑옷', lv: 165, mods: [['thorns', 'flat', 0.1], ['regen', 'flat', 0.001]] },
-        { name: '떠받치는 하늘', lv: 172, mods: LINK },
+        { name: '떠받치는 하늘', lv: 172, mods: [['cAfter', 0.7]] },
       ] },
     { name: '각성 수라', role: '광역 · 피바다', desc: '흘린 피가 바다가 되고, 그 바다가 적을 삼킨다.', fx: '#ff2a4a',
       bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.02], ['hp', 'pct', 0.06]],
@@ -27,7 +26,7 @@ export const tiers = {
       passives: [
         { name: '마르지 않는 피', lv: 160, mods: [['atk', 'pct', 0.03]] },
         { name: '굳은 핏비늘', lv: 165, mods: [['ls', 'flat', 0.008], ['def', 'pct', 0.03]] },
-        { name: '밀려오는 파도', lv: 172, mods: LINK },
+        { name: '밀려오는 파도', lv: 172, mods: [['cExec']] },
       ] },
   ],
   thief: [
@@ -41,7 +40,7 @@ export const tiers = {
       passives: [
         { name: '이름 없는 칼', lv: 160, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
         { name: '잊힌 발자국', lv: 165, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
-        { name: '끝없는 밤길', lv: 172, mods: LINK },
+        { name: '끝없는 밤길', lv: 172, mods: [['cExec', 1.8]] },
       ] },
     { name: '각성 천랑', role: '원거리 · 늑대 떼', desc: '하늘의 늑대와 함께 달리며 밤하늘째로 사냥감을 몬다.', fx: '#8ac8ff',
       bonus: [['atk', 'pct', 0.05], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
@@ -53,7 +52,7 @@ export const tiers = {
       passives: [
         { name: '늑대의 눈', lv: 160, mods: [['crit', 'flat', 0.01], ['range', 'flat', 0.08]] },
         { name: '겨울 가죽', lv: 165, mods: [['atk', 'pct', 0.02], ['hp', 'pct', 0.02]] },
-        { name: '이어지는 울음', lv: 172, mods: LINK },
+        { name: '이어지는 울음', lv: 172, mods: [['cCrit']] },
       ] },
   ],
   mage: [
@@ -67,7 +66,7 @@ export const tiers = {
       passives: [
         { name: '뒤섞인 이치', lv: 160, mods: [['sdmg', 'flat', 0.04]] },
         { name: '끝없는 샘', lv: 165, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
-        { name: '꼬리 무는 혼돈', lv: 172, mods: LINK },
+        { name: '꼬리 무는 혼돈', lv: 172, mods: [['cWide', 1.5]] },
       ] },
     { name: '각성 정령왕', role: '소환 · 세계수', desc: '모든 정령이 돌아가는 나무를 지키며, 그 뿌리를 어디든 내린다.', fx: '#a8ff8a',
       bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
@@ -79,7 +78,7 @@ export const tiers = {
       passives: [
         { name: '나무의 기억', lv: 160, mods: [['atk', 'pct', 0.02], ['pet', 'flat', 0.02]] },
         { name: '천 년 껍질', lv: 165, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
-        { name: '돌아오는 새싹', lv: 172, mods: LINK },
+        { name: '돌아오는 새싹', lv: 172, mods: [['cAfter']] },
       ] },
   ],
   cleric: [
@@ -93,7 +92,7 @@ export const tiers = {
       passives: [
         { name: '하늘의 강론', lv: 160, mods: [['heal', 'pct', 0.05], ['atk', 'pct', 0.02]] },
         { name: '은빛 향로', lv: 165, mods: [['mpr', 'pct', 0.06], ['hp', 'pct', 0.02]] },
-        { name: '울려 퍼지는 종소리', lv: 172, mods: LINK },
+        { name: '울려 퍼지는 종소리', lv: 172, mods: [['cWide']] },
       ] },
     { name: '각성 대행자', role: '근접 · 지지 않는 빛', desc: '밤이 오지 않는 땅의 기사. 그가 선 곳에는 그림자가 없다.', fx: '#fff0d0',
       bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
@@ -105,7 +104,7 @@ export const tiers = {
       passives: [
         { name: '백야의 검', lv: 160, mods: [['atk', 'pct', 0.03]] },
         { name: '하얀 갑주', lv: 165, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.02]] },
-        { name: '잠들지 않는 빛', lv: 172, mods: LINK },
+        { name: '잠들지 않는 빛', lv: 172, mods: [['cFull']] },
       ] },
   ],
   fighter: [
@@ -119,7 +118,7 @@ export const tiers = {
       passives: [
         { name: '성자의 주먹', lv: 160, mods: [['atk', 'pct', 0.03]] },
         { name: '부서지지 않는 뼈', lv: 165, mods: [['hp', 'pct', 0.02], ['ls', 'flat', 0.003]] },
-        { name: '숨 쉴 틈 없이', lv: 172, mods: LINK },
+        { name: '숨 쉴 틈 없이', lv: 172, mods: [['cCrit']] },
       ] },
     { name: '각성 선인', role: '원거리 · 음양', desc: '밝음과 어둠을 두 손에 쥐고 하나의 원으로 돌린다.', fx: '#c8fff0',
       bonus: [['atk', 'pct', 0.05], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
@@ -131,7 +130,7 @@ export const tiers = {
       passives: [
         { name: '두 기운', lv: 160, mods: [['atk', 'pct', 0.03]] },
         { name: '신선의 몸', lv: 165, mods: [['heal', 'pct', 0.03], ['hp', 'pct', 0.02]] },
-        { name: '돌고 도는 원', lv: 172, mods: LINK },
+        { name: '돌고 도는 원', lv: 172, mods: [['cHaste', 1.4]] },
       ] },
   ],
   painter: [
@@ -145,7 +144,7 @@ export const tiers = {
       passives: [
         { name: '꿈꾸는 붓', lv: 160, mods: [['paint', 'flat', 0.06], ['mpr', 'pct', 0.04]] },
         { name: '구름 물감', lv: 165, mods: [['hp', 'pct', 0.03], ['atk', 'pct', 0.02]] },
-        { name: '깨지 않는 꿈', lv: 172, mods: LINK },
+        { name: '깨지 않는 꿈', lv: 172, mods: [['cWide']] },
       ] },
     { name: '각성 화룡점정', role: '단일 · 봉황', desc: '먹 한 방울에서 불새가 깨어나 종이 밖으로 날아오른다.', fx: '#ff8a5a',
       bonus: [['atk', 'pct', 0.05], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
@@ -157,7 +156,7 @@ export const tiers = {
       passives: [
         { name: '불새의 깃', lv: 160, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
         { name: '타지 않는 종이', lv: 165, mods: [['paint', 'flat', 0.05], ['hp', 'pct', 0.02]] },
-        { name: '다시 피는 먹', lv: 172, mods: LINK },
+        { name: '다시 피는 먹', lv: 172, mods: [['cCrit']] },
       ] },
   ],
   bard: [
@@ -171,7 +170,7 @@ export const tiers = {
       passives: [
         { name: '신화의 선율', lv: 160, mods: [['atk', 'pct', 0.03]] },
         { name: '하늘의 관현악', lv: 165, mods: [['song', 'flat', 0.02]] },
-        { name: '멎지 않는 박수', lv: 172, mods: LINK },
+        { name: '멎지 않는 박수', lv: 172, mods: [['cSdmg']] },
       ] },
     { name: '각성 녹턴', role: '연주 · 오로라', desc: '얼어붙은 밤하늘의 빛을 뽑아 현으로 삼는다.', fx: '#8affc8',
       bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.06], ['hp', 'pct', 0.06]],
@@ -183,7 +182,7 @@ export const tiers = {
       passives: [
         { name: '극광의 현', lv: 160, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
         { name: '북쪽 별의 숨', lv: 165, mods: [['song', 'flat', 0.02], ['hp', 'pct', 0.02]] },
-        { name: '메아리치는 얼음', lv: 172, mods: LINK },
+        { name: '메아리치는 얼음', lv: 172, mods: [['cFin', 0.6]] },
       ] },
   ],
 };
@@ -226,31 +225,31 @@ export const glyphs = {
 
 export const icons = {
   '하늘 닻': ['#24507a', ['cloud', '#a8d0f0'], ['anchor']], '구름 성벽': ['#3a6a9a', ['cloud'], ['wall', '#9ab4d8', '#e8f4ff']], '내려앉는 성': ['#1c3a6a', ['rays', '#c8f0ff'], ['castle']],
-  '하늘 성벽': ['#2c5080', ['wall', '#8ab4e0', '#e8f4ff'], ['wings']], '구름 갑옷': ['#34608a', ['cloud'], ['armor', '#8ab4e0', '#ffffff']], '떠받치는 하늘': ['#24507a', ['cycle', '#c8f0ff'], ['castle']],
+  '하늘 성벽': ['#2c5080', ['wall', '#8ab4e0', '#e8f4ff'], ['wings']], '구름 갑옷': ['#34608a', ['cloud'], ['armor', '#8ab4e0', '#ffffff']], '떠받치는 하늘': ['#24507a', ['waves', '#c8f0ff'], ['castle']],
   '피의 해일': ['#3a0810', ['waves', '#ff6a7a'], ['drop', '#d02a3a', '#ff9a9a', -2, 2]], '피상어 떼': ['#30060c', ['shark']], '바다 삼키기': ['#1c0408', ['maw']],
-  '마르지 않는 피': ['#5a0c18', ['ring', '#ff4a5a'], ['drop']], '굳은 핏비늘': ['#3a0c14', ['armor', '#8a1828', '#ff6a7a'], ['shark', '#d02a3a', '#ffb0b0']], '밀려오는 파도': ['#4a0c18', ['cycle', '#ff2a4a'], ['waves', '#ff9aa4']],
+  '마르지 않는 피': ['#5a0c18', ['ring', '#ff4a5a'], ['drop']], '굳은 핏비늘': ['#3a0c14', ['armor', '#8a1828', '#ff6a7a'], ['shark', '#d02a3a', '#ffb0b0']], '밀려오는 파도': ['#4a0c18', ['skull'], ['waves', '#ff9aa4']],
   '이름 지우기': ['#1c1838', ['slash', '#c8b8ff'], ['scythe']], '천 겹 그림자': ['#14102c', ['hood', '#3a3460', '#c8b8ff'], ['claws', '#c8b8ff']], '마지막 숨': ['#100c20', ['skull', '#d8d0f0', '#c8b8ff'], ['scythe']],
-  '이름 없는 칼': ['#24203c', ['target', '#c8b8ff'], ['dagger', '#a89ad0', '#ffffff']], '잊힌 발자국': ['#1c1a38', ['wind', '#8a80c0'], ['boot', '#4a4468', '#c8b8ff']], '끝없는 밤길': ['#14102c', ['cycle', '#c8b8ff'], ['scythe']],
+  '이름 없는 칼': ['#24203c', ['target', '#c8b8ff'], ['dagger', '#a89ad0', '#ffffff']], '잊힌 발자국': ['#1c1a38', ['wind', '#8a80c0'], ['boot', '#4a4468', '#c8b8ff']], '끝없는 밤길': ['#14102c', ['skull'], ['scythe']],
   '천랑 화살': ['#1c3460', ['wolf'], ['arrow', '#ffffff']], '무리 사냥': ['#24406a', ['speed', '#8ac8ff'], ['wolf', '#7aa8e0', '#ffffff']], '밤하늘 몰이': ['#0c1838', ['rain', '#8ac8ff'], ['wolf', '#4a70b8', '#d8ecff']],
-  '늑대의 눈': ['#1c3050', ['wolf', '#3a5a90', '#8ac8ff'], ['eye2', '#ffe07a']], '겨울 가죽': ['#34506a', ['snow'], ['armor', '#7a8aa0', '#e8f4ff']], '이어지는 울음': ['#1c3460', ['cycle', '#8ac8ff'], ['wolf']],
+  '늑대의 눈': ['#1c3050', ['wolf', '#3a5a90', '#8ac8ff'], ['eye2', '#ffe07a']], '겨울 가죽': ['#34506a', ['snow'], ['armor', '#7a8aa0', '#e8f4ff']], '이어지는 울음': ['#1c3460', ['target', '#8ac8ff'], ['wolf']],
   '푸른 냉기': ['#102c5a', ['rays', '#7ad8ff'], ['icicles']], '뇌우 감옥': ['#241850', ['bolt'], ['cage']], '빛의 무덤': ['#1c0c2c', ['rays', '#ff9af0'], ['hole']],
-  '뒤섞인 이치': ['#3a1c4a', ['swirl', '#ff9af0'], ['tri']], '끝없는 샘': ['#1c2c6a', ['ring', '#8ab4ff'], ['drop', '#4a8ae0', '#c8e4ff', 0, -3]], '꼬리 무는 혼돈': ['#3a1444', ['cycle', '#ff9af0'], ['hole']],
+  '뒤섞인 이치': ['#3a1c4a', ['swirl', '#ff9af0'], ['tri']], '끝없는 샘': ['#1c2c6a', ['ring', '#8ab4ff'], ['drop', '#4a8ae0', '#c8e4ff', 0, -3]], '꼬리 무는 혼돈': ['#3a1444', ['ring', '#ff9af0'], ['hole']],
   '세계수의 씨앗': ['#2c4a1c', ['rays', '#c8f06a'], ['lotus', '#ff9ac8', '#fff6c0']], '네 계절의 춤': ['#2c4438', ['swirl', '#a8ff8a'], ['orb4']], '세계수 강림': ['#1c3c1c', ['rays', '#a8ff8a'], ['tree']],
-  '나무의 기억': ['#24401c', ['ring', '#a8ff8a'], ['tree']], '천 년 껍질': ['#3c2c1c', ['wall', '#8a6038', '#c89a60'], ['leafBig', '#6ab04a', '#c8f0a0']], '돌아오는 새싹': ['#1c4428', ['cycle', '#a8ff8a'], ['leafBig', '#6ad88a', '#d0ffd8']],
+  '나무의 기억': ['#24401c', ['ring', '#a8ff8a'], ['tree']], '천 년 껍질': ['#3c2c1c', ['wall', '#8a6038', '#c89a60'], ['leafBig', '#6ab04a', '#c8f0a0']], '돌아오는 새싹': ['#1c4428', ['waves', '#a8ff8a'], ['leafBig', '#6ad88a', '#d0ffd8']],
   '하늘 종': ['#3a3a6a', ['rays', '#ffe8a8'], ['bell']], '깃털 비': ['#34508a', ['plume']], '장미창의 빛': ['#24305a', ['rose']],
-  '하늘의 강론': ['#3a3a5a', ['halo'], ['book', '#8a90c8', '#4a5088']], '은빛 향로': ['#2c3c54', ['wind', '#e0ecff'], ['cup', '#b8c4d4', '#ffffff']], '울려 퍼지는 종소리': ['#3a3a6a', ['cycle', '#f0f4ff'], ['bell']],
+  '하늘의 강론': ['#3a3a5a', ['halo'], ['book', '#8a90c8', '#4a5088']], '은빛 향로': ['#2c3c54', ['wind', '#e0ecff'], ['cup', '#b8c4d4', '#ffffff']], '울려 퍼지는 종소리': ['#3a3a6a', ['ring', '#f0f4ff'], ['bell']],
   '백야 돌격': ['#5a4a2c', ['speed', '#fff0d0'], ['lance']], '열두 검의 원': ['#4a4464', ['rays', '#fff0d0'], ['swordDown', '#ffe8b0']], '해의 수레바퀴': ['#6a3c14', ['wheel']],
-  '백야의 검': ['#4a4430', ['halo', '#fff0d0'], ['sword', '#ffe8b0', '#ffffff']], '하얀 갑주': ['#5a5468', ['armor', '#e8e4dc', '#ffffff'], ['up', '#ffe07a']], '잠들지 않는 빛': ['#5a4824', ['cycle', '#fff0d0'], ['wheel']],
+  '백야의 검': ['#4a4430', ['halo', '#fff0d0'], ['sword', '#ffe8b0', '#ffffff']], '하얀 갑주': ['#5a5468', ['armor', '#e8e4dc', '#ffffff'], ['up', '#ffe07a']], '잠들지 않는 빛': ['#5a4824', ['halo', '#fff0d0'], ['wheel']],
   '하늘 밟기': ['#3a4a7a', ['ring', '#ffb040'], ['foot']], '만 번의 주먹': ['#5a2c14', ['swirl', '#ffb040'], ['fist']], '하늘 깨기': ['#1c2c50', ['shatter'], ['fist']],
-  '성자의 주먹': ['#5a4420', ['rays', '#ffd27a'], ['fist']], '부서지지 않는 뼈': ['#4a3a2c', ['bones'], ['heart']], '숨 쉴 틈 없이': ['#5a3414', ['cycle', '#ffb040'], ['speed', '#ffe0a0']],
+  '성자의 주먹': ['#5a4420', ['rays', '#ffd27a'], ['fist']], '부서지지 않는 뼈': ['#4a3a2c', ['bones'], ['heart']], '숨 쉴 틈 없이': ['#5a3414', ['target', '#ffb040'], ['speed', '#ffe0a0']],
   '음양탄': ['#24504a', ['speed', '#c8fff0'], ['taiji']], '여덟 갈래': ['#1c443c', ['rays', '#c8fff0'], ['target', '#8affd8']], '태극의 원': ['#2c4a54', ['rays', '#ffe8b0'], ['taiji']],
-  '두 기운': ['#24443c', ['swirl', '#f4fff8'], ['orb', '#30303c', '#c8fff0']], '신선의 몸': ['#2c5450', ['cloud', '#c8f0e8'], ['robe', '#f4fff8', '#a8d8d0']], '돌고 도는 원': ['#1c443c', ['cycle', '#c8fff0'], ['taiji']],
+  '두 기운': ['#24443c', ['swirl', '#f4fff8'], ['orb', '#30303c', '#c8fff0']], '신선의 몸': ['#2c5450', ['cloud', '#c8f0e8'], ['robe', '#f4fff8', '#a8d8d0']], '돌고 도는 원': ['#1c443c', ['hourglass', '#c8fff0'], ['taiji']],
   '꿈의 문': ['#3a1c54', ['rays', '#ff9ae8'], ['frame']], '종이 나비': ['#4a2450', ['moth']], '뒤집힌 풍경': ['#24385a', ['hangMount']],
-  '꿈꾸는 붓': ['#44244a', ['cloud', '#ffc8f0'], ['brush', '#ff9ae8']], '구름 물감': ['#34446a', ['splat', '#ffb0e8'], ['cloud', '#e8f0ff']], '깨지 않는 꿈': ['#3a1c54', ['cycle', '#ff9ae8'], ['moth', '#c89aff']],
+  '꿈꾸는 붓': ['#44244a', ['cloud', '#ffc8f0'], ['brush', '#ff9ae8']], '구름 물감': ['#34446a', ['splat', '#ffb0e8'], ['cloud', '#e8f0ff']], '깨지 않는 꿈': ['#3a1c54', ['ring', '#ff9ae8'], ['moth', '#c89aff']],
   '먹두루미': ['#3a4a54', ['speed', '#e8e8f0'], ['crane']], '천 글자': ['#3a2c24', ['script']], '봉황 그리기': ['#3a1410', ['phoenix']],
-  '불새의 깃': ['#4a2014', ['flame'], ['plume', '#ff8a5a', '#ffe07a']], '타지 않는 종이': ['#44342c', ['flame', '#c8401a', '#ff9a4a'], ['script']], '다시 피는 먹': ['#3a1c18', ['cycle', '#ff8a5a'], ['splat', '#20202c']],
+  '불새의 깃': ['#4a2014', ['flame'], ['plume', '#ff8a5a', '#ffe07a']], '타지 않는 종이': ['#44342c', ['flame', '#c8401a', '#ff9a4a'], ['script']], '다시 피는 먹': ['#3a1c18', ['target', '#ff8a5a'], ['splat', '#20202c']],
   승전가: ['#6a3c14', ['rays', '#ffd06a'], ['horn']], '거인의 북': ['#4a2418', ['ring', '#ffd06a'], ['drum']], '마지막 악장': ['#3a1c1c', ['organ']],
-  '신화의 선율': ['#54401c', ['waves', '#ffd06a'], ['baton']], '하늘의 관현악': ['#34345a', ['cloud', '#a8b8e0'], ['organ']], '멎지 않는 박수': ['#54341c', ['cycle', '#ffd06a'], ['hands']],
+  '신화의 선율': ['#54401c', ['waves', '#ffd06a'], ['baton']], '하늘의 관현악': ['#34345a', ['cloud', '#a8b8e0'], ['organ']], '멎지 않는 박수': ['#54341c', ['rays', '#ffd06a'], ['hands']],
   '얼음 하프': ['#143a5a', ['harp']], '오로라 자장가': ['#0c1c3c', ['aurora']], '하늘고래의 노래': ['#0c1838', ['rays', '#8affc8'], ['whale']],
-  '극광의 현': ['#14343c', ['aurora'], ['harp', '#c8fff0']], '북쪽 별의 숨': ['#14284a', ['wind', '#8affc8'], ['star', '#8affc8', '#ffffff']], '메아리치는 얼음': ['#14384a', ['cycle', '#8affc8'], ['ice']],
+  '극광의 현': ['#14343c', ['aurora'], ['harp', '#c8fff0']], '북쪽 별의 숨': ['#14284a', ['wind', '#8affc8'], ['star', '#8affc8', '#ffffff']], '메아리치는 얼음': ['#14384a', ['star', '#8affc8'], ['ice']],
 };

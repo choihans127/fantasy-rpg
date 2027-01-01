@@ -1,5 +1,4 @@
 // 7차 전직(240레벨). 형식은 js/high/t5.js와 같다. 효과 그림은 js/fine/t7a.js와 t7b.js에 있다. 다른 모듈을 불러오지 않는 자료 파일로 둔다
-const LINK = [['link', 'flat', 0.05]];
 
 // 직업 id → [첫째 갈래, 둘째 갈래]
 export const tiers = {
@@ -14,7 +13,7 @@ export const tiers = {
       passives: [
         { name: '하늘빛 뼈대', lv: 240, mods: [['hp', 'pct', 0.04], ['def', 'pct', 0.03]] },
         { name: '되받아치는 산', lv: 245, mods: [['thorns', 'flat', 0.1], ['def', 'pct', 0.03]] },
-        { name: '무너지지 않는 발걸음', lv: 252, mods: LINK },
+        { name: '무너지지 않는 발걸음', lv: 252, mods: [['cFin']] },
       ] },
     { name: '진 수라', role: '광역 · 세상의 끝', desc: '그가 칼을 들면 세상은 둘로 나뉜다. 벤 쪽과 베인 쪽으로.', fx: '#ff3a3a',
       bonus: [['atk', 'pct', 0.07], ['ls', 'flat', 0.02], ['hp', 'pct', 0.06]],
@@ -26,7 +25,7 @@ export const tiers = {
       passives: [
         { name: '끝을 부르는 팔', lv: 240, mods: [['atk', 'pct', 0.03]] },
         { name: '식지 않는 잿더미', lv: 245, mods: [['ls', 'flat', 0.008], ['hp', 'pct', 0.02]] },
-        { name: '마지막 전쟁', lv: 252, mods: LINK },
+        { name: '마지막 전쟁', lv: 252, mods: [['cAfter']] },
       ] },
   ],
   thief: [
@@ -40,7 +39,7 @@ export const tiers = {
       passives: [
         { name: '밤의 눈꺼풀', lv: 240, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
         { name: '나비의 걸음', lv: 245, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
-        { name: '끝나지 않는 밤', lv: 252, mods: LINK },
+        { name: '끝나지 않는 밤', lv: 252, mods: [['cCdmg']] },
       ] },
     { name: '진 천랑', role: '원거리 · 해와 별', desc: '별이 된 사냥꾼. 밤하늘에 그의 활이 걸려 있다.', fx: '#ffd86a',
       bonus: [['atk', 'pct', 0.07], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
@@ -52,7 +51,7 @@ export const tiers = {
       passives: [
         { name: '해를 겨누는 눈', lv: 240, mods: [['crit', 'flat', 0.01], ['range', 'flat', 0.08]] },
         { name: '빛으로 짠 옷', lv: 245, mods: [['atk', 'pct', 0.02], ['hp', 'pct', 0.02]] },
-        { name: '다시 차는 달', lv: 252, mods: LINK },
+        { name: '다시 차는 달', lv: 252, mods: [['cAfter']] },
       ] },
   ],
   mage: [
@@ -66,7 +65,7 @@ export const tiers = {
       passives: [
         { name: '만물의 이름', lv: 240, mods: [['sdmg', 'flat', 0.04]] },
         { name: '끝없는 들숨', lv: 245, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
-        { name: '처음으로 돌아가는 불', lv: 252, mods: LINK },
+        { name: '처음으로 돌아가는 불', lv: 252, mods: [['cFull']] },
       ] },
     { name: '진 정령왕', role: '소환 · 태고의 숲', desc: '사람이 오기 전의 숲이 그를 왕이라 부른다.', fx: '#8affc0',
       bonus: [['atk', 'pct', 0.07], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
@@ -78,7 +77,7 @@ export const tiers = {
       passives: [
         { name: '태고의 숨', lv: 240, mods: [['atk', 'pct', 0.02], ['pet', 'flat', 0.02]] },
         { name: '버섯 융단', lv: 245, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
-        { name: '돌아오는 혼', lv: 252, mods: LINK },
+        { name: '돌아오는 혼', lv: 252, mods: [['cFin']] },
       ] },
   ],
   cleric: [
@@ -92,7 +91,7 @@ export const tiers = {
       passives: [
         { name: '다 이룬 기도', lv: 240, mods: [['heal', 'pct', 0.05], ['atk', 'pct', 0.02]] },
         { name: '마르지 않는 은혜', lv: 245, mods: [['mpr', 'pct', 0.06], ['hp', 'pct', 0.02]] },
-        { name: '새 하늘 새 땅', lv: 252, mods: LINK },
+        { name: '새 하늘 새 땅', lv: 252, mods: [['cAfter']] },
       ] },
     { name: '진 대행자', role: '근접 · 지지 않는 해', desc: '해가 뜨는 것이 아니다. 그가 일어서는 것이다.', fx: '#ffa83a',
       bonus: [['atk', 'pct', 0.07], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
@@ -104,7 +103,7 @@ export const tiers = {
       passives: [
         { name: '황제의 창', lv: 240, mods: [['atk', 'pct', 0.03]] },
         { name: '한낮의 왕관', lv: 245, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.02]] },
-        { name: '돌고 도는 바퀴', lv: 252, mods: LINK },
+        { name: '돌고 도는 바퀴', lv: 252, mods: [['cSdmg']] },
       ] },
   ],
   fighter: [
@@ -118,7 +117,7 @@ export const tiers = {
       passives: [
         { name: '하나뿐인 주먹', lv: 240, mods: [['atk', 'pct', 0.03]] },
         { name: '범의 심장', lv: 245, mods: [['hp', 'pct', 0.02], ['ls', 'flat', 0.003]] },
-        { name: '이어지는 만 년', lv: 252, mods: LINK },
+        { name: '이어지는 만 년', lv: 252, mods: [['cFin']] },
       ] },
     { name: '진 선인', role: '원거리 · 천 개의 손', desc: '비어 있는 손이 천 개라, 구하지 못할 이가 없다.', fx: '#ffe0a0',
       bonus: [['atk', 'pct', 0.07], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
@@ -130,7 +129,7 @@ export const tiers = {
       passives: [
         { name: '텅 빈 손', lv: 240, mods: [['atk', 'pct', 0.03]] },
         { name: '학의 나이', lv: 245, mods: [['heal', 'pct', 0.03], ['hp', 'pct', 0.02]] },
-        { name: '다시 꿰는 구슬', lv: 252, mods: LINK },
+        { name: '다시 꿰는 구슬', lv: 252, mods: [['cCrit']] },
       ] },
   ],
   painter: [
@@ -144,7 +143,7 @@ export const tiers = {
       passives: [
         { name: '모든 색의 어머니', lv: 240, mods: [['paint', 'flat', 0.06], ['mpr', 'pct', 0.04]] },
         { name: '이야기 속 집', lv: 245, mods: [['hp', 'pct', 0.03], ['atk', 'pct', 0.02]] },
-        { name: '넘겨도 남는 장', lv: 252, mods: LINK },
+        { name: '넘겨도 남는 장', lv: 252, mods: [['cFin']] },
       ] },
     { name: '진 화룡점정', role: '단일 · 기린', desc: '더는 붓이 필요 없다. 그가 바라보면 그것이 그림이다.', fx: '#d8c86a',
       bonus: [['atk', 'pct', 0.07], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
@@ -156,7 +155,7 @@ export const tiers = {
       passives: [
         { name: '붓 없는 그림', lv: 240, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
         { name: '폭포 아래 바위', lv: 245, mods: [['paint', 'flat', 0.05], ['hp', 'pct', 0.02]] },
-        { name: '천 년 뒤의 획', lv: 252, mods: LINK },
+        { name: '천 년 뒤의 획', lv: 252, mods: [['cStrike']] },
       ] },
   ],
   bard: [
@@ -170,7 +169,7 @@ export const tiers = {
       passives: [
         { name: '천 개의 귀', lv: 240, mods: [['atk', 'pct', 0.03]] },
         { name: '함께 떨리는 숨', lv: 245, mods: [['song', 'flat', 0.02]] },
-        { name: '끝나지 않는 음반', lv: 252, mods: LINK },
+        { name: '끝나지 않는 음반', lv: 252, mods: [['cAfter']] },
       ] },
     { name: '진 녹턴', role: '연주 · 달빛 무대', desc: '잠든 세상의 머리맡에서 밤마다 노래한다. 아무도 기억하지 못해도.', fx: '#ffc0e0',
       bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.08], ['hp', 'pct', 0.06]],
@@ -182,7 +181,7 @@ export const tiers = {
       passives: [
         { name: '꿈결의 목소리', lv: 240, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
         { name: '새벽을 여는 새', lv: 245, mods: [['song', 'flat', 0.02], ['hp', 'pct', 0.02]] },
-        { name: '감기는 태엽', lv: 252, mods: LINK },
+        { name: '감기는 태엽', lv: 252, mods: [['cExec', 0.6]] },
       ] },
   ],
 };
@@ -238,31 +237,31 @@ export const glyphs = {
 
 export const icons = {
   '거인의 손바닥': ['#24304c', ['rays', '#6a84b0'], ['titanHand']], '성벽의 행진': ['#2c3a5c', ['speed', '#8aa0c8'], ['walls']], '하늘을 진 거인': ['#1c2c54', ['rays', '#9ae4ff'], ['atlas']],
-  '하늘빛 뼈대': ['#2c3c60', ['armor', '#9ac0e8', '#f0faff'], ['heart']], '되받아치는 산': ['#2c3448', ['rock'], ['shield']], '무너지지 않는 발걸음': ['#24304c', ['cycle', '#9ae4ff'], ['titanHand']],
+  '하늘빛 뼈대': ['#2c3c60', ['armor', '#9ac0e8', '#f0faff'], ['heart']], '되받아치는 산': ['#2c3448', ['rock'], ['shield']], '무너지지 않는 발걸음': ['#24304c', ['star', '#9ae4ff'], ['titanHand']],
   '검은 태양': ['#2c0808', ['ring', '#ff4a2a'], ['blackSun']], '천 자루 대검': ['#3a100c', ['rays', '#a8281c'], ['swordField']], '세상 가르기': ['#1c0608', ['worldCut']],
-  '끝을 부르는 팔': ['#3a100c', ['ring', '#ff4a3a'], ['swordField']], '식지 않는 잿더미': ['#2c1410', ['flame'], ['blackSun']], '마지막 전쟁': ['#3a0c0c', ['cycle', '#ff4a3a'], ['worldCut']],
+  '끝을 부르는 팔': ['#3a100c', ['ring', '#ff4a3a'], ['swordField']], '식지 않는 잿더미': ['#2c1410', ['flame'], ['blackSun']], '마지막 전쟁': ['#3a0c0c', ['waves', '#ff4a3a'], ['worldCut']],
   '초승달 낫': ['#1c1038', ['speed', '#c8b8f0'], ['moonScythe']], '나비 무덤': ['#241440', ['swirl', '#5a3aa0'], ['butterfly']], '개기일식': ['#120a24', ['rays', '#7a5ac8'], ['eclipse']],
-  '밤의 눈꺼풀': ['#1c1230', ['eclipse'], ['target', '#c8b8f0']], '나비의 걸음': ['#241440', ['butterfly'], ['boot', '#3a2c5c', '#c8b8ff']], '끝나지 않는 밤': ['#140c28', ['cycle', '#a88ae8'], ['eclipse']],
+  '밤의 눈꺼풀': ['#1c1230', ['eclipse'], ['target', '#c8b8f0']], '나비의 걸음': ['#241440', ['butterfly'], ['boot', '#3a2c5c', '#c8b8ff']], '끝나지 않는 밤': ['#140c28', ['slash', '#a88ae8'], ['eclipse']],
   '해 꿰기': ['#3a2410', ['speed', '#ffd88a'], ['sunArrow']], '빛살 꺾기': ['#1c2c48', ['prism']], '하늘 사냥꾼': ['#0c1438', ['rain', '#5a7ac8'], ['hunter']],
-  '해를 겨누는 눈': ['#3c2a14', ['rays', '#ffb02a'], ['eye2', '#ffe48a']], '빛으로 짠 옷': ['#2c3454', ['prism'], ['robe', '#e8f0ff', '#8ac8ff']], '다시 차는 달': ['#1c2448', ['cycle', '#ffd88a'], ['hunter']],
+  '해를 겨누는 눈': ['#3c2a14', ['rays', '#ffb02a'], ['eye2', '#ffe48a']], '빛으로 짠 옷': ['#2c3454', ['prism'], ['robe', '#e8f0ff', '#8ac8ff']], '다시 차는 달': ['#1c2448', ['waves', '#ffd88a'], ['hunter']],
   '화산 깨우기': ['#3a140c', ['flame', '#7a2410', '#b84a1c'], ['volcanoTop']], '천둥 창': ['#14284a', ['bolt'], ['boltSpear']], '검은 별': ['#140a28', ['ring', '#b06aff'], ['darkStar']],
-  '만물의 이름': ['#2c1c44', ['darkStar'], ['script']], '끝없는 들숨': ['#1c2850', ['swirl', '#8ab4ff'], ['drop', '#6a8af0', '#e0ecff']], '처음으로 돌아가는 불': ['#3a1c14', ['cycle', '#ffb04a'], ['volcanoTop']],
+  '만물의 이름': ['#2c1c44', ['darkStar'], ['script']], '끝없는 들숨': ['#1c2850', ['swirl', '#8ab4ff'], ['drop', '#6a8af0', '#e0ecff']], '처음으로 돌아가는 불': ['#3a1c14', ['halo', '#ffb04a'], ['volcanoTop']],
   '버섯 고리': ['#2c3a1c', ['ring', '#b8e07a'], ['mushrooms']], '혼령 떼': ['#14382c', ['wind', '#8affc0'], ['stampede']], '사슴왕의 숲': ['#103424', ['rays', '#7ae8b0'], ['stagKing']],
-  '태고의 숨': ['#1c4434', ['wind', '#c8ffe0'], ['stagKing']], '버섯 융단': ['#34401c', ['mushrooms'], ['shield', '#7ab85a', '#d8ffb0']], '돌아오는 혼': ['#14382c', ['cycle', '#8affc0'], ['stampede']],
+  '태고의 숨': ['#1c4434', ['wind', '#c8ffe0'], ['stagKing']], '버섯 융단': ['#34401c', ['mushrooms'], ['shield', '#7ab85a', '#d8ffb0']], '돌아오는 혼': ['#14382c', ['star', '#8affc0'], ['stampede']],
   '흰 신전': ['#4a4030', ['rays', '#fff0b8'], ['temple']], '천사의 윤무': ['#3c4a74', ['ring', '#ffe48a'], ['angels']], '열리는 새 하늘': ['#3a6ab0', ['newSky']],
-  '다 이룬 기도': ['#4a3c2c', ['halo'], ['temple']], '마르지 않는 은혜': ['#34508a', ['drop', '#8ac8ff', '#ffffff'], ['angels']], '새 하늘 새 땅': ['#3a5a94', ['cycle', '#ffe48a'], ['newSky']],
+  '다 이룬 기도': ['#4a3c2c', ['halo'], ['temple']], '마르지 않는 은혜': ['#34508a', ['drop', '#8ac8ff', '#ffffff'], ['angels']], '새 하늘 새 땅': ['#3a5a94', ['waves', '#ffe48a'], ['newSky']],
   '해의 전차': ['#5a2c10', ['speed', '#ffe48a'], ['chariot']], '햇살 창': ['#54340c', ['rays', '#ffb83a'], ['sunSpears']], '지평선의 해': ['#7a3414', ['risingSun']],
-  '황제의 창': ['#5a3410', ['crown', '#ffb83a'], ['sunSpears']], '한낮의 왕관': ['#6a3010', ['risingSun'], ['armor', '#ffd86a', '#ffffff']], '돌고 도는 바퀴': ['#5a2c10', ['cycle', '#ffb83a'], ['chariot']],
+  '황제의 창': ['#5a3410', ['crown', '#ffb83a'], ['sunSpears']], '한낮의 왕관': ['#6a3010', ['risingSun'], ['armor', '#ffd86a', '#ffffff']], '돌고 도는 바퀴': ['#5a2c10', ['rays', '#ffb83a'], ['chariot']],
   '범의 발톱': ['#4a2410', ['speed', '#ff9a4a'], ['claw']], '그림자 난타': ['#3c2014', ['rays', '#a85a2c'], ['manyFists']], '하늘 주먹': ['#3a2434', ['rays', '#ffb86a'], ['skyFist']],
-  '하나뿐인 주먹': ['#4a2c1c', ['ring', '#ffb86a'], ['skyFist']], '범의 심장': ['#4a2410', ['claw'], ['heart']], '이어지는 만 년': ['#3c2014', ['cycle', '#ffa05a'], ['manyFists']],
+  '하나뿐인 주먹': ['#4a2c1c', ['ring', '#ffb86a'], ['skyFist']], '범의 심장': ['#4a2410', ['claw'], ['heart']], '이어지는 만 년': ['#3c2014', ['star', '#ffa05a'], ['manyFists']],
   '학 날리기': ['#2c4a6a', ['wind', '#d8f0ff'], ['paperCrane']], '염주 잇기': ['#3c2c24', ['ring', '#ffd8a0'], ['beads']], '천 개의 손바닥': ['#4a3a24', ['rays', '#ffe0a0'], ['palm']],
-  '텅 빈 손': ['#4a4030', ['ring', '#ffe0a0'], ['palm']], '학의 나이': ['#34506a', ['paperCrane'], ['heart']], '다시 꿰는 구슬': ['#3c2c24', ['cycle', '#ffd8a0'], ['beads']],
+  '텅 빈 손': ['#4a4030', ['ring', '#ffe0a0'], ['palm']], '학의 나이': ['#34506a', ['paperCrane'], ['heart']], '다시 꿰는 구슬': ['#3c2c24', ['target', '#ffd8a0'], ['beads']],
   '물감 해일': ['#2c3a6a', ['paintWave']], '불꽃놀이 그림': ['#1c1c40', ['fireworks']], '튀어나온 그림책': ['#4a3458', ['rays', '#ffc8e0'], ['popBook']],
-  '모든 색의 어머니': ['#3a2c54', ['paintWave'], ['brush', '#ffffff']], '이야기 속 집': ['#4a3c34', ['popBook'], ['heart']], '넘겨도 남는 장': ['#443058', ['cycle', '#ffc8e0'], ['popBook']],
+  '모든 색의 어머니': ['#3a2c54', ['paintWave'], ['brush', '#ffffff']], '이야기 속 집': ['#4a3c34', ['popBook'], ['heart']], '넘겨도 남는 장': ['#443058', ['star', '#ffc8e0'], ['popBook']],
   '먹 폭포': ['#a8b4b0', ['waterfall']], '매화 가지': ['#c8c4b4', ['plum']], '기린 그리기': ['#b8b8a4', ['rays', '#e8d890'], ['kirin']],
-  '붓 없는 그림': ['#8a948c', ['splat', '#20202c'], ['plum']], '폭포 아래 바위': ['#5a6a68', ['waterfall'], ['rock']], '천 년 뒤의 획': ['#8a8c7c', ['cycle', '#ffd05a'], ['kirin']],
+  '붓 없는 그림': ['#8a948c', ['splat', '#20202c'], ['plum']], '폭포 아래 바위': ['#5a6a68', ['waterfall'], ['rock']], '천 년 뒤의 획': ['#8a8c7c', ['crack', '#3a2a24', '#ffd05a'], ['kirin']],
   '세상의 첫 음': ['#242c5c', ['waves', '#a8b8ff'], ['fork']], '현의 폭풍': ['#34203c', ['swirl', '#8a5a8a'], ['strings']], '커다란 축음기': ['#3c2424', ['rays', '#e8a83a'], ['gramophone']],
-  '천 개의 귀': ['#2c2c54', ['fork'], ['note', '#ffe48a']], '함께 떨리는 숨': ['#342450', ['waves', '#ffe48a'], ['strings']], '끝나지 않는 음반': ['#3c2424', ['cycle', '#ffe48a'], ['gramophone']],
+  '천 개의 귀': ['#2c2c54', ['fork'], ['note', '#ffe48a']], '함께 떨리는 숨': ['#342450', ['waves', '#ffe48a'], ['strings']], '끝나지 않는 음반': ['#3c2424', ['waves', '#ffe48a'], ['gramophone']],
   '꿈꾸는 오르골': ['#4a2c54', ['ring', '#ffc8e8'], ['musicBox']], '종달새 떼': ['#3a6a94', ['cloud'], ['larks']], '달빛 무대': ['#241c44', ['moonStage']],
-  '꿈결의 목소리': ['#3c2c5c', ['moonStage', '#5a3a7a'], ['note', '#ffe0f4']], '새벽을 여는 새': ['#4a5a8a', ['rays', '#ffd8b0'], ['larks']], '감기는 태엽': ['#4a2c54', ['cycle', '#ffc8e8'], ['musicBox']],
+  '꿈결의 목소리': ['#3c2c5c', ['moonStage', '#5a3a7a'], ['note', '#ffe0f4']], '새벽을 여는 새': ['#4a5a8a', ['rays', '#ffd8b0'], ['larks']], '감기는 태엽': ['#4a2c54', ['skull'], ['musicBox']],
 };

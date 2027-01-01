@@ -56,7 +56,7 @@ export default {
           passives: [
             { name: '지휘봉의 끝', lv: 80, mods: [['atk', 'pct', 0.03]] },
             { name: '모두의 후렴', lv: 85, mods: [['song', 'flat', 0.02]] },
-            { name: '이어지는 악장', lv: 92, mods: [['link', 'flat', 0.06]] },
+            { name: '이어지는 악장', lv: 92, mods: [['cCrew']] },
           ] },
         { name: '마에스트로', role: '연주 · 전설', desc: '노래한 싸움이 전설이 되고, 전설이 다시 싸움을 이끈다.', fx: '#ff8a3a',
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
@@ -68,7 +68,7 @@ export default {
           passives: [
             { name: '전설의 음색', lv: 120, mods: [['atk', 'pct', 0.03]] },
             { name: '만인의 합창', lv: 125, mods: [['song', 'flat', 0.02]] },
-            { name: '끝나지 않는 서사', lv: 132, mods: [['link', 'flat', 0.05]] },
+            { name: '끝나지 않는 서사', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
       { name: '현악사', role: '연주 · 회복', desc: '하프를 뜯어 상처를 아물게 하고 잔잔한 물결로 밀어낸다.', pal: { h: '#9ac8d8', c: '#dcecec', d: '#8ab8c0' }, fx: '#a0f0e8',
         rec: { int: 2, wis: 1, con: 1, dex: 1 }, grow: { hp: 0.82, mp: 1.65, cost: 0.055 },
@@ -93,7 +93,7 @@ export default {
           passives: [
             { name: '달의 음색', lv: 80, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
             { name: '밤을 새운 연습', lv: 85, mods: [['mpr', 'pct', 0.05], ['song', 'flat', 0.02]] },
-            { name: '차오르는 달', lv: 92, mods: [['link', 'flat', 0.06]] },
+            { name: '차오르는 달', lv: 92, mods: [['cCrewMp']] },
           ] },
         { name: '녹턴', role: '연주 · 별', desc: '별자리를 악보 삼아 하늘과 함께 노래한다.', fx: '#c8b8ff',
           bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.06], ['hp', 'pct', 0.06]],
@@ -105,7 +105,7 @@ export default {
           passives: [
             { name: '별자리 악보', lv: 120, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
             { name: '하늘의 공명', lv: 125, mods: [['song', 'flat', 0.02], ['hp', 'pct', 0.02]] },
-            { name: '돌아오는 후렴', lv: 132, mods: [['link', 'flat', 0.05]] },
+            { name: '돌아오는 후렴', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
     ],
   },
@@ -134,14 +134,14 @@ export default {
     '전장의 북소리': ['#5a1c1c', ['waves', AMBER], ['drum']], '질주의 행진곡': ['#5a2a14', ['speed', AMBER], ['notes', CREAM]], '위압의 선율': ['#421428', ['rage', WINE], ['note', ROSE]],
     '날 선 가락': ['#4a1c28', ['slash', ROSE], ['note', '#ffffff']], '군악의 박자': ['#4a2a1c', ['drum'], ['up', CREAM]], '행군의 다리': ['#3c2430', ['boot'], ['shield', WINE, ROSE]],
     '돌격 신호': ['#6a2a14', ['speed', CREAM], ['horn']], '천둥 합주': ['#3a2a4a', ['drum'], ['bolt']], '승리의 총주': ['#6a3a10', ['rays', CREAM], ['notes', AMBER, '#ffffff']],
-    '지휘봉의 끝': ['#4a2020', ['baton'], ['up', CREAM]], '모두의 후렴': ['#4a2a1c', ['cycle', AMBER], ['notes', CREAM]], '이어지는 악장': ['#4a1c28', ['cycle', ROSE], ['score']],
+    '지휘봉의 끝': ['#4a2020', ['baton'], ['up', CREAM]], '모두의 후렴': ['#4a2a1c', ['cycle', AMBER], ['notes', CREAM]], '이어지는 악장': ['#4a1c28', ['waves', ROSE], ['score']],
     '선봉의 나팔': ['#6a3010', ['arcs', CREAM], ['horn']], '만군의 행군': ['#4a2014', ['crack', '#5a4030', AMBER], ['drum']], '영웅 교향': ['#6a1c1c', ['rays', AMBER], ['lute', WINE, ROSE]],
     '전설의 음색': ['#5a3010', ['star'], ['note', '#ffffff']], '만인의 합창': ['#4a2a1c', ['dome', AMBER], ['notes', CREAM]], '끝나지 않는 서사': ['#5a2414', ['cycle', AMBER], ['score']],
     // 현악사, 달빛가객, 녹턴
     '은빛 물결': ['#1e4a5a', ['swirl', SEA], ['note', '#ffffff']], '생명의 노래': ['#1e4a34', ['plus'], ['note', CREAM]], '위안의 화음': ['#1c4450', ['harp'], ['drop', '#6ae0a0', '#ffffff']],
     '고요한 울림': ['#1e4452', ['bell'], ['waves', SEA]], '물빛 현': ['#1c3c5a', ['harp'], ['up', FOAM]], '잔잔한 숨결': ['#1e4a52', ['swirl', '#8ad8e8'], ['bell']],
     '달빛 가락': ['#1c2850', ['moon'], ['note', PALE]], '밤바다의 노래': ['#14284a', ['swirl', '#5a90e0'], ['moon']], '보름달 합창': ['#20305a', ['orb', '#e8ecff'], ['notes', '#7a94e0', MOON]],
-    '달의 음색': ['#20305a', ['moon'], ['up', PALE]], '밤을 새운 연습': ['#1c2444', ['moon'], ['score']], '차오르는 달': ['#1c2850', ['cycle', MOON], ['moon']],
+    '달의 음색': ['#20305a', ['moon'], ['up', PALE]], '밤을 새운 연습': ['#1c2444', ['moon'], ['score']], '차오르는 달': ['#1c2850', ['drop', '#4a8ae0', '#c8e4ff', -6, 4], ['moon']],
     '별똥 가락': ['#2a1e5a', ['arcs', STAR], ['star', '#ffe08a', '#ffffff']], '은하수의 노래': ['#1e1848', ['noteRain', '#a8c4ff', '#ffe08a']], '잠든 하늘의 합창': ['#241a52', ['dome', STAR], ['harp']],
     '별자리 악보': ['#241a52', ['staff5', '#8a80d8'], ['star', '#ffe08a', '#ffffff']], '하늘의 공명': ['#2a2060', ['rays', STAR], ['bell']], '돌아오는 후렴': ['#2a1e5a', ['cycle', STAR], ['note', CREAM]],
   },
