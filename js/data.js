@@ -703,7 +703,10 @@ export const monStat = (lv, at = lv) => ({
 export const LV_FAST = 50, LV_SLOW = 120;
 export const expNeed = (lv) => Math.round(19 * Math.pow(lv, 1.3) * Math.pow(Math.max(1, Math.min(lv, LV_SLOW) / LV_FAST), 5.4) * Math.max(1, lv / LV_SLOW));
 // 레벨 차이: 몬스터가 나보다 free레벨 넘게 높으면 1레벨마다 내가 주는 피해는 give씩 줄고(최소 min) 받는 피해는 take씩 는다. 단계만 앞서 나가는 것을 막는다
-export const LV_GAP = { free: 2, give: 0.04, take: 0.18, min: 0.2 };
+export const LV_GAP = { free: 2, give: 0.04, take: 0.02, min: 0.2 };
+// 사냥터 몬스터에게 맞는 피해의 배율. from레벨까지는 1배이고 to레벨부터 max배다. 장비가 갖춰질수록 너무 안 아파지는 것을 메운다. 탑, 던전, 레이드는 자기 배율(atk)로 맞추니 쓰지 않는다
+export const STING = { from: 20, to: 60, max: 2.5 };
+export const stingOf = (lv) => 1 + (STING.max - 1) * Math.min(1, Math.max(0, lv - STING.from) / (STING.to - STING.from));
 export const gapOf = (heroLv, monLv) => Math.max(0, monLv - heroLv - LV_GAP.free);
 
 // 능력치 다섯 가지. 레벨이 오를 때마다 POINTS_PER_LV만큼 받아 직접 찍는다.
