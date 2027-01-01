@@ -132,7 +132,7 @@ export function recommend(n) {
 /* ----- 스킬트리와 전직 ----- */
 let skillMap = {};   // 지금 직업으로 볼 수 있는 스킬 (id → 스킬)
 export const skillOf = (id) => skillMap[id];
-const rankOf = (id) => skillMap[id]?.rank || G.sk[id] || 0;   // 스킬 레벨. 각인 스킬은 각인석의 레벨
+export const rankOf = (id) => skillMap[id]?.rank || G.sk[id] || 0;   // 스킬 레벨. 각인 스킬은 각인석의 레벨
 export const mpOf = (s) => costAt(s, G.cls, G.lv, G.job, G.tier);   // 지금 이 스킬에 드는 마나
 const shieldOf = (f) => f.by ? stat(f.by) * f.pct : stat('hp') * f.pct * stat('heal');
 export const jobInfo = () => jobOf(G.cls, G.job, G.tier);
@@ -703,6 +703,7 @@ const nextLink = (id) => Object.values(skillMap).find(s => s.link && s.prev === 
 const comboOf = (s) => s?.link && G.combo?.find(c => c.id === s.prev);
 export const linked = (s) => !!comboOf(s);
 export const trails = (s) => !!s?.link && rankOf(s.id) > 0 && (G.bar.includes(s.prev) || trails(skillMap[s.prev]));   // 앞 스킬을 따라 저절로 나가는 연계 스킬인지. 칸에 없어도 된다
+export const used = () => Object.values(skillMap).filter(s => s.kind === 'a' && (G.bar.includes(s.id) || trails(s)));   // 지금 쓰고 있는 액티브: 칸에 있는 것과 저절로 이어지는 연계
 export const leads = (s) => { const n = s && nextLink(s.id); return !!n && !G.bar.includes(n.id) && trails(n) && (linked(n) || leads(n)); };   // 칸에 없는 다음 스킬이 지금 이어지는 중인지(칸을 빛나게 한다)
 export const opens = (s) => { const n = s && nextLink(s.id); return !!n && rankOf(n.id) > 0; };   // 쓰면 배운 연계 스킬이 이어지는 스킬인지
 // 자동 사냥에서 지금 쓸 액티브 순서. 연계 스킬은 순서가 맞을 때까지 아껴 두고, 연계에 쓸 마나를 남긴다
@@ -742,7 +743,7 @@ export function cast(id) {
     if (!t) return false; const d = dist(t, h);
     if (f.type === 'dash') { if (d > 6 || !clearLine(G.world, h.x, h.y, t.x, t.y)) return false; const k = Math.max(0, d - 0.8) / (d || 1); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col, look: 'dash', a: 0, d: 0.3 }); face(t); show(s.name, t, { col }); h.x += (t.x - h.x) * k; h.y += (t.y - h.y) * k; hurt(t, f.mul, f); }
     else if (d > reach) return false;
-    else if (f.type === 'hit') { for (let n = 0; n < (f.n || 1); n++) after(n * 0.09, () => { if (t.hp > 0) show(s.name, t, { col, n }); hurt(t, f.mul, f); }); }
+    else if (f.type === 'hit') { for (let n = 0; n < (f.n || 1); n++) after(n * 0.09, () => { if (t.hp > 0) show(s.name, t, { col, n, of: f.n || 1 }); hurt(t, f.mul, f); }); }
     else if (f.type === 'trap') G.traps.push({ who: cur, x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
     else if (f.type === 'proj') shoot({ x: h.x, y: h.y, t, col, look: s.name, spd: 14, hit: () => { show(s.name, t, { col }); hurt(t, f.mul, f); } });
     else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }

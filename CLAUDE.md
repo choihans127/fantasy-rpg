@@ -52,6 +52,7 @@
   부품(마법진, 불길, 얼음, 번개, 날개 …)은 `js/fine/kit.js`에 모아 두고 함께 쓴다. 넓은 결은 `field(e, key, …)`로 칠한다. key는 한 효과 안에서 겹치지 않게 짓고, 색 목록은 위쪽에 한 번만 만든다. `shot`과 `link`에서는 `field`를 쓸 수 없다.
   바닥 그림은 효과마다 따로 찍어 1초에 30번만 새로 그린다(`js/fx.js`의 `drawFx`). 효과가 많이 겹치거나 설정의 "가벼운 효과"를 켜면 덜 자주 그리고 흔적을 빨리 걷는다(`tickOf`, `fast`). 피해가 이어지는 동안 꼭 보여야 하는 것은 `last: 1`을 적으면 빨리 걷지 않는다.
   화면이 1초에 60번보다 빠르고 효과가 많으면 바닥 판과 앞쪽 판을 번갈아 한 프레임씩 찍고, 쉬는 판은 지난 그림을 화면이 움직인 만큼 밀어 쓴다(`fxFrame`, `again`). 효과를 찍는 것을 `js/render.js`에 더하면 `lowOn`, `highOn`일 때만 찍는다.
+  레이드처럼 효과가 아주 많으면(`load` 16 넘게) 네 프레임에 한 번씩 찍고, 쉬는 두 프레임에 바닥 그림을 나눠 새로 그린다. 입체 그림은 줄인 형식(`js/fine/reel.js`의 `pack`)으로 두고, 들어갈 때 네 명이 쓰는 스킬(`js/game.js`의 `used`, 저절로 이어지는 연계까지)을 모두 미리 그려 둔다. 못 받은 동안은 1초에 8장만 그린다.
 - 부드러움: 화면 주사율을 그대로 따라가고(갤럭시 S25 Ultra는 120), fps를 묶지 않는다. 한 프레임을 8.3ms 안에 끝낸다. 큰 효과는 `ctx`가 아니라 `js/dots.js`의 판(`low` 바닥, `high` 캐릭터 앞)에 찍는다. 효과의 붓은 `fillStyle`, `globalAlpha`, `fillRect`만 쓴다(판에는 이것과 그림을 통째로 옮기는 `stamp`, `paste`만 있다).
   안드로이드 크롬은 페이지의 `requestAnimationFrame`을 60번으로 묶으니(Chromium의 `ThrottleMainFrameTo60Hz`) 전투 화면은 `js/clock.js`의 `nextFrame`(워커의 박자)으로 돌리고, 캔버스는 `brush`로 넘겨받아 그린다. 전투 화면을 그리는 곳에서 `requestAnimationFrame`이나 `getContext`를 바로 쓰지 않는다. `?clock=page`와 `?clock=worker`로 견준다.
 - 그림 받기: 그림은 `js/store.js`의 `fill(im, src)`로 받는다. 주소의 `?v=`가 같으면 다시 받지 않으니(새 버전이 나와도) 그림을 바꾸면 꼭 `make.mjs`로 `js/sheets.js`를 다시 쓴다.

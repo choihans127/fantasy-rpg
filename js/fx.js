@@ -59,34 +59,36 @@ function sheetFor(f, part, rx) {
   return Object.assign(s, { f, part, tick: -1 });
 }
 // 터지는 순간만 1초에 60번. 한 화면에 효과가 많이 겹치면(레이드, 무리 사냥) 새로 그리는 횟수를 줄여 부드러움을 지킨다
-let load = 0, drawnNow = 0, frame = -1, light = false, turn = 0, gap = 0.02;
+let load = 0, drawnNow = 0, frame = -1, light = false, turn = 0, turns = 0, gap = 0.02;
 export const fxLight = (on) => { light = on; };   // 설정의 "가벼운 효과"
-// 매 프레임 처음에 부른다. 이번에 새로 찍을 판을 알려 준다: 0 둘 다, 1 바닥만, 2 앞쪽만. 화면이 1초에 60번보다 빠르고 효과가 많으면 두 판을 번갈아 찍는다(판마다 1초에 60번)
+// 매 프레임 처음에 부른다. 이번에 찍을 판을 알려 준다: 0 둘 다, 1 바닥만, 2 앞쪽만, 3과 4 판은 쉬고 다음에 옮길 바닥 그림만 새로 그린다(효과의 절반씩)
+// 화면이 1초에 60번보다 빠르고 효과가 많으면 두 판을 번갈아 찍고(판마다 1초에 60번), 레이드처럼 아주 많으면 네 프레임에 한 번씩 찍는다(1초에 30번). 쉬는 판은 지난 그림을 밀어 쓰니 캐릭터와 화면은 그대로 부드럽다
 export function fxFrame(t) {
   const d = t - frame; frame = t; if (!d) return 0; gap += ((d > 0 && d < 0.1 ? d : 0.02) - gap) * 0.2; load += (drawnNow - load) * 0.3; drawnNow = 0;
-  return turn = load > 10 && gap < 0.012 ? turn === 1 ? 2 : 1 : 0;
+  turns = gap < 0.012 ? load > 16 ? 4 : load > 10 ? 2 : 0 : load > 16 ? 2 : 0; return turn = turns ? turn % turns + 1 : 0;
 }
-const tickOf = (a) => { const r = light ? 14 : load < 8 ? 30 : load < 14 ? 24 : load < 22 ? 18 : 14; return a < 0.12 && load < 14 && !light ? Math.floor(a * 60) : 100 + Math.floor(a * (a > 0.7 ? r * 0.7 : r)); };
+const tickOf = (a) => { const r = light ? 14 : load < 8 ? 30 : load < 14 ? 24 : load < 22 ? 18 : load < 32 ? 14 : 11; return a < 0.12 && load < 14 && !light ? Math.floor(a * 60) : 100 + Math.floor(a * (a > 0.7 ? r * 0.7 : r)); };
 // part: 'dn' 바닥, 'up' 캐릭터 앞. ctx가 없으면 이번에는 찍지 않고 수만 센다
 export function drawFx(ctx, f, part, x, y, unit) {
   const L = LOOK[f.look] || LOOK.burst, draw = f.cast ? L[part === 'up' ? 'ready' : 'base'] : f.drop ? L[part === 'up' ? 'drop' : 'mark'] : L[part]; if (!draw) return;
   // 많이 겹치면(또는 "가벼운 효과"면) 터진 뒤의 흔적만 빨리 흐르게 한다. 빠르기는 효과가 처음 보일 때 정해 도중에 바뀌지 않는다
   let t = f.a; if (!L.last && !f.cast && !f.drop && t > 0.3) { t = 0.3 + (t - 0.3) * (f.fast ||= light ? 2.2 : load > 16 ? 1.6 : load > 10 ? 1.3 : 1); if (t >= f.d) return; }
-  drawnNow++; if (!ctx) return; const key = `${f.look} ${f.cast ? part === 'up' ? 'ready' : 'base' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, d: f.d, s: f.s || 1, q: f.q || 0, z: f.z || 9 };
+  drawnNow++; if (!ctx && !(turn > 2 && part === 'dn' && (f.q & 1) === (turn & 1))) return; const key = `${f.look} ${f.cast ? part === 'up' ? 'ready' : 'base' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, d: f.d, s: f.s || 1, q: f.q || 0, z: f.z || 9 };
   e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30 + (part === 'up') / 120);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
-  if (part === 'dn' && ctx.paste) {
-    const s = sheetFor(f, f.drop ? 'mark' : f.cast ? 'base' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
-    ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
+  if (part === 'dn' && (!ctx || ctx.paste)) {
+    const s = sheetFor(f, f.drop ? 'mark' : f.cast ? 'base' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick && (!ctx || turns < 4 || s.tick < 0)) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
+    if (!ctx) return; ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
   } else { g = ctx; safely(key, () => draw(e)); }
   ctx.globalAlpha = 1;
 }
+// 미리 그려 둔 것을 아직 못 받았으면 그 자리에서 그리되 1초에 8장만 그린다(filmed).
 // 캐릭터 사이에 서는 큰 덩어리(mid). 뒤에 있는 것은 가리고 앞에 있는 것은 가리지 않는다. 효과마다 판을 따로 두고 1초에 30번만 새로 찍어 옮긴다(바닥, 앞쪽과 한 프레임에 몰리지 않게 어긋난다). 덩어리가 둘이면 하나는 e.tick, 하나는 e.tick2에 새로 만들어 한 프레임의 일을 반으로 나눈다
 export const midOf = (f) => !f.cast && LOOK[f.look]?.mid && !(f.n && LOOK[f.look].once) && !(f.a >= f.d) ? LOOK[f.look].back || 1 : 0;   // 효과의 자리보다 얼마나 뒤에 서는지. 없으면 0
 const stands = [], SW = 384, SH = 208, SX = 192, SY = 145;
 export function drawMid(ctx, f, x, y, unit) {
   let s = stands.find(s => s.f === f); if (!s) { s = stands.find(s => over(s.f) || s.at < performance.now() - 500); if (!s) { s = { d: dots() }; s.d.resize(SW, SH, Q); stands.push(s); } s.f = f; s.tick = -1; }
-  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, tick = tickOf(at + 1 / 60), tick2 = tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y); return; }
-  s.tick = both; g = s.d; g.globalAlpha = 1; safely(`${f.look} mid`, () => L.mid({ x: SX, y: SY, k: f.a / f.d, a: f.a, d: f.d, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, s: f.s || 1, q: f.q || 0, drop: f.drop, m: f.memo ||= {}, tick, tick2 }));
+  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1), tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y); return; }
+  s.tick = both; g = s.d; g.globalAlpha = 1; safely(`${f.look} mid`, () => L.mid({ x: SX, y: SY, k: f.a / f.d, a: f.a, d: f.d, rx, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, s: f.s || 1, q: f.q || 0, drop: f.drop, m: f.memo ||= {}, tick, tick2 }));
   ctx.save(); ctx.translate(X, Y); s.d.flush(ctx); ctx.restore();
 }
 // 날아가는 것. look이 없으면 직업의 기본 공격
