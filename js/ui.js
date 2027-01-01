@@ -169,23 +169,26 @@ export function hud() {
   if (!$('menu').hidden) { if (held) dirty = true; else menu(); }
 }
 let xpLv = 0;
+// 매 프레임 부르는 것은 달라졌을 때만 적는다. 같은 값이라도 적으면 브라우저가 화면 배치를 다시 계산한다. 막대는 화면의 한 점보다 작은 차이를 세지 않는다
+const text = (e, v) => { if (e.textContent !== v) e.textContent = v; }, flag = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
+const size = (e, k, v, step = 0.25) => { v = Math.round(v / step) * step; if (e.at !== v) { e.at = v; e.style[k] = v + '%'; } };
+let chips = '';
 // 매 프레임 바뀌는 것
 export function frame() {
   const h = G.hero, mhp = stat('hp'), mmp = stat('mp');
-  $('hp').style.width = h.hp / mhp * 100 + '%'; $('mp').style.width = h.mp / mmp * 100 + '%';
-  $('hpt').textContent = `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield + h.ward > 0 ? ` +${Math.ceil(h.shield + h.ward)}` : ''}`; $('mpt').textContent = `${Math.floor(h.mp)}/${Math.round(mmp)}`;
+  size($('hp'), 'width', h.hp / mhp * 100); size($('mp'), 'width', h.mp / mmp * 100);
+  text($('hpt'), `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield + h.ward > 0 ? ` +${Math.ceil(h.shield + h.ward)}` : ''}`); text($('mpt'), `${Math.floor(h.mp)}/${Math.round(mmp)}`);
   const need = expNeed(G.lv), xt = `EXP ${(Math.floor(G.exp / need * 1000) / 10).toFixed(1)}%  ·  다음 레벨까지 ${num(Math.max(1, need - G.exp))}`;
-  $('xp').style.width = G.exp / need * 100 + '%';
-  if ($('xpt').textContent !== xt) $('xpt').textContent = xt;
+  size($('xp'), 'width', G.exp / need * 100, 0.05); text($('xpt'), xt);
   if (G.lv !== xpLv) { if (xpLv && G.lv > xpLv) { const x = $('xpBar'); x.classList.remove('up'); void x.offsetWidth; x.classList.add('up'); } xpLv = G.lv; }   // 레벨이 오르면 한 번 빛난다
-  if (G.boss) $('bosshp').style.width = Math.max(0, G.boss.hp / G.boss.max * 100) + '%';
+  if (G.boss) size($('bosshp'), 'width', Math.max(0, G.boss.hp / G.boss.max * 100), 0.1);
   trialFrame(); partyFrame();
-  const sec = (b, t) => { const e = b.querySelector('em'), v = t > 0 ? String(Math.ceil(t)) : ''; if (e.textContent !== v) e.textContent = v; };
+  const sec = (b, t) => text(b.querySelector('em'), t > 0 ? String(Math.ceil(t)) : '');
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
-  for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); b.classList.toggle('on', on > 0); b.querySelector('u').style.height = s && !on ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < mpOf(s)); b.classList.toggle('chain', linked(s) || leads(s)); }
+  for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); flag(b, 'on', on > 0); size(b.querySelector('u'), 'height', s && !on ? (G.cd[s.id] || 0) / s.cd * 100 : 0, 0.5); flag(b, 'nomp', !!s && h.mp < mpOf(s)); flag(b, 'chain', !!(linked(s) || leads(s))); }
   const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
-  for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr], v = t > 0 ? `남은 시간 ${clock(t)}` : ''; if (e.textContent !== v) e.textContent = v; }
-  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
+  if (!$('menu').hidden) for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr]; text(e, t > 0 ? `남은 시간 ${clock(t)}` : ''); }
+  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if (chips !== bf) $('buffs').innerHTML = chips = bf;
 }
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
 function shopRow(box, name, desc, label, can, fn) {

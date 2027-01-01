@@ -138,9 +138,13 @@ export function render(spec, o, base0 = null) {
 }
 // 몸만 그린 그림 a와 무기까지 그린 그림 b에서 달라진 도트만 남긴다
 export function diff(a, b) { const o = new Uint8ClampedArray(b.length); for (let i = 0; i < b.length; i += 4) if (b[i + 3] && (!a[i + 3] || a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2])) for (let j = 0; j < 4; j++) o[i + j] = b[i + j]; return o; }
+// PNG로 만든다. 색이 256가지를 넘지 않으면 색 목록과 번호로 적는다(보이는 것은 똑같고 파일이 3분의 1 넘게 작다)
 export function png(w, h, rgba) {
-  const raw = Buffer.alloc((w * 4 + 1) * h); for (let y = 0; y < h; y++) rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
+  const px = new Uint32Array(w * h), n = new Map(); for (let i = 0; i < px.length; i++) { const v = px[i] = rgba[i * 4 + 3] ? rgba.readUInt32BE(i * 4) : 0; n.set(v, (n.get(v) || 0) + 1); }
+  const cols = [...n].sort((a, b) => ((a[0] & 255) === 255) - ((b[0] & 255) === 255) || b[1] - a[1] || a[0] - b[0]).map(c => c[0]), small = cols.length <= 256, bits = small ? [1, 2, 4, 8].find(b => cols.length <= 1 << b) : 32, row = Math.ceil(w * bits / 8) + 1, raw = Buffer.alloc(row * h);
+  const at = new Map(cols.map((c, i) => [c, i])); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = px[y * w + x]; if (small) raw[y * row + 1 + (x * bits >> 3)] |= at.get(v) << 8 - bits - (x * bits & 7); else raw.writeUInt32BE(v, y * row + 1 + x * 4); }
   const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), o = Buffer.alloc(8 + b.length); o.writeUInt32BE(d.length); b.copy(o, 4); o.writeUInt32BE(zlib.crc32(b), 4 + b.length); return o; };
-  const hd = Buffer.alloc(13); hd.writeUInt32BE(w); hd.writeUInt32BE(h, 4); hd[8] = 8; hd[9] = 6;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+  const hd = Buffer.alloc(13); hd.writeUInt32BE(w); hd.writeUInt32BE(h, 4); hd[8] = small ? bits : 8; hd[9] = small ? 3 : 6;
+  const clear = cols.filter(c => (c & 255) < 255).length, list = small ? [chunk('PLTE', Buffer.from(cols.flatMap(c => [c >>> 24, c >>> 16 & 255, c >>> 8 & 255]))), ...(clear ? [chunk('tRNS', Buffer.from(cols.slice(0, clear).map(c => c & 255)))] : [])] : [];
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), ...list, chunk('IDAT', zlib.deflateSync(raw, { level: 9, memLevel: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }

@@ -20,6 +20,7 @@ import { nextFrame } from './clock.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
+import { paintAhead } from './world.js';
 
 const app = document.getElementById('app');
 initRender(document.getElementById('cv'), document.getElementById('tv'));
@@ -28,7 +29,7 @@ new ResizeObserver(fit).observe(app); fit();
 
 // 지금 싸우는 곳과 다음 지역의 그림을 받아 둔다. 탑과 던전에 있는 동안에는 돌아갈 사냥터의 그림도 남긴다
 let artAt = '';
-const art = (stage, R) => { const k = (R ? R.key + R.lv + (R.n || '') : '') + '/' + Math.floor((stage - 1) / 5); if (k === artAt) return; artAt = k; return R ? useArt(artOfRun(R), [...artOf(stage), ...(R.soon ? artOfRun({ ...R, boss: R.soon }) : [])]) : useArt(artOf(stage), artOf(stage + 5)); };
+const art = (stage, R) => { const k = (R ? R.key + R.lv + (R.n || '') : '') + '/' + Math.floor((stage - 1) / 5); if (k === artAt) return; artAt = k; if (!R) paintAhead(regionOf(stage + 5), Math.floor((stage - 1) / 5) + 2); return R ? useArt(artOfRun(R), [...artOf(stage), ...(R.soon ? artOfRun({ ...R, boss: R.soon }) : [])]) : useArt(artOf(stage), artOf(stage + 5)); };
 const keep = () => { save(G); saveCodex(); };
 let running = false, looping = false, last = 0, saveT = 0;
 function begin({ gift, runeNew, setNew, spiritNew, ...data }, away) {
@@ -95,5 +96,5 @@ initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.j
 
 initFps();
 const s = load();
-await Promise.all([loadSheets(), art(s?.stage || 1)]);
+await Promise.all([loadSheets(s), art(s?.stage || 1)]);
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000); else if (slots().some(Boolean)) choose(); else create(0);

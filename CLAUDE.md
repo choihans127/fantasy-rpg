@@ -36,6 +36,9 @@
   화면이 1초에 60번보다 빠르고 효과가 많으면 바닥 판과 앞쪽 판을 번갈아 한 프레임씩 찍고, 쉬는 판은 지난 그림을 화면이 움직인 만큼 밀어 쓴다(`fxFrame`, `again`). 효과를 찍는 것을 `js/render.js`에 더하면 `lowOn`, `highOn`일 때만 찍는다.
 - 부드러움: 화면 주사율을 그대로 따라가고(갤럭시 S25 Ultra는 120), fps를 묶지 않는다. 한 프레임을 8.3ms 안에 끝낸다. 큰 효과는 `ctx`가 아니라 `js/dots.js`의 판(`low` 바닥, `high` 캐릭터 앞)에 찍는다. 효과의 붓은 `fillStyle`, `globalAlpha`, `fillRect`만 쓴다(판에는 이것과 그림을 통째로 옮기는 `stamp`, `paste`만 있다).
   안드로이드 크롬은 페이지의 `requestAnimationFrame`을 60번으로 묶으니(Chromium의 `ThrottleMainFrameTo60Hz`) 전투 화면은 `js/clock.js`의 `nextFrame`(워커의 박자)으로 돌리고, 캔버스는 `brush`로 넘겨받아 그린다. 전투 화면을 그리는 곳에서 `requestAnimationFrame`이나 `getContext`를 바로 쓰지 않는다. `?clock=page`와 `?clock=worker`로 견준다.
+- 그림 받기: 그림은 `js/store.js`의 `fill(im, src)`로 받는다. 주소의 `?v=`가 같으면 다시 받지 않으니(새 버전이 나와도) 그림을 바꾸면 꼭 `make.mjs`로 `js/sheets.js`를 다시 쓴다.
+- 다음 지역의 바닥은 워커가 미리 칠한다(`js/world.js`의 `paintAhead`). `js/ground.js`와 `js/ramp.js`는 워커에서도 도니 `document`에 기대지 않는다.
+- 매 프레임 도는 화면 코드(`js/ui.js`의 `frame`)에서는 글자와 막대를 바로 적지 말고 달라졌을 때만 적는 `text`, `size`, `flag`를 쓴다.
 - 전투 화면의 버프: 이름은 두 글자, 남은 시간은 초만 보인다(`js/data.js`의 `BUFF_SHORT`). 버프가 되는 스킬이나 주문서를 더하면 여기에도 더한다.
 - 사냥터 밖의 전투(무한의 탑, 던전): `js/game.js`의 `enterRun(spec)`으로 들어가고 `G.run`에 상태를 둔다. `G.stage`는 건드리지 않으니, 싸우는 몬스터의 레벨은 `foeLv()`로 읽는다. 화면은 메뉴의 도전 탭(`js/trialui.js`)에 더한다. 탑의 수치는 `js/data.js`의 `TOWER`.
   직업이나 몬스터 수치를 바꾸면 `node tools/tower.mjs rune=1,5,2,6`으로 확인한다. 목표(14갈래 평균): 50레벨 25~40층, 80레벨 70~85층, 120레벨 120~140층. 90층부터는 `late`로 더 가파르게 세진다.

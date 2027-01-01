@@ -7,9 +7,28 @@ export const N = 36, TW = 32, TH = 16;
 export const iso = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
 const GRASS = 0, GRASS2 = 1, DIRT = 2, STONE = 3, WATER = 4, VOID = 9;   // VOID: 바닥이 없는 허공(region.disc)
 
-function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function rng(s) { const f = () => (s = (s * 16807) % 2147483647) / 2147483647; f.now = () => s; return f; }
 
-export function makeWorld(region, seed, blind) {   // blind: 화면에 보이지 않는 곳이라 바닥을 칠하지 않는다
+/* ----- 다음 지역의 바닥을 미리 칠하기 -----
+   바닥을 칠하는 데 수십 ms가 걸려서 지역이 바뀌는 순간 화면이 멈칫한다. 그래서 다음 지역의 바닥은 워커가 미리 칠해 두고, 지금 지역의 것도 남겨 던전에서 돌아올 때 쓴다.
+   같은 지역과 seed는 늘 같은 그림이다. 한 장이 11MB라 두 장까지만 둔다. 아직 없거나 워커가 안 되면 그 자리에서 칠한다 */
+const made = new Map(), nameOf = (region, seed) => region.name + seed;
+const put = (k, img) => { made.delete(k); made.set(k, img); for (const o of made.keys()) { if (made.size <= 2) break; made.delete(o); } };
+let painter = null, busy = '';
+export function paintAhead(region, seed) {
+  const k = nameOf(region, seed); if (made.has(k) || busy || typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined') return;
+  try {
+    if (!painter) {
+      const url = new URL('./ground.js', import.meta.url).href;   // 게임이 불러온 것과 같은 파일
+      const src = `import { paintGround } from ${JSON.stringify(url)}; onmessage = ({ data: [w, N, TW, TH, s] }) => { const c = paintGround(w, N, TW, TH, () => (s = (s * 16807) % 2147483647) / 2147483647), b = c.transferToImageBitmap(); postMessage(b, [b]); };`;
+      painter = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), { type: 'module' });
+      painter.onmessage = (e) => { if (busy) put(busy, e.data); busy = ''; }; painter.onerror = () => { painter = { postMessage() {} }; busy = ''; };
+    }
+    const w = makeWorld(region, seed, true); painter.postMessage([{ region, tiles: w.tiles, objs: w.objs }, N, TW, TH, w.dice]); busy = k;
+  } catch { busy = ''; }
+}
+
+export function makeWorld(region, seed, blind, keep) {   // blind: 화면에 보이지 않는 곳이라 바닥을 칠하지 않는다. keep: 사냥터라 다시 올 곳이니 칠한 바닥을 남긴다
   const r = rng(seed * 7919 + 13), G = 7, coarse = [];
   for (let i = 0; i <= G * G + G; i++) coarse.push(r());
   const noise = (x, y) => {
@@ -45,9 +64,9 @@ export function makeWorld(region, seed, blind) {   // blind: 화면에 보이지
   const dr = rng(seed * 31 + 7); for (const o of objs) if (o.v === undefined) o.v = o.k === 'tree' ? dr() * 3 | 0 : 3 + (dr() * 2 | 0);
   for (let i = 0; i < N * N; i++) if (tiles[i] < 2 && !solid[i] && dr() < 0.05) objs.push({ x: i % N + 0.2 + dr() * 0.6, y: (i / N | 0) + 0.2 + dr() * 0.6, k: 'deco', v: 5 + (dr() * 3 | 0) });
   const w = { region, art: 'map:' + (region.art ?? REGIONS.indexOf(region)), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
-  if (blind) return w;
+  w.dice = r.now(); if (blind) return w;
   w.tree = tree(region.leaf); w.rock = rock(region.stone);
-  w.img = paintGround(w, N, TW, TH, r);
+  const k = nameOf(region, seed); w.img = (keep && made.get(k)) || paintGround(w, N, TW, TH, r); if (keep) put(k, w.img);
   return w;
 }
 

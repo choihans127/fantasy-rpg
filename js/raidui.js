@@ -87,7 +87,7 @@ export function partyFrame() {
   const P = $('party'), A = $('bossAim'), D = $('dps'), foc = G.boss?.foc; P.hidden = D.hidden = !G.party; A.hidden = !G.party || !foc || !!foc.dead; if (!G.party) { shown = null; return; }
   if (shown !== G.party) { shown = G.party; dpsAt = 0; P.replaceChildren(...G.party.map((p, i) => { const b = el('button', ''); b.append(face(p), el('i', '', '<u></u>')); b.setAttribute('aria-label', `${nameOf(p)} 조작`); b.onclick = () => takeLead(i); return b; })); }
   if (!A.hidden) { const t = `노리는 캐릭터: ${aimName(team().findIndex(p => p.hero === foc))}`; if (A.textContent !== t) A.textContent = t; }
-  team().forEach((p, i) => { const b = P.children[i], h = p.hero; b.setAttribute('aria-pressed', p === G); b.classList.toggle('down', !!h.dead); b.querySelector('u').style.width = Math.max(0, h.hp / (h.max || 1) * 100) + '%'; });
+  team().forEach((p, i) => { const b = P.children[i], h = p.hero; const on = String(p === G), w = Math.round(Math.max(0, h.hp / (h.max || 1) * 100) * 2) / 2 + '%', u = b.querySelector('u'); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); if (b.classList.contains('down') !== !!h.dead) b.classList.toggle('down', !!h.dead); if (u.at !== w) u.style.width = u.at = w; });
   if (performance.now() >= dpsAt) { dpsAt = performance.now() + 500; D.innerHTML = byDmg(meter()).map(p => `<div${p.i === G.party.indexOf(G.lead) ? ' class="me"' : ''}><i style="width:${p.part * 100}%"></i><span>${p.name}</span><u>${p.aid ? '+' + aid(p.aid) : ''}</u><b>${num(p.dps)}</b><em>${pct(p.part)}</em></div>`).join(''); }
 }
 export function raidEvent(e) {
