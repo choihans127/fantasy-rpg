@@ -74,7 +74,7 @@ export default (B, K0) => {
     /* ----- 구원성신 ----- */
     '흰 신전': { d: 1.8, fall: 0.35, dive: 1, cast: 0.35, ready: e => gather(e, HOLY, 14, -16),
       mark: e => { circle({ ...e, a: e.k }, e.rx * 1.05, WARM.concat('#ffffff'), e.k * 1.1, 8, 1, 0); al(0.4 * e.k); disc(e.x, e.y, 34 * e.k, '#3a3a5a', 14 * e.k); al(1); },
-      drop: e => { const y = e.y + 6 - (1 - e.k) ** 0.8 * 100; for (let i = 0; i < 9; i++) bar(e.x + (i - 4) * 9, y - 60 - rnd(i) * 30, 1.4, 34, i % 2 ? '#fff6c8' : '#d8ecff'); temple(e, e.x, y, 0.95, 0); },
+      drop: e => { const y = e.y + 6 - (1 - e.k) ** 0.8 * 55; for (let i = 0; i < 9; i++) bar(e.x + (i - 4) * 9, y - 60 - rnd(i) * 30, 1.4, 34, i % 2 ? '#fff6c8' : '#d8ecff'); temple(e, e.x, y, 0.95, 0); },
       dn: e => { const t = e.a, gone = seg(t, 1.2, 1.8); scorch(e, e.rx, 0.35, SOOT, gone); circle({ ...e, a: t }, e.rx * 1.05, WARM.concat('#ffffff'), 1, 8, 0.8, gone); al(0.8 * (1 - gone)); for (let i = 0; i < 3; i++) { disc(e.x, e.y + 1, 40 - i * 3, i % 2 ? '#a4a4c0' : '#e4e6f4', 15 - i * 2.4); } al(1); flare(e, t / 0.24, HOLY, e.rx * 1.25); ring(e, e.rx * 1.3, t / 0.32, HOLY, 3.5); },
       up: e => { const t = e.a; temple(e, e.x, e.y + 6, 0.95, seg(t, 0.34, 0.56)); if (t < 0.45) for (let i = 0; i < 6; i++) { const a = -2.6 + i * 0.42; al((1 - t / 0.45) * 0.55); line(e.x + cos(a) * 20, e.y - 38 + sin(a) * 20, e.x + cos(a) * (64 + 20 * ease(t * 2)), e.y - 38 + sin(a) * (54 + 20 * ease(t * 2)), '#fff6c8', 5); } al(1); puffs(e, 12, e.rx * 1.2, 10, t / 0.5, CLOUD, 7); rubble(e, 10, ['#6a6a88', '#8a8aa8', '#a4a4c0', '#c4c6dc', '#e4e6f4', '#ffffff'], 130, 110, t, 0.9, 2); cross(e, 7, HOLY, e.rx, 40, t, 1.2); } },
     '천사의 윤무': { d: 0.9, dn: e => { const t = e.a; circle({ ...e, a: t + e.n * 0.3 }, e.rx * (0.7 + 0.06 * e.n), WARM.concat('#ffffff'), 1, 5, 1.5, seg(t, 0.4, 0.9)); ring(e, e.rx * 1.2, t / 0.32, HOLY, 2.5); },
@@ -139,7 +139,7 @@ export default (B, K0) => {
     /* ----- 태초의 지휘자 ----- */
     '세상의 첫 음': { d: 2, fall: 0.4, dive: 1, cast: 0.35, ready: e => gather(e, SOUND, 14, -16),
       mark: e => { for (let i = 0; i < 4; i++) { const k = (e.k * 1.5 + i / 4) % 1; al(1 - k); hoop(e.x, e.y, e.rx * k, e.rx * k / 2, 1, SOUND[3]); } al(1); },
-      drop: e => fork(e.x, e.y - (1 - e.k) ** 0.8 * 90, 0.95, 0, min(1, e.k * 4)),
+      drop: e => fork(e.x, e.y - (1 - e.k) ** 0.8 * 50, 0.95, 0, min(1, e.k * 4)),
       dn: e => { const t = e.a, gone = seg(t, 1.3, 2); pool(e, 'void', e.rx * 1.05, NIGHT, 0.8, gone, 3); al(1 - gone); for (let i = 0; i < 5; i++) { const r = e.rx * (0.22 + i * 0.19) + sin(t * 26 - i * 1.3) * 1.8; hoop(e.x, e.y, r, r / 2, i % 2 ? 0.8 : 1.6, SOUND[2 + i % 3]); } al(1); flare(e, t / 0.24, SOUND, e.rx * 1.25); for (let i = 0; i < 4; i++) sound(e, e.rx * 1.4, (t - i * 0.1) / 0.5, SOUND, 2.4, 16); },
       up: e => { const t = e.a; fork(e.x, e.y, 0.95, sin(t * 120) * 3.4 * (1 - seg(t, 0, 0.4)), 1 - seg(t, 0.34, 0.54)); for (let i = 0; i < 3; i++) { const k = seg(t, i * 0.07, 0.3 + i * 0.07); if (k > 0 && k < 1) { al(1 - k); hoop(e.x, e.y - 52, 12 + 46 * ease(k), 10 + 34 * ease(k), 2, SOUND[3 + i % 2]); } } al(1); pow(e.x, e.y - 3, 44, t / 0.22, SOUND, e.q, 16, 0.5); for (let i = 0; i < 9; i++) { const k = seg(t, i * 0.02, 0.9 + rnd(i) * 0.5), a = i * 2.4; if (k > 0 && k < 1) { al(1 - k); note(e.x + cos(a) * e.rx * 0.9 * ease(k), e.y - 18 - 34 * k + sin(a) * 14, 1.5, SOUND, i % 3 === 0); } } al(1); } },
     '현의 폭풍': { d: 0.85, dn: e => { const t = e.a; if (e.n % 3 === 0) pool({ ...e, q: e.q + e.n }, 'v', e.rx, NIGHT, 0.55, seg(t, 0.5, 0.85), 4); sound(e, e.rx * 1.2, t / 0.4, SOUND, 2, 12); },
@@ -152,7 +152,7 @@ export default (B, K0) => {
 
     /* ----- 꿈결의 가희 ----- */
     '꿈꾸는 오르골': { d: 1.8, fall: 0.35, dive: 1, cast: 0.35, ready: e => gather(e, DREAM, 14, -16),
-      mark: e => circle({ ...e, a: e.k }, e.rx, DREAM, e.k * 1.1, 5, 1, 0), drop: e => musicBox(e, e.x, e.y + 4 - (1 - e.k) ** 0.8 * 70, 0.95, 0.5, 0, 0),
+      mark: e => circle({ ...e, a: e.k }, e.rx, DREAM, e.k * 1.1, 5, 1, 0), drop: e => musicBox(e, e.x, e.y + 4 - (1 - e.k) ** 0.8 * 38, 0.95, 0.5, 0, 0),
       dn: e => { const t = e.a, gone = seg(t, 1.1, 1.8); pool(e, 'dream', e.rx * 1.02, DREAM, 0.6, gone, 5); circle({ ...e, a: t + 0.35 }, e.rx, DREAM, 1, 5, 1.4, gone); flare(e, t / 0.24, DREAM, e.rx * 1.25); ring(e, e.rx * 1.3, t / 0.34, DREAM, 3); },
       up: e => { const t = e.a; musicBox(e, e.x, e.y + 4, 0.95, 0.5 + 0.5 * ease(seg(t, 0, 0.14)), t, seg(t, 0.38, 0.58)); for (let i = 0; i < 14; i++) { const k = seg(t, 0.06 + i * 0.015, 0.8 + rnd(i) * 0.5), a = i * 2.4, r = e.rx * (0.25 + 0.7 * ease(k)); if (k > 0 && k < 1) { al(1 - k); const x = e.x + cos(a + k * 2) * r, y = e.y - 26 - 24 * k + sin(a + k * 2) * r * 0.45; i % 3 ? spark4(x, y, 4, DREAM[3]) : note(x, y, 1.3, DREAM); } } al(1); pow(e.x, e.y - 20, 46, t / 0.24, DREAM, e.q, 16); } },
     '종달새 떼': { d: 0.85, dn: e => { const t = e.a; if (e.n % 3 === 0) pool({ ...e, q: e.q + e.n }, 's', e.rx, SKYLIT, 0.35, seg(t, 0.45, 0.85), 6); ring(at(e, e.x + (rnd(e.n) - 0.5) * 50, e.y + (rnd(e.n + 9) - 0.5) * 22), 26, (t - 0.1) / 0.3, SKYLIT, 2); },

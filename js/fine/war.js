@@ -97,5 +97,5 @@ export default (B, K, { plunge, solid, geyser, limb, block, pick, orb, lathe, sw
     for (let i = 0; i < 40; i++) { const p = rnd(i) * 2 - 1, T = t - 0.02 - abs(p) * 0.1, m = i % 2 ? 1 : -1, z = (120 + 140 * rnd(i * 3)) * T - 230 * T * T; if (T > 0 && z > 0) S.ball(p * L + (rnd(i * 5) - 0.5) * 60 * T, line(p) + m * 90 * T * (0.4 + rnd(i * 7)), z, 2 + 4 * rnd(i * 9), i % 3 ? 46 : 5, i % 3 ? 44 : 3); }
     puff(S, t, 0, 54, e.rx * 0.5, e.rx * 1.22, 18, 7, [47, 45], 2, 0.6); }, 0.08);
   const one = (draw, from, to) => ({ parts: { a: { c: WAR, from: () => from, to: () => to, draw } } });
-  return { citadel: one(citadel, 0, 1.62), fortress: one(fortress, 0, 1.9), sky: plunge(one(sky, 0, 2.1), 100, 1), gate: one(gate, 0, 2), titan: one(titan, 0, 2.1), doom: one(doom, 0, 1.45), field: plunge(one(field, 0, 1.9), 100, 1, 0.6), maw: one(maw, 0, 1.4), heart: one(heart, 0, 1.35), cleave: plunge(one(cleave, 0, 2.05), 60, 1, 0.8) };
+  return { citadel: one(citadel, 0, 1.62), fortress: one(fortress, 0, 1.9), sky: plunge(one(sky, 0, 2.1), 45, 1), gate: one(gate, 0, 2), titan: one(titan, 0, 2.1), doom: one(doom, 0, 1.45), field: plunge(one(field, 0, 1.9), 45, 1, 0.5), maw: one(maw, 0, 1.4), heart: one(heart, 0, 1.35), cleave: plunge(one(cleave, 0, 2.05), 60, 1, 0.8) };
 };
