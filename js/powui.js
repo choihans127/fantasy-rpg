@@ -5,6 +5,7 @@ import { powOpen, powHas, setPow, offPow, mergeCost } from './pow.js';
 import { powIcon } from './icons.js';
 import { openCraft } from './craftui.js';
 import { save } from './save.js';
+import { morph } from './morph.js';
 
 const num = (n) => Math.round(n).toLocaleString();
 const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];   // 등급마다 그림 바탕색(gearui.js와 같다)
@@ -33,14 +34,14 @@ export function powWin(box, back, close) {
   card.innerHTML = `<div class="powHead">${powPic(id, g)}<div>${powHtml(sel)}<small>${free}개 있음${on.some(p => p && p[0] === id && p[1] === g) ? ' · 1개 끼움' : ''}</small></div></div><small>${say(powText(id, g))}</small>`;
   POW.at.forEach((lv, i) => {
     const p = on[i], me = p && p[0] === id && p[1] === g;
-    row.append(!powOpen(i) ? btn(`${i + 1}번 · Lv.${lv}`) : me ? btn(`${i + 1}번에서 빼기`, () => { offPow(i); save(G); draw(); }) : btn(`${i + 1}번에 끼우기`, free ? () => { const was = might(); setPow(i, id, g); save(G); const d = might() - was; note = d ? `전투력 ${d > 0 ? '▲' : '▼'} ${num(Math.abs(d))}` : ''; draw(); } : null, 'main'));
+    row.append(!powOpen(i) ? btn(`${i + 1}번 · Lv.${lv}`) : me ? btn(`${i + 1}번에서 빼기`, () => { offPow(i); save(G); draw(); }) : btn(`${i + 1}번에 끼우기`, free ? () => { const was = might(); setPow(i, id, g); save(G); const d = might() - was; note = d ? `전투력 ${d > 0 ? '▲' : '▼'} ${num(Math.abs(d))}` : ''; noteT = Date.now() + 3000; draw(); } : null, 'main'));
   });
   card.append(row, el('div', 'powOn', on.map((p, i) => `<small>${i + 1}번 ${p ? powHtml(p) : powOpen(i) ? '빈자리' : `레벨 ${POW.at[i]}에 열림`}</small>`).join('')));
   if (g > 0) {
     card.append(btn(`합쳐서 만들기${mergeCost(id, g) ? ' (재료 있음)' : ''}`, () => openCraft('PowUp', [id, g])));
   }
-  card.append(el('small', 'powNote', note || `공격이 맞을 때 ${POW.chance * 100}% 확률로 터집니다(${POW.gap}초에 한 번까지). 같은 종류는 하나만 끼웁니다.`)); note = '';
+  card.append(el('small', 'powNote', Date.now() < noteT && note || `공격이 맞을 때 ${POW.chance * 100}% 확률로 터집니다(${POW.gap}초에 한 번까지). 같은 종류는 하나만 끼웁니다.`));
   const foot = el('div', 'gb'); foot.append(btn('오른손 칸 보기', back), btn('닫기', close));
-  wrap.append(grid, card); box.replaceChildren(wrap, foot);
+  wrap.append(grid, card); morph(box, [wrap, foot]);   // 사냥 중에 몬스터를 잡을 때마다 불린다
 }
-let note = '';
+let note = '', noteT = 0;   // 끼운 뒤 3초 동안 안내 글 자리에 보이는 전투력 변화
