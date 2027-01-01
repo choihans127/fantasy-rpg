@@ -137,5 +137,28 @@ export default (B, K) => {
   // 결이 큰 독안개. 덩어리가 천천히 흐르고 가장자리가 옅게 풀린다
   const haze = (e, key, x, y, w, h, c, o) => { if (o > 0) field(e, key, x, y, -w, -h, w, h, c, (u, v) => { const p = (u / w) ** 2 + (v / h) ** 2; if (p > 1) return 0; const n = nz(u * 0.8 + e.a * 9 + e.q * 7, v * 1.6 + e.a * 5), m = nz(u * 1.9 - e.a * 13 + 40, v * 3.4 + 20); return (1 - p) * 0.6 + n * 0.75 + (m - 0.5) * 0.35 - 0.22 - (1 - o) * 1.1; }, 1.5); };
 
+  // ── 각인의 꾸밈: 모든 각인 스킬이 함께 입어 일반 스킬보다 화려하다 ──
+  // 둘레에 글자가 빛나는 각인석이 솟고, 금빛 겹마법진이 깔리고, 첫 순간 하늘에 그 돌만의 문양이 뜬다. 가운데는 비워 몬스터를 가리지 않는다
+  const TINT = { '산맥 가르기': AMBERS, '강철 회오리': STEEL, '대지의 포효': AMBERS, '돌 심장': AMBERS, '밤하늘 표창': SOUL, '심장 겨누기': DAWN, '거미줄 올가미': VIOLET, '독안개 장막': TOXIC, '혜성 소나기': LAVA, '공허의 창': VOID, '멈춘 시간': FROST, '마력 폭주': VIOLET, '빛의 창비': HOLY, '단죄의 말뚝': HOLY, '맹세의 종': AMBERS, '생명의 샘': LIFE,
+    '천 겹 주먹': LAVA, '용틀임 차기': TEAL, '기혈 폭발': LAVA, '산 같은 몸': AMBERS, '먹비': VIOLET, '혼을 담은 한 점': SEAL, '두루마리 감옥': SEAL, '열두 폭 병풍': HOLY, '폭풍 서곡': TUNE, '유리를 깨는 고음': GLASS, '깊은 밤의 자장가': SOUL, '앙코르': HOLY };
+  // 돌의 문양. 이름에서 정해지는 좌우대칭 무늬라 돌마다 다르다
+  const ABOVE = ['맹세의 종', '단죄의 말뚝', '깊은 밤의 자장가', '혼을 담은 한 점'];   // 머리 위에 큰 것이 뜨는 스킬은 문양을 그 뒤에 크게 비춘다
+  const markOf = (q) => { const P = []; for (let y = 0; y < 9; y++) for (let x = 0; x < 5; x++) if (abs(y - 4) + x < 6 && (!x && y % 2 === 0 || rnd(q * 3.7 + y * 5 + x) < 0.46)) for (const s of x ? [-1, 1] : [1]) P.push([s * x, y - 4]); return P; };
+  const emblem = (x, y, r, a, c, M, o) => { if (o <= 0 || r < 2) return; const N = c.length, k = r / 15; al(o); hoop(x, y, r, r, 2.2, INK); hoop(x, y, r, r, 1.2, HOLY[4]); hoop(x, y, r * 0.8, r * 0.8, 0.5, c[N - 2], a, a + 5.2, 4);
+    for (const d of [0, TAU / 8]) for (let i = 0; i < 4; i++) { const b = a + d + i * TAU / 4, g = b + TAU / 4; line(x + cos(b) * r, y + sin(b) * r, x + cos(g) * r, y + sin(g) * r, c[N - 3], 0.5); disc(x + cos(b) * r, y + sin(b) * r, 1.3, c[N - 2]); }
+    for (const [u, v] of M) bar(x + u * 2 * k - k - 0.5, y + v * 2 * k - k - 0.5, 2 * k + 1, 2 * k + 1, INK); for (const [u, v] of M) bar(x + u * 2 * k - k, y + v * 2 * k - k, 2 * k, 2 * k, v < 0 ? c[N - 1] : c[N - 2]); al(1); };
+  const pillar = (x, y, h, k, c, q, lit) => { const n = round(h * k * 2), N = c.length; if (n < 2) return; disc(x, y, 4.4, INK, 1.8); for (let j = 0; j <= n; j++) { const t = j / (h * 2), w = t > 0.84 ? 2.9 * (1 - t) / 0.16 : 2.9 - t * 0.5, Y = y - j / 2; bar(x - w - 0.5, Y, w * 2 + 1, 0.5, INK); if (w > 0.4) { bar(x - w, Y, w * 2, 0.5, STONE[2]); bar(x - w, Y, w * 0.7, 0.5, STONE[4]); bar(x + w - 0.5, Y, 0.5, 0.5, c[N - 3]); } }
+    if (k > 0.8) for (let i = 0; i < 3; i++) glyph(x + 0.3, y - 4 - i * 3.6, q + i * 7, lit > 0.5 ? '#ffffff' : c[N - 2]); al(0.75 * lit); line(x, y - h * k, x, y - h * k - 22 * lit, c[N - 2], 1); al(1); star(x, y - h * k - 1, 2 + 3 * lit, c[N - 2]); };
+  for (const name in TINT) { const L = look[name], c = TINT[name], q = [...name].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) % 997, 7), M = markOf(q), { ready, dn, up } = L, short = L.d < 1, back = ABOVE.includes(name);
+    const size = (e) => max(34, e.rx * 1.1), n = (R) => R > 45 ? 8 : 6, hold = short ? 0.3 : 0.62, T = (e) => e.a + e.n * (name === '천 겹 주먹' ? 0.1 : 0.3);   // 여러 번 때리는 것은 때릴 때마다 이어져 보인다
+    L.cast ||= 0.3; L.ready = (e) => { ready ? ready(e) : gather(e, c, 13, -13, 21); emblem(e.x, e.y - 46, 11 * ease(seg(e.k, 0, 0.6)), e.a * 5, c, M, 1 - seg(e.k, 0.85, 1)); };
+    L.dn = (e) => { const t = e.a, R = size(e), w = 1 - seg(t, hold, hold + 0.28), o = w * (e.n ? 1 : seg(t, 0, 0.1)), m = n(R), a = T(e) * 0.9;
+      if (o > 0) { const N = c.length, P = (i, r) => [e.x + cos(i / m * TAU + 0.35) * r, e.y + sin(i / m * TAU + 0.35) * r / 2]; al(o * 0.9); hoop(e.x, e.y, R * 1.06, R * 0.53, 1.5, HOLY[3]); hoop(e.x, e.y, R * 1.06, R * 0.53 - 0.5, 0.5, HOLY[5]); hoop(e.x, e.y, R * 0.93, R * 0.465, 0.5, c[N - 3], a, a + 5.6, 4); for (let i = 0; i < m; i++) { line(...P(i, R), ...P(i + 2, R), c[N - 3], 1); line(...P(i, R), ...P(i + 2, R), c[N - 2], 0.5); } const g = round(R / 3); for (let i = 0; i < g; i++) { const b = i / g * TAU + a; glyph(e.x + cos(b) * R, e.y + sin(b) * R / 2, i + q, i % 2 ? HOLY[5] : c[N - 1]); } al(1); }
+      dn?.(e); if (!e.n) { ring(e, R * 1.25, t / 0.36, HOLY, 2.5); ring(e, R * 1.25, (t - 0.1) / 0.36, c, 1.5); } };
+    L.up = (e) => { const t = e.a, R = size(e), m = n(R), k = (e.n ? 1 : ease(seg(t, 0, 0.1))) * (1 - seg(t, hold, hold + 0.2) ** 2), lit = max(0, 1 - t / 0.34), S = (front) => { if (k > 0) for (let i = 0; i < m; i++) { const b = i / m * TAU + 0.35; if (sin(b) > 0 === front) pillar(e.x + cos(b) * R, e.y + sin(b) * R / 2, 15, k, c, q + i, lit); } };
+      const sign = () => { const o = 1 - seg(t, 0.3, 0.52), y = e.y - 64, z = back ? 1.6 : 1; if (e.n || o <= 0) return; al(o * 0.8); for (let i = 0; i < 12; i++) { const b = i / 12 * TAU + t * 1.5, r = 20 * z + (i % 2 ? 12 : 5) * ease(seg(t, 0, 0.2)); line(e.x + cos(b) * 18 * z, y + sin(b) * 18 * z, e.x + cos(b) * r, y + sin(b) * r, i % 2 ? HOLY[5] : c[c.length - 2], i % 2 ? 1 : 0.5); } emblem(e.x, y, 15 * z * (1.35 - 0.35 * ease(seg(t, 0, 0.1))), t * 3, c, M, o); };
+      S(false); if (back) sign(); up(e); S(true); if (!back) sign(); if (e.n) return;
+      sparks(e, 16, HOLY, R * 4.6, t, 0.42, { up: 50 }); embers(e, 16, c, R, 44, t - 0.05, L.d * 0.9); };
+  }
   return { look };
 };
