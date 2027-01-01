@@ -124,6 +124,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/ask.js` | 되돌릴 수 없는 일을 하기 전에 묻는 창 |
 | `js/save.js` | 저장(버전 번호 포함)과 캐릭터 칸. 첫 칸은 `fantasy-rpg-save`, 나머지는 뒤에 `-2`부터 `-10`까지 붙는다 |
 | `js/backup.js` | 저장 데이터를 파일로 내보내고 불러오기(검사, 옛 형식 확인, 실패하면 되돌리기) |
+| `js/morph.js` | 창을 다시 그릴 때 달라진 곳만 고치기(깜박임 막기) |
 | `js/refit.js` | 설치한 앱으로 돌아왔을 때 위쪽에 남는 흰 줄 없애기 |
 | `js/update.js` | 새 버전 확인과 새로고침. 다른 모듈을 불러오지 않는다 |
 | `tools/balance.mjs` | 밸런스 점검표 (`node tools/balance.mjs`) |

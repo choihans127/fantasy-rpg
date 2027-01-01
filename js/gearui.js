@@ -2,7 +2,7 @@
 import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, enhance, enhCost, canEnhance } from './game.js';
 import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, RAID, modText } from './data.js';
 import { portraitOf, lookKey } from './sprites.js';
-import { fitCards } from './fitui.js';
+import { fitCards, fitsKey } from './fitui.js';
 import { power, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
 import { ask } from './ask.js';
 import { save } from './save.js';
@@ -10,6 +10,7 @@ import { gearIcon } from './icons.js';
 import { raid, raise, canRaise, melt, meltOf } from './raid.js';
 import { toast } from './ui.js';
 import { powBox, powWin, powTag } from './powui.js';
+import { morph } from './morph.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
@@ -83,7 +84,7 @@ function cell(it, now) {
 }
 /* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
 let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기 / { fit } 의상 / { pow } 권능석
-function openWin(w) { win = w; winAt = Date.now(); drawWin(); }
+function openWin(w) { win = w; winAt = Date.now(); drawWin(); $('gWinIn').firstChild.scrollTop = 0; }
 export const openPow = () => { sel = 'weapon'; openWin({ pow: true }); };
 export function closeWin() { win = null; $('gWin').hidden = true; }
 const btn = (text, fn, cls = '') => { const b = document.createElement('button'); b.textContent = text; b.className = cls; b.disabled = !fn; b.onclick = fn; return b; };
@@ -106,9 +107,10 @@ function drawWin() {
     }
     foot.append(btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
   }
-  foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(cols, foot);
+  foot.append(btn('닫기', closeWin)); morph($('gWinIn'), [cols, foot]);
 }
-function drawFits() { const foot = document.createElement('div'); foot.className = 'gb'; foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(...fitCards(), foot); }
+let fitsOf = '';   // 지금 그려져 있는 의상 창. 사냥 중에 바뀐 것이 없으면 다시 그리지 않는다
+function drawFits() { const key = fitsKey(); if (key === fitsOf && $('gWinIn').querySelector('.robes')) return; fitsOf = key; const foot = document.createElement('div'); foot.className = 'gb'; foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(...fitCards(), foot); }
 /* ----- 약한 장비 한꺼번에 팔기: 어느 등급까지 팔지 고르고, 그 선택은 기기에 기억한다 ----- */
 const UPTO = 'fantasy-rpg-sell', TOP = MYTHIC - 1;
 let upTo = 2; try { const v = JSON.parse(localStorage.getItem(UPTO)); if (Number.isInteger(v) && v >= 0 && v <= TOP) upTo = v; } catch { /* 저장 불가 환경 */ }
@@ -125,7 +127,7 @@ function drawBulk() {
   const go = () => { sellAll(l); save(G); closeWin(); };
   const rare = () => ask(`장비 ${l.length}개를 팔까요?`, `${GRADES.map((r, g) => [r.name, l.filter(it => it.g === g).length]).filter(x => x[1]).map(([n, c]) => `${n} ${c}개`).join(', ')}\n${num(gold(l))} G를 받습니다. 되돌릴 수 없습니다.`, '모두 팔기', go, true);
   foot.append(btn(l.length ? `${l.length}개 팔기 (${num(gold(l))} G)` : '팔 장비가 없습니다', l.length ? () => (l.some(it => it.g > SURE) ? rare() : go()) : null, 'main'), btn('닫기', closeWin));
-  $('gWinIn').replaceChildren(box, foot);
+  morph($('gWinIn'), [box, foot]);
 }
 function enhBox() {
   const n = G.enh[sel], cap = ENH.cap(G.lv), full = n >= cap, pc = (v) => Math.round(v * ENH.per * 100) + '%', e = document.createElement('div'); e.className = 'enh';
@@ -135,11 +137,11 @@ function enhBox() {
 export function gearPane() {
   for (const b of $('gOnly').children) b.setAttribute('aria-pressed', !b.dataset.s === all);
   const slot = PLACES.find(p => p.id === sel).slot, only = all ? '' : slot;
-  $('worn').replaceChildren(drawBody(), ...PLACES.map(tile));
+  morph($('worn'), [drawBody(), ...PLACES.map(tile)]);
   $('gOnly').children[1].textContent = `${SLOT[slot]}만`;
   $('invLabel').textContent = `가방 ${G.inv.length}/${GEAR.bagMax}`;
   const now = might(), list = G.inv.filter(it => !only || it.slot === only).sort((a, b) => b.g - a.g || power(b) - power(a)), blank = () => { const d = document.createElement('div'); d.className = 'cell'; return d; };
-  $('inv').replaceChildren(...list.map(it => cell(it, now)), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank));
+  morph($('inv'), [...list.map(it => cell(it, now)), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank)]);
   drawWin();
   $('sellWeak').disabled = !weakItems(TOP).length;
 }
