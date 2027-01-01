@@ -2,14 +2,11 @@
 import stonekit from './stonekit.js';
 export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent, splash }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, seg, nz, dive } = K, PI = Math.PI;
-  const { C, ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, scene, spot, eat, rain, rite, slabs, boom, hoop, shock, flames, shield, bird, hand, one, many } = stonekit(B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent });
+  const { C, ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, scene, spot, eat, rain, rite, slabs, boom, hoop, shock, flames, shield, bird, hand, one, many, at3, bloom } = stonekit(B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent });
   const GAP = 0.3;   // 여러 번 맞는 스킬의 간격(초). js/runes.js의 gap과 같다
 
-  const at3 = (x, y, z) => [x, y, max(0, z), 0, 0];
   // 세운 깃털 하나. (x, y, z)에서 a쪽으로 L, 반너비 w
   const feather = (S, x, y, z, a, L, w, c, q = 0) => { const X = cos(a), Z = sin(a), p = (f, s, o = 0) => at3(x + X * f * L - Z * s * w, y + o, z + Z * f * L + X * s * w), t = (a, b, d, k) => S.tri(a, b, d, () => k), P = [[0, 0.3], [0.3, 1], [0.72, 1], [0.9, 0.62], [1, 0]]; for (let i = 0; i < 4; i++) { const [f, s] = P[i], [g, r] = P[i + 1]; for (const m of [-1, 1]) { t(p(f, 0, 1), p(f, s * m), p(g, 0, 1), m > 0 === X > 0 ? c[4 - q] : c[3 - q]); t(p(f, s * m), p(g, 0, 1), p(g, r * m), m > 0 === X > 0 ? c[4 - q] : c[2 - q]); } } for (const m of [-1, 1]) t(p(0, 0.16 * m, 2), p(0, -0.16 * m, 2), p(0.86, 0, 2), c[5]); };
-  // 접시처럼 누운 꽃 한 송이. o 핀 정도
-  const bloom = (S, x, y, z, r, o, c, eye, n = 8, q = 0) => { for (const L of [0, 1]) for (let j = 0; j < n; j++) petal3(S, x, y, j / n * TAU + L * PI / n + q, v => [r * (L ? 0.72 : 1) * v * (0.3 + 0.7 * o), z + r * (L * 0.1 + (1.1 - 0.95 * o) * v * v)], v => r * 0.3 * sin(min(1, v * 0.8 + 0.16) * PI) ** 0.7, (u, v) => v < 0.3 ? c[1 + L] : pick(c, 0.36 + L * 0.2 + v * 0.3 - u * 0.12), 2, 5); S.ball(x, y + 1, z + r * 0.16, r * 0.27, eye[4], eye[2]); };
 
   /* ===== 마법사 ===== */
   /* ----- 혜성 소나기: 불꼬리를 끄는 혜성이 잇달아 떨어져 구덩이를 만든다 ----- */
