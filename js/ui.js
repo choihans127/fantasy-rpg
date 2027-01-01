@@ -203,10 +203,11 @@ export function frame() {
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); flag(b, 'on', on > 0); size(b.querySelector('u'), 'height', s && !on ? (G.cd[s.id] || 0) / s.cd * 100 : 0, 0.5); flag(b, 'nomp', !!s && h.mp < mpOf(s)); flag(b, 'chain', !!(linked(s) || leads(s))); }
   const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
-  if (!$('menu').hidden) for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr]; text(e, t > 0 ? `남은 시간 ${clock(t)}` : ''); }
-  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + backChip() + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if (chips !== bf) $('buffs').innerHTML = chips = bf;
+  if (!$('menu').hidden) for (const e of document.querySelectorAll('#shopU [data-scr]')) text(e, scrLeft(e.dataset.scr));
+  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + backChip() + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if (chips !== bf) { chips = bf; morph($('buffs'), [...el('div', '', bf).childNodes]); }
 }
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
+const scrLeft = (k) => G.scr[k] > 0 ? `남은 시간 ${clock(G.scr[k])}` : '';   // 창을 그릴 때도 적어 둔다. 비워 두면 다음 프레임에 채울 때까지 깜박인다
 function shopRow(box, name, desc, label, can, fn) {
   const d = document.createElement('div'), b = document.createElement('button'); d.className = 'shop';
   d.innerHTML = `<span>${name}</span><small>${desc}</small>`; b.textContent = label; b.disabled = !can; b.onclick = fn; d.append(b); box.append(d);
@@ -223,7 +224,7 @@ function shop() {
   morph($('sOnly'), Object.entries(SLOT_NAME).map(([k, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === shopSlot); b.onclick = () => { shopSlot = k; shop(); }; return b; }));
   gear(W, shopSlot, shopList(G.cls, shopSlot, G.job));
   for (const k in SHOP.use) {
-    const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}"></i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${say(it.desc)}</small>`), row = el('div', 'gb');
+    const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}">${scrLeft(k)}</i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${say(it.desc)}</small>`), row = el('div', 'gb');
     const add = (t, can, fn) => { const x = el('button', '', t); x.disabled = !can; x.onclick = fn; row.append(x); };
     add('사용', G.bag[k], () => { if (!useItem(k)) toast(potWhy(k), 1.5); });
     if (it.dur) add('모두 사용', G.bag[k] > 1, () => useItem(k, G.bag[k]));
