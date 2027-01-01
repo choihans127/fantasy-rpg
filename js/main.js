@@ -1,7 +1,7 @@
 import { G, newResets, weakHere, start, update, offlineReward, stopBack, unstick } from './game.js';
 import { run, onFault } from './guard.js';
 import { initRender, resize, render } from './render.js';
-import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
+import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, AWAY, RUNE, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
 import { startScreen, slotScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
 import { gainItem, gainText } from './gains.js';
 import { initTrial, trialEvent } from './trialui.js';
@@ -40,11 +40,14 @@ onDead(async () => {
   const k = 'fantasy-rpg-dead', was = +sessionStorage.getItem(k) || 0; if (Date.now() - was < 300e3) return;
   if (!await fetch(location.href, { cache: 'no-cache' }).then(r => r.ok, () => false)) return; sessionStorage.setItem(k, Date.now()); location.reload();
 });
-let running = false, looping = false, last = 0, saveT = 0;
+let running = false, looping = false, last = 0, saveT = 0, wall = 0, gone = 0;
+function paid(sec) { const r = offlineReward(sec); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); return r; }
+// 게임을 끄지 않고 다른 앱을 보거나 화면을 꺼 두었다 돌아온 때. 그동안은 그려지지 않아 전투가 멈춰 있으니 꺼 둔 것과 같이 준다. 레이드 중에는 흩어진 뒤에 준다
+function awake() { const now = Date.now(), d = (now - wall) / 1000; wall = now; if (d >= AWAY.min) gone = Math.min(AWAY.max, gone + d); if (gone && !G.party) { const sec = gone; gone = 0; paid(sec); keep(); hud(); } }
 function begin({ gift, runeNew, setNew, spiritNew, ...data }, away) {
   start(data);
   if (gift) setTimeout(() => toast(`무한의 탑 ${gift.f}층까지의 추가 보상\n강화석 ${gift.stone}개 · 속성석 ${gift.gem}개를 받았습니다`, 5), away >= 60 ? 4400 : 300);
-  if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
+  if (away) paid(away);
   const n = newResets(); if (n) setTimeout(() => resetToast(n), 300 + (away >= 60 ? 4100 : 0) + (gift ? 5100 : 0));
   const wait = 300 + (away >= 60 ? 4100 : 0) + (gift ? 5100 : 0) + (n ? 4100 : 0);
   if (runeNew) setTimeout(() => toast('각인석이 직업마다 다른 돌로 바뀌었습니다\n모은 레벨과 개수는 그대로입니다. 메뉴의 스킬 탭에서 돌마다 한 번 다른 돌로 바꿀 수 있습니다', 6), wait);
@@ -53,7 +56,7 @@ function begin({ gift, runeNew, setNew, spiritNew, ...data }, away) {
   runeToast(wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0) + (spiritNew ? 7100 : 0));
   resetDungeon(); resetRift(); resetAuto(); initTrial(); resetQuest();
   initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { keep(); return saveFile(); }, onImport: importFile });
-  running = true; keep(); if (!looping) { looping = true; nextFrame(loop); }
+  running = true; wall = Date.now(); gone = 0; keep(); if (!looping) { looping = true; nextFrame(loop); }
 }
 const tell = (msg) => document.getElementById('toast').hidden && (toast(msg, msg.includes('\n') ? 3.4 : 1.8), true);   // 다른 알림이 떠 있으면 기다린다
 const resetToast = (n) => toast(`스킬 초기화권 ${n}장을 받았습니다\n메뉴의 스킬 탭에서 쓸 수 있습니다`, 4);
@@ -72,13 +75,14 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple() });
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple(), haul: newHaul() });
 // 어디서 오류가 나도 다음 프레임은 꼭 부탁한다. 한 번이라도 빠지면 게임이 그대로 멈춘다
 function loop(t) { try { step(t); } finally { nextFrame(loop); } }
 function step(t) {
   fpsTick(t);
-  if (!running) { last = t; return; }   // 캐릭터를 고르는 중
+  if (!running) { last = t; wall = Date.now(); return; }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+  run('자리 비움', awake);
   run('전투', () => { dungeonTick(); update(dt); fairyTick(dt); }, unstick);
   run('자동 진행', () => autoTick(dt), stopBack);
   run('임무', () => { questTick(dt, tell); riftTick(dt, tell); fitTick(dt, tell); });
@@ -104,7 +108,7 @@ function told(e, all) {
   if (e.type === 'job') toast(`${ro(e.name)} 전직했습니다`, 3);
 }
 document.addEventListener('visibilitychange', () => { if (running && document.hidden) keep(); });
-addEventListener('pagehide', () => { if (running) keep(); });
+addEventListener('pagehide', () => { if (running && !document.hidden) keep(); });   // 이미 가려져 있었으면 그때 저장했다. 다시 저장하면 자리를 비운 시간이 사라진다
 // 던전·탑·레이드, 두목전은 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
 initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 
