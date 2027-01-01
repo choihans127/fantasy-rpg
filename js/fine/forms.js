@@ -1,11 +1,17 @@
 // 입체 그림에 함께 쓰는 모양: 둥근 덩어리, 꽃잎, 먼지와 파편, 짐승의 몸. bulk.js가 자기 부품에 합쳐 내보낸다. 좌표와 S는 bulk.js와 같다
 export default (K, { limb }) => {
-  const { sin, cos, min, max, floor, TAU, rnd, ease, nz } = K, PI = Math.PI;
+  const { sin, cos, sqrt, min, max, floor, TAU, rnd, ease, nz } = K, PI = Math.PI;
   const pick = (c, k) => c[max(0, min(c.length - 1, floor(k * c.length)))];   // 어두운 것부터 적은 색 번호 목록에서 밝기 k(0~1)의 것
   const round = (u, n, lift = 0) => 0.52 - u * 0.42 - u * u * 0.18 + (n - 0.5) * 0.5 + lift;   // limb의 밝기: 왼쪽에서 빛을 받는다. n은 얼룩
   // 공이나 반구. [rx, ry, rz] 반지름, v0 아래쪽을 자르는 자리(0 온전한 공, 0.5 반구). skin(u, v, l): u 둘레 0~1, v 아래에서 위로 0~1, l 밝기 0~1
   const orb = (S, x, y, z, [rx, ry, rz], skin, v0 = 0, NA = 20, NB = 10) => { const at = (i, j) => { const a = i / NA * TAU, v = v0 + (1 - v0) * j / NB, b = (v - 0.5) * PI; return [x + cos(a) * cos(b) * rx, y + sin(a) * cos(b) * ry, z + sin(b) * rz, i / NA, v]; }, f = (u, v) => { const a = u * TAU, b = (v - 0.5) * PI, c = cos(b); return skin(u, v, 0.46 - cos(a) * c * 0.34 + sin(a) * c * 0.1 + sin(b) * 0.38); };
     for (let j = 0; j < NB; j++) for (let i = 0; i < NA; i++) { const p = at(i, j), q = at(i + 1, j), r = at(i, j + 1), s = at(i + 1, j + 1); S.tri(p, q, r, f); S.tri(q, r, s, f); } };
+  // 돌려 깎은 모양(기둥, 탑, 지붕). L은 아래에서 위로 [반지름, 높이]들. skin(u, v, l, k): v 높이 0~1, k 몇째 토막
+  const lathe = (S, x, y, z, L, skin, N = 16, spin = 0) => { const z0 = L[0][1], H = L[L.length - 1][1] - z0 || 1; for (let k = 0; k < L.length - 1; k++) { const [r, h] = L[k], [R, g] = L[k + 1], up = (r - R) / (Math.hypot(r - R, g - h) || 1), f = (u, v) => { const a = u * TAU + spin; return skin(u, v, 0.5 + (-cos(a) * 0.36 + sin(a) * 0.12) * sqrt(max(0, 1 - up * up)) + up * 0.36, k); }, V = (i, r, h) => { const a = i / N * TAU + spin; return [x + cos(a) * r, y + sin(a) * r, z + h, i / N, (h - z0) / H]; };
+    for (let i = 0; i < N; i++) { const p = V(i, r, h), q = V(i + 1, r, h), s = V(i, R, g), w = V(i + 1, R, g); S.tri(p, q, s, f); S.tri(q, s, w, f); } } };
+  // 큰 칼. (x, y, z)는 칼끝, (dx, dz)는 칼끝에서 손잡이로 가는 쪽, L 길이, w 반너비, c는 [날 어두움, 날, 날 밝음, 가드, 가드 밝음, 손잡이]. 면이 늘 앞을 본다
+  const sword = (S, x, y, z, dx, dz, L, w, c, y2 = 0) => { const Q = Math.hypot(dx, dz) || 1, X = dx / Q, Z = dz / Q, at = (f, s, o = 0) => [x + X * f * L - Z * s, y + y2 * f + o, z + Z * f * L + X * s, 0, 0], t = (a, b, d, k) => S.tri(a, b, d, () => k), m = Z > 0 ? 1 : -1; for (const d of [-1, 1]) { const k = d * m > 0 ? c[2] : c[0]; t(at(0, 0), at(0.14, d * w * 0.8), at(0.14, 0, 1), k); t(at(0.14, 0, 1), at(0.14, d * w * 0.8), at(0.72, d * w), k); t(at(0.14, 0, 1), at(0.72, d * w), at(0.72, 0, 1), k); t(at(0.1, 0, 2), at(0.1, d * w * 0.22, 2), at(0.7, d * w * 0.26, 2), c[1]); t(at(0.1, 0, 2), at(0.7, 0, 2), at(0.7, d * w * 0.26, 2), c[1]);
+      t(at(0.72, 0, 3), at(0.72, d * w * 2.3, 3), at(0.77, d * w * 2.5, 3), c[3]); t(at(0.72, 0, 3), at(0.78, 0, 3), at(0.77, d * w * 2.5, 3), c[4]); t(at(0.78, 0, 2), at(0.78, d * w * 0.3, 2), at(0.96, d * w * 0.3, 2), c[5]); t(at(0.78, 0, 2), at(0.96, 0, 2), at(0.96, d * w * 0.3, 2), c[5]); } const p = at(0.98, 0, 4); S.ball(p[0], p[1], p[2], w * 0.55, c[4], c[3]); };
   // 가운데에서 a쪽으로 뻗는 꽃잎이나 잎. P(v) => [나간 거리, 높이], W(v) 반너비, cup 가장자리가 들린 높이. skin(u, v): u 가로 -1~1, v 길이 0~1
   const petal3 = (S, x, y, a, P, W, skin, cup = 0, n = 10) => { const C = cos(a), N = sin(a), R = []; for (let i = 0; i <= n; i++) { const v = i / n, [r, z] = P(v), w = W(v); R.push([-1, 0, 1].map(u => [x + C * r - N * w * u, y + N * r + C * w * u, z + cup * u * u, u, v])); } for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const p = R[i][j], q = R[i][j + 1], r = R[i + 1][j], s = R[i + 1][j + 1]; S.tri(p, q, r, skin); S.tri(q, r, s, skin); } };
   // 바닥에서 둥글게 퍼지는 먼지. r0에서 r1까지, c는 [밝은 색, 그늘]
@@ -15,5 +21,5 @@ export default (K, { limb }) => {
   // 짐승의 몸을 [앞뒤 f, 옆 s, 높이 h]로 적는다. m은 보는 쪽(1 오른쪽, -1 왼쪽), tilt는 앞이 들린 각도
   const body = (S, x, y, z, m, tilt = 0) => { const C = cos(tilt), N = sin(tilt), at = (f, s, h) => [x + m * (f * C - h * N), y + s, z + f * N + h * C], tri = (a, b, c, k) => S.tri([...at(...a), 0, 0], [...at(...b), 0, 0], [...at(...c), 0, 0], () => k);
     return { at, tri, tube: (pts, w, c, lift = 0, q = 0, eat = 0) => limb(S, 10, v => { const f = v * (pts.length - 1), i = min(pts.length - 2, floor(f)), k = f - i, s = k * k * (3 - 2 * k); return at(...pts[i].map((p, j) => p + (pts[i + 1][j] - p) * s)); }, v => { const f = v * (w.length - 1), i = min(w.length - 2, floor(f)); return w[i] + (w[i + 1] - w[i]) * (f - i); }, (u, v) => { const n = nz(u * 8 + q, v * 30 + q * 3); if (eat && nz(u * 14 + q, v * 40) < eat) return 0; return pick(c, 0.5 - u * m * 0.36 - u * 0.02 + (n - 0.5) * 0.45 + lift); }) }; };
-  return { pick, round, orb, petal3, puff, shards, body };
+  return { pick, round, orb, lathe, sword, petal3, puff, shards, body };
 };
