@@ -57,7 +57,7 @@ export function openFile({ onStop, onFail }) {
     const file = inp.files[0]; if (!file) return;
     let b; try { b = unpack(file.size > MAX ? '' : await file.text()); } catch (e) { return again(/[가-힣]/.test(e.message) ? e.message : '파일을 읽지 못했습니다.'); }
     const have = keys().some(k => !PLAIN.includes(k)), when = Number.isFinite(b.t) ? `${new Date(b.t).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}에 저장한 파일\n` : '';
-    ask('이 파일을 불러올까요?', when + b.heroes.map((h, k, l) => `${h.i + 1}번 칸  Lv.${h.lv} ${h.name}${k === l.length - 1 ? '' : l.length > 4 && k % 2 === 0 ? '  ·  ' : '\n'}`).join('') + (have ? '\n\n지금 있는 캐릭터와 기록은 모두 지워지고 파일의 것으로 바뀝니다. 되돌릴 수 없습니다.' : ''), '불러오기', () => {
+    ask('이 파일을 불러올까요?', when + b.heroes.map((h, k, l) => `${l.length > 10 ? '' : `${h.i + 1}번 칸  `}Lv.${h.lv} ${h.name}${k === l.length - 1 ? '' : l.length > 4 && (k + 1) % (l.length > 10 ? 3 : 2) ? '  ·  ' : '\n'}`).join('') + (have ? '\n\n지금 있는 캐릭터와 기록은 모두 지워지고 파일의 것으로 바뀝니다. 되돌릴 수 없습니다.' : ''), '불러오기', () => {
       onStop();
       try { restore(b.data); } catch { onFail(); return again('저장 공간이 모자라거나 막혀 있습니다.'); }
       location.reload();   // 모든 화면과 함께 쓰는 기록을 새로 읽는다
