@@ -30,14 +30,15 @@ let artAt = '';
 const art = (stage, R) => { const k = (R ? R.key + R.lv + (R.n || '') : '') + '/' + Math.floor((stage - 1) / 5); if (k === artAt) return; artAt = k; return R ? useArt(artOfRun(R), [...artOf(stage), ...(R.soon ? artOfRun({ ...R, boss: R.soon }) : [])]) : useArt(artOf(stage), artOf(stage + 5)); };
 const keep = () => { save(G); saveCodex(); };
 let running = false, looping = false, last = 0, saveT = 0;
-function begin({ gift, runeNew, ...data }, away) {
+function begin({ gift, runeNew, setNew, ...data }, away) {
   start(data);
   if (gift) setTimeout(() => toast(`무한의 탑 ${gift.f}층까지의 추가 보상\n강화석 ${gift.stone}개 · 속성석 ${gift.gem}개를 받았습니다`, 5), away >= 60 ? 4400 : 300);
   if (away) { const r = offlineReward(away); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); }
   const n = newResets(); if (n) setTimeout(() => resetToast(n), 300 + (away >= 60 ? 4100 : 0) + (gift ? 5100 : 0));
   const wait = 300 + (away >= 60 ? 4100 : 0) + (gift ? 5100 : 0) + (n ? 4100 : 0);
   if (runeNew) setTimeout(() => toast('각인석이 직업마다 다른 돌로 바뀌었습니다\n모은 레벨과 개수는 그대로입니다. 메뉴의 스킬 탭에서 돌마다 한 번 다른 돌로 바꿀 수 있습니다', 6), wait);
-  runeToast(wait + (runeNew ? 6100 : 0));
+  if (setNew) setTimeout(() => toast('세트 장비가 역할마다 나뉘었습니다\n이미 모은 것은 그대로이고, 장비 창에서 하나마다 한 번 다른 세트로 바꿀 수 있습니다', 6), wait + (runeNew ? 6100 : 0));
+  runeToast(wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0));
   resetDungeon(); resetRift(); resetAuto(); initTrial(); resetQuest();
   initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { keep(); return saveFile(); }, onImport: importFile });
   running = true; keep(); if (!looping) { looping = true; requestAnimationFrame(loop); }

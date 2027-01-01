@@ -6,11 +6,13 @@ export const GROW = (lv) => ({ fairy: [lv < 65 ? 1 : lv < 100 ? 2 : 3, Math.roun
 // 낄 각인석: 부를 때 rune=1,5 runelv=레벨을 적으면(번호는 그 계열의 몇째 돌인지. js/runes.js에 적힌 순서이고 1~4가 스킬, 5~8이 효과) 열린 칸만큼 앞에서부터 낀다. 적지 않으면 없이 싸운다
 const RN = (process.argv.find(x => x.startsWith('rune=')) || '').slice(5).split(',').filter(Boolean), RL = +(process.argv.find(x => x.startsWith('runelv=')) || 'runelv=3').slice(7);
 function rune(s) { const on = D.RUNE.at.map((v, i) => s.lv >= v && D.runesOf(s.cls)[RN[i] - 1] || null); s.rune = { own: Object.fromEntries(on.filter(Boolean).map(id => [id, [RL, 0]])), on, dust: 0, seen: 4, swap: [] }; for (const id of on) if (id && D.RUNES[id].skill) { const [a, z] = D.slotsFor(D.runeSkill(id)), i = s.bar.findIndex((v, k) => !v && k >= a && k < z); s.bar[i < 0 ? z - 1 : i] = D.runeKey(id); } return s; }   // 칸이 가득하면 맨 뒤의 것을 내린다
+// 세트 장비: 부를 때 set=fit을 적으면 저마다 역할에 맞는 세트를, set=세트 이름이면 모두 그 세트를 11칸에 낀다(등급은 gear와 상관없이 Legendary)
+const SET = (process.argv.find(x => x.startsWith('set=')) || '').slice(4);
 export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } = {}) {
   const c = D.CLASSES[cls], a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y); for (const k in c.rec) a[k] = Math.floor((lv - 1) * D.POINTS_PER_LV * c.rec[k] / sum);
   const tier = D.TIER_LV.filter(l => lv >= l).length - 1, sk = {}; let sp = lv + D.SP_JOB * tier;   // 처음부터 배운 스킬 하나까지 센 포인트
   const all = D.allSkills(cls, job, tier).reverse(); for (const s of all) sk[s.id] = 1; sp -= all.length; for (const s of all) while (sp > 0 && sk[s.id] < 5) { sk[s.id]++; sp--; }
-  const eq = I.newEq(); for (const p of D.PLACES) eq[p.id] = I.makeItem(cls, p.slot, lv, gr, lv, job); const e = I.newEnh(); for (const k in e) e[k] = Math.floor(D.ENH.cap(lv) * enh);
+  const eq = I.newEq(), set = SET === 'fit' ? D.fitSet(cls, job) : D.SETS[SET] ? SET : ''; for (const p of D.PLACES) { eq[p.id] = I.makeItem(cls, p.slot, lv, set ? D.SET_GRADE : gr, lv, job); if (set) eq[p.id].set = set; } const e = I.newEnh(); for (const k in e) e[k] = Math.floor(D.ENH.cap(lv) * enh);
   // 이어지는 연계 스킬은 칸에 없어도 나가니 올리지 않는다
   const act = all.filter(s => s.kind === 'a'), fill = (l, n) => Array.from({ length: n }, (_, i) => l[i]?.id || null), bar = [...fill(act.filter(s => !D.isBuff(s) && !s.link), D.SLOTS), ...fill(act.filter(D.isBuff), D.BUFFS)];
   const pow = D.newPow(), pg = bare ? -1 : GROW(lv).pow; if (pg >= 0) { pow.on[0] = ['thunder', pg]; if (lv >= D.POW.at[1]) pow.on[1] = ['ward', pg]; }

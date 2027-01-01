@@ -547,7 +547,7 @@ export function passiveMods(cls, job, sk, tier) {   // 전직 보너스와 배�
 const STAT_TEXT = {
   atk: '공격력 +#%', def: '방어력 +#%', hp: '최대 체력 +#%', mp: '최대 마나 +#%', crit: '치명타 확률 +#%', cdmg: '치명타 피해 +#%', aspd: '공격 간격 #%', spd: '이동 속도 +#%',
   mpr: '마나 회복 +#%', heal: '회복량 +#%', regen: '초당 체력 회복 +#%', dodge: '회피 확률 +#%', ls: '준 피해의 #%만큼 체력 회복', sdmg: '스킬 피해 +#%', cdr: '재사용 시간 -#%',
-  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', link: '연계로 쓴 스킬 피해 +#%', song: '연주 효과 +#%', paint: '색이 터지는 피해 +#%',
+  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', link: '연계로 쓴 스킬 피해 +#%', aid: '동료에게 가는 치유·보호막·강화 +#%', hold: '도발 시간 +#%', near: '가까운 적에게 주는 피해 +#%', far: '먼 적에게 주는 피해 +#%', song: '연주 효과 +#%', paint: '색이 터지는 피해 +#%',
 };
 const pc = (v) => String(Math.round(v * 1000) / 10);
 export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', (k === 'aspd' && v > 0 ? '+' : '') + pc(v * rank))).join(', ');
@@ -711,7 +711,7 @@ export function derive(cls, lv, a, job, tier) {
     atk, hp: b.hp + g.hp * (14 * a.con + 6 * (lv - 1)), mp: b.mp + g.mp * (5 * a.wis + 3 * a.int + 2 * (lv - 1)),
     def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + manaOf(cls).wis * a.wis, range: b.range, spd: b.spd,
-    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, link: 0, paint: 0, song: 0,   // 패시브로 올리는 수치
+    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, link: 0, paint: 0, song: 0, aid: 0, hold: 0, near: 0, far: 0,   // 패시브로 올리는 수치
     giant: 0, echo: 0, blast: 0, revive: 0, keep: 0,   // 각인석(RUNES)으로만 오르는 수치
   };
 }
@@ -1011,7 +1011,7 @@ export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으
 export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
-export const MIGHT = { k: 6, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
+export const MIGHT = { k: 6, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
@@ -1187,14 +1187,22 @@ export const raidBoss = (week) => RAID_BOSSES[week % RAID_BOSSES.length];
 /* ----- 세트 장비: 레이드에서만 나온다. Legendary와 같은 수치에 세트 효과가 붙는다 -----
    11칸 중 오른손과 왼손은 둘 다 갖춰야 1개로 쳐서 모두 10개. SET_AT개를 낄 때마다 fx가 하나씩 더해진다
    개수는 Legendary와 Mythic을 합쳐 센다. Mythic만으로 그 개수를 채운 단계는 효과가 SET_MYTH배가 된다
-   10개를 모두 갖추면 모든 칸이 Mythic인 것과 비슷하다(공격은 조금 높고 체력은 조금 낮다). 섞어 껴도 손해가 없게 맞춘다 */
+   10개를 모두 갖추면 모든 칸이 Mythic인 것과 비슷하다(공격은 조금 높고 체력은 조금 낮다). 섞어 껴도 손해가 없게 맞춘다
+   세트마다 맞는 역할(part)이 하나씩 있다. 어느 직업이든 낄 수는 있다. 고치면 node tools/raid.mjs gear=2 set=fit으로 본다 */
+export const NEAR = 2.5;   // near와 far를 가르는 거리(칸)
 export const SET_GRADE = 4, SET_MYTH = 1.2, SET_AT = [2, 4, 6, 8, 10];
 export const SET_KINDS = ['weapon', 'helm', 'armor', 'glove', 'legs', 'boots', 'ring', 'ring', 'ear', 'ear'];   // 나오는 부위. weapon은 오른손과 왼손 한 묶음
+export const PARTS = { tank: { name: '탱커', short: '탱커' }, melee: { name: '근접 딜러', short: '근접' }, ranged: { name: '마법 · 원거리 딜러', short: '마법·원거리' }, aid: { name: '보조', short: '보조' } };
+// 2차 갈래마다의 역할. 새 직업을 더하면 여기에도 적는다(빠지면 tools/balance.mjs가 알려 준다)
+export const PART_OF = { warrior: ['tank', 'melee'], thief: ['melee', 'ranged'], mage: ['ranged', 'ranged'], cleric: ['aid', 'tank'], fighter: ['melee', 'ranged'], painter: ['ranged', 'ranged'], bard: ['aid', 'aid'] };
+export const partOf = (cls, job) => PART_OF[cls]?.[job] || '';   // 2차 전직 전이면 빈 문자열
+export const partJobs = (part) => CLASS_IDS.flatMap(c => CLASSES[c].jobs.filter((_, j) => partOf(c, j) === part).map(J => J.name));   // 이 역할의 갈래 이름들
+export const fitSet = (cls, job) => Object.keys(SETS).find(id => SETS[id].part === partOf(cls, job)) || '';   // 이 갈래에 맞는 세트
 export const SETS = {
-  glacier: { name: '만년설', what: '방어와 회복', col: '#9ad8ff', fx: [[['hp', 'pct', 0.06]], [['def', 'pct', 0.1]], [['regen', 'flat', 0.006], ['atk', 'pct', 0.05]], [['hp', 'pct', 0.1], ['def', 'pct', 0.1]], [['atk', 'pct', 0.16], ['hp', 'pct', 0.08], ['thorns', 'flat', 0.5], ['heal', 'pct', 0.2]]] },
-  ember: { name: '잿불 여제', what: '공격력과 지속 피해', col: '#ff8a4a', fx: [[['atk', 'pct', 0.04]], [['dotUp', 'flat', 0.2]], [['atk', 'pct', 0.06]], [['hp', 'pct', 0.08], ['ls', 'flat', 0.01]], [['atk', 'pct', 0.15], ['sdmg', 'flat', 0.08], ['hp', 'pct', 0.12]]] },
-  oath: { name: '검은 맹세', what: '치명타와 공격 속도', col: '#b08aff', fx: [[['crit', 'flat', 0.03]], [['aspd', 'pct', -0.05]], [['cdmg', 'flat', 0.15]], [['hp', 'pct', 0.08], ['dodge', 'flat', 0.03]], [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.2], ['atk', 'pct', 0.06], ['hp', 'pct', 0.2]]] },
-  star: { name: '별빛', what: '스킬과 마나', col: '#ffe08a', fx: [[['mp', 'pct', 0.12]], [['sdmg', 'flat', 0.06]], [['cdr', 'flat', 0.06]], [['hp', 'pct', 0.08], ['mpr', 'pct', 0.2]], [['sdmg', 'flat', 0.17], ['atk', 'pct', 0.12], ['hp', 'pct', 0.22]]] },
+  glacier: { name: '만년설', part: 'tank', what: '방어와 도발', col: '#9ad8ff', fx: [[['hp', 'pct', 0.06]], [['def', 'pct', 0.1], ['hold', 'flat', 0.25]], [['regen', 'flat', 0.006], ['atk', 'pct', 0.05]], [['hp', 'pct', 0.1], ['def', 'pct', 0.1]], [['atk', 'pct', 0.16], ['hp', 'pct', 0.08], ['thorns', 'flat', 0.5], ['heal', 'pct', 0.2]]] },
+  ember: { name: '잿불 여제', part: 'aid', what: '치유와 동료 강화', col: '#ff8a4a', fx: [[['heal', 'pct', 0.1]], [['aid', 'flat', 0.15]], [['atk', 'pct', 0.05], ['cdr', 'flat', 0.04]], [['hp', 'pct', 0.08], ['mpr', 'pct', 0.2]], [['aid', 'flat', 0.35], ['atk', 'pct', 0.1], ['sdmg', 'flat', 0.1], ['hp', 'pct', 0.18]]] },
+  oath: { name: '검은 맹세', part: 'melee', what: '치명타와 공격 속도', col: '#b08aff', fx: [[['crit', 'flat', 0.03]], [['aspd', 'pct', -0.05]], [['cdmg', 'flat', 0.15]], [['hp', 'pct', 0.08], ['dodge', 'flat', 0.03]], [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.2], ['near', 'flat', 0.12], ['hp', 'pct', 0.2]]] },
+  star: { name: '별빛', part: 'ranged', what: '스킬과 마나', col: '#ffe08a', fx: [[['mp', 'pct', 0.12]], [['sdmg', 'flat', 0.06], ['dotUp', 'flat', 0.1]], [['cdr', 'flat', 0.06]], [['hp', 'pct', 0.08], ['mpr', 'pct', 0.2]], [['sdmg', 'flat', 0.17], ['far', 'flat', 0.2], ['hp', 'pct', 0.22]]] },
 };
 
 /* ===== 길드 연구소 ===== */
