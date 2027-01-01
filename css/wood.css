@@ -84,6 +84,10 @@
 #app .skills>.sk{width:calc(var(--c1) + var(--g1));right:calc(var(--g1)/-2 + var(--x)*(var(--c1) + var(--g1)));bottom:calc(var(--y)*67px)} #app .skills>.sk .ic{width:var(--c1);height:var(--c1)}
 #s0{--x:0;--y:0} #s1{--x:1;--y:0} #s4{--x:2;--y:0} #s3{--x:0;--y:1} #s2{--x:1;--y:1} #s5{--x:2;--y:1}
 #app .skills .bufs{right:174px;bottom:14px;display:grid;grid-template-rows:repeat(3,38px);grid-auto-flow:column;gap:2px;direction:rtl}
+/* 쌓인 힘(연타와 특성): 버프 칸 위, 물약 왼쪽. 전투 화면에서 늘 같은 자리 */
+.pile{position:absolute;right:calc(var(--rim) + 174px);bottom:156px;text-align:right;line-height:1;font-size:15px;color:var(--cream);text-shadow:var(--edge);white-space:nowrap;pointer-events:none} .pile[hidden],.pile u[hidden]{display:none}
+.pile b{margin-right:3px;font-size:32px;color:#ff8a30;vertical-align:-2px} .pile i{display:flex;justify-content:flex-end;gap:2px;margin-top:5px} .pile u{width:7px;height:7px;background:#2a1a10;box-shadow:0 0 0 1px var(--dark)} .pile u.on{background:#ff8a30;border-top:2px solid #ffe6a0}
+.pile.full b{color:#fff;text-shadow:0 2px #c85010,2px 0 #c85010,-2px 0 #c85010,0 -2px #c85010} .pile.full u.on{background:#ff9a3c}
 #app .pots{top:auto;right:calc(var(--rim) + 75px);bottom:155px;flex-direction:row} .pots button{width:45px;height:36px} #app .pots .ic{width:36px;height:36px}
 #app .ic{clip-path:none;border:6px solid;border-image:var(--btn) 12 fill;background:none;overflow:visible} .ic::before{inset:-1px;clip-path:none;background:#2b1a10} #app .ic img{clip-path:none}
 .sk .ic img,#s0 .ic img{width:40px;height:40px;margin:-20px} .bufs .sk .ic img{width:22px;height:22px;margin:-11px} .pad .slot .ic img{width:40px;height:40px;margin:-20px}
@@ -160,7 +164,7 @@
 .list.mkList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} .list.mkList>div{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:5px 6px} .mkList img{width:36px;height:36px;image-rendering:pixelated;outline:2px solid var(--g);outline-offset:-2px} .mkList>div>div{display:block;background:none;border:0;padding:0;min-width:0} .mkList small{display:block;text-align:left;max-width:none;font-size:11.5px} #app .mkList button{min-height:42px;min-width:84px;padding:0 4px;font-size:12px;line-height:1.2} .mkList .pickd{background:var(--pick);box-shadow:inset 0 0 0 2px #c0402f} .list.mkList>div.mkLoot{grid-template-columns:minmax(0,1fr) auto auto}
 #app .mkWrap .powGrid{max-width:292px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px} #app .mkWrap .powGrid button{position:relative;aspect-ratio:1;padding:0;min-height:0;border:2px solid var(--g);background:var(--well)} #app .mkWrap .powGrid button[aria-pressed="true"]{opacity:1;outline:2px solid var(--gold);outline-offset:1px} .mkWrap .powHead{display:flex;gap:8px;align-items:center}
 /* 사냥 중에 저절로 바뀌는 숫자: 숫자 너비가 모두 같은 글꼴을 써서 옆의 글자와 버튼이 밀리지 않는다. 이런 자리를 더하면 여기에도 더한다 */
-#app :is(#purse,.useRow i,.buffs,.who .bar span,.xp span,.ic em,.pots b,.run em,.riftBtn,.rfTop .rfT,.uGold,.auMid span,.dps,.fps,.mtPop,.stats b){font-family:var(--num)}
+#app :is(#purse,.useRow i,.buffs,.who .bar span,.xp span,.ic em,.pots b,.run em,.riftBtn,.rfTop .rfT,.uGold,.auMid span,.dps,.fps,.pile b,.mtPop,.stats b){font-family:var(--num)}
 /* 한 화면에 담기: 목록이 길지 않은 창은 넘기지 않고 모두 보이게 줄과 여백을 좁힌다. 새 창을 더하면 832×384에서 넘치지 않는지 본다 */
 #tSeg,#growSeg,#skillSeg,#craftSeg,#questSeg{padding:2px 0 4px} #app :is(#tSeg,#growSeg,#skillSeg,#craftSeg,#questSeg) button{min-height:38px} .sheet .pane,.gView{gap:6px}
 #app .detail{--h:calc(100dvh/var(--ui) - 102px);top:44px} .sheet .tNote{font-size:11.5px;line-height:1.4} .sheet h3:not(:first-child){margin-top:2px}

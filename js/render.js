@@ -1,14 +1,14 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { titleOf } from './feats.js';
 import { drawPlate } from './plate.js';
-import { G, team, giftPips, skillOf, formOf, each, used, rankOf, bondLook, BOND_R } from './game.js';
+import { G, team, skillOf, formOf, each, used, rankOf, bondLook, BOND_R } from './game.js';
 import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
 import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
-import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
+import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, drawShard, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
-import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
+import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, POWERS } from './data.js';
 import { lookOf } from './items.js';
 import { brush } from './clock.js';
 import { drawGold } from './coin.js';
@@ -137,8 +137,6 @@ export function render() {
     const top = Math.max(0, ...Object.values(C.eq).map(e => e ? e.g : 0)), div = top >= DIVINE, myth = top === MYTHIC;
     if (div) { divGround(x, y, G.time); divOrbs(x, y, G.time, false); } else if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
     if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
-    if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
-    { const p = giftPips(C); if (p) auraHits(ctx, x, y, p.n, p.max, G.time, p.col); }   // 쌓인 특성
     if (h.shield > 0 || h.soak > 0 && h.mp >= 1) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');

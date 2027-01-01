@@ -1,5 +1,5 @@
 // 화면 위 정보창과 조작부
-import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
+import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
 import { brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
@@ -190,7 +190,13 @@ let xpLv = 0;
 // 매 프레임 부르는 것은 달라졌을 때만 적는다. 같은 값이라도 적으면 브라우저가 화면 배치를 다시 계산한다. 막대는 화면의 한 점보다 작은 차이를 세지 않는다
 const text = (e, v) => { if (e.textContent !== v) e.textContent = v; }, flag = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
 const size = (e, k, v, step = 0.25) => { v = Math.round(v / step) * step; if (e.at !== v) { e.at = v; e.style[k] = v + '%'; } };
-let chips = '';
+let chips = '', heap = '';
+// 쌓인 힘(연타, 반격, 집중 …): 스킬 버튼 옆의 숫자와 눈금. 가득 차면 숫자가 희게 빛난다
+function pileUp() {
+  const p = piled(), e = $('pile'), key = p ? p.name + p.say + '/' + p.n + '/' + p.max : ''; if (key === heap) return; heap = key; e.hidden = !p; if (!p) return;
+  text($('pileN'), String(p.say)); text($('pileT'), p.name); flag(e, 'full', p.n >= p.max); const B = $('pileB'); while (B.children.length < p.max) B.append(document.createElement('u'));
+  [...B.children].forEach((u, i) => { u.hidden = i >= p.max; flag(u, 'on', i < p.n); });
+}
 // 매 프레임 바뀌는 것
 export function frame() {
   const h = G.hero, mhp = stat('hp'), mmp = stat('mp');
@@ -199,6 +205,7 @@ export function frame() {
   const need = expNeed(G.lv), xt = `EXP ${(Math.floor(G.exp / need * 1000) / 10).toFixed(1)}%  ·  다음 레벨까지 ${num(Math.max(1, need - G.exp))}`;
   size($('xp'), 'width', G.exp / need * 100, 0.05); text($('xpt'), xt);
   if (G.lv !== xpLv) { if (xpLv && G.lv > xpLv) { const x = $('xpBar'); x.classList.remove('up'); void x.offsetWidth; x.classList.add('up'); } xpLv = G.lv; }   // 레벨이 오르면 한 번 빛난다
+  pileUp();
   if (G.boss) size($('bosshp'), 'width', Math.max(0, G.boss.hp / G.boss.max * 100), 0.1);
   trialFrame(); partyFrame(); palFrame();
   const sec = (b, t) => text(b.querySelector('em'), t > 0 ? String(Math.ceil(t)) : '');
@@ -282,7 +289,7 @@ function foldBtn(t, open, name) {
   const b = el('button', 'fold', open ? '−' : '+'); b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', `${name} 스킬 ${open ? '접기' : '펴기'}`);
   b.onclick = () => { folds[foldKey(t)] = !open; try { localStorage.setItem(FOLD, JSON.stringify(folds)); } catch { /* 무시 */ } menu(); }; return b;
 }
-const traitChip = () => { const t = traitNow(); return t?.on ? `<span class="tr">${t.name} ${t.n}</span>` : ''; };
+const traitChip = () => { const t = trait()?.pip ? null : traitNow(); return t?.on ? `<span class="tr">${t.name} ${t.n}</span>` : ''; };
 const traitBox = (t, job = G.job) => el('div', 'linkBox trait', `<b>특성 · ${t.name}</b><p>${say(giftText(t))}</p>${byDefOf(G.cls, job) ? `<p>${say(defText(job))}</p>` : ''}`);
 const defText = (job) => `스킬 피해는 공격력에 방어력의 ${Math.round(byDefOf(G.cls, job) * 100)}%를 더해 계산한다.`;
 let drawn = '';

@@ -62,7 +62,7 @@ export const CLASSES = {
     jobs: [
       { name: '기사', role: '방어 · 반격', desc: '단단한 방패로 버티며, 맞을 때마다 되받아친다.', pal: { h: '#dfe6f0', c: '#3f66b0', d: '#28417a' }, fx: '#9ac4ff',
         grow: { hp: 1.35, mp: 1.32 }, byDef: 0.3,
-        trait: { name: '되갚는 힘', short: '반격', counter: 0.1, max: 10, t: 10, big: 8, pip: '#ffd27a', worth: { out: 1.12 }, text: '맞거나 막을 때마다 반격의 힘이 {max}번까지 쌓인다. 재사용 시간이 {big}초 이상인 공격 스킬이 모두 써서, 하나마다 피해가 {counter}% 커진다.' },
+        trait: { name: '되갚는 힘', short: '반격', counter: 0.1, max: 10, t: 10, big: 8, pip: 1, worth: { out: 1.12 }, text: '맞거나 막을 때마다 반격의 힘이 {max}번까지 쌓인다. 재사용 시간이 {big}초 이상인 공격 스킬이 모두 써서, 하나마다 피해가 {counter}% 커진다.' },
         bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2], ['atk', 'pct', 0.08]],
         skills: [
           { name: '방패 강타', lv: 50, cd: 6, mp: 16, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 2.8, stun: 2, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
@@ -208,7 +208,7 @@ export const CLASSES = {
           ] }] },
       { name: '레인저', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', shot: 'arrow', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
         grow: { hp: 0.87, mp: 1.89 },
-        trait: { name: '사냥꾼의 집중', short: '집중', focus: 0.015, far: 0.12, farAt: 3.5, max: 10, t: 4, pip: '#d6f08a', worth: { out: 1.12 }, text: '멀리서 맞힐수록 피해가 {far}%까지 커진다. 같은 적을 계속 노리면 집중이 {max}번까지 쌓여, 그 적에게 주는 피해가 하나마다 {focus}% 커진다.' },
+        trait: { name: '사냥꾼의 집중', short: '집중', focus: 0.015, far: 0.12, farAt: 3.5, max: 10, t: 4, pip: 1, worth: { out: 1.12 }, text: '멀리서 맞힐수록 피해가 {far}%까지 커진다. 같은 적을 계속 노리면 집중이 {max}번까지 쌓여, 그 적에게 주는 피해가 하나마다 {focus}% 커진다.' },
         bonus: [['range', 'flat', 2.9]],
         skills: [
           { name: '강철 화살', lv: 50, cd: 4, mp: 14, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 2.5, slow: 1.5 }, up: [{ vuln: 0.1, vulnT: 4 }, { dot: 0.15, dotT: 3 }] },
@@ -314,7 +314,7 @@ export const CLASSES = {
             { name: '돌고 도는 별', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '정령술사', role: '소환 · 네 정령', desc: '불, 물, 바람, 땅의 정령을 불러 함께 싸운다. 정령이 여럿 모일수록 모두 강해진다.', pal: { h: '#e8f0e0', c: '#2a8a80', d: '#1c5a58' }, fx: '#6ae8c8',
-        trait: { name: '정령 공명', short: '공명', bond: 0.05, max: 6, pip: '#8affd8', worth: { out: 1.15 }, text: '함께 나와 있는 정령 하나마다 내가 주는 모든 피해가 {bond}% 커진다. 각인석으로 부른 정령도 센다(최대 {max}).' },
+        trait: { name: '정령 공명', short: '공명', bond: 0.05, max: 6, pip: 1, worth: { out: 1.15 }, text: '함께 나와 있는 정령 하나마다 내가 주는 모든 피해가 {bond}% 커진다. 각인석으로 부른 정령도 센다(최대 {max}).' },
         bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.1]],
         skills: [
           { name: '불의 정령', lv: 50, cd: 9, mp: 22, desc: '불의 정령을 불러 {petT}초 동안 함께 싸운다. 나타나며 범위 {mul}% 피해와 {dotT}초 동안 초당 {dot}% 화상을 주고, 그 뒤로 불덩이를 던진다', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 1.5, dot: 0.3, dotT: 4, spirit: 'fire', petT: 14, petK: 0.5, col: '#ff8a3a' }, up: [{ r: 0.4 }, { petT: 4 }] },
@@ -422,7 +422,7 @@ export const CLASSES = {
           ] }] },
       { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
         grow: { hp: 1.26, mp: 0.38, cost: 0.008 }, byDef: 0.4,
-        trait: { name: '심판의 빛', short: '심판', store: 0.5, judge: 10, r: 2.6, max: 10, t: 15, big: 8, pip: '#fff2a8', worth: { out: 1.08 }, text: '받은 피해를 빛으로 모은다(최대 체력의 {store}%까지). 재사용 시간이 {big}초 이상인 공격 스킬을 쓰면 모은 만큼 주변에 심판의 빛이 떨어져 {judge}% 피해까지 준다.' },
+        trait: { name: '심판의 빛', short: '심판', store: 0.5, judge: 10, r: 2.6, max: 10, t: 15, big: 8, pip: 1, worth: { out: 1.08 }, text: '받은 피해를 빛으로 모은다(최대 체력의 {store}%까지). 재사용 시간이 {big}초 이상인 공격 스킬을 쓰면 모은 만큼 주변에 심판의 빛이 떨어져 {judge}% 피해까지 준다.' },
         bonus: [['range', 'flat', -2.75], ['atk', 'pct', 0.12], ['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
           { name: '성스러운 강타', lv: 50, cd: 5, mp: 16, desc: '{mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', fx: { type: 'hit', mul: 3.2, stun: 1, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
@@ -574,7 +574,7 @@ export const SPIRITS = {
   earth: { fly: 0, cd: 1.5, far: 1, at: [0.9, 0.7], go: 0.8, rest: [1.2, 3], leash: 2.3 }, light: { fly: 6, cd: 1, at: [-0.3, -1.6], go: 1.6, rest: [0.8, 2.2], leash: 2.7 }, dark: { fly: 2, cd: 1, at: [-1.5, 1.3], go: 2, rest: [0.8, 2.6], leash: 3.1 },
 };
 export const PAINT = { max: 5, t: 8, gap: 1.5 };
-// 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기). pip: 쌓인 만큼 발밑에 켜지는 점의 색
+// 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기). pip: 1이면 쌓인 수를 스킬 버튼 옆에 숫자로 보인다(js/game.js의 piled). 없으면 버프 줄에 보인다
 // 갈래의 byDef: 스킬 피해를 계산할 때 공격력에 방어력의 이만큼을 더한다(기사, 성기사). 기본 공격, 특성, 권능석, 무기 효과에는 더하지 않는다
 export const byDefOf = (cls, job) => CLASSES[cls].jobs[job]?.byDef || 0;
 export const traitOf = (cls, job) => CLASSES[cls].jobs[job]?.trait;

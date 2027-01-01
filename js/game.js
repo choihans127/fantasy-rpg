@@ -525,7 +525,11 @@ export function traitNow() {
   const n = T.mark ? G.mons.filter(m => m.mark > 0).length : T.bond ? G.pets.length : T.over ? brief(h.ward) : T.store ? Math.round(h.gift / T.store * 100) : h.gift;
   return T.rage ? { name: T.short, n: up + '%', on: up >= 5 } : { name: T.short, n: n + (T.store ? '%' : ''), on: n > 0 };
 }
-export const giftPips = (C) => { const T = traitOf(C.cls, C.job), h = C.hero; if (T?.bond) return C.pets.length ? { n: Math.min(T.max, C.pets.length), max: T.max, col: T.pip } : null; return T?.pip && h.gift > 0 ? { n: Math.ceil(T.store ? h.gift / T.store * T.max : h.gift), max: T.max, col: T.pip } : null; };   // 발밑에 켜질 점
+// 스킬 버튼 옆에 숫자와 눈금으로 보일 쌓인 힘(연타와 pip가 있는 특성). 없으면 null
+export function piled() {
+  const T = trait(), h = G.hero, H = CLASSES[G.cls].hits; if (H) return h.hits > 0 ? { name: '연타', n: h.hits, max: H.max, say: h.hits } : null; if (!T?.pip) return null;
+  const v = T.bond ? Math.min(T.max, G.pets.length) : h.gift, n = T.store ? Math.ceil(v / T.store * T.max) : v; return v > 0 ? { name: T.short, n, max: T.max, say: T.store ? Math.round(v / T.store * 100) + '%' : n } : null;
+}
 /* ----- 각인 스킬과 특성: 각인 스킬은 갈래의 특성이 모아 둔 힘(반격, 광기, 표식, 집중, 정령, 은총, 심판, 연타, 색, 연주)을 세거나, 쓰거나, 채운다. fx의 말은 js/runes.js의 머리말에 있다 ----- */
 const songsOn = () => new Set(G.hero.mods.filter(m => m.song && m.src === 'buff').map(m => m.tag)).size;
 // 지금 모인 힘. 개수로 세고, 비율인 것(잃은 체력, 은총의 보호막, 심판의 빛)은 가득 찼을 때가 10이다
