@@ -862,15 +862,15 @@ export const SHOP = {
 };
 
 /* ===== 장비 등급, 보스, 드롭 ===== */
-// mul: 기본 수치 배율, opts: 추가 옵션 개수, sell: 판매가 배율
+// mul: 기본 수치 배율, opts: 추가 옵션 개수, dust: 분해하면 나오는 강화석 가루(DUST)
 export const GRADES = [
-  { id: 'normal', name: 'Normal', col: '#cfc9ba', mul: 1, opts: 0, sell: 1, pre: '평범한' },
-  { id: 'rare', name: 'Rare', col: '#5fb0ff', mul: 1.15, opts: 1, sell: 2, pre: '빛나는' },
-  { id: 'epic', name: 'Epic', col: '#bd84ff', mul: 1.3, opts: 2, sell: 4, pre: '영웅의' },
-  { id: 'elite', name: 'Elite', col: '#3fe0a8', mul: 1.5, opts: 3, sell: 8, pre: '맹세의' },
-  { id: 'legendary', name: 'Legendary', col: '#ffae3a', mul: 1.7, opts: 4, sell: 20 },   // 이름 앞에 보스의 이름표가 붙는다
-  { id: 'mythic', name: 'Mythic', col: '#ff4f7a', mul: 2, opts: 5, sell: 60 },           // 직업별 고유 이름과 전용 이펙트
-  { id: 'divine', name: 'Divine', col: '#d9c8ff', mul: 2.4, opts: 6, sell: 150 },        // 진주빛에 무지갯빛이 흐른다. DIVINE_LV부터의 장비에만 있다(장비만의 등급이라 페어리, 권능석, 칭호에는 없다)
+  { id: 'normal', name: 'Normal', col: '#cfc9ba', mul: 1, opts: 0, dust: 1, pre: '평범한' },
+  { id: 'rare', name: 'Rare', col: '#5fb0ff', mul: 1.15, opts: 1, dust: 2, pre: '빛나는' },
+  { id: 'epic', name: 'Epic', col: '#bd84ff', mul: 1.3, opts: 2, dust: 4, pre: '영웅의' },
+  { id: 'elite', name: 'Elite', col: '#3fe0a8', mul: 1.5, opts: 3, dust: 10, pre: '맹세의' },
+  { id: 'legendary', name: 'Legendary', col: '#ffae3a', mul: 1.7, opts: 4, dust: 30 },   // 이름 앞에 보스의 이름표가 붙는다
+  { id: 'mythic', name: 'Mythic', col: '#ff4f7a', mul: 2, opts: 5, dust: 100 },           // 직업별 고유 이름과 전용 이펙트
+  { id: 'divine', name: 'Divine', col: '#d9c8ff', mul: 2.4, opts: 6, dust: 300 },        // 진주빛에 무지갯빛이 흐른다. DIVINE_LV부터의 장비에만 있다(장비만의 등급이라 페어리, 권능석, 칭호에는 없다)
 ];
 export const MYTHIC = 5, DIVINE = 6;
 export const STONES = GRADES.slice(0, DIVINE);   // 페어리와 권능석의 여섯 등급
@@ -901,7 +901,6 @@ export const GEAR = {
   ring: { base: (lv) => ({ hp: 4 + 1.8 * lv, mp: 1 + 0.3 * lv }), opt: 0.5 },   // 반지와 귀걸이: 기본 수치는 작고 옵션이 중심이다
   ear: { base: (lv) => ({ hp: 2 + 0.7 * lv, mp: 2 + 0.8 * lv }), opt: 0.5 },
   off: { opt: 0.4 },   // 왼손의 기본 수치는 종류마다 다르다(OFF_BASE)
-  sell: (lv) => 10 + 4 * lv,
   bagMax: 60,
 };
 // 장비 부위. 반지와 귀걸이는 칸이 둘이라 장비 칸(PLACES)은 모두 11개다. 장비 칸의 이름이 G.eq와 G.enh의 열쇠다
@@ -913,6 +912,9 @@ export const SLOT_NAME = { weapon: '오른손', off: '왼손', helm: '투구', a
 // 장비 칸 강화. 장비가 아니라 칸에 쌓여서 장비를 바꿔도 남는다. 실패는 없다.
 //  per: 한 단계마다 그 칸에 낀 장비의 기본 수치(공격력, 방어력, 체력, 마나)가 느는 비율 / cap: 캐릭터 레벨에 따른 한도 / cost: n단계로 올릴 때 드는 강화석
 export const ENH = { per: 0.02, every: 5, cap: (lv) => Math.floor(lv / 5), cost: (n) => n };
+// 장비 분해: 등급마다 가루(GRADES의 dust)가 나오고 per개가 모이면 저절로 강화석 하나가 된다. 세트 장비는 가루 대신 레이드 조각이 된다(RAID.melt)
+// Lv.128 기준 한 시간: 사냥터를 올라가면 강화석 20개쯤, 지역 보스만 되풀이해 잡으면 340개쯤(강화석 던전은 하루 40개 안팎). 칸 강화의 한도가 레벨에 묶여 있어 모은 만큼 세지지는 않는다
+export const DUST = { per: 10 };
 export const GEAR_NAME = {
   warrior: { weapon: '대검', helm: '투구', armor: '판금 갑옷', glove: '건틀릿', legs: '판금 각반', boots: '철갑 장화', myth: { weapon: '여명을 가른 대검', armor: '무너지지 않는 성벽' } },
   thief: { weapon: '단검', helm: '두건', armor: '가죽 갑옷', glove: '가죽 장갑', legs: '가죽 각반', boots: '소리 없는 장화', myth: { weapon: '달 없는 밤의 송곳니', armor: '그늘을 입은 자' } },
