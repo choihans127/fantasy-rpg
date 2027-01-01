@@ -11,6 +11,7 @@ import { dots } from './dots.js';
 import { fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
 import { brush } from './clock.js';
+import { drawGold } from './coin.js';
 import { bossBack, bossCrest } from './bossmark.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
@@ -183,6 +184,7 @@ export function render() {
       for (let i = 0; i < (div ? 10 : 6); i++) { const a = f.rot + i * (div ? 0.6283 : 1.047), r = 4 + k * (div ? 20 : 16); ctx.fillStyle = div ? (i % 3 ? tone(i / 10) : PEARL) : MC[i % 4]; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.7), 2, 2); }
       ctx.globalAlpha = 1;
     }
+    if (f.t === 'gold') { inked = true; const [x, y] = P(f.x, f.y), q = SC * DPR; drawGold(tx, f, x * q, y * q, q, DPR); }
     if (f.t === 'txt') {
       inked = true; const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.big ? 15 : 12) * DPR, q = SC * DPR;
       tx.font = `${px}px Galmuri11, monospace`; tx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
