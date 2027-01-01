@@ -2,7 +2,7 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say } from './game.js';
-import { PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, RIFT, RUNES, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
+import { PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, RUNES, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { runeChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
@@ -73,10 +73,10 @@ const PLACES_OF = {
       lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], ['매주, 잡은 보스마다', `${num(w.gold)} G · 강화석 ${w.stone}개`], fitLine('suit')], note: `장비와 속성석은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 한 주에 한 번 받습니다. 기록과 보상은 모든 캐릭터가 함께 쓰고, 기록을 세운 캐릭터가 받습니다.` };
   } },
   Raid: { name: '주간 레이드', now: () => bestTier(), view: (lv) => {
-    const S = SETS[raidBoss(raidWeek()).set], i = RAID.tiers.indexOf(lv);
-    return { title: raidBoss(raidWeek()).name, sub: `이번 주 보스 · Lv.${lv}`, prev: RAID.tiers[i - 1], next: RAID.tiers[i + 1], tabs: RAID.tiers.map(t => [t, t, t === lv]), loot: raidLoot(lv, G.lv),
-      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="--c:${S.col}">${S.name}</b> 세트 장비 (${PARTS[S.part].name}용)`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `레이드 조각 ${RAID.frag(lv)}개 (${RAID.swap}개로 원하는 세트 장비와 교환)`], ['세트 장비를 분해하면', `레이드 조각 ${LOOT_MELT}개 (올린 것은 더 많이, 오른손과 왼손은 반씩)`], fitLine('black'), fitLine(raidBoss(raidWeek()).set)],
-      note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다.' + DIVINE_NOTE };
+    const B = raidBoss(raidWeek(), lv), S = SETS[B.set], i = RAID.tiers.indexOf(lv), F = raidForm(lv), L = formTiers(F), from = Math.max(0, Math.min(L.length - 8, L.indexOf(lv) - 3));
+    return { title: B.name, sub: `이번 주 보스 · Lv.${lv}`, prev: RAID.tiers[i - 1], next: RAID.tiers[i + 1], tabs: L.slice(from, from + 8).map(t => [t, t, t === lv]), loot: raidLoot(lv, G.lv),
+      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="--c:${S.col}">${S.name}</b> 세트 장비 (${PARTS[S.part].name}용)`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `${F.piece} ${RAID.frag(lv)}개 (${RAID.swap}개로 Lv.${L[0]}~${L.at(-1)}의 원하는 세트 장비를 만듦)`], ['세트 장비를 분해하면', `${F.piece} ${LOOT_MELT}개 (올린 것은 더 많이, 오른손과 왼손은 반씩)`], fitLine('black'), fitLine(B.set)],
+      note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다. 레이드 장비의 레벨은 10레벨 단위입니다.' + DIVINE_NOTE };
   } },
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
     const day = v === 'day', tabs = [['일일 임무', 'day', day], ['업적', 'feat', !day]];
