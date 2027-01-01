@@ -135,3 +135,5 @@
 /* Mythic과 Divine의 흐르는 글자색. 위의 글자색 규칙들이 글자를 덮지 않게 한다 */
 #app#app :is(.gn.myth,.gn.div,.setFx .div){color:transparent}
 .sheet .divCard .sp{color:#5a3a9c} #app .gWinIn .divCard{gap:2px;line-height:1.3} #app .lootIn .lGrades:has(:nth-child(7)){grid-template-columns:repeat(7,1fr)}
+/* 사냥 중에 저절로 바뀌는 숫자: 숫자 너비가 모두 같은 글꼴을 써서 옆의 글자와 버튼이 밀리지 않는다. 이런 자리를 더하면 여기에도 더한다 */
+#app :is(#purse,.useRow i,.buffs,.who .bar span,.xp span,.ic em,.pots b,.run em,.riftBtn,.rfTop .rfT,.uGold,.auMid span,.dps,.fps,.mtPop,.stats b){font-family:var(--num)}

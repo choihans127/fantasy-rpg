@@ -102,6 +102,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `css/style.css` | 화면 요소의 기본 배치 |
 | `css/theme.css` | 색, 글꼴, 창 배치. `style.css` 위에 덮어쓴다 |
 | `css/wood.css` | 나무 간판과 양피지 모양. 도트 조각(`img/ui/`, `tools/sprites/ui.mjs`가 만든다)을 판과 버튼에 끼운다 |
+| `css/num.woff2`, `tools/num.py` | 저절로 바뀌는 숫자에 쓰는 글꼴(숫자 너비를 모두 맞춘 주아)과 만드는 도구 |
 | `css/scale.css` | 글씨와 화면 요소의 전체 크기(`--ui`). 게임 그림 크기는 바뀌지 않는다 |
 | `js/guild.js`, `js/guildui.js` | 길드 연구 저장(캐릭터와 따로), 성장 탭의 연구소와 페어리 화면 |
 | `js/runes.js`, `js/fine/runes.js` | 계열마다의 각인석 자료와 각인석 효과의 그림 |
