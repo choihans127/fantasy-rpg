@@ -1,9 +1,9 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, runeOf, runeKey, slotsFor } from './data.js';
+import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, bestBar, runeOf, runeKey, slotsFor } from './data.js';
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 33;
+export const VERSION = 34;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -86,7 +86,7 @@ const MIGRATE = {
   },
   // 24 → 25: 연계는 앞 스킬만 칸에 있으면 저절로 이어진다. 칸에 있던 뒤쪽 연계 스킬의 자리를, 배우고도 못 올린 공격 스킬로 바꿔 준다(높은 차수부터. 더 없으면 그대로 둔다)
   24: (s) => {
-    const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), by = Object.fromEntries(own.map(k => [k.id, k])), trails = (k) => !!k?.link && (s.bar.includes(k.prev) || trails(by[k.prev]));
+    const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), by = Object.fromEntries(own.map(k => [k.id, k])), trails = (k) => !!k?.link && (s.bar.includes(k.from) || trails(by[k.from]));
     const spare = own.filter(k => !isBuff(k) && !s.bar.includes(k.id) && !trails(k)).reverse();
     return { ...s, v: 25, bar: s.bar.map(id => trails(by[id]) && spare.length ? spare.shift().id : id) };
   },
@@ -127,6 +127,13 @@ const MIGRATE = {
   31: (s) => ({ ...s, v: 32, rst: s.cls === 'warrior' && s.job === 0 && s.tier >= 2 && s.rst.attr === 2 ? { ...s.rst, attr: 0 } : s.rst }),
   // 32 → 33: 날개
   32: (s) => ({ ...s, v: 33, wing: newWing() }),
+  // 33 → 34: 연계가 한 차수 안이 아니라 전직마다 이어진다(js/links.js). 찍은 스킬은 그대로 두고, 공격 칸에는 이어지는 연계의 첫 스킬을 센 것부터 올린다. 그대로 둘 수 있는 것은 제자리에 둔다. linkNew: 시작할 때 알리고 저장하지 않는다
+  33: (s) => {
+    const stay = (id, i) => i >= SLOTS || id?.startsWith('x:'), free = s.bar.slice(0, SLOTS).filter((id, i) => !stay(id, i)).length, best = bestBar(s.cls, s.job, s.tier, s.sk, free);
+    const bar = s.bar.map((id, i) => stay(id, i) || best.includes(id) ? id : null), rest = best.filter(id => !bar.includes(id));
+    for (let i = 0; i < SLOTS && rest.length; i++) if (!bar[i]) bar[i] = rest.shift();
+    return { ...s, v: 34, bar, ...(s.tier > 0 ? { linkNew: true } : {}) };
+  },
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing'];
 

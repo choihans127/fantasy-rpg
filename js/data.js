@@ -29,6 +29,7 @@
 import { JOBS } from './jobs/index.js';
 import { HIGH } from './high/index.js';
 import { RUNES } from './runes.js';
+import { LINKS, LINK_UP } from './links.js';
 export const CLASSES = {
   warrior: {
     name: '전사', role: '근접 · 방어', desc: '높은 체력과 방어력으로 적 한가운데서 버티며 싸운다.',
@@ -253,7 +254,7 @@ export const CLASSES = {
     attr: { str: 2, con: 4, dex: 5, int: 12, wis: 6 }, atkBy: { int: 1.1, wis: 0.1 }, rec: { int: 3, wis: 1, con: 1 }, grow: { hp: 0.63, mp: 1.55, cost: 0.06 },
     skills: [
       { name: '화염구', lv: 1, cd: 3, mp: 10, desc: '불덩이를 던져 터뜨려 범위 {mul}% 피해', pose: 'point', fx: { el: 'fire', type: 'aoe', at: 'target', proj: true, r: 1.4, mul: 2.0, col: '#ff9a4a' }, up: [{ r: 0.3 }, { dot: 0.2, dotT: 3 }] },
-      { name: '얼음창', lv: 3, cd: 5, mp: 12, desc: '얼음으로 벼린 창을 날려 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { el: 'ice', type: 'proj', mul: 2.8, slow: 3, col: '#bfe8ff' }, up: [{ slow: 1 }, { vuln: 0.1, vulnT: 4 }] },
+      { name: '얼음 구슬', lv: 3, cd: 5, mp: 12, desc: '얼음을 둥글게 뭉친 구슬을 날려 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { el: 'ice', type: 'proj', mul: 2.8, slow: 3, col: '#bfe8ff' }, up: [{ slow: 1 }, { vuln: 0.1, vulnT: 4 }] },
       { name: '연쇄번개', lv: 6, cd: 7, mp: 16, desc: '번개가 최대 {n}명에게 번져 {mul}% 피해', pose: 'point', fx: { el: 'bolt', type: 'chain', n: 5, mul: 1.7, col: '#fff27a' }, up: [{ n: 1 }, { stun: 0.5 }] },
       { name: '운석', lv: 10, cd: 14, mp: 28, desc: '하늘에서 불타는 운석이 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { el: 'fire', type: 'aoe', at: 'target', r: 2.4, mul: 3.6, col: '#ff6a3a' }, up: [{ r: 0.4 }, { dot: 0.3, dotT: 4 }] },
     ],
@@ -267,7 +268,7 @@ export const CLASSES = {
       bonus: [['atk', 'pct', 0.03], ['mp', 'pct', 0.1], ['hp', 'pct', 0.05]],
       skills: [
         { name: '마력탄', lv: 20, cd: 4, mp: 18, desc: '마력을 뭉쳐 쏘아 {mul}% 피해', pose: 'point', fx: { type: 'proj', mul: 3.2, col: '#9ab8ff' }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
-        { name: '서리 고리', lv: 26, cd: 10, mp: 26, desc: '발밑에서 얼음이 고리 모양으로 솟아 주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { el: 'ice', type: 'aoe', at: 'self', r: 2.4, mul: 2.4, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { stun: 0.7 }] },
+        { name: '고드름', lv: 26, cd: 10, mp: 26, desc: '발밑에서 고드름이 겹겹의 고리로 솟아 주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { el: 'ice', type: 'aoe', at: 'self', r: 2.4, mul: 2.4, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { stun: 0.7 }] },
         { name: '마나쉴드', lv: 34, cd: 18, mp: 30, desc: '{dur}초 동안 받는 피해를 마나가 대신 받는다(마나 1당 피해 {soak}). 동료에게는 보호막을 나눈다', fx: { type: 'shield', soak: 2.5, by: 'mp', pct: 0.55, dur: 20 }, up: [{ dur: 2 }, { guard: 0.25, guardT: 7 }] },
       ],
       passives: [
@@ -281,7 +282,7 @@ export const CLASSES = {
         bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.08]],
         skills: [
           { name: '용암 분출', lv: 50, cd: 7, mp: 24, desc: '땅에서 용암이 솟구쳐 범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', pose: 'raise', fx: { el: 'fire', type: 'aoe', at: 'target', r: 1.9, mul: 2.6, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
-          { name: '빙하 폭풍', lv: 56, cd: 12, mp: 30, desc: '얼음 바람이 휘몰아쳐 범위에 {mul}% 피해를 {n}번 주고 느려지게 함', pose: 'spin', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
+          { name: '블리자드', lv: 56, cd: 12, mp: 30, desc: '눈보라와 얼음 조각이 휘몰아쳐 범위에 {mul}% 피해를 {n}번 주고 느려지게 함', pose: 'spin', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
           { name: '천둥 사슬', lv: 64, cd: 13, mp: 38, desc: '번개로 된 사슬이 최대 {n}명을 잇달아 옭아매 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { el: 'bolt', type: 'chain', n: 8, mul: 3.4, stun: 1, col: '#fff27a' }, up: [{ n: 2 }, { stun: 0.5 }] },
         ],
         passives: [
@@ -506,10 +507,25 @@ export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
 const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge', 'near', 'far', 'per', 'marked', 'markDot', 'mix', 'farUp', 'judgeUp', 'twice', 'prime', 'hitPct', 'sipFoe', 'lightFoe'];
 
+// 연계(js/links.js)를 스킬 이름마다 { from: 앞 스킬의 id, line: 그 연계의 스킬 이름들 }로 펴 둔 것. 갈래를 고르기 전에는 두 갈래가 함께 쓰는 것만
+const paths = {};
+function pathOf(cls, job) {
+  const key = `${cls}:${job}`; if (paths[key]) return paths[key]; const out = paths[key] = {}, { both, jobs } = LINKS[cls], ids = {}, cut = (l) => l.split(' > ');
+  for (let t = 0; t < TIER_LV.length; t++) tierOf(cls, job, t)?.skills.forEach((s, i) => { ids[s.name] = `${t}a${i}`; });
+  for (const l of [...both, ...(jobs[job] || [])].map(cut)) { const a = out[l[0]], line = a ? a.line : []; if (!a) { line.push(l[0]); out[l[0]] = { from: null, line }; } for (let i = 1; i < l.length; i++) { line.push(l[i]); out[l[i]] = { from: ids[l[i - 1]], line }; } }
+  return out;
+}
+// 그 스킬이 든 연계의 스킬들을 쓰는 순서대로(아직 전직하지 않은 차수까지). 연계가 없으면 빈 목록
+export function chainOf(cls, job, s) { const l = pathOf(cls, job)[s.name]?.line; return l ? allSkills(cls, job, TIER_LV.length - 1).filter(k => k.kind === 'a' && l.includes(k.name)).sort((a, b) => l.indexOf(a.name) - l.indexOf(b.name)) : []; }
+// 공격 칸 n개에 올릴 스킬: 배운 연계마다 첫 스킬 하나씩, 이어지는 피해를 모두 더해 센 것부터
+export function bestBar(cls, job, tier, sk, n = SLOTS) {
+  const own = allSkills(cls, job, tier).filter(s => s.kind === 'a' && sk[s.id] && !isBuff(s)), worth = (s) => (s.fx.mul || 0) * (s.fx.n && s.fx.type !== 'chain' ? s.fx.n : 1) * (s.fx.type === 'aoe' || s.fx.type === 'chain' ? 1.5 : 1), sum = (s) => { const nx = own.find(k => k.from === s.id); return worth(s) + (nx ? sum(nx) : 0); };
+  return own.filter(s => !own.some(k => k.id === s.from)).map(s => [s.id, sum(s)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => id);
+}
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
   const src = tierOf(cls, job, tier); if (!src) return [];
-  const list = (kind, arr) => arr.map((s, i) => ({ ...s, id: tier + kind + i, kind, tier, need: PREV_NEED[tier][i], prev: i ? tier + kind + (i - 1) : null }));
+  const list = (kind, arr) => arr.map((s, i) => ({ ...s, id: tier + kind + i, kind, tier, need: PREV_NEED[tier][i], prev: i ? tier + kind + (i - 1) : null, ...(kind === 'a' && { from: pathOf(cls, job)[s.name]?.from || null, link: pathOf(cls, job)[s.name]?.from ? s.link || LINK_UP(tier) : null }) }));
   return [...list('a', src.skills), ...list('p', src.passives)];
 }
 export const allSkills = (cls, job, upto) => Array.from({ length: upto + 1 }, (_, i) => tierSkills(cls, job, i)).flat();

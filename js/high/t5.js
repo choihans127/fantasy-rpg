@@ -60,7 +60,7 @@ export const tiers = {
     { name: '각성 대마도사', role: '광역 · 뒤섞인 원소', desc: '원소가 나뉘기 전의 힘을 꺼내 세상의 순서를 뒤섞는다.', fx: '#ff9af0',
       bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.04], ['mp', 'pct', 0.1]],
       skills: [
-        { name: '푸른 불', lv: 160, cd: 11, mp: 54, desc: '얼어붙는 불길이 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'point', fx: { el: 'ice', type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5.2, dot: 0.6, dotT: 4, col: '#7ad8ff' }, up: [{ r: 0.3 }, { slow: 3 }] },
+        { name: '푸른 냉기', lv: 160, cd: 11, mp: 54, desc: '땅에서 푸른 냉기와 얼음이 솟구쳐 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 동상', pose: 'point', fx: { el: 'ice', type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5.2, dot: 0.6, dotT: 4, col: '#7ad8ff' }, up: [{ r: 0.3 }, { slow: 3 }] },
         { name: '뇌우 감옥', lv: 168, cd: 12, mp: 62, desc: '번개 창살에 가둬 범위에 {mul}% 피해를 {n}번 준다', pose: 'down', fx: { el: 'bolt', type: 'aoe', at: 'target', r: 2.6, mul: 1.1, n: 5, gap: 0.3, col: '#c8a8ff' }, up: [{ n: 1 }, { stun: 0.7 }], link: [{ vuln: 0.2, vulnT: 6 }, { slow: 2 }] },
         { name: '빛의 무덤', lv: 180, cd: 14, mp: 74, desc: '빛을 삼키는 구멍이 열려 주변 {pull}칸의 적까지 끌어모은 뒤 터져 넓은 범위에 {mul}% 피해', pose: 'raise', fx: { el: 'star', type: 'aoe', at: 'target', r: 3.1, pull: 4.5, mul: 8, col: '#ff9af0' }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { dot: 0.6, dotT: 4 }] },
       ],
@@ -233,7 +233,7 @@ export const icons = {
   '이름 없는 칼': ['#24203c', ['target', '#c8b8ff'], ['dagger', '#a89ad0', '#ffffff']], '잊힌 발자국': ['#1c1a38', ['wind', '#8a80c0'], ['boot', '#4a4468', '#c8b8ff']], '끝없는 밤길': ['#14102c', ['cycle', '#c8b8ff'], ['scythe']],
   '천랑 화살': ['#1c3460', ['wolf'], ['arrow', '#ffffff']], '무리 사냥': ['#24406a', ['speed', '#8ac8ff'], ['wolf', '#7aa8e0', '#ffffff']], '밤하늘 몰이': ['#0c1838', ['rain', '#8ac8ff'], ['wolf', '#4a70b8', '#d8ecff']],
   '늑대의 눈': ['#1c3050', ['wolf', '#3a5a90', '#8ac8ff'], ['eye2', '#ffe07a']], '겨울 가죽': ['#34506a', ['snow'], ['armor', '#7a8aa0', '#e8f4ff']], '이어지는 울음': ['#1c3460', ['cycle', '#8ac8ff'], ['wolf']],
-  '푸른 불': ['#102c5a', ['flame', '#3a9af0', '#c8f4ff'], ['rays', '#7ad8ff']], '뇌우 감옥': ['#241850', ['bolt'], ['cage']], '빛의 무덤': ['#1c0c2c', ['rays', '#ff9af0'], ['hole']],
+  '푸른 냉기': ['#102c5a', ['rays', '#7ad8ff'], ['icicles']], '뇌우 감옥': ['#241850', ['bolt'], ['cage']], '빛의 무덤': ['#1c0c2c', ['rays', '#ff9af0'], ['hole']],
   '뒤섞인 이치': ['#3a1c4a', ['swirl', '#ff9af0'], ['tri']], '끝없는 샘': ['#1c2c6a', ['ring', '#8ab4ff'], ['drop', '#4a8ae0', '#c8e4ff', 0, -3]], '꼬리 무는 혼돈': ['#3a1444', ['cycle', '#ff9af0'], ['hole']],
   '세계수의 씨앗': ['#2c4a1c', ['rays', '#c8f06a'], ['lotus', '#ff9ac8', '#fff6c0']], '네 계절의 춤': ['#2c4438', ['swirl', '#a8ff8a'], ['orb4']], '세계수 강림': ['#1c3c1c', ['rays', '#a8ff8a'], ['tree']],
   '나무의 기억': ['#24401c', ['ring', '#a8ff8a'], ['tree']], '천 년 껍질': ['#3c2c1c', ['wall', '#8a6038', '#c89a60'], ['leafBig', '#6ab04a', '#c8f0a0']], '돌아오는 새싹': ['#1c4428', ['cycle', '#a8ff8a'], ['leafBig', '#6ad88a', '#d0ffd8']],
