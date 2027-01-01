@@ -111,6 +111,13 @@
 #app#app .askIn.gWinIn,#app#app .askIn.lootIn{padding:4px 6px} .askIn.gWinIn{height:min(392px,calc(100% - 10px))}
 #app .ups div{padding:0 2px 0 6px;grid-template-columns:66px minmax(0,1fr) 40px 32px 40px;gap:4px;min-height:54px} #app .ups button{width:40px;height:40px;clip-path:none} .ups small{font-size:11px;line-height:1.25} .sheet .cHead button{white-space:nowrap;padding:0 6px} .cHead h3{white-space:nowrap;font-size:13px}
 .sheet .node,.sheet .node.own{background:none} #app .node[aria-pressed="true"]{border:6px solid;border-image:var(--sel) 12 fill;padding:0;background:none;box-shadow:none} .node img,.dHead img{clip-path:none;outline:2px solid var(--dark)} .node.p img{outline:0} .node em{font-weight:500} .node.can em{color:#b5361f} .node.can::after{clip-path:none;background:#c0402f;color:#fff4d8} .link,.link.on{height:2px;background:var(--rule)}
+/* 연계 스킬: 앞 스킬을 써야 이어서 나가는 것은 나무 대신 쇠틀에 넣고, 앞 스킬과 쇠사슬로 잇는다. 연계를 여는 스킬의 칸에는 작은 사슬이 걸린다 */
+.ironBox{position:relative;display:block;flex:none;width:36px;height:36px;font-style:normal} #app .ironBox img{display:block;width:100%;height:100%;outline:0}
+.ironBox::after{content:"";position:absolute;inset:-5px;border:6px solid;border-image:url(../img/ui/iron.png) 12;image-rendering:pixelated;pointer-events:none}
+#app .ironBox b{position:absolute;z-index:1;left:50%;bottom:-9px;transform:translateX(-50%);padding:0 4px;background:#1b1a1f;color:#e6e9ec;font-size:10px;line-height:13px;font-weight:400;white-space:nowrap}
+.node .ironBox{grid-row:1/3} .sheet .node.follow{grid-template-columns:36px 1fr;padding-left:5px;column-gap:10px} #app .node.follow[aria-pressed="true"]{padding-left:0} .node.follow.can::after{z-index:2} #app .detail .dHead .ironBox{margin:4px 5px 8px 4px}
+.link.chained,.link.chained.on{width:24px;height:14px;margin:16px 0 0 -16px;z-index:1;background:url(../img/ui/links.png) 0 0/24px 14px;image-rendering:pixelated}
+#app :is(.sk.follow:not(.chain),.pad .slot.follow:not(.me)) .ic{border-image:url(../img/ui/iron.png) 12} #app .opens .ic::after{content:"";position:absolute;right:-7px;top:-8px;width:24px;height:14px;background:url(../img/ui/links.png) 0 0/24px 14px;image-rendering:pixelated}
 /* 스킬 설명은 창 높이에 맞추고 길면 안에서 넘긴다 */
 #app .detail{--h:calc(100dvh/var(--ui) - 112px);position:sticky;top:54px;height:var(--h);min-height:0;padding:0 3px;gap:5px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;outline:0} #tree~.detail .dHead{position:static;margin:0;padding:2px;background:none} .detail p{line-height:1.35} .detail .main{flex:none}
 #app .detail .dHead:not(.rnHead) img{width:38px;height:38px} #app .detail .main{min-height:40px;padding:0} #app .detail .dBtns button{min-height:38px;padding:0;font-size:12px}
