@@ -1,9 +1,9 @@
-// "제작" 탭: 재료로 만드는 것을 모두 모은 곳. 장비 합성(js/craft.js), 세트 장비 만들기와 관리(나눠 주기·올리기·분해·세트 바꾸기, js/raid.js), 속성석(js/dungeon.js), 권능석(js/pow.js), 각인석(js/rune.js)
+// "제작" 탭: 재료로 만드는 것을 모두 모은 곳. 장비 합성과 옵션 다시 뽑기(js/craft.js), 세트 장비 만들기와 관리(나눠 주기·올리기·분해·세트 바꾸기, js/raid.js), 속성석(js/dungeon.js), 권능석(js/pow.js), 각인석(js/rune.js)
 // 다른 창에는 만드는 버튼을 두지 않고 openCraft(창, 고를 것)로 여기를 연다. 새 제작은 index.html의 craftSeg와 pane○○, ui.js의 GROUPS·PANES에 더한다
 import { G, say, better, might, toggleLock, runeAct } from './game.js';
-import { FUSE, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, runesOf, runeOf, runeText, ELEMENTS, ELEM, setLabel, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
-import { nextGrade } from './items.js';
-import { fuse, fuseList, fuseWeak, fuseLv, fuseGold, fusePlan } from './craft.js';
+import { FUSE, mightText, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, runesOf, runeOf, runeText, ELEMENTS, ELEM, setLabel, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
+import { nextGrade, linesOf } from './items.js';
+import { fuse, fuseList, fuseWeak, fuseLv, fuseGold, fusePlan, rollable, rollCost, rollOpts, pickOpts, rollGain } from './craft.js';
 import { raid, fragOf, crew, nameOf, trade, assign, swapsOf, swapSet, raise, canRaise, raiseCost, melt, meltOf, meltLoot, LOOT_MELT } from './raid.js';
 import { mergeCost, mergePow } from './pow.js';
 import { mergeGems } from './dungeon.js';
@@ -28,12 +28,13 @@ let from = 0, slot = 'weapon', picks = new Set(), last = null, note = '';   // �
 let made = null;                          // 방금 만든 장비
 let want = { set: '', kind: 'weapon' }, make = 0, drawn = '';   // 세트 만들기: 세트와 부위, 장비 레벨
 let first = null, mode = '', swapTo = '';   // 세트 관리: 고른 장비(주인 없는 것은 묶음의 이름), 'give' 받을 캐릭터나 'swap' 바꿀 세트를 고르는 중, 바꿀 세트
+let dice = null, hold = new Set();         // 옵션 다시 뽑기: 고른 장비, 잠근 줄의 번호
 let gem = null;                           // 속성석: 만들 [속성, 등급]
 let stone = null, rune = '', said = '';   // 고른 권능석 [종류, 만들 등급], 고른 각인석, 방금 한 일
-export function resetCraft() { picks = new Set(); last = made = first = stone = gem = null; mode = note = said = rune = drawn = ''; make = 0; want.set = ''; }
+export function resetCraft() { picks = new Set(); last = made = first = stone = gem = dice = null; hold.clear(); mode = note = said = rune = drawn = ''; make = 0; want.set = ''; }
 export function openCraft(name, it = null) {
   if (G.party) return; said = '';
-  if (name === 'PowUp') { if (it) stone = [it[0], Math.max(1, it[1])]; } else if (name === 'RuneUp') rune = it || rune; else if (name === 'GemUp') gem = it || gem; else if (name === 'Kit') { first = it; mode = ''; }
+  if (name === 'PowUp') { if (it) stone = [it[0], Math.max(1, it[1])]; } else if (name === 'RuneUp') rune = it || rune; else if (name === 'GemUp') gem = it || gem; else if (name === 'Roll') { if (it !== dice) hold.clear(); dice = it; } else if (name === 'Kit') { first = it; mode = ''; }
   closeWin(); openTab(name); document.getElementById('pane' + name).scrollTop = 0;
 }
 
@@ -64,6 +65,30 @@ export function fusePane(box) {
   L.append(el('p', 'tNote', `같은 등급 ${FUSE.n}개와 골드로 한 등급 높은 장비를 만듭니다. 부위는 고르고 옵션은 무작위입니다. 레벨은 재료의 평균입니다. ${GRADES[FUSE.top].name}까지 만들 수 있고, Mythic부터는 보스와 레이드 등에서만 나옵니다. 낀 장비, 잠근 장비, 세트 장비는 재료에 나오지 않습니다.`));
   morph(box, [two(L, D)]);
   drawWin();
+}
+
+/* ----- 옵션 다시 뽑기 ----- */
+export function rollPane(box) {
+  const redo = () => rollPane(box), list = rollable(), worn = new Set(Object.values(G.eq)); if (!list.includes(dice)) { dice = list.find(it => it.re) || list[0] || null; hold.clear(); }
+  const it = dice, L = el('div', 'treeCol'), D = el('div', 'detail'), grid = el('div', 'mkGrid');
+  for (const x of list) {
+    const c = cell(x, undefined, () => { if (x !== dice) hold.clear(); dice = x; redo(); }); c.querySelector('.up')?.remove(); c.setAttribute('aria-pressed', x === it); if (worn.has(x)) c.querySelector('span').textContent = '착용 중'; if (x.re) c.insertAdjacentHTML('beforeend', '<i class="up">새 옵션</i>'); grid.append(c);
+  }
+  L.append(el('div', 'rlHave', `<span>골드 <b>${num(G.gold)}</b></span><span>강화석 <b>${num(G.bag.stone)}</b></span>`), el('p', 'tNote', '새로 나온 것을 보고 바꿀지 고릅니다. 지킬 옵션은 눌러서 잠그세요. 많이 잠글수록 비싸집니다.'), list.length ? grid : el('p', 'tNote', '옵션이 붙은 장비가 없습니다. Rare부터 옵션이 붙습니다.'));
+  if (!it) D.append(el('small', '', '고른 장비가 없습니다.'));
+  else {
+    const A = linesOf(it), B = it.re && linesOf({ ...it, ...it.re }), rows = el('div', 'rlRows'), cost = rollCost(it, hold.size), up = B ? rollGain(it) : 0, full = (x) => Math.abs(x.v) >= Math.abs(x.top) - 1e-9, say1 = (x) => `<span>${say(x.text)}</span><small>${full(x) ? '최대' : `/ ${x.end}`}</small>`;
+    D.append(el('div', 'rlName', `${gradeName(it)}<small>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT_NAME[it.slot]}</small>`), rows);
+    rows.append(el('em', '', '지금 옵션 / 최대 (누르면 잠금)'), el('em', '', `새 옵션${B ? ` <span style="color:var(--${up > 0 ? 'good' : up < 0 ? 'bad' : 'dim'})">전투력 ${up ? `${up > 0 ? '▲' : '▼'} ${mightText(Math.abs(up))}` : '그대로'}</span>` : ''}`));
+    A.forEach((a, i) => {
+      const on = hold.has(i), b = B?.[i], can = on || hold.size < A.length - 1, gap = b && a.id === b.id ? Math.abs(b.v) - Math.abs(a.v) : 0, t = btn(say1(a), can ? () => { on ? hold.delete(i) : hold.add(i); redo(); } : null, full(a) ? 'full' : '', on); t.setAttribute('aria-label', `${say(a.text)}, ${on ? '잠금 풀기' : '잠그기'}`);
+      rows.append(t, el('div', b ? `${full(b) ? 'full ' : ''}${gap > 0 ? 'up' : gap < 0 ? 'down' : ''}` : 'no', b ? a.id === b.id && !gap ? '<small>그대로</small>' : say1(b) : on ? '<small>잠금</small>' : '<small>?</small>'));
+    });
+    const poor = G.gold < cost.gold ? '골드 부족' : G.bag.stone < cost.stone ? '강화석 부족' : '', go = () => { if (rollOpts(it, hold)) save(G); redo(); }, end = (take) => () => { if (pickOpts(it, take)) save(G); redo(); }, pair = el('div', 'dBtns');
+    pair.append(btn('원래 옵션 지키기', B ? end(false) : null), btn('새 옵션으로 바꾸기', B ? end(true) : null, up > 0 ? 'main' : ''));
+    D.append(pair, btn(`${poor || (B ? '새 옵션을 버리고 다시 뽑기' : '다시 뽑기')}<br>${num(cost.gold)} G · 강화석 ${cost.stone}개`, poor ? null : () => up > 0 ? ask('더 좋은 새 옵션을 버릴까요?', `새 옵션으로 바꾸면 전투력이 ${mightText(up)} 오릅니다.\n다시 뽑으면 이 옵션은 사라집니다.`, '버리고 뽑기', go, true) : go(), up > 0 ? '' : 'main'));
+  }
+  const w = two(L, D); w.classList.add('rlWrap'); morph(box, [w]); drawWin();
 }
 
 /* ----- 조각으로 세트 장비 만들기 ----- */
