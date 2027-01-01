@@ -70,7 +70,7 @@
 
   <div class="sheet" id="menu" hidden>
     <div class="sheetIn">
-      <div class="sheetHead"><div class="tabs"><button id="tabGrow" aria-pressed="true">성장</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabQuest" aria-pressed="false">임무</button><button id="tabShop" aria-pressed="false">상점</button><button id="tabSet" aria-pressed="false">설정</button></div></div>
+      <div class="sheetHead"><div class="tabs"><button id="tabGrow" aria-pressed="true">성장</button><button id="tabSkill" aria-pressed="false">스킬 · 전직</button><button id="tabTrial" aria-pressed="false">도전</button><button id="tabQuest" aria-pressed="false">임무</button><button id="tabShop" aria-pressed="false">상점</button><button id="tabSet" aria-pressed="false">설정</button></div><button class="menuX" id="menuX">닫기</button></div>
       <div class="pane" id="paneChar">
         <div class="segs" id="growSeg"><button data-v="Char">능력치</button><button data-v="Gear">장비</button><button data-v="Elem">속성</button><button data-v="Fairy">페어리</button><button data-v="Lab">연구소</button><button data-v="Codex">도감</button></div>
         <div class="cGrid">
@@ -90,7 +90,8 @@
         <div class="treeWrap"><div class="treeCol" id="tree"></div><div class="detail" id="detail"></div></div>
       </div>
       <div class="pane" id="paneTrial" hidden>
-        <div class="segs" id="tSeg"><button data-v="Dungeon">요일 던전</button><button data-v="Tower">무한의 탑</button><button data-v="Rift">시공의 틈</button><button data-v="Temple">봉인된 신전</button><button data-v="Hunt">보스 사냥</button><button data-v="Rush">보스 연속전</button><button data-v="Raid">주간 레이드</button></div>
+        <div class="segs" id="tSeg"><button data-v="Auto">한눈에</button><button data-v="Dungeon">요일 던전</button><button data-v="Tower">무한의 탑</button><button data-v="Rift">시공의 틈</button><button data-v="Temple">봉인된 신전</button><button data-v="Hunt">보스 사냥</button><button data-v="Rush">보스 연속전</button><button data-v="Raid">주간 레이드</button></div>
+        <div class="gView" id="tAuto"></div>
         <div class="gView" id="tDungeon"></div>
         <div class="gView" id="tTower"></div>
         <div class="gView" id="tRift" hidden></div>
@@ -108,10 +109,10 @@
       <div class="pane" id="paneTitle" hidden><div class="gView" id="gTitle"></div></div>
       <div class="pane" id="paneCodex" hidden><div class="gView" id="gCodex"></div></div>
       <div class="pane" id="paneShop" hidden>
-        <div class="purse" id="purse"></div>
-        <h3>물약 · 주문서</h3><div class="list" id="shopU"></div>
-        <h3>의상</h3><div class="list" id="shopF"></div>
-        <h3>장비</h3><div class="segs" id="sOnly"></div><div class="list" id="shopW"></div>
+        <div class="purse"><div class="segs" id="shopSeg"><button data-v="U">물약 · 주문서</button><button data-v="F">의상</button><button data-v="W">장비</button></div><span id="purse"></span></div>
+        <div class="list" id="shopU"></div>
+        <div class="list" id="shopF"></div>
+        <div class="segs" id="sOnly"></div><div class="list" id="shopW"></div>
       </div>
       <div class="pane" id="paneSet" hidden>
         <h3>캐릭터</h3>

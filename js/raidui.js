@@ -61,12 +61,12 @@ export function raidPane(box) {
   const mine = C[slotNow()].lv >= RAID.lv, left = 7 - ((new Date().getDay() + 6) % 7), top = el('div', 'tTop rTop', `<div class="tNext"><b>${B.name}</b><small>이번 주 보스 · ${left}일 남음${freeWeek(week) ? ' · <b style="color:var(--good)">이번 주는 횟수 제한 없음</b>' : ''}</small><small>세트 장비 <b style="color:${S.col}">${S.name}</b> (${PARTS[S.part].name}용) ${Math.round(RAID.chance(tier) * 100)}%</small></div>`), go = el('button', 'tGo');
   go.textContent = done ? '이번 주 완료' : !mine ? `레벨 ${RAID.lv} 필요` : l.length < RAID.min ? `${RAID.min}명부터` : `${l.length}명 직접 출발`; go.disabled = done || l.length < RAID.min || !mine;
   go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top, autoRow(box, { mine, done, n: l.length, rest, run })); if (fresh) meterBox(box);
+  const T = el('div', 'segs rTier'); for (const t of RAID.tiers) { const b = el('button', '', `Lv.${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => { tier = t; if (A.on) setAuto(true, t); raidPane(box); }; T.append(b); } box.append(el('h3', '', '보스 레벨'), T);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     if (!s) return; const me = i === slotNow(), ok = s.lv >= RAID.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s.eq.weapon));
     b.setAttribute('aria-pressed', on); b.disabled = !ok; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${num(pow[i])}</b>`), el('small', '', !ok ? `레벨 ${RAID.lv}부터` : me ? '플레이 중' : on ? '참가' : '쉼'), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));
     b.onclick = () => { if (me) toast('플레이 중인 캐릭터는 꼭 함께 갑니다', 1.8); else if (!togglePick(i)) toast(`${RAID.max}명까지 갈 수 있습니다. 먼저 한 명을 빼세요`, 1.8); raidPane(box); }; crewBox.append(b);
   }); box.append(el('h3', '', `데려갈 캐릭터 ${l.length}/${RAID.max} <small>눌러서 넣고 뺍니다. 숫자는 전투력</small>`), crewBox);
-  const T = el('div', 'segs rTier'); for (const t of RAID.tiers) { const b = el('button', '', `Lv.${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => { tier = t; if (A.on) setAuto(true, t); raidPane(box); }; T.append(b); } box.append(el('h3', '', '보스 레벨'), T);
   if (!fresh) meterBox(box);
   if (raid.last) {
     const L = raid.last; box.append(el('h3', '', '지난 레이드 보상'), el('div', 'list rLast', L.rows.map(r => `<div><span>${r.who}</span><small>${gradeName(r.item)}</small></div>`).join('') + `<div><span>모두 똑같이</span><small>${num(L.gold)} G · 강화석 ${L.stone}개</small></div><div><span>공동 보상</span><small>${L.hit ? '세트 장비가 나왔습니다' : `레이드 조각 ${L.frag}개`}</small></div>`));
