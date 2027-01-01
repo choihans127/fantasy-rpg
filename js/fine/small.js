@@ -6,7 +6,8 @@ import warrior from './small-warrior.js';
 import thief from './small-thief.js';
 import mage from './small-mage.js';
 import cleric from './small-cleric.js';
-const FILES = { 'small-warrior': warrior, 'small-thief': thief, 'small-mage': mage, 'small-cleric': cleric };
+import fighter from './small-fighter.js';
+const FILES = { 'small-warrior': warrior, 'small-thief': thief, 'small-mage': mage, 'small-cleric': cleric, 'small-fighter': fighter };
 export default (B, K, look) => {
   const big = bulk(B, K);
   for (const file in FILES) {
