@@ -164,10 +164,6 @@ export function drawShard(ctx, x, y, t) {
 export function auraRock(ctx, x, y, t, left, part) {   // 둘레를 도는 바위. part로 몸의 뒤와 앞을 나눈다
   g = ctx; if (left < 1.5 && t * 8 % 1 < 0.4) return; for (let i = 0; i < 6; i++) { const a = t * 1.8 + i / 6 * TAU, s = Math.sin(a); if ((s < 0) !== (part === 'dn')) continue; const X = x + Math.cos(a) * 14, Y = y - 8 + s * 5 + Math.sin(t * 3 + i * 2) * 1.5 - i % 2 * 6, r = 2.6 + i % 3 * 0.6; disc(X, Y, r + 0.5, INK); disc(X, Y, r, EARTH[1]); disc(X - 0.4, Y - 0.5, r * 0.8, EARTH[2]); g.fillStyle = EARTH[4]; for (let j = 0; j < 4; j++) g.fillRect(H(X - r * 0.7 + j * 0.3), H(Y - r * 0.75) + j / 2, H(r * 1.1 - j * 0.3), 0.5); g.fillStyle = EARTH[5]; g.fillRect(H(X - r * 0.6), H(Y - r * 0.75), H(r * 0.6), 0.5); }
 }
-// 격투가의 연타: 발밑에 쌓인 만큼 불이 켜진다
-export function auraHits(ctx, x, y, n, max, t, col) {
-  g = ctx; const c = tone(col), full = n >= max; for (let i = 0; i < max; i++) { const a = Math.PI * (0.94 - 0.88 * i / (max - 1)), X = x + Math.cos(a) * 14, Y = y + 2 + Math.sin(a) * 7, on = i < n; al(on ? 1 : 0.35); disc(X, Y, 1.5, INK); disc(X, Y, 1, on ? full && t * 6 % 1 < 0.5 ? '#fff' : c[3] : c[1]); if (on) dot(X - 0.5, Y - 0.5, c[5], 2); } ctx.globalAlpha = 1;
-}
 // 버프: 발밑에 누운 도톰한 고리와 그 위를 도는 구슬 둘, 바닥에서 오르는 작은 빛. 몸보다 먼저 그려 가리지 않는다
 export function auraBuff(ctx, x, y, t, col) {
   const c = tone(col); stillAt(ctx, 'buff' + col, 32, 20, x, y, (x, y) => { al(0.8); tube(x, y, 12.5, 6, 1, c); }); g = ctx;
