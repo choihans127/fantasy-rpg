@@ -562,8 +562,8 @@ export function describe(s, rank) {
 // 정령: 속성마다 떠 있는 높이 fly, 공격 간격 cd(초), 때리는 범위 r(없으면 하나), 적이 없을 때 서는 자리 at(주인공에서 몇 칸)
 export const SPIRITS = {
   far: 6, tend: 3, wall: 5,   // far: 주인공 곁(at)에 떠서 공격하는 거리(칸). 정령에 far가 따로 있으면 그만큼 다가가서 싸운다, tend·wall: 체력을 채우고 보호막을 두르는 간격(초)
-  fire: { fly: 4, cd: 1.1, r: 1.1, at: [1, -0.5] }, water: { fly: 9, cd: 1.2, at: [-0.5, 1] }, wind: { fly: 15, cd: 0.7, at: [-1.1, -0.3] },
-  earth: { fly: 0, cd: 1.5, far: 1, at: [0.9, 0.7] }, light: { fly: 6, cd: 1, at: [-0.4, -1.2] }, dark: { fly: 2, cd: 1, at: [-1.2, 0.8] },
+  fire: { fly: 4, cd: 1.1, r: 1.1, at: [1.5, -0.6] }, water: { fly: 9, cd: 1.2, at: [-0.6, 1.5] }, wind: { fly: 15, cd: 0.7, at: [-1.5, -0.3] },
+  earth: { fly: 0, cd: 1.5, far: 1, at: [0.9, 0.7] }, light: { fly: 6, cd: 1, at: [-0.3, -1.6] }, dark: { fly: 2, cd: 1, at: [-1.5, 1.3] },
 };
 export const PAINT = { max: 5, t: 8, gap: 1.5 };
 // 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기). pip: 쌓인 만큼 발밑에 켜지는 점의 색
