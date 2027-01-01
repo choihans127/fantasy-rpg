@@ -1,7 +1,8 @@
 // 장비 탭과 드롭 알림
 import { G, say, wear, breakItem, breakAll, bulkItems, scrap, kept, toggleLock, preview, might, better, bestPlace, stripAll, wearBack, offItems, wornCount, enhance, enhCost, canEnhance } from './game.js';
 import { overCrit, mightText, GRADES, MYTHIC, DIVINE, GEAR, PLACES, SLOT_NAME as SLOT, ENH, DUST, SETS, SET_AT, PARTS, partJobs, modText } from './data.js';
-import { portraitOf, lookKey } from './sprites.js';
+import { portraitOf, lookKey, wingShot } from './sprites.js';
+import { wingOf } from './wing.js';
 import { fitCards, fitsKey } from './fitui.js';
 import { power, lookOf, dustOf, mainText, traitText, optText, fxText, setNow, setTier } from './items.js';
 import { ask } from './ask.js';
@@ -10,6 +11,7 @@ import { gearIcon } from './icons.js';
 import { toast } from './ui.js';
 import { openCraft } from './craftui.js';
 import { powBox, powWin, powTag } from './powui.js';
+import { wingTile, wingWin, wingKey } from './wingui.js';
 import { morph } from './morph.js';
 
 const $ = (id) => document.getElementById(id);
@@ -73,11 +75,11 @@ export function initGear() {
 }
 const placeName = (id) => PLACES.find(p => p.id === id).name;
 const enhTag = (id) => G.enh[id] ? `<i class="en">+${G.enh[id]}</i>` : '';
-// 가운데 서 있는 캐릭터. 직업이나 의상, 손에 든 무기가 바뀔 때만 다시 그린다
+// 가운데 서 있는 캐릭터. 직업이나 의상, 날개, 손에 든 무기가 바뀔 때만 다시 그린다
 const body = document.createElement('button'), doll = document.createElement('canvas'); body.className = 'body'; body.append(doll, Object.assign(document.createElement('span'), { textContent: '의상' })); body.onclick = () => openWin({ fit: true }); let bodyOf = '';
 function drawBody() {
-  const key = lookKey(G), arm = lookOf(G.eq.weapon); if (bodyOf === key + arm) return body;
-  bodyOf = key + arm; portraitOf(doll, G, 'full', arm); return body;
+  const W = wingOf(G), key = lookKey(G) + W, arm = lookOf(G.eq.weapon); if (bodyOf === key + arm) return body;
+  bodyOf = key + arm; if (W) { doll.width = 190; doll.height = 82; doll.dataset.look = doll.dataset.wait = '-'; wingShot(doll, G, W, arm); } else { doll.dataset.wing = ''; portraitOf(doll, G, 'full', arm); } return body;
 }
 function tile({ id, name }) {
   const it = G.eq[id], b = document.createElement('button'); b.className = 'slot' + (it ? topCard(it.g) : ''); b.style.gridArea = id;
@@ -93,7 +95,8 @@ export function cell(it, now, fn) {   // fn: 누르면 옵션 창 대신 할 일
   b.onclick = fn || (() => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = bestPlace(it); openWin({ it }); }); return b;
 }
 /* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
-let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 한꺼번에 분해 / { fit } 의상 / { pow } 권능석
+let wingAt = '', wingEl = null;   // 장비 창의 날개 칸. 달라졌을 때만 다시 만든다
+let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 한꺼번에 분해 / { fit } 의상 / { pow } 권능석 / { wing } 날개
 function openWin(w) { win = w; winAt = Date.now(); drawWin(); $('gWinIn').firstChild.scrollTop = 0; }
 export const openPow = () => { sel = 'weapon'; openWin({ pow: true }); };
 export function closeWin() { win = null; $('gWin').hidden = true; }
@@ -102,7 +105,7 @@ const col = (title, ...kids) => { const d = document.createElement('div'), h = d
 export const openItem = (it) => { sel = bestPlace(it); openWin({ it }); };   // 다른 창에서 가방의 장비를 볼 때
 export function drawWin() {
   if (win && win.it && !G.inv.includes(win.it)) win = null;   // 분해했거나 착용했다
-  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.fit) return drawFits(); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
+  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.fit) return drawFits(); if (win.wing) return wingWin($('gWinIn'), closeWin); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
   const { it } = win, now = G.eq[sel], slot = PLACES.find(p => p.id === sel).slot, foot = document.createElement('div'), cols = document.createElement('div'); foot.className = 'gb'; cols.className = 'winCols';
   if (it) {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
@@ -156,7 +159,8 @@ function enhBox() {
 export function gearPane() {
   for (const b of $('gOnly').children) b.setAttribute('aria-pressed', !b.dataset.s === all);
   const slot = PLACES.find(p => p.id === sel).slot, only = all ? '' : slot;
-  morph($('worn'), [drawBody(), ...PLACES.map(tile)]);
+  const k = wingKey(); if (k !== wingAt) { wingAt = k; wingEl = wingTile(() => openWin({ wing: true })); }
+  morph($('worn'), [drawBody(), ...PLACES.map(tile), wingEl]);
   $('gOnly').children[1].textContent = `${SLOT[slot]}만`;
   $('invLabel').textContent = `가방 ${G.inv.length}/${GEAR.bagMax}`;
   const now = might(), list = G.inv.filter(it => !only || it.slot === only).sort((a, b) => b.g - a.g || power(b) - power(a)), blank = () => { const d = document.createElement('div'); d.className = 'cell'; return d; };

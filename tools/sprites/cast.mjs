@@ -1,5 +1,6 @@
 // 등장인물 목록: 모양과 색
-import { R, RAMPS } from './engine.mjs';
+import { WINGS } from './wings.mjs';
+import { R, RAMPS, begin, count } from './engine.mjs';
 import * as H from './human.mjs';
 import * as C from './costume.mjs';
 import { weapon, KIND } from './weapons.mjs';
@@ -205,5 +206,10 @@ export const SPECS = {
   ...FAIRY_SPECS,
   // 의상: fit-콘셉트-직업-갈래
   ...fitSpecs(),
+  // 날개: wing-모양-단계
+  ...WINGS,
 };
+// 날개를 달았을 때의 몸: 옷에 그려진 날개(wings, batWings 등. o.bare면 그리지 않는다)가 겹치지 않게 그것만 뺀 그림. 그런 옷에만 저절로 생긴다(bare-이름). 무기 그림은 원래 것을 함께 쓴다
+const parts = (s, o) => { begin(); s.model(o); return count(); };
+for (const [n, s] of Object.entries(SPECS)) if (/^(hero|fit):/.test(s.key) && parts(s, s.rows[0][0]) !== parts(s, { ...s.rows[0][0], bare: 1 })) SPECS['bare-' + n] = { ...s, key: 'bare:' + s.key, bare: 1, model: (o) => s.model({ ...o, bare: 1 }) };
 export { weapon };

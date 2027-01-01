@@ -21,7 +21,7 @@ const sheets = {};
 //   줄 순서: 6줄 = 앞(서기, 걷기, 공격), 뒤(서기, 걷기, 공격) / 4줄 = 앞(움직임, 공격), 뒤(움직임, 공격) / 1줄 = frame 번호 그대로
 export function registerSheet(key, img, info) { sheets[key] = { k: 0.5, ...info, img, looks: {} }; cache.clear(); }
 // 직업, 소환수, 물건 그림은 처음에 모두 받고, 몬스터와 지역 그림은 그 지역에 갈 때, 페어리와 의상 그림은 보일 때 받는다(많아서 한꺼번에 받으면 느리고 메모리도 많이 쓴다)
-const area = (key) => /^(mon|map):/.test(key), lazy = (key) => area(key) || /^(fairy:|fit:|pet:spirit)/.test(key), waits = {}, failed = {};
+const area = (key) => /^(mon|map):/.test(key), lazy = (key) => area(key) || /^(fairy:|fit:|wing:|bare:|pet:spirit)/.test(key), waits = {}, failed = {};
 const loadSheet = (key) => sheets[key] ? Promise.resolve() : waits[key] ||= new Promise(ok => {
   const im = new Image(), done = () => { delete waits[key]; ok(); };
   im.onload = () => { registerSheet(key, im, SHEETS[key]); done(); }; im.onerror = () => { failed[key] = 1; done(); }; fill(im, SHEETS[key].src);   // 못 받으면 코드로 그린 그림을 쓴다
@@ -42,6 +42,8 @@ export function useArt(...lists) {
 const FPS = { idle: 5, walk: 12, move: 7 }, TINT = '#c800c8', EDGE = 22 << 16 | 15 << 8 | 30;
 const nameOf = (key) => { while (!sheets[key] && key.startsWith('hero:') && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, n => n - 1) : key.slice(0, key.lastIndexOf(':')); return key; };   // 그림이 없는 차수는 바로 앞 차수로
 const sheetOf = (key) => sheets[nameOf(plain(key))];
+// 날개를 단 캐릭터의 몸: 옷에 날개가 그려진 직업과 의상만 그것을 뺀 그림이 따로 있다. 받는 동안에는 원래 몸으로 보인다
+const bareOf = (key) => { const b = 'bare:' + nameOf(plain(key)); if (!SHEETS[b]) return null; if (!sheets[b] && !failed[b]) loadSheet(b); return sheets[b] || null; };
 // 착용한 무기 그림. 필요할 때 하나씩 받아 온다. 받는 동안에는 들고 있던 무기를 그대로 보여 준다
 const arms = {}, held = {};
 function armOf(key, n) {
@@ -52,8 +54,8 @@ function armOf(key, n) {
 }
 // 둘째와 셋째 공격 동작의 그림(몸과 무기). set이 's'면 스킬에 맞춘 동작(tools/sprites/poses.mjs). 전투 화면에 나온 것만 받고, 몸과 무기가 다 오기 전에는 null이라 첫 동작을 쓴다
 const more = {}, got = (a) => a.img.complete && a.img.naturalWidth > 0;
-function moveOf(key, n, set = 'm') {
-  const k = nameOf(plain(key)), sh = sheets[k], M = SHEETS[k]?.[set]; if (!sh || !M) return null;
+function moveOf(key, n, set = 'm', bare) {
+  const k = nameOf(plain(key)), sh = sheets[k], M = (bare && SHEETS['bare:' + k] || SHEETS[k])?.[set]; if (!sh || !M) return null;
   const get = (src) => more[src] ||= { ...sh, ...M, looks: {}, img: fill(new Image(), src) }, body = get(M.src); if (n === undefined) return got(body) ? { body } : null;
   const src = (set === 's' ? POSE_ARMS : MOVE_ARMS)[key === plain(key) ? k : key]?.[n], arm = src && get(src); return arm && got(body) && got(arm) ? { body, arm } : null;
 }
@@ -125,6 +127,13 @@ export function figure(cv, key, tint, dim) {
   });
 }
 
+// 날개를 단 캐릭터를 캔버스에 그린다(날개 창). q: 도트 한 점의 크기(캔버스 px). dim: 아직 얻지 못한 모양
+export function wingShot(cv, s, key, arm, q = 1, dim) {
+  const go = () => wingShot(cv, s, key, arm, q, dim), k = plain(fitKey(s)) || nameOf(heroKey(s.cls, s.job, s.tier)), wait = [key, k, 'bare:' + k].filter(n => SHEETS[n] && !sheets[n] && !failed[n]); keepDrawn(cv, go); cv.dataset.wing = key;
+  if (wait.length) return void Promise.all(wait.map(loadSheet)).then(() => { if (cv.dataset.wing === key) go(); });
+  const g = cv.getContext('2d'), put = () => { if (cv.dataset.wing !== key) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.setTransform(q * 2, 0, 0, q * 2, cv.width / 2, cv.height - 5 * q); draw(g, key, { action: 'idle', t: 0.3 }, 0, 0); g.globalAlpha = dim ? 0.35 : 1; draw(g, lookKey(s), { bare: true, arm, action: 'idle', t: 0 }, 0, 0); g.globalAlpha = 1; };
+  put(); loadArm(lookKey(s), arm).then(put);
+}
 // 캐릭터의 지금 모습을 그린다. 의상 그림이 아직 없으면 받은 다음에 그린다
 export function portraitOf(cv, s, part, arm) { const k = fitKey(s); cv.dataset.look = k; (k && !sheets[plain(k)] ? loadSheet(plain(k)) : { then: (f) => f() }).then(() => { if (cv.dataset.look === k) portrait(cv, lookKey(s), part, arm); }); }
 
@@ -180,10 +189,10 @@ export function sprite(key, st = {}, tint = '') {
   if (!s) { s = build(key, { action: 'idle', frame: 0, ...st }, tint); cache.set(k, s); }
   return s;
 }
-// st.arm: 손에 든 무기의 디자인 번호(js/items.js의 lookOf)
+// st.arm: 손에 든 무기의 디자인 번호(js/items.js의 lookOf), st.bare: 날개를 달아 옷에 그려진 날개를 뺀다
 export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
   x = Math.round(x); y = Math.round(y);
-  const sh = sheetOf(key), two = st.move !== undefined ? moveOf(key, st.arm) : null, own = two && moveOf(key, st.arm, 's');
+  const sh = sheetOf(key), two = st.move !== undefined ? moveOf(key, st.arm, 'm', st.bare) : null, own = two && moveOf(key, st.arm, 's', st.bare);
   const at = st.pose && sh ? SHEETS[nameOf(plain(key))]?.s?.pose[st.pose] ?? 0 : st.move, mv = at > 2 ? own : two;   // at: 몇 번째 동작인지. 스킬의 낱말(pose)은 드는 법마다 다른 동작이다
   if (mv && at && st.action === 'attack') {   // 첫 동작이 아닌 공격 동작
     const b = mv.body, k = b.k, row = at - (at > 2 ? 3 : 1) + (st.back ? b.n.length / 2 : 0), sx = Math.max(0, Math.min(b.n[row] - 1, Math.floor((st.p ?? 0.5) * b.n[row]))) * b.w, sy = row * b.h; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
@@ -191,7 +200,7 @@ export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
     ctx.restore(); return;
   }
   if (sh) {   // 보스·지역 보스 그림은 이미 큰 크기로 그려져 있어 scale을 쓰지 않는다
-    const s = cell(sh, st, tint), k = s.k; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+    const s = cell(st.bare && bareOf(key) || sh, st, tint), k = s.k; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
     ctx.drawImage(s.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
     const a = st.arm === undefined ? null : armOf(key, st.arm); if (a) ctx.drawImage(a.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
     ctx.restore(); return;

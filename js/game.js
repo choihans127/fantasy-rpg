@@ -1,6 +1,6 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
-import { PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { wingMods, PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -114,7 +114,7 @@ export function might(o = {}) {
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
 }
 // 캐릭터를 G에 넣었을 때 늘 붙는 능력치를 모두 계산한다. 새 출처를 더하면 여기에 넣는다. 그래야 레이드의 동료와 캐릭터 목록의 전투력에도 들어간다
-function suit() { applyGear(); applySkills(); applyLab(); applyPal(); applyScr(); }
+function suit() { applyGear(); applySkills(); applyLab(); applyPal(); applyWing(); applyScr(); }
 // 저장된 다른 캐릭터의 전투력. 잠깐 G에 넣고 같은 식으로 계산한다. 연구소처럼 함께 쓰는 것이 바뀌어도 어긋나지 않게 저장해 두지 않는다
 export const mightOf = (s) => s === G ? might() : withChar(s, () => might());
 function withChar(s, fn) {
@@ -240,6 +240,9 @@ function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMo
 // 페어리의 축복. 데리고 다니는 페어리나 그 레벨, 등급이 바뀌면 js/fairy.js가 repal을 부른다
 function applyPal() { dropMods('pal'); const id = G.fairy.on, f = id && G.fairy.own[id]; if (f) for (const m of blessOf(id, ...f)) G.hero.mods.push({ src: 'pal', ...m }); }
 export function repal() { keepPools(applyPal); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp')); emit('hud'); }
+// 날개. 단계가 바뀌면 js/wing.js가 rewing을 부른다
+function applyWing() { dropMods('wing'); for (const [stat, kind, value] of wingMods(G.wing?.g)) G.hero.mods.push({ src: 'wing', stat, kind, value }); }
+export function rewing() { keepPools(applyWing); emit('hud'); }
 export function relab() { keepPools(applyLab); emit('hud'); }   // 업적 효과가 바뀌었을 때
 export function wearTitle(id) { if (id && !titleOwn(id)) return; keepPools(() => { G.title = id; applyLab(); }); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp')); emit('hud'); }   // 칭호 달기. ''면 뗀다
 export function research(id) {
