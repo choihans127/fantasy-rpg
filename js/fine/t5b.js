@@ -63,7 +63,7 @@ export default (B, K) => {
   const cc = films('concert', B, concert(B, K, bulk(B, K)));   // 음유시인의 입체 그림
   const look = {
     /* ----- 천상주교 ----- */
-    '하늘 종': { d: 1.6, fall: 0.3, cast: 0.35, ready: e => gather(e, HOLY, 13, -16),
+    '하늘 종': { d: 1.6, fall: 0.3, dive: 1, cast: 0.35, ready: e => gather(e, HOLY, 13, -16),
       mark: e => { circle(e, e.rx, HOLY, e.k * 1.5, 8, 0.8); al(0.5 * e.k); disc(e.x, e.y, 20 * e.k, INK, 10 * e.k); al(1); },
       drop: e => { const y = e.y + 2 - (1 - e.k) ** 0.8 * 120; line(e.x, y - 50, e.x, y - 160, INK, 2.4); line(e.x, y - 50, e.x, y - 160, '#d8a868', 1.2); bell(e, e.x, y, 1, sin(e.a * 20) * 0.08); },
       dn: e => { const t = e.a, gone = seg(t, 1, 1.6); scorch(e, e.rx, 0.4, SOOT, gone); circle({ ...e, a: t + 0.3 }, e.rx, HOLY, 1, 8, 0.8, gone); flare(e, t / 0.24, HOLY, e.rx * 1.2); for (let i = 0; i < 4; i++) sound(e, e.rx * 1.45, (t - i * 0.14) / 0.6, i % 2 ? PEARL : HOLY, 2.6, 18); al(1 - gone); rift(e, 7, e.rx * 0.8, seg(t, 0, 0.1), 0.9 - t, HOLY, 2.2); al(1); },

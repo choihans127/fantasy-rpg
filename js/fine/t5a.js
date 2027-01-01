@@ -65,7 +65,7 @@ export default (B, K) => {
   const nt = films('night', B, nights(B, K, bulk(B, K)));   // 도적의 입체 그림
   const look = {
     /* ----- 천공성주 ----- */
-    '하늘 닻': { d: 1.7, fall: 0.3, cast: 0.35, ready: e => gather(e, AIRY, 13, -16),
+    '하늘 닻': { d: 1.7, fall: 0.3, dive: 1, cast: 0.35, ready: e => gather(e, AIRY, 13, -16),
       mark: e => { circle(e, e.rx, AIRY, e.k * 1.5, 6, -1); for (let i = 0; i < 3; i++) { const k = (e.k * 1.4 + i / 3) % 1, R = e.rx * 1.7 * (1 - k); al(k); hoop(e.x, e.y, R, R / 2, 1, AIRY[4], 0, TAU, 2); } al(0.5 * e.k); disc(e.x, e.y, 15 * e.k, INK, 7 * e.k); al(1); },
       drop: e => { const y = e.y - (1 - e.k) ** 0.8 * 120; chain(e.x, y - 42, e.x, y - 150, STEEL); anchor(e.x, y, 1.05); for (let i = 0; i < 6; i++) bar(e.x + (i - 2.5) * 6, y - 44 - rnd(i) * 24, 0.5, 20, AIRY[3 + i % 3]); },
       dn: e => { const t = e.a, gone = seg(t, 1.1, 1.7); scorch(e, e.rx * 1.05, 0.55, SOOT, gone); flare(e, t / 0.24, AIRY, e.rx * 1.2); circle({ ...e, a: -t }, e.rx, AIRY, 1, 6, 1, gone); al(1 - gone); rift(e, 8, e.rx * 0.95, seg(t, 0, 0.12), 1.15 - t / 1.3, AIRY, 3); al(1); const k = 1 - seg(t, 0.25, 0.7); if (k > 0) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + e.q, r = e.rx * 1.25 * k; chain(e.x + cos(a) * 9, e.y + sin(a) * 4.5, e.x + cos(a) * (9 + r), e.y + sin(a) * (4.5 + r / 2), STEEL); } ring(e, e.rx * 1.25, t / 0.32, AIRY, 2.5); },

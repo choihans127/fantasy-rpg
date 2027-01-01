@@ -1,16 +1,16 @@
 // 음유시인의 입체 그림. 소나기 선율(쏟아지는 음표), 영웅 교향(내리꽂히는 높은음자리표와 음표들). 형식은 woods.js와 같다
-export default (B, K, { solid, limb, puff, shards, note }) => {
-  const { sin, cos, abs, hypot, floor, min, max, TAU, rnd, ease, seg } = K, PI = Math.PI;
+export default (B, K, { plunge, solid, limb, puff, shards, note }) => {
+  const { sin, cos, abs, hypot, floor, min, max, TAU, rnd, ease, seg, dive } = K, PI = Math.PI;
   // 1 외곽선, 2~7 보라, 8~13 민트, 14~19 금, 20~25 분홍, 26~31 하늘, 32~34 먼지
   const C = ['#140e24', '#33206a', '#5636a4', '#7e58d8', '#a888f8', '#d0bcff', '#f6f0ff', '#0c4450', '#14747c', '#24a89c', '#5cd8b8', '#a8f4d4', '#f0fff8', '#6a3a0c', '#aa661a', '#e09a2c', '#ffc848', '#ffe88c', '#fffce4', '#6a1440', '#a82868', '#e04c8c', '#ff80b0', '#ffb8d0', '#fff0f6', '#143a7a', '#2264b0', '#3c94e0', '#70c0ff', '#b4e0ff', '#f0faff', '#c8c0dc', '#e4dff0', '#ffffff'];
   const HUE = [2, 8, 14, 20, 26].map(i => [0, 1, 2, 3, 4, 5].map(j => i + j)), GOLD = HUE[2], SONG = [0, 1, 3, 4, 2];
   const scene = (key, draw) => (e, t) => solid(e, key, -190, -144, 190, 62, C, S => draw(S, e, t));
-  const fall = (t, t0, d, H) => { const k = (t0 - t) / d; return k > 0 ? k ** 1.3 * H : 0; };
+  const fall = (t, t0, d, H) => { const k = (t0 - t) / d; return k > 0 ? dive(-k * d, d) * H : 0; };
   const burst = (S, t, x, y, r, c, q) => { if (t <= 0 || t > 0.4) return; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + q, k = ease(t / 0.4), R = r * (0.35 + 0.9 * k), s = (1 - k) * r * 0.2; S.ball(x + cos(a) * R, y + sin(a) * R, 4 + 13 * sin(k * PI), s, i % 2 ? c[4] : 34, c[2]); } };   // 떨어진 자리에서 튀는 소리 방울
 
   /* ----- 소나기 선율: 한 번에 넷씩, 커다란 음표가 비처럼 떨어져 튀어 오르고 터진다 ----- */
-  const drizzle = scene('drizzle', (S, e, t) => { for (let n = 0; n < e.of; n++) for (let j = 0; j < 4; j++) { const i = n * 4 + j, t0 = n * 0.3 + j * 0.045, T = t - t0; if (T < -0.3 || T > 0.62) continue; const a = i * 2.4 + 0.7, r = e.rx * (j ? 0.35 + 0.55 * rnd(i * 3) : 0.16), x = cos(a) * r, y = sin(a) * r, c = HUE[SONG[i % 5]], s = (j ? 0.82 : 1.12) * (0.9 + 0.3 * rnd(i)), hop = T > 0 ? abs(sin(min(1, T / 0.42) * PI)) * 15 : 0, sq = T > 0 && T < 0.07 ? 1 - T / 0.07 : 0, gone = seg(T, 0.4, 0.56);
-      const z = fall(T, 0, 0.3, 108) + hop; note(S, x, y, z, s * (1 - gone), [1, 0, 2, 0, 1, 2][i % 6], c, (T < 0 ? -0.5 * T / 0.3 * (i % 2 ? 1 : -1) : sin(T * 15) * 0.22 * (1 - gone)) * 1.2, sq * 0.8); if (T < 0) for (let k = 1; k < 5; k++) S.ball(x + 3 * sin(k * 2 + i), y - 2, z + 30 * s + k * 12, (4.2 - k * 0.7) * s, c[3], c[1]); burst(S, T, x, y, 19 * s, c, i); burst(S, T - 0.42, x, y, 12 * s, c, i + 0.3); } });
+  const drizzle = scene('drizzle', (S, e, t) => { for (let n = 0; n < e.of; n++) for (let j = 0; j < 4; j++) { const i = n * 4 + j, t0 = n * 0.3 + j * 0.045, T = t - t0; if (T < -0.55 || T > 0.62) continue; const a = i * 2.4 + 0.7, r = e.rx * (j ? 0.35 + 0.55 * rnd(i * 3) : 0.16), x = cos(a) * r, y = sin(a) * r, c = HUE[SONG[i % 5]], s = (j ? 0.82 : 1.12) * (0.9 + 0.3 * rnd(i)) * (T < 0 ? min(1, 0.15 + (T + 0.55) * 5) * (1 - 0.45 * dive(T, 0.55)) : 1), hop = T > 0 ? abs(sin(min(1, T / 0.42) * PI)) * 15 : 0, sq = T > 0 && T < 0.07 ? 1 - T / 0.07 : 0, gone = seg(T, 0.4, 0.56);
+      const z = fall(T, 0, 0.55, 104) + hop; note(S, x, y, z, s * (1 - gone), [1, 0, 2, 0, 1, 2][i % 6], c, (T < 0 ? -0.5 * dive(T, 0.55) * -1 * (i % 2 ? 1 : -1) : sin(T * 15) * 0.22 * (1 - gone)) * 1.2, sq * 0.8); if (T < 0) for (let k = 1; k < 5; k++) S.ball(x + 3 * sin(k * 2 + i), y - 2, z + 30 * s + k * 12 * (1 - dive(T, 0.55) * 0.8), (4.2 - k * 0.7) * s, c[3], c[1]); burst(S, T, x, y, 19 * s, c, i); burst(S, T - 0.42, x, y, 12 * s, c, i + 0.3); } });
 
   /* ----- 영웅 교향: 집채만 한 높은음자리표가 내리꽂히고, 다섯 줄 악보가 둘레를 감아 돌며 금빛 음표가 쏟아진다 ----- */
   const symphony = scene('symphony', (S, e, t) => { const R = e.rx, die = seg(t, 1.5, 1.85), z = fall(t, 0, 0.34, 60), sq = t > 0 ? max(0, sin(min(1, t / 0.24) * PI * 2)) * 0.28 * (1 - seg(t, 0, 0.24)) : 0; note(S, 0, -R * 0.14, z + 1, 1.72 * (1 - die), 3, GOLD, t < 0 ? t * 0.9 : sin(t * 9) * 0.05 * (1 - seg(t, 0, 0.9)), sq);
@@ -21,5 +21,5 @@ export default (B, K, { solid, limb, puff, shards, note }) => {
     for (let i = 0; i < 9; i++) { const t0 = 0.05 + i * 0.065, T = t - t0; if (T < -0.28 || T > 0.95) continue; const a = i * 2.4 + 1.1, r = R * (0.42 + 0.4 * rnd(i * 3)), x = cos(a) * r, y = sin(a) * r, c = i % 2 ? HUE[SONG[i % 5]] : GOLD, s = (1.02 + 0.3 * rnd(i)) * (1 - seg(T, 0.7, 0.9)), h = fall(T, 0, 0.28, 92); note(S, x, y, h + (T > 0 ? abs(sin(min(1, T / 0.3) * PI)) * 8 : 0), s, [1, 2, 0][i % 3], c, T < 0 ? T * 1.4 * (i % 2 ? 1 : -1) : sin(T * 13) * 0.16 * (1 - seg(T, 0, 0.7)), T > 0 && T < 0.07 ? 1 - T / 0.07 : 0); if (T < 0) for (let k = 1; k < 5; k++) S.ball(x, y - 2, h + 36 * s + k * 12, (5 - k * 0.8) * s, c[3], c[1]); burst(S, T, x, y, 21, c, i); burst(S, T - 0.74, x, y, 15, c, i + 0.3); }
     puff(S, t, 0, 46, R * 0.3, R * 1.25, 17, 6.5, [34, 32], 2, 0.6); shards(S, t, 0, 40, R * 1.8, 250, 2.6, [18, 19, 17], 4); burst(S, t - 1.52, 0, 0, 46, GOLD, 1); });
   const one = (draw, from, to) => ({ parts: { a: { c: C, from: () => from, to, draw } } });
-  return { drizzle: one(drizzle, -0.3, e => (e.of - 1) * 0.3 + 0.76), symphony: one(symphony, -0.35, () => 1.95) };
+  return { drizzle: plunge(one(drizzle, -0.3, e => (e.of - 1) * 0.3 + 0.76), 0, 1), symphony: plunge(one(symphony, -0.35, () => 1.95)) };
 };

@@ -72,7 +72,7 @@ export default (B, K0) => {
   const cc = films('concert', B, concert(B, K, bulk(B, K)));   // 음유시인의 입체 그림
   const look = {
     /* ----- 구원성신 ----- */
-    '흰 신전': { d: 1.8, fall: 0.35, cast: 0.35, ready: e => gather(e, HOLY, 14, -16),
+    '흰 신전': { d: 1.8, fall: 0.35, dive: 1, cast: 0.35, ready: e => gather(e, HOLY, 14, -16),
       mark: e => { circle({ ...e, a: e.k }, e.rx * 1.05, WARM.concat('#ffffff'), e.k * 1.1, 8, 1, 0); al(0.4 * e.k); disc(e.x, e.y, 34 * e.k, '#3a3a5a', 14 * e.k); al(1); },
       drop: e => { const y = e.y + 6 - (1 - e.k) ** 0.8 * 100; for (let i = 0; i < 9; i++) bar(e.x + (i - 4) * 9, y - 60 - rnd(i) * 30, 1.4, 34, i % 2 ? '#fff6c8' : '#d8ecff'); temple(e, e.x, y, 0.95, 0); },
       dn: e => { const t = e.a, gone = seg(t, 1.2, 1.8); scorch(e, e.rx, 0.35, SOOT, gone); circle({ ...e, a: t }, e.rx * 1.05, WARM.concat('#ffffff'), 1, 8, 0.8, gone); al(0.8 * (1 - gone)); for (let i = 0; i < 3; i++) { disc(e.x, e.y + 1, 40 - i * 3, i % 2 ? '#a4a4c0' : '#e4e6f4', 15 - i * 2.4); } al(1); flare(e, t / 0.24, HOLY, e.rx * 1.25); ring(e, e.rx * 1.3, t / 0.32, HOLY, 3.5); },
@@ -137,7 +137,7 @@ export default (B, K0) => {
       up: e => { const t = e.a; sparks(e, 20, GILT, 260, t, 0.42, { up: 60 }); embers(e, 16, GILT, e.rx, 56, t - 0.15, 1.5); }},
 
     /* ----- 태초의 지휘자 ----- */
-    '세상의 첫 음': { d: 2, fall: 0.4, cast: 0.35, ready: e => gather(e, SOUND, 14, -16),
+    '세상의 첫 음': { d: 2, fall: 0.4, dive: 1, cast: 0.35, ready: e => gather(e, SOUND, 14, -16),
       mark: e => { for (let i = 0; i < 4; i++) { const k = (e.k * 1.5 + i / 4) % 1; al(1 - k); hoop(e.x, e.y, e.rx * k, e.rx * k / 2, 1, SOUND[3]); } al(1); },
       drop: e => fork(e.x, e.y - (1 - e.k) ** 0.8 * 90, 0.95, 0, min(1, e.k * 4)),
       dn: e => { const t = e.a, gone = seg(t, 1.3, 2); pool(e, 'void', e.rx * 1.05, NIGHT, 0.8, gone, 3); al(1 - gone); for (let i = 0; i < 5; i++) { const r = e.rx * (0.22 + i * 0.19) + sin(t * 26 - i * 1.3) * 1.8; hoop(e.x, e.y, r, r / 2, i % 2 ? 0.8 : 1.6, SOUND[2 + i % 3]); } al(1); flare(e, t / 0.24, SOUND, e.rx * 1.25); for (let i = 0; i < 4; i++) sound(e, e.rx * 1.4, (t - i * 0.1) / 0.5, SOUND, 2.4, 16); },
@@ -151,7 +151,7 @@ export default (B, K0) => {
       up: e => { const t = e.a; sparks(e, 20, WARM.concat('#ffffff'), 250, t, 0.4, { up: 60 }); }},
 
     /* ----- 꿈결의 가희 ----- */
-    '꿈꾸는 오르골': { d: 1.8, fall: 0.35, cast: 0.35, ready: e => gather(e, DREAM, 14, -16),
+    '꿈꾸는 오르골': { d: 1.8, fall: 0.35, dive: 1, cast: 0.35, ready: e => gather(e, DREAM, 14, -16),
       mark: e => circle({ ...e, a: e.k }, e.rx, DREAM, e.k * 1.1, 5, 1, 0), drop: e => musicBox(e, e.x, e.y + 4 - (1 - e.k) ** 0.8 * 70, 0.95, 0.5, 0, 0),
       dn: e => { const t = e.a, gone = seg(t, 1.1, 1.8); pool(e, 'dream', e.rx * 1.02, DREAM, 0.6, gone, 5); circle({ ...e, a: t + 0.35 }, e.rx, DREAM, 1, 5, 1.4, gone); flare(e, t / 0.24, DREAM, e.rx * 1.25); ring(e, e.rx * 1.3, t / 0.34, DREAM, 3); },
       up: e => { const t = e.a; musicBox(e, e.x, e.y + 4, 0.95, 0.5 + 0.5 * ease(seg(t, 0, 0.14)), t, seg(t, 0.38, 0.58)); for (let i = 0; i < 14; i++) { const k = seg(t, 0.06 + i * 0.015, 0.8 + rnd(i) * 0.5), a = i * 2.4, r = e.rx * (0.25 + 0.7 * ease(k)); if (k > 0 && k < 1) { al(1 - k); const x = e.x + cos(a + k * 2) * r, y = e.y - 26 - 24 * k + sin(a + k * 2) * r * 0.45; i % 3 ? spark4(x, y, 4, DREAM[3]) : note(x, y, 1.3, DREAM); } } al(1); pow(e.x, e.y - 20, 46, t / 0.24, DREAM, e.q, 16); } },

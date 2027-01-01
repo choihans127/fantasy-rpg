@@ -57,7 +57,7 @@ export default (B, K0) => {
       up: e => { const t = e.a; pow(e.x, e.y - 6, 62, (t - 0.1) / 0.24, ASTRO, e.q, 18, 0.5); sparks(e, 20, ASTRO, 260, t - 0.1, 0.42, { up: 60 }); lifts(e, 16, e.rx * 0.9, 60, t - 0.3, 1.6, ASTRO); }},
 
     /* ----- 종말수라 ----- */
-    '수라의 도끼': { d: 1.7, fall: 0.3, cast: 0.3, ready: e => gather(e, LAVA, 13, -14),
+    '수라의 도끼': { d: 1.7, fall: 0.3, dive: 1, cast: 0.3, ready: e => gather(e, LAVA, 13, -14),
       mark: e => { al(0.5 * e.k); disc(e.x, e.y, 30 * e.k, INK, 9 * e.k); al(1); rift(e, 6, e.rx * 0.6 * e.k, e.k, 0.9, LAVA, 2); },
       drop: e => { const y = e.y + 4 - (1 - e.k) ** 0.8 * 130; for (let i = 0; i < 9; i++) bar(e.x + (i - 4) * 7, y - 60 - rnd(i) * 30, 1, 30, LAVA[3 + i % 4]); axe(e, e.x, y, 1, 0); },
       dn: e => { const t = e.a, gone = seg(t, 1.1, 1.7); scorch(e, e.rx * 1.08, 0.65, SOOT, gone); pool(e, 'blood', e.rx * 0.9 * ease(seg(t, 0, 0.3)), BLOODY, 0.7, gone, 8); flare(e, t / 0.24, LAVA, e.rx * 1.25); al(1 - gone); rift(e, 2, e.rx * 1.35, seg(t, 0, 0.08), 1.2 - t / 1.4, LAVA, 7, [0.05, 3.2]); rift({ ...e, q: e.q + 3 }, 7, e.rx * 0.8, seg(t, 0.02, 0.14), 1.1 - t / 1.4, LAVA, 2.6); al(1); ring(e, e.rx * 1.3, t / 0.32, LAVA, 3); },
