@@ -97,7 +97,7 @@ export const hasArt = (key) => !!sheetOf(key) || coming(key);
 export function portrait(cv, key, part, arm) {
   keepDrawn(cv, () => portrait(cv, key, part, arm));
   if (coming(key)) { const n = cv.dataset.wait = key + part; return void loadSheet(key).then(() => { if (cv.dataset.wait === n) portrait(cv, key, part, arm); }); } cv.dataset.wait = '';
-  const sh = sheetOf(key), [x, y, w, h] = sh?.[part] || (part === 'face' ? [2, 4, 12, 12] : [0, 0, 16, 22]); cv.width = w; cv.height = h;
+  const sh = sheetOf(key), [x, y, w, h] = sh?.[part] || (part !== 'face' ? [0, 0, 16, 22] : sh && key.startsWith('fairy:') ? [sh.ax - 9, sh.ay - 26 - (key.at(-1) >> 1), 18, 18] : [2, 4, 12, 12]); cv.width = w; cv.height = h;
   cv.getContext('2d').drawImage(sh ? sh.img : sprite(key).img, -x, -y);
   if (arm !== undefined && sh) loadArm(key, arm).then(() => { const a = armOf(key, arm); if (a) cv.getContext('2d').drawImage(a.img, -x, -y); });
 }
