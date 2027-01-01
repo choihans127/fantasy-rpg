@@ -84,13 +84,13 @@ export function drawFx(ctx, f, part, x, y, unit) {
   } else { g = ctx; safely(key, () => draw(e)); }
   ctx.globalAlpha = 1;
 }
-// 미리 그려 둔 것을 아직 못 받았으면 그 자리에서 그리되 1초에 8장만 그린다(filmed).
+// 미리 그려 둔 것을 아직 못 받았으면 그 자리에서 그리되 1초에 8장만 그린다(filmed). 버프와 회복(calm)은 그리지 않고 받을 때까지 바닥 그림만 보인다: 싸움이 시작될 때 네 명이 한꺼번에 써서 끊기지 않게
 // 캐릭터 사이에 서는 큰 덩어리(mid). 뒤에 있는 것은 가리고 앞에 있는 것은 가리지 않는다. 효과마다 판을 따로 두고 1초에 30번만 새로 찍어 옮긴다(바닥, 앞쪽과 한 프레임에 몰리지 않게 어긋난다). 덩어리가 둘이면 하나는 e.tick, 하나는 e.tick2에 새로 만들어 한 프레임의 일을 반으로 나눈다
 export const midOf = (f) => !f.cast && LOOK[f.look]?.mid && !(f.n && LOOK[f.look].once) && !(f.a >= f.d) ? LOOK[f.look].back || 1 : 0;   // 효과의 자리보다 얼마나 뒤에 서는지. 없으면 0
 const stands = [], SW = 384, SH = 208, SX = 192, SY = 145;
 export function drawMid(ctx, f, x, y, unit) {
   let s = stands.find(s => s.f === f); if (!s) { s = stands.find(s => over(s.f) || s.at < performance.now() - 500); if (!s) { s = { d: dots() }; s.d.resize(SW, SH, Q); stands.push(s); } s.f = f; s.tick = -1; }
-  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1), tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y); return; }
+  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1); if (wait && L.calm && L.coming()) return; const tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y); return; }
   s.tick = both; g = s.d; g.globalAlpha = 1; safely(`${f.look} mid`, () => L.mid({ x: SX, y: SY, k: f.a / f.d, a: f.a, d: f.d, rx, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, s: f.s || 1, q: f.q || 0, drop: f.drop, m: f.memo ||= {}, tick, tick2 }));
   ctx.save(); ctx.translate(X, Y); s.d.flush(ctx); ctx.restore();
 }
@@ -147,10 +147,14 @@ export function drawFall(ctx, x, y, col, fire, time) { g = ctx; SHOTS[fire ? 'bo
 const still = {};
 onLost(() => { for (const k in still) delete still[k]; });
 function stillAt(ctx, key, w, h, x, y, draw) { let c = still[key]; if (!c) { c = still[key] = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const o = c.getContext('2d'), d = dots(); d.resize(w, h, Q); g = d; draw(w / 2, h / 2); o.scale(Q, Q); d.flush(o); } ctx.globalAlpha = 1; ctx.drawImage(c, H(x) - w / 2, H(y) - h / 2, w, h); }
+// 보호막: 둥근 유리의 테두리와 빛나는 모서리만 그려 몸이 그대로 보이게 하고, 둘레를 작은 방패 셋이 돈다. part로 몸의 뒤와 앞을 나눈다
+function tube(x, y, rx, ry, w, c, a0 = 0, a1 = TAU) { hoop(x, y, rx, ry, w + 1, INK, a0, a1); hoop(x, y, rx, ry, w, c[3], a0, a1); hoop(x, y - w * 0.25, rx, ry, w * 0.45, c[5], a0, a1); }   // 도톰한 고리
 export function auraShield(ctx, x, y, t, col, part) {
-  g = ctx; const c = tone(col); y -= 12; if (part === 'dn') { al(0.6); hoop(x, y + 12, 14, 6.5, 0.5, c[4]); al(1); return; }
-  stillAt(ctx, 'shield' + col, 36, 40, x, y, (x, y) => { al(0.13); disc(x, y, 15, c[4], 17); al(0.8); hoop(x, y, 15, 17, 0.5, c[4]); al(0.95); hoop(x, y, 14, 16, 1, c[5], 3.5, 4.5); hoop(x, y, 14, 16, 0.5, c[5], 0.4, 1); }); g = ctx;
-  for (let i = 0; i < 3; i++) { const a = t * 1.6 + i / 3 * TAU, X = x + Math.cos(a) * 15.5, Y = y + Math.sin(a) * 5 + 2; if (Math.sin(a) < -0.2) continue; al(1); g.fillStyle = INK; g.fillRect(H(X) - 2, H(Y) - 2.5, 4, 5); g.fillStyle = c[3]; g.fillRect(H(X) - 1.5, H(Y) - 2, 3, 3.5); g.fillStyle = c[5]; g.fillRect(H(X) - 1.5, H(Y) - 2, 1, 3); g.fillStyle = GOLD[4]; dot(X - 0.5, Y - 1, GOLD[4], 2); } al(1);
+  g = ctx; const c = tone(col), back = part === 'dn'; y -= 12;
+  if (back) stillAt(ctx, 'shieldB' + col, 40, 44, x, y, (x, y) => { al(0.1); disc(x, y, 15.5, c[4], 17.5); al(0.5); hoop(x, y - 7, 14, 5, 0.5, c[3]); hoop(x, y + 2, 15.4, 5.6, 0.5, c[3], Math.PI, TAU); al(0.85); tube(x, y + 12, 15, 6.5, 1.2, c); });
+  else stillAt(ctx, 'shieldF' + col, 40, 44, x, y, (x, y) => { al(0.55); hoop(x, y, 15.5, 17.5, 1, c[3]); al(0.9); hoop(x, y, 15.5, 17.5, 0.5, c[5]); hoop(x, y, 14, 16, 1.5, c[5], 3.4, 4.3); hoop(x, y, 14, 16, 1, c[5], 4.45, 4.6); hoop(x, y, 14.2, 16.2, 1, c[3], 0.15, 1.1); });
+  g = ctx; for (let i = 0; i < 3; i++) { const a = t * 1.6 + i / 3 * TAU, s = Math.sin(a), f = Math.cos(a); if (s < 0 !== back) continue; const X = H(x + f * 16.5), Y = H(y + 5 + s * 5), w = H(1.5 + 1.5 * Math.abs(s));   // 옆을 보면 좁아진다
+    al(1); for (let j = 0; j < 14; j++) { const v = j / 14, r = H(w * (v < 0.55 ? 1 : 1 - ((v - 0.55) / 0.45) ** 1.6)); g.fillStyle = INK; g.fillRect(X - r - 0.5, Y - 3.5 + j / 2, r * 2 + 1, 0.5); if (r > 0 && j && j < 13) { g.fillStyle = j < 2 ? GOLD[5] : c[back ? 2 : 4]; g.fillRect(X - r, Y - 3.5 + j / 2, r, 0.5); g.fillStyle = j < 2 ? GOLD[3] : c[back ? 1 : 2]; g.fillRect(X, Y - 3.5 + j / 2, r, 0.5); } } g.fillStyle = GOLD[back ? 3 : 5]; g.fillRect(X - 0.5, Y - 2.5, 0.5, 4); } al(1);
 }
 // 봉인된 신전 바닥의 봉인 조각: 떠서 도는 금빛 수정과 빛기둥
 export function drawShard(ctx, x, y, t) {
@@ -158,13 +162,18 @@ export function drawShard(ctx, x, y, t) {
   for (let j = -14; j <= 14; j++) { const r = H(w * (1 - Math.abs(j) / 15)); g.fillStyle = INK; g.fillRect(H(x) - r - 0.5, H(z + j / 2), r * 2 + 1, 0.5); if (r > 0) { g.fillStyle = GOLD[j < 0 ? 5 : 4]; g.fillRect(H(x) - r, H(z + j / 2), r, 0.5); g.fillStyle = GOLD[j < 0 ? 3 : 2]; g.fillRect(H(x), H(z + j / 2), r, 0.5); } }
 }
 export function auraRock(ctx, x, y, t, left, part) {   // 둘레를 도는 바위. part로 몸의 뒤와 앞을 나눈다
-  g = ctx; if (left < 1.5 && t * 8 % 1 < 0.4) return; for (let i = 0; i < 6; i++) { const a = t * 1.8 + i / 6 * TAU, s = Math.sin(a); if ((s < 0) !== (part === 'dn')) continue; const X = x + Math.cos(a) * 14, Y = y - 8 + s * 5 + Math.sin(t * 3 + i * 2) * 1.5 - i % 2 * 6, r = 2.6 + i % 3 * 0.6; disc(X, Y, r + 0.5, INK); disc(X, Y, r, EARTH[2]); disc(X - 0.6, Y - 0.6, r * 0.65, EARTH[4]); dot(X - 1, Y - 1.4, EARTH[5], 2); }
+  g = ctx; if (left < 1.5 && t * 8 % 1 < 0.4) return; for (let i = 0; i < 6; i++) { const a = t * 1.8 + i / 6 * TAU, s = Math.sin(a); if ((s < 0) !== (part === 'dn')) continue; const X = x + Math.cos(a) * 14, Y = y - 8 + s * 5 + Math.sin(t * 3 + i * 2) * 1.5 - i % 2 * 6, r = 2.6 + i % 3 * 0.6; disc(X, Y, r + 0.5, INK); disc(X, Y, r, EARTH[1]); disc(X - 0.4, Y - 0.5, r * 0.8, EARTH[2]); g.fillStyle = EARTH[4]; for (let j = 0; j < 4; j++) g.fillRect(H(X - r * 0.7 + j * 0.3), H(Y - r * 0.75) + j / 2, H(r * 1.1 - j * 0.3), 0.5); g.fillStyle = EARTH[5]; g.fillRect(H(X - r * 0.6), H(Y - r * 0.75), H(r * 0.6), 0.5); }
 }
 // 격투가의 연타: 발밑에 쌓인 만큼 불이 켜진다
 export function auraHits(ctx, x, y, n, max, t, col) {
-  g = ctx; const c = tone(col), full = n >= max; for (let i = 0; i < max; i++) { const a = Math.PI * (0.94 - 0.88 * i / (max - 1)), X = x + Math.cos(a) * 14, Y = y + 2 + Math.sin(a) * 7, on = i < n; al(on ? 1 : 0.35); disc(X, Y, 1.5, INK); disc(X, Y, 1, on ? full && t * 6 % 1 < 0.5 ? '#fff' : c[4] : c[1]); } ctx.globalAlpha = 1;
+  g = ctx; const c = tone(col), full = n >= max; for (let i = 0; i < max; i++) { const a = Math.PI * (0.94 - 0.88 * i / (max - 1)), X = x + Math.cos(a) * 14, Y = y + 2 + Math.sin(a) * 7, on = i < n; al(on ? 1 : 0.35); disc(X, Y, 1.5, INK); disc(X, Y, 1, on ? full && t * 6 % 1 < 0.5 ? '#fff' : c[3] : c[1]); if (on) dot(X - 0.5, Y - 0.5, c[5], 2); } ctx.globalAlpha = 1;
 }
-export function auraBuff(ctx, x, y, t, col) { g = ctx; const c = tone(col); al(0.75); hoop(x, y, 12, 6, 0.5, c[3]); hoop(x, y, 12, 6, 1, c[5], t * 2 % TAU, t * 2 % TAU + 1); hoop(x, y, 12, 6, 1, c[5], (t * 2 + Math.PI) % TAU, (t * 2 + Math.PI) % TAU + 1); for (let i = 0; i < 6; i++) { const k = (t * 0.8 + i * 0.37) % 1, X = x + Math.cos(i * 2.4) * 11; al(1 - k); g.fillStyle = c[4]; g.fillRect(H(X), H(y - k * 24), 0.5, 3); } al(1); }
+// 버프: 발밑에 누운 도톰한 고리와 그 위를 도는 구슬 둘, 바닥에서 오르는 작은 빛. 몸보다 먼저 그려 가리지 않는다
+export function auraBuff(ctx, x, y, t, col) {
+  const c = tone(col); stillAt(ctx, 'buff' + col, 32, 20, x, y, (x, y) => { al(0.8); tube(x, y, 12.5, 6, 1, c); }); g = ctx;
+  for (const q of [0, Math.PI]) { const a = t * 2 + q; for (let i = 5; i >= 0; i--) { const b = a - i * 0.16, X = x + Math.cos(b) * 12.5, Y = y + Math.sin(b) * 6 - 1, r = 2 - i * 0.28; al(1); if (i < 2) disc(X, Y, r + 0.5, INK); disc(X, Y, r, c[i ? 4 : 3]); if (!i) disc(X - 0.5, Y - 0.5, 1, c[5]); } }
+  for (let i = 0; i < 5; i++) { const k = (t * 0.8 + i * 0.37) % 1, X = H(x + Math.cos(i * 2.4) * 11.5), Y = H(y - k * 22), h = H(3 * (1 - k)); al(1 - k); g.fillStyle = c[3]; g.fillRect(X, Y, 1, h); g.fillStyle = c[5]; g.fillRect(X, Y, 0.5, h); } al(1);
+}
 export function marks(ctx, m, x, top, bw, t) {   // 몬스터 머리 위와 몸의 이상 상태
   g = ctx; if (m.stun > 0) for (let i = 0; i < 3; i++) { const a = t * 5 + i / 3 * TAU; star(x + Math.cos(a) * 7, top - 3 + Math.sin(a) * 2.4, 2.5, ZAP[4]); }
   if (m.paint) for (let i = 0; i < m.paint; i++) { const X = x - 6 + i * 3, c = ['#ff5a7a', '#ffc83a', '#6ad05a', '#3ab8e8', '#c07aff'][i]; disc(X, top + 5, 1.6, INK); disc(X, top + 5, 1.1, c); }   // 쌓인 색
