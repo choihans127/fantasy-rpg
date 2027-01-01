@@ -88,6 +88,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/sheets.js` | 그림 파일 목록. `tools/sprites/make.mjs`가 만든다 |
 | `js/fx.js` | 효과를 그리는 붓과 함수, 몸에 붙는 상태와 바닥 경고 |
 | `js/fx-fine.js`, `js/fine/` | 스킬 효과 그림. 직업마다 한 파일, 모두가 함께 쓰는 것은 `common.js`, 그리는 부품은 `kit.js`, 파도처럼 큰 덩어리는 `bulk.js` |
+| `preview.html`, `js/preview.js` | 키우지 않은 직업의 스킬을 되풀이해 보는 화면. `?cls=bard&job=1&skill=스킬 이름`. 게임 저장은 건드리지 않는다 |
 | `js/dots.js` | 스킬 효과를 메모리에 모아 찍어 한 장으로 옮기는 판(빠르게 그리기) |
 | `js/fps.js` | fps 표시와 "가벼운 효과"(설정에서 켜고 끔) |
 | `js/clock.js` | 화면을 그리는 박자. 안드로이드 크롬이 60으로 묶는 것을 피해 주사율만큼 그린다 |
