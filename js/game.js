@@ -841,7 +841,7 @@ export function cast(id) {
   if (big) release(fallOf(s.name), f);
   if (s.rune) settle(f, power, t);
   if (blood) { h.hp -= blood; G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 30, s: '-' + brief(blood), col: '#ff5a5a', a: 0, d: 0.7 }); }
-  if (f.guard) addBuff(s.name, f.guardT, { def: f.guard });
+  if (f.guard) addBuff(isBuff(s) ? '방어 · ' + s.name : s.name, f.guardT, { def: f.guard });   // 버프류는 이름을 따로 둔다: 같은 이름이면 방금 건 강화를 지우고, 버프 줄에도 보이지 않는다
   if (f.songT) cheer(s.name, f.songT, { song: 1, ...Object.fromEntries(Object.keys(BUFF_KEYS).map(k => [k, f[k]])) });
   const n = link ? was.n + 1 : 1;
   if (link) { show('link', h, { r: 1.2 + n * 0.4, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 38, s: `연계 ${n}`, col: '#ffd36a', big: true, a: 0, d: 1 }); }

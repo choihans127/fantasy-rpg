@@ -525,6 +525,14 @@ export function fxAt(s, rank, linked) {   // 스킬 레벨을 반영한 효과. 
 }
 // 추가 효과 설명. 원래 있던 효과면 늘어나는 양을, 없던 효과면 새로 생기는 효과를 적는다
 export const upText = (s, i) => plusText(s.up[i], s.fx);
+// 열린 추가 효과 가운데 desc의 칸({dur} 같은)에 드러나지 않는 것. 스킬 설명 끝에 이어 적는다
+export const gotText = (s, rank) => (s.up || []).flatMap((u, i) => rank < UP_AT[i] || Object.keys(u).some(k => s.desc.includes(`{${k}}`)) ? [] : [upText(s, i)]).join(', ');
+export const upRows = (s, rank, say) => { const l = s.up.flatMap((_, i) => rank < UP_AT[i] ? `<li><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>` : []); return l.length ? `<ul class="rankUps">${l.join('')}</ul>` : ''; };   // 아직 안 열린 추가 효과. 열린 것은 설명(tell)에 들어간다
+// 화면에 보이는 스킬 설명: 지금 레벨의 효과를 모두 담고, 추가 효과로 달라진 숫자와 새로 생긴 효과는 색을 다르게 한다
+export function tell(s, rank) {
+  const on = new Set((s.up || []).flatMap((u, i) => rank >= UP_AT[i] ? Object.keys(u) : [])), got = gotText(s, rank), red = (t) => `<span class="got">${t}</span>`;
+  return describe(on.size ? { ...s, desc: s.desc.replace(/\{(\w+)\}(%|초|번|명|칸)?/g, (m, k) => on.has(k) ? red(m) : m) } : s, rank) + (got && '. ' + red(got));
+}
 export const linkText = (s) => s.link.map(u => plusText(u, s.fx)).join(', ');
 function plusText(u, f) {
   const p = (v) => Math.round(v * 100), more = (k, name, unit) => f[k] ? `${name} +${u[k]}${unit}` : '';
