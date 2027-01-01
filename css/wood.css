@@ -129,7 +129,7 @@
 /* 스킬 설명은 창 높이에 맞추고 길면 안에서 넘긴다 */
 #app .detail{--h:calc(100dvh/var(--ui) - 112px);position:sticky;top:54px;height:var(--h);min-height:0;padding:0 3px;gap:5px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;outline:0} #tree~.detail .dHead{position:static;margin:0;padding:2px;background:none} .detail p{line-height:1.35} .detail .main{flex:none}
 #app .detail .dHead:not(.rnHead) img{width:38px;height:38px} #app .detail .main{min-height:40px;padding:0} #app .detail .dBtns button{min-height:38px;padding:0;font-size:12px}
-.gear{border-left-width:4px} .gear,.list div,.lab,.elem,.dg,.au,.tTop,.qTop,.fMain,.tpHow div,.week div{border-bottom-width:2px}
+.gear{border-left-width:4px} .gear,.list div,.lab,.elem,.dg,.au,.tTop,.qTop,.fSide,.tpHow div,.week div{border-bottom-width:2px}
 .chips span,.rushRow span{background:var(--row);border-color:var(--rule)}
 #app .lGrades button b{color:color-mix(in srgb,var(--g) var(--gm),var(--deep))}
 .sheet button.danger,.sheet .list div.shop button.danger:not(:disabled){color:var(--bad)}

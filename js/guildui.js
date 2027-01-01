@@ -1,13 +1,14 @@
 // "성장" 탭의 연구소와 페어리. 규칙은 game.js의 research와 js/fairy.js, 수치는 data.js의 LAB·FAIRY·FAIRIES
 import { keepDrawn } from './lost.js';
 import { G, say, research } from './game.js';
-import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, STONES, REGIONS, REGION_EL, fairyName, fairyMul, bigAt, bothWord } from './data.js';
+import { LAB, FAIRY, FAIRIES, ELEMENTS, GRADES, STONES, fairyName, fairyMul, artAt, bothWord } from './data.js';
 import { labLv, labCost } from './guild.js';
 import { fairyOpen, fairyOf, maxLv, callFairy, takeFairy, lvCost, raiseLv, gradeNeed, raiseGrade } from './fairy.js';
 import { gemHave, mergeGems } from './dungeon.js';
 import { openCraft } from './craftui.js';
 import { getArt, draw } from './sprites.js';
 import { save } from './save.js';
+import { toast } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString(), pc = (v) => +(v * 100).toFixed(1);
@@ -38,36 +39,42 @@ export function labPane(box) {
 const face = (cv, id, g, dim) => { keepDrawn(cv, () => face(cv, id, g, dim)); cv.width = 48; cv.height = 42; const key = `fairy:${id}:${g}`; getArt(key).then(() => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.scale(2, 2);   // 그림 한 칸이 게임에서는 절반 크기라 두 배로 그리면 도트가 맞는다
   if (dim) c.filter = 'brightness(.25)'; draw(c, key, { t: 0 }, 12, 20); }); };
 const help = (id, g) => FAIRIES[id].text.replace('#', id === 'wind' || id === 'earth' ? FAIRIES[id].v[g] : pc(FAIRIES[id].v[g]));
-const bigText = (id, g, lv) => { const b = bigAt(id, g); return b.text.replace(/\{(\w+)\}/g, (_, k) => k === 'mul' ? Math.round(fairyMul(g, lv) * b.mul * 100) : ['heal', 'raid', 'cut', 'mp', 'cool', 'cap', 'dot'].includes(k) ? pc(b[k]) : b[k]); };
+const PCT = ['heal', 'raid', 'cut', 'mp', 'cool', 'cap', 'dot', 'pct', 'weak', 'wheal', 'wup', 'wpart'];
+// 기술의 글. 아직 열지 못한 것은 열릴 때의 등급(at)으로 보여 준다
+const artText = (id, kind, g, lv, text) => { const b = artAt(id, kind, g); return say((text || b.text).replace(/\{(\w+)\}/g, (_, k) => k === 'mul' || k === 'wmul' ? Math.round(fairyMul(g, lv) * b[k] * 100) : PCT.includes(k) ? pc(b[k]) : b[k])); };
+const blessText = (id, i, lv) => { const [, , up, name] = FAIRIES[id].bless.list[i], s = up < 0 ? '-' : '+', v = (n) => +(Math.abs(up) * n * 100).toFixed(2); return `${say(name)} <b>${s}${v(lv)}%</b><br>레벨마다 ${s}${v(1)}%`; };
+// 등급마다 하나씩 열리는 것: [이름, 종류, 글]
+const steps = (id, g, lv) => { const F = FAIRIES[id], A = FAIRY.at, out = [[F.big.name, `${FAIRY.big.cd}초마다`, artText(id, 'big', g, lv)]];
+  out[A.bless] = [F.bless.name, '축복', blessText(id, 0, lv)]; out[A.two] = [F.two.name, `${FAIRY.two.cd}초마다`, artText(id, 'two', Math.max(g, A.two), lv)];
+  out[A.wake] = [F.big.name + ' 각성', '', artText(id, 'big', Math.max(g, A.wake), lv, F.big.wake)]; out[A.bless2] = [F.bless.name + ' 2', '', blessText(id, 1, lv)];
+  out[A.ult] = [F.ult.name, '필살기', `큰 기술 ${FAIRY.ult.every}번마다 ` + artText(id, 'ult', Math.max(g, A.ult), lv)]; return out; };
 const el = (id) => `<b style="--c:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
+const grow = () => { if (raiseGrade(pick) === false) return false; const f = fairyOf(pick), s = steps(pick, ...f)[f[0]]; toast(`${fairyName(pick, f[0])}\n새로 열림: ${s[0]}`, 3); };
 let fairyKey = '';
 export function fairyPane(box) {
   const key = JSON.stringify([G.cls, pick, G.fairy, G.gem, fairyOpen()]); if (key === fairyKey && box.firstChild) return purse(box); fairyKey = key;
   const row = node('div', 'fRow'), foe = Object.keys(ELEMENTS).find(k => ELEMENTS[k].weak === pick);
   for (const id in ELEMENTS) {
-    const f = fairyOf(id), g = f ? f[0] : 0, b = node('button', 'fPick', `<canvas></canvas><span>${el(id)} ${f ? 'Lv.' + f[1] : '없음'}</span>${G.fairy.on === id ? '<em>동행</em>' : ''}`);
+    const f = fairyOf(id), g = f ? f[0] : 0, b = node('button', 'fPick', `<canvas></canvas><span>${el(id)}<br>${f ? 'Lv.' + f[1] : '없음'}</span>${G.fairy.on === id ? '<em>동행</em>' : ''}`);
     b.style.setProperty('--g', f ? GRADES[g].col : '#7d623344'); b.setAttribute('aria-pressed', id === pick); b.setAttribute('aria-label', `${ELEMENTS[id].name} 페어리`); b.onclick = () => { pick = id; fairyPane(box); }; face(b.firstChild, id, g, !f); row.append(b);
   }
-  const f = fairyOf(pick), g = f ? f[0] : 0, lv = f ? f[1] : 1, main = node('div', 'fMain'), info = node('div', 'fInfo'), acts = node('div', 'fActs');
-  info.innerHTML = `<b style="--c:${GRADES[g].col}">${fairyName(pick, g)}</b><small>${GRADES[g].name} · Lv.${lv}/${maxLv(g)}</small>
-    <p>${FAIRY.cd}초마다 ${say('공격력')}의 <b>${Math.round(fairyMul(g, lv) * 100)}%</b> 피해</p><p>${help(pick, g)}</p>
-    <p>${el(foe)} 속성 몬스터에게 주는 피해 <b>+${pc(FAIRY.weak[g])}%</b></p><small>${REGIONS.filter(R => REGION_EL[R.name] === foe).map(R => R.name).join(', ')}</small>`;
-  const big = node('canvas', 'fBig'); face(big, pick, g);
+  const f = fairyOf(pick), g = f ? f[0] : 0, lv = f ? f[1] : 1, side = node('div', 'fSide'), head = node('div', 'fHead'), info = node('div', 'fInfo'), acts = node('div', 'fActs');
+  info.innerHTML = `<b style="--c:${GRADES[g].col}">${fairyName(pick, g)}</b><small>${GRADES[g].name} · Lv.${lv}/${maxLv(g)}</small><small class="uGold"></small>`;
+  const big = node('canvas', 'fBig'); face(big, pick, g); head.append(big, info);
   if (!f) acts.append(fairyOpen() ? pay(btn(`부르기<br>${num(FAIRY.call)} G`, true, () => callFairy(pick), 'main'), FAIRY.call) : btn(`레벨 ${FAIRY.lv}부터`, false));
   else {
-    acts.append(btn(G.fairy.on === pick ? '쉬게 하기' : '데리고 다니기', true, () => takeFairy(pick), G.fairy.on === pick ? '' : 'main'));
-    const top = lv >= maxLv(g), up = node('div', 'fUp');
-    if (top) up.append(btn(gradeNeed(g) ? '등급을 올리면 더 올릴 수 있습니다' : '최고 레벨', false));
+    const top = lv >= maxLv(g), up = node('div', 'fUp'), c = gradeNeed(g), have = c && gemHave(pick, c.g), low = c && have < c.n, out = G.fairy.on !== pick;   // 빨간 버튼은 하나만: 데리고 다니지 않으면 그것부터
+    if (top) up.append(btn(c ? '등급을 올리면 더 올릴 수 있습니다' : '최고 레벨', false));
     else for (const n of [1, 10]) { const c = lvCost(pick, n); if (n > 1 && c.n < 2) continue; up.append(rep(pay(btn(`레벨 +${c.n}<br>${num(c.gold)} G`, true, () => raiseLv(pick, n)), c.gold), `fairy-${pick}-${g}-${n}`)); }
-    acts.append(up); const c = gradeNeed(g);
+    acts.append(up);
     if (c) {
-      const have = gemHave(pick, c.g), low = have < c.n, gr = node('div', 'fUp');
-      gr.append(pay(btn(`${GRADES[g + 1].name}로 올리기<br>${c.g}등급 속성석 ${have}/${c.n}<br>${num(c.gold)} G`, true, () => raiseGrade(pick), 'up'), c.gold, low));
-      if (low && mergeGems(pick, true, c.g)) gr.append(btn('합치러<br>가기', true, () => openCraft('GemUp', [pick, c.g]), 'mg')); acts.append(gr);
+      const gr = node('div', 'fUp'), mg = low && mergeGems(pick, true, c.g); gr.append(pay(btn(`${GRADES[g + 1].name}로 올리기<br>${c.g}등급 속성석 ${have}/${c.n}${mg ? '' : ` · ${num(c.gold)} G`}`, true, grow, !out && !low ? 'main' : ''), c.gold, low));
+      if (mg) gr.append(btn('합치러<br>가기', true, () => openCraft('GemUp', [pick, c.g]), 'mg')); acts.append(gr);
     }
+    acts.append(btn(out ? '데리고 다니기' : '쉬게 하기', true, () => takeFairy(pick), out ? 'main' : ''));
   }
-  main.append(big, info, acts, node('p', 'fSkill', `<b style="--c:${ELEMENTS[pick].col}">${FAIRIES[pick].big.name}</b> <small>${FAIRY.big.cd}초마다 저절로 씀</small><br>${say(bigText(pick, g, lv))}`));
-  const all = node('div', 'fRow fAll'); STONES.forEach((R, i) => { const d = node('div', 'fPick' + (f && i === g ? ' me' : ''), `<canvas></canvas><span style="--c:${R.col}">${R.name}</span><small>${fairyName(pick, i)}</small>`); d.style.setProperty('--g', R.col); face(d.firstChild, pick, i, !f || i > g); all.append(d); });
-  box.replaceChildren(node('h3', '', '페어리<i class="uGold"></i>'), row, main, node('h3', '', `${ELEMENTS[pick].name} 페어리의 성장`), all,
-    node('p', 'tNote', `페어리는 한 번에 하나만 데리고 다닙니다. 레벨은 골드로, 등급은 같은 속성의 속성석과 골드로 올립니다. 등급이 오를 때마다 레벨 한도가 ${FAIRY.perG}씩 늘어납니다. 속성석은 도전 탭의 요일 던전에서 나오고, 속성 힘을 올릴 때도 씁니다. 높은 등급의 속성석은 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`)); purse(box);
+  side.append(head, node('p', 'fHit', `${FAIRY.cd}초마다 ${say('공격력')}의 <b>${Math.round(fairyMul(g, lv) * 100)}%</b> 피해, ${help(pick, g)}<br>${el(foe)} 속성에게 주는 피해 <b>+${pc(FAIRY.weak[g])}%</b>`), acts);
+  const all = node('div', 'fSteps'); steps(pick, g, lv).forEach(([name, sub, text], i) => { const on = f && i <= g, d = node('div', 'fStep' + (on ? '' : ' off') + (f && i === g + 1 ? ' next' : ''), `<canvas></canvas><p><i style="--c:${STONES[i].col}">${STONES[i].name}</i><b>${name}</b>${sub ? ` <small>${sub}</small>` : ''}<br>${text}</p>`); d.style.setProperty('--g', STONES[i].col); face(d.firstChild, pick, i, !on); all.append(d); });
+  const body = node('div', 'fBody'); body.append(side, all);
+  box.replaceChildren(row, body, node('p', 'tNote', `한 번에 하나만 데리고 다닙니다. 등급이 오를 때마다 새 힘이 하나씩 열리고 레벨 한도가 ${FAIRY.perG} 늘어납니다. 속성석은 요일 던전에서 나옵니다.`)); purse(box);
 }
