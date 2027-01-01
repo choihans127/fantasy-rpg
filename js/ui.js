@@ -13,7 +13,7 @@ import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
 import { codexPane, resetCodex } from './codexui.js';
 import { runePane, resetRune, nextOf } from './runeui.js';
-import { fusePane, forgePane, kitPane, gemUpPane, powUpPane, runeUpPane, resetCraft } from './craftui.js';
+import { fusePane, rollPane, forgePane, kitPane, gemUpPane, powUpPane, runeUpPane, resetCraft } from './craftui.js';
 import { elemPane } from './dungeonui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
 import { dayReadyCount, featReadyCount } from './quest.js';
@@ -26,9 +26,9 @@ import { initHold } from './hold.js';
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 // 왼쪽 탭과 그 안의 창. 강해지는 것은 성장, 던전류는 도전(js/trialui.js), 재료로 만드는 것은 제작(js/craftui.js)에 모은다. 새 창은 index.html의 growSeg와 pane○○, 아래 PANES에 더한다
-const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill', 'Rune'], Trial: ['Trial'], Craft: ['Fuse', 'Forge', 'Kit', 'GemUp', 'PowUp', 'RuneUp'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
+const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill', 'Rune'], Trial: ['Trial'], Craft: ['Fuse', 'Roll', 'Forge', 'Kit', 'GemUp', 'PowUp', 'RuneUp'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
 const SEGS = { Grow: 'growSeg', Skill: 'skillSeg', Craft: 'craftSeg', Quest: 'questSeg' };   // 묶음 안의 창을 고르는 줄. 보이는 창의 맨 위로 옮겨 다닌다
-const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Rune: () => runePane($('gRune')), Trial: () => trialPane(), Fuse: () => fusePane($('gFuse')), Forge: () => forgePane($('gForge')), Kit: () => kitPane($('gKit')), GemUp: () => gemUpPane($('gGemUp')), PowUp: () => powUpPane($('gPowUp')), RuneUp: () => runeUpPane($('gRuneUp')), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
+const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Rune: () => runePane($('gRune')), Trial: () => trialPane(), Fuse: () => fusePane($('gFuse')), Roll: () => rollPane($('gRoll')), Forge: () => forgePane($('gForge')), Kit: () => kitPane($('gKit')), GemUp: () => gemUpPane($('gGemUp')), PowUp: () => powUpPane($('gPowUp')), RuneUp: () => runeUpPane($('gRuneUp')), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
 let tapped = false;   // 지금 창 안을 누른 일을 처리하는 중

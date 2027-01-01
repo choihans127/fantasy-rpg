@@ -111,15 +111,16 @@ export function drawWin() {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
     if (same.length > 1) for (const p of same) { const b = btn(p.name, () => { sel = p.id; drawWin(); }); b.setAttribute('aria-pressed', p.id === sel); pick.append(b); }
     cols.append(col('고른 장비', card(it, diffHtml(it, preview(), sel))), col(`지금 낀 장비 · ${placeName(sel)}`, ...(same.length > 1 ? [pick] : []), now ? card(now) : none('비어 있습니다')));
-    foot.append(btn('착용', () => wear(it, sel), 'main'), ...(it.set ? kitBtn(it) : [it.lock ? btn('잠김') : kept(it) ? btn('더 강해서 분해 잠금', () => openWin({ bulk: true })) : btn(`분해 (${stones(dustOf(it))})`, () => scrapOne(it))]), lockBtn(it));
+    foot.append(btn('착용', () => wear(it, sel), 'main'), ...rollBtn(it), ...(it.set ? kitBtn(it) : [it.lock ? btn('잠김') : kept(it) ? btn('더 강해서 분해 잠금', () => openWin({ bulk: true })) : btn(`분해 (${stones(dustOf(it))})`, () => scrapOne(it))]), lockBtn(it));
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
     cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), sel === 'weapon' ? col('권능석 · 장비 칸 강화', powBox(openPow), enhBox()) : col('장비 칸 강화', enhBox()));
-    foot.append(...kitBtn(now), btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
+    foot.append(...rollBtn(now), ...kitBtn(now), btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
   }
   foot.append(btn('닫기', closeWin)); morph($('gWinIn'), [cols, foot]);
 }
 // 세트 장비를 올리고 분해하고 바꾸는 것은 모두 제작 탭의 세트 관리에서 한다
+const rollBtn = (it) => it && (it.opts.length || it.fx?.length) ? [btn('옵션 뽑기', () => openCraft('Roll', it))] : [];   // 옵션 다시 뽑기도 제작 탭에서 한다
 const kitBtn = (it) => it?.set ? [btn('세트 관리', () => openCraft('Kit', it))] : [];
 let fitsOf = '';   // 지금 그려져 있는 의상 창. 사냥 중에 바뀐 것이 없으면 다시 그리지 않는다
 function drawFits() { const key = fitsKey(); if (key === fitsOf && $('gWinIn').querySelector('.robes')) return; fitsOf = key; const foot = document.createElement('div'); foot.className = 'gb'; foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(...fitCards(), foot); }

@@ -28,15 +28,19 @@ export function rollGrade(weights, r = Math.random()) {
   for (let i = 0; i < weights.length; i++) { if (r < weights[i]) return i; r -= weights[i]; }
   return 0;
 }
+// 붙을 수 있는 옵션과 특수 효과 [[이름, 낮은 값, 높은 값]]
+const optPool = (slot) => (isAcc(slot) ? ACC_OPTS : OPTS).map(([s, , lo, hi]) => [s, lo * (GEAR[slot].opt || 1), hi * (GEAR[slot].opt || 1)]);
+const fxPool = (g) => Object.entries(EFFECTS).map(([id, e]) => [id, e.lo * SPECIAL.k[g], e.hi * SPECIAL.k[g]]);
+// pool에서 겹치지 않게 n개를 뽑는다. keep: 그 자리에 그대로 둘 것 { 자리: [이름, 값] }
+function rollLines(pool, n, keep = {}) {
+  const own = Object.values(keep).map(x => x[0]), left = pool.filter(x => !own.includes(x[0]));
+  return Array.from({ length: n }, (_, i) => { if (keep[i]) return keep[i]; const [s, lo, hi] = left.splice(Math.random() * left.length | 0, 1)[0]; return [s, Math.round((lo + Math.random() * (hi - lo)) * 1000) / 1000]; });
+}
 export function makeItem(cls, slot, lv, g, stage = lv, job = -1) {
-  const G = GRADES[g], name = isAcc(slot) ? pick(ACC_NAME[slot]) : slot === 'off' ? offOf(cls, job)[0] : GEAR_NAME[cls][slot], ok = GEAR[slot].opt || 1;
+  const G = GRADES[g], name = isAcc(slot) ? pick(ACC_NAME[slot]) : slot === 'off' ? offOf(cls, job)[0] : GEAR_NAME[cls][slot];
   const it = { slot, lv, g, opts: [], name: g >= MYTHIC ? ownName(cls, slot, slot === 'weapon' ? -1 : job, g) : `${G.pre || bossOf(stage).tag} ${name}`, ...baseStats(cls, slot, lv, g, job) };
   if (slot === 'off' && job >= 0) it.wt = [cls, job];
-  const pool = [...(isAcc(slot) ? ACC_OPTS : OPTS)];
-  for (let i = 0; i < (slot === 'weapon' ? Math.min(G.opts, SPECIAL.basic) : G.opts); i++) {
-    const [s, , lo, hi] = pool.splice(Math.random() * pool.length | 0, 1)[0];
-    it.opts.push([s, Math.round((lo + Math.random() * (hi - lo)) * ok * 1000) / 1000]);
-  }
+  it.opts = rollLines(optPool(slot), slot === 'weapon' ? Math.min(G.opts, SPECIAL.basic) : G.opts);
   return addSpecial(toJobWeapon(it, cls, job));
 }
 // 무기를 2차 직업의 종류로 바꾼다. 등급, 레벨, 옵션은 그대로 두고 이름과 공격력 배율, 고유 성능만 바뀐다.
@@ -68,7 +72,7 @@ export function raiseSet(it, cls, job) {
   const top = makeItem(cls, it.slot, it.lv, g, it.lv, job), more = (a = [], b = []) => { const x = b.find(o => !a.some(y => y[0] === o[0])); return x ? [...a, x] : a; };
   for (const s of ['atk', 'def', 'hp', 'mp']) if (top[s]) it[s] = top[s];
   if (it.slot === 'weapon') it.fx = more(it.fx, top.fx); else it.opts = more(it.opts, top.opts);
-  it.g = g; return it;
+  delete it.re; it.g = g; return it;   // re: 고르지 않고 둔 새 옵션(js/craft.js). 줄 수가 달라져 쓸 수 없다
 }
 export function setCount(eq, id, g = 0) {   // 오른손과 왼손은 둘 다 껴야 1개. g: 이 등급 이상만 센다
   const on = (k) => eq[k]?.set === id && eq[k].g >= g; return PLACES.filter(p => p.slot !== 'weapon' && p.slot !== 'off' && on(p.id)).length + (on('weapon') && on('off') ? 1 : 0);
@@ -88,12 +92,18 @@ export const traitText = (it) => it.wt && it.slot === 'weapon' ? modText(traitMo
 // Epic 이상 무기에 특수 효과를 붙인다. 이미 있으면 그대로 둔다. 예전 무기는 둘째 기본 옵션부터 특수 효과로 바뀐다.
 export function addSpecial(it) {
   if (!it || it.slot !== 'weapon' || it.fx || GRADES[it.g].opts <= SPECIAL.basic) return it;
-  const pool = Object.keys(EFFECTS); it.opts = it.opts.slice(0, SPECIAL.basic); it.fx = [];
-  for (let i = 0; i < GRADES[it.g].opts - SPECIAL.basic; i++) {
-    const id = pool.splice(Math.random() * pool.length | 0, 1)[0], e = EFFECTS[id];
-    it.fx.push([id, Math.round((e.lo + Math.random() * (e.hi - e.lo)) * SPECIAL.k[it.g] * 1000) / 1000]);
-  }
-  return it;
+  it.opts = it.opts.slice(0, SPECIAL.basic); it.fx = rollLines(fxPool(it.g), GRADES[it.g].opts - SPECIAL.basic); return it;
+}
+/* ----- 옵션 다시 뽑기(js/craft.js): 줄의 번호는 옵션, 특수 효과 차례로 이어서 센다 ----- */
+// 새로 뽑은 { opts, fx }. 장비는 건드리지 않는다. lock: 그대로 둘 줄의 번호(Set)
+export function reroll(it, lock = new Set()) {
+  const n = it.opts.length, keep = (l, from) => Object.fromEntries(l.map((x, i) => [i, x]).filter(([i]) => lock.has(i + from)));
+  return { opts: rollLines(optPool(it.slot), n, keep(it.opts, 0)), ...(it.fx ? { fx: rollLines(fxPool(it.g), it.fx.length, keep(it.fx, n)) } : {}) };
+}
+// 화면에 적을 옵션의 줄 [{ id, v 지금 값, top 나올 수 있는 가장 좋은 값, text, end: top의 글 }]. 값은 모두 장비 레벨까지 곱한 것
+export function linesOf(it) {
+  const line = (pool, word) => ([id, v]) => { const [, lo, hi] = pool.find(x => x[0] === id), k = growAt(it.lv, id), top = Math.round((Math.abs(lo) > Math.abs(hi) ? lo : hi) * 1000) / 1000 * k; return { id, v: v * k, top, text: word(id, v * k), end: pc(top).slice(1) }; };
+  return [...it.opts.map(line(optPool(it.slot), (s, v) => `${optOf(s)[1]} ${pc(v)}`)), ...(it.fx || []).map(line(fxPool(it.g), (id, v) => `${EFFECTS[id].mod && optOf(id)?.[1] || EFFECTS[id].name} ${pc(v)}`))];
 }
 export const rollSlot = () => GEAR_SLOTS[rollGrade(GEAR_SLOTS.map(k => DROP_SLOT[k]))];
 /* 떨어지는 장비 표: { chance 나올 확률, weights 등급 비율, lv 장비 레벨, stage 이름표를 빌려 올 단계 }.
