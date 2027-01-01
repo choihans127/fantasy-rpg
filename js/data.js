@@ -1228,27 +1228,41 @@ export const raidForm = (lv) => RAID_FORMS.findLast(F => lv >= F.at) || RAID_FOR
 export const formTiers = (F) => RAID.tiers.filter(t => raidForm(t) === F);
 const raidFloor = (g, stone, edge, sky) => ({ ...towerFloor(g, stone, edge, sky), name: '주간 레이드', disc: 10.5 });
 //  more: 강화된 레이드는 첫째까지, 타락한 레이드는 둘째까지 더 쓰는 기술 / size: 지역 보스보다 큰 정도 / hp: (lv) 이 보스만의 체력 배율(없으면 1) / share: 한 명에게 떨어지는 큰 기술. 원 안의 사람 수만큼 피해를 나눈다 / spread: 모두의 발밑에 떨어진다
+//  grow: 보스 레벨이 RAID_GROW(80, 110)에 닿을 때마다 하나씩 더 쓰는 기술. 그 뒤로는 계속 쓰고, 보스마다 나오는 차례가 다르다. 두 가지 모두 레이드에만 있다
+//    ring: 보스 곁(hole 안)만 안전한 고리 / arms: 보스에게서 뻗는 n갈래(너비의 절반이 w). 한 번 터지면 사이로 돌아가 한 번 더 온다
+export const RAID_GROW = [80, 110];
+const RING = (name) => ({ t: 'ring', name, r: 6, hole: 2, wait: 2, mul: 1.6 }), ARMS = (name) => ({ t: 'arms', name, n: 4, r: 6.4, w: 0.6, wait: 1.5, again: 1.1, mul: 1.2 });
+const GROWN = (lv) => lv >= RAID_GROW[0] ? 1.07 : 1;   // 새 기술을 쓰는 동안 부하 소환 같은 다른 기술이 줄어 쉬워지는 만큼 체력을 더한다(여제룡은 그대로여서 넣지 않는다)
+// 기술의 이름과 피하는 법. 레이드 창에 보인다
+const RAID_TIP = { ring: ['', '보스 곁으로 들어가기'], arms: ['', '갈래 사이로, 두 번'], slam: ['내려찍기', '보스에게서 떨어지기'], rain: ['쏟아지는 파편', '원 밖으로'], leap: ['도약', '떨어질 자리 비우기'], spread: ['흩뿌리기', '서로 흩어지기'], summon: ['부하 소환', '먼저 쓰러뜨리기'] };
 export const RAID_BOSSES = [
-  { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, hp: () => 0.93, cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14'), mons: ['iceslime', 'snowisp', 'icewolf'],
+  { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, hp: (lv) => 0.93 * GROWN(lv), cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14'), mons: ['iceslime', 'snowisp', 'icewolf'],
     skills: [{ t: 'slam', r: 3.4, wait: 1.4, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'summon', n: 2 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }],
+    grow: [RING('눈보라 고리'), ARMS('얼음 갈래')],
     more: [{ t: 'rain', n: 8, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }] },
   { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: (lv) => 1.46 - (lv - 50) * 0.0014, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806'), mons: ['imp', 'lavascorp'],
     skills: [{ t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }],
+    grow: [ARMS('불타는 발톱'), RING('재의 폭풍')],
     more: [{ t: 'slam', r: 3.3, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }] },
-  { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812'), mons: ['guard', 'wraith'],
+  { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, hp: (lv) => GROWN(lv), cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812'), mons: ['guard', 'wraith'],
     skills: [{ t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }],
+    grow: [ARMS('십자 검격'), RING('맹세의 고리')],
     more: [{ t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }] },
-  { name: '별을 삼킨 고목', set: 'star', kind: 'treant', tint: '#5a7ad0', col: '#ffe08a', size: 1.15, cd: 4, floor: raidFloor('#2c3a34', '#8a9a72', '#1c2822', '#060c0a'), mons: ['moonwisp', 'moonwolf'],
+  { name: '별을 삼킨 고목', set: 'star', kind: 'treant', tint: '#5a7ad0', col: '#ffe08a', size: 1.15, hp: (lv) => GROWN(lv), cd: 4, floor: raidFloor('#2c3a34', '#8a9a72', '#1c2822', '#060c0a'), mons: ['moonwisp', 'moonwolf'],
     skills: [{ t: 'rain', n: 9, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'summon', n: 2 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }],
+    grow: [RING('별무리 고리'), ARMS('별빛 뿌리')],
     more: [{ t: 'slam', r: 3.3, wait: 1.4, mul: 1.7 }, { t: 'leap', r: 2.1, wait: 1, mul: 1.8 }] },
 ];
 export const raidWeek = (d = new Date()) => Math.floor((Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) + 3) / 7);   // 휴대폰 시각으로 월요일 0시마다 1씩 는다
 export const freeWeek = (week = raidWeek()) => week === 2974;   // 횟수 제한 없이 몇 번이든 이길 수 있는 주. 2974는 2026-12-28(월) ~ 2027-01-03(일)이고, 그 뒤에는 저절로 주 1회로 돌아간다
 // 그 주의 보스. 보스 레벨(lv)에 맞는 모습으로 이름, 색(lap), 기술이 바뀐다
 export const raidBoss = (week, lv = 0) => {
-  const B = RAID_BOSSES[week % RAID_BOSSES.length], F = raidForm(lv); if (!F.pre) return B;
-  return { ...B, name: `${F.pre} ${B.name}`, pre: F.pre, lap: F.lap, cd: B.cd * F.cd, skills: [...B.skills, ...B.more.slice(0, F.more)] };
+  const B = RAID_BOSSES[week % RAID_BOSSES.length], F = raidForm(lv), skills = [...B.skills, ...B.more.slice(0, F.more)];
+  B.grow.forEach((s, i) => { if (lv >= RAID_GROW[i]) skills.splice(1 + i * 2, 0, s); });   // 새 기술이 빨리 보이게 앞쪽에 끼운다
+  return F.pre ? { ...B, name: `${F.pre} ${B.name}`, pre: F.pre, lap: F.lap, cd: B.cd * F.cd, skills } : { ...B, skills };
 };
+// 그 주의 보스가 레벨이 오르며 더 쓰는 기술 [{ at 이 보스 레벨부터, name, tip 피하는 법 }]
+export const raidNew = (week) => { const B = RAID_BOSSES[week % RAID_BOSSES.length], row = (s, at) => ({ at, name: s.name || RAID_TIP[s.t][0], tip: RAID_TIP[s.t][1] }); return [...B.grow.map((s, i) => row(s, RAID_GROW[i])), ...RAID_FORMS.slice(1).map((F, i) => row(B.more[i], F.at))]; };
 
 /* ----- 세트 장비: 레이드에서만 나온다. Legendary와 같은 수치에 세트 효과가 붙는다 -----
    11칸 중 오른손과 왼손은 둘 다 갖춰야 1개로 쳐서 모두 10개. SET_AT개를 낄 때마다 fx가 하나씩 더해진다

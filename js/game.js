@@ -425,16 +425,23 @@ function bossSkill(m) {
   if (s.t === 'leap') { zone(h.x, h.y, { leap: true }); m.root = s.wait; }
   if (s.t === 'share') { const l = heroes(), p = l[Math.random() * l.length | 0]; zone(p.x, p.y, { share: true, on: p }); call(p, '모이세요!', '#8aff9a'); }   // 원 안에 있는 사람 수만큼 피해를 나눈다
   if (s.t === 'spread') { for (const p of heroes()) { zone(p.x, p.y, { fall: true }); call(p, '흩어지세요!', '#ff9a7a'); } }   // 모두의 발밑에
+  if (s.t === 'ring') { zone(m.x, m.y, { hole: s.hole }); m.root = s.wait; call(m, '보스 곁으로!', '#8aff9a'); }   // 보스 곁만 안전하다
+  if (s.t === 'arms') {   // 보스에게서 뻗는 갈래. 첫 번은 노리는 캐릭터를 향하고, 터지면 그 사이로 한 번 더
+    const ang = Math.atan2(h.y - m.y, h.x - m.x), A = { arms: s.n, w: s.w }; zone(m.x, m.y, { ...A, ang, next: { ...A, d: s.again, ang: ang + Math.PI / s.n } }); m.root = s.wait + s.again; call(m, '갈래 사이로!', '#ff9a7a');
+  }
   if (s.t === 'rain') for (let i = 0; i < s.n; i++) { const a = rnd(0, 6.28), r = i ? rnd(1.2, 3) : 0; zone(h.x + Math.cos(a) * r, h.y + Math.sin(a) * r, { fall: true }); }
 }
+// 바닥 예고 z 안에 p가 있는지. m: 여유. 고리(hole)는 가운데가 비어 있고, 갈래(arms)는 ang에서 시작해 고르게 뻗는다
+const armOff = (z, p) => { const a = Math.atan2(p.y - z.y, p.x - z.x) - z.ang, s = Math.PI * 2 / z.arms; return a - Math.round(a / s) * s; };   // 가장 가까운 갈래에서 벗어난 각도
+const inZone = (z, p, m = 0) => { const d = dist(z, p); return d <= z.r + m && (z.hole ? d > z.hole - m : !z.arms || d * Math.abs(Math.sin(armOff(z, p))) <= z.w + m); };
 function updateZones(dt) {
   for (const z of G.zones) {
     z.t += dt; if (z.on && !z.on.dead && z.t < z.d * 0.4) { z.x = z.on.x; z.y = z.on.y; } if (z.t < z.d) continue;
     if (z.leap && !blocked(G.world, z.x, z.y)) { z.src.x = z.x; z.src.y = z.y; }
-    show('bossHit', z, { r: z.r, col: z.col }); G.shake = Math.max(G.shake, 0.4);
-    const l = heroes().filter(h => dist(z, h) <= z.r), a = z.share ? { ...z, atk: z.atk / Math.max(1, l.length) } : z;
+    show(z.hole ? 'bossRing' : z.arms ? 'bossArms' : 'bossHit', z, { r: z.r, col: z.col, ...(z.hole && { z: z.hole / z.r }), ...(z.arms && { n: z.arms, q: z.ang }) }); G.shake = Math.max(G.shake, 0.4);
+    const l = heroes().filter(h => inZone(z, h)), a = z.share ? { ...z, atk: z.atk / Math.max(1, l.length) } : z;
     if (l.length) z.got?.(); for (const h of l) as(h.who, () => heroHit(a));
-    if (!heroes().length) break;
+    if (!heroes().length) break; if (z.next) G.zones.push({ ...z, t: 0, next: null, ...z.next });
   }
   G.zones = !heroes().length ? [] : G.zones.filter(z => z.t < z.d);
 }
@@ -831,13 +838,15 @@ function heroTick(dt) {
     }
   }
 }
-// 파티의 자동 전투: 바닥 예고를 보고 조금 뒤에(REACT) 움직인다. 나눠 맞는 원에는 들어가고, 나머지에서는 가장 가까운 바깥으로 나온다
+// 파티의 자동 전투: 바닥 예고를 보고 조금 뒤에(REACT) 움직인다. 나눠 맞는 원과 고리의 가운데에는 들어가고, 나머지에서는 가장 가까운 바깥으로 나온다
 const REACT = 0.35;
 function sidestep(dt) {
   const h = G.hero, go = G.zones.find(z => z.share && z.t > REACT);
   if (go) return dist(go, h) > go.r * 0.6 && move(h, go.x - h.x, go.y - h.y, pace(), dt);
-  const z = G.zones.find(z => !z.share && z.t > REACT && dist(z, h) < z.r + 0.2); if (!z) return false;
-  const a = Math.atan2(h.y - z.y, h.x - z.x) + (dist(z, h) < 0.3 ? h.who.i * 1.6 : 0), f = h.flip, b = h.back;
+  const z = G.zones.find(z => !z.share && z.t > REACT && inZone(z, h, 0.2)); if (!z) return false;
+  let a = Math.atan2(h.y - z.y, h.x - z.x) + (dist(z, h) < 0.3 ? h.who.i * 1.6 : 0); const f = h.flip, b = h.back;
+  if (z.hole) a += Math.PI;   // 고리는 안쪽으로
+  if (z.arms) { const o = armOff(z, h), c = Math.atan2(h.y - z.y, h.x - z.x) - o + (o < 0 ? -1 : 1) * Math.PI / z.arms, r = Math.max(dist(z, h), (z.w + 0.25) / Math.sin(Math.PI / z.arms)); a = Math.atan2(z.y + Math.sin(c) * r - h.y, z.x + Math.cos(c) * r - h.x); }   // 가까운 두 갈래의 한가운데로
   for (const k of [0, 0.7, -0.7, 1.4, -1.4]) if (move(h, Math.cos(a + k), Math.sin(a + k), pace(), dt)) { h.flip = f; h.back = b; return true; }
   return false;
 }
