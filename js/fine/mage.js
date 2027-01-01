@@ -1,4 +1,7 @@
 // 마법사의 세밀한 스킬 효과. 부품은 kit.js. 원소 계열은 불·얼음·번개·별, 정령 계열은 여우불, 물, 바람, 땅과 네 색의 정령
+import bulk from './bulk.js';
+import spirits from './spirits.js';
+import { reel, warm } from './reel.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, hypot, round, floor, min, max, TAU, INK, rnd, al, ease, dot, disc, hoop, line, star, cl, seg, LAVA, SMOKE, HOLY, STONE, DIRT, STAR, MOON, LILAC, SOOT, CRUST, BLAST, FROST, BOLTS, SOUL, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, glyph, circle, gather, ring, wave, pool, whirl, frost, flake, beam, fire, fog, pow, crystal, grove, around, thunder, dome, sun, night, WATER, WINDS, LIFE, JADE, rise, plus, petal, flower, drift, drops, crown, ghost } = K;
   const NIGHT = ['#0c0618', '#1e0f38', '#3a1c70', '#7a48d0', '#b488ff', '#f0e0ff'], AMBER = ['#4a2010', '#8a4414', '#c87a1c', '#f0a83a', '#ffd470', '#fff2c0'], ROSY = ['#4a1430', '#8a2450', '#d0487c', '#f47aa4', '#ffb8d0', '#fff0f4'], KING = [[-0.72, -0.2], [0.72, -0.2], [0.66, 0.24], [-0.66, 0.24]];   // KING: 네 왕이 서는 자리
@@ -21,6 +24,8 @@ export default (B, K) => {
   const vine = (x, y, h, w, l, k, q) => { if (k <= 0) return; const n = round(h * 1.3), P = t => [x + l * (t * t * h * 0.5 + sin(t * 6 + q) * 2.4), y - sin(t * 2.1) * h]; for (const [o, c] of [[0.9, 0], [0, 2], [-0.45, 3]]) for (let i = 0; i <= n * k; i++) { const t = i / n, r = w * max(0, 1 - t / k) ** 0.75 * 0.85 + 0.5 + o; if (r > 0.2) { const [X, Y] = P(t); disc(X - (c === 3 ? 0.5 : 0), Y, r, BARK[c]); } } for (let i = 1; i < 6; i++) { const t = i / 6; if (t > k) break; const [X, Y] = P(t), m = i % 2 ? 1 : -1; line(X, Y, X + m * (w + 2), Y - 2.6, INK, 1.8); line(X, Y, X + m * (w + 1.6), Y - 2.4, i % 3 ? LEAVES[3] : LEAVES[4], 1.1); petal(X + m * (w + 3), Y - 3.4, m * 0.7, LEAVES, 0.9); } };
   // 작은 왕관
   const coronet = (x, y, w, o) => { if (o <= 0) return; al(o); bar(x - w - 0.5, y - 1, w * 2 + 1, 4, INK); for (const d of [-1, 0, 1]) { line(x + d * w * 0.8, y, x + d * w, y - (d ? 5 : 7), INK, 2.4); } for (const d of [-1, 0, 1]) { line(x + d * w * 0.8, y, x + d * w, y - (d ? 5 : 7), HOLY[3], 1.3); disc(x + d * w, y - (d ? 5 : 7), 1, '#fff'); } bar(x - w, y - 0.5, w * 2, 2.5, HOLY[2]); bar(x - w, y - 0.5, w * 2, 0.5, HOLY[4]); al(1); };
+  // 정령 셋의 큰 입체 그림은 spirits.js에 있고 미리 그려 둔 것을 옮긴다. 떨어지는 동안(drop)의 시간은 음수다
+  const tall = spirits(B, K, bulk(B, K)), film = (id, part) => { const roll = reel('spirits/' + id, B, tall[id].parts); return { warm: (rx, of) => warm('spirits/' + id, rx, of), last: 1, mid: e => { if (!e.n) roll(e, part, e.drop ? e.a - e.d : e.a); } }; };
   const look = {
     // 특성: 네 원소가 한 점으로 모였다가 한꺼번에 터진다
     '원소 융합': { d: 1.05, dn: e => { const t = e.a, gone = seg(t, 0.55, 1.05); flare(e, t / 0.26, STAR); circle({ ...e, a: t * 3 }, e.rx * 0.8, LILAC, seg(t, 0, 0.12) * 1.4, 4, 1.8, gone); [LAVA, FROST, BOLTS, SOUL].forEach((c, i) => ring(e, e.rx * (1.2 - i * 0.12), (t - i * 0.06) / 0.4, c, 2)); },
@@ -78,28 +83,28 @@ export default (B, K) => {
       up: e => { const t = e.a; for (let i = 1; i < 12; i++) { const [x, y] = starAt(e, i), d = (i - 7) * 0.05, k = seg(t, d - 0.16, d); if (i > 6 && k > 0 && k < 1) comet(x, y, (1 - k) * 130, 3.6, i, t); const q = i > 6 ? seg(t, d, d + 0.3) : seg(t, i * 0.012, 0.3 + i * 0.012); if (q > 0 && q < 1) { pow(x, y - 3, 15, q, HOLY, e.q + i, 8, 0.7); sparks({ ...e, x, y, q: e.q + i }, 6, STAR, 110, q * 0.3, 0.3, { up: 60 }); } } beam(e, 'beam', e.x, e.y, 12, 150, HOLY, seg(t, 0, 0.03) * (1 - seg(t, 0.14, 0.42))); pow(e.x, e.y - 6, 42, t / 0.26, HOLY, e.q, 16, 0.75); if (t < 0.14) { star(e.x, e.y - 8, 46 * (1 - t / 0.14), '#fff'); } rubble(e, 14, STONE, 150, 130, t, 1, 1.9, HOLY); for (let i = 0; i < 9; i++) { const k = seg(t, 0.05, 1 + i * 0.08); if (k > 0 && k < 1) { const a = i / 9 * TAU + t * 1.6, r = e.rx * (0.3 + 0.65 * ease(k)), s = 5 * (1 - k) + 1.5; star(e.x + cos(a) * r, e.y - 8 - 26 * ease(k) + sin(a) * r / 2, s, [STAR, MOON, LILAC][i % 3][4]); } } embers(e, 30, STAR, e.rx * 0.95, 60, t - 0.15, 1.8); } },
 
     /* ----- 정령 계열 ----- */
-    // 여우 꼬리처럼 펼쳐지는 다섯 갈래 불길
-    '불의 정령': { d: 1.5, fall: 0.3, cast: 0.3,
+    // 여우의 아홉 꼬리처럼 타오르는 불길
+    '불의 정령': { d: 1.5, fall: 0.3, cast: 0.3, back: 0.6, ...film('fire', 'tails'),
       ready: e => { gather(e, LAVA, 8); for (let i = 0; i < 2; i++) { const b = e.a * 9 + i * Math.PI; orb(j => [e.x + cos(b - j * 0.12) * 14, e.y - 9 + sin(b - j * 0.12) * 6], 8, 2, FOUR[0]); } },
       mark: e => { circle(e, e.rx, LAVA, e.k * 1.5, 3, 2.2); for (let i = 0; i < 5; i++) { const k = i / 5; paw(e.x - e.s * e.rx * (1 - k) * 0.95, e.y + (i % 2 ? 3 : -3), 2.3, LAVA[5], e.k > k ? 0.9 : 0); } },
       dn: e => { const t = e.a, gone = seg(t, 0.95, 1.5); scorch(e, e.rx * 0.95, 0.5, SOOT, gone); circle({ ...e, a: t + 0.3 }, e.rx, LAVA, 1, 3, 2.2, gone); ring(e, e.rx * 1.12, t / 0.32, LAVA, 2); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3; paw(e.x + cos(a) * e.rx * 0.7, e.y + sin(a) * e.rx * 0.35, 2.2, LAVA[4 + i % 2], 1 - gone); } },
-      up: e => { const t = e.a; for (let i = 0; i < 5; i++) { const d = abs(i - 2) * 0.03, k = seg(t, d, d + 0.13), o = 1 - seg(t, 0.24 + d, 0.48 + d * 0.5); if (k <= 0 || o <= 0) continue; const A = (i - 2) * 0.5, L = (i === 2 ? 46 : 38) * ease(k), n = 26; for (const [m, c] of [[1.25, 1], [1, 3], [0.7, 4], [0.36, 6]]) for (let j = 0; j <= n; j++) { const u = j / n, w = 6.4 * m * sin(Math.PI * min(1, u * 0.86 + 0.1)) ** 0.8 * o, B = A * (0.5 + u * 0.8) + sin(t * 20 + u * 4 + i) * 0.06; if (w > 0.4) disc(e.x + sin(B) * L * u, e.y + 2 - cos(B) * L * u, w, LAVA[u > 0.74 ? min(7, c + 1) : c]); } } sparks(e, 12, LAVA, 180, t, 0.38, { up: 90 }); embers(e, 12, LAVA, e.rx * 0.8, 38, t - 0.1, 1.2); } },
+      up: e => { const t = e.a; pow(e.x, e.y - 6, 24, t / 0.18, LAVA, e.q, 12); sparks(e, 12, LAVA, 180, t, 0.38, { up: 90 }); } },
     // 고래가 숨을 뿜듯 솟는 물기둥
     '물의 정령': { d: 1.6,
       dn: e => { const t = e.a, gone = seg(t, 1, 1.6), R = e.rx * ease(seg(t, 0, 0.25)); pool(e, 'pool', R, WATER, 0.8, gone, 16); for (let i = 0; i < 3; i++) ring(e, e.rx * 1.25, (t - i * 0.18) / 0.55, WATER, 1.2); circle(e, e.rx * 0.85, WATER, seg(t, 0.05, 0.3), 6, 1.2, gone); },
       up: e => { const t = e.a, k = ease(seg(t, 0, 0.16)), o = 1 - seg(t, 0.34, 0.54), h = 46 * k; if (o > 0 && h > 2) { field(e, 'jet', e.x, e.y, -9, -h, 9, 3, WATER, (u, v) => { const q = -v / h, w = 3.4 + 2.6 * q * q + (q < 0.12 ? 3 : 0), p = abs(u) / w; return p > 1 || o < nz(u * 6, v * 4 + t * 200) * 0.9 ? 0 : 0.85 - p * 0.35 + (nz(u * 7 + 9, v * 3 + t * 260) - 0.5) * 0.7; }); for (const m of [-1, 1]) for (let j = 0; j < 30; j++) { const u = j / 29, r = 3.4 * (1 - u * 0.6) * o; disc(e.x + m * u * 20 * k, e.y - h - 7 * sin(u * 2.6) + u * u * 10, r + 0.6, WATER[1]); disc(e.x + m * u * 20 * k, e.y - h - 7 * sin(u * 2.6) + u * u * 10, r, hue(WATER, u > 0.6 ? 0.9 : 0.65)); } } crown(e, e.rx * 0.7, 15, 11, [WATER], t, 0.5); drops(e, 16, [WATER], 60, 130, t, 1.1, 1.7, 20); plus(e, 5, LIFE, 18, 36, t - 0.2, 1.2); } },
-    // 제비가 낮게 스치며 남기는 두 줄기 바람. 부를 때마다 방향이 바뀐다
-    '바람의 정령': { d: 0.9, fall: 0.3, cast: 0.3,
+    // 나선으로 감기는 회오리와 그것을 타고 오르는 제비. 여러 번 맞아도 회오리는 첫 타격의 것 하나가 끝까지 잇는다
+    '바람의 정령': { d: 2.2, fall: 0.3, cast: 0.3, back: 0.6, ...film('wind', 'twister'),
       ready: e => gather(e, WINDS, 11),
       mark: e => { circle(e, e.rx, WINDS, e.k * 1.5, 6, 3); },
-      dn: e => { const t = e.a; if (e.n % 2 === 0) whirl(e, 'w', e.rx * 1.05, WINDS, 2, 2.4, 1 - seg(t, 0.3, 0.85), 4); ring(e, e.rx * 1.1, t / 0.3, WINDS, 1.5); },
-      up: e => { const t = e.a, m = e.n % 2 ? -1 : 1, k = ease(seg(t, 0, 0.24)), o = 1 - seg(t, 0.24, 0.44), X = u => e.x + m * (u - 0.5) * e.rx * 2.3, Y = (u, z) => e.y - 12 - 22 * (2 * u - 1) ** 2 + z; if (o > 0) { for (const z of [-4, 4]) for (let i = 0; i < 110; i++) { const u = i / 109; if (u > k || u < k - 0.75) continue; const w = 2.6 * (1 - (k - u) / 0.75) * o; if (w < 0.3) continue; disc(X(u), Y(u, z * (1 - u * 0.6)), w + 0.6, WINDS[1]); disc(X(u), Y(u, z * (1 - u * 0.6)), w, hue(WINDS, 0.55 + (i % 3) * 0.2)); } if (k < 1) { const x = X(k), y = Y(k, 0); for (const s of [-1, 1]) for (const [w, c] of [[3, INK], [1.8, WINDS[5]]]) { line(x + m * 4, y, x - m * 5, y - 3 + s * 7, c, w); line(x - m * 5, y - 3 + s * 7, x - m * 9, y - 2 + s * 4, c, w * 0.7); } disc(x + m * 4, y, 2.4, '#fff'); } } pow(e.x, e.y - 9, 16, t / 0.2, WINDS, e.q + e.n, 8); drift({ ...e, q: e.q + e.n }, 8, e.rx, 30, t, 0.85, (x, y, a) => petal(x, y, a, WINDS, 0.9)); } },
-    // 거북 등딱지 무늬로 땅이 갈라져 솟고 새싹이 돋는다
-    '땅의 정령': { d: 1.9, fall: 0.3, cast: 0.35,
+      dn: e => { const t = e.a, end = (e.of - 1) * 0.25; if (!e.n) whirl(e, 'w', e.rx * 1.05, WINDS, 2, 2.4, 1 - seg(t, end + 0.1, end + 0.6), 4); ring(e, e.rx * 1.1, t / 0.3, WINDS, 1.5); },
+      up: e => { const t = e.a; if (t > 0.9) return; pow(e.x, e.y - 9, 16, t / 0.2, WINDS, e.q + e.n, 8); drift({ ...e, q: e.q + e.n }, 5, e.rx, 30, t, 0.85, (x, y, a) => petal(x, y, a, WINDS, 0.9)); } },
+    // 거북 등딱지 무늬로 땅이 갈라져 큰 바위들이 솟고, 무너진 자리에 새싹이 돋는다
+    '땅의 정령': { d: 1.9, fall: 0.3, cast: 0.35, back: 0.6, ...film('earth', 'crags'),
       ready: e => gather(e, CLAY, 10),
       mark: e => shell(e, e.rx * e.k, 0.9, 0),
       dn: e => { const t = e.a, gone = seg(t, 1.3, 1.9); scorch(e, e.rx * 1.05, 0.45, DIRT.slice(0, 3), gone); shell(e, e.rx, 1 - gone, 1 - seg(t, 0.1, 1.1)); ring(e, e.rx * 1.15, t / 0.34, CLAY, 2.5); for (let i = 0; i < 11; i++) { const k = seg(t, 0.3 + i * 0.03, 0.55 + i * 0.03) * (1 - gone), [x, y] = at(e, i, 11); if (k <= 0) continue; line(x, y, x, y - 4 * k, LEAVES[2], 1); for (const m of [-1, 1]) petal(x + m * 2 * k, y - 4.6 * k, m * 0.7, LEAVES, 0.9 * k); } },
-      up: e => { const t = e.a; rise(e, around(e, [[0.95, 9, 13]], 4, -0.3, 0.08), CLAY, 0.3, 0.52); rise({ ...e, q: e.q + 5 }, [[e.x, e.y + 2, 25, 9, 0, 0]], STONE, 0.26, 0.5); dust(e, e.rx * 1.15, 9, t / 0.6, DIRT); rubble(e, 15, STONE, 110, 120, t, 1.1, 2); drift(e, 9, e.rx, 34, t - 0.15, 1.3, (x, y, a) => petal(x, y, a, LEAVES, 0.85)); } },
+      up: e => { const t = e.a; pow(e.x, e.y - 6, 22, t / 0.18, CLAY, e.q, 10); drift(e, 9, e.rx, 34, t - 0.15, 1.3, (x, y, a) => petal(x, y, a, LEAVES, 0.85)); } },
     // 네 색의 정령이 하나씩 차례로 반대편에서 내리꽂힌다
     '정령 합창': { d: 0.9, fall: 0.3, cast: 0.35,
       ready: e => { for (let i = 0; i < 4; i++) { const b = i / 4 * TAU + e.a * 7; orb(j => [e.x + cos(b - j * 0.1) * 17 * (1 - e.k * 0.5), e.y - 10 + sin(b - j * 0.1) * 8 * (1 - e.k * 0.5)], 7, 2, FOUR[i]); } },
