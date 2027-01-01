@@ -100,7 +100,8 @@
 .xp{height:12px;border:0;background:#2b1a10;box-shadow:inset 0 2px var(--dark)} .xp i{box-shadow:none;background:linear-gradient(#0000 2px,#b6e07a 2px 4px,#6fae45 4px 10px,#4a7f30 10px)} .xp::after{background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),var(--dark) calc(10% - 2px) 10%)} .xp span{font-size:10.5px;line-height:14.5px;text-shadow:var(--edge)}
 .fps{left:132px;bottom:14px;background:none;text-shadow:var(--edge)} .tip{background:#45301e;border:2px solid var(--dark);color:var(--cream)}
 #app .toast{top:62px;padding:1px 16px;font-size:13px;line-height:1.5} #app:has(.aim:not([hidden])) .toast{top:86px} #app .toast.line{border-image:none;padding:0;font-size:17px;color:var(--cream);text-shadow:var(--edge)} .toast.line small{margin-left:7px;font-size:12.5px;color:var(--dim)} #app#app#app .toast.over{top:34%;padding:8px 24px}   /* 사냥 중의 알림은 위쪽 가운데. 캐릭터를 가리지 않는다 */
-#app .mtPop{left:8px;top:80px;padding:2px 12px} .mythDrop{outline:2px solid #ff4f7a} .divDrop{outline:2px solid #e8dcff}
+#app .mtPop{left:8px;top:80px;padding:2px 12px} #app:has(#gWin:not([hidden])) .mtPop{left:2px;padding:2px 4px;font-size:12px} #app:has(#gWin:not([hidden])) .mtPop b{display:block}   /* 창이 떠 있으면 두 줄로 좁혀 창 왼쪽의 빈자리에 */
+ .mythDrop{outline:2px solid #ff4f7a} .divDrop{outline:2px solid #e8dcff}
 .toast.over{z-index:4} #app .party button{padding:0;border-image-source:var(--hole)} #app .party button[aria-pressed="true"]{border-image-source:var(--btn)} .party i{width:32px} .party .pf{width:32px;height:32px}
 .dps div{background:#45301ee0} .dps i{background:#a06b3c}
 

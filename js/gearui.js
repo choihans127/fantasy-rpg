@@ -109,7 +109,7 @@ export function drawWin() {
     foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn('잠김') : kept(it) ? btn('더 강해서 판매 잠금', () => openWin({ bulk: true })) : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), ...kitBtn(it), lockBtn(it));
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
-    cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox(), ...(sel === 'weapon' ? [powBox(openPow)] : [])));
+    cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), sel === 'weapon' ? col('권능석 · 장비 칸 강화', powBox(openPow), enhBox()) : col('장비 칸 강화', enhBox()));
     foot.append(...kitBtn(now), btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
   }
   foot.append(btn('닫기', closeWin)); morph($('gWinIn'), [cols, foot]);
@@ -139,6 +139,7 @@ function drawBulk() {
   foot.append(btn(l.length ? `${l.length}개 팔기 (${num(gold(l))} G)` : '팔 장비가 없습니다', l.length ? () => (up || l.some(it => it.g > SURE) ? rare() : go()) : null, 'main'), btn('닫기', closeWin));
   morph($('gWinIn'), [box, foot]);
 }
+// 강화 버튼은 어느 칸을 열어도 창의 같은 자리(오른쪽 맨 아래)에 온다. 칸에 다른 상자를 더하면 이 위에 둔다
 function enhBox() {
   const n = G.enh[sel], cap = ENH.cap(G.lv), full = n >= cap, pc = (v) => Math.round(v * ENH.per * 100) + '%', e = document.createElement('div'); e.className = 'enh';
   e.innerHTML = `<div><b>${placeName(sel)} +${n}</b><em>한도 +${cap}</em></div><small>낀 장비의 기본 수치 +${pc(n)}${full ? '' : ` → <i class="up">+${pc(n + 1)}</i>`}. 장비를 바꿔도 남습니다.</small><small class="have">가진 강화석 <b>${num(G.bag.stone)}개</b></small>`;
