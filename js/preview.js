@@ -16,7 +16,7 @@ const list = D.allSkills(cls, job, G.tier), skill = list.find(s => s.name === as
 G.sk[skill.id] ||= 5; if (!G.bar.includes(skill.id)) G.bar[0] = skill.id; $('name').textContent = skill.name;
 
 // 허수아비: 제자리에 서서 맞기만 한다
-const c = G.hero, self = skill.fx.at === 'self', X = c.x, Y = c.y, near = self ? 0 : 3; G.mons = G.mons.filter(m => !m.boss).slice(0, 5); G.world.objs = G.world.objs.filter(o => Math.hypot(o.x - X, o.y - Y) > 5);
+const c = G.hero, self = skill.fx.at === 'self', X = c.x, Y = c.y, near = self ? 0 : Math.min(3, stat('range') * 0.75); G.mons = G.mons.filter(m => !m.boss).slice(0, 5); G.world.objs = G.world.objs.filter(o => Math.hypot(o.x - X, o.y - Y) > 5);
 const spots = G.mons.map((m, i) => { const a = i * 2.4 + 0.5, r = self ? 1.3 + 0.35 * (i % 3) : i ? 0.9 + 0.3 * (i % 2) : 0; return [m, X + near + Math.cos(a) * r, Y - near * 0.55 + Math.sin(a) * r]; });
 const hold = () => { for (const [m, x, y] of spots) Object.assign(m, { x, y, hp: 1e15, max: 1e15, acd: 0.5, cdm: 1.2, dash: 0, chg: 9, scd: 99 }); c.x = X; c.y = Y; c.hp = stat('hp'); c.mp = stat('mp'); c.acd = 9; };
 

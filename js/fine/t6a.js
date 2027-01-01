@@ -5,6 +5,7 @@ import bulk from './bulk.js';
 import woods from './woods.js';
 import war from './war.js';
 import elem from './elem.js';
+import nights from './night.js';
 import { films } from './reel.js';
 export default (B, K0) => {
   const K = plus(B, K0), { sin, cos, abs, sqrt, hypot, round, floor, min, max, TAU, INK, tone, rnd, al, ease, dot, disc, hoop, line, star, seg, cl, LAVA, HOLY, STONE, DIRT, SOOT, REDS, STEEL, FROST, BOLTS, STAR, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, slash, glyph, circle, gather, ring, spokes, wave, pool, whirl, frost, flake, beam, fire, fog, pow, streaks, crystal, grove, thunder, petal, drift, drops, lifts, shield, at, pic, puffs, limb, poly, spark4 } = K;
@@ -42,6 +43,7 @@ export default (B, K0) => {
   const wood = films('woods', B, woods(B, K, bulk(B, K)));   // 입체 그림
   const big = films('war', B, war(B, K, bulk(B, K)));   // 입체 그림
   const el = films('elem', B, elem(B, K, bulk(B, K)));   // 원소술사의 입체 그림
+  const nt = films('night', B, nights(B, K, bulk(B, K)));   // 도적의 입체 그림
   const look = {
     /* ----- 성좌수호왕 ----- */
     '별자리 사슬': { d: 1.7, fall: 0.3, cast: 0.35, ready: e => gather(e, ASTRO, 14, -16),
@@ -71,17 +73,16 @@ export default (B, K0) => {
       up: e => { const t = e.a, o = ease(seg(t, 0, 0.07)) * (1 - seg(t, 0.3, 0.5)); tear(e, 'tear', e.x, e.y - 22, 38, 11, e.s * 0.42, o); slash(e.x, e.y - 20, e.s > 0 ? -1.15 : -2, 84, 6, 5, seg(t, 0, 0.07), seg(t, 0.07, 0.24), VOID, e.q); for (let i = 0; i < 12; i++) { const k = seg(t, 0.02 + i * 0.008, 0.46), a = i * 2.4, r = 6 + 32 * ease(k); shard(e.x + cos(a) * r, e.y - 20 + sin(a) * r * 0.8, 3.4 * (1 - k * 0.5), a + k * 4, k > 0 ? 1 - k : 0, i); } pow(e.x, e.y - 18, 32, t / 0.2, VOID, e.q, 10); sparks(at(e, e.x, e.y - 12), 12, VOID, 200, t, 0.34); } },
     '거울 살해': { d: 0.55, dn: e => { if (e.n % 3 === 0) ring(e, 24 + e.n, e.a / 0.3, GLASS, 1.5); },
       up: e => { const t = e.a, n = e.n, a = n * 2.4 + 0.5, x = e.x + cos(a) * 19, y = e.y - 20 + sin(a) * 15, k = seg(t, 0, 0.05), g = seg(t, 0.16, 0.42); if (g <= 0) { const w = 7.6 * k; al(1); poly([[x - w, y - 9], [x + w, y - 11], [x + w, y + 9], [x - w, y + 11]], GLASS[2], INK); poly([[x - w * 0.82, y - 7.6], [x + w * 0.82, y - 9.4], [x + w * 0.82, y + 7.6], [x - w * 0.82, y + 9.4]], GLASS[3]); line(x - w * 0.5, y + 3, x + w * 0.4, y - 7, '#ffffff', 1.6); line(x - w * 0.1, y + 6, x + w * 0.6, y - 1, GLASS[4], 0.8); for (const m of [-1, 1]) line(x - w, y + 11 * m - (m < 0 ? -2 : 0), x + w, y + 11 * m - (m < 0 ? 0 : 2), DIAL[2], 1.4); } else for (let i = 0; i < 6; i++) { const b = i / 6 * TAU + n, r = 4 + 17 * ease(g); shard(x + cos(b) * r, y + sin(b) * r + g * g * 9, 4 * (1 - g * 0.5), b + g * 3, 1 - g, i + n * 3); } const d = Math.atan2(e.y - 16 - y, e.x - x); knife(x + cos(d) * 26 * seg(t, 0.03, 0.12), y + sin(d) * 26 * seg(t, 0.03, 0.12), d, 0.9, seg(t, 0.03, 0.05) * (1 - seg(t, 0.14, 0.24))); slash(e.x, e.y - 16, d, 40, n % 2 ? 6 : -6, 2.6, seg(t, 0.05, 0.11), seg(t, 0.11, 0.26), GLASS, n); if (n >= 8) { pow(e.x, e.y - 16, 38, (t - 0.06) / 0.28, GLASS, e.q, 14); sparks(at(e, e.x, e.y - 14), 16, GLASS, 230, t - 0.06, 0.36); } } },
-    '멎은 시계': { d: 1.9, fall: 0.55, cast: 0.3, ready: e => gather(e, VOID, 14, -16),
+    '멎은 시계': { d: 1.9, fall: 0.55, cast: 0.3, back: 0.6, ...nt('clock'), ready: e => gather(e, VOID, 14, -16),
       mark: e => { const k = e.k; dial(e, e.rx * 1.02 * ease(min(1, k * 2.4)), DIAL, -1.57 + k * 1.2, -1.57 + k * 9 * (1 - k * 0.5), 0.8); },
-      drop: e => { const n = 14, k = e.k; for (let i = 0; i < n; i++) { if (k < i / n * 0.6) continue; const a = -(i * 5 % n + 0.5) / n * Math.PI, r = e.rx * (0.82 - i % 2 * 0.2), x = e.x + cos(a) * r, y = e.y - 12 + sin(a) * r * 0.9; knife(x, y, Math.atan2(e.y - 8 - y, e.x - x), 1.05); } },
-      dn: e => { const t = e.a, gone = seg(t, 1.2, 1.9); dial(e, e.rx * 1.02, DIAL, -0.4, 1.9, 0.85, gone); ring(e, e.rx * 1.25, (t - 0.07) / 0.32, VOID, 3); flare(e, (t - 0.06) / 0.2, VOID, e.rx); al(1 - gone); if (t > 0.08) rift(e, 7, e.rx, 1, 1.1 - t, VOID, 2); al(1); },
-      up: e => { const t = e.a, n = 14, k = seg(t, 0, 0.08), o = 1 - seg(t, 0.3, 0.52); for (let i = 0; i < n; i++) { const a = -(i * 5 % n + 0.5) / n * Math.PI, r = e.rx * (0.82 - i % 2 * 0.2), x = e.x + cos(a) * r, y = e.y - 12 + sin(a) * r * 0.9, X = e.x + cos(a) * 9, Y = e.y - 4 + sin(a) * 7, d = Math.atan2(Y - y, X - x), q = k * (i % 2 ? 0.9 : 1); if (k < 1) { al(0.7); line(x, y, x + (X - x) * q, y + (Y - y) * q, DIAL[3], 1.4); } knife(x + (X - x) * q, y + (Y - y) * q, d, 1.05, o); } al(1); pow(e.x, e.y - 12, 50, (t - 0.06) / 0.26, VOID, e.q, 18, 0.85); hoop(e.x, e.y - 12, 60 * seg(t, 0.07, 0.3), 44 * seg(t, 0.07, 0.3), 1, t < 0.3 ? DIAL[4] : DIAL[2], 0, TAU, t < 0.3 ? 2 : 90); sparks(at(e, e.x, e.y - 12), 20, VOID, 240, t - 0.07, 0.4); } },
+      dn: e => { const t = e.a; const gone = seg(t, 1.2, 1.9); dial(e, e.rx * 1.02, DIAL, -0.4, 1.9, 0.85, gone); ring(e, e.rx * 1.25, (t - 0.07) / 0.32, VOID, 3); },
+      up: e => { const t = e.a; pow(e.x, e.y - 8, 44, (t - 0.05) / 0.22, VOID, e.q, 16, 0.6); sparks(e, 18, VOID, 270, t - 0.05, 0.4, { up: 60 }); }},
 
     /* ----- 은하궁신 ----- */
     '혜성 화살': { d: 1, dn: e => { const t = e.a, gone = seg(t, 0.6, 1); frost(e, 'ice', 30, COMET, ease(seg(t, 0, 0.14)), gone); ring(e, 38, t / 0.3, COMET, 2.5); al(1 - gone); line(e.x - e.s * 34, e.y + 1, e.x, e.y, COMET[3], 2.4); al(1); },
       up: e => { const t = e.a, s = e.s; fire(e, 'f', e.x, e.y - 12, 20, t / 0.46, COMET); pow(e.x, e.y - 14, 42, t / 0.24, COMET, e.q, 14); for (let i = 0; i < 11; i++) { const k = seg(t, 0, 0.3 + rnd(i) * 0.2), a = (s > 0 ? 0 : Math.PI) + (rnd(i * 3) - 0.5) * 1.7, r = 54 * ease(k); al(1 - k); const x = e.x + cos(a) * r, y = e.y - 14 + sin(a) * r; line(x, y, x - cos(a) * 12 * (1 - k), y - sin(a) * 12 * (1 - k), COMET[3 + i % 3], 1.8); } al(1); drops(at(e, e.x, e.y - 8), 9, [COMET], 90, 80, t, 0.6, 1.4); } },
-    '은하 화살비': { d: 0.85, dn: e => { const t = e.a; if (e.n % 3 === 0) whirl({ ...e, q: e.q + e.n }, 'g', e.rx * 1.02, SPIRAL, 2, 0.5, 0.9 * (1 - seg(t, 0.5, 0.85)), 5); for (let i = 0; i < 4; i++) { const a = i * 1.57 + e.n * 2.1, r = e.rx * (0.25 + 0.62 * rnd(i * 3 + e.n)), p = at(e, e.x + cos(a) * r, e.y + sin(a) * r / 2); ring(p, 12, (t - 0.08 - i * 0.02) / 0.28, SPIRAL, 1); } },
-      up: e => { const t = e.a; if (e.n % 2 === 0) { const o = seg(t, 0, 0.06) * (1 - seg(t, 0.36, 0.56)), R = e.rx * 0.95; al(0.9); if (o > 0) field(e, 'gal', e.x, e.y - 64, -R, -R * 0.34, R, R * 0.34, SPIRAL, (u, v) => { const p = hypot(u, v / 0.34) / R; if (p > 1) return 0; let a = Math.atan2(v / 0.34, u) / TAU * 2 - p * 1.7 + (e.a + e.n * 0.25) * 1.2; a -= floor(a); const n = nz(u * 7, v * 16); return (1.15 - p * 1.1) * (1 - abs(a - 0.5) * 1.5) + (n - 0.5) * 0.4 + max(0, 0.26 - p) * 3 - (1 - o); }); al(1); } for (let i = 0; i < 4; i++) { const a = i * 1.57 + e.n * 2.1, r = e.rx * (0.25 + 0.62 * rnd(i * 3 + e.n)), x = e.x + cos(a) * r, y = e.y + sin(a) * r / 2, d = i * 0.02, k = seg(t, d, 0.09 + d), o = 1 - seg(t, 0.16 + d, 0.34 + d); if (k <= 0 || o <= 0) continue; al(o); shaftOf(x + 12 * (1 - k), y - 78 * (1 - k), 1.72, 30, SPIRAL, 1.8); al(1); if (k >= 1) pow(x, y - 3, 15, (t - 0.09 - d) / 0.2, SPIRAL, i + e.n, 8, 0.7); } sparks({ ...e, q: e.q + e.n }, 6, SPIRAL, 130, t - 0.1, 0.3, { flat: 0.5 }); } },
+    '은하 화살비': { d: 2.2, back: 0.6, ...nt('galaxy'), dn: e => { const t = e.a; if (e.n || t > 2.2) return; whirl(e, 'g', e.rx * 1.02, SPIRAL, 2, 0.5, 0.9 * (1 - seg(t, 1.6, 2.2)), 5); },
+      up: () => {}},
 
     /* ----- 원초현제 ----- */
     '용암 기둥': { d: 1.8, fall: 0.35, cast: 0.35, back: 0.6, ...el('column'), ready: e => gather(e, LAVA, 14, -14),

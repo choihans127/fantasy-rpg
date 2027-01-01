@@ -1,6 +1,6 @@
 // 입체 그림에 함께 쓰는 모양: 둥근 덩어리, 꽃잎, 먼지와 파편, 짐승의 몸. bulk.js가 자기 부품에 합쳐 내보낸다. 좌표와 S는 bulk.js와 같다
 export default (K, { limb }) => {
-  const { sin, cos, sqrt, min, max, floor, TAU, rnd, ease, nz } = K, PI = Math.PI;
+  const { sin, cos, abs, sqrt, hypot, min, max, floor, TAU, rnd, ease, seg, nz } = K, PI = Math.PI;
   const pick = (c, k) => c[max(0, min(c.length - 1, floor(k * c.length)))];   // 어두운 것부터 적은 색 번호 목록에서 밝기 k(0~1)의 것
   const round = (u, n, lift = 0) => 0.52 - u * 0.42 - u * u * 0.18 + (n - 0.5) * 0.5 + lift;   // limb의 밝기: 왼쪽에서 빛을 받는다. n은 얼룩
   // 공이나 반구. [rx, ry, rz] 반지름, v0 아래쪽을 자르는 자리(0 온전한 공, 0.5 반구). skin(u, v, l): u 둘레 0~1, v 아래에서 위로 0~1, l 밝기 0~1
@@ -21,5 +21,22 @@ export default (K, { limb }) => {
   // 짐승의 몸을 [앞뒤 f, 옆 s, 높이 h]로 적는다. m은 보는 쪽(1 오른쪽, -1 왼쪽), tilt는 앞이 들린 각도
   const body = (S, x, y, z, m, tilt = 0) => { const C = cos(tilt), N = sin(tilt), at = (f, s, h) => [x + m * (f * C - h * N), y + s, z + f * N + h * C], tri = (a, b, c, k) => S.tri([...at(...a), 0, 0], [...at(...b), 0, 0], [...at(...c), 0, 0], () => k);
     return { at, tri, tube: (pts, w, c, lift = 0, q = 0, eat = 0) => limb(S, 10, v => { const f = v * (pts.length - 1), i = min(pts.length - 2, floor(f)), k = f - i, s = k * k * (3 - 2 * k); return at(...pts[i].map((p, j) => p + (pts[i + 1][j] - p) * s)); }, v => { const f = v * (w.length - 1), i = min(w.length - 2, floor(f)); return w[i] + (w[i + 1] - w[i]) * (f - i); }, (u, v) => { const n = nz(u * 8 + q, v * 30 + q * 3); if (eat && nz(u * 14 + q, v * 40) < eat) return 0; return pick(c, 0.5 - u * m * 0.36 - u * 0.02 + (n - 0.5) * 0.45 + lift); }) }; };
-  return { pick, round, orb, lathe, sword, petal3, puff, shards, body };
+  // 솟아 살짝 넘쳤다 자리를 잡는 높이
+  const settle = (t, d, a = 0.09) => { const T = t - d; return T <= 0 ? 0 : T < a ? (T / a) ** 0.6 * 1.1 : 1.1 - 0.1 * seg(T, a, a + 0.08); };
+  // 불꽃 한 갈래. (bx, by) 휘는 쪽, heat 밝기. 아래의 c는 모두 어두운 것부터 적은 색 번호 여섯
+  const tongue = (S, x, y, z, h, w, t, q, c, bx = 0, by = 0, heat = 0.95) => { if (h > 1) limb(S, 8, v => [x + sin(v * 5 - t * 13 + q) * w * 0.5 * v + bx * v * v, y + by * v * v, z + h * v], v => w * (1 - v) ** 0.72, (u, v) => { const n = nz(u * 9 + q * 9, v * 30 - t * 150); return abs(u) > 0.72 + n * 0.5 ? 0 : pick(c, heat - v * 0.55 - abs(u) * 0.3 + (n - 0.5) * 0.45); }); };
+  const bolt = (S, a, b, w, q, j, n, c) => { const P = Array.from({ length: n + 1 }, (_, i) => { const v = i / n, o = i && i < n ? j : 0; return [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * v + (rnd(i * 7 + k * 3 + q) - 0.5) * 2 * o * (k === 1 ? 0.6 : 1)); }); for (let i = 0; i < n; i++) limb(S, 1, v => [0, 1, 2].map(k => P[i][k] + (P[i + 1][k] - P[i][k]) * v), () => w, u => abs(u) < 0.45 ? c[5] : abs(u) < 0.8 ? c[4] : c[2]); };   // 꺾이는 번개
+  const disk = (S, x, y, z, r0, r1, tx, ty, skin, N = 40) => { const P = (i, r) => { const a = i / N * TAU, X = cos(a) * r, Y = sin(a) * r; return [x + X, y + Y, z + X * tx + Y * ty, i / N, (r - r0) / (r1 - r0)]; }; for (let i = 0; i < N; i++) { S.tri(P(i, r0), P(i + 1, r0), P(i, r1), skin); S.tri(P(i + 1, r0), P(i, r1), P(i + 1, r1), skin); } };   // 기울어진 얇은 고리 판
+  // 세워진 둥근 판(시계, 창). skin(u 둘레, v 안에서 밖)
+  const plate = (S, x, y, z, r0, r1, skin, N = 36, sx = 1) => { const P = (i, r) => { const a = i / N * TAU; return [x + cos(a) * r * sx, y, z + sin(a) * r, i / N, (r - r0) / (r1 - r0)]; }; for (let i = 0; i < N; i++) { S.tri(P(i, r0), P(i + 1, r0), P(i, r1), skin); S.tri(P(i + 1, r0), P(i, r1), P(i + 1, r1), skin); } };
+  const flash = (S, k, x, y, z, r, c, n = 18) => { if (k < 0 || k >= 1) return; for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.1, L = r * (i % 2 ? 1 : 0.66) * (0.5 + 0.5 * k), w = 0.11 * (1 - k), s = r * 0.16; S.tri([x + cos(a - w * 3) * s, y, z + sin(a - w * 3) * s, 0, 0], [x + cos(a + w * 3) * s, y, z + sin(a + w * 3) * s, 0, 0], [x + cos(a) * L, y, z + sin(a) * L, 0, 0], () => i % 2 ? c[5] : c[4]); } S.ball(x, y, z, r * 0.34 * (1 - k), c[5], c[4]); };
+  // 아래에서 위로 뻗는 빛기둥
+  const ray = (S, x, y, H, w, t, c, o) => { if (o > 0) limb(S, 12, v => [x, y, H * v], v => w * o * (1 + 0.35 * sin(v * 9 - t * 20) * 0.3), (u, v) => abs(u) < 0.34 ? c[5] : nz(u * 9, v * 40 - t * 160) > 0.5 - (1 - abs(u)) * 0.3 ? c[4] : c[3]); };
+  // 모난 별
+  const starlet = (S, x, y, z, r, a, c) => { if (r < 0.6) return; const P = (i) => { const b = a + i / 10 * TAU + PI / 2, R = i % 2 ? r * 0.46 : r; return [x + cos(b) * R, y, z + sin(b) * R, 0, 0]; }, o = [x, y + r * 0.5, z, 0, 0]; for (let i = 0; i < 10; i++) { const b = a + (i + 0.5) / 10 * TAU + PI / 2, l = 0.5 - cos(b) * 0.3 + sin(b) * 0.24 + (i % 2 ? 0.12 : -0.1); S.tri(P(i), P(i + 1), o, () => pick(c.slice(1), l)); } S.ball(o[0] - r * 0.1, o[1], o[2] + r * 0.1, r * 0.16, c[5]); };
+  // 화살. (x, y, z)는 촉의 끝, (dx, dz)는 촉에서 깃으로 가는 쪽, L 길이, s 굵기, c는 [촉 어두움, 촉 밝음, 대 어두움, 대 밝음, 깃 어두움, 깃 밝음]
+  const arrow = (S, x, y, z, dx, dz, L, s, c, dy = 0) => { const Q = Math.hypot(dx, dz) || 1, X = dx / Q, Z = dz / Q, at = (f, o, h = 0) => [x + X * f - Z * o, y + dy * f / L + h, z + Z * f + X * o], t = (a, b, d, k) => S.tri([...a, 0, 0], [...b, 0, 0], [...d, 0, 0], () => k); limb(S, 2, v => at(4 * s + (L - 4 * s) * v, 0), () => 1.2 * s, u => c[u < 0 ? 3 : 2]); for (const m of [-1, 1]) { t(at(0, 0, 1), at(8 * s, m * 3.8 * s, 1), at(6 * s, 0, 2), c[m < 0 ? 0 : 1]); for (let j = 0; j < 2; j++) t(at(L - (9 - j * 4) * s, 0, 1), at(L - (4 - j * 4) * s, m * 4.2 * s, 1), at(L - (3 - j * 4) * s, 0, 1), c[m < 0 ? 4 : 5]); } };
+  // 초승달 날. a는 볼록한 쪽, w 가운데의 반너비, k 벌어진 정도
+  const crescent = (S, x, y, z, r, a, w, skin, k = 2.1) => limb(S, 26, v => { const b = a + (v * 2 - 1) * k; return [x + cos(b) * r, y, z + sin(b) * r]; }, v => w * sin(v * PI) ** 0.8 + 0.2, skin);
+  return { pick, round, orb, lathe, sword, petal3, puff, shards, body, settle, tongue, bolt, disk, plate, flash, ray, starlet, arrow, crescent };
 };
