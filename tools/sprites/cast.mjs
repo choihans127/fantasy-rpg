@@ -7,6 +7,7 @@ import * as M from './monsters.mjs';
 import * as B from './beasts.mjs';
 import * as D from './beasts2.mjs';
 import * as T from './rift.mjs';
+import { moves } from './moves.mjs';
 import { scenery } from './scenery.mjs';
 import { FAIRY_SPECS } from './fairies.mjs';
 import { SPIRITS } from './spirits.mjs';
@@ -17,7 +18,7 @@ import bard from './jobs/bard.mjs';
 const { human, poses } = H, both = (...f) => (X) => f.forEach(g => g(X)), all = both;
 const HERO = { w: 128, h: 108, ax: 60, ay: 86 };
 // wk: 드는 무기 종류(weapons.mjs의 KIND). 몸 그림에는 무기가 없고, 무기 그림은 디자인마다 따로 만들어 겹친다
-const hero = (key, wk, c, [hold, atk, two], ramp, eyes, extra = {}) => ({ key: 'hero:' + key, wk, ...HERO, model: human(c), rows: poses(hold, atk, two), ramp: { gem: R('#5ad0ff'), ...ramp }, eyes, info: { face: [43, 39, 30, 30], full: [34, 28, 50, 64] }, ...extra });
+const hero = (key, wk, c, [hold, atk, two], ramp, eyes, extra = {}) => ({ key: 'hero:' + key, wk, ...HERO, model: human(c), rows: poses(hold, atk, two), moves: moves(hold, atk, two), pad: 12, ramp: { gem: R('#5ad0ff'), ...ramp }, eyes, info: { face: [43, 39, 30, 30], full: [34, 28, 50, 64] }, ...extra });
 
 const plate = { body: 'plate', legMat: 'dark', boot: 'steel', hand: 'leather', scarf: 'cloth', cape: 'cloth', pauldron: true, hair: H.spiky };
 const AMBER = ['#462218', '#ce7026', '#ffc458'], BLUE = ['#1c2c5c', '#3a78c8', '#9adcff'], GREEN = ['#1a3c2a', '#3a9a58', '#b0f08a'], VIOLET = ['#34184e', '#8a4ac8', '#dca8ff'], RED = ['#4a1018', '#c8303a', '#ff9a8a'];

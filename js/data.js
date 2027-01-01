@@ -562,11 +562,13 @@ export function describe(s, rank) {
 }
 // 색 쌓기: 스킬 fx의 paint만큼, 기본 공격은 한 번씩 적에게 색이 쌓이고 max에 이르면 터진다. t초 동안 더 쌓이지 않으면 마른다. 같은 적은 터진 뒤 gap초 안에는 다시 터지지 않는다
 // 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 두목의 기절은 hurt()가 줄인다
-// 정령: 속성마다 떠 있는 높이 fly, 공격 간격 cd(초), 때리는 범위 r(없으면 하나), 적이 없을 때 서는 자리 at(주인공에서 몇 칸)
+// 정령: 속성마다 떠 있는 높이 fly, 공격 간격 cd(초), 때리는 범위 r(없으면 하나), 좋아하는 자리 at(주인공에서 몇 칸)
+// 정령은 주인공에게 붙어 다니지 않고 곁을 스스로 돌아다닌다: go 걷는 빠르기(초에 몇 칸), rest 한곳에 머무는 시간(초, 최소와 최대), leash 주인공이 이만큼 멀어져야 따라나선다
 export const SPIRITS = {
   far: 6, tend: 3, wall: 5,   // far: 주인공 곁(at)에 떠서 공격하는 거리(칸). 정령에 far가 따로 있으면 그만큼 다가가서 싸운다, tend·wall: 체력을 채우고 보호막을 두르는 간격(초)
-  fire: { fly: 4, cd: 1.1, r: 1.1, at: [1.5, -0.6] }, water: { fly: 9, cd: 1.2, at: [-0.6, 1.5] }, wind: { fly: 15, cd: 0.7, at: [-1.5, -0.3] },
-  earth: { fly: 0, cd: 1.5, far: 1, at: [0.9, 0.7] }, light: { fly: 6, cd: 1, at: [-0.3, -1.6] }, dark: { fly: 2, cd: 1, at: [-1.5, 1.3] },
+  wide: 2.4, near: 1.6,   // wide: 돌아다니는 넓이(칸. 싸울 때는 반쯤), near: 따라나섰다가 이만큼 가까워지면 다시 제멋대로 다닌다
+  fire: { fly: 4, cd: 1.1, r: 1.1, at: [1.5, -0.6], go: 2.6, rest: [0.3, 1.4], leash: 2.9 }, water: { fly: 9, cd: 1.2, at: [-0.6, 1.5], go: 1, rest: [0.2, 1], leash: 2.5 }, wind: { fly: 15, cd: 0.7, at: [-1.5, -0.3], go: 3, rest: [0, 0.2], leash: 3.3 },
+  earth: { fly: 0, cd: 1.5, far: 1, at: [0.9, 0.7], go: 0.8, rest: [1.2, 3], leash: 2.3 }, light: { fly: 6, cd: 1, at: [-0.3, -1.6], go: 1.6, rest: [0.8, 2.2], leash: 2.7 }, dark: { fly: 2, cd: 1, at: [-1.5, 1.3], go: 2, rest: [0.8, 2.6], leash: 3.1 },
 };
 export const PAINT = { max: 5, t: 8, gap: 1.5 };
 // 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기). pip: 쌓인 만큼 발밑에 켜지는 점의 색

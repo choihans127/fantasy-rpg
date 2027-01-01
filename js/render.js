@@ -78,6 +78,12 @@ function riftAt() {
 }
 export function hitRift(px, py) { if (!rift) return false; const [x, y] = P(rift.x, rift.y); return Math.abs(px / SC - x) < 14 && py / SC > y - 44 && py / SC < y + 8; }   // 화면의 이 점(CSS 픽셀)이 틈 위인지
 
+// 캐릭터의 공격 동작: 때리기 직전(WIND초)에는 다음 동작으로 무기를 당기고, 때린 순간부터 휘두른다. 걷기 시작하면 일찍 거둔다. 공격 중이 아니면 null
+const WIND = 0.14;
+function motion(h) {
+  const L = h.long || 0.25; if (h.swing > 0 && !(h.moving && L - h.swing > 0.18)) return { move: h.move || 0, p: Math.min(0.99, 0.4 + 0.59 * (1 - h.swing / L)) };
+  const w = Math.min(WIND, (h.gap || 1) * 0.3); return h.ready && h.acd < w ? { move: ((h.move ?? -1) + 1) % 3, p: 0.4 * (1 - Math.max(0.01, h.acd) / w) } : null;
+}
 export function render() {
   const w = G.world, h = G.hero; if (!w) return;
   const [hx, hy] = iso(h.x, h.y), sh = G.shake * 4;
@@ -94,7 +100,7 @@ export function render() {
   if (lowOn) { low.flush(ctx); lowX = camX; lowY = camY; } else low.again(ctx, lowX - camX, lowY - camY);
   const list = [];
   for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
-  for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 1 - p.swing / 0.18 }, x, y - (p.fly || 0), p.flip); } });
+  for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: p.move || 0, p: 0.99 - p.swing / (p.long || 0.18) }, x, y - (p.fly || 0), p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {
       if (!art) { ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)); return; }
@@ -119,7 +125,7 @@ export function render() {
     } });
   }
   for (const C of team()) { const h = C.hero; if (h.dead) continue; list.push({ d: h.x + h.y + 0.01, f: () => {
-    const [x, y] = P(h.x, h.y), lunge = h.swing > 0 ? (h.flip ? -2 : 2) : 0;
+    const [x, y] = P(h.x, h.y), A = motion(h), lunge = A && A.p >= 0.4 ? (h.flip ? -2 : 2) : 0;
     shadow(x, y, 10);
     if (G.party) { ctx.strokeStyle = C === G ? '#ffd36a' : '#ffffff55'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); }   // 지금 조작하는 캐릭터는 금빛 고리
     const top = Math.max(0, ...Object.values(C.eq).map(e => e ? e.g : 0)), div = top >= DIVINE, myth = top === MYTHIC;
@@ -130,7 +136,7 @@ export function render() {
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
-    draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: h.back, action: h.swing > 0 ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, p: 0.99 - h.swing * 3.2 }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
+    draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: h.back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, p: A?.p }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'up');
@@ -143,7 +149,7 @@ export function render() {
       if (hasArt(key)) list.push({ d: p.x + p.y, f: () => {
         const [x, y] = P(p.x, p.y), z = y - 13 + Math.sin(G.time * 2.6) * 1.8; shadow(x, y, 6);
         for (let i = 0; i < 2 + g * 2; i++) { const k = (G.time * 0.6 + i * 0.37) % 1; ctx.globalAlpha = 0.9 * (1 - k); ctx.fillStyle = i % 3 ? ELEMENTS[p.id].col : g > 1 ? GRADES[g].col : '#fff'; ctx.fillRect(Math.round((x + Math.sin(i * 5.3 + G.time) * (6 + g)) * 2) / 2, Math.round((z + 2 - k * 6 + (i % 4) * 2.5 - 8) * 2) / 2, i % 2 ? 0.5 : 1, i % 2 ? 0.5 : 1); }
-        ctx.globalAlpha = 1; draw(ctx, key, { back: p.back, action: p.swing > 0 ? 'attack' : 'walk', t: G.time, p: 1 - p.swing / 0.4 }, x, z, p.flip);
+        ctx.globalAlpha = 1; draw(ctx, key, { back: p.back, action: p.swing > 0 ? 'attack' : 'walk', t: G.time, move: p.move || 0, p: 0.99 - p.swing / (p.long || 0.4) }, x, z, p.flip);
       } });
     }
   }

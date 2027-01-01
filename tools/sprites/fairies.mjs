@@ -1,6 +1,6 @@
 // 페어리 모형: 6속성 × 6등급. 속성은 머리 모양과 색, 등급은 날개 수와 장식을 바꾼다
 import { R, RAMPS, add, mix, ap, mm, ry, rx, rz, cone, ell, skirt } from './engine.mjs';
-import { gait } from './beasts.mjs';
+import { gait, tricks } from './beasts.mjs';
 const PI = Math.PI, SIDE = [-1, 1];
 const dk = (s) => () => ({ s });
 // 속성마다 옷, 머리, 날개, 무늬 색
@@ -31,14 +31,14 @@ function wing(at, Y, s, el, a, l, w, open) {
 }
 const WINGS = [[[.45, 8, 6]], [[.5, 10.5, 7.4]], [[.62, 12, 7.6], [-.45, 8.4, 5.6]], [[.66, 14, 8.6], [-.4, 10, 6.4]], [[.85, 15.5, 8.4], [.15, 13, 6.8], [-.55, 9.6, 5.8]], [[.9, 18, 9.2], [.2, 15.6, 7.6], [-.5, 12, 6.8]]];   // 등급마다 [각도, 길이, 너비]
 const fairy = (el, g) => (o) => {
-  const Y = ry(o.back ? PI - .35 : .2), bob = Math.sin(o.ph) * 1.1, hit = [0, -1, .8, 1, .3][o.a] || 0, c = ap(Y, [0, bob, hit * 1.6]), at = v => add(c, ap(Y, v)), flap = .35 + Math.sin(o.ph * 2 + o.a * 2) * .3;
+  const Y0 = o.back ? PI - .35 : .2, Y = ry(Y0 + (o.spin || 0)), bob = Math.sin(o.ph) * 1.1, hit = [0, -1, .8, 1, .3][o.a] || 0, c = ap(ry(Y0), [0, bob + (o.up || 0) * .7, hit * 1.6 + (o.go || 0)]), both = o.k === 3, arm = s => s > 0 || both, at = v => add(c, ap(Y, v)), flap = .35 + Math.sin(o.ph * 2 + o.a * 2) * .3;
   for (const s of SIDE) for (const [a, l, w] of WINGS[g]) wing(at, Y, s, el, a, l, w, flap);
   // 다리와 옷
   for (const s of SIDE) { const k = at([s * 1.7, 7.6, .4]), f = at([s * 1.5, 3 + (s > 0 ? .8 : 0), -1.6]); cone(k, f, 1.25, .95, 'skin'); ell(f, [1.25, 1.2, 1.6], Y, g > 1 ? 'gold' : 'cloth'); }
   const long = g > 2 ? 1.6 : 0; skirt(at([0, 9.4 - long / 2, 0]), Y, 6 + long, 2.4, 4.6 + g * .28, .9, 'cloth', q => q[1] < -2.1 - long / 2 ? { mat: g > 1 ? 'gold' : 'mark' } : { s: Math.sin(Math.atan2(q[0], q[2]) * 7) * .12 });
   cone(at([0, 11.4, 0]), at([0, 14, 0]), 2.5, 2.3, 'cloth'); if (g > 0) ell(at([0, 14.2, 2]), [1.1, 1.1, .9], Y, g > 3 ? 'ruby' : 'gold');
   // 팔. 공격할 때 앞으로 내민다
-  for (const s of SIDE) { const S = at([s * 2.6, 13.6, .2]), H = hit && s > 0 ? at([3, 13.4 + hit * 1.6, 3 + hit * 3.4]) : at([s * 5.2, 10.6 - bob * .4, 1.4]); cone(S, H, 1.15, .95, 'skin'); ell(H, [1.25, 1.25, 1.25], Y, 'skin'); if (hit > 0 && s > 0) ell(add(H, ap(Y, [0, .6, 2.4])), [2.2, 2.2, 2.2], Y, 'mark'); }
+  for (const s of SIDE) { const S = at([s * 2.6, 13.6, .2]), H = hit && arm(s) ? at([s * (both ? 2 : 3), 13.4 + (both && hit < 0 ? 5 : hit * 1.6), 3 + hit * 3.4]) : at([s * 5.2, 10.6 - bob * .4, 1.4]); cone(S, H, 1.15, .95, 'skin'); ell(H, [1.25, 1.25, 1.25], Y, 'skin'); if (hit > 0 && arm(s) && !(both && s < 0)) { const r = both ? 3.4 : o.k === 2 ? 2.7 : 2.2; ell(add(H, ap(Y, [both ? -2 : 0, .6, r + .2])), [r, r, r], Y, 'mark'); } }
   // 머리
   const T = mm(Y, rx(hit * .1)), hd = at([0, 20, .6]), h = v => add(hd, ap(T, v));
   ell(hd, [6, 5.7, 5.6], T, 'skin'); for (const s of SIDE) cone(h([s * 5.4, -.4, -.4]), h([s * 8.6, 1.6, -1.8]), 1.3, .3, 'skin');
@@ -57,5 +57,5 @@ const fairy = (el, g) => (o) => {
 // 크기는 등급마다 조금씩 커진다
 export const FAIRY_SPECS = Object.fromEntries(Object.keys(LOOKS).flatMap(el => [0, 1, 2, 3, 4, 5].map(g => {
   const k = .92 + g * .035, z = v => Math.round(v * k);
-  return [`fairy-${el}-${g}`, { key: `fairy:${el}:${g}`, w: z(58), h: z(46), ax: z(29), ay: z(40), k, model: fairy(el, g), rows: gait(), ramp: { ...LOOKS[el], glow: R('#ffe890') }, info: { top: Math.round(14 * k) } }];
+  return [`fairy-${el}-${g}`, { key: `fairy:${el}:${g}`, w: z(58), h: z(46), ax: z(29), ay: z(40), k, model: fairy(el, g), rows: gait(), moves: tricks(), pad: 10, ramp: { ...LOOKS[el], glow: R('#ffe890') }, info: { top: Math.round(14 * k) } }];
 })));
