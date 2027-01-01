@@ -189,3 +189,4 @@
 .lootIn .lSteps:has(>:nth-child(4)){grid-template-columns:1fr 1fr}   /* 봉인된 신전의 등급: 짧은 줄은 두 칸씩 */
 #app .node.can::after{left:23px}   /* 찍을 수 있다는 표시가 스킬 이름을 가리지 않게 */
 #app #gRune .pad:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}   /* 버프 칸은 일곱 개라 네 칸씩 */
+.stats .zero{opacity:.75}   /* 0인 수치도 읽을 수 있게 */
