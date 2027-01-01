@@ -63,9 +63,9 @@ export default (B, K) => {
   const cc = films('concert', B, concert(B, K, bulk(B, K)));   // 음유시인의 입체 그림
   const look = {
     /* ----- 천상주교 ----- */
-    '하늘 종': { d: 1.6, fall: 0.3, cast: 0.35, ready: e => gather(e, HOLY, 13, -16),
+    '하늘 종': { d: 1.6, fall: 0.3, dive: 1, cast: 0.35, ready: e => gather(e, HOLY, 13, -16),
       mark: e => { circle(e, e.rx, HOLY, e.k * 1.5, 8, 0.8); al(0.5 * e.k); disc(e.x, e.y, 20 * e.k, INK, 10 * e.k); al(1); },
-      drop: e => { const y = e.y + 2 - (1 - e.k) ** 0.8 * 120; line(e.x, y - 50, e.x, y - 160, INK, 2.4); line(e.x, y - 50, e.x, y - 160, '#d8a868', 1.2); bell(e, e.x, y, 1, sin(e.a * 20) * 0.08); },
+      drop: e => { const y = e.y + 2 - (1 - e.k) ** 0.8 * 66; line(e.x, y - 50, e.x, y - 160, INK, 2.4); line(e.x, y - 50, e.x, y - 160, '#d8a868', 1.2); bell(e, e.x, y, 1, sin(e.a * 20) * 0.08); },
       dn: e => { const t = e.a, gone = seg(t, 1, 1.6); scorch(e, e.rx, 0.4, SOOT, gone); circle({ ...e, a: t + 0.3 }, e.rx, HOLY, 1, 8, 0.8, gone); flare(e, t / 0.24, HOLY, e.rx * 1.2); for (let i = 0; i < 4; i++) sound(e, e.rx * 1.45, (t - i * 0.14) / 0.6, i % 2 ? PEARL : HOLY, 2.6, 18); al(1 - gone); rift(e, 7, e.rx * 0.8, seg(t, 0, 0.1), 0.9 - t, HOLY, 2.2); al(1); },
       up: e => { const t = e.a, g = seg(t, 0.4, 0.58); bell(e, e.x, e.y + 3, 1, sin(t * 21) * 0.34 * (1 - seg(t, 0.1, 0.5)), g); pow(e.x, e.y - 4, 42, t / 0.24, HOLY, e.q, 15, 0.6); for (let i = 0; i < 4; i++) { const k = seg(t, i * 0.09, 0.42 + i * 0.09); if (k > 0 && k < 1) { al((1 - k) * 0.9); for (const m of [-1, 1]) for (let j = -7; j <= 7; j++) { const a = j * 0.1, R = 20 + k * 40; disc(e.x + m * cos(a) * R, e.y - 24 + sin(a) * R, 1.3 * (1 - abs(j) / 9), HOLY[3]); } al(1); } } dust(e, e.rx * 1.1, 8, t / 0.6, DIRT); sparks(e, 16, HOLY, 220, t, 0.4, { up: 60 }); } },
     '깃털 비': { d: 1.05, fall: 0.3, cast: 0.4, ready: e => { gather(e, PEARL, 12, -14); wings(e.x, e.y - 20, 0.9, e.k, 1 - seg(e.k, 0.8, 1) * 0.5); },

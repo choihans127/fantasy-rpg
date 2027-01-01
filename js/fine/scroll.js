@@ -1,5 +1,5 @@
 // 화공의 큰 기술의 입체 그림. 채색사: 뒤집힌 풍경, 해바라기 들판, 튀어나온 그림책. 수묵 계열: 용 그리기, 화룡점정, 봉황·현무·기린 그리기. 물감 주먹은 paint.js에 있다. 형식은 woods.js와 같다
-export default (B, K, { solid, limb, block, pick, orb, lathe, puff, shards, body, settle, tongue, bolt, plate, flash, splash }) => {
+export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, puff, shards, body, settle, tongue, bolt, plate, flash, splash }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, seg, nz } = K, PI = Math.PI;
   // 1 외곽선, 2~7 먹, 8~13 옥, 14~19 불, 20~25 금, 26~31 풀, 32~35 바위, 36~38 종이, 39~41 하늘, 42~44 분홍, 45~47 갈색, 48~49 보라
   const C = ['#08080e', '#12131c', '#262a3a', '#444a60', '#727a94', '#aab2c8', '#eef2fa', '#0a4038', '#127058', '#20a47c', '#58d4a4', '#a8f4cc', '#f2fff8', '#701408', '#b8340c', '#f0640c', '#ffa020', '#ffdc60', '#fffbe0', '#6a3c0c', '#b0701c', '#e8a430', '#ffcc50', '#ffeca0', '#fffdf0', '#14441c', '#247030', '#44a040', '#7ccc54', '#b8ec80', '#f0ffd0', '#443c3c', '#6a6060', '#988c88', '#ccc4bc', '#c8b890', '#eadfc0', '#fffaec', '#2c84d8', '#6cc0f8', '#c0e8ff', '#c03c78', '#f478a8', '#ffc0d8', '#3a2010', '#70421c', '#a87034', '#6a40c0', '#a484f0'];
@@ -67,5 +67,5 @@ export default (B, K, { solid, limb, block, pick, orb, lathe, puff, shards, body
     for (let i = 0; i < 26; i++) { const k = (t - 0.02 - i * 0.02) / 0.95, b = i * 2.4; if (k > 0 && k < 1) { const r = e.rx * (0.2 + 0.95 * ease(k)), z = 30 + 100 * sin(k * 2.5) * (0.4 + 0.6 * rnd(i)), q = k * 11 + i, c = HUE[i % 5]; S.tri([cos(b) * r + cos(q) * 5, sin(b) * r, z + sin(q) * 5, 0, 0], [cos(b) * r - sin(q) * 5, sin(b) * r, z + cos(q) * 5, 0, 0], [cos(b) * r - cos(q) * 5, sin(b) * r + 3, z - sin(q) * 5, 0, 0], () => c[1]); } }   // 색종이
     flash(S, t / 0.2, 0, 8, 14, 110, GOLD, 24); splash(S, t, 0, 0, e.rx * 1.05, 38, 20, all, 5, 0.6); shards(S, t, 0, 30, e.rx * 1.9, 220, 2.7, [43, 23, 40, 29, 49], 4); });
   const one = (draw, from, to) => ({ parts: { a: { c: C, from: () => from, to: () => to, draw } } });
-  return { dragon: one(dragon, -0.3, 1.5), awaken: one(awaken, -0.35, 1.8), phoenix: one(phoenix, -0.32, 1.55), turtle: one(turtle, -0.45, 1.9), kirin: one(kirin, -0.42, 1.65), upside: one(upside, -0.35, 1.85), sunflowers: one(sunflowers, 0, 2.05), book: one(book, -0.5, 1.95) };
+  return { dragon: one(dragon, -0.3, 1.5), awaken: one(awaken, -0.35, 1.8), phoenix: one(phoenix, -0.32, 1.55), turtle: plunge(one(turtle, -0.45, 1.9)), kirin: one(kirin, -0.42, 1.65), upside: plunge(one(upside, -0.35, 1.85)), sunflowers: one(sunflowers, 0, 2.05), book: one(book, -0.5, 1.95) };
 };

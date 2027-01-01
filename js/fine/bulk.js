@@ -1,6 +1,7 @@
 // 덩어리가 큰 효과의 부품: 굽은 면을 입체로 세워 굵은 색면으로 칠한다(파도). (붓, kit.js의 부품) => 부품 모음. 여기 것은 한 장에 몇 ms씩 걸리니 매번 그리지 말고 js/fine/reel.js로 미리 그려 둔다
 // 바닥 좌표 (gx, gy)와 높이 z를 화면에 (gx, gy / 2 - z)로 옮긴다. gy가 클수록 앞이다. 색은 점을 섞지 않고 끊어 칠해 만화처럼 또렷하게 둔다
 import forms from './forms.js';
+import { DIVE } from './kit.js';
 export default (B, K) => {
   const { H, disc, dot, al } = B, { nz, rnd, seg, cl, field, TAU } = K, { sin, cos, abs, sqrt, hypot, round, floor, min, max } = Math;
   // 입체 도화지. 한 효과 안에서 key마다 하나이고, 안의 그림은 1초에 30번만 새로 만든다(field와 같다). draw(S)에서 S.tri, S.ball로 찍는다
@@ -21,7 +22,7 @@ export default (B, K) => {
       // 둥근 거품. k 색 번호, k2 아래쪽 그늘의 색
       const ball = (gx, gy, z, r, k, k2 = k) => { const X = (gx - x0) * 2, Y = (gy / 2 - z - y0) * 2, q = r * 2, d = gy + z * 0.6 + r, a = max(0, floor(X - q)), A = min(w - 1, Math.ceil(X + q)), t = max(0, floor(Y - q)), T = min(h - 1, Math.ceil(Y + q)); if (a > A || t > T) return; grow(a, t, A + 1, T + 1);
         for (let y = t; y <= T; y++) for (let x = a, o = y * w + a; x <= A; x++, o++) { const u = x + 0.5 - X, v = y + 0.5 - Y; if (u * u + v * v <= q * q && d >= Z[o]) { Z[o] = d; D[o] = v > q * 0.3 && u * u + (v + q * 0.55) ** 2 > q * q ? k2 : k; } } };
-      draw({ tri, ball });
+      const G = e.zoom; if (G) { const [g, cz] = G, m = (p) => [p[0] * g, p[1] * g, cz + (p[2] - cz) * g, p[3], p[4]]; draw({ tri: (p, q, s, f) => tri(m(p), m(q), m(s), f), ball: (x, y, z, r, a, b) => ball(x * g, y * g, cz + (z - cz) * g, r * g, a, b) }); } else draw({ tri, ball });   // 떨어지기 전에 작게 나타나 커진다(plunge)
       l = max(0, l - 1); t = max(0, t - 1); R = min(w, R + 1); b = min(h, b + 1); const W = max(0, R - l), V = max(0, b - t), d = r && r.d.length >= W * V ? r.d : new Uint8Array(W * V * 1.3 | 0); r = e.m[key] = { tick: e.tick, d, w: W, h: V, x: x0 + l / 2, y: y0 + t / 2 };
       for (let y = 0, o = 0; y < V; y++) for (let x = 0, i = (y + t) * w + l; x < W; x++, o++, i++) { let k = D[i]; if (!k && ink && ((x && D[i - 1]) || (x < W - 1 && D[i + 1]) || (y && D[i - w]) || (y < V - 1 && D[i + w]))) k = ink; d[o] = k; }   // 둘레에 짙은 줄을 두른다
     }
@@ -91,5 +92,8 @@ export default (B, K) => {
     const A = [], C = []; for (let i = 0; i <= n; i++) { A.push(at(i, z0, r0)); const c = at(i, z1, r1); c[2] += cut(i); C.push(c); } const V = (p, u) => [p[0], p[1], p[2], u, p[2]];
     for (let i = 0; i < n; i++) { const mx = (A[i][1] - A[i + 1][1]), my = (A[i + 1][0] - A[i][0]), L = hypot(mx, my) || 1, l = -(mx * LIT[0] + my * LIT[1]) / L, b = l > 0.72 ? 6 : l > 0.35 ? 5 : l > -0.1 ? 4 : l > -0.55 ? 3 : 2, paint = (u, v) => { if (v < 0) return 0; const m = nz(u * 16 + q * 7 + i * 9, v * 1.5 + q * 5), c = nz(u * 9 + i * 13 + q, v * 0.8 + 40); if (glow > 0 && abs(c - 0.5) < 0.028 * glow) return 11; if (top === 2) return u < 0.1 || m > 0.86 ? 13 : b > 4 ? 13 : b > 3 ? 11 : 12; return u < 0.07 ? min(6, b + 1) : m < 0.34 ? max(2, b - 1) : m > 0.84 ? min(6, b + 1) : b; }; const skin = M ? (u, v) => M[paint(u, v)] : paint; S.tri(V(A[i], 0), V(A[i + 1], 1), V(C[i], 0), skin); S.tri(V(A[i + 1], 1), V(C[i], 0), V(C[i + 1], 1), skin); }
     const m = [0, 0, 0]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) m[k] += C[i][k] / n; const cap0 = (u, v) => v < 0 ? 0 : top === 2 ? 13 : top ? nz(u * 21 + q * 9, v * 2 + u * 30) > 0.42 ? 8 : 7 : nz(u * 15 + q, v * 3) > 0.5 ? 6 : 5; const cap = M ? (u, v) => M[cap0(u, v)] : cap0; for (let i = 0; i < n; i++) S.tri(V(C[i], 0), V(C[i + 1], 1), V(m, 0.5), cap); };
-  return { solid, billow, geyser, net, fluke, mound, limb, block, ...forms(K, { limb }) };
+  // 위에서 떨어지는 장면을 느리게 나타났다가 빨라지게 바꾼다. 장면의 음수 시각을 DIVE초로 늘려 처음은 느린 그림처럼, 끝은 빠르게 흘린다. 멀리 있을 때는 작고(far배) 다가올수록 커진다. cz는 그때의 가운데 높이(0이면 크기를 바꾸지 않는다): 화면은 캐릭터 위로 100쯤까지만 보이니 머뭇거리는 동안 그 안에 있게 낮게 둔다
+  // 장면이 스스로 K.dive로 떨어지면 own을 1로 둔다. 이 부품이 있는 스킬은 js/game.js가 DIVE초 뒤에 피해를 준다
+  const plunge = ({ parts }, cz = 45, own = 0, far = 0.42) => { const P = parts.a, d0 = -P.from({ of: 1 }); return { parts: { a: { ...P, dive: DIVE, from: () => -DIVE, draw: (e, t) => { if (t >= 0) { e.zoom = null; return P.draw(e, t); } const k = cl(1 + t / DIVE); e.zoom = cz ? [(far + (1 - far) * k ** 3) * (0.2 + 0.8 * (1 - (1 - min(1, k / 0.35)) ** 3)), cz] : null; P.draw(e, own ? t : -d0 * (1 - k ** 3)); e.zoom = null; } } } }; };
+  return { plunge, solid, billow, geyser, net, fluke, mound, limb, block, ...forms(K, { limb }) };
 };

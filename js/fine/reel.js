@@ -30,4 +30,4 @@ export const reel = (scene, B, parts) => (e, name, t) => {
   const f = r.list[Math.min(r.list.length - 1, Math.max(0, Math.floor(t * FPS) - r.i0))]; if (f && f.w > 0) { B.al(P.o ?? 1); B.g.roll(B.H(e.x) + f.x, B.H(e.y) + f.y, f.w, f.h, f.r, P.c); B.al(1); }
 };
 // 스킬 하나의 look에 펼쳐 넣을 것(warm, mid). made는 file이 만든 장면 모음, 부품은 하나뿐이다. 첫 타격의 그림이 끝까지 잇고, 떨어지는 동안(drop)의 시간은 음수다
-export const films = (file, B, made) => (id) => { const scene = `${file}/${id}`, { parts } = made[id], part = Object.keys(parts)[0], roll = reel(scene, B, parts); return { last: 1, once: 1, warm: (rx, of) => warm(scene, rx, of), filmed: (rx, of) => ready(scene, rx, of), mid: e => { if (!e.n) roll(e, part, e.drop ? e.a - e.d : e.a); } }; };
+export const films = (file, B, made) => (id) => { const scene = `${file}/${id}`, { parts } = made[id], part = Object.keys(parts)[0], roll = reel(scene, B, parts); return { last: 1, once: 1, dive: parts[part].dive, warm: (rx, of) => warm(scene, rx, of), filmed: (rx, of) => ready(scene, rx, of), mid: e => { if (!e.n) roll(e, part, e.drop ? e.a - e.d : e.a); } }; };

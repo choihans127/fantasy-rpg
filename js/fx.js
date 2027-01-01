@@ -2,6 +2,7 @@
 // 게임은 { t: 'fx', look: 스킬 이름, x, y, ... }만 남기고, 모양은 js/fine/의 look에서 정한다. 목록에 없는 이름은 기본 폭발로 보인다.
 //   효과가 받는 값 e: x,y(발밑 화면 좌표) k(진행 0~1) a(흐른 시간) rx(범위의 가로 반지름) c(색 단계) n(몇 번째 타격) form(정령이 자란 단계 0~2) s(방향 1/-1) q(난수 씨앗)
 import { ramp } from './ramp.js';
+import { DIVE } from './fine/kit.js';
 import fine from './fx-fine.js';
 import { dots } from './dots.js';
 import { Q } from './ground.js';
@@ -47,7 +48,7 @@ const { look: LOOK, shot: SHOTS, link: LINKS } = fine(BRUSH);
 /* ----- 게임이 쓰는 함수 ----- */
 export const fxTime = (look) => (LOOK[look] || LOOK.burst).d;
 export const drawn = (look) => !!LOOK[look];   // 자기 모양이 있는지
-export const fallOf = (look) => !!LOOK[look]?.fall;
+export const fallOf = (look) => { const L = LOOK[look]; return L?.dive ? DIVE : L?.fall ? 0.3 : 0; };   // 맞기 전에 떨어지거나 모이는 시간(초). 위에서 내리꽂히는 것(dive)은 천천히 나타났다가 빨라지느라 더 길다
 export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭터 곁에 보이는 준비 동작의 시간(초). 없으면 0. once는 첫 타격의 그림 하나로 끝까지 잇는 것
 export const warmFx = (look, rx, of, form) => { LOOK[look]?.warm?.(rx, of, form); };   // 무거운 그림을 미리 그려 두는 스킬이면 시킨다
 export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가지 않고 쓴 자리에 남는지
@@ -73,7 +74,8 @@ export function drawFx(ctx, f, part, x, y, unit) {
   const L = LOOK[f.look] || LOOK.burst, draw = f.cast ? L[part === 'up' ? 'ready' : 'base'] : f.drop ? L[part === 'up' ? 'drop' : 'mark'] : L[part]; if (!draw) return;
   // 많이 겹치면(또는 "가벼운 효과"면) 터진 뒤의 흔적만 빨리 흐르게 한다. 빠르기는 효과가 처음 보일 때 정해 도중에 바뀌지 않는다
   let t = f.a; if (!L.last && !f.cast && !f.drop && t > 0.3) { t = 0.3 + (t - 0.3) * (f.fast ||= light ? 2.2 : load > 16 ? 1.6 : load > 10 ? 1.3 : 1); if (t >= f.d) return; }
-  drawnNow++; if (!ctx && !(turn > 2 && part === 'dn' && (f.q & 1) === (turn & 1))) return; const key = `${f.look} ${f.cast ? part === 'up' ? 'ready' : 'base' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, d: f.d, s: f.s || 1, q: f.q || 0, z: f.z || 9 };
+  drawnNow++; if (!ctx && !(turn > 2 && part === 'dn' && (f.q & 1) === (turn & 1))) return; const key = `${f.look} ${f.cast ? part === 'up' ? 'ready' : 'base' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, d: f.d, s: f.s || 1, q: f.q || 0, z: f.z || 9 }; if (f.drop && L.dive && part === 'up') { const k = e.k; e.k = k ** 3; e.y -= 40 * (1 - Math.min(1, k * 6)) ** 2; }   // 하늘에서 들어와 머뭇거리다 점점 빨라진다
+ 
   e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30 + (part === 'up') / 120);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
   if (part === 'dn' && (!ctx || ctx.paste)) {
     const s = sheetFor(f, f.drop ? 'mark' : f.cast ? 'base' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick && (!ctx || turns < 4 || s.tick < 0)) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }

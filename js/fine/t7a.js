@@ -45,9 +45,9 @@ export default (B, K0) => {
   const nt = films('night', B, nights(B, K, bulk(B, K)));   // 도적의 입체 그림
   const look = {
     /* ----- 창천수호신 ----- */
-    '거인의 손바닥': { d: 1.7, fall: 0.35, cast: 0.35, ready: e => gather(e, SKYBLUE, 14, -16),
+    '거인의 손바닥': { d: 1.7, fall: 0.35, dive: 1, cast: 0.35, ready: e => gather(e, SKYBLUE, 14, -16),
       mark: e => { al(0.55 * e.k); disc(e.x, e.y, 36 * e.k, INK, 15 * e.k); al(1); for (let i = 0; i < 3; i++) { const k = (e.k * 2 + i / 3) % 1; al(k); hoop(e.x, e.y, e.rx * (1.3 - k * 0.5), e.rx * (1.3 - k * 0.5) / 2, 1, SKYBLUE[3]); } al(1); },
-      drop: e => { const y = e.y + 3 - (1 - e.k) ** 0.8 * 110; for (let i = 0; i < 8; i++) bar(e.x + (i - 3.5) * 9, y - 70 - rnd(i) * 30, 1.4, 34, SKYBLUE[2 + i % 3]); palmDown(e, e.x, y, 1, 0); },
+      drop: e => { const y = e.y + 3 - (1 - e.k) ** 0.8 * 61; for (let i = 0; i < 8; i++) bar(e.x + (i - 3.5) * 9, y - 70 - rnd(i) * 30, 1.4, 34, SKYBLUE[2 + i % 3]); palmDown(e, e.x, y, 1, 0); },
       dn: e => { const t = e.a, gone = seg(t, 1.1, 1.7); scorch(e, e.rx, 0.45, SOOT, gone); al(0.8 * (1 - gone)); for (const [u, v, w, h] of [[-18, 2, 6, 5], [-7, 5, 6, 6], [6, 5, 6, 6], [18, 2, 6, 5], [30, -5, 5, 4], [0, -7, 21, 9]]) { disc(e.x + u, e.y + v, w + 1, STONE[1], h * 0.62 + 1); disc(e.x + u, e.y + v + 0.8, w, '#1c1c28', h * 0.56); } al(1 - gone); rift(e, 9, e.rx * 1.15, seg(t, 0, 0.1), 0.9 - t, SKYBLUE, 3); al(1); flare(e, t / 0.24, SKYBLUE, e.rx * 1.2); ring(e, e.rx * 1.3, t / 0.32, SKYBLUE, 3.5); },
       up: e => { const t = e.a; palmDown(e, e.x, e.y + 5, 1, seg(t, 0.32, 0.54)); pow(e.x, e.y - 2, 54, t / 0.22, SKYBLUE, e.q, 18, 0.42); rubble(e, 20, STONE, 160, 140, t, 1, 2.6); dust(e, e.rx * 1.3, 12, t / 0.6, DIRT); } },
     '성벽의 행진': { d: 0.95, dn: e => { const t = e.a, r = e.rx * (0.3 + 0.16 * e.n), gone = seg(t, 0.5, 0.95); al(0.6 * (1 - gone)); hoop(e.x, e.y, r, r / 2, 5, '#2a2630'); al(1); ring(e, r * 1.25, t / 0.32, SKYBLUE, 2.5); if (e.n === 0) scorch(e, e.rx, 0.35, SOOT, gone); },
