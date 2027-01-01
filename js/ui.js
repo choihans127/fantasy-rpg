@@ -14,7 +14,7 @@ import { slotNow } from './save.js';
 import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
 import { codexPane, resetCodex } from './codexui.js';
-import { runePane, resetRune } from './runeui.js';
+import { runePane, resetRune, nextOf } from './runeui.js';
 import { fusePane, forgePane, raisePane, meltPane, powUpPane, runeUpPane, resetCraft } from './craftui.js';
 import { elemPane } from './dungeonui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
@@ -323,14 +323,14 @@ function skillPane() {
   }
   const s = m ? tierSkills(G.cls, i, tier).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   if (place) return slotPad(D, s);
-  D.append(el('div', 'dHead', `${iconBox(s)}<b>${s.name}</b>`), el('small', '', `${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
-  if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${say(describe(s, r + 1))}`));
+  D.append(el('div', 'dHead', `${iconBox(s)}<span><b>${s.name}</b><small>${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}</small></span>`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
+  if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${s.kind === 'p' ? say(describe(s, r + 1)) : nextOf(say(describe(s, r)), say(describe(s, r + 1)))}`));
   if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
-  if (s.fx?.mul && byDefOf(G.cls, i)) D.append(el('small', '', say(defText(i)) + (m ? '' : ` 지금 방어력에서 +${num(stat('def') * byDefOf(G.cls, i))}`)));
-  if (s.fx?.song) D.append(el('small', '', '연주는 레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주가 여럿이면 가장 센 하나만 듣습니다.'));
+  if (s.fx?.mul && byDefOf(G.cls, i)) D.append(el('small', '', say(`공격력에 방어력 ${Math.round(byDefOf(G.cls, i) * 100)}%를 더함`) + (m ? '' : ` (+${num(stat('def') * byDefOf(G.cls, i))})`)));
+  if (s.fx?.song) D.append(el('small', '', '레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주끼리는 가장 센 하나만 듣습니다.'));
   if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link && (x.id === s.id || x.prev === s.id))) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
-    D.append(el('div', 'linkBox', `<b>${s.link ? '연계 스킬' : '연계를 여는 스킬'}</b>${s.link ? `<p>${pv.name} 뒤에 이어지면 ${linkText(s)}</p>` : ''}${nx ? `<p>쓰면 ${nx.name}${josa(nx.name)} 저절로 이어집니다. 칸은 필요 없습니다.</p>` : ''}`));
+    D.append(el('div', 'linkBox', `${s.link ? `<p><b>연계</b> ${pv.name} 뒤에 이어지면 ${linkText(s)}</p>` : ''}${nx ? `<p><b>${s.link ? '다음 ' : ''}연계</b> ${nx.name}${josa(nx.name)} 저절로 나갑니다</p>` : ''}`));
   }
   if (m) { D.append(el('small', '', `${ro(j.name)} 전직하면 배울 수 있습니다.`)); return; }
   const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id) && !trails(s)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; D.append(b);
@@ -338,7 +338,7 @@ function skillPane() {
     const on = G.bar.includes(s.id), row = el('div', 'dBtns'), add = (t, fn) => { const x = el('button', '', t); x.onclick = fn; row.append(x); };
     if (isBuff(s)) { D.append(el('small', '', '버프 칸에서 저절로 씁니다.')); add(G.mute.includes(s.id) ? '저절로 쓰기 켜기' : '저절로 쓰기 끄기', () => toggleBuff(s.id)); }
     else {
-      if (trails(s)) D.append(el('small', '', on ? '앞 스킬이 칸에 있으니 내려도 저절로 이어집니다. 내리면 다른 스킬을 올릴 수 있습니다.' : '앞 스킬을 쓰면 저절로 이어집니다. 칸에 올리지 않아도 됩니다.'));
+      if (trails(s)) D.append(el('small', '', on ? '앞 스킬이 칸에 있으니 칸에서 내려도 저절로 이어집니다.' : '칸에 올리지 않아도 저절로 이어집니다.'));
       add(on ? '칸 옮기기' : '스킬 칸에 올리기', () => openPad(s)); if (on) add('내리기', () => equip(s.id));
     }
     D.append(row);

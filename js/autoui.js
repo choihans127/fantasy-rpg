@@ -31,7 +31,8 @@ export function autoPane(box, go) {
       const d = el('div', 'au'), name = el('button', 'auGo', r.name), mid = el('div', 'auMid'), sw = el('button', 'auSw'); r.el = d; r.parts = [el('b', ''), el('span', ''), el('small', '')]; mid.append(...r.parts); r.sw = sw;
       name.setAttribute('aria-label', `${r.name} 화면으로`); name.onclick = () => go(r.view); sw.onclick = () => { r.flip(); save(G); autoPane(box, go); }; d.append(name, mid, sw); list.append(d);
     }
-    box.append(el('h3', '', '자동 진행'), list, el('p', 'tNote', '켜 두면 사냥하는 동안 뒤에서 위에 있는 것부터 차례로 돕니다. 레이드와 탑은 번갈아 돕니다. 이름을 누르면 그 화면으로 갑니다. 신전은 직접 하면 더 높은 등급을 받을 수 있습니다.'));
+    const h = el('h3', '', '자동 진행'); h.append(el('i', '', '위에서부터 차례로 돌고, 레이드와 탑은 번갈아 돕니다'));
+    box.append(h, list, el('p', 'tNote', '켜 두면 사냥하는 동안 뒤에서 돕니다. 이름을 누르면 그 화면으로 갑니다. 신전은 직접 하면 더 높은 등급을 받습니다.'));
   }
   const R = backRun();
   for (const r of ROWS) {

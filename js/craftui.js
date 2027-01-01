@@ -59,7 +59,8 @@ export function fusePane(box) {
   const auto = el('div', 'dBtns'); D.append(auto); auto.append(btn(weak.length >= FUSE.n ? '약한 것부터<br>고르기' : `약한 장비<br>${weak.length}/${FUSE.n}`, weak.length >= FUSE.n ? () => { picks = new Set(weak.slice(0, FUSE.n)); last = made = null; note = ''; redo(); } : null));
   if (plan.length > 1) auto.append(btn(`약한 장비로<br>${plan.length}번 합성`, () => bad(`${GRADES[from].name} 장비 ${plan.length * FUSE.n}개 → ${GRADES[to].name} ${SLOT_NAME[slot]} ${plan.length}개\n${num(plan.reduce((a, m) => a + fuseGold(from, fuseLv(m)), 0))} G를 씁니다. 끼어도 전투력이 오르지 않는 장비만 씁니다. 되돌릴 수 없습니다.`, all)));
   D.append(btn(cost && G.gold < cost ? `골드 부족 (${num(cost)} G)` : cost ? `합성 (${num(cost)} G)` : '합성', full && G.gold >= cost ? () => (from >= SURE || strong ? bad(`${GRADES[from].name} 장비 ${FUSE.n}개 → Lv.${lv} ${GRADES[to].name} ${SLOT_NAME[slot]}\n${strong ? `지금 낀 것보다 강한 장비가 ${strong}개 들어 있습니다. ` : ''}재료는 사라지고 되돌릴 수 없습니다.`, go) : go()) : null, 'main'));
-  morph(box, [two(L, D), el('p', 'tNote', `같은 등급 ${FUSE.n}개와 골드로 한 등급 높은 장비를 만듭니다. 부위는 고르고 옵션은 무작위입니다. 레벨은 재료의 평균입니다. ${GRADES[FUSE.top].name}까지 만들 수 있고, Mythic부터는 보스와 레이드 등에서만 나옵니다. 낀 장비, 잠근 장비, 세트 장비는 재료에 나오지 않습니다.`)]);
+  L.append(el('p', 'tNote', `같은 등급 ${FUSE.n}개와 골드로 한 등급 높은 장비를 만듭니다. 부위는 고르고 옵션은 무작위입니다. 레벨은 재료의 평균입니다. ${GRADES[FUSE.top].name}까지 만들 수 있고, Mythic부터는 보스와 레이드 등에서만 나옵니다. 낀 장비, 잠근 장비, 세트 장비는 재료에 나오지 않습니다.`));
+  morph(box, [two(L, D)]);
   drawWin();
 }
 
@@ -111,9 +112,9 @@ export function powUpPane(box) {
   const [id, g] = stone, cost = mergeCost(id, g), low = GRADES[g - 1].name, other = cost && Object.keys(cost).some(k => k !== id), have = K.reduce((a, k) => a + G.pow.own[k][g - 1], 0);
   const go = () => { const r = mergePow(id, g); if (r) { said = `만들었습니다.${r.on ? ' 바로 끼웠습니다.' : ''}`; save(G); } redo(); };
   L.append(el('small', '', '만들 권능석을 누르세요. 숫자는 끼우지 않고 가진 수입니다.'), grid);
-  D.append(el('div', 'powHead', `${powPic(id, g)}<div>${powHtml(stone)}</div>`), el('small', '', say(powText(id, g))), el('small', '', `재료: ${low} 권능석 ${Math.min(have, POW.merge)}/${POW.merge}개${cost ? `<br>${Object.entries(cost).map(([k, n]) => `${powName(k)} ${n}개`).join(', ')}` : ''}`), ...(said ? [el('small', '', said)] : []),
+  D.append(el('div', 'powHead', `${powPic(id, g)}<div>${powHtml(stone)}</div>`), el('small', '', say(powText(id, g))), el('small', '', `재료: ${low} 권능석 ${Math.min(have, POW.merge)}/${POW.merge}개${cost ? `<br>${Object.entries(cost).map(([k, n]) => `${powName(k)} ${n}개`).join(', ')}` : ''}`), ...(said ? [el('small', '', said)] : []), el('p', 'tNote', `한 등급 아래의 권능석 ${POW.merge}개로 원하는 종류 하나를 만듭니다. 같은 종류부터 쓰고 모자라면 다른 종류를 씁니다. 끼운 것은 쓰지 않습니다. 권능석은 봉인된 신전에서 나오고, 끼우고 빼는 것은 장비 창의 오른손 칸에서 합니다.`),
     btn('만들기', cost ? () => (other || g - 1 >= SURE ? ask(other ? '다른 종류도 써서 만들까요?' : '합쳐서 만들까요?', `${GRADES[g].name} ${powName(id)}을 만듭니다.\n${Object.entries(cost).map(([k, n]) => `${low} ${powName(k)} ${n}개`).join(', ')}를 씁니다. 되돌릴 수 없습니다.`, '만들기', go, true) : go()) : null, 'main'));
-  morph(box, [two(L, D), el('p', 'tNote', `한 등급 아래의 권능석 ${POW.merge}개로 원하는 종류 하나를 만듭니다. 같은 종류부터 쓰고 모자라면 다른 종류를 씁니다. 끼운 것은 쓰지 않습니다. 권능석은 봉인된 신전에서 나오고, 끼우고 빼는 것은 장비 창의 오른손 칸에서 합니다.`)]);
+  morph(box, [two(L, D)]);
 }
 
 /* ----- 각인석 조각 ----- */
@@ -125,5 +126,6 @@ export function runeUpPane(box) {
   D.append(el('div', 'dHead rnHead', `<i><img alt="" src="${iconUrl(R(id).name)}"></i><b>${R(id).name}</b>`), el('small', '', v ? `${v}/${RUNE.max}레벨${v < RUNE.max ? ` · 남는 돌 ${n}개` : ''}` : '아직 없음'), el('p', '', say(runeText(id, G.job, Math.max(1, v)))), ...(said ? [el('p', 'rnMsg', said)] : []));
   if (n) D.append(btn(`남는 돌 ${n}개를 조각으로`, () => ask('남는 돌을 조각으로 바꿀까요?', `${R(id).name} 각인석의 남는 돌 ${n}개가 조각 ${n}개가 됩니다.\n지금 레벨은 그대로입니다. 되돌릴 수 없습니다.`, '바꾸기', () => act(() => grindRune(G, id) > 0, '조각으로 바꿨습니다.'), true)));
   D.append(btn(v >= RUNE.max ? '다 키웠습니다' : `조각 ${RUNE.trade}개로 만들기`, v < RUNE.max && G.rune.dust >= RUNE.trade ? () => act(() => tradeRune(G, id), '1개를 만들었습니다.') : null, 'main'));
-  morph(box, [two(L, D), el('p', 'tNote', '조각은 각인석 칸이 열릴 때, 다 키운 각인석을 또 얻을 때, 남는 돌을 조각으로 바꿀 때 생깁니다. 끼우고 강화하는 것은 스킬 탭의 각인석 창에서 합니다.')]);
+  L.append(el('p', 'tNote', '조각은 각인석 칸이 열릴 때, 다 키운 각인석을 또 얻을 때, 남는 돌을 조각으로 바꿀 때 생깁니다. 끼우고 강화하는 것은 스킬 탭의 각인석 창에서 합니다.'));
+  morph(box, [two(L, D)]);
 }
