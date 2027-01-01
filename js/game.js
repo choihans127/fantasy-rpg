@@ -704,6 +704,7 @@ const comboOf = (s) => s?.link && G.combo?.find(c => c.id === s.prev);
 export const linked = (s) => !!comboOf(s);
 export const trails = (s) => !!s?.link && rankOf(s.id) > 0 && (G.bar.includes(s.prev) || trails(skillMap[s.prev]));   // 앞 스킬을 따라 저절로 나가는 연계 스킬인지. 칸에 없어도 된다
 export const leads = (s) => { const n = s && nextLink(s.id); return !!n && !G.bar.includes(n.id) && trails(n) && (linked(n) || leads(n)); };   // 칸에 없는 다음 스킬이 지금 이어지는 중인지(칸을 빛나게 한다)
+export const opens = (s) => { const n = s && nextLink(s.id); return !!n && rankOf(n.id) > 0; };   // 쓰면 배운 연계 스킬이 이어지는 스킬인지
 // 자동 사냥에서 지금 쓸 액티브 순서. 연계 스킬은 순서가 맞을 때까지 아껴 두고, 연계에 쓸 마나를 남긴다
 function autoOrder() {
   const h = G.hero, cd = (s) => G.cd[s.id] || 0, list = [...Object.values(skillMap).filter(s => !G.bar.includes(s.id) && trails(s)), ...G.bar.map(skillOf)].filter(s => s && !G.mute?.includes(s.id)).reverse().sort((a, b) => (b.fx.type === 'heal') - (a.fx.type === 'heal')), on = (s) => s && list.includes(s) ? s : null;   // 뒤 칸부터 먼저 쓴다. 그래서 회복, 버프, 공격 순서가 된다
