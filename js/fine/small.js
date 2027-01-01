@@ -8,7 +8,8 @@ import mage from './small-mage.js';
 import cleric from './small-cleric.js';
 import fighter from './small-fighter.js';
 import painter from './small-painter.js';
-const FILES = { 'small-warrior': warrior, 'small-thief': thief, 'small-mage': mage, 'small-cleric': cleric, 'small-fighter': fighter, 'small-painter': painter };
+import bard from './small-bard.js';
+const FILES = { 'small-warrior': warrior, 'small-thief': thief, 'small-mage': mage, 'small-cleric': cleric, 'small-fighter': fighter, 'small-painter': painter, 'small-bard': bard };
 export default (B, K, look) => {
   const big = bulk(B, K);
   for (const file in FILES) {
