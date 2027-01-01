@@ -46,7 +46,7 @@ export default {
           { name: '빠른 붓질', lv: 54, mods: [['cdr', 'flat', 0.02]] },
           { name: '꽃향기', lv: 60, mods: [['killHp', 'flat', 0.006], ['killMp', 'flat', 0.006]] },
         ],
-        next: [{ name: '만화경술사', role: '광역 · 소용돌이', desc: '색이 도는 소용돌이로 적을 빨아들여 겹겹의 무늬 속에 가둔다.', fx: '#ffa03a',
+        next: [{ name: '만화경', role: '광역 · 소용돌이', desc: '색이 도는 소용돌이로 적을 빨아들여 겹겹의 무늬 속에 가둔다.', fx: '#ffa03a',
           bonus: [['atk', 'pct', 0.04], ['paint', 'flat', 0.1], ['hp', 'pct', 0.07]],
           skills: [
             { name: '색 소용돌이', lv: 80, cd: 11, mp: 24, desc: '물감 소용돌이가 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {slow}초 동안 느려짐, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.1, pull: 3.8, mul: 2.9, slow: 3, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.7 }] },
@@ -58,7 +58,7 @@ export default {
             { name: '선명한 색', lv: 85, mods: [['atk', 'pct', 0.03]] },
             { name: '이어지는 색', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '천채명장', role: '광역 · 만개', desc: '붓 한 번에 하늘빛이 바뀌고, 지나간 자리마다 꽃이 핀다.', fx: '#e07aff',
+        { name: '화백', role: '광역 · 만개', desc: '붓 한 번에 하늘빛이 바뀌고, 지나간 자리마다 꽃이 핀다.', fx: '#e07aff',
           bonus: [['atk', 'pct', 0.04], ['paint', 'flat', 0.1], ['hp', 'pct', 0.07]],
           skills: [
             { name: '온누리 색실', lv: 120, cd: 11, mp: 34, desc: '커다란 색실 뭉치가 굴러 주변 {pull}칸의 적까지 끌어모아 묶고 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.3, pull: 4.2, mul: 3.9, stun: 0.8, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { r: 0.3 }] },
@@ -83,7 +83,7 @@ export default {
           { name: '흔들림 없는 손', lv: 54, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.03]] },
           { name: '먹을 가는 마음', lv: 60, mods: [['hp', 'pct', 0.03], ['regen', 'flat', 0.001]] },
         ],
-        next: [{ name: '수묵장인', role: '단일 · 범과 용', desc: '붓끝에서 범이 뛰쳐나가고 용이 몸을 일으킨다.', fx: '#7ab0c8',
+        next: [{ name: '수묵화사', role: '단일 · 범과 용', desc: '붓끝에서 범이 뛰쳐나가고 용이 몸을 일으킨다.', fx: '#7ab0c8',
           bonus: [['atk', 'pct', 0.03], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
           skills: [
             { name: '범 그리기', lv: 80, cd: 11, mp: 22, desc: '먹으로 그린 범이 덮쳐 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'proj', mul: 3.8, stun: 0.7, paint: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.15 }] },
@@ -95,7 +95,7 @@ export default {
             { name: '번지는 먹', lv: 85, mods: [['paint', 'flat', 0.06]] },
             { name: '끊기지 않는 획', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '화룡묵선', role: '단일 · 용의 눈', desc: '마지막 점 하나로 그림 속 용을 살아 숨 쉬게 한다.', fx: '#5ad8d0',
+        { name: '화룡점정', role: '단일 · 용의 눈', desc: '마지막 점 하나로 그림 속 용을 살아 숨 쉬게 한다.', fx: '#5ad8d0',
           bonus: [['atk', 'pct', 0.04], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
           skills: [
             { name: '산군의 도약', lv: 120, cd: 11, mp: 30, desc: '산을 다스리는 범이 덮쳐 {mul}% 피해, {stun}초 기절, 색 {paint}번 쌓임', pose: 'up', fx: { type: 'proj', mul: 4.8, stun: 0.8, paint: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },

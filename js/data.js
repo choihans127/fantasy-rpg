@@ -74,7 +74,7 @@ export const CLASSES = {
           { name: '반격', lv: 54, mods: [['thorns', 'flat', 0.15]] },
           { name: '불굴', lv: 60, mods: [['hp', 'pct', 0.04], ['regen', 'flat', 0.001]] },
         ],
-        next: [{ name: '성벽지기', role: '방어 · 제압', desc: '돌진으로 적을 묶고 성벽처럼 버티며 주변을 무너뜨린다.', fx: '#bcd8ff',
+        next: [{ name: '방패기사', role: '방어 · 제압', desc: '돌진으로 적을 묶고 성벽처럼 버티며 주변을 무너뜨린다.', fx: '#bcd8ff',
           bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.15], ['atk', 'pct', 0.05]],
           skills: [
             { name: '방벽 돌진', lv: 80, cd: 12, mp: 20, desc: '방패를 벽처럼 세우고 돌진해 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'dash', mul: 3.6, stun: 1.5, taunt: 8 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
@@ -86,7 +86,7 @@ export const CLASSES = {
             { name: '되받는 방패', lv: 85, mods: [['thorns', 'flat', 0.1]] },
             { name: '전열 유지', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '요새군주', role: '방어 · 진압', desc: '스스로 움직이는 요새가 되어 전장을 짓누른다.', fx: '#d4e6ff',
+        { name: '철옹성', role: '방어 · 진압', desc: '스스로 움직이는 요새가 되어 전장을 짓누른다.', fx: '#d4e6ff',
           bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.12], ['atk', 'pct', 0.03]],
           skills: [
             { name: '성문 강타', lv: 120, cd: 12, mp: 28, desc: '성문을 부수는 쇠머리 통나무로 들이받아 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'hit', mul: 5.4, stun: 1.5, taunt: 10 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 0.5 }] },
@@ -112,7 +112,7 @@ export const CLASSES = {
           { name: '피의 갈증', lv: 54, mods: [['ls', 'flat', 0.012]] },
           { name: '난폭함', lv: 60, mods: [['sdmg', 'flat', 0.04]] },
         ],
-        next: [{ name: '혈투사', role: '광역 · 폭주', desc: '상처를 벌리고 피의 소용돌이로 무리를 삼킨다.', fx: '#ff5a4a',
+        next: [{ name: '혈귀', role: '광역 · 폭주', desc: '상처를 벌리고 피의 소용돌이로 무리를 삼킨다.', fx: '#ff5a4a',
           bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.02]],
           skills: [
             { name: '상처 벌리기', lv: 80, cd: 12, mp: 20, desc: '같은 자리를 거듭 찢어 {mul}% 피해로 {n}번 연속 공격, {dotT}초 동안 초당 {dot}% 출혈', pose: 'flurry', fx: { type: 'hit', mul: 1.3, n: 3, dot: 0.3, dotT: 4 }, up: [{ n: 1 }, { vuln: 0.1, vulnT: 4 }] },
@@ -124,7 +124,7 @@ export const CLASSES = {
             { name: '전장의 굶주림', lv: 85, mods: [['killHp', 'flat', 0.008], ['killMp', 'flat', 0.008]] },
             { name: '광란의 흐름', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '적월투신', role: '광역 · 파괴', desc: '붉은 달 아래 멈추지 않고, 쓰러뜨릴수록 거세진다.', fx: '#ff3a3a',
+        { name: '수라', role: '광역 · 파괴', desc: '붉은 달 아래 멈추지 않고, 쓰러뜨릴수록 거세진다.', fx: '#ff3a3a',
           bonus: [['atk', 'pct', 0.05], ['ls', 'flat', 0.02], ['hp', 'pct', 0.05]],
           skills: [
             { name: '핏빛 도약', lv: 120, cd: 12, mp: 28, desc: '높이 뛰어올라 도끼날로 내리찍어 {mul}% 피해, {dotT}초 동안 초당 {dot}% 출혈', pose: 'down', fx: { type: 'dash', mul: 5.0, dot: 0.4, dotT: 4 }, up: [{ crit: 0.15 }, { vuln: 0.12, vulnT: 5 }] },
@@ -194,7 +194,7 @@ export const CLASSES = {
             { name: '깊은 상처', lv: 85, mods: [['cdmg', 'flat', 0.04]] },
             { name: '그림자 이음', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '월식자객', role: '치명타 · 암습', desc: '달이 가려진 찰나에 다가와 빛보다 먼저 벤다.', fx: '#9a5aff',
+        { name: '무영', role: '치명타 · 암습', desc: '달이 가려진 찰나에 다가와 빛보다 먼저 벤다.', fx: '#9a5aff',
           bonus: [['crit', 'flat', 0.02], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
           skills: [
             { name: '월식 걸음', lv: 120, cd: 11, mp: 28, desc: '달이 가려진 틈으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'point', fx: { type: 'dash', mul: 5.2, crit: 0.3 }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
@@ -206,7 +206,7 @@ export const CLASSES = {
             { name: '소리 없는 숨', lv: 125, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
             { name: '꼬리 무는 그림자', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
-      { name: '레인저', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', shot: 'arrow', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
+      { name: '사냥꾼', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', shot: 'arrow', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
         grow: { hp: 0.87, mp: 1.89 },
         trait: { name: '사냥꾼의 집중', short: '집중', focus: 0.015, far: 0.12, farAt: 3.5, max: 10, t: 4, pip: 1, worth: { out: 1.12 }, text: '멀리서 맞힐수록 피해가 {far}%까지 커진다. 같은 적을 계속 노리면 집중이 {max}번까지 쌓여, 그 적에게 주는 피해가 하나마다 {focus}% 커진다.' },
         bonus: [['range', 'flat', 2.9]],
@@ -220,7 +220,7 @@ export const CLASSES = {
           { name: '매의 눈', lv: 54, mods: [['range', 'flat', 0.15], ['crit', 'flat', 0.01]] },
           { name: '속사', lv: 60, mods: [['aspd', 'pct', -0.025]] },
         ],
-        next: [{ name: '바람추적자', role: '원거리 · 폭풍', desc: '바람을 실은 화살로 적을 몰아 폭풍 속에 가둔다.', fx: '#a8f0c0',
+        next: [{ name: '저격수', role: '원거리 · 폭풍', desc: '바람을 실은 화살로 적을 몰아 폭풍 속에 가둔다.', fx: '#a8f0c0',
           bonus: [['atk', 'pct', 0.03], ['spd', 'pct', 0.05], ['hp', 'pct', 0.08]],
           skills: [
             { name: '회오리 화살', lv: 80, cd: 11, mp: 20, desc: '회오리를 감은 화살을 쏘아 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'proj', mul: 3.8, slow: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.7 }] },
@@ -232,7 +232,7 @@ export const CLASSES = {
             { name: '폭풍 활시위', lv: 85, mods: [['atk', 'pct', 0.03]] },
             { name: '순풍', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '폭풍사수', role: '원거리 · 뇌우', desc: '번개를 시위에 걸고 하늘을 화살로 덮는다.', fx: '#8ae8e0',
+        { name: '천랑', role: '원거리 · 뇌우', desc: '번개를 시위에 걸고 하늘을 화살로 덮는다.', fx: '#8ae8e0',
           bonus: [['atk', 'pct', 0.04], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
           skills: [
             { name: '벼락 화살', lv: 120, cd: 11, mp: 28, desc: '벼락을 실은 화살을 쏘아 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 5.0, stun: 0.7 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
@@ -289,7 +289,7 @@ export const CLASSES = {
           { name: '마력 순환', lv: 54, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
           { name: '빠른 영창', lv: 60, mods: [['cdr', 'flat', 0.025]] },
         ],
-        next: [{ name: '원소현자', role: '광역 · 원소 순환', desc: '불, 얼음, 번개를 차례로 이어 원소의 힘을 끌어올린다.', fx: '#ffd27a',
+        next: [{ name: '융합술사', role: '광역 · 원소 순환', desc: '불, 얼음, 번개를 차례로 이어 원소의 힘을 끌어올린다.', fx: '#ffd27a',
           bonus: [['atk', 'pct', 0.04], ['mp', 'pct', 0.1]],
           skills: [
             { name: '타오르는 숨결', lv: 80, cd: 11, mp: 34, desc: '불길을 길게 내뿜어 범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', pose: 'point', fx: { el: 'fire', type: 'aoe', at: 'target', proj: true, r: 1.9, mul: 3.0, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
@@ -301,7 +301,7 @@ export const CLASSES = {
             { name: '서리의 인장', lv: 85, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
             { name: '원소 순환', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '만상현자', role: '광역 · 천체', desc: '원소의 끝에서 하늘의 이치를 읽고 별을 끌어내린다.', fx: '#ffe6a0',
+        { name: '대마도사', role: '광역 · 천체', desc: '원소의 끝에서 하늘의 이치를 읽고 별을 끌어내린다.', fx: '#ffe6a0',
           bonus: [['atk', 'pct', 0.04], ['sdmg', 'flat', 0.04], ['mp', 'pct', 0.1]],
           skills: [
             { name: '태초의 불', lv: 120, cd: 11, mp: 44, desc: '세상의 첫 불씨를 던져 불길이 꽃잎처럼 피어나 범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', pose: 'point', fx: { el: 'fire', type: 'aoe', at: 'target', proj: true, r: 2.1, mul: 4.0, dot: 0.5, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
@@ -326,7 +326,7 @@ export const CLASSES = {
           { name: '나눠 쉬는 숨', lv: 54, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
           { name: '깊은 유대', lv: 60, mods: [['pet', 'flat', 0.08]] },
         ],
-        next: [{ name: '상급 정령술사', role: '소환 · 상급 정령', desc: '정령들이 상급으로 자라고 땅의 정령이 앞을 막아선다.', fx: '#5ae0b0',
+        next: [{ name: '계약자', role: '소환 · 상급 정령', desc: '정령들이 상급으로 자라고 땅의 정령이 앞을 막아선다.', fx: '#5ae0b0',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
           skills: [
             { name: '땅의 정령', lv: 80, cd: 11, mp: 34, desc: '땅의 정령을 불러 {petT}초 동안 방어력이 {def}% 오르고, 5초마다 최대 체력 {wall}%의 보호막을 두른다. 나타나며 범위 {mul}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 2.8, spirit: 'earth', petT: 16, petK: 0.25, def: 0.15, wall: 0.06, col: '#d8a860' }, up: [{ slow: 3 }, { stun: 1 }] },
@@ -338,7 +338,7 @@ export const CLASSES = {
             { name: '정령의 그릇', lv: 85, mods: [['hp', 'pct', 0.03], ['mp', 'pct', 0.03]] },
             { name: '이어지는 노래', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '정령군주', role: '소환 · 정령왕', desc: '네 정령왕이 계약에 응해, 부르면 하늘과 땅이 함께 움직인다.', fx: '#7af0e0',
+        { name: '정령왕', role: '소환 · 네 정령왕', desc: '네 정령왕이 계약에 응해, 부르면 하늘과 땅이 함께 움직인다.', fx: '#7af0e0',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
           skills: [
             { name: '왕의 숨결', lv: 120, cd: 11, mp: 44, desc: '왕관을 쓴 네 빛깔의 숨결이 최대 {n}명에게 번져 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'chain', n: 7, mul: 3.8, slow: 3, col: '#8ae8ff' }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
@@ -369,7 +369,7 @@ export const CLASSES = {
       { name: '신앙의 힘', lv: 8, mods: [['heal', 'pct', 0.05]] },
       { name: '굳은 믿음', lv: 12, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.03]] },
     ],
-    first: { name: '수도사', role: '원거리 · 수련', desc: '몸과 마음을 닦아 빛을 더 오래, 더 멀리 비춘다.', fx: '#ffe8b0',
+    first: { name: '순례자', role: '원거리 · 수련', desc: '몸과 마음을 닦아 빛을 더 오래, 더 멀리 비춘다.', fx: '#ffe8b0',
       bonus: [['heal', 'pct', 0.08], ['hp', 'pct', 0.06], ['atk', 'pct', 0.03]],
       skills: [
         { name: '빛의 낙인', lv: 20, cd: 6, mp: 16, desc: '타오르는 빛의 낙인을 찍어 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가', pose: 'point', fx: { type: 'proj', mul: 2.6, vuln: 0.1, vulnT: 4, col: '#fff2a8' }, up: [{ slow: 2 }, { dot: 0.25, dotT: 4 }] },
@@ -396,7 +396,7 @@ export const CLASSES = {
           { name: '신성 집중', lv: 54, mods: [['sdmg', 'flat', 0.04], ['atk', 'pct', 0.02]] },
           { name: '신의 가호', lv: 60, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
         ],
-        next: [{ name: '새벽사제', role: '치유 · 광휘', desc: '새벽빛으로 상처를 씻고 어둠을 몰아낸다.', fx: '#e8f0ff',
+        next: [{ name: '대사제', role: '치유 · 광휘', desc: '새벽빛으로 상처를 씻고 어둠을 몰아낸다.', fx: '#e8f0ff',
           bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.05], ['mp', 'pct', 0.1]],
           skills: [
             { name: '여명의 빛', lv: 80, cd: 11, mp: 30, desc: '구름 위로 해가 떠오르며 햇살이 뻗어 범위 {mul}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 3.4, col: '#fff2c8' }, up: [{ slow: 2 }, { vuln: 0.1, vulnT: 4 }] },
@@ -408,7 +408,7 @@ export const CLASSES = {
             { name: '빛의 샘', lv: 85, mods: [['mpr', 'pct', 0.06], ['mp', 'pct', 0.04]] },
             { name: '새벽 찬가', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '여명대사제', role: '치유 · 천상', desc: '하늘문을 열어 빛과 노래로 싸움을 끝낸다.', fx: '#fff6d8',
+        { name: '성자', role: '치유 · 천상', desc: '하늘문을 열어 빛과 노래로 싸움을 끝낸다.', fx: '#fff6d8',
           bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.05], ['mp', 'pct', 0.1]],
           skills: [
             { name: '축복받은 창', lv: 120, cd: 11, mp: 40, desc: '날개 돋친 빛의 창을 던져 {mul}% 피해', pose: 'point', fx: { type: 'proj', mul: 5.2, col: '#fff2c8' }, up: [{ vuln: 0.12, vulnT: 5 }, { slow: 2 }] },
@@ -434,7 +434,7 @@ export const CLASSES = {
           { name: '신성한 갑옷', lv: 54, mods: [['def', 'pct', 0.05]] },
           { name: '빛의 보답', lv: 60, mods: [['ls', 'flat', 0.006], ['hp', 'pct', 0.02]] },
         ],
-        next: [{ name: '서광기사', role: '근접 · 광휘', desc: '빛을 두르고 뛰어들어 태양처럼 내리친다.', fx: '#ffd65a',
+        next: [{ name: '심판관', role: '근접 · 광휘', desc: '빛을 두르고 뛰어들어 태양처럼 내리친다.', fx: '#ffd65a',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
           skills: [
             { name: '서광 돌파', lv: 80, cd: 11, mp: 26, desc: '아침 햇살을 두른 방패로 들이받아 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'dash', mul: 4.2, stun: 1, taunt: 8 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 4 }] },
@@ -446,7 +446,7 @@ export const CLASSES = {
             { name: '빛나는 갑주', lv: 85, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.02]] },
             { name: '맹세의 고리', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '태양기사', role: '근접 · 태양', desc: '한낮의 태양을 갑옷에 두르고 어둠을 태운다.', fx: '#ffb83a',
+        { name: '대행자', role: '근접 · 태양', desc: '한낮의 태양을 갑옷에 두르고 어둠을 태운다.', fx: '#ffb83a',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
           skills: [
             { name: '일출 돌격', lv: 120, cd: 11, mp: 34, desc: '떠오르는 해를 등에 지고 돌격해 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'dash', mul: 5.2, stun: 1, taunt: 10 }, up: [{ stun: 0.5 }, { vuln: 0.12, vulnT: 5 }] },

@@ -1,5 +1,5 @@
 // 음유시인의 모습과 무기. (도구) => ({ specs, kinds, hold, atk }). tools/sprites/cast.mjs의 JOB_ART 참고
-// 깃털 모자와 짧은 망토. 전투 악사는 붉은 군악대 차림에 전투 류트, 치유 악사는 달빛 로브에 하프를 든다
+// 깃털 모자와 짧은 망토. 군악사는 붉은 군악대 차림에 전투 류트, 현악사는 달빛 로브에 하프를 든다
 import { R, add, mul, mix, norm, ap, mm, rx, ry, rz, basis, cone, ell, box } from '../engine.mjs';
 import * as H from '../human.mjs';
 import * as C from '../costume.mjs';
