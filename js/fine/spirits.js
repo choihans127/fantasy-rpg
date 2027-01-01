@@ -1,12 +1,9 @@
 // 정령 스킬의 입체 그림: 불의 정령(여우 꼬리 불길), 물의 정령(고래와 물기둥), 바람의 정령(회오리와 제비), 땅의 정령(솟았다 무너지는 바위). 형식은 sea.js와 같고, reel('spirits/이름+단계')로 미리 그려 둔 것을 옮긴다
 // 정령이 자라는 단계(form: 0 정령, 1 상급, 2 정령왕. js/game.js의 formOf)마다 더 크고 화려해진다. 땅의 정령은 상급부터 배우니 0이 없다
 // 좌표는 bulk.js와 같다: 바닥 (gx, gy)와 높이 z. 캐릭터 사이에 서는 그림(mid)이라 적을 가리지 않는다
-export default (B, K, { solid, mound, geyser, fluke }) => {
+export default (B, K, { solid, geyser, fluke, limb, block }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, cl, seg, nz } = K;
   const mix = (a, b, k) => a + (b - a) * k;
-  // 길을 따라 휘는 통통한 줄기. P(v) => [gx, gy, z], W(v) 반너비. 색은 skin(u 가로 -1~1, v 길이 0~1)
-  const limb = (S, n, P, W, skin) => { const R = []; for (let i = 0; i <= n; i++) { const v = i / n, a = P(max(0, v - 0.02)), b = P(min(1, v + 0.02)), p = P(v), dx = b[0] - a[0], dy = (b[1] - a[1]) / 2 - (b[2] - a[2]), L = hypot(dx, dy) || 1, w = W(v), row = []; for (const u of [-1, -0.5, 0, 0.5, 1]) row.push([p[0] - dy / L * w * u, p[1] + sqrt(1 - u * u) * w, p[2] - dx / L * w * u + sqrt(1 - u * u) * w * 0.5, u, v]); R.push(row); }
-    for (let i = n - 1; i >= 0; i--) for (let j = 0; j < 4; j++) { const a = R[i][j], b = R[i][j + 1], c = R[i + 1][j], d = R[i + 1][j + 1]; S.tri(a, b, c, skin); S.tri(b, c, d, skin); } };
 
   /* ----- 불: 여우의 아홉 꼬리 -----  색 번호: 1 외곽선, 2 검붉은, 3 붉은, 4 주황, 5 밝은 주황, 6 노랑, 7 흰 불, 8 연기 그늘, 9 연기 */
   const BLAZE = ['#3a0a12', '#7a1614', '#c22e16', '#f05a1a', '#ff8e28', '#ffc84a', '#fff2b8', '#2c2028', '#4a3840', '#1c3cb0', '#58b4ff'];
@@ -48,12 +45,6 @@ export default (B, K, { solid, mound, geyser, fluke }) => {
 
   /* ----- 땅: 솟았다 무너지는 바위 -----  색 번호: 1 외곽선, 2~6 어두운 면부터 밝은 면, 7·8 이끼, 9 흙먼지, 10 먼지의 그늘, 11~13 금빛 금과 수정 */
   const CRAG = ['#20161a', '#3e2c2c', '#5e4438', '#866248', '#b48c60', '#dcbc88', '#4c8434', '#9cd05c', '#d8c4a0', '#a08868', '#ffc848', '#c07a1c', '#fff2b0'];
-  // 모난 기둥 한 토막. z0~z1 높이, r0~r1 반지름, [lx, ly] 높이 1마다 기우는 거리, [ox, oy, oz] 옮긴 거리. 바닥 아래는 그리지 않는다
-  const LIT = [-0.93, 0.36];   // 왼쪽 앞에서 오는 빛
-  const block = (S, x, y, z0, z1, r0, r1, lx, ly, q, [ox, oy, oz], top, glow) => { const n = 6, at = (i, z, r) => { const a = (i % n + 0.5 * rnd(q + i % n)) / n * TAU + q, k = r * (0.82 + 0.36 * rnd(q * 3 + i % n)); return [x + ox + lx * z + cos(a) * k, y + oy + ly * z + sin(a) * k, z + oz]; }, cut = (i) => top ? (rnd(q + i % n * 5) - 0.5) * r0 * 0.9 + cos(i / n * TAU + q) * r1 * 0.5 : 0;
-    const A = [], C = []; for (let i = 0; i <= n; i++) { A.push(at(i, z0, r0)); const c = at(i, z1, r1); c[2] += cut(i); C.push(c); } const V = (p, u) => [p[0], p[1], p[2], u, p[2]];
-    for (let i = 0; i < n; i++) { const mx = (A[i][1] - A[i + 1][1]), my = (A[i + 1][0] - A[i][0]), L = hypot(mx, my) || 1, l = -(mx * LIT[0] + my * LIT[1]) / L, b = l > 0.72 ? 6 : l > 0.35 ? 5 : l > -0.1 ? 4 : l > -0.55 ? 3 : 2, skin = (u, v) => { if (v < 0) return 0; const m = nz(u * 16 + q * 7 + i * 9, v * 1.5 + q * 5), c = nz(u * 9 + i * 13 + q, v * 0.8 + 40); if (glow > 0 && abs(c - 0.5) < 0.028 * glow) return 11; if (top === 2) return u < 0.1 || m > 0.86 ? 13 : b > 4 ? 13 : b > 3 ? 11 : 12; return u < 0.07 ? min(6, b + 1) : m < 0.34 ? max(2, b - 1) : m > 0.84 ? min(6, b + 1) : b; }; S.tri(V(A[i], 0), V(A[i + 1], 1), V(C[i], 0), skin); S.tri(V(A[i + 1], 1), V(C[i], 0), V(C[i + 1], 1), skin); }
-    const m = [0, 0, 0]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) m[k] += C[i][k] / n; const cap = (u, v) => v < 0 ? 0 : top === 2 ? 13 : top ? nz(u * 21 + q * 9, v * 2 + u * 30) > 0.42 ? 8 : 7 : nz(u * 15 + q, v * 3) > 0.5 ? 6 : 5; for (let i = 0; i < n; i++) S.tri(V(C[i], 0), V(C[i + 1], 1), V(m, 0.5), cap); };
   // [가로, 세로(범위에 대한 비율), 높이, 반지름, 솟는 때]. 가운데의 큰 바위와 둘레의 바위
   const ROCKS = [[0, -0.34, 84, 15, 0], [-0.42, -0.3, 60, 11.5, 0.03], [0.42, -0.26, 66, 12, 0.02], [-0.8, -0.02, 42, 9.5, 0.07], [0.82, 0.04, 46, 10, 0.06], [-0.2, -0.72, 52, 11, 0.06], [0.3, -0.72, 46, 10, 0.08], [-0.98, 0.34, 24, 7, 0.11], [1, 0.4, 22, 7, 0.12], [-0.55, 0.72, 17, 6, 0.1], [0.6, 0.76, 19, 6.5, 0.11], [0.04, 0.9, 13, 5.5, 0.13]];
   // 정령왕: 더 높은 바위와 사이사이의 금빛 수정(끝의 1)

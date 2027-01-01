@@ -1,7 +1,7 @@
 // 덩어리가 큰 효과의 부품: 굽은 면을 입체로 세워 굵은 색면으로 칠한다(파도). (붓, kit.js의 부품) => 부품 모음. 여기 것은 한 장에 몇 ms씩 걸리니 매번 그리지 말고 js/fine/reel.js로 미리 그려 둔다
 // 바닥 좌표 (gx, gy)와 높이 z를 화면에 (gx, gy / 2 - z)로 옮긴다. gy가 클수록 앞이다. 색은 점을 섞지 않고 끊어 칠해 만화처럼 또렷하게 둔다
 export default (B, K) => {
-  const { H, disc, dot, al } = B, { nz, rnd, seg, cl, field } = K, { sin, cos, abs, sqrt, hypot, round, floor, min, max } = Math;
+  const { H, disc, dot, al } = B, { nz, rnd, seg, cl, field, TAU } = K, { sin, cos, abs, sqrt, hypot, round, floor, min, max } = Math;
   // 입체 도화지. 한 효과 안에서 key마다 하나이고, 안의 그림은 1초에 30번만 새로 만든다(field와 같다). draw(S)에서 S.tri, S.ball로 찍는다
   // (x0, y0)~(x1, y1)은 그릴 수 있는 범위(효과의 자리에서 잰 거리)
   let Z = new Float32Array(0), D = new Uint8Array(0);   // 모두가 번갈아 쓰는 깊이와 색 번호
@@ -79,5 +79,16 @@ export default (B, K) => {
   const net = (e, key, r, c, time, gone = 0, o = 0.82) => { if (r < 2 || gone >= 1) return; if (!FI) fill(); al(o); const I = [0.1, 0.3, 0.5, 0.7, 0.9], dry = gone * 1.6 - 0.1, W = 0.032 * (1 - gone * 0.75); field(e, key, e.x, e.y, -r * 1.06, -r * 0.53, r * 1.06, r * 0.53, c, (u, v) => { const p = hypot(u, v * 2) / r; if (p > 1.05) return 0; const n = sm(u * 1.1 + e.q * 9, v * 2.2), edge = p + (n - 0.5) * 0.5; if (edge > 0.9) return 0;
       const x = u * 0.95 + sin(v * 0.22 + time * 2.2) * 2.4, y = v * 2 + sin(u * 0.13 - time * 1.7) * 2.4, m = sm(x + time * 5, y), k = sm(x * 0.8 + 70, y * 0.8 - time * 6); if (edge > 0.875) return gone < 0.3 ? I[4] : 0; if (n > gone * 0.8) { if (abs(m - 0.5) < W) return I[4]; if (abs(k - 0.5) < W * 0.8) return I[3]; }
       return gone > 0 && sm(u * 0.9 + 60, v * 1.8 + e.q) < dry ? 0 : m > 0.6 ? I[2] : k < 0.42 ? I[0] : I[1]; }, 0); al(1); };
-  return { solid, billow, geyser, net, fluke, mound };
+
+  /* ----- 줄기와 바위 ----- */
+  // 길을 따라 휘는 통통한 줄기. P(v) => [gx, gy, z], W(v) 반너비. 색은 skin(u 가로 -1~1, v 길이 0~1)
+  const limb = (S, n, P, W, skin) => { const R = []; for (let i = 0; i <= n; i++) { const v = i / n, a = P(max(0, v - 0.02)), b = P(min(1, v + 0.02)), p = P(v), dx = b[0] - a[0], dy = (b[1] - a[1]) / 2 - (b[2] - a[2]), L = hypot(dx, dy) || 1, w = W(v), row = []; for (const u of [-1, -0.5, 0, 0.5, 1]) row.push([p[0] - dy / L * w * u, p[1] + sqrt(1 - u * u) * w, p[2] - dx / L * w * u + sqrt(1 - u * u) * w * 0.5, u, v]); R.push(row); }
+    for (let i = n - 1; i >= 0; i--) for (let j = 0; j < 4; j++) { const a = R[i][j], b = R[i][j + 1], c = R[i + 1][j], d = R[i + 1][j + 1]; S.tri(a, b, c, skin); S.tri(b, c, d, skin); } };
+  // 모난 기둥 한 토막. 색 번호는 spirits.js의 CRAG이고, M을 주면 그 번호를 M의 번호로 바꿔 쓴다. z0~z1 높이, r0~r1 반지름, [lx, ly] 높이 1마다 기우는 거리, [ox, oy, oz] 옮긴 거리. 바닥 아래는 그리지 않는다
+  const LIT = [-0.93, 0.36];   // 왼쪽 앞에서 오는 빛
+  const block = (S, x, y, z0, z1, r0, r1, lx, ly, q, [ox, oy, oz], top, glow, M) => { const n = 6, at = (i, z, r) => { const a = (i % n + 0.5 * rnd(q + i % n)) / n * TAU + q, k = r * (0.82 + 0.36 * rnd(q * 3 + i % n)); return [x + ox + lx * z + cos(a) * k, y + oy + ly * z + sin(a) * k, z + oz]; }, cut = (i) => top ? (rnd(q + i % n * 5) - 0.5) * r0 * 0.9 + cos(i / n * TAU + q) * r1 * 0.5 : 0;
+    const A = [], C = []; for (let i = 0; i <= n; i++) { A.push(at(i, z0, r0)); const c = at(i, z1, r1); c[2] += cut(i); C.push(c); } const V = (p, u) => [p[0], p[1], p[2], u, p[2]];
+    for (let i = 0; i < n; i++) { const mx = (A[i][1] - A[i + 1][1]), my = (A[i + 1][0] - A[i][0]), L = hypot(mx, my) || 1, l = -(mx * LIT[0] + my * LIT[1]) / L, b = l > 0.72 ? 6 : l > 0.35 ? 5 : l > -0.1 ? 4 : l > -0.55 ? 3 : 2, paint = (u, v) => { if (v < 0) return 0; const m = nz(u * 16 + q * 7 + i * 9, v * 1.5 + q * 5), c = nz(u * 9 + i * 13 + q, v * 0.8 + 40); if (glow > 0 && abs(c - 0.5) < 0.028 * glow) return 11; if (top === 2) return u < 0.1 || m > 0.86 ? 13 : b > 4 ? 13 : b > 3 ? 11 : 12; return u < 0.07 ? min(6, b + 1) : m < 0.34 ? max(2, b - 1) : m > 0.84 ? min(6, b + 1) : b; }; const skin = M ? (u, v) => M[paint(u, v)] : paint; S.tri(V(A[i], 0), V(A[i + 1], 1), V(C[i], 0), skin); S.tri(V(A[i + 1], 1), V(C[i], 0), V(C[i + 1], 1), skin); }
+    const m = [0, 0, 0]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) m[k] += C[i][k] / n; const cap0 = (u, v) => v < 0 ? 0 : top === 2 ? 13 : top ? nz(u * 21 + q * 9, v * 2 + u * 30) > 0.42 ? 8 : 7 : nz(u * 15 + q, v * 3) > 0.5 ? 6 : 5; const cap = M ? (u, v) => M[cap0(u, v)] : cap0; for (let i = 0; i < n; i++) S.tri(V(C[i], 0), V(C[i + 1], 1), V(m, 0.5), cap); };
+  return { solid, billow, geyser, net, fluke, mound, limb, block };
 };
