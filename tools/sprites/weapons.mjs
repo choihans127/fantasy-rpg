@@ -48,14 +48,15 @@ const shield = (r = 1) => (X, n) => {
 const daggers = (X, n, dz) => { const L = n >= 6 ? 10.5 : 9, w = 1.35, d2 = ap(X.T, norm(X.o.blade2 || [.55, -.25, .6])); X.tip = blade(X.hrT, X.dir, L, w, n, 2); const t2 = blade(X.hl, d2, L, w, n, 2); glint(X, X.tip, n, dz, 4); glint(X, t2, n, dz, 4); };
 const staff = (kind) => (X, n, dz) => {
   const { sp, I, B, o } = X, g = o.cast || 0, top = sp(16.4), r = 2.6 + n * .14 + g * .8, F = v => add(top, ap(B, v)), long = kind === 'mace' ? -5 : -10;
-  cone(sp(long), sp(13), .8, .95, kind === 'skull' ? 'steel' : kind === 'mace' && n ? 'steel' : 'wood', q => n > 2 && Math.abs(q[1] - .35) < .05 ? { mat: 'gold' } : null); ell(sp(long), [1.15, 1.15, 1.15], I, 'gold'); ell(sp(11.5), [1.5, 1.2, 1.5], B, 'gold');
+  cone(sp(long), sp(13), .8, .95, kind === 'mace' && n ? 'steel' : 'wood', q => n > 2 && Math.abs(q[1] - .35) < .05 ? { mat: 'gold' } : null); ell(sp(long), [1.15, 1.15, 1.15], I, 'gold'); ell(sp(11.5), [1.5, 1.2, 1.5], B, 'gold');
   const ring = (R0, w, m = 'gold', a0 = 0, a1 = 1) => { for (let i = 0; i < 14; i++) { const t = a0 + (a1 - a0) * i / 14, u = a0 + (a1 - a0) * (i + 1) / 14, p = v => F([Math.sin(v * PI * 2) * R0, Math.cos(v * PI * 2) * R0, 0]); cone(p(t), p(u), w, w, m); } };
   const ray = (a, r0, r1, w = 1.1, m = 'gold') => cone(F([Math.sin(a) * r0, Math.cos(a) * r0, 0]), F([Math.sin(a) * r1, Math.cos(a) * r1, 0]), w, .2, m);
-  if (kind === 'skull') {
-    const S = 1 + (n > 4 ? .15 : 0), hd = v => add(top, ap(X.Hd, mul(v, S)));
-    ell(top, [3.4 * S, 3.2 * S, 3.2 * S], X.Hd, 'bone', q => q[2] > 1 && Math.abs(Math.abs(q[0]) - 1.3 * S) < .8 && Math.abs(q[1] - .1) < .9 ? { mat: n ? 'glow' : 'steel' } : n === 0 && Math.abs(q[0] - q[1] * .4 - .6) < .3 ? { s: -.4 } : null); box(hd([0, -3, .6]), [1.4, .8, 1.2], X.Hd, .5, 'bone');
-    if (n >= 1) for (const s of [-1, 1]) { const k = 1 + n * .1; cone(hd([s * 2.6, 1.6, 0]), hd([s * (3.6 + k), 3 + 2.4 * k, 0]), 1, .3, n > 2 ? 'gold' : 'bone'); if (n >= 6) cone(hd([s * 1.6, 2.4, 0]), hd([s * 2.4, 7.6, 0]), 1, .2, 'gold'); }
-    if (n >= 3) ell(hd([0, 2, 2.6]), [.9, 1, .8], X.Hd, 'ruby'); if (n >= 5) { cone(hd([0, 3, -1]), hd([-.6, 8.4, -1.4]), 1.9, .2, 'glow'); }
+  if (kind === 'spirit') {   // 정령 지팡이: 살아 있는 가지가 초승달처럼 휘어 정령 구슬을 감싼다
+    const R0 = 5.2 + (n > 4 ? .8 : 0), W = n > 2 ? 'gold' : 'wood', p = (a, k = R0) => F([Math.sin(a) * k, Math.cos(a) * k * 1.08 + 1.2, 0]);
+    ell(F([0, 1.2, 0]), [r * .95, r, r * .95], B, 'glow', () => ({ s: .1 }));
+    for (const [s, e] of [[1, .5], [-1, 1.25]]) for (let i = 0; i < 7; i++) { const a = PI - (PI - e) * i / 7, c = PI - (PI - e) * (i + 1) / 7, w = k => 1.45 * (1 - k * .8); cone(p(s * a), p(s * c), w(i / 7), w((i + 1) / 7), W); }
+    const leaf = (a, l) => cone(p(a, R0), p(a + .12 * Math.sign(a), R0 + l), 1.5, .2, n > 5 ? 'glow' : 'leaf', () => ({ s: .05 })); for (const a of [-2.1, 1.7, ...(n > 1 ? [-1.5] : []), ...(n > 2 ? [2.4, 1] : []), ...(n > 4 ? [-2.7] : [])]) leaf(a, 3 + (n > 4 ? .9 : 0));
+    if (n >= 3) ell(sp(11.5), [1.7, 1.5, 1.7], B, 'ruby'); if (n >= 4) cone(p(.5), p(.3, R0 + 4.4), 1, .2, W); if (n >= 6) { cone(p(-1.25), p(-1, R0 + 4.6), 1, .2, W); for (const [i, m] of ['ember', 'icy', 'leaf', 'zap'].entries()) { const b = (o.ph || 0) * .5 + i / 4 * PI * 2; ell(F([Math.sin(b) * 8.6, Math.cos(b) * 7.6 + 1.2, Math.sin(b) * 2]), [1.3, 1.3, 1.3], I, m, () => ({ s: .2 })); } }
   } else if (kind === 'mace') {   // 철퇴: 날개 달린 머리
     ell(top, [2.6, 3.1, 2.6], B, n ? 'steel' : 'wood'); const k = n > 3 ? 5 : 4.4; for (const s of [-1, 1]) { box(F([s * 2.6, 0, 0]), [k - 2.6, 2.4, .5], B, .4, n ? 'blade' : 'wood'); if (n >= 4) cone(F([s * k, .6, 0]), F([s * (k + 1.9), 2.6, 0]), 1, .2, 'gold'); } box(F([0, 0, 2.6]), [.5, 2.4, 1.4], B, .4, n ? 'blade' : 'wood');
     cone(F([0, 2.6, 0]), F([0, n > 4 ? 7.4 : 5.6, 0]), 1.3, .25, 'gold'); ell(F([0, 0, 3.4]), [1.2 + g * .4, 1.2 + g * .4, 1], B, n > 1 ? 'glow' : 'gold'); if (n >= 6) ring(6.2, .6, 'gold', -.32, .32);
@@ -88,7 +89,7 @@ const both = (...f) => (...a) => f.forEach(g => g(...a));
 // 무기 종류. 이름은 js/data.js의 JOB_WEAPON, GEAR_NAME과 짝이 맞는다
 export const KIND = {
   '대검': sword(25, 2.7), '검과 방패': both(sword(20, 2.2), shield()), '양손대검': sword(26, 3.3), '단검': daggers, '쌍단검': daggers, '활': bow,
-  '지팡이': staff('orb'), '원소 지팡이': staff('trio'), '해골 지팡이': staff('skull'), '철퇴': staff('mace'), '홀': staff('sun'), '망치와 방패': both(hammer, shield(1.1)),
+  '지팡이': staff('orb'), '원소 지팡이': staff('trio'), '정령 지팡이': staff('spirit'), '철퇴': staff('mace'), '홀': staff('sun'), '망치와 방패': both(hammer, shield(1.1)),
 };
-const ELEM = { ember: R('#ff6a2a'), icy: R('#7ad0ff'), zap: R('#ffe04a') };
+const ELEM = { ember: R('#ff6a2a'), icy: R('#7ad0ff'), zap: R('#ffe04a'), leaf: R('#6ac84a') };
 export const weapon = (kind, n) => { const dz = DESIGNS[n]; return { ramp: { ...dz.ramp, ...ELEM }, trail: dz.trail, make: (X) => KIND[kind](X, n, dz) }; };

@@ -10,7 +10,7 @@
 //  buff  : dur초 동안 능력치 상승 (atk/def/crit/aspd/ls), stealth초 동안 몬스터가 나를 찾지 못함
 //  shield: 최대 체력의 pct만큼 피해를 막는 보호막 (dur초). by: 'hp'면 회복량을 타지 않는다. by: 'mp'면 최대 마나의 pct이고 회복량을 타지 않으며, 재사용 시간보다 오래 가서 자동일 때 끊기지 않게 새로 쓴다
 //  trap  : 대상 앞에 덫을 놓고, 밟으면 반경 r 폭발
-//  summon: dur초 동안 함께 싸우는 해골 n마리 (mul: 한 대의 피해)
+//  summon: dur초 동안 함께 싸우는 정령 하나 (spirit: 속성, mul: 한 대의 피해)
 // 타격 스킬 공통 덧붙임: stun 기절(초) / slow 느려짐(초) / dot 초당 피해 배율 + dotT(초)
 //  / vuln 받는 피해 증가 + vulnT(초) / ls 준 피해의 일부를 체력으로 / aoe의 n, gap: 여러 번 터짐 / aoe의 pct: 시전하면 체력 회복
 //  / guard 방어력 상승 + guardT(초): 치유와 보호막에 덧붙는다
@@ -22,6 +22,7 @@
 // song: 연주. 다른 강화처럼 동료에게 PARTY_SHARE만큼 가고, 연주끼리는 능력치마다 가장 센 것만 듣는다 / weak: weakT초 동안 적의 공격력이 약해지는 비율
 // link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
 // paint 색 쌓기(PAINT). 효과의 pull: 이 거리(칸) 안의 적까지 한가운데로 끌어모은다(두목은 끌려오지 않는다), pet: 불러내는 짐승 그림(pet:이름), petT·petK: 때린 뒤 petT초 동안 스킬 피해의 petK배로 함께 싸운다
+// spirit: 정령을 부른다(fire, water, wind, earth, light, dark. 규칙은 game.js의 spirit, 수치는 SPIRITS). summon이면 dur초, 공격 스킬이면 때린 뒤 petT초 동안 스킬 피해의 petK배로 싸운다. tend: 3초마다 채워 주는 체력, wall: 5초마다 두르는 보호막(최대 체력의 비율). BUFF_KEYS의 능력치를 함께 적으면 정령이 있는 동안 오른다
 // skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / bonus 전직 즉시 받는 능력치
 // first 1차 전직(갈래 없음) / jobs 2차 전직의 두 갈래 / next 3차부터 이어지는 전직(갈래 없음). 전직 레벨은 TIER_LV
 import { JOBS } from './jobs/index.js';
@@ -310,42 +311,42 @@ export const CLASSES = {
             { name: '마르지 않는 마력', lv: 125, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
             { name: '돌고 도는 별', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
-      { name: '흑마법사', role: '저주 · 소환', desc: '저주로 적을 약하게 만들고 해골을 불러 함께 싸운다.', pal: { h: '#2a2438', c: '#3a2a52', d: '#201630' }, fx: '#b06aff',
-        trait: { name: '영혼 수확', short: '영혼', souls: 0.05, max: 10, t: 25, gap: 3, pip: '#c79aff', worth: { out: 1.1 }, text: '적을 쓰러뜨리면 영혼을 {max}개까지 모은다. 두목에게서는 때리는 동안 {gap}초마다 하나씩 뜯어낸다. 영혼 하나마다 저주의 지속 피해와 소환수의 피해가 {souls}% 커진다.' },
+      { name: '정령술사', role: '소환 · 네 정령', desc: '불, 물, 바람, 땅의 정령을 불러 함께 싸운다. 정령이 여럿 모일수록 모두 강해진다.', pal: { h: '#e8f0e0', c: '#2a8a80', d: '#1c5a58' }, fx: '#6ae8c8',
+        trait: { name: '정령 공명', short: '공명', bond: 0.05, max: 6, pip: '#8affd8', worth: { out: 1.15 }, text: '함께 나와 있는 정령 하나마다 내가 주는 모든 피해가 {bond}% 커진다. 각인석으로 부른 정령도 센다(최대 {max}).' },
         bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.1]],
         skills: [
-          { name: '쇠약의 저주', lv: 50, cd: 9, mp: 22, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가, 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 0.8, vuln: 0.15, vulnT: 6, dot: 0.35, dotT: 6, col: '#b06aff' }, up: [{ r: 0.4 }, { slow: 3 }] },
-          { name: '해골 소환', lv: 56, cd: 24, mp: 36, desc: '{dur}초 동안 {mul}% 피해로 싸우는 해골 {n}마리를 부른다', fx: { type: 'summon', n: 2, dur: 20, mul: 0.7 }, up: [{ dur: 4 }, { slow: 1 }] },
-          { name: '영혼 착취', lv: 64, cd: 12, mp: 34, desc: '최대 {n}명에게 {mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', fx: { type: 'chain', n: 6, mul: 2.8, ls: 0.08, col: '#d08aff' }, up: [{ n: 2 }, { vuln: 0.1, vulnT: 4 }] },
+          { name: '불의 정령', lv: 50, cd: 9, mp: 22, desc: '범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상. 불의 정령이 {petT}초 동안 함께 싸우며 불덩이를 던진다', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 1.5, dot: 0.3, dotT: 4, spirit: 'fire', petT: 14, petK: 0.5, col: '#ff8a3a' }, up: [{ r: 0.4 }, { petT: 4 }] },
+          { name: '물의 정령', lv: 56, cd: 24, mp: 36, desc: '{dur}초 동안 물의 정령을 부른다. 3초마다 체력을 {tend}% 채워 주고 {mul}% 피해로 싸운다', fx: { type: 'summon', spirit: 'water', dur: 22, mul: 0.6, tend: 0.02, col: '#5ab4ff' }, up: [{ dur: 4 }, { slow: 1 }] },
+          { name: '바람의 정령', lv: 64, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번. 바람의 정령이 {petT}초 동안 함께 싸우며 공격 속도를 {aspd}% 올려 준다', fx: { type: 'aoe', at: 'target', r: 2.2, mul: 0.7, n: 4, gap: 0.25, spirit: 'wind', petT: 16, petK: 0.7, aspd: 0.12, col: '#a8f0c8' }, up: [{ n: 1 }, { aspd: 0.05 }] },
         ],
         passives: [
-          { name: '어둠의 힘', lv: 50, mods: [['atk', 'pct', 0.03]] },
-          { name: '영혼 수확', lv: 54, mods: [['killHp', 'flat', 0.006], ['killMp', 'flat', 0.006]] },
-          { name: '깊은 저주', lv: 60, mods: [['dotUp', 'flat', 0.1]] },
+          { name: '정령 친화', lv: 50, mods: [['atk', 'pct', 0.03]] },
+          { name: '나눠 쉬는 숨', lv: 54, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
+          { name: '깊은 유대', lv: 60, mods: [['pet', 'flat', 0.08]] },
         ],
-        next: [{ name: '망령술사', role: '저주 · 원혼', desc: '망자의 손으로 적을 붙들고 원혼의 문을 연다.', fx: '#9a5aff',
+        next: [{ name: '상급 정령술사', role: '소환 · 상급 정령', desc: '정령들이 상급으로 자라고 땅의 정령이 앞을 막아선다.', fx: '#5ae0b0',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '망자의 손아귀', lv: 80, cd: 11, mp: 34, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 3.0, slow: 3, col: '#8a6ad0' }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
-            { name: '원혼 폭풍', lv: 88, cd: 12, mp: 38, desc: '범위에 {mul}% 피해가 {n}번 휘몰아친다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.35, col: '#c79aff' }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-            { name: '저승의 문', lv: 98, cd: 14, mp: 46, desc: '넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.2, dot: 0.4, dotT: 5, col: '#b06aff' }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+            { name: '땅의 정령', lv: 80, cd: 11, mp: 34, desc: '범위 {mul}% 피해. 땅의 정령이 {petT}초 동안 곁을 지키며 방어력을 {def}% 올리고, 5초마다 최대 체력 {wall}%의 보호막을 두른다', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 2.8, spirit: 'earth', petT: 16, petK: 0.25, def: 0.15, wall: 0.06, col: '#d8a860' }, up: [{ slow: 3 }, { stun: 1 }] },
+            { name: '정령 합창', lv: 88, cd: 12, mp: 38, desc: '네 정령이 번갈아 덮쳐 범위에 {mul}% 피해가 {n}번', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.75, n: 5, gap: 0.35, col: '#8affd8' }, up: [{ n: 1 }, { dot: 0.3, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
+            { name: '뿌리 깊은 분노', lv: 98, cd: 14, mp: 46, desc: '넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.2, dot: 0.4, dotT: 5, col: '#9ad85a' }, up: [{ r: 0.3 }, { slow: 3 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
           ],
           passives: [
-            { name: '망령의 힘', lv: 80, mods: [['atk', 'pct', 0.03]] },
-            { name: '영혼의 그릇', lv: 85, mods: [['hp', 'pct', 0.03], ['killMp', 'flat', 0.006]] },
-            { name: '끝없는 원한', lv: 92, mods: [['link', 'flat', 0.06]] },
+            { name: '상급 계약', lv: 80, mods: [['atk', 'pct', 0.03]] },
+            { name: '정령의 그릇', lv: 85, mods: [['hp', 'pct', 0.03], ['mp', 'pct', 0.03]] },
+            { name: '이어지는 노래', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '명계술사', role: '저주 · 명계', desc: '명계의 왕좌를 불러내 산 자와 죽은 자를 함께 다스린다.', fx: '#7a5aff',
+        { name: '정령군주', role: '소환 · 정령왕', desc: '네 정령왕이 계약에 응해, 부르면 하늘과 땅이 함께 움직인다.', fx: '#7af0e0',
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '명계의 사슬', lv: 120, cd: 11, mp: 44, desc: '최대 {n}명에게 번지는 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'chain', n: 7, mul: 3.8, slow: 3, col: '#a08aff' }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
-            { name: '혼불 행렬', lv: 128, cd: 12, mp: 50, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.3, col: '#8ab0ff' }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-            { name: '망자의 왕좌', lv: 140, cd: 14, mp: 60, desc: '넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.4, dot: 0.5, dotT: 5, col: '#7a5aff' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+            { name: '왕의 숨결', lv: 120, cd: 11, mp: 44, desc: '최대 {n}명에게 번지는 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'chain', n: 7, mul: 3.8, slow: 3, col: '#8ae8ff' }, up: [{ vuln: 0.12, vulnT: 5 }, { stun: 1 }] },
+            { name: '정령 행진', lv: 128, cd: 12, mp: 50, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.3, col: '#8affd8' }, up: [{ n: 1 }, { dot: 0.4, dotT: 4 }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
+            { name: '네 왕의 강림', lv: 140, cd: 14, mp: 60, desc: '넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.4, dot: 0.5, dotT: 5, col: '#ffe6a0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6 }], link: [{ mul: 0.5 }, { dotT: 3 }] },
           ],
           passives: [
-            { name: '명계의 부름', lv: 120, mods: [['atk', 'pct', 0.03]] },
-            { name: '혼의 갑옷', lv: 125, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
-            { name: '끊이지 않는 행렬', lv: 132, mods: [['link', 'flat', 0.05]] },
+            { name: '왕과의 약속', lv: 120, mods: [['atk', 'pct', 0.03]] },
+            { name: '자연의 갑옷', lv: 125, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
+            { name: '멈추지 않는 계절', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
     ],
   },
@@ -484,7 +485,7 @@ export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?
 export const BUFF_SHORT = {
   '힘의 주문서': '공격', '수호의 주문서': '방어',
   전투함성: '함성', '숨 고르기': '호흡', '수호의 방패': '방패', '무쇠 파동': '무쇠', '무너지는 성벽': '성벽', 광폭화: '광폭', 은신: '은신',
-  '마력 보호막': '마력', '해골 소환': '해골', 치유: '치유', 축복: '축복', '수련의 기도': '기도', '빛의 장막': '장막',
+  '마력 보호막': '마력', '불의 정령': '불꽃', '물의 정령': '물결', '바람의 정령': '바람', '땅의 정령': '바위', 치유: '치유', 축복: '축복', '수련의 기도': '기도', '빛의 장막': '장막',
   ...Object.fromEntries(Object.values(RUNES).filter(R => R.buff).map(R => [R.name, R.buff])),   // 각인 스킬
 };
 export const buffName = (name) => BUFF_SHORT[name] || name.slice(0, 2);
@@ -494,7 +495,7 @@ export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 �
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(4).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
 export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
-const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr'];   // 스킬 레벨에 따라 커지는 값
+const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
 const PERCENT = [...SCALED, 'crit', 'ls', 'burst'];
 
 // 한 차수의 스킬 목록
@@ -529,7 +530,7 @@ function plusText(u, f) {
   if (u.stun) return more('stun', '기절 시간', '초') || `${u.stun}초 기절`;
   if (u.paint) return `색이 ${u.paint}번 더 쌓임`;
   if (u.petT) return `함께 싸우는 시간 +${u.petT}초`;
-  if (u.slow) return more('slow', '느려지는 시간', '초') || (f.type === 'summon' ? `${f.pet ? '소환수' : '해골'}에게 맞은 적이 ${u.slow}초 동안 느려짐` : `${u.slow}초 동안 느려짐`);
+  if (u.slow) return more('slow', '느려지는 시간', '초') || (f.type === 'summon' ? `${f.pet ? '소환수' : '정령'}에게 맞은 적이 ${u.slow}초 동안 느려짐` : `${u.slow}초 동안 느려짐`);
   if (u.n) return f.type === 'chain' ? `대상 +${u.n}명` : `공격 횟수 +${u.n}번`;
   if (u.r) return `범위 +${u.r}칸`;
   if (u.dur) return `지속 시간 +${u.dur}초`;
@@ -548,16 +549,22 @@ export function passiveMods(cls, job, sk, tier) {   // 전직 보너스와 배�
 const STAT_TEXT = {
   atk: '공격력 +#%', def: '방어력 +#%', hp: '최대 체력 +#%', mp: '최대 마나 +#%', crit: '치명타 확률 +#%', cdmg: '치명타 피해 +#%', aspd: '공격 간격 #%', spd: '이동 속도 +#%',
   mpr: '마나 회복 +#%', heal: '회복량 +#%', regen: '초당 체력 회복 +#%', dodge: '회피 확률 +#%', ls: '준 피해의 #%만큼 체력 회복', sdmg: '스킬 피해 +#%', cdr: '재사용 시간 -#%',
-  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', link: '연계로 쓴 스킬 피해 +#%', aid: '동료에게 가는 치유·보호막·강화 +#%', hold: '도발 시간 +#%', near: '가까운 적에게 주는 피해 +#%', far: '먼 적에게 주는 피해 +#%', song: '연주 효과 +#%', paint: '색이 터지는 피해 +#%',
+  thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', pet: '정령과 소환수 피해 +#%', link: '연계로 쓴 스킬 피해 +#%', aid: '동료에게 가는 치유·보호막·강화 +#%', hold: '도발 시간 +#%', near: '가까운 적에게 주는 피해 +#%', far: '먼 적에게 주는 피해 +#%', song: '연주 효과 +#%', paint: '색이 터지는 피해 +#%',
 };
 const pc = (v) => String(Math.round(v * 1000) / 10);
 export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', (k === 'aspd' && v > 0 ? '+' : '') + pc(v * rank))).join(', ');
 export function describe(s, rank) {
   if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
-  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? k === 'regen' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]) + (f.blood ? `. 체력 ${pc(f.blood)}%를 써서 피해 ${pc(f.bloodUp)}% 증가` : '');
+  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => PERCENT.includes(k) ? k === 'regen' || k === 'tend' || k === 'wall' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]) + (f.blood ? `. 체력 ${pc(f.blood)}%를 써서 피해 ${pc(f.bloodUp)}% 증가` : '');
 }
 // 색 쌓기: 스킬 fx의 paint만큼, 기본 공격은 한 번씩 적에게 색이 쌓이고 max에 이르면 터진다. t초 동안 더 쌓이지 않으면 마른다. 같은 적은 터진 뒤 gap초 안에는 다시 터지지 않는다
 // 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 두목의 기절은 hurt()가 줄인다
+// 정령: 속성마다 떠 있는 높이 fly, 공격 간격 cd(초), 때리는 범위 r(없으면 하나), 적이 없을 때 서는 자리 at(주인공에서 몇 칸)
+export const SPIRITS = {
+  far: 6, tend: 3, wall: 5,   // far: 주인공 곁(at)에 떠서 공격하는 거리(칸). 정령에 far가 따로 있으면 그만큼 다가가서 싸운다, tend·wall: 체력을 채우고 보호막을 두르는 간격(초)
+  fire: { fly: 4, cd: 1.1, r: 1.1, at: [1.5, -0.6] }, water: { fly: 9, cd: 1.2, at: [-0.6, 1.5] }, wind: { fly: 15, cd: 0.7, at: [-1.5, -0.3] },
+  earth: { fly: 0, cd: 1.5, far: 1, at: [0.9, 0.7] }, light: { fly: 6, cd: 1, at: [-0.3, -1.6] }, dark: { fly: 2, cd: 1, at: [-1.5, 1.3] },
+};
 export const PAINT = { max: 5, t: 8, gap: 1.5 };
 // 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기). pip: 쌓인 만큼 발밑에 켜지는 점의 색
 // 갈래의 byDef: 스킬 피해를 계산할 때 공격력에 방어력의 이만큼을 더한다(기사, 성기사). 기본 공격, 특성, 권능석, 무기 효과에는 더하지 않는다
@@ -714,7 +721,7 @@ export function derive(cls, lv, a, job, tier) {
     atk, hp: b.hp + g.hp * (14 * a.con + 6 * (lv - 1)), mp: b.mp + g.mp * (5 * a.wis + 3 * a.int + 2 * (lv - 1)),
     def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + manaOf(cls).wis * a.wis, range: b.range, spd: b.spd,
-    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, link: 0, paint: 0, song: 0, aid: 0, hold: 0, near: 0, far: 0,   // 패시브로 올리는 수치
+    regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, pet: 0, link: 0, paint: 0, song: 0, aid: 0, hold: 0, near: 0, far: 0,   // 패시브로 올리는 수치
     giant: 0, echo: 0, blast: 0, revive: 0, keep: 0,   // 각인석(RUNES)으로만 오르는 수치
   };
 }
@@ -799,7 +806,7 @@ export const SHOP = {
   jobWeapon: {
     warrior: [[['파수꾼의 기사검', 20, 28, 6000], ['성문지기의 기사검', 28, 38, 12000], ['백금 기사검', 50, 67, 32000], ['대장군의 기사검', 64, 85, 52000]], [['핏빛 양손대검', 20, 36, 6000], ['산을 가르는 양손대검', 28, 49, 12000], ['노을빛 양손대검', 50, 86, 32000], ['거인의 양손대검', 64, 109, 52000]]],
     thief: [[['그믐 암살검', 20, 28, 6000], ['까마귀 암살검', 28, 38, 12000], ['서리달 암살검', 50, 68, 32000], ['칠흑 암살검', 64, 86, 52000]], [['사냥꾼의 활', 20, 28, 6000], ['매깃 장궁', 28, 38, 12000], ['고목 장궁', 50, 68, 32000], ['천리 장궁', 64, 86, 52000]]],
-    mage: [[['불씨 지팡이', 20, 35, 6000], ['폭풍눈 지팡이', 28, 47, 12000], ['세 갈래 원소 지팡이', 50, 84, 32000], ['하늘불 지팡이', 64, 107, 52000]], [['금 간 해골 지팡이', 20, 35, 6000], ['속삭이는 해골 지팡이', 28, 47, 12000], ['검은 해골 지팡이', 50, 84, 32000], ['왕의 해골 지팡이', 64, 107, 52000]]],
+    mage: [[['불씨 지팡이', 20, 35, 6000], ['폭풍눈 지팡이', 28, 47, 12000], ['세 갈래 원소 지팡이', 50, 84, 32000], ['하늘불 지팡이', 64, 107, 52000]], [['새싹 정령 지팡이', 20, 35, 6000], ['속삭이는 정령 지팡이', 28, 47, 12000], ['고목 정령 지팡이', 50, 84, 32000], ['왕의 정령 지팡이', 64, 107, 52000]]],
     cleric: [[['순례자의 홀', 20, 27, 6000], ['은종 홀', 28, 37, 12000], ['백합 홀', 50, 66, 32000], ['대성당의 홀', 64, 83, 52000]], [['수련 기사의 전투 망치', 20, 27, 6000], ['백은 전투 망치', 28, 37, 12000], ['성벽 전투 망치', 50, 66, 32000], ['광휘의 전투 망치', 64, 83, 52000]]],
   },
   armor: [['천 옷', 1, 2, 20, 120], ['가죽 갑옷', 8, 6, 60, 800], ['사슬 갑옷', 16, 13, 140, 3200], ['강철 갑옷', 28, 21, 236, 9000], ['왕실 갑옷', 44, 32, 364, 20000], ['영웅담의 갑옷', 64, 46, 524, 42000]],
@@ -866,7 +873,7 @@ export const OFF_BASE = {
 export const OFFHAND = {
   warrior: { base: ['방패', 'guard', '물러서지 않는 벽'], jobs: [['문장 방패', 'guard', '마지막 성문'], ['사슬 완갑', 'strike', '산을 끌던 사슬']] },
   thief: { base: ['왼손 단검', 'strike', '달그림자 송곳니'], jobs: [['왼손 암살검', 'strike', '그믐의 다른 얼굴'], ['화살통', 'strike', '비지 않는 화살통']] },
-  mage: { base: ['마도서', 'tome', '끝나지 않는 책'], jobs: [['원소 보주', 'tome', '세 폭풍의 눈'], ['금지된 마도서', 'tome', '이름을 지운 책']] },
+  mage: { base: ['마도서', 'tome', '끝나지 않는 책'], jobs: [['원소 보주', 'tome', '세 폭풍의 눈'], ['정령의 서', 'tome', '네 이름이 적힌 책']] },
   cleric: { base: ['기도서', 'tome', '첫 새벽의 기도서'], jobs: [['성배', 'tome', '마르지 않는 성배'], ['축성 방패', 'guard', '새벽을 지킨 방패']] },
 };
 // 2차 직업의 무기 종류(CLASSES의 jobs와 같은 순서). 전직하면 갖고 있던 무기도 이 종류로 바뀌고, 그 뒤로는 이 무기만 나온다.
@@ -882,7 +889,7 @@ export const JOB_WEAPON = {
   ],
   mage: [
     { name: '원소 지팡이', myth: '세 폭풍의 심장', k: 1, mods: [['sdmg', 'flat', 0.08]] },
-    { name: '해골 지팡이', myth: '마지막 왕의 두개골', k: 1, mods: [['dotUp', 'flat', 0.2]] },
+    { name: '정령 지팡이', myth: '네 왕이 맺은 약속', k: 1, mods: [['pet', 'flat', 0.2]] },
   ],
   cleric: [
     { name: '홀', myth: '첫 기도의 홀', k: 1, mods: [['heal', 'pct', 0.12]] },
@@ -1014,7 +1021,7 @@ export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으
 export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
-export const MIGHT = { k: 6, byDef: 0.5, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
+export const MIGHT = { k: 6, byDef: 0.5, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, pet: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
@@ -1342,11 +1349,11 @@ export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날
 // 능력치 없이 겉모습만 바꾸는 옷. 얻은 의상은 모든 캐릭터가 함께 쓰고(js/fit.js), 입는 것은 캐릭터마다 고른다(G.fit)
 // who: 2차 갈래마다의 이름. 그림은 tools/sprites/outfits.mjs(fit-의상-직업-갈래). price: 상점 값(G). 값이 없는 것은 js/fit.js의 GOAL을 채우면 얻는다
 export const FITS = {
-  white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '하얀 해골', 'cleric:0': '천사', 'cleric:1': '빛의 성기사', 'fighter:0': '백호 도복', 'fighter:1': '구름 신선', 'painter:0': '흰 꽃의 화가', 'painter:1': '두루미', 'bard:0': '은빛 군악대장', 'bard:1': '달빛 나비' } },
-  black: { name: '블랙', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤의 왕관', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양', 'fighter:0': '검은 표범', 'fighter:1': '검은 용의 도사', 'painter:0': '검은 장미', 'painter:1': '먹구름 갓', 'bard:0': '밤의 록 스타', 'bard:1': '검은 나비' } },
+  white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '눈꽃 사슴', 'cleric:0': '천사', 'cleric:1': '빛의 성기사', 'fighter:0': '백호 도복', 'fighter:1': '구름 신선', 'painter:0': '흰 꽃의 화가', 'painter:1': '두루미', 'bard:0': '은빛 군악대장', 'bard:1': '달빛 나비' } },
+  black: { name: '블랙', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤숲의 주인', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양', 'fighter:0': '검은 표범', 'fighter:1': '검은 용의 도사', 'painter:0': '검은 장미', 'painter:1': '먹구름 갓', 'bard:0': '밤의 록 스타', 'bard:1': '검은 나비' } },
   hanbok: { name: '한복', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포', 'fighter:0': '택견꾼', 'fighter:1': '연꽃 도인', 'painter:0': '전모 쓴 아씨', 'painter:1': '정자관 화원', 'bard:0': '상모꾼', 'bard:1': '소리꾼' } },
-  suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '밤의 귀족', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도', 'fighter:0': '걷어 올린 소매', 'fighter:1': '긴 예복과 안경', 'painter:0': '챙 넓은 모자', 'painter:1': '목도리와 긴 코트', 'bard:0': '재즈 밴드', 'bard:1': '연주회 드레스' } },
-  love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사', 'fighter:0': '챔피언', 'fighter:1': '솜사탕 도사', 'painter:0': '장미 꽃다발', 'painter:1': '연애편지 배달부', 'bard:0': '세레나데', 'bard:1': '사탕 요정' } },
+  suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '초록 신사', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도', 'fighter:0': '걷어 올린 소매', 'fighter:1': '긴 예복과 안경', 'painter:0': '챙 넓은 모자', 'painter:1': '목도리와 긴 코트', 'bard:0': '재즈 밴드', 'bard:1': '연주회 드레스' } },
+  love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '초코 사슴', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사', 'fighter:0': '챔피언', 'fighter:1': '솜사탕 도사', 'painter:0': '장미 꽃다발', 'painter:1': '연애편지 배달부', 'bard:0': '세레나데', 'bard:1': '사탕 요정' } },
   // 레이드 세트의 의상: id가 SETS와 같고, 그 세트의 역할(PART_OF)을 맡는 갈래만 한 벌씩 있다
   glacier: { name: '만년설', who: { 'warrior:0': '얼음 성채의 수호자', 'cleric:1': '눈보라의 날개' } },
   oath: { name: '검은 맹세', who: { 'warrior:1': '혼검의 기사왕', 'thief:0': '그림자 집행자', 'fighter:0': '타오르는 혼불' } },
