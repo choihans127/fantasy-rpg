@@ -1,6 +1,6 @@
 // 주간 레이드 화면: 도전 탭의 레이드, 보상 나누기, 조각 교환, 전투 중의 파티 표시
 import { G, team, takeLead, meter, backRun } from './game.js';
-import { RAID, SETS, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, fitSet, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, RAID_FORMS, raidForm, formTiers, raidGearLv, jobOf, bothWord } from './data.js';
+import { brief, mightText, RAID, SETS, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, fitSet, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, RAID_FORMS, raidForm, formTiers, raidGearLv, jobOf, bothWord } from './data.js';
 import { raid, fragOf, crew, picked, togglePick, powerOf, doneThisWeek, bestTier, startRaid, assign, trade, nameOf, setAuto, raidRest, meltLoot, LOOT_MELT } from './raid.js';
 import { portraitOf } from './sprites.js';
 import { lookOf } from './items.js';
@@ -26,11 +26,11 @@ function givers(fn, it, min = 0) {   // min: 이 레벨부터 받을 수 있다 
 }
 // 많이 때린 순서로. 같은 직업이 둘이면 번호를 붙인다
 const byDmg = (M) => { const job = (p) => jobOf(p.cls, p.job, p.tier).name; return M.rows.map(p => ({ ...p, name: M.rows.filter(q => job(q) === job(p)).length > 1 ? `${job(p)} (${p.i + 1}번)` : job(p) })).sort((a, b) => b.dmg - a.dmg); };
-const aid = (n) => n >= 1e4 ? `${Math.round(n / 1e3) / 10}만` : num(n);   // 도운 피해: 내 강화와 약점 덕분에 동료가 더 준 피해
+const aid = (n) => n >= 1e6 ? brief(n) : n >= 1e4 ? `${Math.round(n / 1e3) / 10}만` : num(n);   // 도운 피해: 내 강화와 약점 덕분에 동료가 더 준 피해
 const pct = (v) => Math.round(v * 100) + '%';
 function meterBox(box) {
   const M = raid.meter; if (!M) return;
-  const d = el('div', 'rMeter'); byDmg(M).forEach((p) => { const c = el('div', '', `<b>${p.name}</b><strong>${num(p.dps)}<small>DPS</small></strong><i><u style="width:${p.part * 100}%"></u></i><span>${pct(p.part)} · 총 ${num(p.dmg)}</span>${p.aid ? `<span class="aid">도움 +${num(p.aid)}</span>` : ''}`); c.prepend(face(p)); d.append(c); });
+  const d = el('div', 'rMeter'); byDmg(M).forEach((p) => { const c = el('div', '', `<b>${p.name}</b><strong>${brief(p.dps)}<small>DPS</small></strong><i><u style="width:${p.part * 100}%"></u></i><span>${pct(p.part)} · 총 ${brief(p.dmg)}</span>${p.aid ? `<span class="aid">도움 +${brief(p.aid)}</span>` : ''}`); c.prepend(face(p)); d.append(c); });
   box.append(el('h3', '', `지난 전투 피해량 <small>Lv.${M.lv} ${M.name} · ${M.win ? '승리' : '실패'} · ${M.t}초 · 도움은 내 강화 덕분에 동료가 더 준 피해</small>`), d);
 }
 // 주인을 기다리는 세트 장비. 자동으로 돌면 많이 쌓이니 같은 것끼리 묶고, 묶음을 고르면 보스 레벨이 높은 것부터 준다
@@ -69,7 +69,7 @@ export function raidPane(box) {
   box.append(el('h3', '', '보스 레벨 <small>장비는 10레벨 단위로 나옵니다</small>'), forms, T);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     if (!s) return; const me = i === slotNow(), ok = s.lv >= RAID.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s.eq.weapon));
-    b.setAttribute('aria-pressed', on); b.disabled = !ok; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${num(pow[i])}</b>`), el('small', '', !ok ? `레벨 ${RAID.lv}부터` : me ? '플레이 중' : on ? '참가' : '쉼'), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));
+    b.setAttribute('aria-pressed', on); b.disabled = !ok; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>`), el('small', '', !ok ? `레벨 ${RAID.lv}부터` : me ? '플레이 중' : on ? '참가' : '쉼'), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));
     b.onclick = () => { if (me) toast('플레이 중인 캐릭터는 꼭 함께 갑니다', 1.8); else if (!togglePick(i)) toast(`${RAID.max}명까지 갈 수 있습니다. 먼저 한 명을 빼세요`, 1.8); raidPane(box); }; crewBox.append(b);
   }); box.append(el('h3', '', `데려갈 캐릭터 ${l.length}/${RAID.max} <small>눌러서 넣고 뺍니다. 숫자는 전투력</small>`), crewBox);
   if (!fresh) meterBox(box);
@@ -97,7 +97,7 @@ export function partyFrame() {
   if (shown !== G.party) { shown = G.party; dpsAt = 0; P.replaceChildren(...G.party.map((p, i) => { const b = el('button', ''); b.append(face(p), el('i', '', '<u></u>')); b.setAttribute('aria-label', `${nameOf(p)} 조작`); b.onclick = () => takeLead(i); return b; })); }
   if (!A.hidden) { const t = `노리는 중: ${aimName(team().findIndex(p => p.hero === foc))}`; if (A.textContent !== t) A.textContent = t; }
   team().forEach((p, i) => { const b = P.children[i], h = p.hero; const on = String(p === G), w = Math.round(Math.max(0, h.hp / (h.max || 1) * 100) * 2) / 2 + '%', u = b.querySelector('u'); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); if (b.classList.contains('down') !== !!h.dead) b.classList.toggle('down', !!h.dead); if (u.at !== w) u.style.width = u.at = w; });
-  if (performance.now() >= dpsAt) { dpsAt = performance.now() + 500; D.innerHTML = byDmg(meter()).map(p => `<div${p.i === G.party.indexOf(G.lead) ? ' class="me"' : ''}><i style="width:${p.part * 100}%"></i><span>${p.name}</span><u>${p.aid ? '+' + aid(p.aid) : ''}</u><b>${num(p.dps)}</b><em>${pct(p.part)}</em></div>`).join(''); }
+  if (performance.now() >= dpsAt) { dpsAt = performance.now() + 500; D.innerHTML = byDmg(meter()).map(p => `<div${p.i === G.party.indexOf(G.lead) ? ' class="me"' : ''}><i style="width:${p.part * 100}%"></i><span>${p.name}</span><u>${p.aid ? '+' + aid(p.aid) : ''}</u><b>${brief(p.dps)}</b><em>${pct(p.part)}</em></div>`).join(''); }
 }
 export function raidEvent(e) {
   if (e.back) {   // 뒤에서 끝난 판은 하던 것을 막지 않고 알리기만 한다

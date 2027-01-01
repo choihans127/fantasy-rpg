@@ -1,7 +1,7 @@
 // 장비 만들기: 등급 뽑기, 수치 계산, 이름. 화면이나 게임 상태를 건드리지 않아 node에서도 돌아간다.
 // 장비 = { slot, name, lv, g(등급 번호), atk?, def?, hp?, mp?, opts: [[수치 이름, 값]], fx?: [[특수 효과 이름, 값]], wt?: [직업, 2차 갈래] }
 // slot: 부위(data.js의 SLOT_NAME). 끼는 칸(PLACES)은 11개이고 반지와 귀걸이는 칸이 둘이다
-import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, rushGear, MYTHIC, DIVINE, DIVINE_LV, DIVINE_DROP, DIVINE_NAME, withDivine, growAt, SETS, SET_AT, SET_GRADE, SET_UP, SHOP, raidForm, raidGearLv, bossOf, towerLv, towerGear, modText } from './data.js';
+import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, rushGear, MYTHIC, DIVINE, DIVINE_LV, DIVINE_DROP, DIVINE_NAME, withDivine, growAt, SETS, SET_AT, SET_GRADE, SET_UP, SHOP, raidForm, raidGearLv, bossOf, towerLv, towerGear, modText, swell } from './data.js';
 
 export const GEAR_SLOTS = Object.keys(DROP_SLOT);   // 장비 부위 9종
 export const isAcc = (slot) => slot === 'ring' || slot === 'ear';
@@ -120,12 +120,14 @@ export function shopItem(cls, slot, i, job = -1) {
 // 장비 레벨만큼 세진 옵션과 특수 효과 [[이름, 값]]. 옵션의 값은 꼭 이것으로 읽는다(it.opts와 it.fx에는 바탕 값만 있다)
 export const optsOf = (it) => it.opts.map(([s, v]) => [s, v * growAt(it.lv, s)]);
 export const fxOf = (it) => (it?.fx || []).map(([s, v]) => [s, v * growAt(it.lv, s)]);
+// 장비의 기본 수치(atk, def, hp, mp). 저장된 값에 장비 레벨의 배율(swell)을 곱한다. 화면과 계산이 모두 이것으로 읽는다(저장된 값을 옮겨 적는 곳은 빼고)
+export const baseOf = (it, s) => it[s] ? Math.round(it[s] * swell(it.lv)) : 0;
 // 더 좋은 장비인지 비교하는 점수. 같은 부위끼리만 비교한다.
 export function power(it) {
   if (!it) return 0;
   const o = optsOf(it).reduce((a, [, v]) => a + Math.abs(v), 0) + fxOf(it).reduce((a, [id, v]) => a + v * EFFECTS[id].score, 0);
-  if (isAcc(it.slot)) return (it.hp + it.mp) / 11 * (1 + 3 * o);   // 반지와 귀걸이는 옵션의 비중이 크다
-  return ((it.atk || 0) + (it.def || 0) + ((it.hp || 0) + (it.mp || 0)) / 11) * (1 + o);
+  if (isAcc(it.slot)) return (baseOf(it, 'hp') + baseOf(it, 'mp')) / 11 * (1 + 3 * o);   // 반지와 귀걸이는 옵션의 비중이 크다
+  return (baseOf(it, 'atk') + baseOf(it, 'def') + (baseOf(it, 'hp') + baseOf(it, 'mp')) / 11) * (1 + o);
 }
 export const sellPrice = (it) => Math.round(GEAR.sell(it.lv) * GRADES[it.g].sell);
 // 캐릭터가 손에 든 모습의 디자인 번호(tools/sprites/weapons.mjs의 DESIGNS). Normal은 레벨에 따라 낡은 것, 강철, 명품이고 Rare부터는 등급마다 하나씩
@@ -134,13 +136,13 @@ const optOf = (s) => OPTS.find(o => o[0] === s) || ACC_OPTS.find(o => o[0] === s
 // enh: 끼운 칸의 강화 단계. 기본 수치에만 적용된다
 export function itemMods(it, src, enh = 0) {
   const m = []; if (!it) return m;
-  for (const s of ['atk', 'def', 'hp', 'mp']) if (it[s]) m.push({ src, stat: s, kind: 'flat', value: it[s] * (1 + ENH.per * enh) });
+  for (const s of ['atk', 'def', 'hp', 'mp']) if (it[s]) m.push({ src, stat: s, kind: 'flat', value: baseOf(it, s) * (1 + ENH.per * enh) });
   for (const [stat, kind, value] of traitMods(it)) m.push({ src, stat, kind, value });
   for (const [s, v] of optsOf(it)) m.push({ src, stat: s, kind: optOf(s)[4], value: v });
   for (const [id, v] of fxOf(it)) if (EFFECTS[id].mod) m.push({ src, stat: id, kind: 'flat', value: v });
   return m;
 }
 const pc = (v) => (v > 0 ? '+' : '−') + (Math.abs(v) * 100).toFixed(1).replace(/\.0$/, '') + '%';
-export const mainText = (it) => [it.atk && `공격력 +${it.atk}`, it.def && `방어력 +${it.def}`, it.hp && `체력 +${it.hp}`, it.mp && `마나 +${it.mp}`].filter(Boolean).join(', ');
+export const mainText = (it) => [['atk', '공격력'], ['def', '방어력'], ['hp', '체력'], ['mp', '마나']].filter(([s]) => it[s]).map(([s, name]) => `${name} +${baseOf(it, s).toLocaleString()}`).join(', ');
 export const optText = (it) => optsOf(it).map(([s, v]) => `${optOf(s)[1]} ${pc(v)}`).join(' · ');
 export const fxText = (it) => fxOf(it).map(([id, v]) => `${EFFECTS[id].name}: ${EFFECTS[id].text.replace('#', +(v * 100).toFixed(1) + '%')}`);

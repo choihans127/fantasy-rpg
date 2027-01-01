@@ -1,6 +1,6 @@
 // 페어리: 부르기, 키우기, 따라다니며 돕기. 수치는 data.js의 FAIRY·FAIRIES
 import { G, stat, hurt, show, shoot, each, after, help, around, open, emit, weakHere } from './game.js';
-import { FAIRY, FAIRIES, ELEMENTS, MYTHIC, PARTY_SHARE, fairyMul, bigAt } from './data.js';
+import { brief, FAIRY, FAIRIES, ELEMENTS, MYTHIC, PARTY_SHARE, fairyMul, bigAt } from './data.js';
 import { gemHave, spendGems } from './dungeon.js';
 
 export const fairyOpen = () => G.lv >= FAIRY.lv;
@@ -54,7 +54,7 @@ const BIG = {
     after(0.45, () => { show(b.name, p, { r: b.r, n: g }); G.shake = Math.max(G.shake, 0.45); for (const m of around(p, b.r)) hurt(m, k * b.mul, { ...o, dot: b.dot, dotT: b.dotT, dotCol: ELEMENTS.fire.col }); });
   } },
   water: { ready: (near, b) => hurtAlly(b.below) || G.hero.ven > 0 && G.hero.chill > 0, cast(b, near, k, g) {
-    const rain = (v) => { const h = G.hero, n = stat('hp') * v; h.hp = Math.min(stat('hp'), h.hp + n); h.ven = 0; h.chill = 0; show(b.name, h, { r: 1.6, n: g, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(n), col: '#7ccf5a', a: 0, d: 0.8 }); };
+    const rain = (v) => { const h = G.hero, n = stat('hp') * v; h.hp = Math.min(stat('hp'), h.hp + n); h.ven = 0; h.chill = 0; show(b.name, h, { r: 1.6, n: g, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + brief(n), col: '#7ccf5a', a: 0, d: 0.8 }); };
     const v = b.heal * (G.party ? b.raid : 1); rain(v); help(() => rain(v * PARTY_SHARE));   // 레이드에서는 네 페어리가 번갈아 회복해 쓰러지지 않게 되니 줄인다
   } },
   wind: { ready: pack, cast(b, near, k, g, o) {
@@ -76,7 +76,7 @@ const BIG = {
       const h = G.hero, was = t.hp; if (was <= 0 || !G.mons.includes(t)) return; show(b.name, t, { r: 1.7, n: g });
       hurt(t, k * b.mul * (1 + (b.fin - 1) * (1 - was / t.max)), o);
       const n = Math.min(was - Math.max(0, t.hp), stat('hp') * b.cap); if (h.dead || n <= 0) return;
-      h.hp = Math.min(stat('hp'), h.hp + n); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col: ELEMENTS.dark.col, look: '영혼 착취', a: 0, d: 0.6 }, { t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + Math.round(n), col: '#7ccf5a', a: 0, d: 0.8 });
+      h.hp = Math.min(stat('hp'), h.hp + n); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col: ELEMENTS.dark.col, look: '영혼 착취', a: 0, d: 0.6 }, { t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + brief(n), col: '#7ccf5a', a: 0, d: 0.8 });
     });
   } },
 };
