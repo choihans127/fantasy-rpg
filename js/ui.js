@@ -214,7 +214,7 @@ export function frame() {
   if (!$('menu').hidden) for (const e of document.querySelectorAll('#shopU [data-scr]')) text(e, scrLeft(e.dataset.scr));
   const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + expChip() + backChip() + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if (chips !== bf) { chips = bf; morph($('buffs'), [...el('div', '', bf).childNodes]); }
 }
-const expChip = () => expUp() > 1 ? `<span>경험치 ${expUp()}배 ${Math.ceil(expLeft() / 60)}분</span>` : '';   // 경험치 행사(data.js의 EXP_EVENT)
+const expChip = () => { const k = expUp(G.lv), m = Math.ceil(expLeft() / 60); return k > 1 ? `<span>경험치 ${k}배 ${m > 60 ? `${Math.ceil(m / 60)}시간` : `${m}분`}</span>` : ''; };   // 경험치 행사(data.js의 EXP_EVENT)
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
 const scrLeft = (k) => G.scr[k] > 0 ? `남은 시간 ${clock(G.scr[k])}` : '';   // 창을 그릴 때도 적어 둔다. 비워 두면 다음 프레임에 채울 때까지 깜박인다
 function shopRow(box, name, desc, label, can, fn) {

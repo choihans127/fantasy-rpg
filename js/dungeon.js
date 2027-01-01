@@ -22,7 +22,7 @@ export function stepOf(D) {
   return Math.max(1, Math.min(cap[D.id] ?? Infinity, Math.max(fit, (G.dg.best[D.id] || 0) + 1)));
 }
 export function dungeonReward(D, step) {   // 골드와 경험치는 내 레벨까지만 쳐 준다
-  const lv = stepLv(step), m = monStat(Math.min(lv, G.lv)); return { gold: Math.round(m.gold * DUNGEON.gold), exp: Math.round(Math.min(m.exp * DUNGEON.exp, expNeed(G.lv) * DUNGEON.expCap)) * expUp(), n: D.id === 'stone' ? DUNGEON.stone(lv) : DUNGEON.gem(step), g: D.id === 'stone' ? 0 : DUNGEON.gemGrade(step) };   // g: 속성석 등급
+  const lv = stepLv(step), m = monStat(Math.min(lv, G.lv)); return { gold: Math.round(m.gold * DUNGEON.gold), exp: Math.round(Math.min(m.exp * DUNGEON.exp, expNeed(G.lv) * DUNGEON.expCap)) * expUp(G.lv), n: D.id === 'stone' ? DUNGEON.stone(lv) : DUNGEON.gem(step), g: D.id === 'stone' ? 0 : DUNGEON.gemGrade(step) };   // g: 속성석 등급
 }
 // back: 화면 뒤에서 자동으로 도는 중. 오늘 열린 던전을 차례로 모두 돈다 / quiet: 돌파 알림이 바로 앞에 떠 있어 시작을 따로 알리지 않는다
 function spec(D, back, quiet) {

@@ -357,7 +357,8 @@ function buffMods(src, name, vals, by) {
 // 주문서: 남은 시간(G.scr)이 쌓이고 저장된다. 스킬 강화와 달리 쓰러지거나 게임을 껐다 켜도 남는다
 function applyScr() { dropMods('scr'); for (const k in G.scr) if (G.scr[k] > 0) buffMods('scr', SHOP.use[k].name, SHOP.use[k].buff); }
 export const after = (sec, fn) => { const who = cur; G.timers.push({ t: sec, fn: () => as(who, fn) }); };   // 게임 시간으로 세는 예약. 단계가 바뀌면 사라진다
-function levelUps() { let n = 0; const was = canJob(), low = G.lv < TOWER.lv; while (G.exp >= expNeed(G.lv)) { G.exp -= expNeed(G.lv); G.lv++; G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (low && G.lv >= TOWER.lv) emit('trialOpen'); if (!was && canJob()) emit('jobReady', { tier: G.tier + 1 }); return n; }
+// even: 경험치 행사의 배수가 곱해진 경험치인지. 행사 레벨을 넘는 순간 남은 경험치는 배수를 뺀 만큼만 다음 레벨로 넘어간다
+function levelUps(even = true) { let n = 0; const was = canJob(), low = G.lv < TOWER.lv; while (G.exp >= expNeed(G.lv)) { const k = expUp(G.lv); G.exp -= expNeed(G.lv); G.lv++; if (even && k > expUp(G.lv)) G.exp = Math.round(G.exp / k); G.pts += POINTS_PER_LV; G.sp += SP_PER_LV; n++; } if (low && G.lv >= TOWER.lv) emit('trialOpen'); if (!was && canJob()) emit('jobReady', { tier: G.tier + 1 }); return n; }
 // 방어력 K만큼이면 피해가 절반. 방어를 아무리 쌓아도 0이 되지 않는다.
 const hitK = () => (30 + foeLv() * 2) * swell(foeAt()) / lift();   // 몬스터에게 맞을 때의 K. 방어력이 커지는 만큼 함께 커진다
 const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
@@ -701,7 +702,7 @@ function kill(m) {
   tally('kill'); if (m.boss) tally('boss');
   { const T = trait(), h = G.hero; if (T?.mark && m.mark > 0 && G.time >= h.giftAt && !h.dead) { h.giftAt = G.time + T.gap; h.stealth = Math.max(h.stealth, T.hide); } }
   const gold = Math.round(m.gold * (1 + stat('gold'))), exp = Math.round(m.exp * (1 + stat('exp')));
-  book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += gold; G.exp += exp * expUp(); if (earning()) { G.haul.gold += gold; G.haul.exp += exp; }
+  book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += gold; G.exp += exp * expUp(G.lv); if (earning()) { G.haul.gold += gold; G.haul.exp += exp; }
   if (!G.hero.dead) for (const k of ['hp', 'mp']) G.hero[k] = Math.min(stat(k), G.hero[k] + stat(k) * stat(k === 'hp' ? 'killHp' : 'killMp'));
   if (gold) dropGold(G.fx, m, gold);
   show('die', m); const pop = stat('blast'), at = { x: m.x, y: m.y }; if (pop > 0) after(0.08, () => { show('연쇄 폭발', at, { r: 1.8, col: '#ff9a4a' }); for (const q of around(at, 1.8)) hurt(q, pop, { proc: true }); });   // 각인 효과: 터진 것이 또 쓰러뜨리면 이어서 터진다
@@ -1039,7 +1040,7 @@ export function offlineReward(sec) {
   sec = Math.min(sec, AWAY.max); if (!(sec >= AWAY.min)) return null;
   const r = earnRate(), gold = Math.round(sec * r.gold * AWAY.share), exp = Math.round(sec * r.exp * AWAY.share), kills = sec / 6;   // kills: 도감과 업적에만 쓴다
   const l = monsOf(Math.max(1, G.stage)); if (l.map(k => count(k, Math.floor(kills * CODEX.away / l.length))).some(Boolean)) keepPools(applyLab);
-  G.gold += gold; G.exp += exp; if (levelUps() && !G.hero.dead) leveled(); total('kill', Math.round(kills * 0.5));   // 업적에만 센다. 일일 임무는 켜 두고 한다
+  G.gold += gold; G.exp += exp; if (levelUps(false) && !G.hero.dead) leveled(); total('kill', Math.round(kills * 0.5));   // 업적에만 센다. 일일 임무는 켜 두고 한다
   return { sec, gold, exp };
 }
 

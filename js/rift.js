@@ -31,7 +31,7 @@ export function riftStep() {
 }
 export const riftUse = () => Math.min(RIFT.use, riftHave());   // 이번에 깨면 쓸 몫
 export function riftReward(step) {   // 골드와 경험치는 내 레벨까지만 쳐 준다. n: 꼭 나오는 각인석, luck: 하나 더 나올 확률
-  const m = monStat(Math.min(riftLv(step), G.lv)); return { gold: Math.round(m.gold * RIFT.gold), exp: Math.round(Math.min(m.exp * RIFT.exp, expNeed(G.lv) * RIFT.expCap)) * expUp(), n: riftUse() * RIFT.per, luck: RIFT.luck(step) };
+  const m = monStat(Math.min(riftLv(step), G.lv)); return { gold: Math.round(m.gold * RIFT.gold), exp: Math.round(Math.min(m.exp * RIFT.exp, expNeed(G.lv) * RIFT.expCap)) * expUp(G.lv), n: riftUse() * RIFT.per, luck: RIFT.luck(step) };
 }
 function spec(way, back) {
   const { no } = riftNow(), D = riftOf(no), step = riftStep(); if (!back) emit('riftStart', { D, step });
