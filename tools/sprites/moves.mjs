@@ -60,8 +60,10 @@ export const MOVES = {
   ],
 };
 // 앞 2, 앞 3, 뒤 2, 뒤 3의 네 줄. 드는 법에 동작이 없으면 null
-export function moves(hold, atk, two) {
-  const M = MOVES[hold === 'staff' && atk === 'slash' ? 'brush' : hold]; if (!M) return null;
+export const moves = (hold, atk, two) => rows(MOVES[hold === 'staff' && atk === 'slash' ? 'brush' : hold], two);
+// 적어 둔 동작들(moves, poses.mjs의 EXTRA)을 그림 줄로: 앞모습 모두, 그다음 뒷모습 모두
+export function rows(M, two) {
+  if (!M) return null;
   return [false, true].flatMap(back => M.map(({ f, b, via, ring, left }) => {
     const at = f.map((p, i) => { const o = { ...LEG[i], hl: HL[i], ...p, two: two ? 1 : 0, ...(back && { hy: .1, ...b?.[i] }), back }, up = o.lift || 0; return { ...o, yaw: (back ? BACK : FRONT) + (o.spin || 0), hip: [o.hip[0], o.hip[1] + up, o.hip[2]], fl: [o.fl[0], o.fl[1] + up, ...o.fl.slice(2)], fr: [o.fr[0], o.fr[1] + up, ...o.fr.slice(2)], left }; });
     if (via) for (const k of [0, 1]) { at[2 + k].trail = [at[1], k ? .6 : .12]; at[2 + k].via = via[(back ? 2 : 0) + k]; }

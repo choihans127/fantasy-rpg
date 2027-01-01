@@ -2,7 +2,7 @@
 // 손에 든 무기는 다른 직업 그림과 같이 착용한 장비를 따라간다(weapons.mjs).
 import { R, RAMPS, add, mul, mix, ap, mm, rx, ry, rz, cone, ell, box, tri, skirt, carve } from './engine.mjs';
 import * as H from './human.mjs';
-import { moves } from './moves.mjs';
+import { moves } from './moves.mjs'; import { skillMoves, words } from './poses.mjs';
 import * as C from './costume.mjs';
 const PI = Math.PI, S2 = [-1, 1], all = (...f) => (X) => f.forEach(g => g?.(X)), lit = (s) => () => ({ s });
 
@@ -325,5 +325,5 @@ const HERO = { w: 128, h: 108, ax: 60, ay: 86 };
 // 나중에 더한 직업의 자세(tools/sprites/jobs/)가 등록된 뒤에 부른다
 export const fitSpecs = () => Object.fromEntries(Object.entries(FITS).flatMap(([id, jobs]) => Object.entries(jobs).map(([job, [c, col]]) => {
   const [wk, [hold, atk, two], hair, hc, eyes, soft, wk0, arm = {}] = JOB[job];
-  return [`fit-${id}-${job}`, { key: `fit:${id}:${job.replace('-', ':')}`, wk, wk0, ...HERO, model: H.human({ hair, ...c }), rows: H.poses(hold, atk, two), moves: moves(hold, atk, two), pad: 12, eyes, soft, edge: EDGE[id], ramp: { hair: R(hc), gem: R('#5ad0ff'), ...(id === 'black' && JET), ...Object.fromEntries(Object.entries({ ...arm, ...col }).map(([k, v]) => [k, R(v)])) }, info: { face: [43, 39, 30, 30], full: [34, 28, 50, 64] } }];
+  return [`fit-${id}-${job}`, { key: `fit:${id}:${job.replace('-', ':')}`, wk, wk0, ...HERO, model: H.human({ hair, ...c }), rows: H.poses(hold, atk, two), moves: moves(hold, atk, two), skill: skillMoves(hold, atk, two), words: words(hold, atk), pad: 12, eyes, soft, edge: EDGE[id], ramp: { hair: R(hc), gem: R('#5ad0ff'), ...(id === 'black' && JET), ...Object.fromEntries(Object.entries({ ...arm, ...col }).map(([k, v]) => [k, R(v)])) }, info: { face: [43, 39, 30, 30], full: [34, 28, 50, 64] } }];
 })));

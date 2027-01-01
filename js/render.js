@@ -83,7 +83,12 @@ export function hitRift(px, py) { if (!rift) return false; const [x, y] = P(rift
 // 캐릭터의 공격 동작: 때리기 직전(WIND초)에는 다음 동작으로 무기를 당기고, 때린 순간부터 휘두른다. 걷기 시작하면 일찍 거둔다. 공격 중이 아니면 null
 const WIND = 0.14;
 function motion(h) {
-  const L = h.long || 0.25; if (h.swing > 0 && !(h.moving && L - h.swing > 0.18)) return { move: h.move || 0, p: Math.min(0.99, 0.4 + 0.59 * (1 - h.swing / L)) };
+  const L = h.long || 0.25, e = L - h.swing, wait = h.wait || 0, pose = h.pose || '';
+  if (h.swing > 0 && pose === 'whirl') return { move: 2, pose: 'spin', p: 0.65, turn: Math.floor(e / 0.07) % 4 };   // 무기나 발을 뻗은 채 네 방향을 차례로 보며 계속 돈다. 걸어도 이어진다
+  if (h.swing > 0 && !(h.moving && e > wait + 0.18)) {
+    if (pose === 'flurry') return { move: ((h.move || 0) + Math.floor(e / 0.17)) % 3, p: 0.4 + 0.59 * (e / 0.17 % 1) };   // 세 동작을 빠르게 잇는다
+    return { move: h.move || 0, pose, p: e < wait ? 0.4 * e / wait : Math.min(0.99, 0.4 + 0.59 * (e - wait) / (L - wait)) };
+  }
   const w = Math.min(WIND, (h.gap || 1) * 0.3); return h.ready && h.acd < w ? { move: ((h.move ?? -1) + 1) % 3, p: 0.4 * (1 - Math.max(0.01, h.acd) / w) } : null;
 }
 export function render() {
@@ -141,7 +146,7 @@ export function render() {
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
-    draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: h.back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, p: A?.p }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
+    draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: A?.turn >= 0 ? A.turn > 1 : h.back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, pose: A?.pose, p: A?.p }, x + lunge, y, A?.turn >= 0 ? A.turn === 1 || A.turn === 2 : h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0 || h.soak > 0 && h.mp >= 1) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'up');
