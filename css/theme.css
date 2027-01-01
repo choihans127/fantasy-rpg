@@ -278,7 +278,7 @@
 .sheet .fPick,.fPick{position:relative;min-width:0;min-height:44px;padding:0 2px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.25;text-align:left;word-break:keep-all;background:var(--row);border:1px solid var(--g)}
 .fPick canvas{width:48px;height:42px;image-rendering:pixelated}
 .fPick em{position:absolute;right:0;top:0;padding:0 4px;font-style:normal;font-size:10px;background:var(--gold);color:var(--on)}
-.fBody{display:grid;grid-template-columns:214px minmax(0,1fr);gap:6px;min-height:0} .fSide{display:flex;flex-direction:column;gap:4px;padding:4px 7px 6px;background:var(--row2)}
+.fBody{display:grid;grid-template-columns:214px minmax(0,1fr);gap:6px;min-height:226px} .fSide{display:flex;flex-direction:column;gap:4px;padding:4px 7px 6px;background:var(--row2)}
 .fHead{display:flex;align-items:center;gap:6px} .fBig{flex:none;width:72px;height:63px;image-rendering:pixelated} .fInfo{display:grid;gap:1px;line-height:1.25;word-break:keep-all} .fInfo>b{font-size:15px} .fInfo small{color:var(--dim);font-size:11.5px} .fHit{margin:0;font-size:12px;line-height:1.35;word-break:keep-all}
 .fActs{display:grid;gap:3px;margin-top:auto} .fUp{display:flex;gap:3px} .fUp button{flex:1} .sheet .fActs button{min-height:38px;padding:0 2px;font-size:12px;line-height:1.2;word-break:keep-all} .sheet .fUp .mg{flex:none;width:58px}
 .fSteps{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:4px} .fStep{position:relative;display:flex;align-items:center;gap:2px;min-width:0;padding:1px 5px 1px 0;background:var(--row);border-left:4px solid var(--g)} .fStep canvas{flex:none;width:48px;height:42px;margin:0 -5px 0 -6px;image-rendering:pixelated}
