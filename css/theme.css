@@ -80,10 +80,11 @@
 .sheet h3:not(:first-child){margin-top:6px}
 
 /* 캐릭터 */
-.cGrid{display:grid;grid-template-columns:200px 1fr;gap:12px}
+.cGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .cL{display:flex;flex-direction:column;gap:8px}
-.stats{display:flex;flex-direction:column;gap:0}
-.stats div{min-height:32px;align-items:center;white-space:nowrap;font-weight:600;border-bottom:1px solid var(--rule)} .stats span{font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start;font-size:12px} .stats .mtRow{grid-column:1/-1;gap:8px;min-height:28px;font-size:13px} .stats .mtRow span:first-child{margin-right:auto;color:var(--gold)}
+.stats h4{margin:5px 0 1px;font-size:12px;color:var(--gold)} .stats .zero{opacity:.5}
+.stats div{min-height:22px;align-items:center;white-space:nowrap;font-weight:600;border-bottom:1px solid var(--rule)} .stats span{font-weight:400}
 .sheet .danger{margin:0;min-height:44px;padding:0 8px;border:0;background:none;color:#e07a78;font-size:12px;text-decoration:underline;text-underline-offset:3px}
 .cHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;border-bottom:1px solid #7d623366;padding-bottom:6px} .cHead h3{border:0;padding:0}
 .sheet .cHead button{min-height:36px;padding:0 14px}
@@ -128,7 +129,7 @@
 
 /* 브라우저 주소창이 보여 화면이 더 낮을 때도 캐릭터·스킬 창이 한 화면에 들어오게 */
 @media (max-height:400px){
-  .stats div{min-height:28px} .ups{gap:4px} .ups div{min-height:50px;padding-block:2px}
+  .ups{gap:4px} .ups div{min-height:50px;padding-block:2px}
   .sheet .node{height:60px} .treeCol{gap:6px}
 }
 /* 스킬 3·5레벨 추가 효과 */
@@ -182,7 +183,7 @@
 .askIn div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .askIn button{min-height:46px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-weight:600} .askIn .bad{background:#8e2b31;color:#fff}
 /* 능력치 나눠 보기 */
-.ups small{word-break:keep-all} .stats b{font-weight:600} .stats i{font-style:normal;color:var(--good);margin-left:6px}
+.ups small{word-break:keep-all} .stats b{font-weight:600} .stats i{font-style:normal;color:var(--good);margin-left:5px}
 .cHead{gap:6px} .cHead h3{margin-right:auto!important} .ups .chg em{color:var(--good)} .ups button:disabled{opacity:.45}
 .sheet .cHead #ptOk{background:var(--goldFill);color:var(--on);border:0;clip-path:var(--cut)}
 /* 장비 탭: 안쪽 화면과 부위 고르기, 비교, 잠금 */
@@ -242,6 +243,7 @@
 .rCrew{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px} .sheet .rCrew button{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:2px;min-height:118px;padding:6px 2px;text-align:center;font-weight:400;border:1px solid var(--rule);background:none;opacity:.6;font-size:12px;line-height:1.35} .sheet .rCrew [aria-pressed="true"]{opacity:1;border-color:var(--gold);background:#e3c27a1f} .rCrew button:disabled{opacity:.35} .rCrew canvas{width:44px;height:60px;image-rendering:pixelated} .rCrew b{font-weight:600} .rCrew small{color:var(--dim);font-size:11px} .rCrew [aria-pressed="true"] small{color:var(--good)}
 .rTier button{flex:1;min-width:0;padding:0 2px;min-height:40px;font-size:12px} .rLast div{min-height:32px;padding:3px 10px} .rSwap{display:grid;gap:8px} .rSwap .segs{flex-wrap:wrap} .rSwap .segs button{flex:1;min-height:40px;padding:0 6px;font-size:12px}
 .rLoot{display:grid;gap:8px;padding:10px 12px;border:1.5px solid var(--gold);background:#e3c27a1a} .rLoot small{display:block;color:var(--dim)} .rGive{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px} .rGive button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1.5px solid transparent;background:var(--frame);border-radius:2px;font-size:11px} .rGive .pf{width:36px;height:36px} .rGive em{font-style:normal;color:var(--dim)} .sheet .rLoot .segs{flex-wrap:wrap} .sheet .rLoot .segs button{flex:1 0 auto;min-height:40px;font-size:12px}
+.rMelt{display:flex;gap:6px} .sheet .rMelt button{flex:1;min-height:40px;font-size:12px}
 .setFx{list-style:none;margin:0;padding:0;font-size:12px;color:var(--dim);line-height:1.6} .setFx b{display:inline-block;min-width:36px;font-weight:600} .setFx .on{color:var(--good)} .gear .set{font-weight:600}
 .app:has(.party:not([hidden])) .buffs{top:210px}
 .dps{position:absolute;left:max(8px,env(safe-area-inset-left));top:138px;width:232px;display:grid;gap:1px;z-index:2;pointer-events:none;font-size:11px;line-height:16px} .dps[hidden]{display:none}

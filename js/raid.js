@@ -1,6 +1,6 @@
 // 주간 레이드: 저장된 캐릭터를 불러 모아 함께 싸운다. 수치는 data.js의 RAID, 함께 싸우는 규칙은 game.js의 파티
 import { G, enterRun, leaveRun, reward, stow, stowFor, refit, emit, mightOf, backRun, stopBack } from './game.js';
-import { RAID, SET_GRADE, SET_KINDS, SETS, raidWeek, freeWeek, raidBoss, monStat, jobOf } from './data.js';
+import { RAID, SET_GRADE, SET_KINDS, SETS, MYTHIC, raidWeek, freeWeek, raidBoss, monStat, jobOf } from './data.js';
 import { makeSet, raiseSet, raidLoot, rollLoot } from './items.js';
 import { lab } from './guild.js';
 import { codexMods } from './codex.js';
@@ -85,6 +85,11 @@ const giveSet = (i, { set, kind, lv }) => { const s = crew()[i]; give(i, { items
 export function assign(n, i) { const it = raid.loot[n]; if (!it || !crew()[i]) return; raid.loot.splice(n, 1); saveRaid(raid); giveSet(i, it); }
 // 조각을 원하는 세트 장비로 바꾼다. 받는 캐릭터의 레벨에 맞춰 나온다
 export function trade(set, kind, i) { const s = crew()[i]; if (raid.frag < RAID.swap || !SETS[set] || !s) return false; raid.frag -= RAID.swap; saveRaid(raid); giveSet(i, { set, kind, lv: s.lv }); return true; }
+/* 분해: 세트 장비를 조각으로 되돌린다. 가방에 있고 잠그지 않은 것만 되고, 레이드 창에 모인 것은 주인을 정하기 전에 바로 할 수 있다 */
+export const meltOf = (it) => Math.round(RAID.melt * (RAID.swap * (it.slot === 'weapon' || it.slot === 'off' ? 0.5 : 1) + (it.g === MYTHIC ? RAID.up(it.slot) : 0)));   // 가방의 장비 하나
+export const LOOT_MELT = Math.round(RAID.melt * RAID.swap);   // 레이드 창에 모인 것 하나(무기는 양손 한 묶음)
+export function melt(it) { const i = G.inv.indexOf(it); if (i < 0 || !it.set || it.lock || G.party) return 0; const n = meltOf(it); G.inv.splice(i, 1); addFrag(n); save(G); emit('hud'); return n; }
+export function meltLoot(list) { const was = raid.loot.length; raid.loot = raid.loot.filter(x => !list.includes(x)); const n = (was - raid.loot.length) * LOOT_MELT; addFrag(n); return n; }
 // 지금 캐릭터의 세트 장비를 조각으로 Mythic까지 올린다. 올려도 같은 세트로 센다
 export const canRaise = (it) => !!it?.set && it.g === SET_GRADE && raid.frag >= RAID.up(it.slot);
 export function raise(it) { if (!canRaise(it)) return false; raid.frag -= RAID.up(it.slot); saveRaid(raid); raiseSet(it, G.cls, G.job); refit(); save(G); return true; }
