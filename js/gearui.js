@@ -3,7 +3,7 @@ import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might,
 import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, PARTS, partOf, partJobs, RAID, modText } from './data.js';
 import { portraitOf, lookKey } from './sprites.js';
 import { fitCards, fitsKey } from './fitui.js';
-import { power, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
+import { power, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
 import { ask } from './ask.js';
 import { save } from './save.js';
 import { gearIcon } from './icons.js';
@@ -54,7 +54,7 @@ function card(it, cmp = '') {
   return d;
 }
 const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];   // 등급마다 그림 바탕색
-const pic = (it) => `<img src="${gearIcon(it, G.cls, BG[it.g])}" alt="">`;
+export const pic = (it) => `<img src="${gearIcon(it, G.cls, BG[it.g])}" alt="">`;
 const ROW = 10;   // 가방 한 줄의 칸 수(css의 #inv와 같게)
 const none = (t) => { const d = document.createElement('div'); d.className = 'off'; d.textContent = t; return d; };
 
@@ -158,11 +158,4 @@ export function gearPane() {
   morph($('inv'), [...list.map(it => cell(it, now)), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank)]);
   drawWin();
   $('sellWeak').disabled = !weakItems(TOP).length;
-}
-let dropT = 0;
-export function showDrop(it, note) {
-  const el = $('drop'), my = it.g === MYTHIC; el.className = 'drop' + (my ? ' mythDrop' : ''); el.style.setProperty('--g', GRADES[it.g].col);
-  el.innerHTML = `<em>${GRADES[it.g].name}</em>${gradeName(it)}<small>${say(mainText(it))}</small>${isAcc(it.slot) && it.opts.length ? `<small>${say(optText(it))}</small>` : ''}${fxHtml(it)}${note ? `<small>${note}</small>` : ''}`;
-  el.hidden = false; clearTimeout(dropT); dropT = setTimeout(() => { el.hidden = true; }, my ? 6000 : 3200);
-  if (my) { const f = $('flash'); f.hidden = false; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; setTimeout(() => { f.hidden = true; }, 1200); }
 }

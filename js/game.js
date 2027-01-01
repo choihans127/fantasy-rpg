@@ -268,7 +268,7 @@ function gain(it) {
   if (up) wear(it, at); else sold = stash(it);
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, myth: it.g === MYTHIC, a: 0, d: it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g === MYTHIC) G.shake = 1;
-  emit('drop', { item: it, note: up ? '바로 착용했습니다' : sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣었습니다' });
+  emit('drop', { item: it, worn: up, note: up ? '바로 착용' : sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣음' });
 }
 export function refit() { keepPools(applyGear); emit('hud'); }   // 낀 장비의 수치가 바뀌었을 때
 export function stow(it) { if (it.g >= SET_GRADE) tally('legend'); stash(it); emit('hud'); }   // 바로 끼지 않고 가방에 넣는다
