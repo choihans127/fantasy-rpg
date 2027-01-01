@@ -326,6 +326,8 @@ export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 
   suit(); loadStage(true);
   G.hero.hp = stat('hp'); G.hero.mp = stat('mp');
 }
+// 전투 계산이 이어서 실패할 때(js/guard.js). 날아가던 것과 예약, 효과를 비우고, 사냥터면 지금 단계를 새로 시작한다. 레벨, 장비, 진행은 그대로다
+export function unstick() { G.timers = []; G.shots = []; G.zones = []; G.traps = []; G.fx = []; G.pets = []; G.combo = null; if (!G.run && !G.party) loadStage(true); }
 let worldKey = '';
 function loadStage(fresh) {
   const R = G.run, zone = Math.floor((G.stage - 1) / 5), key = R ? R.key : zone + '';
