@@ -94,8 +94,9 @@ export function render(spec, o, base0 = null) {
     let s = .2 + .62 * Math.max(0, dot(n, LIGHT)) + .1 * n[1] - ao * .2 + (dc?.s || 0);
     if (metal) s += .5 * Math.max(0, dot(n, HALF)) ** 18 * .8 - .06; if (mat === 'skin') s = .42 + s * .55; if (mat === 'blade') s = .74 + (dc?.s || 0) + .012 * (dc?.y || 0);
     if (mat === 'glow') s = .55 + .42 * n[2] + (dc?.s || 0); if (mat === 'jelly') s = .3 + s * .62 + .4 * Math.max(0, dot(n, HALF)) ** 30;
-    hits[y * W * SS + x] = { mat: full, s, t };
+    hits[y * W * SS + x] = o.bust ? { mat: full, s, t, p } : { mat: full, s, t };
   }
+  if (o.bust) return { hits, M, proj, W, H, K, SS, RAMP };   // 얼굴 그림(faces.mjs)은 여기까지만 쓰고 칠하는 것은 따로 한다
   // 도트로 줄이기: 칸마다 가장 많은 재질 하나만 남긴다
   const px = new Array(W * H).fill(null);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

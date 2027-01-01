@@ -29,7 +29,7 @@ const loadSheet = (key) => sheets[key] ? Promise.resolve() : waits[key] ||= new 
 // s: 이어서 할 캐릭터. 있으면 그 직업의 그림만 기다리고 나머지는 이어서 받는다
 export function loadSheets(s) {
   const all = Object.keys(SHEETS).filter(k => !lazy(k)), mine = s ? all.filter(k => !k.startsWith('hero:') || k.startsWith('hero:' + s.cls)) : all, first = Promise.all(mine.map(loadSheet));
-  first.then(() => all.forEach(loadSheet)); setTimeout(() => tidy([...Object.values(SHEETS).map(v => v.src), ...Object.values(SHEETS).flatMap(v => v.m ? [v.m.src] : []), ...Object.values(WEAPONS).flat(), ...Object.values(MOVE_ARMS).flat()]), 20e3); return first;
+  first.then(() => all.forEach(loadSheet)); setTimeout(() => tidy([...Object.values(SHEETS).map(v => v.src), ...Object.values(SHEETS).flatMap(v => [v.m?.src, v.f].filter(Boolean)), ...Object.values(WEAPONS).flat(), ...Object.values(MOVE_ARMS).flat()]), 20e3); return first;
 }
 export const getArt = (key) => SHEETS[key] ? loadSheet(key) : Promise.resolve();   // 메뉴에 그릴 그림 하나를 받는다
 const coming = (key) => !sheets[key] && !!SHEETS[key] && !failed[key];   // 아직 받는 중인 그림
@@ -92,11 +92,20 @@ function cell(sh, st, tint) {
 // 게임 속 머리 높이. 그림 파일이 없으면 null
 export const topOf = (key) => sheetOf(key)?.top ?? null;
 export const hasArt = (key) => !!sheetOf(key) || coming(key);
+// 크게 그린 얼굴(tools/sprites/faces.mjs). 직업, 의상, 페어리에 있고 보일 때 하나씩 받는다
+const faces = {};
+function faceOf(key) {
+  key = plain(key); while (!SHEETS[key] && key.startsWith('hero:') && key.split(':').length > 2) key = /:\d+:[2-9]$/.test(key) ? key.replace(/\d+$/, v => v - 1) : key.slice(0, key.lastIndexOf(':'));
+  const src = SHEETS[key]?.f; if (!src) return null;
+  return faces[src] ||= (() => { const f = { img: new Image() }; f.wait = new Promise(ok => { f.img.onload = () => { f.ok = 1; ok(); }; f.img.onerror = () => { delete faces[src]; f.bad = 1; ok(); }; }); fill(f.img, src); return f; })();
+}
 // 얼굴(face)이나 전신(full)을 캔버스에 꽉 차게 그린다
 // arm: 함께 그릴 무기 디자인 번호(직업 그림만)
-export function portrait(cv, key, part, arm) {
+export function portrait(cv, key, part, arm, small) {
   keepDrawn(cv, () => portrait(cv, key, part, arm));
-  if (coming(key)) { const n = cv.dataset.wait = key + part; return void loadSheet(key).then(() => { if (cv.dataset.wait === n) portrait(cv, key, part, arm); }); } cv.dataset.wait = '';
+  const big = part === 'face' && !small && faceOf(key);
+  if (big) { const n = cv.dataset.wait = key + part; if (!big.ok) return void big.wait.then(() => { if (cv.dataset.wait === n) portrait(cv, key, part, arm, big.bad); }); cv.width = big.img.width; cv.height = big.img.height; return void cv.getContext('2d').drawImage(big.img, 0, 0); }
+  if (coming(key)) { const n = cv.dataset.wait = key + part; return void loadSheet(key).then(() => { if (cv.dataset.wait === n) portrait(cv, key, part, arm, small); }); } cv.dataset.wait = '';
   const sh = sheetOf(key), [x, y, w, h] = sh?.[part] || (part !== 'face' ? [0, 0, 16, 22] : sh && key.startsWith('fairy:') ? [sh.ax - 9, sh.ay - 26 - (key.at(-1) >> 1), 18, 18] : [2, 4, 12, 12]); cv.width = w; cv.height = h;
   cv.getContext('2d').drawImage(sh ? sh.img : sprite(key).img, -x, -y);
   if (arm !== undefined && sh) loadArm(key, arm).then(() => { const a = armOf(key, arm); if (a) cv.getContext('2d').drawImage(a.img, -x, -y); });
