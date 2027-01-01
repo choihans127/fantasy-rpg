@@ -112,3 +112,8 @@
 #app [style^="--c"]{color:color-mix(in srgb,var(--c) var(--gm),var(--deep))}
 /* 칭호: 머리 위에 뜨는 모양 그대로 */
 .plate{display:block;max-width:100%;image-rendering:pixelated} .lab.tt{align-content:center} .lab.tt>b{height:38px;display:flex;align-items:center} .lab.tt small b{font-size:12px} .qTop .plate{margin-bottom:2px}
+/* 장비 옵션: 옵션과 세트 효과 5단계가 휴대폰에서 넘기지 않고 모두 보이게 줄을 좁힌다 */
+#app .gear{gap:3px;padding:4px 8px 5px;line-height:1.35} #app .gWinIn .winCol{gap:4px} #app .gWinIn .gt{gap:0 8px} #app .gear .cmp{gap:0 8px}
+.setFx{font-size:11.5px;line-height:1.3} #app .setFx li{gap:4px} #app .setFx li b{min-width:28px;font-size:11.5px;line-height:1.3}
+#app .gWinIn .enh{gap:4px;padding:2px 6px 3px} #app .gWinIn .bulk{gap:6px} .gWinIn .powCard{gap:5px} .powCard small{line-height:1.35}
+#app .gWinIn .powGrid{padding-right:8px}   /* 여섯 줄이 다 들어오게 칸을 조금 작게 */
