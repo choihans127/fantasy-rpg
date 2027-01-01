@@ -7,7 +7,7 @@ import { gotText } from './trialui.js';
 import { lootBtn } from './lootui.js';
 import { hitRift } from './render.js';
 import { figure } from './sprites.js';
-import { toast, closeMenu, openTab, held } from './ui.js';
+import { toast, news, closeMenu, openTab, held } from './ui.js';
 import { save } from './save.js';
 import { morph } from './morph.js';
 
@@ -44,7 +44,7 @@ export function riftPane(box) {
     node('p', 'tNote', `각인석 몫은 하루 ${RIFT.day}번씩, ${RIFT.max}번까지 쌓입니다. 그래서 하루에 두 번만 깨도 그날 몫을 모두 받고, 며칠 쉬어도 밀리지 않습니다. 틈마다 한 번 깰 수 있고, 닫혀 있을 때도 하루 한 번은 열 수 있습니다. 깨면 한 단계 깊어지고, 못 깨면 한 단계 얕은 곳으로 다시 들어갑니다. 쓰러져도 잃는 것은 없습니다. 자동으로 들어가도 직접 싸울 때와 같은 보상을 받으며, 물약은 줄지 않습니다.`)]);
 }
 export function riftEvent(e) {
-  if (e.type === 'riftStart') toast(`${e.D.name} 깊이 ${e.step}\n약점 속성: ${ELEMENTS[ELEMENTS[e.D.el].weak].name}`, 2);
+  if (e.type === 'riftStart') news(e.D.name, `약점 ${ELEMENTS[ELEMENTS[e.D.el].weak].name}`);
   if (e.back) return void (e.type === 'riftClear' && save(G));   // 뒤에서 돈 것은 끝난 뒤에 알린다(js/trialui.js의 autoDone)
   if (e.type === 'riftClear') { toast(`틈을 닫았습니다!\n${e.runes.length ? `각인석: ${runeNames(e.runes)}\n` : ''}${num(e.gold)} G · 경험치 ${num(e.exp)}`, 3.4); save(G); }
   if (e.type === 'riftEnd') toast(`${e.D.name} 깊이 ${e.step} 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '쓰러졌습니다'} · ${e.step > 1 ? '한 단계 얕은 곳으로 다시 들어갈 수 있습니다' : '몫은 줄지 않았습니다'}`, 3);

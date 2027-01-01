@@ -106,7 +106,8 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/codex.js`, `js/codexui.js` | 몬스터 도감의 처치 수 저장(캐릭터와 따로)과 효과, 성장 탭의 도감 화면 |
 | `js/fairy.js` | 페어리 부르기·키우기, 따라다니며 돕기 |
 | `js/items.js` | 장비 만들기: 등급 뽑기, 옵션, 이름, 비교 |
-| `js/gearui.js` | 성장 탭의 장비와 획득 알림 |
+| `js/gearui.js` | 성장 탭의 장비 |
+| `js/gains.js` | 사냥 중에 얻은 것과 오른 전투력을 왼쪽 끝에 쌓는 줄 |
 | `js/dungeon.js`, `js/dungeonui.js` | 요일 던전의 단계·횟수, 속성 힘과 그 화면 |
 | `js/auto.js` | 시공의 틈, 요일 던전, 무한의 탑을 화면 뒤에서 돌리는 자동 진행 |
 | `js/tower.js` | 무한의 탑의 층 구성과 보상 지급 |

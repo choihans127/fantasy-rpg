@@ -12,11 +12,11 @@ import { riftWay } from './rift.js';
 import { huntPane } from './huntui.js';
 import { rushPane, rushEvent } from './rushui.js';
 import { templePane, templeEvent } from './templeui.js';
-import { raidRest, raidAuto } from './raid.js';
 import { raidPane, raidEvent } from './raidui.js';
 import { powsText } from './powui.js';
 import { lootBtn } from './lootui.js';
 import { toast, closeMenu, held } from './ui.js';
+import { gainText } from './gains.js';
 import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
@@ -40,19 +40,21 @@ export function trialPane(v) {
   VIEWS[view]($('t' + view));
 }
 const mmss = (s) => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
-// 뒤에서 도는 자동 진행을 작게 알리는 말. 탑이 막혀 기다리는 중이면 남은 시간
-function backText() {
-  const R = backRun(); if (R) return `자동 진행 중 · ${R.name} · ${R.wait > 0 ? (R.party && !R.won ? '전멸' : '돌파!') : mmss(Math.max(0, Math.ceil(R.left)))}`;
-  const w = towerOpen() && G.tw.auto && towerRest(); if (w) return `탑 ${w.f}층에서 막힘 · ${w.m}분 뒤 다시 도전`; const m = raidAuto() ? raidRest() : 0; return m ? `레이드 쉬는 중 · ${m}분 뒤 다시 도전` : '';
+// 뒤에서 도는 자동 진행. 버프 줄에 남은 시간만 짧게 보인다(자세한 것은 도전 탭의 한눈에). 쉬는 중에는 보이지 않는다
+const SHORT = { rift: '틈', dungeon: '던전', temple: '신전', tower: '탑', raid: '레이드' };
+export function backChip() {
+  const R = G.party ? null : backRun(); if (!R) return '';
+  return `<span class="bk">${SHORT[R.id] || '자동'} ${R.wait > 0 ? (R.party && !R.won ? '전멸' : '돌파') : mmss(Math.max(0, Math.ceil(R.left)))}</span>`;
 }
 // 매 프레임: 직접 들어간 곳의 남은 적과 남은 시간, 뒤에서 도는 자동 진행
 let nextAt = 0;
 export function trialFrame() {
-  riftFrame(); const R = G.run; if (view === 'Auto' && performance.now() >= nextAt && !held && !$('menu').hidden && !$('paneTrial').hidden) trialPane(); $('run').hidden = !R;
-  if (performance.now() >= nextAt) { nextAt = performance.now() + 250; const t = G.party ? '' : backText(), b = $('runNext'); if (b.textContent !== t) b.textContent = t; b.hidden = !t; b.classList.toggle('on', !!backRun()); }
-  if (!R) return;
-  const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, s = Math.max(0, Math.ceil(R.left));
-  put('runName', R.name); put('runLeft', R.wait > 0 ? '돌파!' : R.info ? R.info() : G.boss || (R.boss && !R.late) ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`); put('runT', mmss(s));
+  riftFrame(); const R = G.run; if (view === 'Auto' && performance.now() >= nextAt && !held && !$('menu').hidden && !$('paneTrial').hidden) { nextAt = performance.now() + 250; trialPane(); } $('run').hidden = !R && !G.boss; $('runT').hidden = $('runOut').hidden = !R; $('bossPct').hidden = !!R || !G.boss;
+  const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, B = G.boss, who = B && `Lv.${B.lv} ${B.name.replace(/^두목 /, '')}`;
+  if (B) put('bossPct', `${Math.max(0, Math.ceil(B.hp / B.max * 100))}%`);
+  if (!R) { if (B) { put('runName', B.boss === 2 ? '지역 보스' : '두목'); put('runLeft', who); } return; }
+  const s = Math.max(0, Math.ceil(R.left));
+  put('runName', R.name); put('runLeft', R.wait > 0 ? '돌파!' : who || (R.info ? R.info() : R.boss && !R.late ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`)); put('runT', mmss(s));
   $('runT').classList.toggle('low', s <= 10 && !(R.wait > 0));
 }
 // 뒤에서 돌아 얻은 것. L은 js/auto.js의 log
@@ -62,7 +64,7 @@ export function gotText(L) {
   return `${L.id === 'rift' ? `시공의 틈 깊이 ${L.f} 닫음` : L.id === 'temple' ? `봉인된 신전 ${L.n}번 완료 · 가장 높은 등급 ${L.g.id}` : L.id === 'tower' ? `무한의 탑 ${L.n}개 층을 올라 ${L.f}층 돌파` : `요일 던전 ${L.n}번 완료`}\n${num(L.gold)} G · 경험치 ${num(L.exp)}${mats.length ? '\n' + mats.join(' · ') : ''}`;
 }
 export function trialEvent(e) {
-  autoEvent(e); if (e.type === 'autoDone') toast(gotText(e.log), 4, true);
+  autoEvent(e); if (e.type === 'autoDone') { const [t, ...l] = gotText(e.log).split('\n'); gainText(t, l.join(' · '), 6); };
   dungeonEvent(e);
   raidEvent(e);
   rushEvent(e);
@@ -70,7 +72,6 @@ export function trialEvent(e) {
   templeEvent(e);
   if (e.type === 'trialOpen') toast('무한의 탑이 열렸습니다\n' + (G.tw.auto ? '사냥하는 동안 뒤에서 저절로 오릅니다' : '메뉴의 도전 탭에서 들어가세요'), 4);
   if (e.back && /^tower/.test(e.type)) return save(G);
-  if (e.type === 'towerStart') toast(`${e.f}층`, 1);
   if (e.type === 'towerClear') { toast(`${e.f}층 돌파!\n${num(e.gold)} G · 경험치 ${num(e.exp)}${e.mats ? `\n${matText(e.mats)}` : ''}`, e.mats ? 2.6 : 1.7); save(G); }
   if (e.type === 'towerEnd') { toast(`${e.f}층 도전 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '쓰러졌습니다'} · 최고 기록 ${G.tower}층`, 3); save(G); }
 }

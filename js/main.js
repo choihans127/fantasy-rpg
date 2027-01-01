@@ -1,8 +1,8 @@
 import { G, newResets, weakHere, start, update, offlineReward } from './game.js';
 import { initRender, resize, render } from './render.js';
-import { newBar, MONSTERS, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, RUNES, FORK, ro, regionOf, lapName, artOf, artOfRun } from './data.js';
-import { startScreen, slotScreen, initHud, hud, frame, toast } from './ui.js';
-import { showDrop } from './gearui.js';
+import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, RUNES, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
+import { startScreen, slotScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
+import { gainItem, gainText } from './gains.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
 import { resetRift, riftTick } from './rift.js';
@@ -72,12 +72,12 @@ function loop(t) {
   if (G.events.length) {
     if (G.events.some(e => e.type === 'stage')) art(G.stage, G.run);
     for (const e of G.events) {
-      if (e.type === 'region' && !G.events.some(x => x.type === 'dead')) toast(`${regionOf(G.stage).name}\n${regionOf(G.stage).mons.map(k => lapName(MONSTERS[k].name, G.stage)).join(' · ')}${weakHere() ? `\n약점 속성: ${ELEMENTS[weakHere()].name}` : ''}`, 2.4);
+      if (e.type === 'region' && !G.events.some(x => x.type === 'dead')) news(regionOf(G.stage).name, weakHere() ? `약점 ${ELEMENTS[weakHere()].name}` : '', 2.4);
       if (e.type === 'dead' && !e.run) toast(e.gap ? '쓰러졌습니다\n몬스터의 레벨이 너무 높습니다. 레벨을 올려 다시 도전하세요' : '쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.6);
-      if (e.type === 'clear' && !G.events.some(x => x.type === 'drop')) toast(e.hunt ? '보스 처치!' : '단계 돌파!', 1.2);
-      if (e.type === 'drop') { showDrop(e.item, e.note); save(G); }
-      if (e.type === 'boss') toast(e.big ? `${G.run?.id === 'dungeon' ? '던전 보스' : G.run?.id === 'raid' ? '주간 레이드' : G.run?.id === 'temple' ? '봉인이 풀렸습니다' : G.run?.id === 'rush' ? `${G.run.n}번째 보스` : G.run?.id === 'rift' ? '틈의 수호자' : '지역 보스'}\n${e.name}` : '두목 등장', e.big ? 2 : 1.2);
-      if (e.type === 'rune') { toast(`각인석을 얻었습니다\n${e.ids.map(id => RUNES[id].name).join(' · ')}`, 3); save(G); }
+      if (e.type === 'clear' && !G.events.some(x => x.type === 'region')) news(e.hunt ? '보스 처치!' : '단계 돌파!', '', 1.2);
+      if (e.type === 'drop') { gainItem(e.item, e.note, e.worn); save(G); }
+      if (e.type === 'boss') bossIn(e.big);
+      if (e.type === 'rune') { gainText('각인석', e.ids.map(id => RUNES[id].name).join(' · ')); save(G); }
       trialEvent(e); questEvent(e);
       if (e.type === 'jobReady') toast((G.events.some(x => x.type === 'trialOpen') ? '무한의 탑이 열렸습니다\n' : '') + `${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === FORK ? '길을 고르세요' : '전직하세요'}`, 4);
       if (e.type === 'job') toast(`${ro(e.name)} 전직했습니다`, 3);
