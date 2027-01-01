@@ -499,7 +499,7 @@ export function fury() { const T = trait(), h = G.hero; return T?.rage ? 1 + T.r
 function bloodFor(f) { const T = trait(), h = G.hero, mhp = stat('hp'); return f.blood && T && h.hp - mhp * f.blood >= mhp * (G.auto || !manual() ? T.safe : T.keep) ? mhp * f.blood : 0; }
 // 흡혈. 광전사는 1초에 채울 수 있는 양(sip)이 정해져 있어 무리를 때려도 죽지 않는 캐릭터가 되지는 않는다
 function drink(n) { const h = G.hero, T = trait(), mhp = stat('hp'); if (T?.sip) { n = Math.min(n, h.sip * mhp, mhp - h.hp); h.sip -= n / mhp; } h.hp = Math.min(mhp, h.hp + n); }
-// 쌓이는 특성: h.gift 쌓인 양, h.giftT 사라지기까지 남은 시간, h.giftAt 다음에 쌓거나 터질 수 있는 시각, h.aim 노리는 적(레인저)
+// 쌓이는 특성: h.gift 쌓인 양, h.giftT 사라지기까지 남은 시간, h.giftAt 다음에 쌓거나 터질 수 있는 시각, h.aim 노리는 적(사냥꾼)
 function store(n, max) { const h = G.hero; h.gift = Math.min(max, h.gift + n); h.giftT = trait().t; }
 // 특성이 지금 이 타격에 곱하는 피해
 function gift(m, o, crit) {

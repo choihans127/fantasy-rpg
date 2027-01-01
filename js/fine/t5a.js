@@ -1,5 +1,5 @@
 // 5차 전직의 세밀한 스킬 효과: 전사, 도적, 마법사. 부품은 kit.js. 나머지 직업은 t5b.js
-//   천공성주는 구름과 성, 혈해패왕은 피바다, 무명사신은 낫, 천랑사수는 푸른 늑대, 혼돈현자는 뒤섞인 원소, 세계수지기는 나무와 계절
+//   각성 철옹성은 구름과 성, 각성 수라는 피바다, 각성 무영은 낫, 각성 천랑은 푸른 늑대, 각성 대마도사는 뒤섞인 원소, 각성 정령왕은 나무와 계절
 import bulk from './bulk.js';
 import woods from './woods.js';
 import war from './war.js';
@@ -18,7 +18,7 @@ export default (B, K) => {
   const pic = (e, key, x, y, x0, y0, x1, y1, c, f) => field(e, key, x, y, x0, y0, x1, y1, c, (u, v) => { const i = f(u, v); return i < 0 ? 0 : (i + 0.5) / c.length; }, 0);
   const puffs = (e, n, r, h, t, c, s = 5) => { if (t <= 0 || t >= 1) return; for (let i = 0; i < n; i++) { const a = (i + rnd(e.q + i) * 0.6) / n * TAU, R = r * (0.3 + 0.7 * ease(t)) * (0.8 + rnd(i * 3) * 0.3), x = e.x + cos(a) * R, y = e.y + sin(a) * R / 2 - h * t * rnd(i + 5), z = s * (1 - t) * (0.7 + rnd(i * 7) * 0.7); if (z < 0.6) continue; al(min(1, (1 - t) * 1.8)); disc(x, y, z, c[1], z * 0.8); disc(x - z * 0.15, y - z * 0.25, z * 0.78, c[3], z * 0.6); disc(x - z * 0.3, y - z * 0.4, z * 0.4, c[c.length - 1], z * 0.32); } al(1); };
 
-  /* ----- 천공성주 ----- */
+  /* ----- 각성 철옹성 ----- */
   const chain = (x, y, x2, y2, c) => { const L = hypot(x2 - x, y2 - y), n = floor(L / 3.6), C = (x2 - x) / (L || 1), S = (y2 - y) / (L || 1); for (let i = 0; i <= n; i++) { const X = x + C * i * 3.6, Y = y + S * i * 3.6; if (i % 2) line(X - C * 1.8, Y - S * 1.8, X + C * 1.8, Y + S * 1.8, INK, 2), line(X - C * 1.6, Y - S * 1.6, X + C * 1.6, Y + S * 1.6, c[4], 0.8); else { disc(X, Y, 2.2, INK); disc(X, Y, 1.6, c[3]); disc(X, Y, 0.7, INK); } } };
   // 닻. (x, y)는 아래 끝, s 크기
   const anchor = (x, y, s, gone = 0) => { if (gone >= 1) return; al(1 - gone); const P = (u, v) => [x + u * s, y + v * s]; for (const [o, a, b] of [[1.6, INK, INK], [0, STEEL[3], STEEL[2]], [-1.4, STEEL[5], STEEL[4]]]) {
@@ -28,7 +28,7 @@ export default (B, K) => {
   // 구름으로 쌓은 벽 한 칸
   const bank = (x, y, w, h, o) => { if (h < 1 || o <= 0) return; al(o); const L = [[-0.62, 0.2, 0.5], [0.62, 0.2, 0.5], [0, 0.1, 0.62], [-0.4, 0.6, 0.46], [0.42, 0.62, 0.46]]; for (const [d, k] of [[1, CLOUD[0]], [0, CLOUD[2]], [-0.9, CLOUD[4]]]) { for (const [u, v, r] of L) disc(x + u * w - (d < 0 ? 0.8 : 0), y - v * h + (d < 0 ? -1 : 0), r * w + d, k, r * w * 0.8 + d); bar(x - w * 0.9 - d / 2, y - h * 0.92 - d, w * 1.8 + d, h * 0.62 + d, k); for (const u of [-0.66, 0, 0.66]) bar(x + u * w - 1.6 - d / 2, y - h * 1.16 - d, 3.2 + d, h * 0.3 + d, k); } for (let i = 0; i < 3; i++) bar(x - w * 0.8 + (i % 2) * 3, y - h * (0.82 - i * 0.2), w * (1.1 - i * 0.2), 0.5, CLOUD[1]); al(1); };
 
-  /* ----- 혈해패왕 ----- */
+  /* ----- 각성 수라 ----- */
   // 물 위로 솟은 지느러미. m 나아가는 쪽
   const fin = (x, y, h, m) => { for (const [o, k] of [[0.9, INK], [0, GORE[3]], [-0.9, GORE[4]]]) for (let j = 0; j <= h * 2; j++) { const t = j / h / 2, w = h * 0.5 * (1 - t) ** 0.8 + o, c = x - m * t * t * h * 0.55; if (w > 0) bar(c - w, y - j / 2 - (o > 0 ? o : 0), w * 2, 0.5, k); } line(x + m * h * 0.45, y, x - m * h * 0.5, y - h, GORE[6], 0.6); };
   // 상어. (x, y) 한가운데, a 나아가는 방향
@@ -36,14 +36,14 @@ export default (B, K) => {
     for (const [d, k] of [[1, INK], [0, GORE[3]]]) { line(...P(-17, 0), ...P(-24, -8), k, (3 + d * 2) * s); line(...P(-17, 0), ...P(-22, 6), k, (2.4 + d * 2) * s); line(...P(2, -4), ...P(-5, -13), k, (3.6 + d * 2) * s); line(...P(3, 3), ...P(-4, 11), k, (2.6 + d * 2) * s); for (let i = 0; i <= 30; i++) { const t = i / 30; disc(...P(-18 + t * 38, 0), W(t) * s + d, k); } }
     for (let i = 4; i <= 29; i++) { const t = i / 30; disc(...P(-18 + t * 38, W(t) * 0.45), W(t) * 0.5 * s, GORE[6]); disc(...P(-18 + t * 38, -W(t) * 0.55), W(t) * 0.3 * s, GORE[4]); } for (let i = 0; i < 4; i++) line(...P(4 + i * 1.8, -2), ...P(3.4 + i * 1.8, 2), GORE[1], 0.6); line(...P(18, 2), ...P(11, 4.5), INK, 1.6 * s); for (let i = 0; i < 4; i++) dot(...P(12 + i * 1.7, 3.3), '#fff', 2); disc(...P(13, -2), 0.9 * s, '#ffe04a'); al(1); };
 
-  /* ----- 무명사신 ----- */
+  /* ----- 각성 무영 ----- */
   // 큰 낫. (x, y)는 자루 가운데, a는 날이 있는 쪽의 방향, m 날이 휜 쪽
   const scythe = (x, y, a, s, m = 1, o = 1) => { if (o <= 0) return; al(o); const C = cos(a), S = sin(a), P = (u, v) => [x + (C * u - S * v * m) * s, y + (S * u + C * v * m) * s]; line(...P(-24, 0), ...P(24, 0), INK, 3.4 * s); line(...P(-24, 0), ...P(23, 0), GRIM[4], 1.8 * s); line(...P(-22, -0.4), ...P(22, -0.4), GRIM[5], 0.6);
     for (const [d, k] of [[1.1, INK], [0, PALE[2]], [-1.1, PALE[3]], [-2, PALE[5]]]) for (let i = 0; i <= 40; i++) { const t = i / 40, b = t * 1.9, w = 4.6 * (1 - t) ** 0.7 * min(1, 0.55 + t * 3) + d; if (w > 0) disc(...P(23 - 20 * (1 - cos(b)) * 0.75 - (d < 0 ? d * 0.7 : 0), 21 * sin(b) * 1.15 - 1), w * s, k); } disc(...P(23, 0), 2.6 * s, INK); disc(...P(23, 0), 1.6 * s, '#c8b8ff'); al(1); };
   // 두건을 쓴 그림자 하나
   const shade = (x, y, s, o, lean = 0) => { if (o <= 0) return; al(o); for (const [d, k] of [[1, PALE[2]], [0, GRIM[1]]]) { for (let i = -3; i <= 3; i++) { const L = 7 + rnd(i + 9) * 6; for (let j = 0; j <= 14; j++) { const t = j / 14; disc(x + lean * 9 + i * (0.9 + t * 0.9) - lean * t * (9 + L * 1.2), y - 15 + t * (L + 2), (2.3 * (1 - t) ** 0.7 + d * 0.8), k); } } disc(x + lean * 11, y - 18, 3.7 + d, k); disc(x + lean * 7, y - 20, 2.4 + d, k); line(x + lean * 12, y - 12, x + lean * 24, y - 15, k, 2 + d * 2); } line(x + lean * 24, y - 15, x + lean * 38, y - 17, PALE[5], 1.2); for (const u of [0.6, 2.6]) dot(x + lean * 11 + s * u - 0.5, y - 18.5, '#e8e0ff', 2); al(1); };
 
-  /* ----- 천랑사수 ----- */
+  /* ----- 각성 천랑 ----- */
   // 빛으로 된 늑대의 머리. (x, y) 코끝 조금 뒤, a 방향, open 벌린 입
   const wolfHead = (x, y, a, s, open = 0.3, o = 1, time = 0) => { if (o <= 0) return; al(o); const C = cos(a), S = sin(a), m = C < 0 ? -1 : 1, P = (u, v) => [x + (C * u - S * v * m) * s, y + (S * u + C * v * m) * s];
     for (const [d, k] of [[1.1, WOLF[0]], [0, WOLF[2]], [-0.9, WOLF[3]]]) { for (let j = 0; j < 7; j++) { const v = (j - 3) * 2.6, L = 15 + rnd(j + 2) * 10 + sin(time * 26 + j * 1.7) * 2.6; for (let i = 0; i <= 10; i++) { const t = i / 10; disc(...P(-5 - L * t, v * (1 + t * 0.5) + sin(time * 16 - t * 5 + j) * 1.6 * t), (3.4 * (1 - t) + d * 0.7) * s, k); } }
@@ -55,7 +55,7 @@ export default (B, K) => {
       T(-8, -10 + b, -1, -10.4 - b * 0.4, 2.7, 2.2); T(-1, -10.4 - b * 0.4, 6, -10.6, 2.2, 3.7); T(6, -11, 10, -14.4, 3.5, 2.9); T(-9, -11, -17, -13 - q * 2.4, 1.6, 2.2); T(-17, -13 - q * 2.4, -22, -12 - q * 3.6, 2.1, 0.3); T(3, -14, 7.5, -17, 1.2, 1.6); D(12, -15.4, 2.9, 2.6); T(13, -15, 18.4, -13.6, 1.7, 0.8); T(11.4, -17.4, 9.6, -21.4, 1.2, 0.2); T(13, -17.4, 12.2, -20.8, 1, 0.2); }
     line(...P(15, -13.2), ...P(18, -12.6), WOLF[0], 0.7); disc(...P(13.4, -16), 0.8 * s, '#ffe48a'); dot(...P(19, -14.4), WOLF[0], 2); al(1); };
 
-  /* ----- 세계수지기 ----- */
+  /* ----- 각성 정령왕 ----- */
   const leaf = (x, y, a, L, w, c, o = 1) => { if (L < 1 || o <= 0) return; al(o); const C = cos(a), S = sin(a), n = round(L * 1.6); for (const [d, k] of [[0.9, INK], [0, c[2]], [-1, c[3]]]) for (let i = 0; i <= n; i++) { const t = i / n, W = w * sin(Math.PI * min(1, t * 1.06)) ** 0.8 * (1 - t * 0.3) + d; if (W > 0) disc(x + C * t * L - S * t * (1 - t) * 6, y + S * t * L + C * t * (1 - t) * 6, W, k); } line(x, y, x + C * L * 0.95, y + S * L * 0.95, c[5], 0.7); al(1); };
   const roots = (e, n, r, grow, gone) => { if (gone >= 1) return; al(1 - gone); for (let i = 0; i < n; i++) { const a = (i + rnd(e.q + i) * 0.5) / n * TAU, m = 16; let px = e.x, py = e.y; for (let j = 1; j <= m * grow; j++) { const t = j / m, b = a + sin(t * 7 + i * 2) * 0.22, x = e.x + cos(b) * r * t, y = e.y + sin(b) * r * t / 2, w = 3.6 * (1 - t) + 0.8; line(px, py, x, y, INK, w + 1); line(px, py, x, y, BARK[3], w); line(px, py - w * 0.25, x, y - w * 0.25, BARK[5], w * 0.3); px = x; py = y; } if (grow >= 1) leaf(px, py, a - 0.6, 5, 1.6, LEAFY); } al(1); };
 
@@ -64,7 +64,7 @@ export default (B, K) => {
   const el = films('elem', B, elem(B, K, bulk(B, K)));   // 원소술사의 입체 그림
   const nt = films('night', B, nights(B, K, bulk(B, K)));   // 도적의 입체 그림
   const look = {
-    /* ----- 천공성주 ----- */
+    /* ----- 각성 철옹성 ----- */
     '하늘 닻': { d: 1.7, fall: 0.3, dive: 1, cast: 0.35, ready: e => gather(e, AIRY, 13, -16),
       mark: e => { circle(e, e.rx, AIRY, e.k * 1.5, 6, -1); for (let i = 0; i < 3; i++) { const k = (e.k * 1.4 + i / 3) % 1, R = e.rx * 1.7 * (1 - k); al(k); hoop(e.x, e.y, R, R / 2, 1, AIRY[4], 0, TAU, 2); } al(0.5 * e.k); disc(e.x, e.y, 15 * e.k, INK, 7 * e.k); al(1); },
       drop: e => { const y = e.y - (1 - e.k) ** 0.8 * 66; chain(e.x, y - 42, e.x, y - 150, STEEL); anchor(e.x, y, 1.05); for (let i = 0; i < 6; i++) bar(e.x + (i - 2.5) * 6, y - 44 - rnd(i) * 24, 0.5, 20, AIRY[3 + i % 3]); },
@@ -77,7 +77,7 @@ export default (B, K) => {
       dn: e => { const t = e.a, gone = seg(t, 1.6, 2.3); scorch(e, e.rx * 1.05, 0.6, SOOT, gone); flare(e, t / 0.26, AIRY, e.rx * 1.25); circle({ ...e, a: t * 0.6 + 0.3 }, e.rx, AIRY, 1, 8, 0.6, gone); al(1 - gone); rift(e, 12, e.rx * 1.05, seg(t, 0.04, 0.18), 1.2 - t / 1.7, AIRY, 3.6); al(1); wave(e, 'w', e.rx * 1.25, t / 0.55, HAZE, 0.5); ring(e, e.rx * 1.25, t / 0.32, AIRY, 3); ring(e, e.rx * 1.25, (t - 0.15) / 0.36, HAZE, 1.5); },
       up: e => { const t = e.a; pow(e.x, e.y - 4, 62, (t - 0.06) / 0.24, AIRY, e.q, 20, 0.45); sparks(e, 20, AIRY, 260, t - 0.06, 0.42, { up: 70 }); lifts(e, 14, e.rx * 0.9, 60, t - 0.3, 1.5, AIRY); }},
 
-    /* ----- 혈해패왕 ----- */
+    /* ----- 각성 수라 ----- */
     '피의 해일': { d: 1.5, fall: 0.3, cast: 0.3, ready: e => gather(e, REDS, 13, -14),
       mark: e => { pool(e, 'sea', e.rx * (0.3 + 0.7 * e.k), SEA, 0.8); ring(e, e.rx * 1.1, e.k, REDS, 1.5); },
       drop: e => { const s = e.s; for (let i = 0; i < 7; i++) { const x = e.x - s * (e.rx * 1.2 - i * 3), h = 20 * e.k * sin((i + 1) / 8 * 3.14); disc(x, e.y - h / 2, 5, GORE[1], h / 2 + 1); disc(x, e.y - h / 2, 4, GORE[3], h / 2); } },
@@ -91,7 +91,7 @@ export default (B, K) => {
       dn: e => { const t = e.a, gone = seg(t, 1.3, 1.95); pool(e, 'sea', e.rx * 1.1, SEA, 0.85, gone, 30); ring(e, e.rx * 1.3, (t - 0.2) / 0.34, REDS, 3); ring(e, e.rx * 1.3, (t - 0.32) / 0.34, REDS, 1.5); },
       up: e => { const t = e.a; pow(e.x, e.y - 24, 50, (t - 0.2) / 0.24, REDS, e.q, 18, 0.8); sparks(e, 16, REDS, 250, t - 0.2, 0.4, { up: 80 }); }},
 
-    /* ----- 무명사신 ----- */
+    /* ----- 각성 무영 ----- */
     '이름 지우기': { d: 1.1, dn: e => { const t = e.a, gone = seg(t, 0.65, 1.1); flare(e, t / 0.2, PALE, 34); al(1 - gone); for (let i = 0; i < 9; i++) { const x = e.x + (i - 4) * 6.4, y = e.y + sin(i * 1.3) * 2; for (const [a, b] of [[0, 0], [1, 2.6], [-1, 2.6], [0.4, 5]]) glyph(x + a, y - 2 + b, i * 3 + b + e.q, t > 0.12 + i * 0.03 ? PALE[2] : PALE[5]); } const k = seg(t, 0.1, 0.34); if (k > 0) { line(e.x - 31, e.y + 2, e.x - 31 + 62 * k, e.y - 1, INK, 2.6); line(e.x - 31, e.y + 2, e.x - 31 + 62 * k, e.y - 1, PALE[4], 1); } al(1); ring(e, 40, t / 0.3, PALE, 2); },
       up: e => { const t = e.a, s = e.s, y = e.y - 14, k = ease(seg(t, 0, 0.16)); streaks(e.x, y, s, 12, 54, 22, t / 0.3, PALE, e.q); for (let i = 3; i >= 0; i--) { const q = cl(k - i * 0.13), a = side(s, -2.5 + 3.3 * q); scythe(e.x + cos(a) * 8 - s * 4, y + sin(a) * 8, a, 1.12, s, (i ? 0.24 : 1) * (1 - seg(t, 0.2, 0.36))); } swing(e, 'cut', e.x - s * 3, y, 42, side(s, -2.3), side(s, 0.9), 13, NOIR, seg(t, 0.01, 0.15), seg(t, 0.14, 0.4), 0.78); pow(e.x, y + 2, 28, (t - 0.07) / 0.22, PALE, e.q, 11); for (let i = 0; i < 9; i++) { const q = seg(t, 0.1 + i * 0.02, 0.5 + i * 0.02); if (q > 0 && q < 1) { al(1 - q); glyph(e.x + (i - 4) * 5 + s * q * 16, e.y - 6 - q * (16 + rnd(i) * 20), i + e.q, PALE[5]); } } al(1); sparks(e, 12, PALE, 210, t - 0.05, 0.34); } },
     '천 겹 그림자': { d: 0.5, dn: e => { if (e.n % 3 === 0) ring(e, 30, e.a / 0.34, PALE, 1.5); pool({ ...e, q: e.q + e.n }, 'dark', 20, GRIM, 0.5, seg(e.a, 0.16, 0.5)); },
@@ -101,7 +101,7 @@ export default (B, K) => {
       dn: e => { const t = e.a; const gone = seg(t, 1.25, 1.9); pool(e, 'grave', e.rx * 1.05, GRIM, 0.85, gone); circle({ ...e, a: -t }, e.rx, PALE, 1, 7, 1.2, gone); ring(e, e.rx * 1.25, (t - 0.12) / 0.32, PALE, 2.5); },
       up: e => { const t = e.a; pow(e.x, e.y - 10, 42, (t - 0.1) / 0.25, PALE, e.q, 15, 0.6); embers(e, 16, PALE, e.rx, 60, t - 0.2, 1.4); }},
 
-    /* ----- 천랑사수 ----- */
+    /* ----- 각성 천랑 ----- */
     '천랑 화살': { d: 1, dn: e => { const t = e.a, gone = seg(t, 0.6, 1); flare(e, t / 0.2, WOLF, 32); ring(e, 40, t / 0.3, WOLF, 2); al(1 - gone); for (let i = 0; i < 5; i++) { const x = e.x + (i - 2) * 10 * e.s, y = e.y + (i % 2 ? 4 : -3); disc(x, y, 2.6, WOLF[2], 1.6); for (let j = -1; j <= 1; j++) disc(x + j * 2, y - 2.2 + abs(j) * 0.6, 0.9, WOLF[4], 0.7); } al(1); },
       up: e => { const t = e.a, s = e.s, o = 1 - seg(t, 0.2, 0.38), snap = seg(t, 0.04, 0.12); wolfHead(e.x + s * (6 + 12 * ease(seg(t, 0, 0.2))), e.y - 15, side(s, 0.05), 1.75, 1.15 - snap, o, t); pow(e.x, e.y - 12, 34, (t - 0.06) / 0.24, WOLF, e.q, 13); stab(e.x - s * 34, e.y - 14, side(s, 0), 62, 4, WOLF, seg(t, -0.02, 0.05), seg(t, 0.06, 0.26), e.q); sparks(e, 16, WOLF, 230, t - 0.05, 0.38); embers(e, 10, WOLF, 20, 28, t - 0.1, 0.9); } },
     '밤하늘 몰이': { d: 2.3, fall: 0.3, cast: 0.4, back: 0.6, ...nt('hunt'), ready: e => { gather(e, WOLF, 14, -18); wolfHead(e.x + e.s * 4, e.y - 40, side(e.s, -1), 0.9, 0.8 * e.k, seg(e.k, 0.1, 0.4) * 0.9, e.a); },
@@ -109,7 +109,7 @@ export default (B, K) => {
       dn: e => { const t = e.a; if (e.n || t > 2.2) return; night({ ...e, a: t }, e.rx * 1.04, seg(t, 1.6, 2.2)); ring(e, e.rx * 1.1, t / 0.34, WOLF, 1.5); },
       up: () => {}},
 
-    /* ----- 혼돈현자 ----- */
+    /* ----- 각성 대마도사 ----- */
     // 타오르던 불길이 그대로 얼어붙는다
     '푸른 불': { d: 1.6, dn: e => { const t = e.a, gone = seg(t, 1, 1.6); flare(e, t / 0.22, CHILL, e.rx * 1.2); frost(e, 'ice', e.rx * 1.05, CHILL, ease(seg(t, 0.05, 0.3)), gone); al(1 - gone); rift(e, 8, e.rx, seg(t, 0, 0.12), 1.2 - t, CHILL, 2.4); al(1); ring(e, e.rx * 1.2, t / 0.3, CHILL, 2.5); },
       up: e => { const t = e.a, L = []; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.4, r = e.rx * 0.62, x = e.x + cos(a) * r, y = e.y + sin(a) * r / 2; blaze(e, x, y, 8, 40 * ease(seg(t, 0, 0.1)), CHILL, 1.1 * (1 - seg(t, 0.14, 0.34)), t * 1.4, i); L.push([x, y, 30 + rnd(i) * 9, 3.4, cos(a) * 0.3 + sin(i * 9) * 0.2, 0.14 + i * 0.012], [x + 4, y + 1, 17, 2.4, 0.5, 0.17]); } blaze(e, e.x, e.y, 15, 62 * ease(seg(t, 0, 0.1)), CHILL, 1.15 * (1 - seg(t, 0.14, 0.34)), t * 1.4, 9); L.push([e.x, e.y + 1, 46, 5.4, 0.05, 0.15], [e.x - 7, e.y + 2, 30, 4, -0.35, 0.17], [e.x + 7, e.y + 2, 28, 4, 0.4, 0.18]); grove(e, L, CHILL, 0.4, 0.56); pow(e.x, e.y - 12, 36, t / 0.22, CHILL, e.q, 14); embers(e, 16, CHILL, e.rx * 0.9, 48, t, 1.4); for (let i = 0; i < 7; i++) { const q = seg(t, 0.5, 0.9 + rnd(i) * 0.5); if (q > 0 && q < 1) { al(1 - q); flake(e.x + (rnd(i * 3) - 0.5) * e.rx * 1.6, e.y - 30 + q * 26, 2.4, FROST, t * 2 + i); } } al(1); } },
@@ -122,7 +122,7 @@ export default (B, K) => {
       dn: e => { const t = e.a, gone = seg(t, 1.6, 2.3); whirl({ ...e, a: -t }, 'in', e.rx * 1.1, CHAOS, 5, t < 0.44 ? 2 : 0.5, 1.1 * (1 - gone), 5); circle({ ...e, a: -t }, e.rx, CHAOS, 1, 9, 1.4, gone); ring(e, e.rx * 1.35, (t - 0.44) / 0.34, DISK, 3); ring(e, e.rx * 1.35, (t - 0.54) / 0.36, CHAOS, 2); },
       up: e => { const t = e.a; const T = t - 0.44; pow(e.x, e.y - 40, 62, T / 0.26, DISK, e.q, 20, 0.8); sparks(e, 24, DISK, 290, T, 0.45, { up: 50 }); embers(e, 20, CHAOS, e.rx, 56, T, 1.6); }},
 
-    /* ----- 세계수지기 ----- */
+    /* ----- 각성 정령왕 ----- */
     '세계수의 씨앗': { d: 1.6, back: 0.6, ...wood('bloom'), dn: e => { const t = e.a, gone = seg(t, 0.95, 1.5); pool(e, 'moss', e.rx * ease(seg(t, 0, 0.3)), MOSS, 0.75, gone, 0); roots(e, 7, e.rx * 1.05, ease(seg(t, 0, 0.16)), gone); ring(e, e.rx * 1.2, t / 0.3, SEED, 2.5); },
       up: e => { const t = e.a; pow(e.x, e.y - 10, 26, t / 0.2, SEED, e.q, 12); sparks(e, 14, SEED, 200, t, 0.4, { up: 70 }); }},
     // 봄 꽃, 여름 해, 가을 잎바람, 겨울 얼음

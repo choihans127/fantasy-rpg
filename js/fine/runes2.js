@@ -25,7 +25,7 @@ export default (B, K) => {
     '그림자 손아귀': { d: 1.3, fall: 0.3,
       mark: e => pool(e, 'p', e.rx * 1.15 * e.k, VOID, 0.6),
       dn: e => { const t = e.a, gone = seg(t, 0.75, 1.3); pool(e, 'p', e.rx * (1.15 - 0.25 * ease(seg(t, 0, 0.3))), VOID, 0.9, gone, 18); ring(e, e.rx * 1.35, 1 - t / 0.3, VOID, 2); ring(e, e.rx, (t - 0.24) / 0.36, VOID, 1.5); } },
-    // ── 레인저 ──
+    // ── 사냥꾼 ──
     '까마귀 떼': { d: 0.75, fall: 0.3,
       mark: first(e => circle(e, e.rx, CROW, e.k * 1.4, 7, 1.2)),
       dn: e => { const t = e.a; if (!e.n) pool(e, 'shade', e.rx * 0.95, CROW, 0.35, seg(t, 0.35, 0.75)); ring(e, e.rx * 1.08, t / 0.34, CROW, 1.5); } },
@@ -83,14 +83,14 @@ export default (B, K) => {
     '먹구름 도포': { d: 1.6,
       dn: e => { const t = e.a, gone = seg(t, 1, 1.6), k = ease(seg(t, 0, 0.22)); pool(e, 'p', 30 * k, INKS, 0.7, gone, 9); fog(e, 'back', e.x, e.y - 22, 29 * k, 21 * k, INKPOOL, 0.95 * (1 - gone), 22); for (const d of [0, 0.2]) ring(e, 42, (t - d) / 0.42, INKS, 2); },
       up: e => { const t = e.a, o = 1 - seg(t, 0.36, 0.58); coil(e, 20, 36, 1.8, 7, INKS, seg(t, 0, 0.24), seg(t, 0.26, 0.56), e.q); if (o > 0) { for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + t * 4, x = e.x + cos(a) * 24, y = e.y - 8 - (i % 3) * 8 + sin(a) * 9, r = 5.2 + rnd(i) * 2; if (sin(a) < -0.35) continue; al(o); disc(x, y, r + 0.9, INKS[0], r * 0.75 + 0.9); disc(x, y, r, INKS[3], r * 0.75); disc(x - 1, y - 1.2, r * 0.7, INKS[5], r * 0.45); hoop(x, y, r * 0.5, r * 0.36, 1, INKS[1], t * 6 + i, t * 6 + i + 4.2); al(1); } } drops(e, 14, [INKS], 70, 95, t, 0.9, 1.6, 8); embers(e, 12, INKS, 26, 40, t, 1.5); } },
-    // ── 전투 악사 ──
+    // ── 군악사 ──
     '하늘을 울리는 징': { d: 1.5, fall: 0.3,
       mark: e => circle(e, e.rx, BRONZE, e.k * 1.4, 8, 0.8),
       dn: e => { const t = e.a, gone = seg(t, 1, 1.5); flare(e, t / 0.26, BRONZE); circle(e, e.rx, BRONZE, 1, 8, 0.8, gone); for (const d of [0, 0.1, 0.2, 0.3, 0.42, 0.54]) sound(e, e.rx * 1.18, (t - d) / 0.46, BRONZE, 2, 20); wave(e, 'w', e.rx * 1.1, t / 0.5, BRONZE, 0.35); } },
     '횃불 행진': { d: 1.7,
       dn: e => { const t = e.a, gone = seg(t, 1.1, 1.7); scorch(e, 30, 0.35, SOOT, gone); circle(e, 31, LAVA, seg(t, 0, 0.2) * 1.3, 6, 1.5, gone); aura(e, 'a', 17, 50, LAVA, 0.6 * seg(t, 0, 0.1) * (1 - seg(t, 0.9, 1.6))); for (const d of [0, 0.2, 0.4]) ring(e, 42, (t - d) / 0.4, LAVA, 2); torches(e, false); },
       up: e => { const t = e.a; torches(e, true); embers(e, 24, LAVA, 28, 58, t, 1.65); for (let i = 0; i < 4; i++) { const k = seg(t, i * 0.08, 0.75 + i * 0.1); if (k > 0 && k < 1) { al(min(1, (1 - k) * 2)); note(e.x + (i - 1.5) * 12 + sin(t * 6 + i) * 2, e.y - 22 - 32 * ease(k), 1.8, i % 2 ? HOLY : LAVA.slice(2), i % 2 === 0); } } al(1); } },
-    // ── 치유 악사 ──
+    // ── 현악사 ──
     '달맞이꽃 노래': { d: 0.95, fall: 0.3,
       mark: first(e => circle(e, e.rx, MOONLIT, e.k * 1.4, 8, 0.8)),
       dn: e => { const t = e.a; if (!e.n) night(e, e.rx * 1.05 * ease(seg(t, 0, 0.2)), seg(t, 0.55, 0.95)); sound(e, e.rx * 1.08, t / 0.44, MOONLIT, 1.5, 10); } },

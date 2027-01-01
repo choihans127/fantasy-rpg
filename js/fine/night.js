@@ -1,4 +1,4 @@
-// 도적의 큰 기술의 입체 그림. 암살자: 달을 삼킨 칼, 그림자 장례, 마지막 숨, 멎은 시계, 개기일식. 레인저: 폭풍의 눈, 하늘을 덮는 화살, 밤하늘 몰이, 은하 화살비, 하늘 사냥꾼. 형식은 woods.js와 같다
+// 도적의 큰 기술의 입체 그림. 암살자: 달을 삼킨 칼, 그림자 장례, 마지막 숨, 멎은 시계, 개기일식. 사냥꾼: 폭풍의 눈, 하늘을 덮는 화살, 밤하늘 몰이, 은하 화살비, 하늘 사냥꾼. 형식은 woods.js와 같다
 export default (B, K, { solid, limb, pick, orb, lathe, sword, puff, shards, body, settle, tongue, bolt, disk, plate, flash, ray, starlet, arrow, crescent }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, seg, nz } = K, PI = Math.PI;
   // 1 외곽선, 2~7 보라, 8~13 금, 14~19 강철, 20~25 밤하늘, 26~31 바람, 32~34 뼈, 35~37 비석, 38~40 분홍, 41 검정, 42~44 나무
