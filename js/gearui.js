@@ -1,13 +1,13 @@
 // 장비 탭과 드롭 알림
 import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, enhance, enhCost, canEnhance } from './game.js';
-import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, PARTS, partOf, partJobs, RAID, modText } from './data.js';
+import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, PARTS, partOf, partJobs, RAID, RAID_FORMS, raidForm, modText } from './data.js';
 import { portraitOf, lookKey } from './sprites.js';
 import { fitCards, fitsKey } from './fitui.js';
 import { power, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
 import { ask } from './ask.js';
 import { save } from './save.js';
 import { gearIcon } from './icons.js';
-import { raid, raise, canRaise, melt, meltOf, swapsOf, swapSet } from './raid.js';
+import { raid, fragOf, raise, canRaise, melt, meltOf, swapsOf, swapSet } from './raid.js';
 import { toast } from './ui.js';
 import { powBox, powWin, powTag } from './powui.js';
 import { morph } from './morph.js';
@@ -45,7 +45,7 @@ function sell(it) {
   ask('장비를 팔까요?', `${GRADES[it.g].name} ${it.name}\n${num(sellPrice(it))} G를 받습니다. 되돌릴 수 없습니다.`, '팔기', () => sellItem(it), true);
 }
 function meltAsk(it) {   // 세트 장비를 레이드 조각으로
-  ask('세트 장비를 분해할까요?', `${GRADES[it.g].name} ${it.name}\n레이드 조각 ${meltOf(it)}개를 받습니다. 되돌릴 수 없습니다.`, '분해', () => { const n = melt(it); if (n) toast(`레이드 조각 ${n}개를 받았습니다\n모은 조각 ${raid.frag}개`, 1.8); gearPane(); }, true);
+  ask('세트 장비를 분해할까요?', `${GRADES[it.g].name} ${it.name}\n${raidForm(it.lv).piece} ${meltOf(it)}개를 받습니다. 되돌릴 수 없습니다.`, '분해', () => { const n = melt(it); if (n) toast(`${raidForm(it.lv).piece} ${n}개를 받았습니다\n모은 조각 ${fragOf(it.lv)}개`, 1.8); gearPane(); }, true);
 }
 let sel = 'weapon', all = true;   // 고른 장비 칸, 가방을 모두 볼지 고른 칸의 부위만 볼지
 function card(it, cmp = '') {
@@ -105,7 +105,7 @@ function drawWin() {
     cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox(), ...(sel === 'weapon' ? [powBox(openPow)] : [])));
     if (now?.set && now.g === SET_GRADE) {
       const c = RAID.up(now.slot);
-      foot.append(btn(`Mythic으로 올리기 (조각 ${raid.frag}/${c})`, canRaise(now) ? () => ask('Mythic으로 올릴까요?', `${now.name}\n레이드 조각 ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { raise(now); gearPane(); }) : null));
+      foot.append(btn(`Mythic으로 올리기 (${now.lv < RAID_FORMS[1].at ? '조각' : raidForm(now.lv).piece} ${fragOf(now.lv)}/${c})`, canRaise(now) ? () => ask('Mythic으로 올릴까요?', `${now.name}\n${raidForm(now.lv).piece} ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { raise(now); gearPane(); }) : null));
     }
     foot.append(...swapBtn(now), btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
   }
