@@ -705,6 +705,11 @@ export const monStat = (lv, at = lv) => ({
 // 다음 레벨까지 필요한 경험치. LV_FAST까지는 자동 사냥으로 30분 안쪽, 그 뒤로 점차 느려진다. LV_SLOW부터는 더 가파르게 늘지 않는다(걸리는 시간은 tools/pace.cjs로 잰다)
 export const LV_FAST = 50, LV_SLOW = 120;
 export const expNeed = (lv) => Math.round(19 * Math.pow(lv, 1.3) * Math.pow(Math.max(1, Math.min(lv, LV_SLOW) / LV_FAST), 5.4) * Math.max(1, lv / LV_SLOW));
+// 꺼 둔 동안의 보상: 켜 놓고 사냥터에서 자동 사냥할 때 실제로 벌던 경험치와 골드의 share만큼을 max초까지 준다(쉬는 캐릭터도 같다)
+// 버는 속도는 최근 span~span/2초의 사냥으로 잰다(js/game.js의 earn). 잰 시간이 trust초가 안 되면 guess(단계)로 어림한다: 1초에 그 단계 몬스터 몇 마리 몫의 경험치와 골드를 버는지(강해질수록 빨리 잡고 보스 몫이 있어 는다)
+// 사냥 속도가 달라질 것을 고치면 node tools/away.mjs로 켜 놓은 것과 견준다
+export const AWAY = { share: 0.5, min: 60, max: 8 * 3600, span: 600, trust: 120, guess: (lv) => ({ exp: 0.7 + 0.01 * lv, gold: 0.8 + 0.0115 * lv }) };
+export const newHaul = () => ({ t: 0, exp: 0, gold: 0 });   // 최근에 사냥한 시간(초)과 그동안 번 것
 // 레벨 차이: 몬스터가 나보다 free레벨 넘게 높으면 1레벨마다 내가 주는 피해는 give씩 줄고(최소 min) 받는 피해는 take씩 는다. 단계만 앞서 나가는 것을 막는다
 export const LV_GAP = { free: 2, give: 0.04, take: 0.02, min: 0.2 };
 // 사냥터 몬스터에게 맞는 피해의 배율. from레벨까지는 1배이고 to레벨부터 max배다. 장비가 갖춰질수록 너무 안 아파지는 것을 메운다. 탑, 던전, 레이드는 자기 배율(atk)로 맞추니 쓰지 않는다
@@ -1346,7 +1351,7 @@ export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니�
 // at: 종류마다 단계가 오르는 처치 수. 셋째부터 던전과 시공의 틈의 몬스터, 보스, 레이드 보스 / gain: 자리마다 한 단계에 오르는 능력 [수치 이름, 더하는 방식, 값, 이름]
 // 모두 채우면 공격력 16%, 체력 17.5%, 방어력과 치명타 피해 12%, 골드 12%, 경험치 5.5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
 // 걸리는 시간: 이미 센 캐릭터가 한 지역에서 자동 사냥하면 몬스터 셋을 끝까지 채우는 데 1시간쯤, 보스는 20분쯤
-// away: 자리를 비운 동안 6초에 한 마리씩 잡은 것 중 도감에 세는 비율(골드와 경험치도 절반만 받는다). seed: 도감이 생기기 전에 지나온 지역마다 몬스터 종류별로 쳐 주는 처치 수(보스는 1)
+// away: 자리를 비운 동안 6초에 한 마리씩 잡은 것으로 치고 그중 도감에 세는 비율(경험치와 골드는 AWAY). seed: 도감이 생기기 전에 지나온 지역마다 몬스터 종류별로 쳐 주는 처치 수(보스는 1)
 export const CODEX = {
   away: 0.5, seed: 10,
   at: { mon: [10, 50, 200, 800, 2500], boss: [1, 5, 20, 60, 150], dmon: [10, 30, 80, 160, 300], dboss: [1, 3, 8, 16, 30], raid: [1, 2, 3, 4, 5] },
