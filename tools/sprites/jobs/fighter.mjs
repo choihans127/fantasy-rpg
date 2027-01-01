@@ -32,7 +32,7 @@ const knuckles = (big) => (X, n, dz) => {
     if (big && n) for (const x of [-1, 0, 1]) cone(F([x * r * .5, r * .8, .2]), F([x * r * .62, r * .8 + 2 + n * .22, .2]), 1, .15, n > 5 ? 'glow' : 'blade');
     if (n >= 3) for (const s of S2) cone(F([s * r * .8, -2, 0]), F([s * (r + (big ? 2.6 : 1.7) + (n > 5 ? .8 : 0)), n > 5 ? 1.4 : -.4, -.5]), 1.1, .2, n > 5 ? 'gold' : 'blade');
     if (n >= 6) cone(F([0, -3, -r * .7]), F([0, -6.4, -r * 1.3]), 1.2, .2, 'gold');
-    if (n === 7) for (const s of S2) cone(F([s * r * .7, -3, 0]), F([s * (r + 1.8), -5.6, 0]), 1, .2, 'glow');
+    if (n >= 7) for (const s of S2) cone(F([s * r * .7, -3, 0]), F([s * (r + 1.8), -5.6, 0]), 1, .2, 'glow');
     glint(X, F([0, 2, 0]), n, dz, 4.5); if (k > 0) X.tip = F([0, r + 2, 0]);
   }
 };

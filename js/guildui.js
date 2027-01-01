@@ -1,6 +1,6 @@
 // "성장" 탭의 연구소와 페어리. 규칙은 game.js의 research와 js/fairy.js, 수치는 data.js의 LAB·FAIRY·FAIRIES
 import { G, say, research } from './game.js';
-import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, REGIONS, REGION_EL, fairyName, fairyMul, bigAt, bothWord } from './data.js';
+import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, STONES, REGIONS, REGION_EL, fairyName, fairyMul, bigAt, bothWord } from './data.js';
 import { labLv, labCost } from './guild.js';
 import { fairyOpen, fairyOf, maxLv, callFairy, takeFairy, lvCost, raiseLv, gradeNeed, raiseGrade } from './fairy.js';
 import { gemHave, mergeGems } from './dungeon.js';
@@ -65,7 +65,7 @@ export function fairyPane(box) {
     }
   }
   main.append(big, info, acts, node('p', 'fSkill', `<b style="--c:${ELEMENTS[pick].col}">${FAIRIES[pick].big.name}</b> <small>${FAIRY.big.cd}초마다 저절로 씀</small><br>${say(bigText(pick, g, lv))}`));
-  const all = node('div', 'fRow fAll'); GRADES.forEach((R, i) => { const d = node('div', 'fPick' + (f && i === g ? ' me' : ''), `<canvas></canvas><span style="--c:${R.col}">${R.name}</span><small>${fairyName(pick, i)}</small>`); d.style.setProperty('--g', R.col); face(d.firstChild, pick, i, !f || i > g); all.append(d); });
+  const all = node('div', 'fRow fAll'); STONES.forEach((R, i) => { const d = node('div', 'fPick' + (f && i === g ? ' me' : ''), `<canvas></canvas><span style="--c:${R.col}">${R.name}</span><small>${fairyName(pick, i)}</small>`); d.style.setProperty('--g', R.col); face(d.firstChild, pick, i, !f || i > g); all.append(d); });
   box.replaceChildren(node('h3', '', '페어리<i class="uGold"></i>'), row, main, node('h3', '', `${ELEMENTS[pick].name} 페어리의 성장`), all,
     node('p', 'tNote', `페어리는 한 번에 하나만 데리고 다닙니다. 레벨은 골드로, 등급은 같은 속성의 속성석과 골드로 올립니다. 등급이 오를 때마다 레벨 한도가 ${FAIRY.perG}씩 늘어납니다. 속성석은 도전 탭의 요일 던전에서 나오고, 속성 힘을 올릴 때도 씁니다. 높은 등급의 속성석은 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`)); purse(box);
 }
