@@ -7,6 +7,7 @@ import stones from './stones.js';
 import stones2 from './stones2.js';
 import stones3 from './stones3.js';
 import stones4 from './stones4.js';
+import stones5 from './stones5.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, hypot, round, floor, min, max, TAU, INK, rnd, al, ease, dot, disc, hoop, line, star, seg, LAVA, VIOLET, HOLY, STONE, DIRT, INKS, STAR, MOON, LILAC, SOOT, INKPOOL, MOONS, FIST, STEEL, FROST, BOLTS, TOXIC, LIFE, SOUL, WATER, nz, field, bar, flare, scorch, rift, rise, rubble, sparks, dust, embers, blaze, glyph, circle, gather, ring, wave, pool, whirl, frost, flake, plus, beam, fire, fog, swing, stab, pow, air, grove, around, thunder, shield, petal, drift, drops, crown, aura, lifts, coil, moon, slash, staff, sound, enso, night, note } = K;
   const AMBERS = ['#4a2010', '#8a4414', '#c87a1c', '#f0a83a', '#ffd470', '#fff2c0', '#ffffff'], DAWN = ['#3a1424', '#7a2038', '#c83a50', '#ff6a78', '#ffb0a8', '#ffeae0', '#ffffff'], VOID = ['#0c0618', '#1e0f38', '#3a1c70', '#6436b8', '#9a68f0', '#d4b4ff', '#ffffff'], PAPER = ['#5a3a20', '#a87c48', '#d4b47c', '#ecd8a8', '#fbf0d0', '#ffffff'], SEAL = ['#4a0c10', '#8c1a1c', '#d03428', '#f4624a', '#ffa88c', '#fff0e4'], TEAL = ['#0c2c30', '#145458', '#22908a', '#4cd0bc', '#98f4dc', '#e8fff8', '#ffffff'], MIST = ['#1c3a20', '#2c5a28', '#437c30', '#629c3c', '#8abc50', '#b4d870'], BREEZE = ['#5a6070', '#8c98a8', '#bcc8d4', '#e4ecf2', '#ffffff'], PEARL = ['#3a4460', '#5a6888', '#8c98b4', '#bcc8dc', '#e4ecf6', '#ffffff'], TUNE = ['#1c2c6c', '#3454b0', '#5c88ec', '#94bcff', '#d0e4ff', '#ffffff'], GLASS = ['#5a1c50', '#a03c8c', '#e468c4', '#ffa4e4', '#ffd8f4', '#ffffff'];
@@ -146,5 +147,8 @@ export default (B, K) => {
       S(false); if (back) sign(); up(e); S(true); if (!back) sign(); if (e.n) return;
       sparks(e, 16, HOLY, R * 4.6, t, 0.42, { up: 50 }); embers(e, 16, c, R, 44, t - 0.05, L.d * 0.9); };
   }
+  // 특성과 맞물리는 순간(stones5.js). 이름은 game.js의 bondLook. 앞에 튀는 불똥만 평면으로 얹는다
+  const bonds = stones5(B, K, big), roll5 = films('stones5', B, bonds), BOND = { 'warrior:0': ['knight', '#ffd27a'], 'warrior:1': ['berserk', '#ff4a3a'], 'thief:0': ['assassin', '#a07aff'], 'thief:1': ['ranger', '#d6f08a'], 'mage:0': ['element', '#e8a0ff'], 'mage:1': ['spirit', '#8affd8'], 'cleric:0': ['priest', '#e4ecff'], 'cleric:1': ['paladin', '#fff2a8'], 'fighter:0': ['fist', '#ffb060'], 'fighter:1': ['chi', '#8ad4ff'], 'painter:0': ['paint', '#ff8ac0'], 'painter:1': ['ink', '#8a84b8'], 'bard:0': ['march', '#ffc05a'], 'bard:1': ['moon', '#fff0a8'] };
+  for (const k in BOND) { const [id, c] = BOND[k], C = B.tone(c); look[`호응 ${k}`] = { ...roll5(id), d: 0.8, back: 0.6, up: (e) => embers(e, 8, C, e.rx * 0.8, 40, e.a - 0.2, 0.55) }; }
   return { look };
 };

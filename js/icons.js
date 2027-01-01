@@ -3,6 +3,7 @@
 import { JOBS } from './jobs/index.js';
 import { HIGH } from './high/index.js';
 import { RUNES } from './runes.js';
+import { RUNE_GLYPHS } from './runeicons.js';
 const S = 24, OUT = '#14101c';
 const made = {}, given = {};
 export function registerIcon(name, img) { given[name] = img; }
@@ -176,6 +177,7 @@ const ICONS = {
 };
 for (const J of JOBS) { Object.assign(ICONS, J.icons); Object.assign(G, J.glyphs); }   // 나중에 더한 직업(js/jobs/)
 for (const H of HIGH) { Object.assign(ICONS, H.icons); Object.assign(G, H.glyphs); }   // 5차부터의 전직(js/high/)
+Object.assign(G, RUNE_GLYPHS);
 for (const R of Object.values(RUNES).flatMap(R => R.of)) ICONS[R.name] = R.icon;   // 각인석
 export const hasIcon = (name) => !!(given[name] || ICONS[name]);
 function build(name) { return render(ICONS[name] || ['#3b3350', ['star']]); }
