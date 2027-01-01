@@ -107,8 +107,8 @@ export function might(o = {}) {
   const proc = fxOf((o.gear && (o.place || placeFor(G.eq, o.gear)) === 'weapon' ? o.gear : G.eq.weapon)).reduce((a, [id, v]) => a + (EFFECTS[id].proc ? v * EFFECTS[id].score : 0), 0);
   const weak = (Object.values(G.elem).reduce((a, b) => a + b, 0) * ELEM.up + (F ? FAIRY.weak[F[0]] : 0)) / n, ranks = [...Object.entries(G.sk), ...wornSkills(G).map(s => [s.id, s.rank])], active = ranks.reduce((a, [id, lv]) => a + (id[1] === 'a' ? lv : skillMap[id]?.rune ? lv + MIGHT.rune : 0), 0);
   const pow = (guard) => G.eq.weapon || o.gear ? G.pow.on.reduce((a, p) => a + (p && !!POWERS[p[0]].guard === guard ? POW.worth[p[1]] : 0), 1) : 1;   // 권능석
-  const T = trait()?.worth || {};
-  const out = (T.out || 1) * pow(false) * (s.atk + s.def * byDefOf(G.cls, G.job) * MIGHT.byDef) * critMean(s.crit, s.cdmg) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * fairyRate(F[0]) : 0) + (paintOf(G.cls, G.job)?.mul || 0) * (1 + s.paint) * MIGHT.paint) * (1 + weak) * more(MIGHT.out) * (1 + s[s.range > NEAR ? 'far' : 'near'] * 0.8) * (s.mp * s.mpr) ** MIGHT.mana;
+  const T = trait()?.worth || {}, D = byDefOf(G.cls, G.job);
+  const out = (T.out || 1) * pow(false) * (D ? s.atk * (1 - MIGHT.byDef) + s.def * D * MIGHT.byDef : s.atk) * critMean(s.crit, s.cdmg) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * fairyRate(F[0]) : 0) + (paintOf(G.cls, G.job)?.mul || 0) * (1 + s.paint) * MIGHT.paint) * (1 + weak) * more(MIGHT.out) * (1 + s[s.range > NEAR ? 'far' : 'near'] * 0.8) * (s.mp * s.mpr) ** MIGHT.mana;
   const wall = ranks.reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f?.soak ? s.mp * f.soak * MIGHT.soak / MIGHT.shield : f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
   const live = (T.live || 1) * pow(true) * (s.hp + wall) * (1 + s.def / ((30 + G.lv * 2) * swell(G.lv))) / (1 - (trait()?.block || 0) * (trait()?.cut || 0)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
@@ -598,8 +598,8 @@ function settle(f, n, t) {
 }
 export const BOND_R = 1.3, bondLook = () => `호응 ${G.cls}:${G.job === 1 ? 1 : 0}`;   // 특성과 맞물릴 때 몸(적에게 남는 힘이면 적)에 서는 그림(js/fine/stones5.js)
 const MIX = ['fire', 'ice', 'bolt'];
-// 피해의 바탕: 공격력. 기사와 성기사의 스킬(스킬이 남긴 지속 피해 sk 포함)에는 방어력의 일부(byDef)를 더한다
-const force = (o) => stat('atk') + (o.skill || o.sk ? stat('def') * byDefOf(G.cls, G.job) : 0);
+// 피해의 바탕: 공격력. 기사와 성기사의 스킬(스킬이 남긴 지속 피해 sk 포함)은 공격력 대신 방어력 × byDef
+const force = (o) => { const k = o.skill || o.sk ? byDefOf(G.cls, G.job) : 0; return k ? stat('def') * k : stat('atk'); };
 export function hurt(m, mul, o = {}) {
   if (m.hp <= 0 || !G.mons.includes(m)) return;   // 이미 쓰러졌거나 지난 단계의 몬스터
   const h = G.hero, odds = o.tick ? 0 : stat('crit') + (o.crit || 0), crit = Math.random() < odds, over = crit && Math.random() < overCrit(odds);   // over: 강화치명타
