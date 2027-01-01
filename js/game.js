@@ -43,6 +43,8 @@ function as(p, fn) { if (!p || !G.party || p === cur) return fn(); const was = c
 export const each = (fn) => { if (!G.party) return fn(); for (const p of G.party) if (!p.hero.dead) as(p, fn); };
 const heroes = () => G.party ? G.party.map(p => p.hero).filter(h => !h.dead) : G.hero.dead ? [] : [G.hero];
 export const team = () => G.party ? G.party.map(p => p === cur ? G : p) : [G];   // 그리기용. 파티원 모두를 G와 같은 모양으로
+// 공격 동작(보이는 것만. 피해와 공격 간격에는 쓰지 않는다). 때릴 때마다 세 동작을 차례로 잇는다. move: 몇 번째 동작인지, swing: 남은 시간, long: 동작의 길이, gap: 공격 간격
+export const act = (o, gap, t = 0.34) => { o.move = ((o.move ?? -1) + 1) % 3; o.gap = gap; o.swing = o.long = Math.min(t, gap * 0.7); };
 const freshHero = () => ({ x: 0, y: 0, flip: false, back: false, hp: 1, mp: 1, acd: 0, swing: 0, moving: false, dead: 0, mods: [], buffs: [], pathT: 0, step: null, shield: 0, shieldT: 0, sip: 0, gift: 0, giftT: 0, giftAt: 0, aim: null, stealth: 0, hits: 0, hitsT: 0, rock: 0, rockT: 0, reviveT: 0, ward: 0, wardT: 0, powT: {}, dmg: 0, help: 0 });   // ward, wardT: 권능석 가호가 막아 줄 피해와 남은 시간, powT: 권능석마다 다시 터질 수 있는 시각, reviveT: 불씨 각인이 다시 살아날 때까지 남은 시간, rock: 페어리의 바위 갑옷이 줄이는 피해, rockT: 남은 시간, hits: 쌓인 연타(격투가), hitsT: 사라지기까지 남은 시간, dmg: 레이드에서 준 피해의 합, help: 내 강화와 약점 덕분에 동료가 더 준 피해의 합
 // list: 칸마다의 저장 내용(칸 번호 순서). home: 지금 플레이하는 캐릭터의 순서. 이 캐릭터만 G에서 그대로 가져온다
 function gather(list, home) {
@@ -183,7 +185,7 @@ export function putSkill(id, i) {
 export function chooseJob(j) {   // j: 2차에서 고른 갈래. 다른 차수에서는 쓰지 않는다
   const fork = G.tier + 1 === FORK; if (!canJob() || (fork && !CLASSES[G.cls].jobs[j])) return false;
   keepPools(() => { if (fork) G.job = j; G.tier++; G.sp += SP_JOB; applySkills(); for (const it of [G.eq.weapon, G.eq.off, ...G.inv]) toJob(it, G.cls, G.job); applyGear(); });
-  const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp'); h.swing = 0.25;
+  const h = G.hero; h.hp = stat('hp'); h.mp = stat('mp'); h.swing = h.long = 0.25;
   show('job', h, { r: 3, col: jobInfo().fx }); emit('job', { name: jobInfo().name }); return true;
 }
 /* ----- 각인석 -----
@@ -544,14 +546,14 @@ function bring(name, n, o) {
 // 정령을 부른다. 차수가 오르면 모습이 자란다(3차 상급, 4차 정령왕). 정령이 있는 동안 오르는 능력치는 같은 이름의 강화로 붙어 동료에게도 간다
 function spirit(name, f, t, mul, p = G.hero) {
   const S = SPIRITS[f.spirit], h = G.hero, own = f.type === 'summon', give = {};
-  bring(name, 1, { el: f.spirit, pet: `spirit-${f.spirit}${G.tier > 3 ? '-2' : G.tier > 2 ? '-1' : ''}`, far: S.far || SPIRITS.far, fly: S.fly, x: p.x + (own ? S.at[0] : 0), y: p.y + (own ? S.at[1] : 0), t, mul, slow: own ? f.slow : 0, tend: f.tend, wall: f.wall, careT: 1 });
+  bring(name, 1, { el: f.spirit, pet: `spirit-${f.spirit}${G.tier > 3 ? '-2' : G.tier > 2 ? '-1' : ''}`, far: S.far || SPIRITS.far, fly: S.fly, x: p.x + (own ? S.at[0] : 0), y: p.y + (own ? S.at[1] : 0), t, mul, slow: own ? f.slow : 0, tend: f.tend, wall: f.wall, careT: 1, rest: 1 });
   for (const k in BUFF_KEYS) if (f[k] && (own || k !== 'crit' && k !== 'ls')) give[k] = f[k];   // 공격 스킬의 치명타와 흡혈은 그 한 번의 것
   if (Object.keys(give).length) { addBuff(name, t, give); const n = share(); for (const k in give) give[k] *= n; help(() => addBuff(name, t, give, h)); }
 }
 // 정령이 곁에서 하는 일: 물은 체력을 채우고 땅은 보호막을 두른다
 function care(p, dt) {
   const h = G.hero; if (!(p.tend || p.wall) || h.dead || (p.careT -= dt) > 0) return; p.careT = p.tend ? SPIRITS.tend : SPIRITS.wall;
-  if (p.tend && (G.party || h.hp < stat('hp'))) { mend(p.tend); p.swing = 0.18; }
+  if (p.tend && (G.party || h.hp < stat('hp'))) { mend(p.tend); act(p, 1, 0.36); }
   if (p.wall) { const v = stat('hp') * p.wall; if (h.ward < v) h.ward = v; h.wardT = SPIRITS.wall + 1; }
 }
 // 무기 특수 효과 발동. 피해 계산이 끝난 뒤에 터지도록 조금 늦춰 예약한다(단계가 바뀌면 사라진다).
@@ -733,7 +735,7 @@ export function cast(id) {
   const rest = (G.combo || []).filter(c => c !== was && c.id !== id), nx = nextLink(id); if (nx) { rest.push({ id, t: LINK_T, n }); G.gcd = Math.max(G.gcd, 0.6); }   // 다음 것이 바로 겹쳐 나가지 않게 조금 띄운다
   G.combo = rest.length ? rest : null;
   const echo = !isBuff(s) && Math.random() < stat('echo'); if (echo) { show('메아리', h, { r: 1.3, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: '메아리', col: '#9ae4ff', a: 0, d: 0.8 }); }
-  G.cd[id] = echo ? 0 : s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); h.swing = 0.25; if (castOf(s.name)) show(s.name, h, { col, cast: true, d: castOf(s.name), follow: true }); tally('skill'); emit('cast', { name: s.name }); return true;
+  G.cd[id] = echo ? 0 : s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); act(h, stat('aspd') + 0.2); if (castOf(s.name)) show(s.name, h, { col, cast: true, d: castOf(s.name), follow: true }); tally('skill'); emit('cast', { name: s.name }); return true;
 }
 
 // 방금 cast가 실패한 이유
@@ -754,14 +756,31 @@ function move(e, dx, dy, sp, dt) {
   if (Math.abs(dx - dy) > 0.05 * l) e.flip = dx - dy < 0; e.back = dx + dy < -0.05 * l;
   return ok;
 }
+// 정령이 주인공 곁을 스스로 돌아다니는 것. 주인공이 걸어도 제자리 일을 하다가, 멀어지면 달려와 따라잡고 다시 제멋대로 다닌다
+function roam(p, S, dt) {
+  const h = G.hero, gap = dist(p, h), foe = G.mons.some(m => dist(m, h) < SPIRITS.far + 0.5), lost = foe && !G.mons.some(m => dist(m, p) < SPIRITS.far);   // lost: 싸움이 벌어졌는데 너무 멀리 있다
+  if (gap > S.leash || lost) p.late = true; else if (p.late && gap < SPIRITS.near) { p.late = false; p.spot = null; p.rest = 0; }
+  if (p.late) return move(p, h.x + S.at[0] * 0.5 - p.x, h.y + S.at[1] * 0.5 - p.y, Math.max(3.6, pace() * 1.1) + Math.max(0, gap - S.leash) * 1.5, dt);
+  if (p.swing > 0) return false;   // 공격하는 동안에는 미끄러지지 않는다
+  if (!p.spot) {
+    if ((p.rest -= dt) > 0) return false; let best = -1;
+    for (let i = 0; i < 4; i++) {   // 몇 곳을 골라 다른 정령과 가장 덜 겹치는 곳으로 간다
+      const a = Math.atan2(S.at[1], S.at[0]) + rnd(-1.9, 1.9), r = rnd(1, SPIRITS.wide) * (foe ? 0.7 : 1), x = h.x + Math.cos(a) * r, y = h.y + Math.sin(a) * r, room = Math.min(9, ...G.pets.filter(q => q !== p).map(q => dist(q.spot || q, { x, y })));
+      if (room > best) { best = room; p.spot = { x, y }; }
+    }
+    p.spot.t = dist(p, p.spot) / S.go + 0.2;
+  }   // t: 벽에 막혀도 이 시간이 지나면 그만둔다
+  if (dist(p, p.spot) > 0.12 && (p.spot.t -= dt) > 0 && move(p, p.spot.x - p.x, p.spot.y - p.y, S.go, dt)) return true;
+  p.spot = null; p.rest = rnd(...S.rest); return false;
+}
 // 불러낸 것(정령, 짐승): 가까운 적에게 가서 싸우고, 적이 없으면 주인공 곁을 따른다
 function updatePet(p, dt) {
   const h = G.hero, S = SPIRITS[p.el]; p.t -= dt; p.acd -= dt; care(p, dt); p.swing = Math.max(0, p.swing - dt);
   let t = null, bd = 6; for (const m of G.mons) { const d = dist(m, p); if (d < bd && dist(m, h) < 8) { bd = d; t = m; } }
   if (dist(p, h) > 9) { p.x = h.x; p.y = h.y; }
-  const near = t && !(S && p.far > 1), to = near ? t : (S ? { x: h.x + S.at[0], y: h.y + S.at[1] } : { x: h.x + p.side * 0.8, y: h.y - p.side * 0.8 }); p.moving = dist(p, to) > (near ? p.far || 1 : 0.4) && move(p, to.x - p.x, to.y - p.y, 3.6, dt);
+  const near = t && !(S && p.far > 1), to = near ? t : { x: h.x + p.side * 0.8, y: h.y - p.side * 0.8 }; p.moving = S && !near ? roam(p, S, dt) : dist(p, to) > (near ? p.far || 1 : 0.4) && move(p, to.x - p.x, to.y - p.y, 3.6, dt);
   if (t && bd <= (p.far || 1) + 0.1 && p.acd <= 0) {
-    p.acd = S?.cd || 1; p.swing = 0.18; p.flip = t.x - p.x < t.y - p.y; p.back = t.x - p.x + t.y - p.y < 0; const o = { pet: true, slow: p.slow, paint: p.paint };
+    p.acd = S?.cd || 1; act(p, p.acd, 0.36); p.flip = t.x - p.x < t.y - p.y; p.back = t.x - p.x + t.y - p.y < 0; const o = { pet: true, slow: p.slow, paint: p.paint };
     if (S && p.far > 1) shoot({ x: p.x, y: p.y, t, col: ELEMENTS[p.el].col, look: 'spirit:' + p.el, spd: 11, hit: () => { for (const m of S.r ? around(t, S.r) : [t]) hurt(m, p.mul, o); } }); else hurt(t, p.mul, o);
   }
 }
@@ -782,7 +801,7 @@ function heroTick(dt) {
   if (h.gift && (h.giftT -= dt) <= 0) { h.gift = 0; h.aim = null; }
   h.acd -= dt; h.swing = Math.max(0, h.swing - dt); G.gcd -= dt;
 
-  const t = target(), range = stat('range'); let d = t ? dist(t, h) : 99; h.moving = false;
+  const t = target(), range = stat('range'); let d = t ? dist(t, h) : 99; h.moving = false; h.ready = false;
   if (lead && G.joy.on) { const j = G.joy; h.moving = move(h, j.x + 2 * j.y, 2 * j.y - j.x, pace(), dt); }   // 화면 방향 → 맵 방향
   else if (auto && G.party && sidestep(dt)) h.moving = true;
   else if (auto && t && d > range * 0.9) {
@@ -793,8 +812,8 @@ function heroTick(dt) {
     if (!h.moving && h.step === t) { h.turn = rnd(0.6, 2); h.pathT = 0; }   // 곧장 가는 길이 모서리에 걸려 멈췄으면 잠깐 칸을 따라 돌아간다. 같은 모서리를 되풀이하지 않게 시간을 바꿔 가며
   }
   if (t && d <= range && !h.moving) {
-    face(t);
-    if (h.acd <= 0) { h.acd = stat('aspd'); h.swing = 0.18; const v = stat('venom'), o = { ...(v && { dot: v, dotT: 3, name: '독' }), ...(paintOf(G.cls, G.job) && { paint: 1 }) }; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
+    face(t); h.ready = true;   // ready: 곧 때릴 수 있어 무기를 당긴다(js/render.js)
+    if (h.acd <= 0) { h.acd = stat('aspd'); act(h, h.acd); const v = stat('venom'), o = { ...(v && { dot: v, dotT: 3, name: '독' }), ...(paintOf(G.cls, G.job) && { paint: 1 }) }; if (range > 2) shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', spd: 16, hit: () => hurt(t, 1, o) }); else hurt(t, 1, o); }
   }
   if (t && G.gcd <= 0) {   // 버프와 이어지는 연계 스킬은 자동 사냥이 꺼져 있어도 저절로 쓴다
     const order = autoOrder(), saved = (s) => order.some(o => o !== s && o.fx.taunt && !o.link && (G.cd[o.id] || 0) < t.tnt - G.time);   // 도발이 끊기기 전에 쓸 수 있는 다른 도발이 있는지

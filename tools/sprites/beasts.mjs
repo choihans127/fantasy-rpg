@@ -6,7 +6,10 @@ const PI = Math.PI;
 // 움직임 4장면(ph)과 공격 4장면(a: 1 준비, 2 치기, 3 뻗기, 4 돌아오기)을 앞뒤로
 export const gait = () => [false, true].flatMap(back => { const yaw = back ? BACK : FRONT; return [[0, 1, 2, 3].map(i => ({ ph: i * PI / 2, a: 0, yaw, back })), [1, 2, 3, 4].map(a => ({ ph: 0, a, yaw, back }))]; });
 const REACH = [0, -2, 3.4, 5, 1.6], HIT = [0, -1, .7, 1, .3];   // 공격 장면마다 몸이 앞으로 가는 정도, 동작의 세기
-export const frame = (o, y = 0) => { const Y = ry(o.yaw), c = ap(Y, [0, y, REACH[o.a] || 0]); return [Y, v => add(c, ap(Y, v)), HIT[o.a] || 0]; };
+// 둘째와 셋째 공격 동작(정령, 페어리, 먹으로 그린 짐승): 한 바퀴 돌며 치기, 뛰어올라 덮치기. 앞 2, 앞 3, 뒤 2, 뒤 3의 네 줄. spin: 몸이 도는 각도, up: 뜬 높이, go: 앞으로 더 나가는 정도, k: 몇 번째 동작인지
+export const tricks = () => [false, true].flatMap(back => { const yaw = back ? BACK : FRONT, f = (k) => (p, i) => ({ ph: i * PI / 2, yaw, back, k, ...p });
+  return [[{ a: 1, spin: -.7 }, { a: 2, spin: -2.6, up: 2 }, { a: 3, spin: -4.9, up: 1.6 }, { a: 4, spin: 0 }].map(f(2)), [{ a: 1, up: 3, go: -2 }, { a: 1, up: 9, go: 1 }, { a: 3, up: 3, go: 3.4 }, { a: 4, go: 1 }].map(f(3))]; });
+export const frame = (o, y = 0) => { const Y = ry(o.yaw + (o.spin || 0)), c = ap(ry(o.yaw), [0, y + (o.up || 0), (REACH[o.a] || 0) + (o.go || 0)]); return [Y, v => add(c, ap(Y, v)), HIT[o.a] || 0]; };
 export const eye = (at, m, x, y, z, r = 1.7, mat = 'eye') => { for (const s of [-1, 1]) ell(at([s * x, y, z]), [r, r * 1.1, r * .7], m, mat, q => mat === 'eye' && Math.abs(q[0] + s * r * .2) < r * .4 && Math.abs(q[1]) < r * .8 ? { mat: 'dark', s: -.6 } : { s: .22 }); };
 export const crown = (at, r, y, n, mat, h) => { for (let i = 0; i < n; i++) { const p = (k, yy, m = 1) => { const t = k / n * PI * 2; return at([Math.sin(t) * r * m, y + yy, Math.cos(t) * r * m]); }; cone(p(i, 0), p(i + 1, 0), 1, 1, mat); cone(p(i, .5), p(i, h, 1.18), 1.2, .25, mat); ell(p(i + .5, .2, 1.05), [.8, .8, .8], ry(0), 'ruby'); } };
 export const chain = (pts, r0, r1, mat, dec) => pts.slice(1).forEach((p, i) => { const n = pts.length - 1; cone(pts[i], p, r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n, mat, dec); });

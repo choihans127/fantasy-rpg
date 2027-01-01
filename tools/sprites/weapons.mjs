@@ -50,7 +50,7 @@ const shield = (r = 1) => (X, n) => {
   if (n >= 4) for (const s of [-1, 1]) cone(at([s * W * .7, H * .6, 0]), at([s * (W + .8), H * 1.12, .3]), 1.3, .25, 'gold'); if (n >= 6) { cone(at([0, H * .85, 0]), at([0, H * 1.32, .4]), 1.5, .25, 'gold'); cone(at([0, -H * .8, 0]), at([0, -H * 1.25, .3]), 1.5, .25, 'gold'); }
   if (n === TOP) for (let i = 0; i < 5; i++) { const a = (i - 2) * .5; ell(at([Math.sin(a) * W * .62, Math.cos(a) * H * .62, 1.3]), [.9, .9, .7], F, hue(i)); }
 };
-const daggers = (X, n, dz) => { const L = n >= 6 ? 10.5 : 9, w = 1.35, d2 = ap(X.T, norm(X.o.blade2 || [.55, -.25, .6])); X.tip = blade(X.hrT, X.dir, L, w, n, 2); const t2 = blade(X.hl, d2, L, w, n, 2); glint(X, X.tip, n, dz, 4); glint(X, t2, n, dz, 4); };
+const daggers = (X, n, dz) => { const L = n >= 6 ? 10.5 : 9, w = 1.35, d2 = ap(X.T, norm(X.o.blade2 || [.55, -.25, .6])); X.tip = blade(X.hrT, X.dir, L, w, n, 2); const t2 = X.tip2 = blade(X.hl, d2, L, w, n, 2); glint(X, X.tip, n, dz, 4); glint(X, t2, n, dz, 4); };
 const staff = (kind) => (X, n, dz) => {
   const { sp, I, B, o } = X, g = o.cast || 0, top = sp(16.4), r = 2.6 + n * .14 + g * .8, F = v => add(top, ap(B, v)), long = kind === 'mace' ? -5 : -10;
   cone(sp(long), sp(13), .8, .95, kind === 'mace' && n ? 'steel' : 'wood', q => n > 2 && Math.abs(q[1] - .35) < .05 ? { mat: 'gold' } : null); ell(sp(long), [1.15, 1.15, 1.15], I, 'gold'); ell(sp(11.5), [1.5, 1.2, 1.5], B, 'gold');
@@ -76,7 +76,7 @@ const staff = (kind) => (X, n, dz) => {
   if (g) X.sparks.push([top, X.c.spark && n < 3 ? X.c.spark : dz.spark, 12 + g * 9, 7 + g * 2.4, g * 3]); else glint(X, top, n, dz, 7); X.tip = top;
 };
 const bow = (X, n, dz) => {
-  const { hr: nk, hl: hr, T, o } = X, f = ap(T, [0, 0, 1]), u = ap(T, norm(o.back ? [-.2, 1, 0] : [.2, 1, 0])), k = 12.5 + (n > 3 ? 1.2 : 0), P0 = (a, e = 0) => add(hr, add(mul(u, Math.sin(a) * (k + e)), mul(f, (Math.cos(a) - 1) * 6.4 + e))), N = 8, A = 1.25;
+  const { hr: nk, hl: hr, T, o } = X, f = ap(T, [0, 0, 1]), u = ap(T, norm([(o.back ? -1 : 1) * (o.tilt || .2), 1, 0])), k = 12.5 + (n > 3 ? 1.2 : 0), P0 = (a, e = 0) => add(hr, add(mul(u, Math.sin(a) * (k + e)), mul(f, (Math.cos(a) - 1) * 6.4 + e))), N = 8, A = 1.25;
   for (let i = 0; i < N; i++) { const a = -A + i / N * 2 * A, b = -A + (i + 1) / N * 2 * A, w = n > 2 ? 1.35 : 1.15; cone(P0(a), P0(b), w, w, i === 3 || i === 4 ? 'leather' : n === TOP ? hue(i) : n > 2 && (i === 1 || i === 6) ? 'gold' : n > 3 ? 'blade' : 'wood'); }
   for (const s of [-1, 1]) { ell(P0(s * A), [1.3, 1.3, 1.3], T, n > 4 ? 'ruby' : 'gold'); if (n >= 3) cone(P0(s * A), add(P0(s * A), add(mul(u, s * 3.4), mul(f, 2.4))), 1, .2, 'gold'); if (n >= 4) cone(P0(s * .6), add(P0(s * .75), mul(f, n > 5 ? 4.4 : 3)), 1.2, .2, n > 5 ? 'gold' : 'blade'); if (n >= 6) cone(P0(s * .95), add(P0(s * 1.1), mul(f, 4)), 1.1, .2, 'gold'); }
   if (n >= 2) ell(add(hr, mul(f, 1.5)), [1.3, 1.5, 1.3], T, n > 5 ? 'glow' : 'ruby');
