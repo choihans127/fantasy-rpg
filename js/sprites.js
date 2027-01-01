@@ -3,7 +3,7 @@
 //   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'mon:slime:mini'(두목), 'mon:slime:boss'(지역 보스), 'map:0'(지역 나무·바위) ...
 //   state : { back(뒷모습), action('idle'|'walk'|'attack'), frame(0,1..), flash(피격 흰색), t(시간), p(공격 진행 0~1), move(몇 번째 공격 동작인지 0~2) }
 import { CLASSES, FORK, fitJob } from './data.js';
-import { SHEETS, WEAPONS, MOVE_ARMS } from './sheets.js';
+import { SHEETS, WEAPONS, MOVE_ARMS, POSE_ARMS } from './sheets.js';
 import { ramp } from './ramp.js';
 import { fill, tidy } from './store.js';
 import { onLost, keepDrawn } from './lost.js';
@@ -29,7 +29,7 @@ const loadSheet = (key) => sheets[key] ? Promise.resolve() : waits[key] ||= new 
 // s: 이어서 할 캐릭터. 있으면 그 직업의 그림만 기다리고 나머지는 이어서 받는다
 export function loadSheets(s) {
   const all = Object.keys(SHEETS).filter(k => !lazy(k)), mine = s ? all.filter(k => !k.startsWith('hero:') || k.startsWith('hero:' + s.cls)) : all, first = Promise.all(mine.map(loadSheet));
-  first.then(() => all.forEach(loadSheet)); setTimeout(() => tidy([...Object.values(SHEETS).map(v => v.src), ...Object.values(SHEETS).flatMap(v => [v.m?.src, v.f].filter(Boolean)), ...Object.values(WEAPONS).flat(), ...Object.values(MOVE_ARMS).flat()]), 20e3); return first;
+  first.then(() => all.forEach(loadSheet)); setTimeout(() => tidy([...Object.values(SHEETS).map(v => v.src), ...Object.values(SHEETS).flatMap(v => [v.m?.src, v.s?.src, v.f].filter(Boolean)), ...Object.values(WEAPONS).flat(), ...Object.values(MOVE_ARMS).flat(), ...Object.values(POSE_ARMS).flat()]), 20e3); return first;
 }
 export const getArt = (key) => SHEETS[key] ? loadSheet(key) : Promise.resolve();   // 메뉴에 그릴 그림 하나를 받는다
 const coming = (key) => !sheets[key] && !!SHEETS[key] && !failed[key];   // 아직 받는 중인 그림
@@ -50,12 +50,12 @@ function armOf(key, n) {
   const a = arms[src] ||= { ...base, looks: {}, img: fill(new Image(), src) };
   if (a.img.complete && a.img.naturalWidth) held[key] = a; return held[key] || null;
 }
-// 둘째와 셋째 공격 동작의 그림(몸과 무기). 전투 화면에 나온 것만 받고, 몸과 무기가 다 오기 전에는 null이라 첫 동작을 쓴다
+// 둘째와 셋째 공격 동작의 그림(몸과 무기). set이 's'면 스킬에 맞춘 동작(tools/sprites/poses.mjs). 전투 화면에 나온 것만 받고, 몸과 무기가 다 오기 전에는 null이라 첫 동작을 쓴다
 const more = {}, got = (a) => a.img.complete && a.img.naturalWidth > 0;
-function moveOf(key, n) {
-  const k = nameOf(plain(key)), sh = sheets[k], M = SHEETS[k]?.m; if (!sh || !M) return null;
+function moveOf(key, n, set = 'm') {
+  const k = nameOf(plain(key)), sh = sheets[k], M = SHEETS[k]?.[set]; if (!sh || !M) return null;
   const get = (src) => more[src] ||= { ...sh, ...M, looks: {}, img: fill(new Image(), src) }, body = get(M.src); if (n === undefined) return got(body) ? { body } : null;
-  const src = MOVE_ARMS[key === plain(key) ? k : key]?.[n], arm = src && get(src); return arm && got(body) && got(arm) ? { body, arm } : null;
+  const src = (set === 's' ? POSE_ARMS : MOVE_ARMS)[key === plain(key) ? k : key]?.[n], arm = src && get(src); return arm && got(body) && got(arm) ? { body, arm } : null;
 }
 export const loadArm = (key, n) => { armOf(key, n); const a = arms[WEAPONS[key]?.[n]]; return !a || (a.img.complete && a.img.naturalWidth) ? Promise.resolve() : new Promise(ok => { a.img.addEventListener('load', ok, { once: true }); a.img.addEventListener('error', ok, { once: true }); }); };
 // 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림. lap: 한 바퀴 돌 때마다 그림 전체에 입히는 색(보스도 바뀐다). 밝고 어두운 정도는 그대로 두고 외곽선까지 물들인다
@@ -183,9 +183,10 @@ export function sprite(key, st = {}, tint = '') {
 // st.arm: 손에 든 무기의 디자인 번호(js/items.js의 lookOf)
 export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
   x = Math.round(x); y = Math.round(y);
-  const sh = sheetOf(key), mv = st.move !== undefined ? moveOf(key, st.arm) : null;
-  if (mv && st.move && st.action === 'attack') {   // 둘째, 셋째 공격 동작
-    const b = mv.body, k = b.k, row = st.move - 1 + (st.back ? 2 : 0), sx = Math.max(0, Math.min(b.n[row] - 1, Math.floor((st.p ?? 0.5) * b.n[row]))) * b.w, sy = row * b.h; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+  const sh = sheetOf(key), two = st.move !== undefined ? moveOf(key, st.arm) : null, own = two && moveOf(key, st.arm, 's');
+  const at = st.pose && sh ? SHEETS[nameOf(plain(key))]?.s?.pose[st.pose] ?? 0 : st.move, mv = at > 2 ? own : two;   // at: 몇 번째 동작인지. 스킬의 낱말(pose)은 드는 법마다 다른 동작이다
+  if (mv && at && st.action === 'attack') {   // 첫 동작이 아닌 공격 동작
+    const b = mv.body, k = b.k, row = at - (at > 2 ? 3 : 1) + (st.back ? b.n.length / 2 : 0), sx = Math.max(0, Math.min(b.n[row] - 1, Math.floor((st.p ?? 0.5) * b.n[row]))) * b.w, sy = row * b.h; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
     for (const a of [b, mv.arm]) if (a) ctx.drawImage(a.img, sx, sy, b.w, b.h, -b.ax * k, -b.ay * k, b.w * k, b.h * k);
     ctx.restore(); return;
   }
