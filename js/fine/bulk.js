@@ -1,5 +1,6 @@
 // 덩어리가 큰 효과의 부품: 굽은 면을 입체로 세워 굵은 색면으로 칠한다(파도). (붓, kit.js의 부품) => 부품 모음. 여기 것은 한 장에 몇 ms씩 걸리니 매번 그리지 말고 js/fine/reel.js로 미리 그려 둔다
 // 바닥 좌표 (gx, gy)와 높이 z를 화면에 (gx, gy / 2 - z)로 옮긴다. gy가 클수록 앞이다. 색은 점을 섞지 않고 끊어 칠해 만화처럼 또렷하게 둔다
+import forms from './forms.js';
 export default (B, K) => {
   const { H, disc, dot, al } = B, { nz, rnd, seg, cl, field, TAU } = K, { sin, cos, abs, sqrt, hypot, round, floor, min, max } = Math;
   // 입체 도화지. 한 효과 안에서 key마다 하나이고, 안의 그림은 1초에 30번만 새로 만든다(field와 같다). draw(S)에서 S.tri, S.ball로 찍는다
@@ -71,9 +72,9 @@ export default (B, K) => {
     for (let j = 0; j < V; j++) for (let i = 0; i < N; i++) { const p = G[j][i], q = G[j][i + 1], r = G[j + 1][i], s = G[j + 1][i + 1]; if (p[4] < 0) continue; S.tri(p, q, r, skin); S.tri(q, r, s, skin); }
     mound(S, gx, gy + 3, 13, 5, t, 3); for (let i = 0; i < 24; i++) { const k = (t * 1.9 + rnd(i)) % 1, u = rnd(i * 5) * 2 - 1, z = (h * 0.85 - abs(u) * 8) * (1 - k * k); S.ball(gx + u * w, gy + 2, z, 1.2 * (1 - k * 0.5), 8, 6); } };
   // 끝이 둥근 얼룩. nz보다 매끈해서 굵은 물결 줄에 쓴다
-  const SM = new Float32Array(16384); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { let v = 0; for (const [n, w] of [[8, 0.72], [16, 0.28]]) { const X = x / 128 * n, Y = y / 128 * n, i = floor(X), j = floor(Y), a = X - i, b = Y - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b), R = (i, j) => rnd((i % n) * 31.7 + (j % n) * 77.3 + n * 5); v += w * ((R(i, j) * (1 - p) + R(i + 1, j) * p) * (1 - q) + (R(i, j + 1) * (1 - p) + R(i + 1, j + 1) * p) * q); } SM[y << 7 | x] = v; }
+  const SM = new Float32Array(16384), base = () => { for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { let v = 0; for (const [n, w] of [[8, 0.72], [16, 0.28]]) { const X = x / 128 * n, Y = y / 128 * n, i = floor(X), j = floor(Y), a = X - i, b = Y - j, p = a * a * (3 - 2 * a), q = b * b * (3 - 2 * b), R = (i, j) => rnd((i % n) * 31.7 + (j % n) * 77.3 + n * 5); v += w * ((R(i, j) * (1 - p) + R(i + 1, j) * p) * (1 - q) + (R(i, j + 1) * (1 - p) + R(i + 1, j + 1) * p) * q); } SM[y << 7 | x] = v; } };
   let FI = null;   // 네 배로 촘촘히 펴 둔 것(처음 쓸 때 한 번). 점마다 사이를 계산하지 않아 가볍다
-  const fill = () => { FI = new Float32Array(262144); for (let Y = 0; Y < 512; Y++) { const j = Y >> 2, b = (Y & 3) / 4, r = j << 7, s = (j + 1 & 127) << 7; for (let X = 0; X < 512; X++) { const k = X >> 2, a = (X & 3) / 4, l = k + 1 & 127; FI[Y << 9 | X] = (SM[r | k] * (1 - a) + SM[r | l] * a) * (1 - b) + (SM[s | k] * (1 - a) + SM[s | l] * a) * b; } } };
+  const fill = () => { base(); FI = new Float32Array(262144); for (let Y = 0; Y < 512; Y++) { const j = Y >> 2, b = (Y & 3) / 4, r = j << 7, s = (j + 1 & 127) << 7; for (let X = 0; X < 512; X++) { const k = X >> 2, a = (X & 3) / 4, l = k + 1 & 127; FI[Y << 9 | X] = (SM[r | k] * (1 - a) + SM[r | l] * a) * (1 - b) + (SM[s | k] * (1 - a) + SM[s | l] * a) * b; } } };
   const sm = (x, y) => FI[(y * 4 & 511) << 9 | (x * 4 & 511)];
   // 일렁이는 물바닥: 짙은 물 위로 흰 물결 줄이 그물처럼 흐른다. gone이 커지면 물이 먼저 마르고 줄만 남았다가 끊어진다. c: [짙은 물, 물, 밝은 물, 옅은 줄, 흰 줄]
   const net = (e, key, r, c, time, gone = 0, o = 0.82) => { if (r < 2 || gone >= 1) return; if (!FI) fill(); al(o); const I = [0.1, 0.3, 0.5, 0.7, 0.9], dry = gone * 1.6 - 0.1, W = 0.032 * (1 - gone * 0.75); field(e, key, e.x, e.y, -r * 1.06, -r * 0.53, r * 1.06, r * 0.53, c, (u, v) => { const p = hypot(u, v * 2) / r; if (p > 1.05) return 0; const n = sm(u * 1.1 + e.q * 9, v * 2.2), edge = p + (n - 0.5) * 0.5; if (edge > 0.9) return 0;
@@ -90,5 +91,5 @@ export default (B, K) => {
     const A = [], C = []; for (let i = 0; i <= n; i++) { A.push(at(i, z0, r0)); const c = at(i, z1, r1); c[2] += cut(i); C.push(c); } const V = (p, u) => [p[0], p[1], p[2], u, p[2]];
     for (let i = 0; i < n; i++) { const mx = (A[i][1] - A[i + 1][1]), my = (A[i + 1][0] - A[i][0]), L = hypot(mx, my) || 1, l = -(mx * LIT[0] + my * LIT[1]) / L, b = l > 0.72 ? 6 : l > 0.35 ? 5 : l > -0.1 ? 4 : l > -0.55 ? 3 : 2, paint = (u, v) => { if (v < 0) return 0; const m = nz(u * 16 + q * 7 + i * 9, v * 1.5 + q * 5), c = nz(u * 9 + i * 13 + q, v * 0.8 + 40); if (glow > 0 && abs(c - 0.5) < 0.028 * glow) return 11; if (top === 2) return u < 0.1 || m > 0.86 ? 13 : b > 4 ? 13 : b > 3 ? 11 : 12; return u < 0.07 ? min(6, b + 1) : m < 0.34 ? max(2, b - 1) : m > 0.84 ? min(6, b + 1) : b; }; const skin = M ? (u, v) => M[paint(u, v)] : paint; S.tri(V(A[i], 0), V(A[i + 1], 1), V(C[i], 0), skin); S.tri(V(A[i + 1], 1), V(C[i], 0), V(C[i + 1], 1), skin); }
     const m = [0, 0, 0]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) m[k] += C[i][k] / n; const cap0 = (u, v) => v < 0 ? 0 : top === 2 ? 13 : top ? nz(u * 21 + q * 9, v * 2 + u * 30) > 0.42 ? 8 : 7 : nz(u * 15 + q, v * 3) > 0.5 ? 6 : 5; const cap = M ? (u, v) => M[cap0(u, v)] : cap0; for (let i = 0; i < n; i++) S.tri(V(C[i], 0), V(C[i + 1], 1), V(m, 0.5), cap); };
-  return { solid, billow, geyser, net, fluke, mound, limb, block };
+  return { solid, billow, geyser, net, fluke, mound, limb, block, ...forms(K, { limb }) };
 };
