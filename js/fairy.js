@@ -1,5 +1,5 @@
 // 페어리: 부르기, 키우기, 따라다니며 돕기. 수치는 data.js의 FAIRY·FAIRIES
-import { G, stat, hurt, show, shoot, each, after, help, around, open, emit, weakHere } from './game.js';
+import { G, stat, hurt, show, shoot, each, after, help, around, open, emit, weakHere, act } from './game.js';
 import { FAIRY, FAIRIES, ELEMENTS, MYTHIC, PARTY_SHARE, fairyMul, bigAt } from './data.js';
 import { gemHave, spendGems } from './dungeon.js';
 
@@ -34,7 +34,7 @@ function tick(dt) {
   h.bigT = (h.bigT ?? FAIRY.big.first) - dt;   // 큰 기술까지 남은 시간. 페어리를 바꾸거나 단계가 바뀌어도 이어진다
   if (h.dead) return; if (h.bigT <= 0) castBig(id, f, pal); if (pal.acd > 0) return;
   const near = G.mons.map(m => [dist(m, h), m]).filter(([d]) => d <= FAIRY.range).sort((a, b) => a[0] - b[0]).map(x => x[1]); if (!near.length) return;
-  pal.acd = FAIRY.cd; pal.swing = 0.4; const t = near[0], dx = (t.x - pal.x) - (t.y - pal.y); if (Math.abs(dx) > 0.05) pal.flip = dx < 0; pal.back = false;
+  pal.acd = FAIRY.cd; act(pal, pal.acd, 0.45); const t = near[0], dx = (t.x - pal.x) - (t.y - pal.y); if (Math.abs(dx) > 0.05) pal.flip = dx < 0; pal.back = false;
   const [g, lv] = f, v = FAIRIES[id].v[g], col = ELEMENTS[id].col, mul = fairyMul(g, lv) * (weakHere() === id ? FAIRY.weakHit : 1);
   const o = { pet: true, name: '페어리', ...(id === 'fire' ? { dot: v, dotT: 3, dotCol: col } : id === 'earth' ? { stun: v } : id === 'dark' ? { vuln: v, vulnT: 4 } : {}) };
   for (const m of near.slice(0, id === 'wind' ? v : 1)) shoot({ x: pal.x, y: pal.y, t: m, col, look: '', spd: 11, hit: () => { show('페어리', m, { col }); hurt(m, mul, o); } });
@@ -83,7 +83,7 @@ const BIG = {
 function castBig(id, [g, lv], pal) {
   const h = G.hero, near = G.mons.filter(m => dist(m, h) <= FAIRY.range).sort((a, b) => dist(a, h) - dist(b, h)); if (!near.length) return;
   const b = bigAt(id, g), S = BIG[id]; if (!S.ready(near, b) && h.bigT > -FAIRY.big.late) return;
-  h.bigT = FAIRY.big.cd; pal.swing = 0.4; pal.acd = Math.max(pal.acd, 0.8);
+  h.bigT = FAIRY.big.cd; pal.acd = Math.max(pal.acd, 0.8); pal.move = 1; act(pal, pal.acd, 0.5);   // 큰 기술은 늘 셋째 동작
   G.fx.push({ t: 'txt', x: pal.x, y: pal.y, z: 34, s: b.name, col: ELEMENTS[id].col, big: true, a: 0, d: 1.2 });
   S.cast(b, near, fairyMul(g, lv) * (weakHere() === id ? FAIRY.weakHit : 1), g, { pet: true, name: b.name });
 }

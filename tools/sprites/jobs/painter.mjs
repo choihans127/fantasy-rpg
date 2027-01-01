@@ -2,7 +2,7 @@
 import { R, add, mix, ap, mm, rx, rz, cone, ell, blend } from '../engine.mjs';
 import * as H from '../human.mjs';
 import * as C from '../costume.mjs';
-import { frame, gait, eye, chain } from '../beasts.mjs';
+import { frame, gait, tricks, eye, chain } from '../beasts.mjs';
 const PI = Math.PI, S2 = [-1, 1];
 
 /* ----- 붓: 긴 자루, 금속 고리, 물감을 머금은 큰 털. kind: big 큰 붓, hue 세 가지 물감, ink 먹 ----- */
@@ -72,7 +72,7 @@ const dragon = (o) => {
   if (!o.back) eye(hv, M, 2.8, 1.8, 4, 1.3, 'glow');
   return { Hd: M, hv };
 };
-const pet = (key, model, [w, h, ax, ay], k, top, ramp) => ({ key: 'pet:' + key, w, h, ax, ay, k, model, rows: gait(), ramp: { fur: R('#e8e6e0'), ink: R('#33364a'), horn: R('#d8c08a'), glow: R('#e0503a'), eye: R('#ffd040'), ...ramp }, info: { top } });
+const pet = (key, model, [w, h, ax, ay], k, top, ramp) => ({ key: 'pet:' + key, w, h, ax, ay, k, model, rows: gait(), moves: tricks(), pad: 12, ramp: { fur: R('#e8e6e0'), ink: R('#33364a'), horn: R('#d8c08a'), glow: R('#e0503a'), eye: R('#ffd040'), ...ramp }, info: { top } });
 const PETS = { 'inktiger': pet('inktiger', tiger, [84, 72, 42, 52], 1.25, 26, {}), 'inkdragon': pet('inkdragon', dragon, [108, 96, 54, 70], 1.35, 34, { glow: R('#5ad8d0') }) };
 
 /* ----- 차수별 모습 ----- */

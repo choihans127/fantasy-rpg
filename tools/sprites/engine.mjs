@@ -23,7 +23,7 @@ for (const k in RAMPS) RAMPS[k] = RAMPS[k].map(hex);
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-export const len = a => Math.hypot(...a), norm = a => mul(a, 1 / (len(a) || 1)), mix = (a, b, t) => add(mul(a, 1 - t), mul(b, t));
+export const len = a => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), norm = a => mul(a, 1 / (len(a) || 1)), mix = (a, b, t) => add(mul(a, 1 - t), mul(b, t));
 // 행렬은 열벡터 3개 [X,Y,Z]
 export const ap = (m, v) => add(add(mul(m[0], v[0]), mul(m[1], v[1])), mul(m[2], v[2]));
 export const mm = (a, b) => b.map(c => ap(a, c));
@@ -43,8 +43,9 @@ export const count = () => P.length, tagFrom = (n) => { for (let i = n; i < P.le
 export const last = () => P[P.length - 1];
 export const cone = (a, b, ra, rb, mat, dec) => { const ab = sub(b, a), L2 = dot(ab, ab); P.push({ mat, dec, c: mix(a, b, .5), R: Math.sqrt(L2) / 2 + Math.max(ra, rb), f: p => { const q = sub(p, a), t = Math.max(0, Math.min(1, dot(q, ab) / L2)); return len(sub(q, mul(ab, t))) - ra - (rb - ra) * t; }, loc: p => { const q = sub(p, a); return [0, dot(q, ab) / L2, 0]; } }); };
 const locf = (c, m) => p => { const q = sub(p, c); return [dot(q, m[0]), dot(q, m[1]), dot(q, m[2])]; };
-export const ell = (c, r, m, mat, dec) => { const loc = locf(c, m); P.push({ mat, dec, loc, c, R: Math.max(...r), f: p => { const q = loc(p), k0 = Math.hypot(q[0] / r[0], q[1] / r[1], q[2] / r[2]), k1 = Math.hypot(q[0] / r[0] ** 2, q[1] / r[1] ** 2, q[2] / r[2] ** 2); return k1 < 1e-6 ? -Math.min(...r) : k0 * (k0 - 1) / k1; } }); };
-export const box = (c, h, m, rd, mat, dec, taper = 0) => { const loc = locf(c, m); P.push({ mat, dec, loc, c, R: Math.hypot(...h) * (1 + Math.abs(taper)) + rd, f: p => { const q = loc(p), k = 1 - taper * q[1] / h[1], x = Math.abs(q[0]) - Math.max(.05, h[0] * Math.max(.05, k)), y = Math.abs(q[1]) - h[1], z = Math.abs(q[2]) - h[2]; return (Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0)) - rd; } }); };
+const h3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+export const ell = (c, r, m, mat, dec) => { const loc = locf(c, m), r0 = r[0] ** 2, r1 = r[1] ** 2, r2 = r[2] ** 2; P.push({ mat, dec, loc, c, R: Math.max(...r), f: p => { const q = loc(p), k0 = h3(q[0] / r[0], q[1] / r[1], q[2] / r[2]), k1 = h3(q[0] / r0, q[1] / r1, q[2] / r2); return k1 < 1e-6 ? -Math.min(...r) : k0 * (k0 - 1) / k1; } }); };
+export const box = (c, h, m, rd, mat, dec, taper = 0) => { const loc = locf(c, m); P.push({ mat, dec, loc, c, R: Math.hypot(...h) * (1 + Math.abs(taper)) + rd, f: p => { const q = loc(p), k = 1 - taper * q[1] / h[1], x = Math.abs(q[0]) - Math.max(.05, h[0] * Math.max(.05, k)), y = Math.abs(q[1]) - h[1], z = Math.abs(q[2]) - h[2]; return (h3(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0)) - rd; } }); };
 
 // 삼각형 막(날개, 천)
 export const tri = (a, b, c, r, mat, dec) => {
@@ -74,14 +75,17 @@ export function render(spec, o, base0 = null) {
   const EDGE = spec.edge && hex(spec.edge);   // edge: 바깥 테두리 색. 새까만 옷이 어두운 맵에 묻히지 않게 할 때만 준다
   begin(); const M = spec.model(o), hits = new Array(W * SS * H * SS).fill(null), prims = P;
   const scr = prims.map(p => proj(p.c)), wps = prims.map((p, i) => p.wpn ? i : -1).filter(i => i >= 0);
+  const TW = (W * SS >> 4) + 1, tiles = [], arms = [], all = prims.map((_, i) => i), touch = (l, x, y, m) => l.filter(i => { const r = (prims[i].R + m) * K, S = 16 / SS, x0 = (x >> 4) * S, y0 = (y >> 4) * S, dx = Math.max(x0 - scr[i][0], 0, scr[i][0] - x0 - S), dy = Math.max(y0 - scr[i][1], 0, scr[i][1] - y0 - S); return dx * dx + dy * dy < r * r; });   // 16칸씩 묶어 그 둘레에 걸치는 조각만 본다
   for (let y = 0; y < H * SS; y++) for (let x = 0; x < W * SS; x++) {
     const sx = (x + .5) / SS, sy = (y + .5) / SS, act = [];
-    if (base0 && !wps.some(i => (sx - scr[i][0]) ** 2 + (sy - scr[i][1]) ** 2 < ((prims[i].R + 4.2) * K) ** 2)) { hits[y * W * SS + x] = base0[y * W * SS + x]; continue; }
-    for (let i = 0; i < prims.length; i++) { const dx = sx - scr[i][0], dy = sy - scr[i][1]; if (dx * dx + dy * dy < ((prims[i].R + .6) * K) ** 2) act.push(prims[i]); }
+    const ti = (y >> 4) * TW + (x >> 4);
+    if (base0 && !(arms[ti] ||= touch(wps, x, y, 4.2)).some(i => (sx - scr[i][0]) ** 2 + (sy - scr[i][1]) ** 2 < ((prims[i].R + 4.2) * K) ** 2)) { hits[y * W * SS + x] = base0[y * W * SS + x]; continue; }
+    const near = tiles[ti] ||= touch(all, x, y, .6);
+    let t0 = -60, t1 = 60; for (const i of near) { const dx = sx - scr[i][0], dy = sy - scr[i][1]; if (dx * dx + dy * dy < ((prims[i].R + .6) * K) ** 2) { act.push(prims[i]); t0 = Math.max(t0, scr[i][2] + prims[i].R + 1); t1 = Math.min(t1, scr[i][2] - prims[i].R - 1); } }
     if (!act.length) continue;
-    const base = add([(sx - AX) / K, 0, 0], mul(U, (AY - sy) / K)); let t = 60, best = null;
-    const map = p => { let d = 1e9; for (const a of act) { const v = a.f(p); if (v < d) { d = v; best = a; } } return d; };
-    let hit = false, p; for (let k = 0; k < 90 && t > -60; k++) { p = add(base, mul(NV, t)); const d = map(p); if (d < .04) { hit = true; break; } t -= d * .8; }
+    const base = add([(sx - AX) / K, 0, 0], mul(U, (AY - sy) / K)); let t = Math.min(60, t0), best = null; const end = Math.max(-60, t1);
+    const map = p => { let d = 1e9; for (const a of act) { if (d < 1e8) { const x = p[0] - a.c[0], y = p[1] - a.c[1], z = p[2] - a.c[2], r = d + a.R + 1; if (x * x + y * y + z * z > r * r) continue; } const v = a.f(p); if (v < d) { d = v; best = a; } } return d; };
+    let hit = false, p; for (let k = 0; k < 90 && t > end; k++) { p = add(base, mul(NV, t)); const d = map(p); if (d < .04) { hit = true; break; } t -= d * .8; }
     if (!hit) continue;
     const m = best, e = .12, n = norm([0, 1, 2].map(i => { const a = [...p], b = [...p]; a[i] += e; b[i] -= e; return m.f(a) - m.f(b); }));
     // 주변이 막힌 정도(그늘)
@@ -123,12 +127,15 @@ export function render(spec, o, base0 = null) {
     const [x, y, t] = proj(v), q = at(Math.floor(x), Math.floor(y)); if (!q || q.t / K - t > 2) continue;
     pat.rows.forEach((r, j) => [...r].forEach((ch, i) => ch !== '.' && at(Math.floor(x) + i - pat.ox, Math.floor(y) + j - pat.oy) && set(Math.floor(x) + i - pat.ox, Math.floor(y) + j - pat.oy, hex(pat.pal[ch]))));
   }
-  // 휘두른 자국
-  if (o.trail) {
-    const [from, k] = o.trail, a = spec.model({ ...from, wp: o.wp }), b = M, N = 240;
-    const R1 = len(sub(b.tip, b.sp(0))), hrA = a.sp(0), hrB = b.sp(0), dA = norm(sub(a.tip, hrA)), dB = norm(sub(b.tip, hrB)), via = o.via ? ap(ry(o.yaw), norm(o.via)) : null;
-    const cov = new Map(); for (let i = 0; i <= N; i++) { const t = i / N; if (t < k) continue; let d = via ? norm(add(add(mul(dA, (1 - t) ** 2), mul(via, 2 * t * (1 - t) * 1.2)), mul(dB, t * t))) : norm(mix(dA, dB, t)); const h = mix(hrA, hrB, t);
-      for (let r = R1 * (.42 + .42 * (1 - t)); r < R1; r += .3 / K) { const q = proj(add(h, mul(d, r))), id = Math.floor(q[1]) * W + Math.floor(q[0]); const v = (t - k) / (1 - k) * .75 + (r / R1 - .42) / .58 * .4; if (!(cov.get(id) > v)) cov.set(id, v); } }
+  // 휘두른 자국. ring: 한 바퀴 도는 동작이라 몸 둘레로 남는다, left: 1은 왼손 칼, 2는 두 칼 모두
+  if (o.trail || o.ring) {
+    const cov = new Map(), b = M, N = 240, put = (h, d, R1, t, k) => { for (let r = R1 * (.42 + .42 * (1 - t)); r < R1; r += .3 / K) { const q = proj(add(h, mul(d, r))), x = Math.floor(q[0]), id = Math.floor(q[1]) * W + x; if (x < 0 || x >= W) continue; const v = (t - k) / (1 - k) * .75 + (r / R1 - .42) / .58 * .4; if (!(cov.get(id) > v)) cov.set(id, v); } };
+    if (o.ring) { const h0 = b.sp(0), d0 = norm(sub(b.tip, h0)), R1 = len(sub(b.tip, h0)), c = [0, h0[1], 0]; for (let i = 0; i <= N * 2; i++) { const t = i / N / 2, m = ry((o.ring[0] - o.ring[1]) * (1 - t)); put(add(c, ap(m, sub(h0, c))), ap(m, d0), R1, t, 0); } }
+    else {
+      const [from, k] = o.trail, a = spec.model({ ...from, wp: o.wp }), L = b.tip2 && o.left, hands = [...(L === 1 ? [] : [[a.sp(0), a.tip, b.sp(0), b.tip, 1]]), ...(L ? [[a.hl, a.tip2, b.hl, b.tip2, L === 1 ? 1 : -1]] : [])];
+      for (const [hrA, tA, hrB, tB, s] of hands) { const R1 = len(sub(tB, hrB)), dA = norm(sub(tA, hrA)), dB = norm(sub(tB, hrB)), via = o.via ? ap(ry(o.yaw), norm([o.via[0] * s, o.via[1], o.via[2]])) : null;
+        for (let i = 0; i <= N; i++) { const t = i / N; if (t < k) continue; const d = via ? norm(add(add(mul(dA, (1 - t) ** 2), mul(via, 2 * t * (1 - t) * 1.2)), mul(dB, t * t))) : norm(mix(dA, dB, t)); put(mix(hrA, hrB, t), d, R1, t, k); } }
+    }
     const C = (o.wp?.trail || spec.trail || ['#d66040', '#f8b054', '#ffe8a0', '#ffffff']).map(hex);
     for (const [id, v] of cov) { const x = id % W, y = id / W | 0; if (x < 0 || x >= W || out[id * 4 + 3]) continue; if (v < .35 && (x + y) % 2) continue; set(x, y, C[Math.min(3, Math.floor(v * 3.6))]); }
   }
