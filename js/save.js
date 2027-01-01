@@ -3,7 +3,7 @@ import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLO
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 30;
+export const VERSION = 31;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -121,6 +121,8 @@ const MIGRATE = {
     for (const k of own) if (isBuff(k) && !bar.includes(k.id)) move(k.id);
     return { ...s, v: 30, bar };
   },
+  // 30 → 31: 2차 뒤 한 번 쓰는 능력치 초기화. 이미 2차를 넘은 캐릭터도 받는다
+  30: (s) => ({ ...s, v: 31, rst: { ...s.rst, attr: 0 } }),
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul'];
 

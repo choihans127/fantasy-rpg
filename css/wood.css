@@ -190,4 +190,5 @@
 #app .node.can::after{left:23px}   /* 찍을 수 있다는 표시가 스킬 이름을 가리지 않게 */
 #app #gRune .pad:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}   /* 버프 칸은 일곱 개라 네 칸씩 */
 .stats .zero{opacity:.75}   /* 0인 수치도 읽을 수 있게 */
+.stats div>span{overflow:hidden;text-overflow:ellipsis} .stats div>b{flex:none}   /* 미리 보는 값이 길면 이름 쪽을 줄인다 */
 .tTop .tBtns:has(>:nth-child(3)){grid-template-columns:58px 72px;gap:4px;justify-content:end;margin-left:-10px} .tBtns:has(>:nth-child(3))>:first-child{grid-column:1/-1} #app .tBtns .lootBtn{padding:0;white-space:nowrap}   /* 얻는 것과 자동은 나란히 */

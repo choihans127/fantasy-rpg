@@ -1,6 +1,6 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
-import { PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -14,7 +14,7 @@ export const G = {
   cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 }, potT: 0,
   job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~TIER_LV의 끝), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어지는 중인 연계들(없으면 null)
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
-  rst: { used: 0, seen: 0 },   // 스킬 초기화권
+  rst: { used: 0, seen: 0, attr: 0 },   // 스킬 초기화권, 능력치 초기화(0 아직, 1 알림, 2 씀)
   party: null, lead: null,   // 레이드에서 함께 싸우는 캐릭터들과 그중 지금 조작하는 캐릭터. 평소에는 null
   tw: { auto: true, stuck: null },   // 탑 자동 진행: 켰는지, 막혔을 때의 { f 층, lv 레벨, p 전투력, t 시각 }
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
@@ -134,9 +134,18 @@ export function allocate(k, n = 1) {
 }
 // 포인트 n개를 직업 추천 비율대로 나눈 결과. 찍지는 않는다
 export function recommend(n) {
-  const rec = CLASSES[G.cls].rec, order = Object.keys(rec).flatMap(k => Array(rec[k]).fill(k)), r = {};
+  const rec = recOf(G.cls, G.job, G.tier), order = Object.keys(rec).flatMap(k => Array(rec[k]).fill(k)), r = {};
   for (let i = 0; i < n; i++) { const k = order[i % order.length]; r[k] = (r[k] || 0) + 1; }
   return r;
+}
+/* 능력치 초기화: 2차에서 갈래를 고르면 캐릭터마다 한 번. 찍은 포인트를 모두 돌려받는다 */
+export const spentPts = () => Object.values(G.attr).reduce((a, b) => a + b, 0);
+export const canResetAttr = () => G.tier >= FORK && G.rst.attr < 2;
+export function newAttrReset() { if (G.party || !canResetAttr() || G.rst.attr) return false; G.rst.attr = 1; return true; }   // 아직 알리지 않았으면 한 번만 true
+export function resetAttr() {
+  if (G.party || !canResetAttr() || spentPts() < 1) return false;
+  G.rst.attr = 2; G.pts += spentPts(); for (const k in G.attr) G.attr[k] = 0;
+  const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp')); emit('hud'); return true;
 }
 /* ----- 스킬트리와 전직 ----- */
 let skillMap = {};   // 지금 직업으로 볼 수 있는 스킬 (id → 스킬)

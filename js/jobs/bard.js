@@ -34,7 +34,7 @@ export default {
       ] },
     jobs: [
       { name: '군악사', role: '연주 · 강화', desc: '행진곡으로 모두를 몰아치게 하고 적의 기세를 꺾는다.', pal: { h: '#c03a4a', c: '#b83248', d: '#6e1c2c' }, fx: '#ffb05a',
-        grow: { hp: 0.86, mp: 1.45, cost: 0.05 },
+        rec: { int: 2, dex: 1, con: 1, wis: 1 }, grow: { hp: 0.86, mp: 1.45, cost: 0.05 },
         bonus: [['crit', 'flat', 0.03], ['hp', 'pct', 0.06]],
         skills: [
           { name: '전장의 북소리', lv: 50, cd: 7, mp: 24, desc: '커다란 북을 울려 대상 주변에 {mul}% 피해, {stun}초 기절', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.5, stun: 0.7 }, up: [{ r: 0.3 }, { crit: 0.15 }] },
@@ -71,7 +71,7 @@ export default {
             { name: '끝나지 않는 서사', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '현악사', role: '연주 · 회복', desc: '하프를 뜯어 상처를 아물게 하고 잔잔한 물결로 밀어낸다.', pal: { h: '#9ac8d8', c: '#dcecec', d: '#8ab8c0' }, fx: '#a0f0e8',
-        grow: { hp: 0.82, mp: 1.65, cost: 0.055 },
+        rec: { int: 2, wis: 1, con: 1, dex: 1 }, grow: { hp: 0.82, mp: 1.65, cost: 0.055 },
         bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.1], ['mp', 'pct', 0.1]],
         skills: [
           { name: '은빛 물결', lv: 50, cd: 7, mp: 24, desc: '은빛 물결이 밀려와 범위 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.8, slow: 2 }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 5 }] },

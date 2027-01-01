@@ -9,7 +9,7 @@ import { hero } from '../tools/hero.mjs';
 
 const $ = (id) => document.getElementById(id), ask = new URLSearchParams(location.search), EVERY = 3.8;
 const cls = D.CLASSES[ask.get('cls')] ? ask.get('cls') : 'bard', job = ask.has('job') ? +ask.get('job') ? 1 : 0 : 1, lv = Math.min(300, Math.max(50, +ask.get('lv') || 125)), stage = 33;
-const h = Object.assign(hero(cls, lv, job, 3, 0.6, { bare: true }), { stage, best: stage, auto: false, scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 9 }, mute: [] });
+const h = Object.assign(hero(cls, lv, job, 3, 0.6, { bare: true }), { stage, best: stage, auto: false, scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 9, attr: 2 }, mute: [] });
 const stone = D.runesOf(cls).find(id => D.runeOf(id, job).name === ask.get('skill') && D.runeOf(id, job).skill); if (stone) { h.rune.own[stone] = [5, 0]; h.rune.on[0] = stone; }   // 각인 스킬은 그 돌을 끼워서 본다
 initRender($('cv'), $('tv')); const fit = () => resize(innerWidth, innerHeight); addEventListener('resize', fit); fit();
 await Promise.all([loadSheets(h), useArt(D.artOf(stage))]); start(h); G.auto = false; G.mute = G.bar.filter(Boolean);

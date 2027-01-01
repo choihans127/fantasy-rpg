@@ -34,7 +34,7 @@ export default {
       ] },
     jobs: [
       { name: '채색사', role: '광역 · 결박', desc: '오색 물감으로 적을 한데 모아 묶고, 무리째 꽃처럼 터뜨린다.', pal: { h: '#e8588a', c: '#fbeede', d: '#c8a890' }, fx: '#ff7aa8',
-        paint: { r: 2.0, mul: 1.0, stun: 0.8 }, grow: { hp: 0.82, mp: 1.9 },
+        rec: { dex: 4, con: 1 }, paint: { r: 2.0, mul: 1.0, stun: 0.8 }, grow: { hp: 0.82, mp: 1.9 },
         bonus: [['atk', 'pct', 0.05], ['paint', 'flat', 0.15], ['hp', 'pct', 0.08], ['range', 'flat', 0.5]],
         skills: [
           { name: '꽃물 뿌리기', lv: 50, cd: 6, mp: 20, desc: '꽃물을 뿌려 그 자리에 꽃이 피어나며 범위 {mul}% 피해, 색 {paint}번 쌓임', pose: 'spin', fx: { type: 'aoe', at: 'target', proj: true, r: 2.0, mul: 2.6, paint: 2 }, up: [{ r: 0.3 }, { dot: 0.25, dotT: 4 }] },
@@ -71,7 +71,7 @@ export default {
             { name: '끝없는 그림', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '묵객', role: '단일 · 먹 소환', desc: '먹으로 호랑이와 용을 그려 내어, 한 적을 끝까지 몰아친다.', pal: { h: '#33364a', c: '#dfe2e6', d: '#8a90a0' }, fx: '#8a9ac8', shot: '먹물',
-        paint: { r: 0, mul: 1.4, stun: 0.6 }, grow: { hp: 0.88, mp: 1.8 },
+        rec: { dex: 3, con: 1, str: 1 }, paint: { r: 0, mul: 1.4, stun: 0.6 }, grow: { hp: 0.88, mp: 1.8 },
         bonus: [['atk', 'pct', 0.03], ['cdmg', 'flat', 0.08], ['hp', 'pct', 0.12]],
         skills: [
           { name: '한 획', lv: 50, cd: 6, mp: 18, desc: '붓을 크게 한 번 그어 {mul}% 피해, 치명타 확률 +{crit}%, 색 {paint}번 쌓임', pose: 'down', fx: { type: 'hit', mul: 3.0, crit: 0.2, paint: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { crit: 0.2 }] },

@@ -10,8 +10,8 @@ function rune(s) { const on = D.RUNE.at.map((v, i) => s.lv >= v && D.runesOf(s.c
 // 세트 장비: 부를 때 set=fit을 적으면 저마다 역할에 맞는 세트를, set=세트 이름이면 모두 그 세트를 11칸에 낀다(등급은 gear와 상관없이 Legendary. setg=5면 Mythic, 6이면 Divine)
 const SET = (process.argv.find(x => x.startsWith('set=')) || '').slice(4), SETG = +(process.argv.find(x => x.startsWith('setg=')) || 'setg=4').slice(5);
 export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } = {}) {
-  const c = D.CLASSES[cls], a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y); for (const k in c.rec) a[k] = Math.floor((lv - 1) * D.POINTS_PER_LV * c.rec[k] / sum);
-  const tier = D.TIER_LV.filter(l => lv >= l).length - 1, sk = {}; let sp = lv + D.SP_JOB * tier;   // 처음부터 배운 스킬 하나까지 센 포인트
+  const c = D.CLASSES[cls], a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, tier = D.TIER_LV.filter(l => lv >= l).length - 1, rec = D.recOf(cls, job, tier), sum = Object.values(rec).reduce((x, y) => x + y); for (const k in rec) a[k] = Math.floor((lv - 1) * D.POINTS_PER_LV * rec[k] / sum);
+  const sk = {}; let sp = lv + D.SP_JOB * tier;   // 처음부터 배운 스킬 하나까지 센 포인트
   const all = D.allSkills(cls, job, tier).filter(s => s.lv <= lv).reverse(); for (const s of all) sk[s.id] = 1; sp -= all.length; for (const s of all) while (sp > 0 && sk[s.id] < 5) { sk[s.id]++; sp--; }
   const eq = I.newEq(), set = SET === 'fit' ? D.fitSet(cls, job) : D.SETS[SET] ? SET : ''; for (const p of D.PLACES) { eq[p.id] = I.makeItem(cls, p.slot, lv, set ? SETG : gr, lv, job); if (set) eq[p.id].set = set; } const e = I.newEnh(); for (const k in e) e[k] = Math.floor(D.ENH.cap(lv) * enh);
   // 이어지는 연계 스킬은 칸에 없어도 나가니 올리지 않는다

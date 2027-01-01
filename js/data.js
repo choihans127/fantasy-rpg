@@ -61,7 +61,7 @@ export const CLASSES = {
       ] },
     jobs: [
       { name: '기사', role: '방어 · 반격', desc: '단단한 방패로 버티며, 맞을 때마다 되받아친다.', pal: { h: '#dfe6f0', c: '#3f66b0', d: '#28417a' }, fx: '#9ac4ff',
-        grow: { hp: 1.35, mp: 1.32 }, byDef: 0.3,
+        rec: { con: 3, str: 1, dex: 1 }, grow: { hp: 1.35, mp: 1.32 }, byDef: 0.3,
         trait: { name: '되갚는 힘', short: '반격', counter: 0.1, max: 10, t: 10, big: 8, pip: 1, block: 0.4, cut: 0.6, worth: { out: 1.12 }, text: '{block}% 확률로 공격을 방패로 막아 피해를 {cut}% 줄인다. 맞거나 막을 때마다 반격의 힘이 {max}번까지 쌓인다. 재사용 시간이 {big}초 이상인 공격 스킬이 모두 써서, 하나마다 피해가 {counter}% 커진다.' },
         bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2], ['atk', 'pct', 0.08]],
         skills: [
@@ -99,7 +99,7 @@ export const CLASSES = {
             { name: '물러섬 없는 행진', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '광전사', role: '광역 · 흡혈', desc: '방어를 버리고 휘몰아치며, 준 피해로 체력을 채운다.', pal: { h: '#7a2a2a', c: '#8a3a2a', d: '#4a1c18' }, fx: '#ff7a5a',
-        grow: { hp: 1.21, mp: 1.32 },
+        rec: { str: 2, dex: 2, con: 1 }, grow: { hp: 1.21, mp: 1.32 },
         trait: { name: '피의 광기', short: '광기', rage: 0.4, keep: 0.3, safe: 0.5, sip: 0.12, worth: { out: 1.1 }, text: '체력이 줄어든 만큼 피해가 커져 {rage}%까지 오른다. 큰 기술은 체력을 써서 더 세게 때리고, 체력이 {keep}% 아래면 피를 쓰지 않는다. 흡혈로는 1초에 체력의 {sip}%까지 찬다.' },
         bonus: [['atk', 'pct', 0.08], ['ls', 'flat', 0.04]],
         skills: [
@@ -169,7 +169,7 @@ export const CLASSES = {
       ] },
     jobs: [
       { name: '암살자', role: '치명타 · 은신', desc: '모습을 감추고 급소만 노려 큰 피해를 준다.', pal: { h: '#3a2a4a', c: '#2e2638', d: '#1c1626' }, fx: '#d08aff',
-        grow: { hp: 0.8, mp: 1.67 },
+        rec: { dex: 3, con: 2 }, grow: { hp: 0.8, mp: 1.67 },
         trait: { name: '죽음의 표식', short: '표식', mark: 0.2, t: 6, hide: 1.5, gap: 8, worth: { out: 1.08 }, text: '스킬에 맞은 적에게 {t}초 동안 표식이 남고, 표식이 있는 적에게는 치명타 피해가 {mark}% 더 크다. 표식이 있는 적을 쓰러뜨리면 {hide}초 동안 모습을 감춘다({gap}초마다 한 번).' },
         bonus: [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.1], ['hp', 'pct', 0.15], ['dodge', 'flat', 0.1]],
         skills: [
@@ -207,7 +207,7 @@ export const CLASSES = {
             { name: '꼬리 무는 그림자', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '사냥꾼', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', shot: 'arrow', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
-        grow: { hp: 0.87, mp: 1.89 },
+        rec: { dex: 4, con: 1 }, grow: { hp: 0.87, mp: 1.89 },
         trait: { name: '사냥꾼의 집중', short: '집중', focus: 0.015, far: 0.12, farAt: 3.5, max: 10, t: 4, pip: 1, worth: { out: 1.12 }, text: '멀리서 맞힐수록 피해가 {far}%까지 커진다. 같은 적을 계속 노리면 집중이 {max}번까지 쌓여, 그 적에게 주는 피해가 하나마다 {focus}% 커진다.' },
         bonus: [['range', 'flat', 2.9]],
         skills: [
@@ -277,7 +277,7 @@ export const CLASSES = {
       ] },
     jobs: [
       { name: '원소술사', role: '광역 원소 마법', desc: '불과 얼음, 번개를 넓게 퍼부어 무리를 쓸어 낸다.', pal: { h: '#c85a30', c: '#a84a2a', d: '#6a2c1c' }, fx: '#ffb25a',
-        trait: { name: '원소 융합', short: '융합', fuse: 1.2, r: 2, t: 8, gap: 0.6, worth: { out: 1.12 }, text: '불, 얼음, 번개 스킬에 맞은 적에게 그 원소가 {t}초 동안 남는다. 다른 원소로 때리면 둘이 섞여 터지며 주변에 {fuse}% 피해를 준다. 별은 어느 원소와도 섞인다.' },
+        rec: { int: 3, dex: 1, wis: 1 }, trait: { name: '원소 융합', short: '융합', fuse: 1.2, r: 2, t: 8, gap: 0.6, worth: { out: 1.12 }, text: '불, 얼음, 번개 스킬에 맞은 적에게 그 원소가 {t}초 동안 남는다. 다른 원소로 때리면 둘이 섞여 터지며 주변에 {fuse}% 피해를 준다. 별은 어느 원소와도 섞인다.' },
         bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.08]],
         skills: [
           { name: '용암 분출', lv: 50, cd: 7, mp: 24, desc: '땅에서 용암이 솟구쳐 범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', pose: 'raise', fx: { el: 'fire', type: 'aoe', at: 'target', r: 1.9, mul: 2.6, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
@@ -314,7 +314,7 @@ export const CLASSES = {
             { name: '돌고 도는 별', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '정령술사', role: '소환 · 네 정령', desc: '불, 물, 바람, 땅의 정령을 불러 함께 싸운다. 정령이 여럿 모일수록 모두 강해진다.', pal: { h: '#e8f0e0', c: '#2a8a80', d: '#1c5a58' }, fx: '#6ae8c8',
-        trait: { name: '정령 공명', short: '공명', bond: 0.05, max: 6, pip: 1, worth: { out: 1.15 }, text: '함께 나와 있는 정령 하나마다 내가 주는 모든 피해가 {bond}% 커진다. 각인석으로 부른 정령도 센다(최대 {max}).' },
+        rec: { int: 3, dex: 1, con: 1 }, trait: { name: '정령 공명', short: '공명', bond: 0.05, max: 6, pip: 1, worth: { out: 1.15 }, text: '함께 나와 있는 정령 하나마다 내가 주는 모든 피해가 {bond}% 커진다. 각인석으로 부른 정령도 센다(최대 {max}).' },
         bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.1]],
         skills: [
           { name: '불의 정령', lv: 50, cd: 9, mp: 22, desc: '불의 정령을 불러 {petT}초 동안 함께 싸운다. 나타나며 범위 {mul}% 피해와 {dotT}초 동안 초당 {dot}% 화상을 주고, 그 뒤로 불덩이를 던진다', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.0, mul: 1.5, dot: 0.3, dotT: 4, spirit: 'fire', petT: 14, petK: 0.5, col: '#ff8a3a' }, up: [{ r: 0.4 }, { petT: 4 }] },
@@ -383,7 +383,7 @@ export const CLASSES = {
       ] },
     jobs: [
       { name: '사제', role: '치유 · 보호막', desc: '보호막과 치유로 쓰러지지 않고 빛으로 심판한다.', pal: { h: '#f4f0ff', c: '#dfe4ff', d: '#a0a8d8' }, fx: '#cfe0ff',
-        grow: { hp: 0.78, mp: 1.03, cost: 0.055 },
+        rec: { wis: 3, con: 1, dex: 1 }, grow: { hp: 0.78, mp: 1.03, cost: 0.055 },
         trait: { name: '넘치는 은총', short: '은총', over: 0.2, glow: 0.12, t: 10, worth: { out: 1.08, live: 1.12 }, text: '치유로 넘친 체력이 사라지지 않고 {t}초 동안 보호막이 된다. 보호막은 최대 체력의 {over}%까지이고 동료에게도 생긴다. 보호막이 남아 있는 동안 내 피해가 {glow}% 커진다.' },
         bonus: [['heal', 'pct', 0.15], ['mp', 'pct', 0.15]],
         skills: [
@@ -421,7 +421,7 @@ export const CLASSES = {
             { name: '끝없는 찬송', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
-        grow: { hp: 1.26, mp: 0.38, cost: 0.008 }, byDef: 0.4,
+        rec: { con: 2, wis: 2, dex: 1 }, grow: { hp: 1.26, mp: 0.38, cost: 0.008 }, byDef: 0.4,
         trait: { name: '심판의 빛', short: '심판', store: 0.5, judge: 10, r: 2.6, max: 10, t: 15, big: 8, pip: 1, block: 0.3, cut: 0.6, worth: { out: 1.08 }, text: '{block}% 확률로 공격을 막아 피해를 {cut}% 줄인다. 받은 피해를 빛으로 모은다(최대 체력의 {store}%까지). 재사용 시간이 {big}초 이상인 공격 스킬을 쓰면 모은 만큼 주변에 심판의 빛이 떨어져 {judge}% 피해까지 준다.' },
         bonus: [['range', 'flat', -2.75], ['atk', 'pct', 0.12], ['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
@@ -747,6 +747,8 @@ export const POINTS_PER_LV = 5;
 // 찍은 포인트(a)와 레벨에서 실제 전투 수치를 계산한다. 직업마다 공격력에 반영되는 능력치(atkBy)가 다르다.
 // 체력과 마나가 자라는 정도(grow)는 직업마다 다르고, 2차에서 갈래의 값으로 바뀐다
 export const growOf = (cls, job = -1, tier = 0) => (tier >= FORK && CLASSES[cls].jobs[job]?.grow) || CLASSES[cls].grow;
+// 추천대로 나누기의 비율(다섯 포인트마다). 2차에서 갈래의 역할에 맞춘 값(rec)으로 바뀐다
+export const recOf = (cls, job = -1, tier = 0) => (tier >= FORK && CLASSES[cls].jobs[job]?.rec) || CLASSES[cls].rec;
 export const MANA = { magic: { rate: 0.018, wis: 0.002 }, melee: { rate: 0.05, wis: 0.002 } };   // 마나 회복: 초당 최대 마나의 rate만큼, 지혜 1마다 wis만큼 더. 마법 직업은 다 쓰면 차는 데 30초쯤 걸린다
 export const manaOf = (cls) => MANA[CLASSES[cls].magic ? 'magic' : 'melee'];
 // 스킬에 드는 마나. 마나가 많이 자라는 직업은 레벨이 오르는 만큼 더 쓴다(grow의 cost: 10레벨부터 1마다 더 드는 비율)
