@@ -15,7 +15,7 @@ import { saveCodex } from './codex.js';
 import { saveFile, openFile } from './backup.js';
 import { ask } from './ask.js';
 import { newRuneSlots } from './rune.js';
-import { initFps, fpsTick } from './fps.js';
+import { initFps, fpsTick, fpsDone } from './fps.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
@@ -83,6 +83,7 @@ function loop(t) {
     G.events.length = 0; hud();
   }
   saveT += dt; if (saveT > 5) { saveT = 0; keep(); }
+  fpsDone();
   requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange', () => { if (running && document.hidden) keep(); });

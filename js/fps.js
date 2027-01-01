@@ -1,7 +1,8 @@
 import { fxLight } from './fx.js';
 // fps 표시: 설정에서 켜면 화면 왼쪽 아래에 1초에 몇 번 그렸는지 작게 보여 준다. 처음에는 꺼져 있다
 const KEY = 'fantasy-rpg-view', $ = (id) => document.getElementById(id);
-let on = false, light = false, n = 0, from = 0; try { const o = JSON.parse(localStorage.getItem(KEY)); on = !!o?.fps; light = !!o?.light; } catch { /* 저장 불가 환경 */ }
+let on = false, light = false, n = 0, from = 0, t0 = 0, work = 0;   // work: 이번에 센 동안 게임이 계산하고 그린 시간(ms)의 합
+ try { const o = JSON.parse(localStorage.getItem(KEY)); on = !!o?.fps; light = !!o?.light; } catch { /* 저장 불가 환경 */ }
 function show() { $('fps').hidden = !on; $('fps').textContent = ''; n = 0; from = 0; $('fpsBtn').textContent = on ? '켜짐' : '꺼짐'; $('fpsBtn').setAttribute('aria-pressed', on); }
 // 가벼운 효과: 스킬의 흔적이 빨리 걷히고 덜 자주 새로 그린다
 function look() { fxLight(light); $('lightBtn').textContent = light ? '켜짐' : '꺼짐'; $('lightBtn').setAttribute('aria-pressed', light); }
@@ -11,6 +12,7 @@ export function initFps() {
   $('fpsBtn').onclick = () => { on = !on; keep(); show(); }; show();
 }
 export function fpsTick(t) {   // 매 프레임. 0.5초마다 고쳐 쓴다
-  if (!on) return; if (!from || t - from > 2000) { from = t; n = 0; return; }   // 화면을 껐다 켠 동안은 세지 않는다
-  n++; if (t - from >= 500) { $('fps').textContent = Math.round(n * 1000 / (t - from)) + ' fps'; n = 0; from = t; }
+  if (!on) return; t0 = performance.now(); if (!from || t - from > 2000) { from = t; n = work = 0; return; }   // 화면을 껐다 켠 동안은 세지 않는다
+  n++; if (t - from >= 500) { $('fps').textContent = Math.round(n * 1000 / (t - from)) + ' fps · ' + (work / n).toFixed(1) + 'ms'; n = work = 0; from = t; }
 }
+export const fpsDone = () => { if (on && from) work += performance.now() - t0; };   // 프레임의 끝. 이 시간이 짧은데도 fps가 낮으면 휴대폰이나 브라우저가 묶은 것이다

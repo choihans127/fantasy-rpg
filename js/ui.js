@@ -18,6 +18,7 @@ import { elemPane } from './dungeonui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
 import { dayReadyCount, featReadyCount } from './quest.js';
 import { trialPane, trialFrame } from './trialui.js';
+import { morph } from './morph.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
@@ -188,23 +189,23 @@ function shopRow(box, name, desc, label, can, fn) {
 let shopSlot = 'weapon';   // 상점에서 보고 있는 부위
 function shop() {
   $('purse').textContent = `가진 돈 ${num(G.gold)} G`;
-  for (const id of ['shopW', 'shopU']) $(id).innerHTML = '';
+  const W = el('div', ''), U = el('div', ''), F = el('div', '');   // 여기에 만들어 두고 끝에서 달라진 곳만 옮긴다
   const gear = (box, slot, list) => list.forEach((it, i) => {
     const price = it[it.length - 1], item = shopItem(G.cls, slot, i, G.job), now = G.eq[placeFor(G.eq, item)], own = !!now && now.g === 0 && now.name === item.name, old = !own && !better(item), tr = traitText(item);
     shopRow(box, item.name, `${say(mainText(item))}${tr ? `, ${say(tr)}` : ''} · Lv.${it[1]} 이상`, own ? '착용 중' : old ? '더 약함' : G.lv < it[1] ? `Lv.${it[1]}` : `${num(price)} G`, !own && !old && G.lv >= it[1] && G.gold >= price, () => buyGear(slot, i));
   });
-  $('sOnly').replaceChildren(...Object.entries(SLOT_NAME).map(([k, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === shopSlot); b.onclick = () => { shopSlot = k; shop(); }; return b; }));
-  gear($('shopW'), shopSlot, shopList(G.cls, shopSlot, G.job));
+  morph($('sOnly'), Object.entries(SLOT_NAME).map(([k, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === shopSlot); b.onclick = () => { shopSlot = k; shop(); }; return b; }));
+  gear(W, shopSlot, shopList(G.cls, shopSlot, G.job));
   for (const k in SHOP.use) {
     const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}"></i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${say(it.desc)}</small>`), row = el('div', 'gb');
     const add = (t, can, fn) => { const x = el('button', '', t); x.disabled = !can; x.onclick = fn; row.append(x); };
     add('사용', G.bag[k], () => { if (!useItem(k)) toast(potWhy(k), 1.5); });
     if (it.dur) add('모두 사용', G.bag[k] > 1, () => useItem(k, G.bag[k]));
     for (const n of [1, 10]) add(`${n}개 ${num(it.price * n)} G`, G.gold >= it.price * n, () => buyItem(k, n));
-    d.append(row); $('shopU').append(d);
+    d.append(row); U.append(d);
   }
-  $('shopF').innerHTML = '';
-  for (const k in FITS) if (FITS[k].price) shopRow($('shopF'), `${FITS[k].name} 의상`, '모든 캐릭터가 입을 수 있고 능력치는 바뀌지 않습니다', ownFit(k) ? '가짐' : `${num(FITS[k].price)} G`, !ownFit(k) && G.gold >= FITS[k].price, () => askFit(k));
+  for (const k in FITS) if (FITS[k].price) shopRow(F, `${FITS[k].name} 의상`, '모든 캐릭터가 입을 수 있고 능력치는 바뀌지 않습니다', ownFit(k) ? '가짐' : `${num(FITS[k].price)} G`, !ownFit(k) && G.gold >= FITS[k].price, () => askFit(k));
+  for (const [id, x] of [['shopW', W], ['shopU', U], ['shopF', F]]) morph($(id), [...x.childNodes]);
 }
 /* ----- 스킬트리 화면: 왼쪽은 나무, 오른쪽은 고른 것의 설명 ----- */
 let pick = '0a0', armJob = -1;   // pick: 고른 스킬 id 또는 'job0' / 'job1'(다음 전직. 갈래가 없으면 job0), 'job0:2a0'은 그 전직의 스킬 미리 보기. armJob: 한 번 더 누르면 전직할 갈래
@@ -343,8 +344,8 @@ function charPane() {
     const d = n ? get(to) - get(now) : 0, t = d && f(Math.abs(d)).replace(/초당 |초/g, '');
     return `<div${v ? '' : ' class="zero"'}><span>${say(name)}</span><b>${f(v)}${parseFloat(t) ? `<i>${d > 0 ? '+' : '−'}${t}</i>` : ''}</b></div>`;
   };
-  $('stats').innerHTML = `<div class="mtRow"><span>${jobInfo().name} Lv.${G.lv}</span><span>전투력</span><b>${num(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${num(Math.abs(plus))}</i>` : ''}</b></div>`
-    + STATS.map(([t, l]) => `<section><h4>${t}</h4>${l.map(row).join('')}</section>`).join('') + `<div><span>골드</span><b>${num(G.gold)} G</b></div><div><span>최고 기록</span><b>${stageLabel(G.best)}</b></div>`;
+  const made = el('div', ''); made.innerHTML = `<div class="mtRow"><span>${jobInfo().name} Lv.${G.lv}</span><span>전투력</span><b>${num(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${num(Math.abs(plus))}</i>` : ''}</b></div>`
+    + STATS.map(([t, l]) => `<section><h4>${t}</h4>${l.map(row).join('')}</section>`).join('') + `<div><span>골드</span><b>${num(G.gold)} G</b></div><div><span>최고 기록</span><b>${stageLabel(G.best)}</b></div>`; morph($('stats'), [...made.childNodes]);
   $('ptsLabel').textContent = `능력치 · 남은 포인트 ${G.pts - n}`; $('rec').hidden = n > 0; $('rec').disabled = !G.pts; $('ptNo').hidden = $('ptOk').hidden = !n;
   for (const d of $('ups').children) {
     const k = d.dataset.k, v = draft[k] || 0, [minus, plus] = d.querySelectorAll('button');

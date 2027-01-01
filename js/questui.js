@@ -4,6 +4,7 @@ import { DAILY, FEAT, monStat, questText, featPrize, bothWord, modText } from '.
 import { featVal, featGot, featSum, titleOwn, titleOf } from './feats.js';
 import { dayOpen, dayVal, dayDone, allReady, dayReadyCount, claimDay, featReady, featReadyCount, claimFeat } from './quest.js';
 import { save } from './save.js';
+import { morph } from './morph.js';
 import { toast, openTab } from './ui.js';
 
 const num = (n) => Math.round(n).toLocaleString(), pc = (v) => +(v * 100).toFixed(1);
@@ -20,8 +21,8 @@ export function dailyPane(box) {
   const L = DAILY.list, vals = L.map(dayVal), key = JSON.stringify([G.cls, G.lv, G.day.d, vals, G.day.got]); if (key === dayKey && box.firstChild) return; dayKey = key;
   const open = L.filter(dayOpen), done = open.filter(dayDone).length, n = dayReadyCount(), go = (id) => () => { if (claimDay(id)) toast('보상을 받았습니다', 1.2); }, list = node('div', 'labs');
   L.forEach((Q, i) => { const ok = dayOpen(Q), got = G.day.got[Q.id]; list.append(card(Q.name, `${vals[i]}/${Q.n}`, questText(Q, Q.n), vals[i], Q.n, prizeText(Q.r, G.lv), btn(!ok ? `레벨 ${Q.lv}` : got ? '완료' : dayDone(Q) ? '받기' : '진행 중', ok && !got && dayDone(Q) ? go(Q.id) : null), !ok || got)); });
-  box.replaceChildren(top(`<b>오늘의 임무 ${done}/${open.length}</b><small>${G.day.got.all ? '오늘의 마무리 보상을 받았습니다' : `모두 끝내면 <em>${prizeText(DAILY.all, G.lv)}</em>`}</small>`, btn(n ? n === 1 && allReady() ? '마무리 보상 받기' : `모두 받기 (${n})` : '받을 보상 없음', n ? go() : null)), list,
-    node('p', 'tNote', '캐릭터마다 따로 하고, 자정에 새로 시작합니다. 자동 사냥과 뒤에서 도는 던전, 탑도 모두 셉니다. 끝낸 임무의 보상을 잊고 받지 않았으면 다음에 켤 때 저절로 들어옵니다.'));
+  morph(box, [top(`<b>오늘의 임무 ${done}/${open.length}</b><small>${G.day.got.all ? '오늘의 마무리 보상을 받았습니다' : `모두 끝내면 <em>${prizeText(DAILY.all, G.lv)}</em>`}</small>`, btn(n ? n === 1 && allReady() ? '마무리 보상 받기' : `모두 받기 (${n})` : '받을 보상 없음', n ? go() : null)), list,
+    node('p', 'tNote', '캐릭터마다 따로 하고, 자정에 새로 시작합니다. 자동 사냥과 뒤에서 도는 던전, 탑도 모두 셉니다. 끝낸 임무의 보상을 잊고 받지 않았으면 다음에 켤 때 저절로 들어옵니다.')]);
 }
 export function featPane(box) {
   const key = JSON.stringify([G.cls, G.lv, FEAT.list.map(F => [featVal(F.id), featGot(F.id)])]); if (key === featKey && box.firstChild) return; featKey = key;
@@ -31,8 +32,8 @@ export function featPane(box) {
     const g = featGot(F.id), max = F.at.length, end = g >= max, i = Math.min(g, max - 1), v = Math.min(featVal(F.id), F.at[i]), r = featReady(F);
     list.append(card(F.name, `${g}/${max}단계`, `${questText(F, F.at[i])}${F.word || end ? '' : ` · 지금 <em>${num(v)}</em>`}`, v, F.at[i], end ? '모든 단계를 이뤘습니다' : prizeText(featPrize(F, i), G.lv), btn(end ? '완료' : r ? r > 1 ? `받기 (${r})` : '받기' : '진행 중', r ? go(F.id) : null), end));
   }
-  box.replaceChildren(top(`<b>업적 ${sum}/${all}</b><small>${k ? `모든 캐릭터 <em>${up(k)}</em>` : '아직 효과가 없습니다'}${next <= all ? ` · ${next}개를 받으면 ${up(k + 1)}` : ''}</small>`, btn(n ? `모두 받기 (${n})` : '받을 보상 없음', n ? go() : null)), list,
-    node('p', 'tNote', '업적은 모든 캐릭터가 함께 쌓습니다. 강화석과 골드는 지금 있는 캐릭터 모두가 저마다 받고, 레이드 조각은 함께 씁니다. 캐릭터를 지워도 업적은 남습니다.'));
+  morph(box, [top(`<b>업적 ${sum}/${all}</b><small>${k ? `모든 캐릭터 <em>${up(k)}</em>` : '아직 효과가 없습니다'}${next <= all ? ` · ${next}개를 받으면 ${up(k + 1)}` : ''}</small>`, btn(n ? `모두 받기 (${n})` : '받을 보상 없음', n ? go() : null)), list,
+    node('p', 'tNote', '업적은 모든 캐릭터가 함께 쌓습니다. 강화석과 골드는 지금 있는 캐릭터 모두가 저마다 받고, 레이드 조각은 함께 씁니다. 캐릭터를 지워도 업적은 남습니다.')]);
 }
 // 칭호: 얻은 것 중 하나를 골라 단다. 얻은 칭호는 모든 캐릭터가 쓴다
 let titleKey = '';
@@ -43,6 +44,6 @@ export function titlePane(box) {
     const [name, at, mods] = F.title, own = titleOwn(F.id), on = own && G.title === F.id, n = F.at[at - 1], met = !own && featVal(F.id) >= n;   // met: 목표는 이뤘고 업적 보상만 안 받았다
     list.append(card(name, on ? '달고 있음' : '', `<em>${say(modText(mods))}</em>`, featVal(F.id), n, `업적 ${F.name}: ${questText(F, n)}`, btn(on ? '떼기' : own ? '달기' : met ? '업적에서<br>받기' : '못 얻음', own ? wear(on ? '' : F.id) : met ? () => openTab('Feat') : null), !own && !met));
   }
-  box.replaceChildren(top(`<b>${now || '칭호 없음'}</b><small>${now ? `<em>${say(modText(L.find(F => F.id === G.title).title[2]))}</em> · ` : ''}얻은 칭호 ${L.filter(F => titleOwn(F.id)).length}/${L.length}</small>`), list,
-    node('p', 'tNote', '칭호는 업적 보상으로 얻고, 모든 캐릭터가 쓸 수 있습니다. 캐릭터마다 하나를 골라 달면 머리 위에 보이고, 달고 있는 칭호의 능력만 오릅니다.'));
+  morph(box, [top(`<b>${now || '칭호 없음'}</b><small>${now ? `<em>${say(modText(L.find(F => F.id === G.title).title[2]))}</em> · ` : ''}얻은 칭호 ${L.filter(F => titleOwn(F.id)).length}/${L.length}</small>`), list,
+    node('p', 'tNote', '칭호는 업적 보상으로 얻고, 모든 캐릭터가 쓸 수 있습니다. 캐릭터마다 하나를 골라 달면 머리 위에 보이고, 달고 있는 칭호의 능력만 오릅니다.')]);
 }
