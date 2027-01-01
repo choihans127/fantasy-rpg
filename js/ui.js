@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
-import { overCrit, brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
+import { overCrit, brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
 import { iconUrl } from './icons.js';
@@ -257,7 +257,6 @@ function skillRow(box, label, list, preview) {
   });
   box.append(row);
 }
-const josa = (w) => (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? '이' : '가';   // 이름 뒤에 붙는 '이/가'
 const ownSkills = () => allSkills(G.cls, G.job, G.tier);   // 지금 직업으로 볼 수 있는 스킬
 // 스킬 창을 열 때: 찍을 포인트가 남았는데 고른 스킬을 더 못 올리면, 올릴 수 있는 스킬을 골라 보이는 곳까지 넘겨 준다
 function toLearn() {
@@ -328,14 +327,14 @@ function skillPane() {
   }
   const s = m ? tierSkills(G.cls, i, tier).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   if (place) return slotPad(D, s);
-  D.append(el('div', 'dHead', `${iconBox(s)}<span><b>${s.name}</b><small>${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}</small></span>`), el('p', '', (r ? '' : '1레벨: ') + say(describe(s, r))));
+  D.append(el('div', 'dHead', `${iconBox(s)}<span><b>${s.name}</b><small>${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}</small></span>`), el('p', '', (r ? '' : '1레벨: ') + say(tell(s, r))));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${s.kind === 'p' ? say(describe(s, r + 1)) : nextOf(say(describe(s, r)), say(describe(s, r + 1)))}`));
-  if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
+  if (s.up) D.insertAdjacentHTML('beforeend', upRows(s, r, say));
   if (s.fx?.mul && byDefOf(G.cls, i)) D.append(el('small', '', say(`공격력에 방어력 ${Math.round(byDefOf(G.cls, i) * 100)}%를 더함`) + (m ? '' : ` (+${num(stat('def') * byDefOf(G.cls, i))})`)));
   if (s.fx?.song) D.append(el('small', '', '레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주끼리는 가장 센 하나만 듣습니다.'));
   if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link && (x.id === s.id || x.prev === s.id))) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
-    D.append(el('div', 'linkBox', `${s.link ? `<p><b>연계</b> ${pv.name} 뒤에 이어지면 ${linkText(s)}</p>` : ''}${nx ? `<p><b>${s.link ? '다음 ' : ''}연계</b> ${nx.name}${josa(nx.name)} 저절로 나갑니다</p>` : ''}`));
+    D.append(el('div', 'linkBox', `${s.link ? `<p><b>연계</b> ${pv.name} 뒤에 이어지면 ${linkText(s)}</p>` : ''}${nx ? `<p><b>${s.link ? '다음 ' : ''}연계</b> ${nx.name}</p>` : ''}`));
   }
   if (m) { D.append(el('small', '', `${ro(j.name)} 전직하면 배울 수 있습니다.`)); return; }
   const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id) && !trails(s)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; D.append(b);
