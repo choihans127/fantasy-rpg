@@ -44,7 +44,7 @@ export function runePane(box) {
     D.append(btn('나중에', true, () => { mode = ''; redo(); }, 'main')); box.replaceChildren(wrap(L, D)); return;
   }
   if (mode === 'swap') { D.append(el('p', '', `왼쪽에서 바꿀 돌을 누르세요. ${v}레벨과 남는 돌이 그대로 옮겨 갑니다. 이미 가진 돌이면 서로 맞바꿉니다.`), btn('취소', true, () => { mode = ''; redo(); }, 'main')); box.replaceChildren(wrap(L, D)); return; }
-  D.append(el('small', '', `${s ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${mpOf(s)} · ${s.cd}초` : '효과 · 항상 적용'} · ${v}/${RUNE.max}`), el('p', '', (v ? '' : '1레벨: ') + say(runeText(id, Math.max(1, v)))));
+  D.append(el('small', '', `${s ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '효과 · 항상 적용'} · ${v}/${RUNE.max}`), el('p', '', (v ? '' : '1레벨: ') + say(runeText(id, Math.max(1, v)))));
   if (v && v < RUNE.max) D.append(el('p', 'next', `다음 레벨: ${say(runeText(id, v + 1))}`));
   if (s) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${v >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
   if (v) {   // 이 돌이 전투력을 얼마나 바꾸는지. 빈칸이 없으면 칸마다 바꿨을 때를 끼운 칸 고르기에서 본다

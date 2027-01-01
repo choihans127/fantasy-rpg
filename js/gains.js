@@ -1,7 +1,7 @@
 // 얻은 것: 사냥하는 동안 얻은 장비, 각인석, 자동 진행의 보상, 오른 전투력을 왼쪽 끝(버프 줄 아래)에 작은 줄로 쌓는다. 새것이 위에 온다.
 // Legendary부터는 나무판으로 크게, Rare까지는 한 줄로 묶는다. 앞 카메라가 세로 가운데에 있어 정해진 높이(ROOM)를 넘으면 오래된 작은 줄부터 걷는다.
 import { G } from './game.js';
-import { GRADES, MYTHIC, DIVINE, SET_GRADE } from './data.js';
+import { mightText, GRADES, MYTHIC, DIVINE, SET_GRADE } from './data.js';
 import { pic, gradeName } from './gearui.js';
 
 const num = (n) => Math.round(n).toLocaleString(), $ = (id) => document.getElementById(id);
@@ -30,7 +30,7 @@ export function gainItem(it, note, worn) {
   if (my) { const f = $('flash'); f.hidden = false; f.classList.toggle('div', top); f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; setTimeout(() => { f.hidden = true; }, 1200); }
 }
 export const gainText = (title, text, sec = 4) => { add(`<p><b>${title}</b><small>${text.split(' · ').map(t => `<span>${t}</span>`).join(' · ')}</small></p>`, sec, { size: 'wide' }); };
-const upDown = (d) => `<u class="${d > 0 ? 'up' : 'down'}">전투력 ${d > 0 ? '▲' : '▼'} ${num(Math.abs(d))}</u>`;
+const upDown = (d) => `<u class="${d > 0 ? 'up' : 'down'}">전투력 ${d > 0 ? '▲' : '▼'} ${mightText(Math.abs(d))}</u>`;
 // 전투력이 d만큼 달라졌다. 방금 착용한 장비가 있으면 그 줄에 붙이고, 아니면 한 줄에 합쳐서 보여 준다
 export function gainMight(d) {
   const w = rows.find(x => x.wornAt && performance.now() - x.wornAt < 300); if (w) { w.wornAt = 0; w.el.querySelector('small').insertAdjacentHTML('beforeend', ` ${upDown(d)}`); return; }
