@@ -1,5 +1,5 @@
 // 장비 탭과 드롭 알림
-import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, stripAll, wearBack, offItems, wornCount, enhance, enhCost, canEnhance } from './game.js';
+import { G, say, wear, sellItem, sellAll, bulkItems, sale, kept, toggleLock, preview, might, better, bestPlace, stripAll, wearBack, offItems, wornCount, enhance, enhCost, canEnhance } from './game.js';
 import { overCrit, mightText, GRADES, MYTHIC, DIVINE, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, PARTS, partJobs, modText } from './data.js';
 import { portraitOf, lookKey } from './sprites.js';
 import { fitCards, fitsKey } from './fitui.js';
@@ -45,8 +45,8 @@ function lockBtn(it) {
 }
 const SURE = 2;   // 이 등급(Epic)부터는 팔기 전에 묻는다
 function sell(it) {
-  if (it.g < SURE) return sellItem(it);
-  ask('장비를 팔까요?', `${GRADES[it.g].name} ${it.name}\n${num(sellPrice(it))} G를 받습니다. 되돌릴 수 없습니다.`, '팔기', () => sellItem(it), true);
+  const up = better(it); if (it.g < SURE && !up) return sellItem(it);
+  ask('장비를 팔까요?', `${GRADES[it.g].name} ${it.name}\n${up ? '지금 낀 것보다 전투력이 높은 장비입니다.\n' : ''}${num(sellPrice(it))} G를 받습니다. 되돌릴 수 없습니다.`, '팔기', () => sellItem(it), true);
 }
 let sel = 'weapon', all = true;   // 고른 장비 칸, 가방을 모두 볼지 고른 칸의 부위만 볼지
 function card(it, cmp = '') {
@@ -91,7 +91,7 @@ export function cell(it, now, fn) {   // fn: 누르면 옵션 창 대신 할 일
   b.onclick = fn || (() => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = bestPlace(it); openWin({ it }); }); return b;
 }
 /* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
-let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기 / { fit } 의상 / { pow } 권능석
+let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 한꺼번에 팔기 / { fit } 의상 / { pow } 권능석
 function openWin(w) { win = w; winAt = Date.now(); drawWin(); $('gWinIn').firstChild.scrollTop = 0; }
 export const openPow = () => { sel = 'weapon'; openWin({ pow: true }); };
 export function closeWin() { win = null; $('gWin').hidden = true; }
@@ -106,7 +106,7 @@ export function drawWin() {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
     if (same.length > 1) for (const p of same) { const b = btn(p.name, () => { sel = p.id; drawWin(); }); b.setAttribute('aria-pressed', p.id === sel); pick.append(b); }
     cols.append(col('고른 장비', card(it, diffHtml(it, preview(), sel))), col(`지금 낀 장비 · ${placeName(sel)}`, ...(same.length > 1 ? [pick] : []), now ? card(now) : none('비어 있습니다')));
-    foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn('잠김') : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), ...kitBtn(it), lockBtn(it));
+    foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn('잠김') : kept(it) ? btn('더 강해서 판매 잠금', () => openWin({ bulk: true })) : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), ...kitBtn(it), lockBtn(it));
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
     cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox(), ...(sel === 'weapon' ? [powBox(openPow)] : [])));
@@ -118,22 +118,25 @@ export function drawWin() {
 const kitBtn = (it) => it?.set ? [btn('세트 관리', () => openCraft('Kit', it))] : [];
 let fitsOf = '';   // 지금 그려져 있는 의상 창. 사냥 중에 바뀐 것이 없으면 다시 그리지 않는다
 function drawFits() { const key = fitsKey(); if (key === fitsOf && $('gWinIn').querySelector('.robes')) return; fitsOf = key; const foot = document.createElement('div'); foot.className = 'gb'; foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(...fitCards(), foot); }
-/* ----- 약한 장비 한꺼번에 팔기: 어느 등급까지 팔지 고르고, 그 선택은 기기에 기억한다 ----- */
-const UPTO = 'fantasy-rpg-sell', TOP = MYTHIC - 1;
+/* ----- 한꺼번에 팔기: 어느 등급까지 팔지, 더 좋은 장비를 잠글지 고르고, 그 선택은 기기에 기억한다 ----- */
+const UPTO = 'fantasy-rpg-sell', KEEP = 'fantasy-rpg-keep', TOP = MYTHIC - 1;
 let upTo = 2; try { const v = JSON.parse(localStorage.getItem(UPTO)); if (Number.isInteger(v) && v >= 0 && v <= TOP) upTo = v; } catch { /* 저장 불가 환경 */ }
+try { sale.keep = localStorage.getItem(KEEP) !== 'false'; } catch { /* 저장 불가 환경 */ }
 const gold = (l) => l.reduce((a, it) => a + sellPrice(it), 0);
 function drawBulk() {
-  const every = weakItems(TOP), l = every.filter(it => it.g <= upTo), box = document.createElement('div'), segs = document.createElement('div'), foot = document.createElement('div'); box.className = 'bulk'; segs.className = 'segs'; foot.className = 'gb';
+  const every = bulkItems(TOP), l = every.filter(it => it.g <= upTo), now = might(), ups = new Set(sale.keep ? [] : every.filter(it => better(it, undefined, now))), up = l.filter(it => ups.has(it)).length, box = document.createElement('div'), segs = document.createElement('div'), foot = document.createElement('div'); box.className = 'bulk'; segs.className = 'segs'; foot.className = 'gb';
   for (let g = 0; g <= TOP; g++) {
-    const own = every.filter(it => it.g === g), b = document.createElement('button'), on = g <= upTo; b.className = on ? 'in' : ''; b.style.setProperty('--g', GRADES[g].col); b.setAttribute('aria-pressed', g === upTo); b.setAttribute('aria-label', `${GRADES[g].name}까지 팔기, ${own.length}개 ${num(gold(own))} G`);
-    b.innerHTML = `<b>${GRADES[g].name}</b><span>${own.length}개</span><small>${num(gold(own))} G</small>`;
+    const own = every.filter(it => it.g === g), n = own.filter(it => ups.has(it)).length, b = document.createElement('button'), on = g <= upTo; b.className = on ? 'in' : ''; b.style.setProperty('--g', GRADES[g].col); b.setAttribute('aria-pressed', g === upTo); b.setAttribute('aria-label', `${GRADES[g].name}까지 팔기, ${own.length}개 ${num(gold(own))} G${n ? `, 더 강한 장비 ${n}개` : ''}`);
+    b.innerHTML = `<b>${GRADES[g].name}</b><span>${own.length}개${n ? ` <i>▲${n}</i>` : ''}</span><small>${num(gold(own))} G</small>`;
     b.onclick = () => { upTo = g; try { localStorage.setItem(UPTO, g); } catch { /* 무시 */ } drawBulk(); }; segs.append(b);
   }
-  box.innerHTML = `<div class="gt"><b>약한 장비 팔기</b><em>${GRADES[upTo].name}까지</em></div>`; box.append(segs);
-  box.insertAdjacentHTML('beforeend', '<small>끼어도 전투력이 오르지 않는 장비만 팝니다. 잠근 장비, 세트 장비, Mythic 이상은 팔지 않습니다.</small>');
+  box.innerHTML = `<div class="gt"><b>한꺼번에 팔기</b><em>${GRADES[upTo].name}까지</em></div>`; box.append(segs);
+  const row = document.createElement('div'), sw = btn(sale.keep ? '켜짐' : '꺼짐', () => { sale.keep = !sale.keep; try { localStorage.setItem(KEEP, sale.keep); } catch { /* 무시 */ } drawBulk(); }); row.className = 'keep';
+  row.innerHTML = `<b>더 좋은 장비 판매 잠금</b><small>${sale.keep ? 'Legendary 이하 중 끼면 전투력이 오르는 장비는 팔 수 없습니다' : '끼면 전투력이 오르는 장비도 팔 수 있습니다'}</small>`; sw.setAttribute('aria-pressed', sale.keep); sw.setAttribute('aria-label', `더 좋은 장비 판매 잠금 ${sale.keep ? '끄기' : '켜기'}`); row.append(sw); box.append(row);
+  box.insertAdjacentHTML('beforeend', `${up ? `<small class="warn">▲ 지금 낀 것보다 강한 장비 ${up}개가 들어 있습니다.</small>` : ''}<small>자물쇠로 잠근 장비, 세트 장비, Mythic 이상은 한꺼번에 팔지 않습니다.</small>`);
   const go = () => { sellAll(l); save(G); closeWin(); };
-  const rare = () => ask(`장비 ${l.length}개를 팔까요?`, `${GRADES.map((r, g) => [r.name, l.filter(it => it.g === g).length]).filter(x => x[1]).map(([n, c]) => `${n} ${c}개`).join(', ')}\n${num(gold(l))} G를 받습니다. 되돌릴 수 없습니다.`, '모두 팔기', go, true);
-  foot.append(btn(l.length ? `${l.length}개 팔기 (${num(gold(l))} G)` : '팔 장비가 없습니다', l.length ? () => (l.some(it => it.g > SURE) ? rare() : go()) : null, 'main'), btn('닫기', closeWin));
+  const rare = () => ask(`장비 ${l.length}개를 팔까요?`, `${GRADES.map((r, g) => [r.name, l.filter(it => it.g === g).length]).filter(x => x[1]).map(([n, c]) => `${n} ${c}개`).join(', ')}\n${up ? `지금 낀 것보다 강한 장비 ${up}개가 들어 있습니다.\n` : ''}${num(gold(l))} G를 받습니다. 되돌릴 수 없습니다.`, '모두 팔기', go, true);
+  foot.append(btn(l.length ? `${l.length}개 팔기 (${num(gold(l))} G)` : '팔 장비가 없습니다', l.length ? () => (up || l.some(it => it.g > SURE) ? rare() : go()) : null, 'main'), btn('닫기', closeWin));
   morph($('gWinIn'), [box, foot]);
 }
 function enhBox() {
@@ -151,5 +154,4 @@ export function gearPane() {
   morph($('inv'), [...list.map(it => cell(it, now)), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank)]);
   drawWin();
   const back = offItems().length; $('stripAll').textContent = back ? '다시 착용' : '전체 해제'; $('stripAll').disabled = !!G.party || !(back || wornCount());
-  $('sellWeak').disabled = !weakItems(TOP).length;
 }

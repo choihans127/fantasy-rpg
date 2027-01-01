@@ -290,11 +290,16 @@ function stash(it) {
   const free = weakItems(MYTHIC); if (!free.length) return null;
   const low = Math.min(...free.map(x => x.g)), worst = free.filter(x => x.g === low).map(x => [x, might({ gear: x, place: bestPlace(x) })]).reduce((a, b) => b[1] < a[1] ? b : a)[0]; sellItem(worst); return worst;
 }
-export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
+// 더 좋은 장비 판매 잠금. 켜져 있으면 Legendary 이하 중 끼면 전투력이 오르는 것은 하나씩도 한꺼번에도 팔 수 없다(값은 js/gearui.js가 기기에 기억한다)
+export const sale = { keep: true };
+export const kept = (it, now) => sale.keep && it.g < MYTHIC && better(it, undefined, now);
+export function sellItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock || kept(it)) return; G.inv.splice(i, 1); G.gold += sellPrice(it); emit('hud'); }
 export const weakItems = (g) => { const now = might(); return G.inv.filter(it => loose(it) && it.g <= g && !better(it, undefined, now)); };   // 끼어도 전투력이 오르지 않는, 등급 g 이하의 장비
-// 여러 개를 한꺼번에 판다. 그사이 착용했거나 잠근 것은 건너뛴다
+// 한꺼번에 팔 수 있는, 등급 g 이하의 장비. 잠금을 끄면 더 좋은 것도 들어가지만 "전체 해제"로 벗어 둔 것은 늘 뺀다
+export const bulkItems = (g) => { const o = offItems().map(x => x[1]); return (sale.keep ? weakItems(g) : G.inv.filter(it => loose(it) && it.g <= g)).filter(it => !o.includes(it)); };
+// 여러 개를 한꺼번에 판다. 그사이 착용했거나 잠근 것, 더 좋아진 것은 건너뛴다
 export function sellAll(l) {
-  const go = new Set(l.filter(it => loose(it) && G.inv.includes(it)));
+  const now = might(), go = new Set(l.filter(it => loose(it) && G.inv.includes(it) && !kept(it, now)));
   for (const it of go) G.gold += sellPrice(it); G.inv = G.inv.filter(it => !go.has(it)); emit('hud'); return go.size;
 }
 export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
