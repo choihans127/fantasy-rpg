@@ -140,6 +140,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/morph.js` | 창을 다시 그릴 때 달라진 곳만 고치기(깜박임 막기) |
 | `js/refit.js` | 설치한 앱으로 돌아왔을 때 위쪽에 남는 흰 줄 없애기 |
 | `js/update.js` | 새 버전 확인과 새로고침. 다른 모듈을 불러오지 않는다 |
+| `js/lost.js` | 휴대폰이 그래픽 메모리를 비워 그려 둔 그림을 잃었을 때 다시 그리기 |
 | `js/guard.js` | 오류가 나도 게임이 멈추지 않게 하기. 그 일만 건너뛰고 화면에 한 번 알린다 |
 | `tools/fx.mjs` | 스킬 효과 점검. 모든 효과를 한 번씩 그려 오류를 찾는다 |
 | `tools/balance.mjs` | 밸런스 점검표 (`node tools/balance.mjs`) |

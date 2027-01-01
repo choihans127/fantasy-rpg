@@ -21,7 +21,8 @@ import { nextFrame } from './clock.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
-import { paintAhead } from './world.js';
+import { paintAhead, repaint } from './world.js';
+import { onLost, onDead } from './lost.js';
 
 const app = document.getElementById('app');
 initRender(document.getElementById('cv'), document.getElementById('tv'));
@@ -32,6 +33,13 @@ new ResizeObserver(fit).observe(app); fit();
 let artAt = '';
 const art = (stage, R) => { const k = (R ? R.key + R.lv + (R.n || '') : '') + '/' + Math.floor((stage - 1) / 5); if (k === artAt) return; artAt = k; if (!R) paintAhead(regionOf(stage + 5), Math.floor((stage - 1) / 5) + 2); return R ? useArt(artOfRun(R), [...artOf(stage), ...(R.soon ? artOfRun({ ...R, boss: R.soon }) : [])]) : useArt(artOf(stage), artOf(stage + 5)); };
 const keep = () => { save(G); saveCodex(); };
+// 휴대폰이 그래픽 메모리를 비워 그려 둔 그림을 잃었을 때(js/lost.js). 지금 바닥을 다시 칠하고 다음 지역 것은 워커에 다시 맡긴다
+onLost(() => { if (!G.world) return; repaint(G.world); if (!G.run) paintAhead(regionOf(G.stage + 5), Math.floor((G.stage - 1) / 5) + 2); });
+// 화면이 끝내 살아나지 않으면 새로 연다(저장은 pagehide에서). 되풀이하지 않게 5분에 한 번만, 인터넷이 될 때만
+onDead(async () => {
+  const k = 'fantasy-rpg-dead', was = +sessionStorage.getItem(k) || 0; if (Date.now() - was < 300e3) return;
+  if (!await fetch(location.href, { cache: 'no-cache' }).then(r => r.ok, () => false)) return; sessionStorage.setItem(k, Date.now()); location.reload();
+});
 let running = false, looping = false, last = 0, saveT = 0;
 function begin({ gift, runeNew, setNew, spiritNew, ...data }, away) {
   start(data);

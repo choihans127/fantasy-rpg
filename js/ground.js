@@ -21,8 +21,8 @@ const PEB = [['.bb.', 'baac', '.cc.'], ['bb', 'ac'], ['.b.', 'bac']];
 const BLOOM = [['.f.', 'fyf', '.f.'], ['f', 's'], ['ff', 'ff']];
 
 export function paintGround(w, N, TW, TH, r) {
-  const R = w.region, W = N * TW * Q, H = N * TH * Q + CLIFF, c = typeof document === 'undefined' ? new OffscreenCanvas(W, H) : document.createElement('canvas'); c.width = W; c.height = H;   // 워커에서도 칠한다(js/world.js의 paintAhead)
-  const g = c.getContext('2d'), img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer), type = new Uint8Array(W * H).fill(OUT);
+  const R = w.region, W = N * TW * Q, H = N * TH * Q + CLIFF, page = typeof document !== 'undefined', c = page ? document.createElement('canvas') : new OffscreenCanvas(W, H); c.width = W; c.height = H;   // 워커에서도 칠한다(js/world.js의 paintAhead)
+  const g = c.getContext('2d', { willReadFrequently: !page }), img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer), type = new Uint8Array(W * H).fill(OUT);
   const big = blotch(r, 64), mid = blotch(r, 16), fine = blotch(r, 4), wx = blotch(r, 32), at = (n, x, y) => n[(y & 255) * S + (x & 255)];
   const hw = TW * Q / 2, hh = TH * Q / 2, X0 = W / 2, T = w.tiles, lava = R.lava;
   const tile = (x, y) => T[Math.max(0, Math.min(N - 1, y | 0)) * N + Math.max(0, Math.min(N - 1, x | 0))];

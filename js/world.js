@@ -2,6 +2,7 @@
 import { REGIONS } from './data.js';
 import { tree, rock } from './sprites.js';
 import { paintGround } from './ground.js';
+import { onLost } from './lost.js';
 
 export const N = 36, TW = 32, TH = 16;
 export const iso = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
@@ -11,18 +12,22 @@ function rng(s) { const f = () => (s = (s * 16807) % 2147483647) / 2147483647; f
 
 /* ----- 다음 지역의 바닥을 미리 칠하기 -----
    바닥을 칠하는 데 수십 ms가 걸려서 지역이 바뀌는 순간 화면이 멈칫한다. 그래서 다음 지역의 바닥은 워커가 미리 칠해 두고, 지금 지역의 것도 남겨 던전에서 돌아올 때 쓴다.
+   워커는 점의 값만 보낸다. ImageBitmap으로 보내면 휴대폰이 그래픽 메모리를 비웠을 때 못 쓰는 그림이 되고, 그것을 그리는 프레임은 통째로 사라진다.
    같은 지역과 seed는 늘 같은 그림이다. 한 장이 11MB라 두 장까지만 둔다. 아직 없거나 워커가 안 되면 그 자리에서 칠한다 */
 const made = new Map(), nameOf = (region, seed) => region.name + seed;
 const put = (k, img) => { made.delete(k); made.set(k, img); for (const o of made.keys()) { if (made.size <= 2) break; made.delete(o); } };
 let painter = null, busy = '';
+onLost(() => made.clear());
+// 화면의 바닥을 잃었을 때 같은 그림을 다시 칠한다(js/lost.js)
+export function repaint(w) { if (!w?.img) return; w.tree = tree(w.region.leaf); w.rock = rock(w.region.stone); w.img = paintGround(w, N, TW, TH, rng(w.dice)); if (w.name) put(w.name, w.img); }
 export function paintAhead(region, seed) {
   const k = nameOf(region, seed); if (made.has(k) || busy || typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined') return;
   try {
     if (!painter) {
       const url = new URL('./ground.js', import.meta.url).href;   // 게임이 불러온 것과 같은 파일
-      const src = `import { paintGround } from ${JSON.stringify(url)}; onmessage = ({ data: [w, N, TW, TH, s] }) => { const c = paintGround(w, N, TW, TH, () => (s = (s * 16807) % 2147483647) / 2147483647), b = c.transferToImageBitmap(); postMessage(b, [b]); };`;
+      const src = `import { paintGround } from ${JSON.stringify(url)}; onmessage = ({ data: [w, N, TW, TH, s] }) => { const c = paintGround(w, N, TW, TH, () => (s = (s * 16807) % 2147483647) / 2147483647), b = c.getContext('2d').getImageData(0, 0, c.width, c.height); postMessage(b, [b.data.buffer]); };`;
       painter = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), { type: 'module' });
-      painter.onmessage = (e) => { if (busy) put(busy, e.data); busy = ''; }; painter.onerror = () => { painter = { postMessage() {} }; busy = ''; };
+      painter.onmessage = ({ data: d }) => { if (busy) { const c = document.createElement('canvas'); c.width = d.width; c.height = d.height; c.getContext('2d').putImageData(d, 0, 0); put(busy, c); } busy = ''; }; painter.onerror = () => { painter = { postMessage() {} }; busy = ''; };
     }
     const w = makeWorld(region, seed, true); painter.postMessage([{ region, tiles: w.tiles, objs: w.objs }, N, TW, TH, w.dice]); busy = k;
   } catch { busy = ''; }
@@ -66,7 +71,7 @@ export function makeWorld(region, seed, blind, keep) {   // blind: 화면에 보
   const w = { region, art: 'map:' + (region.art ?? REGIONS.indexOf(region)), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
   w.dice = r.now(); if (blind) return w;
   w.tree = tree(region.leaf); w.rock = rock(region.stone);
-  const k = nameOf(region, seed); w.img = (keep && made.get(k)) || paintGround(w, N, TW, TH, r); if (keep) put(k, w.img);
+  const k = nameOf(region, seed); w.img = (keep && made.get(k)) || paintGround(w, N, TW, TH, r); if (keep) put(w.name = k, w.img);
   return w;
 }
 
