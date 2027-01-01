@@ -134,12 +134,12 @@ export function render() {
     if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
     if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
     { const p = giftPips(C); if (p) auraHits(ctx, x, y, p.n, p.max, G.time, p.col); }   // 쌓인 특성
-    if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
+    if (h.shield > 0 || h.soak > 0 && h.mp >= 1) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
     draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: h.back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, p: A?.p }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
-    if (h.shield > 0) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
+    if (h.shield > 0 || h.soak > 0 && h.mp >= 1) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'up');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'up');
     if (div) divOrbs(x, y, G.time, true); else if (myth) mythOrbs(x, y, G.time, true);

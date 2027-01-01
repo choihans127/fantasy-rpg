@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); const [,, port = 8000, maxH = 120, l
     await p.route('**/js/main.js', r => r.fulfill({ contentType: 'text/javascript', body: '' }));
     await p.goto(`http://localhost:${port}/`);
     const r = await p.evaluate(async ([cb, maxH]) => { const g = await import('/js/game.js'), d = await import('/js/data.js'), I = await import('/js/items.js'), G = g.G, [cls, br] = cb.split(':');
-      g.start({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: I.newEq(), enh: I.newEnh(), inv: [], hunt: false, bag: { hp: 0, mp: 0, atkS: 0, defS: 0, stone: 0 }, job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: d.newBar(), tower: 0 });
+      g.start({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: I.newEq(), enh: I.newEnh(), inv: [], hunt: false, bag: { hp: 0, mp: 0, atkS: 0, defS: 0, stone: 0 }, job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: d.newBar(), tower: 0, haul: d.newHaul() });
       let lv = 1, t = 0, out = [], w0 = performance.now(), dead = 0, stuck = 0; const at = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
       while (G.lv < 120 && t < maxH * 3600 && performance.now() - w0 < 110000) { g.update(.1); t += .1; for (const e of G.events) if (e.type === 'dead') { dead++; stuck = t; } G.events.length = 0;
         if (!G.push && t - stuck > 300 || G.lv > lv && !G.push) { G.push = true; stuck = t; }

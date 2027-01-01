@@ -43,7 +43,7 @@ export default (B, K) => {
     '서리 고리': { d: 1.3, stay: 1,
       dn: e => { const t = e.a; frost(e, 'fr', e.rx * 1.02, FROST, ease(seg(t, 0, 0.22)), seg(t, 0.75, 1.3)); wave(e, 'w', e.rx * 1.08, t / 0.45, FROST, 0.35); ring(e, e.rx * 1.1, t / 0.34, FROST, 1.5); },
       up: e => { const t = e.a; grove(e, around(e, [[0.5, 6, 8], [0.92, 14, 13]], 2.3, 0.45, 0.17), FROST, 0.2, 0.44); fog(e, 'mist', e.x, e.y - 3, e.rx, e.rx * 0.36, ICY, 0.65 * seg(t, 0, 0.1) * (1 - seg(t, 0.15, 0.6))); snow(e, 18, t, 1.2, 30); splinters(e, 9, 130, 60, t - 0.05, 0.6); } },
-    '마력 보호막': { d: 1.2,
+    '마나쉴드': { d: 1.2,
       dn: e => { const t = e.a; circle(e, 23, ARC, seg(t, 0, 0.3), 6, 1.6, seg(t, 0.7, 1.15)); ring(e, 28, (t - 0.12) / 0.36, ARC); },
       up: e => { const t = e.a, o = seg(t, 0.05, 0.2) * (1 - seg(t, 0.65, 1.15)), k = ease(seg(t, 0, 0.22)); dome(e, 'dome', e.x, e.y - 12, 18 * k, 21 * k, ARC, o * 0.75, seg(t, 0.15, 0.7)); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + t * 3.4, x = e.x + cos(a) * 20, y = e.y - 12 + sin(a) * 8; if (sin(a) < -0.3) continue; al(o); disc(x, y, 3.6, INK); disc(x, y, 3, ARC[2]); glyph(x, y, i + 3, ARC[5]); } al(1); embers(e, 12, ARC, 18, 34, t - 0.1, 1); } },
 
