@@ -1,6 +1,6 @@
 // 주간 레이드 화면: 도전 탭의 레이드, 보상 나누기, 조각 교환, 전투 중의 파티 표시
 import { G, team, takeLead, meter, backRun } from './game.js';
-import { brief, mightText, RAID, SETS, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, fitSet, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, RAID_FORMS, raidForm, formTiers, raidGearLv, jobOf, bothWord } from './data.js';
+import { brief, mightText, RAID, SETS, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, fitSet, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, formTiers, raidGearLv, jobOf, bothWord } from './data.js';
 import { raid, fragOf, crew, picked, togglePick, powerOf, doneThisWeek, bestTier, startRaid, assign, trade, nameOf, setAuto, raidRest, meltLoot, LOOT_MELT } from './raid.js';
 import { portraitOf } from './sprites.js';
 import { lookOf } from './items.js';
@@ -66,7 +66,7 @@ export function raidPane(box) {
   const F = raidForm(tier), T = el('div', 'segs rTier'), forms = el('div', 'segs'), to = (t) => { tier = t; if (A.on) setAuto(true, t); raidPane(box); };
   for (const f of RAID_FORMS) { const L = formTiers(f), b = el('button', '', `${f.name} <small>Lv.${L[0]}~${L.at(-1)}</small>`); b.setAttribute('aria-pressed', f === F); b.onclick = () => { if (f !== F) to(L.includes(bestTier()) ? bestTier() : f.at < F.at ? L.at(-1) : L[0]); }; forms.append(b); }
   for (const t of formTiers(F)) { const b = el('button', '', `${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => to(t); T.append(b); }
-  box.append(el('h3', '', '보스 레벨 <small>장비는 10레벨 단위로 나옵니다</small>'), forms, T);
+  box.append(el('h3', '', '보스 레벨 <small>장비는 10레벨 단위로 나옵니다</small>'), forms, T, el('div', 'rNew', raidNew(week).map(s => `<div class="${tier >= s.at ? 'on' : ''}"><small>${tier >= s.at ? '새 기술' : '잠김'} · Lv.${s.at}부터</small><b>${s.name}</b><small>${s.tip}</small></div>`).join('')));   // 보스 레벨이 오르며 더 쓰는 기술
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     if (!s) return; const me = i === slotNow(), ok = s.lv >= RAID.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s.eq.weapon));
     b.setAttribute('aria-pressed', on); b.disabled = !ok; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>`), el('small', '', !ok ? `레벨 ${RAID.lv}부터` : me ? '플레이 중' : on ? '참가' : '쉼'), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));

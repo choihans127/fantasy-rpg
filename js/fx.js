@@ -117,8 +117,22 @@ export function drawRift(ctx, x, y, time, col) {
   al(1);
 }
 // 바닥 경고 원: 안쪽이 다 차면 터진다
-export function drawZone(ctx, x, y, rx, k, col, safe) {   // safe: 들어가야 하는 원. 붉은색 대신 초록색
-  g = ctx; const c = tone(col), R = tone(safe ? '#3fd86a' : '#ff4a30'); al(0.24); disc(x, y, rx, R[3], rx / 2); al(0.42); disc(x, y, rx * k, c[3], rx * k / 2); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, rx * 0.93, rx * 0.465, 0.5, R[3], 0, TAU, 5); if (k > 0.05) hoop(x, y, rx * k, rx * k / 2, 0.5, c[5]);
+// 가운데가 빈 타원(r0~r1)과, 가운데에서 a 방향으로 뻗은 띠(길이 r, 너비의 절반 w). 둘 다 바닥에 누운 모양이라 세로가 절반이다
+function band(x, y, r0, r1, c) { g.fillStyle = c; x = H(x); y = H(y); const half = (r, j) => H(r * Math.sqrt(Math.max(0, 1 - (j / r) ** 2))); for (let j = -Math.round(r1); j <= r1; j++) { const o = half(r1, j), i = Math.abs(j) < r0 ? half(r0, j) : 0; if (i) { g.fillRect(x - o, y + j / 2, o - i, 0.5); g.fillRect(x + i, y + j / 2, o - i, 0.5); } else if (o) g.fillRect(x - o, y + j / 2, o * 2, 0.5); } }
+function strip(x, y, a, r, w, c, edge) {
+  const C = Math.cos(a), S = Math.sin(a), L = [[0, -w], [r, -w], [r, w], [0, w]].map(([u, v]) => [x + u * C - v * S, y + (u * S + v * C) / 2]), lo = Math.min(...L.map(p => p[1])), hi = Math.max(...L.map(p => p[1])); g.fillStyle = c;
+  for (let Y = H(lo); Y <= hi; Y += 0.5) { let p = 1e9, q = -1e9; L.forEach(([X, V], i) => { const [X2, V2] = L[(i + 1) % 4]; if ((V <= Y) === (V2 <= Y)) return; const t = X + (X2 - X) * (Y - V) / (V2 - V); p = Math.min(p, t); q = Math.max(q, t); }); if (q > p) g.fillRect(H(p), Y, Math.max(0.5, H(q - p)), 0.5); }
+  if (edge) for (let i = 0; i < 3; i++) line(...L[i], ...L[i + 1], edge, 1);
+}
+export function drawZone(ctx, x, y, rx, k, col, safe, z = {}) {   // safe: 들어가야 하는 원. 붉은색 대신 초록색 / z.hole: 가운데만 안전한 고리, z.arms: 갈래
+  g = ctx; const c = tone(col), R = tone(safe ? '#3fd86a' : '#ff4a30');
+  if (z.hole) {
+    const r = rx * z.hole / z.r, G = tone('#3fd86a'); al(0.24); band(x, y, r, rx, R[3]); al(0.4); band(x, y, r, r + (rx - r) * k, c[3]); al(0.2); disc(x, y, r, G[4], r / 2); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, r, r / 2, 1, G[5]);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, q = r * (1.55 - 0.3 * (k * 3 % 1)), p = (b, m) => [x + Math.cos(b) * m, y + Math.sin(b) * m / 2]; line(...p(a - 0.1, q + 4), ...p(a, q), G[5], 1); line(...p(a + 0.1, q + 4), ...p(a, q), G[5], 1); }   // 안쪽을 가리키는 화살표
+    ctx.globalAlpha = 1; return;
+  }
+  if (z.arms) { const w = rx * z.w / z.r; for (let i = 0; i < z.arms; i++) { const a = z.ang + Math.PI / 4 + i / z.arms * TAU; al(0.28); strip(x, y, a, rx, w, R[3], R[4]); al(0.42); strip(x, y, a, rx * k, w, c[3]); } ctx.globalAlpha = 1; return; }   // 맵의 방향은 화면에서 45도 돌아가 있다
+  al(0.24); disc(x, y, rx, R[3], rx / 2); al(0.42); disc(x, y, rx * k, c[3], rx * k / 2); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, rx * 0.93, rx * 0.465, 0.5, R[3], 0, TAU, 5); if (k > 0.05) hoop(x, y, rx * k, rx * k / 2, 0.5, c[5]);
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + k * 1.2; line(x + Math.cos(a) * rx * 0.93, y + Math.sin(a) * rx * 0.465, x + Math.cos(a) * rx * 0.8, y + Math.sin(a) * rx * 0.4, R[4], 1); } ctx.globalAlpha = 1;
 }
 // 하늘에서 떨어지는 보스의 기술. kind: 박쥐는 불덩이, 나머지는 고드름

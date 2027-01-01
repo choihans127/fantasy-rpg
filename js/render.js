@@ -97,7 +97,7 @@ export function render() {
   if (fresh) for (const id of G.bar) { const s = skillOf(id); if (s?.fx.r) { const f = atRank(s, G.sk[id] || 1); warmFx(s.name, f.r * UNIT, f.n || 1); } }   // 무거운 스킬 그림은 쓰기 전에 미리 그려 둔다
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
   if (lowOn) for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
-  if (lowOn) for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
+  if (lowOn) for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share, z); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
   if (lowOn) { low.flush(ctx); lowX = camX; lowY = camY; } else low.again(ctx, lowX - camX, lowY - camY);
   const list = [];
   for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
