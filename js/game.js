@@ -263,7 +263,7 @@ export function enhance(place) {
   keepPools(() => { G.bag.stone -= enhCost(place); G.enh[place]++; applyGear(); }); emit('hud'); return true;
 }
 // 저절로 팔거나 한꺼번에 팔아도 되는 장비. 잠근 것, 세트, Mythic은 안 된다
-const loose = (it) => !it.lock && !it.set && it.g < MYTHIC;
+export const loose = (it) => !it.lock && !it.set && it.g < MYTHIC;
 // 가방에 넣기. 가득 차면 팔아도 되는 것 중 끼어도 전투력이 오르지 않는 것을, 등급이 낮고 약한 것부터 판다. 그런 것이 없으면 팔지 않고 칸을 넘겨 담는다.
 function stash(it) {
   G.inv.push(it); if (G.inv.length <= GEAR.bagMax) return null;

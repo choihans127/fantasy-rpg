@@ -206,9 +206,9 @@
 .list div.useRow{display:flex;flex-direction:column;gap:3px} .useRow span{display:flex;justify-content:space-between} .useRow span b{color:var(--gold);font-weight:600;font-size:12px} .useRow span i{font-style:normal;color:var(--gold);font-size:12px;margin:0 auto 0 8px} .useRow small{text-align:left;max-width:none}
 .list .useRow .gb{padding:4px 0 0;background:none;border:0;gap:6px} .sheet .useRow .gb button{flex:1 1 auto;white-space:nowrap} .sheet .useRow .gb button:not(:disabled){color:var(--gold)}
 /* 도전 탭과 탑·던전 표시줄 */
-#tSeg button,#growSeg button,#skillSeg button,#questSeg button{flex:1;min-height:42px}
+#tSeg button,#growSeg button,#skillSeg button,#craftSeg button,#questSeg button{flex:1;min-height:42px}
 #menu{isolation:isolate}   /* 위에 붙어 있는 창 버튼이 장비 정보나 얻는 것 창을 덮지 않게 */
-#tSeg,#growSeg,#skillSeg,#questSeg{position:sticky;top:-10px;z-index:3;margin:-10px 0 0;padding:10px 0 6px;background:var(--ink)}   /* 아래로 넘겨도 다른 창으로 바로 갈 수 있게 */
+#tSeg,#growSeg,#skillSeg,#craftSeg,#questSeg{position:sticky;top:-10px;z-index:3;margin:-10px 0 0;padding:10px 0 6px;background:var(--ink)}   /* 아래로 넘겨도 다른 창으로 바로 갈 수 있게 */
 .tTop{display:grid;grid-template-columns:88px 1fr 128px;gap:12px;align-items:center;padding:10px 12px;background:var(--row2);border-bottom:1px solid var(--bronze)}
 .tTop small{display:block;color:var(--dim);line-height:1.5;word-break:keep-all} .tTop b{font-family:var(--serif)} .tTop>div>b{font-size:20px;color:var(--gold)} .tTop small b{font-family:var(--font);font-weight:600}
 .sheet .tGo{min-height:52px;padding:0 8px;font-family:var(--serif);font-weight:700;font-size:15px;clip-path:var(--cut)} .sheet .tGo:not(:disabled){background:var(--goldFill);color:var(--on);border:0}
