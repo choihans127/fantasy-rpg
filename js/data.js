@@ -501,7 +501,7 @@ export const SOAK_UP = 0.15;      // 마나쉴드: 스킬 레벨 1당 마나 1�
 const PREV_NEED = [[0, 1, 2, 3], ...Array(TIER_LV.length - 1).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
 export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat', mpr: 'pct', dodge: 'flat', near: 'flat', far: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
-const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge', 'near', 'far'];
+const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge', 'near', 'far', 'per', 'marked', 'markDot', 'mix', 'farUp', 'judgeUp', 'twice', 'prime', 'hitPct', 'sipFoe', 'lightFoe'];
 
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
@@ -561,7 +561,7 @@ const pc = (v) => String(Math.round(v * 1000) / 10);
 export const modText = (mods, rank = 1) => mods.map(([k, , v]) => k === 'range' ? `사거리 ${v > 0 ? '+' : ''}${Math.round(v * rank * 100) / 100}칸` : STAT_TEXT[k].replace('#', (k === 'aspd' && v > 0 ? '+' : '') + pc(v * rank))).join(', ');
 export function describe(s, rank) {
   if (s.kind === 'p') return modText(s.mods, Math.max(1, rank));
-  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => k === 'soak' ? Math.round(f[k] * 100) / 100 : PERCENT.includes(k) ? k === 'regen' || k === 'tend' || k === 'wall' ? pc(f[k]) : Math.round(f[k] * 100) : f[k]) + (f.blood ? `. 체력 ${pc(f.blood)}%를 써서 피해 ${pc(f.bloodUp)}% 증가` : '');
+  const f = fxAt(s, rank); return s.desc.replace(/\{(\w+)\}/g, (_, k) => k === 'soak' ? Math.round(f[k] * 100) / 100 : PERCENT.includes(k) ? ['regen', 'tend', 'wall', 'hitPct', 'sipFoe'].includes(k) ? pc(f[k]) : Math.round(f[k] * 100) : f[k]) + (f.blood ? `. 체력 ${pc(f.blood)}%를 써서 ${f.mul ? '피해' : '오르는 공격력'} ${pc(f.bloodUp)}% 증가` : '');
 }
 // 색 쌓기: 스킬 fx의 paint만큼, 기본 공격은 한 번씩 적에게 색이 쌓이고 max에 이르면 터진다. t초 동안 더 쌓이지 않으면 마른다. 같은 적은 터진 뒤 gap초 안에는 다시 터지지 않는다
 // 터질 때의 범위 r(0이면 그 적만), 피해 mul, 기절 stun은 CLASSES나 갈래의 paint에 적는다. 두목의 기절은 hurt()가 줄인다
@@ -746,7 +746,7 @@ export function derive(cls, lv, a, job, tier) {
     def: (b.def + 0.6 * a.con + 0.2 * (lv - 1)) * up, crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + manaOf(cls).wis * a.wis, range: b.range, spd: b.spd,
     regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, pet: 0, link: 0, paint: 0, song: 0, aid: 0, hold: 0, near: 0, far: 0,   // 패시브로 올리는 수치
-    giant: 0, echo: 0, blast: 0, revive: 0, keep: 0,   // 각인석(RUNES)으로만 오르는 수치
+    giant: 0, echo: 0, blast: 0, revive: 0, keep: 0, trait: 0,   // 각인석(RUNES)으로만 오르는 수치
   };
 }
 
@@ -1069,7 +1069,7 @@ export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으
 export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
-export const MIGHT = { k: 6, byDef: 0.5, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, soak: 0.2, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, pet: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
+export const MIGHT = { k: 6, byDef: 0.5, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, soak: 0.2, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, pet: 0.3, thorns: 0.2, link: 0.3, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2, trait: 0.15 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율

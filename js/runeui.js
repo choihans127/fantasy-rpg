@@ -13,6 +13,10 @@ const img = (id) => `<img alt="" src="${iconUrl(runeOf(id).name)}">`;
 const runeOf = (id) => faceOf(id, G.job);   // 지금 캐릭터의 갈래에게 이 돌이 무엇인지
 let pick = '', mode = '', msg = '', key = '';   // pick: 고른 돌. mode: 'slot' 바꿔 낄 각인석 칸을 고르는 중, 'bar' 각인 스킬을 올릴 스킬 칸을 고르는 중, 'swap' 맞바꿀 돌을 고르는 중. msg: 방금 한 일
 export const resetRune = () => { pick = mode = msg = key = ''; };
+// 다음 레벨에 달라지는 숫자만 "피해 2604% → 2856%"처럼. 각인 효과와, 글의 모양까지 달라질 때는 글 전체
+const NUM = /\d[\d.,]*(%|초)?/g;
+const nextOf = (id, a, b) => { if (!runeOf(id).skill) return b; const A = [...a.matchAll(NUM)], Z = [...b.matchAll(NUM)]; if (a.replace(NUM, '#') !== b.replace(NUM, '#')) return b;
+  return A.flatMap((m, i) => m[0] === Z[i][0] ? [] : `${m[1] === '초' ? '시간' : /^\s*(피해|회복)/.exec(a.slice(m.index + m[0].length))?.[1] || a.slice(0, m.index).trim().split(' ').pop().replace(/의$/, '')} ${m[0]} → ${Z[i][0]}`).join(', ') || b; };
 const barOf = (id) => isBuff(runeOf(id).skill) ? Array.from({ length: BUFFS }, (_, i) => SLOTS + i) : [5, 2, 3, 4, 1, 0];   // 공격 칸은 전투 화면과 같은 자리
 const lost = (id) => !!runeOf(id).skill && G.rune.on.includes(id) && !G.bar.includes(runeKey(id));   // 끼웠지만 스킬 칸에 없는 각인 스킬
 
@@ -47,7 +51,7 @@ export function runePane(box) {
   }
   if (mode === 'swap') { D.append(el('p', '', `왼쪽에서 바꿀 돌을 누르세요. ${v}레벨과 남는 돌이 그대로 옮겨 갑니다. 이미 가진 돌이면 서로 맞바꿉니다.`), btn('취소', true, () => { mode = ''; redo(); }, 'main')); box.replaceChildren(wrap(L, D)); return; }
   D.append(el('small', '', `${s ? `${isBuff(s) ? '버프' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '효과 · 항상 적용'} · ${v}/${RUNE.max}`), el('p', '', (v ? '' : '1레벨: ') + say(runeText(id, G.job, Math.max(1, v)))));
-  if (v && v < RUNE.max) D.append(el('p', 'next', `다음 레벨: ${say(runeText(id, G.job, v + 1))}`));
+  if (v && v < RUNE.max) D.append(el('p', 'next', `다음 레벨: ${nextOf(id, say(runeText(id, G.job, v)), say(runeText(id, G.job, v + 1)))}`));
   if (s) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${v >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
   if (v) {   // 이 돌이 전투력을 얼마나 바꾸는지. 빈칸이 없으면 칸마다 바꿨을 때를 끼운 칸 고르기에서 본다
     const free = on.findIndex((x, i) => !x && i < open), base = might(), d = at >= 0 ? base - runeMight(on.map(x => x === id ? null : x)) : free >= 0 ? runeMight(on.map((x, i) => i === free ? id : x)) - base : null;
