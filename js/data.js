@@ -829,8 +829,18 @@ export const GRADES = [
   { id: 'elite', name: 'Elite', col: '#3fe0a8', mul: 1.5, opts: 3, sell: 8, pre: '맹세의' },
   { id: 'legendary', name: 'Legendary', col: '#ffae3a', mul: 1.7, opts: 4, sell: 20 },   // 이름 앞에 보스의 이름표가 붙는다
   { id: 'mythic', name: 'Mythic', col: '#ff4f7a', mul: 2, opts: 5, sell: 60 },           // 직업별 고유 이름과 전용 이펙트
+  { id: 'divine', name: 'Divine', col: '#d9c8ff', mul: 2.4, opts: 6, sell: 150 },        // 진주빛에 무지갯빛이 흐른다. DIVINE_LV부터의 장비에만 있다(장비만의 등급이라 페어리, 권능석, 칭호에는 없다)
 ];
-export const MYTHIC = 5;
+export const MYTHIC = 5, DIVINE = 6;
+export const STONES = GRADES.slice(0, DIVINE);   // 페어리와 권능석의 여섯 등급
+// Divine: 장비 레벨이 DIVINE_LV 이상일 때 지역 보스와 레이드에서만 나온다. drop은 등급 비율(합 100)에 더하는 몫
+export const DIVINE_LV = 200, DIVINE_DROP = { boss: 0.1, raid: 0.7 };
+export const withDivine = (w, lv, p) => lv >= DIVINE_LV ? [...w, p] : w;
+// 옵션, 특수 효과, 세트 효과는 장비 레벨이 높을수록 세진다. 저장에는 바탕 값만 있고 읽을 때마다 곱하니, 갖고 있던 장비도 함께 세진다
+//  50레벨까지 그대로, at[1]레벨에 v[1]배, 그 뒤로 더 가파르게 올라 at[2]레벨에 v[2]배, 마지막 레벨부터는 그대로다(200레벨 1.43배, 240레벨 1.6배, 350레벨 1.9배). 재사용 시간과 공격 간격은 0에 가까워지지 않게 slow만큼만 오른다
+export const GROWTH = { at: [50, 120, 240, 350], v: [1, 1.1, 1.6, 1.9], slow: 0.5 };
+export const growAt = (lv, stat) => { const { at, v, slow } = GROWTH, i = lv < at[1] ? 0 : lv < at[2] ? 1 : 2, k = Math.min(1, Math.max(0, (lv - at[i]) / (at[i + 1] - at[i]))), n = v[i] + (v[i + 1] - v[i]) * k; return stat === 'cdr' || stat === 'aspd' ? 1 + (n - 1) * slow : n; };
+export const STAT_CAP = { cdr: 0.6, aspd: -0.65 };   // 재사용 시간 감소의 끝, 공격 간격이 줄어드는 비율의 끝
 // 장비 기본 수치(Normal 기준). k: 직업별 배율. 상점 장비와 비슷한 선에 맞춘다.
 export const GEAR = {
   weapon: { base: (lv) => ({ atk: 3 + 1.4 * lv }), k: { warrior: 1, thief: 0.93, mage: 1.15, cleric: 0.9 } },
@@ -864,6 +874,17 @@ export const GEAR_NAME = {
 export const ACC_NAME = { ring: ['반지', '인장 반지', '고리'], ear: ['귀걸이', '귀고리', '귀찌'] };
 // 직업에 상관없는 부위의 Mythic 이름
 export const MYTH_NAME = { helm: '새벽을 머리에 인 관', glove: '하늘을 움켜쥔 손', legs: '천 개의 고개를 넘은 각반', boots: '땅에 닿지 않는 걸음', ring: '맹세를 새긴 반지', ear: '이름 없는 왕의 귀걸이' };
+// Divine 이름. arms와 off는 2차 갈래 순서. 여기에 없으면(새 직업, 전직 전) Mythic 이름 앞에 PRE가 붙는다
+export const DIVINE_NAME = {
+  pre: '하늘이 내린', all: { helm: '별들이 씌운 관', glove: '빛을 빚는 손', legs: '은하를 건넌 각반', boots: '구름 위의 발자국', ring: '하늘과 맺은 반지', ear: '첫 별의 메아리' },
+  warrior: { arms: ['하늘에 바친 맹세', '해를 쪼갠 대검'], off: ['신들이 기댄 방패', '하늘을 묶은 사슬'], armor: '별이 벼린 갑주' },
+  thief: { arms: ['새벽이 잊은 칼날', '별똥을 쏘는 활'], off: ['거울 속의 새벽', '유성이 담긴 화살통'], armor: '빛마저 놓친 옷' },
+  mage: { arms: ['태초의 불씨를 쥔 지팡이', '정령들의 첫 나무'], off: ['세상이 태어난 구슬', '모든 이름의 첫 장'], armor: '은하를 두른 로브' },
+  cleric: { arms: ['하늘 문을 여는 홀', '천둥을 담은 망치'], off: ['하늘의 눈물을 받은 성배', '아침이 머무는 방패'], armor: '빛으로 짠 성의' },
+  fighter: { arms: ['별을 부순 쇄권', '숨결이 된 고리'], off: ['하늘의 대답', '별을 꿴 염주'], armor: '구름을 두른 도복' },
+  painter: { arms: ['무지개를 찍은 붓', '하늘을 그린 먹붓'], off: ['세상의 첫 물감', '은하를 간 벼루'], armor: '첫 노을을 입은 옷' },
+  bard: { arms: ['천둥을 노래하는 현', '별들이 켜는 하프'], off: ['아침을 부르는 나팔', '별빛이 맺힌 방울'], armor: '합창이 깃든 예복' },
+};
 // 왼손에 드는 것. 직업마다 [이름, 기본 수치 종류, Mythic 이름]이고 jobs는 2차 갈래 순서. 전직하면 가진 것도 바뀐다
 export const OFF_BASE = {
   guard: (lv) => ({ def: 1 + 0.2 * lv, hp: 4 + 1.6 * lv }),   // 방패: 버티는 힘
@@ -908,10 +929,10 @@ export const ACC_OPTS = [
   ['mpr', '마나 회복', 0.08, 0.15, 'pct'], ['gold', '골드 획득', 0.08, 0.15, 'flat'], ['exp', '경험치 획득', 0.05, 0.1, 'flat'],
 ];
 // 무기 특수 효과. 옵션 개수는 GRADES.opts대로 등급마다 하나씩 늘고, 무기는 첫 옵션(basic개)만 기본 옵션, 나머지는 특수 효과다.
-// 그래서 Epic 1개, Elite 2개, Legendary 3개, Mythic 4개. k: 등급별 세기 배율(Normal → Mythic)
+// 그래서 Epic 1개, Elite 2개, Legendary 3개, Mythic 4개, Divine 5개. k: 등급별 세기 배율(Normal → Divine)
 //  mod  : 능력치로 더한다 / proc: 공격이나 스킬이 맞을 때 값(확률)만큼 발동한다. gap초에 한 번까지만
 //  score: 장비 비교 점수에 반영하는 비중
-export const SPECIAL = { basic: 1, k: [0, 0, 1, 1.1, 1.2, 1.4], gap: 0.5 };
+export const SPECIAL = { basic: 1, k: [0, 0, 1, 1.1, 1.2, 1.4, 1.6], gap: 0.5 };
 export const EFFECTS = {
   ls: { name: '흡혈', lo: 0.02, hi: 0.03, mod: true, score: 2.5, text: '준 피해의 #만큼 체력 회복' },
   cdmg: { name: '치명', lo: 0.2, hi: 0.3, mod: true, score: 0.25, text: '치명타 피해 +#' },
@@ -1162,7 +1183,7 @@ const RAW = ['stun', 'n', 'dur'];
 export const powAt = (id, g) => Object.fromEntries(Object.entries(POWERS[id]).map(([k, v]) => [k, Array.isArray(v) ? v[g] : v]));
 export const powText = (id, g) => { const v = powAt(id, g); return v.text.replace(/\{(\w+)\}/g, (_, k) => RAW.includes(k) ? v[k] : +(v[k] * 100).toFixed(1)); };
 export const powName = (id) => `${POWERS[id].name}의 권능석`;
-export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(GRADES.length).fill(0)])) });   // on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
+export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(STONES.length).fill(0)])) });   // on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
 export const newTemple = () => ({ day: '', n: 0, best: null, auto: false, stuck: null });   // 날짜, 오늘 깬 횟수, 가장 높은 점수, 자동 진행, 뒤에서 졌을 때의 { lv, p 전투력, t 시각 }
 
 /* ===== 주간 레이드 ===== */
@@ -1176,7 +1197,8 @@ export const RAID = {
   gold: 60, stone: (lv) => 30 + (lv - 50),   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석. 자기 직업 장비 하나의 등급 비율은 RAID_FORMS의 gear
   chance: (lv) => lv <= 120 ? 0.3 + (lv - 50) * 0.005 : 0.65 + (lv - 120) * 0.001,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65% → Lv.350 88%)
   frag: (lv) => Math.min(9, 5 + Math.floor((lv - 50) / 20)), swap: 10, up: (slot) => slot === 'weapon' || slot === 'off' ? 5 : 10,   // 안 나왔을 때 받는 조각과, 원하는 세트 장비로 바꾸는 데 드는 조각. up: 세트 장비 하나를 Mythic으로 올리는 데 드는 조각(양손은 반씩)
-  melt: 0.6,   // 세트 장비를 분해하면 돌려받는 몫. 바꾸는 데 드는 조각(Mythic은 올릴 때 쓴 것까지)에 곱한다: Legendary 6, Mythic 12, 양손은 반씩. 1보다 작아야 분해와 교환을 되풀이해도 조각이 늘지 않는다
+  divine: (slot) => slot === 'weapon' || slot === 'off' ? 8 : 15,   // DIVINE_LV 이상의 Mythic 세트 장비 하나를 Divine으로 올리는 데 드는 조각
+  melt: 0.6,   // 세트 장비를 분해하면 돌려받는 몫. 바꾸는 데 드는 조각(Mythic은 올릴 때 쓴 것까지)에 곱한다: Legendary 6, Mythic 12, Divine 21, 양손은 반씩. 1보다 작아야 분해와 교환을 되풀이해도 조각이 늘지 않는다
 };
 export const raidGearLv = (lv) => Math.max(1, Math.floor(lv / RAID.step) * RAID.step);   // 레이드 장비의 레벨. 127레벨이면 120
 // 보스 레벨이 오르면 같은 보스가 더 강한 모습으로 나온다. 이름 앞의 말과 색은 사냥터와 같은 LAPS의 것이다
@@ -1214,11 +1236,11 @@ export const raidBoss = (week, lv = 0) => {
 
 /* ----- 세트 장비: 레이드에서만 나온다. Legendary와 같은 수치에 세트 효과가 붙는다 -----
    11칸 중 오른손과 왼손은 둘 다 갖춰야 1개로 쳐서 모두 10개. SET_AT개를 낄 때마다 fx가 하나씩 더해진다
-   개수는 Legendary와 Mythic을 합쳐 센다. Mythic만으로 그 개수를 채운 단계는 효과가 SET_MYTH배가 된다
+   개수는 Legendary와 Mythic을 합쳐 센다. Mythic 이상만으로 그 개수를 채운 단계는 효과가 SET_UP[등급]배가 되고, 그 개수를 채운 장비의 레벨만큼 더 세진다(growAt)
    10개를 모두 갖추면 모든 칸이 Mythic인 것과 비슷하다(공격은 조금 높고 체력은 조금 낮다). 섞어 껴도 손해가 없게 맞춘다
    세트마다 맞는 역할(part)이 하나씩 있다. 어느 직업이든 낄 수는 있다. 고치면 node tools/raid.mjs gear=2 set=fit으로 본다 */
 export const NEAR = 2.5;   // near와 far를 가르는 거리(칸)
-export const SET_GRADE = 4, SET_MYTH = 1.2, SET_AT = [2, 4, 6, 8, 10];
+export const SET_GRADE = 4, SET_UP = [1, 1, 1, 1, 1, 1.2, 1.45], SET_AT = [2, 4, 6, 8, 10];
 export const SET_KINDS = ['weapon', 'helm', 'armor', 'glove', 'legs', 'boots', 'ring', 'ring', 'ear', 'ear'];   // 나오는 부위. weapon은 오른손과 왼손 한 묶음
 export const PARTS = { tank: { name: '탱커', short: '탱커' }, melee: { name: '근접 딜러', short: '근접' }, ranged: { name: '마법 · 원거리 딜러', short: '마법·원거리' }, aid: { name: '보조', short: '보조' } };
 // 2차 갈래마다의 역할. 새 직업을 더하면 여기에도 적는다(빠지면 tools/balance.mjs가 알려 준다)

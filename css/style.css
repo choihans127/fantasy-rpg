@@ -125,12 +125,16 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .rates small{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;flex:1;max-width:none} .rates span{flex:none} .rates b{font-weight:normal}
 .myth{background:linear-gradient(90deg,#ff4f7a,#ffd36a,#ff8a4a,#ff4f7a) 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:myth 2.4s linear infinite}
 .mythCard{box-shadow:inset 0 0 14px #ff4f7a66}
+/* Divine: 진주빛에 무지갯빛이 천천히 흐른다. 나무판 위에서는 밝게, 종이 위에서는 짙게(css/wood.css) */
+.div{background:linear-gradient(90deg,#fff,#ffc4e0,#fff0b4,#c0ffdc,#bce2ff,#dac8ff,#fff) 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:div 7s linear infinite}
+@keyframes div{to{background-position:-300% 0}}
+.divDrop{padding:9px 24px} .divDrop b{font-size:18px} .flash.div{background:radial-gradient(circle,#fff,#f4ecff 30%,#ffd6ea 50%,#d2f4ff 72%,#d8c8ff);animation:flash 1.6s ease-out both;-webkit-background-clip:border-box;background-clip:border-box}
 @keyframes myth{to{background-position:-200% 0}}
 .mythDrop{box-shadow:0 0 26px #ff4f7a;padding:9px 24px} .mythDrop b{font-size:18px}
 .flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff2c8,#ff4f7a);animation:flash 1.2s ease-out both}
 @keyframes flash{from{opacity:.85}to{opacity:0}}
 @media (orientation:landscape){.toast{top:34%}}
-@media (prefers-reduced-motion:reduce){.myth{animation:none}.flash{display:none}}
+@media (prefers-reduced-motion:reduce){.myth,.div{animation:none}.flash{display:none}}
 /* 스킬트리 */
 .treeWrap{display:flex;gap:12px;align-items:flex-start}
 .treeCol{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
