@@ -16,7 +16,7 @@ export function rushPane(box) {
   const w = rushWeekly(G.lv), M = RUSH.mile, from = Math.floor(rush.best / M) * M, b = document.createElement('button'), two = document.createElement('div');
   box.innerHTML = `<div class="tTop"><div><small>최고 기록</small><b>${rush.best ? rush.best + '명' : '없음'}</b></div>
     <div class="tNext"><small>${rush.best ? `${rush.who} · ${mmss(rush.time)}` : '아직 기록이 없습니다'}</small><small>이번 주 보상 <b>${wk}명</b>까지 받음 · 다음부터 한 명마다 ${num(w.gold)} G · 강화석 ${w.stone}개</small><small>제한 시간 ${RUSH.limit / 60}분 · 물약 없이 · 한 명마다 체력과 마나 ${RUSH.heal * 100}% 회복</small></div></div>
-    <h3>처음 달성할 때 보상</h3><div class="list tList">${[1, 2, 3, 4].map(i => from + i * M).map(n => `<div class="big"><span>${n}명</span><small><b style="color:${least(rushGear(n)).col}">${least(rushGear(n)).name} 이상 장비</b></small><small>${matText(rushFirst(n, G.lv), true)}</small></div>`).join('')}</div>
+    <h3>처음 달성할 때 보상</h3><div class="list tList">${[1, 2, 3, 4].map(i => from + i * M).map(n => `<div class="big"><span>${n}명</span><small><b style="--c:${least(rushGear(n)).col}">${least(rushGear(n)).name} 이상 장비</b></small><small>${matText(rushFirst(n, G.lv), true)}</small></div>`).join('')}</div>
     <h3>나오는 순서</h3><div class="rushRow">${L.map((i, n) => `<span><i>${n + 1}</i>${BOSSES[i].name}</span>`).join('') || '<span>아직 잡은 지역 보스가 없습니다</span>'}</div>
     <p class="tNote">잡아 본 지역 보스가 차례로 나오고, 모두 잡으면 처음 보스부터 다시 나옵니다. 보스는 내 레벨에 맞춰지고 뒤로 갈수록 강해집니다. 도전 횟수는 제한이 없고, 쓰러지거나 그만두어도 그때까지의 기록과 보상은 남습니다. 기록과 보상은 모든 캐릭터가 함께 쓰고, 이번 주 보상은 월요일에 새로 시작합니다.</p>`;
   b.className = 'tGo'; b.disabled = !open || !!G.run; b.textContent = !open ? `지역 보스 ${L.length}/${RUSH.need}` : G.run ? '도전 중' : '도전하기';

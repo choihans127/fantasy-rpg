@@ -37,7 +37,7 @@ const face = (cv, id, g, dim) => { cv.width = 48; cv.height = 42; const key = `f
   if (dim) c.filter = 'brightness(.25)'; draw(c, key, { t: 0 }, 12, 20); }); };
 const help = (id, g) => FAIRIES[id].text.replace('#', id === 'wind' || id === 'earth' ? FAIRIES[id].v[g] : pc(FAIRIES[id].v[g]));
 const bigText = (id, g, lv) => { const b = bigAt(id, g); return b.text.replace(/\{(\w+)\}/g, (_, k) => k === 'mul' ? Math.round(fairyMul(g, lv) * b.mul * 100) : ['heal', 'raid', 'cut', 'mp', 'cool', 'cap', 'dot'].includes(k) ? pc(b[k]) : b[k]); };
-const el = (id) => `<b style="color:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
+const el = (id) => `<b style="--c:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
 let fairyKey = '';
 export function fairyPane(box) {
   const key = JSON.stringify([G.cls, pick, G.fairy, G.gem, fairyOpen()]); if (key === fairyKey && box.firstChild) return purse(box); fairyKey = key;
@@ -47,7 +47,7 @@ export function fairyPane(box) {
     b.style.setProperty('--g', f ? GRADES[g].col : '#7d623344'); b.setAttribute('aria-pressed', id === pick); b.setAttribute('aria-label', `${ELEMENTS[id].name} 페어리`); b.onclick = () => { pick = id; fairyPane(box); }; face(b.firstChild, id, g, !f); row.append(b);
   }
   const f = fairyOf(pick), g = f ? f[0] : 0, lv = f ? f[1] : 1, main = node('div', 'fMain'), info = node('div', 'fInfo'), acts = node('div', 'fActs');
-  info.innerHTML = `<b style="color:${GRADES[g].col}">${fairyName(pick, g)}</b><small>${GRADES[g].name} · Lv.${lv}/${maxLv(g)}</small>
+  info.innerHTML = `<b style="--c:${GRADES[g].col}">${fairyName(pick, g)}</b><small>${GRADES[g].name} · Lv.${lv}/${maxLv(g)}</small>
     <p>${FAIRY.cd}초마다 ${say('공격력')}의 <b>${Math.round(fairyMul(g, lv) * 100)}%</b> 피해</p><p>${help(pick, g)}</p>
     <p>${el(foe)} 속성 몬스터에게 주는 피해 <b>+${pc(FAIRY.weak[g])}%</b></p><small>${REGIONS.filter(R => REGION_EL[R.name] === foe).map(R => R.name).join(', ')}</small>`;
   const big = node('canvas', 'fBig'); face(big, pick, g);
@@ -64,8 +64,8 @@ export function fairyPane(box) {
       if (low && mergeGems(pick, true, c.g)) gr.append(btn('속성석<br>합치기', true, () => mergeGems(pick, false, c.g), 'mg')); acts.append(gr);
     }
   }
-  main.append(big, info, acts, node('p', 'fSkill', `<b style="color:${ELEMENTS[pick].col}">${FAIRIES[pick].big.name}</b> <small>${FAIRY.big.cd}초마다 저절로 씀</small><br>${say(bigText(pick, g, lv))}`));
-  const all = node('div', 'fRow fAll'); GRADES.forEach((R, i) => { const d = node('div', 'fPick' + (f && i === g ? ' me' : ''), `<canvas></canvas><span style="color:${R.col}">${R.name}</span><small>${fairyName(pick, i)}</small>`); d.style.setProperty('--g', R.col); face(d.firstChild, pick, i, !f || i > g); all.append(d); });
+  main.append(big, info, acts, node('p', 'fSkill', `<b style="--c:${ELEMENTS[pick].col}">${FAIRIES[pick].big.name}</b> <small>${FAIRY.big.cd}초마다 저절로 씀</small><br>${say(bigText(pick, g, lv))}`));
+  const all = node('div', 'fRow fAll'); GRADES.forEach((R, i) => { const d = node('div', 'fPick' + (f && i === g ? ' me' : ''), `<canvas></canvas><span style="--c:${R.col}">${R.name}</span><small>${fairyName(pick, i)}</small>`); d.style.setProperty('--g', R.col); face(d.firstChild, pick, i, !f || i > g); all.append(d); });
   box.replaceChildren(node('h3', '', '페어리<i class="uGold"></i>'), row, main, node('h3', '', `${ELEMENTS[pick].name} 페어리의 성장`), all,
     node('p', 'tNote', `페어리는 한 번에 하나만 데리고 다닙니다. 레벨은 골드로, 등급은 같은 속성의 속성석과 골드로 올립니다. 등급이 오를 때마다 레벨 한도가 ${FAIRY.perG}씩 늘어납니다. 속성석은 도전 탭의 요일 던전에서 나오고, 속성 힘을 올릴 때도 씁니다. 높은 등급의 속성석은 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`)); purse(box);
 }

@@ -78,8 +78,8 @@ export function trialEvent(e) {
 /* ----- 무한의 탑 ----- */
 const foes = (f) => { const b = towerBoss(f); return b === 2 ? `지역 보스 ${bossOf(towerLv(f)).name}` : b ? `두목과 부하 ${TOWER.guards}마리` : `몬스터 ${TOWER.count}마리`; };
 const least = (w) => GRADES[w.findIndex(v => v > 0)];
-export const matText = (m, html) => { const E = Object.keys(m.gem), one = E.length === 1 && ELEMENTS[E[0]]; return `강화석 ${m.stone}개 · ${m.g}등급 ${one ? `${html ? `<i style="color:${one.col};font-style:normal;font-weight:600">${one.name}</i>` : one.name}의 속성석 ${m.gem[E[0]]}개` : `속성석 ${E.length}종 ${m.gem[E[0]]}개씩`}`; };
-const prize = (f) => { const r = towerReward(f, G.lv); return `${num(r.gold)} G · 경험치 ${num(r.exp)}${r.gear ? ` · <b style="color:${least(r.gear).col}">${least(r.gear).name} 이상 장비</b>` : ''}${r.mats ? `<br>${matText(r.mats, true)}` : ''}`; };
+export const matText = (m, html) => { const E = Object.keys(m.gem), one = E.length === 1 && ELEMENTS[E[0]]; return `강화석 ${m.stone}개 · ${m.g}등급 ${one ? `${html ? `<i style="--c:${one.col};font-style:normal;font-weight:600">${one.name}</i>` : one.name}의 속성석 ${m.gem[E[0]]}개` : `속성석 ${E.length}종 ${m.gem[E[0]]}개씩`}`; };
+const prize = (f) => { const r = towerReward(f, G.lv); return `${num(r.gold)} G · 경험치 ${num(r.exp)}${r.gear ? ` · <b style="--c:${least(r.gear).col}">${least(r.gear).name} 이상 장비</b>` : ''}${r.mats ? `<br>${matText(r.mats, true)}` : ''}`; };
 let drawn = '';
 function towerPane(box) {
   const w = towerOpen() && towerRest(), R = backRun()?.id === 'tower' ? backRun().name : '';

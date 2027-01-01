@@ -11,7 +11,7 @@ const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32'];  
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const btn = (text, fn, cls = '') => { const b = el('button', cls, text); b.disabled = !fn; b.onclick = fn; return b; };
 const pic = (id, g) => `<img class="powIc" style="--g:${GRADES[g].col}" src="${powIcon(id, POWERS[id].col, BG[g])}" alt="">`;
-export const powHtml = ([id, g]) => `<b style="color:${GRADES[g].col}">${GRADES[g].name} ${powName(id)}</b>`;
+export const powHtml = ([id, g]) => `<b style="--c:${GRADES[g].col}">${GRADES[g].name} ${powName(id)}</b>`;
 export const powsText = (l) => { const c = {}; for (const [id, g] of l) c[`${GRADES[g].name} ${powName(id)}`] = (c[`${GRADES[g].name} ${powName(id)}`] || 0) + 1; return Object.entries(c).map(([t, n]) => n > 1 ? `${t} ${n}개` : t).join(', '); };
 export const powTag = () => G.pow.on.map(p => p ? `<i class="powDot" style="background:${POWERS[p[0]].col}"></i>` : '').join('');   // 장비 칸 이름 옆의 점
 // 오른손 칸의 상자

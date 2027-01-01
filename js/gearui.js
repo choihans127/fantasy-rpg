@@ -20,9 +20,9 @@ const fxHtml = (it) => fxText(it).map(t => `<small class="sp">◆ ${t}</small>`)
 // 세트: 지금 낀 개수와 다음 효과. full이면 5단계를 모두 보여 준다
 export const setList = (id, n = 0, m = 0, word = say) => `<ul class="setFx">${SET_AT.map((a, i) => `<li class="${m >= a ? 'on up' : n >= a ? 'on' : ''}"><b>${a}개</b><span>${word(modText(setTier(id, i, m >= a)))}${m >= a ? ' <i>Mythic</i>' : ''}</span></li>`).join('')}</ul>`;
 const setHtml = (it, full) => { if (!it.set) return ''; const S = SETS[it.set], n = setCount(G.eq, it.set), m = setCount(G.eq, it.set, MYTHIC), i = SET_AT.findIndex(a => a > n);
-  return `<small class="set" style="color:${S.col}">${S.name} 세트 ${n}/10 · ${PARTS[S.part].name}용${full && m ? ` (Mythic ${m})` : ''}${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${say(modText(S.fx[i]))}`}</small>` + (full ? setList(it.set, n, m) : ''); };
+  return `<small class="set" style="--c:${S.col}">${S.name} 세트 ${n}/10 · ${PARTS[S.part].name}용${full && m ? ` (Mythic ${m})` : ''}${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${say(modText(S.fx[i]))}`}</small>` + (full ? setList(it.set, n, m) : ''); };
 // 세트에 맞는 역할과 직업 한 줄. 지금 캐릭터에게 맞으면 알려 준다
-export const partLine = (id) => `<small class="part"><b style="color:${SETS[id].col}">${PARTS[SETS[id].part].name}용</b> ${partJobs(SETS[id].part).join(', ')}</small>`;
+export const partLine = (id) => `<small class="part"><b style="--c:${SETS[id].col}">${PARTS[SETS[id].part].name}용</b> ${partJobs(SETS[id].part).join(', ')}</small>`;
 const traitHtml = (it) => traitText(it) ? `<small class="tr">${say(traitText(it))}</small>` : '';
 // 착용하면 달라지는 수치. [이름, 수치, 퍼센트로 적을지, 낮을수록 좋은지]
 const DIFF = [['공격력', 'atk'], ['방어력', 'def'], ['체력', 'hp'], ['마나', 'mp'], ['치명타', 'crit', 1], ['공격 간격', 'aspd', 2, 1], ['치명타 피해', 'cdmg', 1], ['스킬 피해', 'sdmg', 1], ['재사용 감소', 'cdr', 1], ['흡혈', 'ls', 1], ['마나 회복', 'mpr', 1], ['사거리', 'range', 3], ['골드', 'gold', 1], ['경험치', 'exp', 1]];
