@@ -8,7 +8,7 @@ import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
 import { Q } from './ground.js';
 import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, auraHits, drawShard, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
-import { fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
+import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
 import { brush } from './clock.js';
 import { drawGold } from './coin.js';
@@ -96,7 +96,7 @@ export function render() {
 
   let turn = fxFrame(G.time); if (seen !== w) { seen = w; turn = 0; }   // 찍지 않는 판은 지난번 그림을 화면이 움직인 만큼 밀어 쓴다
   const lowOn = turn < 2, highOn = turn === 0 || turn === 2, UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y), dn = part === 'dn'; drawFx((dn ? lowOn : highOn) ? dn ? low : high : null, f, part, x, y, UNIT); };
-  if (fresh) each(() => { for (const s of used()) { const f = atRank(s, rankOf(s.id) || 1); warmFx(s.name, (f.r || (f.type === 'summon' ? 1.8 : 1)) * UNIT, f.n || 1, formOf()); } });   // 무거운 스킬 그림은 쓰기 전에 미리 그려 둔다. 레이드에서는 네 명의 것 모두
+  if (fresh) each(() => { for (const s of used().sort((a, b) => isBuff(b) - isBuff(a))) { const f = atRank(s, rankOf(s.id) || 1); warmFx(s.name, (f.r || { summon: 1.8, buff: 1.5, shield: 1.4, heal: s.rune ? 1.4 : 1 }[f.type] || 1) * UNIT, f.n || 1, formOf()); } });   // 무거운 스킬 그림은 쓰기 전에 미리 그려 둔다. 버프는 들어가자마자 쓰니 먼저. 레이드에서는 네 명의 것 모두
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
   if (lowOn) for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
   if (lowOn) for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, z.t / z.d, z.share ? '#7ce08a' : z.col, z.share, z); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
@@ -140,6 +140,7 @@ export function render() {
     if (h.hits > 0) auraHits(ctx, x, y, h.hits, CLASSES[C.cls].hits.max, G.time, '#ffb040');
     { const p = giftPips(C); if (p) auraHits(ctx, x, y, p.n, p.max, G.time, p.col); }   // 쌓인 특성
     if (h.shield > 0 || h.soak > 0 && h.mp >= 1) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
+    if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
     ctx.globalAlpha = h.stealth > 0 ? 0.4 : 1;
     draw(ctx, lookKey(C), { arm: lookOf(C.eq.weapon), back: h.back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, p: A?.p }, x + lunge, y, h.flip); ctx.globalAlpha = 1;
