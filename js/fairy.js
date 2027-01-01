@@ -38,7 +38,7 @@ function tick(dt) {
   const near = G.mons.map(m => [dist(m, h), m]).filter(([d]) => d <= FAIRY.range).sort((a, b) => a[0] - b[0]).map(x => x[1]); if (!near.length) return;
   pal.acd = FAIRY.cd; act(pal, pal.acd, 0.45); const t = near[0], dx = (t.x - pal.x) - (t.y - pal.y); if (Math.abs(dx) > 0.05) pal.flip = dx < 0; pal.back = false;
   const [g, lv] = f, v = FAIRIES[id].v[g], col = ELEMENTS[id].col, mul = fairyMul(g, lv) * (weakHere() === id ? FAIRY.weakHit : 1);
-  const o = { pet: true, name: '페어리', ...(id === 'fire' ? { dot: v, dotT: 3, dotCol: col } : id === 'earth' ? { stun: v } : id === 'dark' ? { vuln: v, vulnT: 4 } : {}) };
+  const o = { pet: true, name: '페어리', ...(id === 'fire' ? { dot: v, dotT: 3, dotCol: col, ail: 'burn' } : id === 'earth' ? { stun: v } : id === 'dark' ? { vuln: v, vulnT: 4 } : {}) };
   for (const m of near.slice(0, id === 'wind' ? v : 1)) shoot({ x: pal.x, y: pal.y, t: m, col, look: '', spd: 11, hit: () => { show('페어리', m, { col }); hurt(m, mul, o); } });
   if (id === 'water') { h.hp = Math.min(stat('hp'), h.hp + stat('hp') * v); show('페어리', h, { col, follow: true }); }
   if (id === 'light') { h.mp = Math.min(stat('mp'), h.mp + stat('mp') * v); show('페어리', h, { col, follow: true }); }
@@ -60,7 +60,7 @@ const heal = (v) => { const h = G.hero, n = stat('hp') * v; if (h.dead) return; 
 const less = (m, fin) => 1 + (fin - 1) * (1 - Math.max(0, m.hp) / m.max);   // 체력이 적은 적일수록 크게. 최대 fin배
 const BIG = {
   fire: { ready: pack, cast(b, near, k, g, o) {
-    const burn = { ...o, dot: b.dot, dotT: b.dotT, dotCol: ELEMENTS.fire.col };
+    const burn = { ...o, dot: b.dot, dotT: b.dotT, dotCol: ELEMENTS.fire.col, ail: 'burn' };
     fall(b.name, put(crowd(near, b.r)), { r: b.r, of: formOf(g) }, p => { quake(0.45); for (const m of around(p, b.r)) hurt(m, k * b.mul, burn); });
     if (up(g)) for (let i = 1; i <= b.wn; i++) after(i * 0.35, () => { const l = G.mons.filter(m => dist(m, G.hero) <= FAIRY.range); if (l.length) fall('작은 유성', put(l[Math.floor(Math.random() * l.length)]), { r: b.wr }, p => { quake(0.25); for (const m of around(p, b.wr)) hurt(m, k * b.wmul, burn); }); });
   } },
