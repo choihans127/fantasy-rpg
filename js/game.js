@@ -817,23 +817,27 @@ function blast(p, f, col, n = 0) {
   if (f.fillFoe) muster(f.fillFoe * L.length); if (f.lightFoe) muster(f.lightFoe * L.length); if (f.sipFoe) drink(stat('hp') * f.sipFoe * L.length); if (f.hitPct) mend(f.hitPct, true, '');
 }
 /* ----- 연계: 앞 스킬을 쓰고 LINK_T초 안에 다음 스킬을 쓰면 link 효과가 붙는다. 사이에 다른 스킬을 써도 끊기지 않는다 -----
-   앞 스킬만 칸에 있으면 배운 다음 스킬은 칸에 없어도 저절로 이어 나간다(자동 사냥이 꺼져 있어도). G.combo는 이어지는 중인 연계들 [{ id 방금 쓴 스킬, t 남은 시간, n 몇 번째 }]이고, 3차와 4차를 잇달아 눌러도 둘 다 이어진다 */
-const nextLink = (id) => Object.values(skillMap).find(s => s.link && s.prev === id);
-const comboOf = (s) => s?.link && G.combo?.find(c => c.id === s.prev);
+   앞 스킬만 칸에 있으면 배운 다음 스킬은 칸에 없어도 저절로 이어 나간다(자동 사냥이 꺼져 있어도). G.combo는 이어지는 중인 연계들 [{ id 방금 쓴 스킬, t 남은 시간, n 몇 번째 }]이고, 서로 다른 연계를 잇달아 눌러도 모두 이어진다.
+   무엇이 무엇에 이어지는지는 js/links.js에 있고, 스킬의 from이 앞 스킬의 id다(prev는 스킬트리에서 먼저 배울 것) */
+const nextLink = (id) => Object.values(skillMap).find(s => s.from === id);
+const comboOf = (s) => s?.from && G.combo?.find(c => c.id === s.from);
 export const linked = (s) => !!comboOf(s);
-export const trails = (s) => !!s?.link && rankOf(s.id) > 0 && (G.bar.includes(s.prev) || trails(skillMap[s.prev]));   // 앞 스킬을 따라 저절로 나가는 연계 스킬인지. 칸에 없어도 된다
+export const trails = (s) => !!s?.from && rankOf(s.id) > 0 && rankOf(s.from) > 0 && (G.bar.includes(s.from) || trails(skillMap[s.from]));   // 앞 스킬을 따라 저절로 나가는 연계 스킬인지. 칸에 없어도 된다
 export const used = () => Object.values(skillMap).filter(s => s.kind === 'a' && (G.bar.includes(s.id) || trails(s)));   // 지금 쓰고 있는 액티브: 칸에 있는 것과 저절로 이어지는 연계
 export const leads = (s) => { const n = s && nextLink(s.id); return !!n && !G.bar.includes(n.id) && trails(n) && (linked(n) || leads(n)); };   // 칸에 없는 다음 스킬이 지금 이어지는 중인지(칸을 빛나게 한다)
 export const opens = (s) => { const n = s && nextLink(s.id); return !!n && rankOf(n.id) > 0; };   // 쓰면 배운 연계 스킬이 이어지는 스킬인지
 // 자동 사냥에서 지금 쓸 액티브 순서. 연계 스킬은 순서가 맞을 때까지 아껴 두고, 연계에 쓸 마나를 남긴다
+const ordOf = (s) => s.rune ? 9 : s.tier;
 function autoOrder() {
-  const h = G.hero, cd = (s) => G.cd[s.id] || 0, list = [...Object.values(skillMap).filter(s => !G.bar.includes(s.id) && trails(s)), ...G.bar.map(skillOf)].filter(s => s && !G.mute?.includes(s.id)).reverse().sort((a, b) => (b.fx.type === 'heal') - (a.fx.type === 'heal')), on = (s) => s && list.includes(s) ? s : null;   // 뒤 칸부터 먼저 쓴다. 그래서 회복, 버프, 공격 순서가 된다
+  const h = G.hero, cd = (s) => G.cd[s.id] || 0, list = [...Object.values(skillMap).filter(s => !G.bar.includes(s.id) && trails(s)), ...G.bar.map(skillOf)].filter(s => s && !G.mute?.includes(s.id)).reverse().sort((a, b) => (b.fx.type === 'heal') - (a.fx.type === 'heal') || isBuff(b) - isBuff(a) || (isBuff(a) ? 0 : ordOf(b) - ordOf(a))), on = (s) => s && list.includes(s) ? s : null;   // 회복, 버프, 공격 순서. 공격은 높은 차수에서 시작하는 것부터 쓴다: 연계가 길어 다 쓰기 전에 센 것이 다시 차면 센 것이 먼저다
   const waits = (G.combo || []).map(c => { const s = on(nextLink(c.id)); return s && cd(s) < c.t ? s : null; }).filter(Boolean), need = waits.reduce((a, s) => a + mpOf(s), 0), wait = waits.length > 0;   // 지금 이어 쓸 것
   const ok = list.filter(s => {
-    if (waits.includes(s) || (s.link && on(skillMap[s.prev]))) return false;   // 연계 스킬은 앞 스킬부터 쓴다
+    if (waits.includes(s) || (s.from && on(skillMap[s.from]))) return false;   // 연계 스킬은 앞 스킬부터 쓴다
     if (wait && s.fx.type !== 'heal' && h.mp - mpOf(s) < need) return false;
-    const b = on(nextLink(s.id)), c = b && on(nextLink(b.id)); if (!b) return true;
-    return !wait && cd(b) < LINK_T - 1 && (!c || cd(c) < LINK_T) && h.mp >= mpOf(s) + mpOf(b);   // 끝까지 이어 쓸 수 있을 때 시작한다
+    const b = on(nextLink(s.id)); if (!b) return true; if (waits.some(x => cd(x) < 0.7)) return false;   // 곧 이어 쓸 것이 있으면 그것부터. 한참 뒤에 차는 것이면 그사이 다른 연계를 시작한다
+    if (cd(b) > s.cd * (1 - stat('cdr'))) return true;   // 다음 것이 한참 남았으면 그동안 한 번 더 쓴다(처음 스킬은 금방 다시 찬다)
+    for (let c = on(nextLink(b.id)); c; c = on(nextLink(c.id))) if (cd(c) >= LINK_T) return cd(c) > s.cd * (1 - stat('cdr'));
+    return cd(b) < LINK_T - 1 && h.mp >= mpOf(s) + mpOf(b);   // 끝까지 이어 쓸 수 있을 때 시작한다
   });
   return [...waits, ...ok];
 }

@@ -149,3 +149,17 @@ import { CODEX, CODEX_PAGES, codexId, DUNGEONS as DGN, RAID_BOSSES, bossOf } fro
   if (new Set(ids).size !== ids.length || miss.length) console.log('!! 도감에 겹치거나 빠진 것:', miss.join(', ') || '이름 겹침'); else console.log('도감에 빠진 몬스터 없음');
 }
 { const D = await import('../js/data.js'), no = D.CLASS_IDS.flatMap(c => D.CLASSES[c].jobs.filter((_, j) => !D.PARTS[D.partOf(c, j)]).map(J => J.name)); console.log(no.length ? `!! 역할이 없는 갈래(data.js의 PART_OF에 적는다): ${no.join(', ')}` : '역할이 없는 갈래 없음'); }
+
+// 연계(js/links.js): 적힌 이름이 모두 있는지, 차수와 레벨의 차례가 맞는지, 한 스킬이 두 줄에 없는지, 버프가 끼지 않았는지
+import { LINKS } from '../js/links.js';
+import { allSkills as every, chainOf } from '../js/data.js';
+const broken = [], lone = [];
+for (const c of IDS) for (const j of [0, 1]) {
+  const A = every(c, j, TIER_LV.length - 1).filter(s => s.kind === 'a'), by = Object.fromEntries(A.map(s => [s.name, s])), after = new Set();
+  for (const l of [...LINKS[c].both, ...LINKS[c].jobs[j]].map(l => l.split(' > '))) l.forEach((n, i) => {
+    const s = by[n], p = by[l[i - 1]]; if (!s) return broken.push(`${n} 없음`); if (isBuff(s)) broken.push(`${n}은 버프`); if (!i) return;
+    if (after.has(n)) broken.push(`${n}이 두 번`); after.add(n); if (p && (p.tier > s.tier || p.tier === s.tier && p.lv >= s.lv)) broken.push(`${p.name} > ${n}의 차례`);
+  });
+  for (const s of A) { const n = chainOf(c, j, s).length; if (n > 4) broken.push(`${s.name}의 연계가 ${n}단계`); if (!n && !isBuff(s) && s.tier > 2) lone.push(s.name); }
+}
+console.log(broken.length ? `연계 오류: ${[...new Set(broken)].join(', ')}` : `연계 차례 확인${lone.length ? `. 3차부터 혼자인 스킬: ${lone.join(', ')}` : ''}`); if (broken.length) process.exitCode = 1;

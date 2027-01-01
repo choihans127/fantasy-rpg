@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, canResetAttr, resetAttr, spentPts, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
-import { CHAIN, overCrit, brief, mightText, byDefOf, backDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
+import { CHAIN, overCrit, brief, mightText, byDefOf, backDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, chainOf, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
 import { iconUrl } from './icons.js';
@@ -247,11 +247,24 @@ let pick = '0a0', armJob = -1;   // pick: 고른 스킬 id 또는 'job0' / 'job1
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 // 앞 스킬을 써야 이어서 나가는 연계 스킬의 그림은 쇠틀에 넣어 다른 스킬과 구별한다(전투 화면의 칸은 hud에서)
 const iconBox = (s) => { const im = `<img alt="" src="${iconUrl(s.name)}">`; return s.link ? `<i class="ironBox">${im}<b>연계</b></i>` : im; };
+// 연계 한 줄: 쓰는 순서대로 그림을 쇠사슬로 잇고, 저마다 몇 차에 열리는지 적는다. 누르면 그 스킬을 본다. at: 지금 보는 스킬의 직업 갈래
+const stepName = (t) => t ? t + '차' : '기본';
+function chainBox(D, s, job, mine) {
+  const l = chainOf(G.cls, job, s), more = job < 0 && CLASSES[G.cls].jobs.some((_, j) => chainOf(G.cls, j, s).length > l.length); if (!l.length && !more) return;
+  const box = el('div', 'linkBox'), row = el('div', 'chainRow');
+  (l.length ? l : [s]).forEach((k, n) => {
+    if (n) row.append(el('i')); const own = G.sk[k.id] > 0, can = k.tier <= G.tier && mine, b = el('button', `${k.id === s.id ? 'me' : ''}${own ? '' : ' off'}`, `<img alt="" src="${iconUrl(k.name)}"><small>${stepName(k.tier)}</small>`);
+    b.setAttribute('aria-label', `${stepName(k.tier)} ${k.name}`); b.disabled = !can && k.id !== s.id; b.onclick = () => { if (k.id === s.id) return; pick = k.id; armJob = -1; menu(); }; row.append(b);
+  });
+  if (more) row.append(el('i'), el('button', 'off', `<b>?</b><small>${FORK}차</small>`)); row.lastChild.disabled ||= more;
+  const at = l.findIndex(k => k.id === s.id), nx = l[at + 1];
+  box.append(row, el('p', '', at > 0 ? `<b>이어지면</b> ${linkText(s)}` : nx ? `<b>연계</b> 다음은 ${nx.name}${nx.tier > G.tier ? ` (${nx.tier}차에 열림)` : ''}` : `<b>연계</b> ${FORK}차에서 고르는 갈래마다 다르게 이어집니다`)); D.append(box);
+}
 function skillRow(box, label, list, preview) {
   const row = el('div', 'trow', `<h4>${label}</h4>`);
   list.forEach((s) => {
     const r = preview ? 0 : G.sk[s.id] || 0, can = !preview && !learnBlock(s), key = preview ? preview + s.id : s.id;
-    if (s.prev) row.append(el('i', (s.link ? 'link chained' : 'link') + (!preview && (G.sk[s.prev] || 0) >= s.need ? ' on' : '')));
+    if (s.prev) row.append(el('i', (s.from === s.prev ? 'link chained' : 'link') + (!preview && (G.sk[s.prev] || 0) >= s.need ? ' on' : '')));
     const b = el('button', `node ${s.kind}${s.link ? ' follow' : ''}${r ? ' own' : ''}${can ? ' can' : ''}`, `${iconBox(s)}<span>${s.name}</span><em>${r ? `${r}/${SKILL_MAX}` : `Lv.${s.lv}`}</em>`);
     b.setAttribute('aria-pressed', pick === key); b.onclick = () => { pick = key; armJob = -1; menu(); }; row.append(b);
   });
@@ -330,19 +343,16 @@ function skillPane() {
   D.append(el('div', 'dHead', `${iconBox(s)}<span><b>${s.name}</b><small>${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}</small></span>`), el('p', '', (r ? '' : '1레벨: ') + say(tell(s, r), i)));
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${s.kind === 'p' ? say(describe(s, r + 1), i) : nextOf(say(describe(s, r)), say(describe(s, r + 1)))}`));
   if (s.up) D.insertAdjacentHTML('beforeend', upRows(s, r, say));
-  if (s.fx?.mul && byDefOf(G.cls, i)) D.append(el('small', '', say(`공격력 대신 방어력의 ${Math.round(byDefOf(G.cls, i) * 100)}%로 계산`) + (m ? '' : ` (${num(stat('def') * byDefOf(G.cls, i))})`)));
-  if (s.fx?.song) D.append(el('small', '', '레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주끼리는 가장 센 하나만 듣습니다.'));
-  if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link && (x.id === s.id || x.prev === s.id))) {
-    const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
-    D.append(el('div', 'linkBox', `${s.link ? `<p><b>연계</b> ${pv.name} 뒤에 이어지면 ${linkText(s)}</p>` : ''}${nx ? `<p><b>${s.link ? '다음 ' : ''}연계</b> ${nx.name}</p>` : ''}`));
-  }
+  if (s.fx?.mul && byDefOf(G.cls, i)) D.append(el('small', '', `방어력의 ${Math.round(byDefOf(G.cls, i) * 100)}%로 계산` + (m ? '' : ` (${num(stat('def') * byDefOf(G.cls, i))})`)));
+  if (s.fx?.song) D.append(el('small', '', '동료에게는 절반만큼 갑니다. 같은 능력치는 가장 센 연주만 듣습니다.'));
+  if (s.kind === 'a') chainBox(D, s, i, !m);
   if (m) { D.append(el('small', '', `${ro(j.name)} 전직하면 배울 수 있습니다.`)); return; }
   const why = learnBlock(s), b = el('button', 'main', why || (r ? '레벨 올리기' : '배우기')); b.disabled = !!why; b.onclick = () => { if (learn(s.id) && s.kind === 'a' && !r && !G.bar.includes(s.id) && !trails(s)) openPad(s, '배웠습니다! 칸이 가득 찼으니 바꿀 칸을 누르세요.'); }; D.append(b);
   if (s.kind === 'a' && r) {
     const on = G.bar.includes(s.id), row = el('div', 'dBtns'), add = (t, fn) => { const x = el('button', '', t); x.onclick = fn; row.append(x); };
     if (isBuff(s)) { D.append(el('small', '', '버프 칸에서 저절로 씁니다.')); add(G.mute.includes(s.id) ? '저절로 쓰기 켜기' : '저절로 쓰기 끄기', () => toggleBuff(s.id)); }
     else {
-      if (trails(s)) D.append(el('small', '', on ? '앞 스킬이 칸에 있으니 칸에서 내려도 저절로 이어집니다.' : '칸에 올리지 않아도 저절로 이어집니다.'));
+      if (trails(s)) D.append(el('small', '', on ? '칸에서 내려도 저절로 이어집니다.' : '칸에 없어도 저절로 이어집니다.'));
       add(on ? '칸 옮기기' : '스킬 칸에 올리기', () => openPad(s)); if (on) add('내리기', () => equip(s.id));
     }
     D.append(row);

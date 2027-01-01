@@ -22,7 +22,7 @@
 //  / ail: 그 효과의 이름(AILS: 화상, 빙결, 출혈 …). up에 적으면 이름과 모습이 붙고, fx에 적으면 스킬이 처음부터 가진 효과의 이름이다. 5레벨의 것은 스킬의 속성과 맞아야 한다
 // 설명(desc)의 {mul} 같은 칸에는 스킬 레벨이 반영된 값이 들어간다.
 // song: 연주. 다른 강화처럼 동료에게 PARTY_SHARE만큼 가고, 연주끼리는 능력치마다 가장 센 것만 듣는다. 공격 스킬에 songT와 함께 적으면 때린 뒤 songT초 동안 연주가 이어진다(버프 칸을 쓰지 않는다) / weak: weakT초 동안 적의 공격력이 약해지는 비율
-// link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 3차부터 쓴다
+// link: 바로 앞 스킬을 쓴 뒤 LINK_T초 안에 쓰면 더해지는 값(연계). mul은 피해 증가 비율. 누가 누구 뒤에 오는지는 js/links.js에 있다
 // paint 색 쌓기(PAINT). 효과의 pull: 이 거리(칸) 안의 적까지 한가운데로 끌어모은다(보스는 끌려오지 않는다), pet: 불러내는 짐승 그림(pet:이름), petT·petK: 때린 뒤 petT초 동안 스킬 피해의 petK배로 함께 싸운다
 // spirit: 정령을 부른다(fire, water, wind, earth, light, dark. 규칙은 game.js의 spirit, 수치는 SPIRITS). summon이면 dur초, 공격 스킬이면 때린 뒤 petT초 동안 스킬 피해의 petK배로 싸운다. tend: 3초마다 채워 주는 체력, wall: 5초마다 두르는 보호막(최대 체력의 비율). BUFF_KEYS의 능력치를 함께 적으면 정령이 있는 동안 오른다
 // skills 액티브 / passives 패시브(mods: [능력치, 방식, 스킬 레벨당 값]) / bonus 전직 즉시 받는 능력치
@@ -40,6 +40,7 @@ export const ailOf = (s, k) => s ? s.split(' ').find(a => AILS[a].k === k) || ''
 import { JOBS } from './jobs/index.js';
 import { HIGH } from './high/index.js';
 import { RUNES } from './runes.js';
+import { LINKS, LINK_UP } from './links.js';
 export const CLASSES = {
   warrior: {
     name: '전사', role: '근접 · 방어', desc: '높은 체력과 방어력으로 적 한가운데서 버티며 싸운다.',
@@ -264,7 +265,7 @@ export const CLASSES = {
     attr: { str: 2, con: 4, dex: 5, int: 12, wis: 6 }, atkBy: { int: 1.1, wis: 0.1 }, rec: { int: 3, wis: 1, con: 1 }, grow: { hp: 0.63, mp: 1.55, cost: 0.06 },
     skills: [
       { name: '화염구', lv: 1, cd: 3, mp: 10, desc: '불덩이를 던져 터뜨려 범위 {mul}% 피해', pose: 'point', fx: { el: 'fire', type: 'aoe', at: 'target', proj: true, r: 1.4, mul: 2.0, col: '#ff9a4a' }, up: [{ r: 0.3 }, { dot: 0.25, dotT: 3, ail: 'burn' }] },
-      { name: '얼음창', lv: 3, cd: 5, mp: 12, desc: '얼음으로 벼린 창을 날려 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { el: 'ice', type: 'proj', mul: 2.8, slow: 3, col: '#bfe8ff' }, up: [{ vuln: 0.1, vulnT: 4, ail: 'crack' }, { stun: 1, ail: 'freeze' }] },
+      { name: '얼음 구슬', lv: 3, cd: 5, mp: 12, desc: '얼음을 둥글게 뭉친 구슬을 날려 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { el: 'ice', type: 'proj', mul: 2.8, slow: 3, col: '#bfe8ff' }, up: [{ vuln: 0.1, vulnT: 4, ail: 'crack' }, { stun: 1, ail: 'freeze' }] },
       { name: '연쇄번개', lv: 6, cd: 7, mp: 16, desc: '번개가 최대 {n}명에게 번져 {mul}% 피해', pose: 'point', fx: { el: 'bolt', type: 'chain', n: 5, mul: 1.7, col: '#fff27a' }, up: [{ n: 1 }, { stun: 0.5, ail: 'shock' }] },
       { name: '운석', lv: 10, cd: 14, mp: 28, desc: '하늘에서 불타는 운석이 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { el: 'fire', type: 'aoe', at: 'target', r: 2.4, mul: 3.6, col: '#ff6a3a' }, up: [{ r: 0.4 }, { dot: 0.3, dotT: 4, ail: 'burn' }] },
     ],
@@ -278,7 +279,7 @@ export const CLASSES = {
       bonus: [['atk', 'pct', 0.03], ['mp', 'pct', 0.1], ['hp', 'pct', 0.05]],
       skills: [
         { name: '마력탄', lv: 20, cd: 4, mp: 18, desc: '마력을 뭉쳐 쏘아 {mul}% 피해', pose: 'point', fx: { type: 'proj', mul: 3.2, col: '#9ab8ff' }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4, ail: 'brand' }] },
-        { name: '서리 고리', lv: 26, cd: 10, mp: 26, desc: '발밑에서 얼음이 고리 모양으로 솟아 주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { el: 'ice', type: 'aoe', at: 'self', r: 2.4, mul: 2.4, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { stun: 0.7, ail: 'freeze' }] },
+        { name: '고드름', lv: 26, cd: 10, mp: 26, desc: '발밑에서 고드름이 겹겹의 고리로 솟아 주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { el: 'ice', type: 'aoe', at: 'self', r: 2.4, mul: 2.4, slow: 3, col: '#bfe8ff' }, up: [{ r: 0.4 }, { stun: 0.7, ail: 'freeze' }] },
         { name: '마나쉴드', lv: 34, cd: 18, mp: 30, desc: '{dur}초 동안 받는 피해를 마나가 대신 받는다(마나 1당 피해 {soak}). 동료에게는 보호막을 나눈다', fx: { type: 'shield', soak: 2.5, by: 'mp', pct: 0.55, dur: 20 }, up: [{ dur: 2 }, { guard: 0.25, guardT: 7 }] },
       ],
       passives: [
@@ -292,7 +293,7 @@ export const CLASSES = {
         bonus: [['atk', 'pct', 0.05], ['sdmg', 'flat', 0.08]],
         skills: [
           { name: '용암 분출', lv: 50, cd: 7, mp: 24, desc: '땅에서 용암이 솟구쳐 범위 {mul}% 피해, {dotT}초 동안 초당 {dot}% 화상', pose: 'raise', fx: { ail: 'burn', el: 'fire', type: 'aoe', at: 'target', r: 1.9, mul: 2.6, dot: 0.4, dotT: 4, col: '#ff7a3a' }, up: [{ r: 0.3 }, { dotT: 2 }] },
-          { name: '빙하 폭풍', lv: 56, cd: 12, mp: 30, desc: '얼음 바람이 휘몰아쳐 범위에 {mul}% 피해를 {n}번 주고 느려지게 함', pose: 'spin', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { stun: 0.7, ail: 'freeze' }] },
+          { name: '블리자드', lv: 56, cd: 12, mp: 30, desc: '눈보라와 얼음 조각이 휘몰아쳐 범위에 {mul}% 피해를 {n}번 주고 느려지게 함', pose: 'spin', fx: { el: 'ice', type: 'aoe', at: 'target', r: 2.3, mul: 0.75, n: 5, gap: 0.35, slow: 2, col: '#bfe8ff' }, up: [{ n: 1 }, { stun: 0.7, ail: 'freeze' }] },
           { name: '천둥 사슬', lv: 64, cd: 13, mp: 38, desc: '번개로 된 사슬이 최대 {n}명을 잇달아 옭아매 {mul}% 피해, {stun}초 감전', pose: 'point', fx: { ail: 'shock', el: 'bolt', type: 'chain', n: 8, mul: 3.4, stun: 1, col: '#fff27a' }, up: [{ n: 2 }, { stun: 0.5, ail: 'shock' }] },
         ],
         passives: [
@@ -353,8 +354,8 @@ export const CLASSES = {
           bonus: [['atk', 'pct', 0.04], ['hp', 'pct', 0.08]],
           skills: [
             { name: '왕의 숨결', lv: 120, cd: 11, mp: 44, desc: '왕관을 쓴 네 빛깔의 숨결이 최대 {n}명에게 번져 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'chain', n: 7, mul: 3.8, slow: 3, col: '#8ae8ff' }, up: [{ vuln: 0.12, vulnT: 5, ail: 'brand' }, { dot: 0.5, dotT: 4, ail: 'sprite' }] },
-            { name: '정령 행진', lv: 128, cd: 12, mp: 50, desc: '왕관을 쓴 정령들이 줄지어 달려 지나며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.3, col: '#8affd8' }, up: [{ n: 1 }, { dot: 0.5, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-            { name: '네 왕의 강림', lv: 140, cd: 14, mp: 60, desc: '네 정령왕의 왕관이 하늘에서 내려앉아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 정령불', pose: 'down', fx: { ail: 'sprite', type: 'aoe', at: 'target', r: 3, mul: 5.4, dot: 0.5, dotT: 5, col: '#ffe6a0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'brand' }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+            { name: '정령 행진', lv: 128, cd: 12, mp: 50, desc: '왕관을 쓴 정령들이 줄지어 달려 지나며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.85, n: 6, gap: 0.3, col: '#8affd8' }, up: [{ n: 1 }, { dot: 0.5, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.65 }, { ls: 0.03 }] },
+            { name: '네 왕의 강림', lv: 140, cd: 14, mp: 60, desc: '네 정령왕의 왕관이 하늘에서 내려앉아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 정령불', pose: 'down', fx: { ail: 'sprite', type: 'aoe', at: 'target', r: 3, mul: 5.4, dot: 0.5, dotT: 5, col: '#ffe6a0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'brand' }], link: [{ mul: 0.75 }, { dotT: 3 }] },
           ],
           passives: [
             { name: '왕과의 약속', lv: 120, mods: [['atk', 'pct', 0.03]] },
@@ -546,10 +547,25 @@ export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
 const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge', 'near', 'far', 'per', 'marked', 'markDot', 'mix', 'farUp', 'judgeUp', 'twice', 'prime', 'hitPct', 'sipFoe', 'lightFoe'];
 
+// 연계(js/links.js)를 스킬 이름마다 { from: 앞 스킬의 id, line: 그 연계의 스킬 이름들 }로 펴 둔 것. 갈래를 고르기 전에는 두 갈래가 함께 쓰는 것만
+const paths = {};
+function pathOf(cls, job) {
+  const key = `${cls}:${job}`; if (paths[key]) return paths[key]; const out = paths[key] = {}, { both, jobs } = LINKS[cls], ids = {}, cut = (l) => l.split(' > ');
+  for (let t = 0; t < TIER_LV.length; t++) tierOf(cls, job, t)?.skills.forEach((s, i) => { ids[s.name] = `${t}a${i}`; });
+  for (const l of [...both, ...(jobs[job] || [])].map(cut)) { const a = out[l[0]], line = a ? a.line : []; if (!a) { line.push(l[0]); out[l[0]] = { from: null, line }; } for (let i = 1; i < l.length; i++) { line.push(l[i]); out[l[i]] = { from: ids[l[i - 1]], line }; } }
+  return out;
+}
+// 그 스킬이 든 연계의 스킬들을 쓰는 순서대로(아직 전직하지 않은 차수까지). 연계가 없으면 빈 목록
+export function chainOf(cls, job, s) { const l = pathOf(cls, job)[s.name]?.line; return l ? allSkills(cls, job, TIER_LV.length - 1).filter(k => k.kind === 'a' && l.includes(k.name)).sort((a, b) => l.indexOf(a.name) - l.indexOf(b.name)) : []; }
+// 공격 칸 n개에 올릴 스킬: 배운 연계마다 첫 스킬 하나씩, 이어지는 피해를 모두 더해 센 것부터
+export function bestBar(cls, job, tier, sk, n = SLOTS) {
+  const own = allSkills(cls, job, tier).filter(s => s.kind === 'a' && sk[s.id] && !isBuff(s)), worth = (s) => (s.fx.mul || 0) * (s.fx.n && s.fx.type !== 'chain' ? s.fx.n : 1) * (s.fx.type === 'aoe' || s.fx.type === 'chain' ? 1.5 : 1), sum = (s) => { const nx = own.find(k => k.from === s.id); return worth(s) + (nx ? sum(nx) : 0); };
+  return own.filter(s => !own.some(k => k.id === s.from)).map(s => [s.id, sum(s) / s.cd ** 0.6]).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => id);
+}
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
   const src = tierOf(cls, job, tier); if (!src) return [];
-  const list = (kind, arr) => arr.map((s, i) => ({ ...s, ...(CHAIN[s.mods?.[0][0]] && { mods: s.mods.map(([k, n = 1]) => [k, 'flat', Math.round(CHAIN[k].at * n * 1e4) / 1e4]) }), id: tier + kind + i, kind, tier, need: PREV_NEED[tier][i], prev: i ? tier + kind + (i - 1) : null }));
+  const list = (kind, arr) => arr.map((s, i) => ({ ...s, ...(CHAIN[s.mods?.[0][0]] && { mods: s.mods.map(([k, n = 1]) => [k, 'flat', Math.round(CHAIN[k].at * n * 1e4) / 1e4]) }), id: tier + kind + i, kind, tier, need: PREV_NEED[tier][i], prev: i ? tier + kind + (i - 1) : null, ...(kind === 'a' && { from: pathOf(cls, job)[s.name]?.from || null, link: pathOf(cls, job)[s.name]?.from ? s.link || LINK_UP(tier) : null }) }));
   return [...list('a', src.skills), ...list('p', src.passives)];
 }
 export const allSkills = (cls, job, upto) => Array.from({ length: upto + 1 }, (_, i) => tierSkills(cls, job, i)).flat();
@@ -1302,7 +1318,7 @@ export const RAID = {
   lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
   step: 10, tiers: Array.from({ length: 31 }, (_, i) => 50 + i * 10),   // 고를 수 있는 난이도 = 보스 레벨(50~350). 레이드에서 나오는 장비의 레벨도 step씩만 오른다(raidGearLv). 130부터 강화된, 240부터 타락한 레이드다(RAID_FORMS)
   limit: 180, hp: (lv) => (lv <= 120 ? 135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013 : 372 + (lv - 120) * 4 - (lv - 120) ** 2 * 0.0085) * (lv < POW.at[0] ? 1.1 : 1.21) * (1 + Math.min(0.16, (lv - 50) * 0.008)) * (1 + Math.min(0.15, Math.max(0, lv - 80) * 0.0075)) * (RAID.fresh.includes(lv) ? 1.04 : 0.95) * stepUp(RAID.grow, lv), fresh: [50, 60, 80, 120], atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더, 갈래의 특성만큼 모두 10% 더, 각인석만큼 70레벨까지 차츰 16% 더. 연계가 저절로 이어져 남는 칸만큼 80레벨부터 100레벨까지 차츰 15% 더. 120레벨 다음은 4차까지의 세기에 맞춘 다른 식을 쓴다. fresh: 새 전직 스킬을 막 배워 캐릭터가 앞서는 레벨이라 4% 더, 나머지는 5% 덜
-  grow: [[80, 1], [120, 1.05], [130, 1.16], [140, 1.37], [170, 1.44], [180, 1.84], [200, 1.9], [210, 2.25], [220, 2.46], [240, 2.48], [250, 2.59], [260, 2.87], [350, 2.95]],   // 80레벨 위의 보스 체력에 더 곱하는 배율 [레벨, 배율]. 사이는 고르게 잇는다. 강화치명타(OVERCRIT)의 몫이 120레벨에 5%, 그 뒤로 7%쯤 들어 있다. 130~140은 4차 스킬을 모두 배운 만큼, 180은 5차, 210~220은 6차, 250~260은 7차 스킬을 모두 배운 만큼이다. 차수를 더하면 여기에 더한다
+  grow: [[50, 1.05], [60, 1.08], [80, 1.13], [100, 1.16], [120, 1.23], [130, 1.37], [140, 1.60], [170, 1.64], [180, 2.08], [200, 2.20], [210, 2.63], [220, 2.92], [230, 2.96], [240, 3.52], [250, 3.91], [260, 4.59], [350, 4.72]],   // 80레벨 위의 보스 체력에 더 곱하는 배율 [레벨, 배율]. 사이는 고르게 잇는다. 강화치명타(OVERCRIT)의 몫이 120레벨에 5%, 그 뒤로 7%쯤 들어 있다. 130~140은 4차 스킬을 모두 배운 만큼, 180은 5차, 210~220은 6차, 250~260은 7차 스킬을 모두 배운 만큼이다. 연계가 차수를 넘어 이어지면서 세진 만큼(50~230레벨 5~20%, 240부터 40~60%)도 들어 있다. 차수를 더하면 여기에 더한다
   tries: 3, again: 30, retry: 0.05, turn: 180,   // 자동 반복: 이만큼 이어서 지면 쉬고, 쉬는 시간(분), 파티 전투력이 이만큼 늘면 바로 다시. turn: 탑도 자동이면 레이드 한 판마다 탑이 이 시간(초)만큼 오른다
   gold: 60, stone: (lv) => 30 + (lv - 50),   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석. 자기 직업 장비 하나의 등급 비율은 RAID_FORMS의 gear
   chance: (lv) => lv <= 120 ? 0.3 + (lv - 50) * 0.005 : 0.65 + (lv - 120) * 0.001,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65% → Lv.350 88%)

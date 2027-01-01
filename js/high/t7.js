@@ -70,9 +70,9 @@ export const tiers = {
     { name: '진 정령왕', role: '소환 · 태고의 숲', desc: '사람이 오기 전의 숲이 그를 왕이라 부른다.', fx: '#8affc0',
       bonus: [['atk', 'pct', 0.07], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
       skills: [
-        { name: '버섯 고리', lv: 240, cd: 11, mp: 70, desc: '커다란 버섯이 둥글게 돋아 포자를 터뜨려 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 7.9, slow: 3, col: '#e8809a' }, up: [{ vuln: 0.15, vulnT: 5, ail: 'pollen' }, { dot: 0.6, dotT: 4, ail: 'poison' }] },
-        { name: '혼령 떼', lv: 248, cd: 12, mp: 82, desc: '숲의 혼령들이 줄지어 달려가며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 1.64, n: 6, gap: 0.26, col: '#8affc0' }, up: [{ n: 1 }, { dot: 0.6, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-        { name: '사슴왕의 숲', lv: 260, cd: 14, mp: 98, desc: '사슴왕이 뿔을 들어 올리자 숲이 솟아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.3, mul: 10.4, dot: 0.8, dotT: 5, col: '#c8ffe0' }, up: [{ vuln: 0.15, vulnT: 6, ail: 'brand' }, { stun: 0.7, ail: 'bind' }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+        { name: '버섯 고리', lv: 240, cd: 11, mp: 70, desc: '커다란 버섯이 둥글게 돋아 포자를 터뜨려 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 7.9, slow: 3, col: '#e8809a' }, up: [{ vuln: 0.15, vulnT: 5, ail: 'pollen' }, { dot: 0.6, dotT: 4, ail: 'poison' }], link: [{ mul: 0.45 }] },
+        { name: '혼령 떼', lv: 248, cd: 12, mp: 82, desc: '숲의 혼령들이 줄지어 달려가며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 1.64, n: 6, gap: 0.26, col: '#8affc0' }, up: [{ n: 1 }, { dot: 0.6, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.65 }, { ls: 0.03 }] },
+        { name: '사슴왕의 숲', lv: 260, cd: 14, mp: 98, desc: '사슴왕이 뿔을 들어 올리자 숲이 솟아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.3, mul: 10.4, dot: 0.8, dotT: 5, col: '#c8ffe0' }, up: [{ vuln: 0.15, vulnT: 6, ail: 'brand' }, { stun: 0.7, ail: 'bind' }], link: [{ mul: 0.75 }, { dotT: 3 }] },
       ],
       passives: [
         { name: '태고의 숨', lv: 240, mods: [['atk', 'pct', 0.02], ['pet', 'flat', 0.02]] },

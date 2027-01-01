@@ -70,9 +70,9 @@ export const tiers = {
     { name: '초월 정령왕', role: '소환 · 깊은 숲', desc: '숲의 모든 숨결이 한 사람의 이름을 부른다.', fx: '#7affb0',
       bonus: [['atk', 'pct', 0.06], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
       skills: [
-        { name: '덩굴 손', lv: 200, cd: 11, mp: 62, desc: '거대한 덩굴 손이 적을 움켜쥐어 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 6.4, slow: 3, col: '#7ad84a' }, up: [{ vuln: 0.15, vulnT: 5, ail: 'crack' }, { stun: 0.7, ail: 'bind' }] },
-        { name: '반딧불 폭풍', lv: 208, cd: 12, mp: 72, desc: '반딧불 떼가 휘몰아치며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.6, n: 5, gap: 0.3, col: '#d8ff6a' }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.4 }, { ls: 0.03 }] },
-        { name: '숲의 눈', lv: 220, cd: 14, mp: 86, desc: '숲의 커다란 눈이 떠져 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 8.5, dot: 0.7, dotT: 5, col: '#7affb0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'brand' }], link: [{ mul: 0.5 }, { dotT: 3 }] },
+        { name: '덩굴 손', lv: 200, cd: 11, mp: 62, desc: '거대한 덩굴 손이 적을 움켜쥐어 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.3, mul: 6.4, slow: 3, col: '#7ad84a' }, up: [{ vuln: 0.15, vulnT: 5, ail: 'crack' }, { stun: 0.7, ail: 'bind' }], link: [{ mul: 0.45 }] },
+        { name: '반딧불 폭풍', lv: 208, cd: 12, mp: 72, desc: '반딧불 떼가 휘몰아치며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.6, n: 5, gap: 0.3, col: '#d8ff6a' }, up: [{ r: 0.3 }, { dot: 0.55, dotT: 4, ail: 'sprite' }], link: [{ mul: 0.65 }, { ls: 0.03 }] },
+        { name: '숲의 눈', lv: 220, cd: 14, mp: 86, desc: '숲의 커다란 눈이 떠져 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 8.5, dot: 0.7, dotT: 5, col: '#7affb0' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'brand' }], link: [{ mul: 0.75 }, { dotT: 3 }] },
       ],
       passives: [
         { name: '숲의 숨결', lv: 200, mods: [['atk', 'pct', 0.02], ['pet', 'flat', 0.02]] },
