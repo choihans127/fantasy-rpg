@@ -3,7 +3,7 @@ import { CLASSES, jobOf, GRADES } from './data.js';
 import { FIELDS, VERSION, SLOT_MAX, keyOf, upgrade } from './save.js';
 import { ask } from './ask.js';
 const PRE = 'fantasy-rpg-', APP = 'fantasy-rpg', MAX = 5e6;
-const PLAIN = [PRE + 'slot', PRE + 'sell'];   // 객체가 아닌 값 하나만 두는 저장. 이런 저장을 더하면 여기에도 적는다
+const PLAIN = [PRE + 'slot', PRE + 'sell', PRE + 'keep'];   // 객체가 아닌 값 하나만 두는 저장. 이런 저장을 더하면 여기에도 적는다
 const keys = () => Object.keys(localStorage).filter(k => k.startsWith(PRE));
 const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const bad = (m) => { throw new Error(m); };
