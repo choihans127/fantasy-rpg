@@ -1,5 +1,7 @@
 // 음유시인의 세밀한 스킬 효과. 부품은 kit.js. 전투 악사는 북과 나팔의 붉고 굵은 울림, 치유 악사는 물결과 달빛
 import bulk from './bulk.js';
+import sea from './sea.js';
+import { reel, warm } from './reel.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, INK, tone, rnd, al, ease, dot, disc, hoop, line, star, cl, seg, HOLY, STONE, DIRT, STAR, MOON, LILAC, SOOT, DUSK, MOONS, REDS, STEEL, WINDS, BOLTS, LIFE, WATER, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, circle, gather, ring, wave, pool, plus, beam, stab, pow, air, streaks, thunder, flower, petal, drift, drops, aura, moon, staff, sound, night, note, slash } = K;
   const SILVER = ['#5e6886', '#8c98b4', '#bcc8dc', '#e4ecf6', '#ffffff'];
@@ -36,7 +38,7 @@ export default (B, K) => {
   // 몸을 둘러싸고 도는 방패 여섯과 그 사이의 군기. part: 몸의 뒤(-1)와 앞(1)
   const guard = (e, t, part) => { const k = ease(seg(t, 0.18, 0.4)), o = 1 - seg(t, 1.15, 1.6); if (k <= 0 || o <= 0) return; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 0.9, S = sin(a); if ((S > 0 ? 1 : -1) !== part) continue; const x = e.x + cos(a) * 29 * k, y = e.y - 4 + S * 13 * k - 14 * (1 - k); al(o); if (i % 3 === 0) { banner(x, y + 3, 30 * k, REDS, t + i, cos(a) > 0 ? 1 : -1); al(1); continue; }
     for (const [w, c] of [[1.2, INK], [0, BRASS[2]], [-1.5, REDS[2]]]) for (let j = 0; j <= 26; j++) { const v = j / 2, W = (v < 6 ? 5.6 : 5.6 * sqrt(max(0, 1 - ((v - 6) / 7.4) ** 2))) + w; if (W > 0 && v + w > -0.5 && v < 13 + w) line(x - W, y - 12 + v, x + W, y - 12 + v, c, 0.7); } line(x, y - 11, x, y - 1, BRASS[4], 1); line(x - 4, y - 7, x + 4, y - 7, BRASS[4], 1); star(x - 2.5, y - 10, 2.5 * (1 - seg(t, 0.4, 0.8)), '#ffffff'); al(1); } };
-  const { solid, billow, geyser, net, fluke } = bulk(B, K), TIDE = ['#080e2c', '#0e1a4a', '#16296a', '#1f3c8c', '#3058ac', '#7aa4e0', '#8496cc', '#eaf0ff', '#060a1e', '#101a42', '#1e2e66'], SEABED = ['#0c1640', '#142a68', '#20428e', '#6f98d8', '#e2ecff'], DEEP = ['#060c28', '#0e1c50', '#1a3478', '#2c54a8', '#5c8cd8', '#b4ccf4', '#ffffff'];   // 달빛만 비치는 어두운 밤바다: 물은 짙은 남색, 거품만 밝다
+  const big = bulk(B, K), { net } = big, { SEABED, parts } = sea(B, K, big), roll = reel('sea', B, parts), DEEP = ['#060c28', '#0e1c50', '#1a3478', '#2c54a8', '#5c8cd8', '#b4ccf4', '#ffffff'];   // 무거운 그림(파도, 물바닥, 고래 꼬리)은 sea.js에 있고 미리 그려 둔 것을 옮긴다
   const look = {
     '튕긴 음표': { d: 0.85, dn: e => { sound(e, 25, e.a / 0.34, MINT, 1.6); sound(e, 25, (e.a - 0.1) / 0.36, SNOW, 1.2); }, up: e => { const t = e.a; pow(e.x, e.y - 10, 20, t / 0.22, MINT, e.q, 11); notes(e, 5, [MINT, SNOW], 18, 20, t, 0.8); sparks(e, 10, MINT, 150, t, 0.32); } },
     '용기의 노래': song(GOLDEN, WINE, (e, t) => { const o = 1 - seg(t, 0.5, 1); if (o > 0) { al(o); const k = ease(seg(t, 0.05, 0.25)); banner(e.x - 17, e.y + 1, 38 * k, WINE, t, -1); banner(e.x + 17, e.y + 1, 38 * k, WINE, t + 0.1, 1); al(1); } embers(e, 10, GOLDEN, 17, 40, t, 1.4); }),
@@ -79,10 +81,11 @@ export default (B, K) => {
     '밤바다의 노래': { d: 3.1, fall: 0.3, cast: 1.1, last: 1,
       base: e => { const t = e.a, gone = seg(t, 0.75, 1.1); net(e, 'well', 25 * ease(seg(t, 0, 0.2)), SEABED, t, gone, 0.7); circle(e, 27, DEEP, seg(t, 0, 0.18) * 1.3, 7, 1.4, gone); blaze(e, e.x, e.y + 3, 15, 50 * ease(seg(t, 0, 0.16)), DEEP, 1.15 * (1 - seg(t, 0.55, 1.05)), t, 1); },
       ready: e => { const t = e.a; for (let i = 0; i < 9; i++) { const k = (t * 1.7 + rnd(i * 3)) % 1, x = e.x + (rnd(i * 7) - 0.5) * 34; al((1 - k) * (1 - seg(t, 0.7, 1.1))); bar(x, e.y - 8 - k * 52, 0.5, 9, DEEP[5]); } al(1); },
-      mark: e => net({ ...e, q: 3 }, 'sea', e.rx * 1.3 * ease(e.k), SEABED, e.a),
-      back: 1.5, mid: e => e.n || tides(e, e.drop ? e.a - e.d : e.a),
-      dn: e => { if (e.n) return; const t = e.a, end = (e.of - 1) * 0.35; net({ ...e, q: 3 }, 'sea', e.rx * (1.3 + 0.12 * ease(seg(t, end, end + 0.3))), SEABED, t + 0.3, seg(t, end + 0.45, end + 1.9)); for (const d of [0, 0.12]) ring(e, e.rx * 1.45, (t - end - d) / 0.5, DEEP, 2.5 - d * 8); },
-      up: e => { if (!e.n) breach(e, e.a); } },
+      warm: (rx, of) => warm('sea', rx, of),
+      mark: e => roll(e, 'sea', e.a - e.d),
+      back: 1.5, mid: e => { if (e.n) return; const t = e.drop ? e.a - e.d : e.a; roll(e, 'left', t); roll({ ...e, tick: e.tick2 }, 'right', t); },
+      dn: e => { if (e.n) return; const t = e.a, end = (e.of - 1) * 0.35; roll(e, 'sea', t); for (const d of [0, 0.12]) ring(e, e.rx * 1.45, (t - end - d) / 0.5, DEEP, 2.5 - d * 8); },
+      up: e => { if (!e.n) roll(e, 'breach', e.a); } },
     '보름달 합창': { d: 1.9, fall: 0.3, cast: 0.4, ready: e => gather(e, SNOW, 14, -16), mark: e => { night(e, e.rx * ease(e.k), 0); }, drop: e => fullmoon(e, e.x, e.y - 66 + 8 * (1 - e.k), 15 * ease(e.k), e.k), dn: e => { const t = e.a, gone = seg(t, 1.2, 1.9); night(e, e.rx, gone); circle({ ...e, a: t + 0.3 }, e.rx, SNOW, 1, 8, 0.7, gone); flare(e, t / 0.24, MOON); for (const [i, d] of [0, 0.13, 0.26, 0.39].entries()) sound(e, e.rx * 1.14, (t - d) / 0.55, i % 2 ? LILAC : SNOW, 1.6, 10); }, up: e => { const t = e.a; fullmoon(e, e.x, e.y - 66, 15 + 3 * sin(Math.PI * seg(t, 0, 0.3)), 1 - seg(t, 0.5, 0.95)); beam(e, 'beam', e.x, e.y, 9 + 9 * ease(seg(t, 0, 0.08)), 52, MOON, seg(t, 0, 0.02) * (1 - seg(t, 0.2, 0.5)), 0.82); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3, d = 0.04 + i * 0.025; beam(e, 'b' + i, e.x + cos(a) * e.rx * 0.72, e.y + sin(a) * e.rx * 0.36, 4, 110, i % 2 ? LILAC : SNOW, seg(t, d, d + 0.04) * (1 - seg(t, 0.2 + d, 0.48))); } pow(e.x, e.y - 6, 36, t / 0.25, SNOW, e.q, 15, 0.7); notes(e, 12, [SNOW, LILAC, STAR], e.rx * 0.95, 46, t, 1.75, 2.6); sparks(e, 16, SNOW, 210, t, 0.4, { up: 70 }); embers(e, 22, MOON, e.rx * 0.9, 50, t - 0.1, 1.75); } },
     '은하수의 노래': { d: 1.05, fall: 0.3, cast: 0.45, ready: e => gather(e, LILAC, 14, -18), mark: e => { night(e, e.rx * ease(e.k), 0); }, drop: e => river(e, e.k, e.k), dn: e => { const t = e.a; if (e.n % 2 === 0) { night(e, e.rx, seg(t, 0.62, 1.05)); circle({ ...e, a: t + 0.3 + e.n * 0.3 }, e.rx, LILAC, 1, 7, 0.9, seg(t, 0.62, 1.05)); } pools(e, 9, [STAR, LILAC, SNOW], t); sound(e, e.rx * 1.12, t / 0.5, e.n % 2 ? STAR : LILAC, 1.6, 10); }, up: e => { const t = e.a; river({ ...e, a: t + e.n * 0.3 }, 1, 1 - seg(t, e.n === 4 ? 0.4 : 0.3, e.n === 4 ? 0.9 : 0.42)); rain(e, 9, [STAR, LILAC, SNOW], t, 2.7); for (let i = 0; i < 3; i++) { const [x, y] = spot({ ...e, n: e.n + 5 }, i, 3), d = 0.05 + i * 0.05, k = seg(t, d - 0.1, d + 0.06); if (k > 0 && k < 1) { const z = (1 - k) * 80; for (let j = 14; j >= 0; j--) disc(x + (z + j * 2.6) * 0.45, y - z - j * 2.6, 3 * (1 - j / 15), STAR[j > 8 ? 1 : j > 4 ? 2 : j > 1 ? 4 : 5]); star(x + z * 0.45, y - z, 9, '#fff'); } } embers({ ...e, q: e.q + e.n }, 11, STAR, e.rx * 0.9, 40, t, 1); } },
     '잠든 하늘의 합창': { d: 2, fall: 0.35, cast: 0.45,
@@ -99,16 +102,6 @@ export default (B, K) => {
   };
   // 쉼표 그림
   function rest(x, y, k, o) { if (k <= 0.05 || o <= 0) return; al(o); for (const [w, c] of [[2.4, INK], [0, LIFE[4]]]) { for (const [a, b, u, v, t] of [[-3, -8, 2.4, -3, 2.2], [2.4, -3, -1.6, 0.6, 3.2], [-1.6, 0.6, 3, 5, 2.2], [3, 5, -1.4, 4.6, 2], [-1.4, 4.6, -1.8, 7, 2], [-1.8, 7, 0.6, 9.4, 1.6]]) line(x + a * k, y + b * k, x + u * k, y + v * k, c, t * k + w); } line(x + 0.6 * k, y - 4 * k, x + 1.6 * k, y - 2.8 * k, '#fff', 0.8); al(1); }
-  // 밤바다의 노래. t는 첫 타격부터 흐른 시간(그 전은 음수), end는 마지막 타격
-  function tides(e, t) {   // 뒤에서 일어나 가운데로 모이는 두 파도
-    const end = (e.of - 1) * 0.35, m = end + 0.02, R = e.rx, sink = 1 - seg(t, end - 0.06, end + 0.34) ** 1.5, go = (a, b) => { const k = seg(t, a, b); return k * k * (3 - 2 * k); }; if (sink <= 0) return;
-    solid(e, 'left', -138, -116, 138, 46, TIDE, S => billow(S, { gx: R * (-1.4 + 0.8 * go(-0.3, m)), gy: -46 + 18 * go(-0.3, m), a: 0.5, W: 42, h: 76 * ease(seg(t, -0.3, 0.1)) * sink, curl: 2 * go(0, m + 0.1), t, q: 2 }));
-    solid({ ...e, tick: e.tick2 }, 'right', -138, -116, 138, 46, TIDE, S => billow(S, { gx: R * (1.45 - 0.85 * go(0, m)), gy: -42 + 18 * go(0, m), a: Math.PI - 0.6, W: 39, h: 68 * ease(seg(t, 0, 0.38)) * sink, curl: 2 * go(0.2, m + 0.1), t, q: 5 }));
-  }
-  function breach(e, t) {   // 고래 꼬리가 솟아 내리치고 물기둥이 터진다
-    const end = (e.of - 1) * 0.35; if (t < end - 0.6 || t > end + 1.4) return;
-    solid(e, 'breach', -100, -112, 100, 40, TIDE, S => { fluke(S, { gy: 4, h: 72 * ease(seg(t, end - 0.6, end - 0.26)), w: 42, slap: seg(t, end - 0.15, end + 0.02) ** 2, t, o: t < end + 0.05 }); geyser(S, { gy: 8, t: t - end, R: e.rx * 0.95, h: 92, n: 15, life: 0.85, q: 4 }); });
-  }
   // 말려 부서지는 파도
   function surf(x, y, h, s) { if (h < 2) return; for (const [o, m] of [[0.9, 0], [0, 1], [-1.4, 2]]) for (let i = 0; i <= 22; i++) { const t = i / 22, a = -0.5 + t * 3.5, r = h * 0.5 * (1.05 - t * 0.35), X = x + s * (-h * 0.35 + sin(a) * r * 0.95), Y = y - h * 0.5 + cos(a) * r, w = h * 0.17 * (1 - t * 0.6) + 0.6 + o; if (w > 0.2) disc(X, Y, w, m ? m > 1 ? WATER[WATER.length - 3] : WATER[t > 0.72 ? WATER.length - 1 : 2 + (i % 3 ? 0 : 1)] : WATER[0]); } for (let j = 0; j < 5; j++) disc(x + s * (h * (0.1 + j * 0.09)), y - h * (0.86 - j * 0.07) + (j % 2) * 1.4, 1.5 - j * 0.12, '#ffffff'); }
   // 하늘을 가로지르는 은하수
