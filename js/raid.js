@@ -1,13 +1,13 @@
 // 주간 레이드: 저장된 캐릭터를 불러 모아 함께 싸운다. 수치는 data.js의 RAID, 함께 싸우는 규칙은 game.js의 파티
 import { G, enterRun, leaveRun, reward, stow, stowFor, refit, emit, mightOf, backRun, stopBack } from './game.js';
 import { RAID, SET_GRADE, SET_KINDS, SETS, MYTHIC, raidWeek, freeWeek, raidBoss, monStat, jobOf } from './data.js';
-import { makeSet, raiseSet, raidLoot, rollLoot } from './items.js';
+import { makeSet, raiseSet, reSet, raidLoot, rollLoot } from './items.js';
 import { lab } from './guild.js';
 import { codexMods } from './codex.js';
 import { featMods } from './feats.js';
 import { SLOT_MAX, keyOf, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
-// 모든 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv }], last 지난 보상, meter 지난 전투에서 저마다 준 피해, pick 데려가기로 고른 칸 번호(고른 적이 없으면 null),
+// 모든 캐릭터가 함께 쓰는 기록 { week 마지막으로 이긴 주, frag 조각, loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv, free 세트를 한 번 바꿀 수 있으면 1 }], last 지난 보상, meter 지난 전투에서 저마다 준 피해, pick 데려가기로 고른 칸 번호(고른 적이 없으면 null),
 // auto 자동 반복 { on, lv 보스 레벨, 켠 뒤로 n 이긴 횟수, sets 나온 세트 장비, frag 받은 조각, lost 이어서 진 { n 횟수, p 그때 파티 전투력, t 시각 } } }
 export const raid = loadRaid();
 // 칸마다의 캐릭터. 빈칸은 null. 도전 탭이 자주 다시 그려져서, 저장이 그대로면 읽어 둔 것을 다시 쓴다(보기만 하고 고치지 않는다)
@@ -80,7 +80,7 @@ function won(lv, ids, week, back) {
   saveRaid(raid); emit('raidWin', { back });
 }
 export function addFrag(n) { raid.frag += n; saveRaid(raid); }
-const giveSet = (i, { set, kind, lv }) => { const s = crew()[i]; give(i, { items: makeSet(set, kind, s.cls, s.job, Math.min(lv, s.lv)) }); };
+const giveSet = (i, { set, kind, lv, free }) => { const s = crew()[i]; give(i, { items: makeSet(set, kind, s.cls, s.job, Math.min(lv, s.lv)).map(it => free ? { ...it, free } : it) }); };
 // 나온 세트 장비의 주인을 정한다
 export function assign(n, i) { const it = raid.loot[n]; if (!it || !crew()[i]) return; raid.loot.splice(n, 1); saveRaid(raid); giveSet(i, it); }
 // 조각을 원하는 세트 장비로 바꾼다. 받는 캐릭터의 레벨에 맞춰 나온다
@@ -90,6 +90,12 @@ export const meltOf = (it) => Math.round(RAID.melt * (RAID.swap * (it.slot === '
 export const LOOT_MELT = Math.round(RAID.melt * RAID.swap);   // 레이드 창에 모인 것 하나(무기는 양손 한 묶음)
 export function melt(it) { const i = G.inv.indexOf(it); if (i < 0 || !it.set || it.lock || G.party) return 0; const n = meltOf(it); G.inv.splice(i, 1); addFrag(n); save(G); emit('hud'); return n; }
 export function meltLoot(list) { const was = raid.loot.length; raid.loot = raid.loot.filter(x => !list.includes(x)); const n = (was - raid.loot.length) * LOOT_MELT; addFrag(n); return n; }
+// 역할이 생기기 전에 모은 세트 장비(free)는 한 번씩 다른 세트로 바꿀 수 있다. swapsOf: 지금 캐릭터가 가진 같은 세트의 것 모두
+export const swapsOf = (set) => [...Object.values(G.eq), ...G.inv].filter(it => it?.free && it.set === set);
+export function swapSet(list, set) {
+  if (!SETS[set] || G.party) return 0; const l = list.filter(it => it.free && it.set !== set); if (!l.length) return 0;
+  for (const it of l) { reSet(it, set, G.cls, G.job); delete it.free; } refit(); save(G); return l.length;
+}
 // 지금 캐릭터의 세트 장비를 조각으로 Mythic까지 올린다. 올려도 같은 세트로 센다
 export const canRaise = (it) => !!it?.set && it.g === SET_GRADE && raid.frag >= RAID.up(it.slot);
 export function raise(it) { if (!canRaise(it)) return false; raid.frag -= RAID.up(it.slot); saveRaid(raid); raiseSet(it, G.cls, G.job); refit(); save(G); return true; }

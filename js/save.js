@@ -3,7 +3,7 @@ import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLO
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 25;
+export const VERSION = 27;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -90,6 +90,18 @@ const MIGRATE = {
     const spare = own.filter(k => !isBuff(k) && !s.bar.includes(k.id) && !trails(k)).reverse();
     return { ...s, v: 25, bar: s.bar.map(id => trails(by[id]) && spare.length ? spare.shift().id : id) };
   },
+  // 25 → 26: 세트 장비가 역할마다 나뉨. 이미 가진 것은 그대로 두고, 하나마다 한 번 다른 세트로 바꿀 수 있게 표시한다(free). setNew: 시작할 때 알리고 저장하지 않는다
+  25: (s) => { const l = [...Object.values(s.eq), ...s.inv].filter(it => it?.set); for (const it of l) it.free = 1; return { ...s, v: 26, ...(l.length ? { setNew: true } : {}) }; },
+  // 26 → 27: 버프 칸을 6개로 늘리고, 전투 악사의 3차와 4차 첫 스킬이 공격에서 연주로 바뀌었다. 공격 칸에 있던 것은 버프 칸으로 옮기고 그 자리에는 같은 차수의 다음 공격을 올린다. 찍은 스킬 레벨은 그대로다
+  26: (s) => {
+    const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), by = Object.fromEntries(own.map(k => [k.id, k])), bar = Array.from({ length: SLOTS + BUFFS }, (_, i) => s.bar[i] || null);
+    for (let i = 0; i < SLOTS; i++) {
+      const k = by[bar[i]]; if (!k || !isBuff(k)) continue;
+      const to = bar.findIndex((v, j) => j >= SLOTS && !v), nx = own.find(n => n.prev === k.id && !isBuff(n) && !bar.includes(n.id)) || own.findLast(n => !isBuff(n) && !n.link && !bar.includes(n.id)); if (to >= 0) bar[to] = k.id; bar[i] = nx?.id || null;
+    }
+    for (const k of own) if (isBuff(k) && !bar.includes(k.id)) { const to = bar.findIndex((v, j) => j >= SLOTS && !v); if (to >= 0) bar[to] = k.id; }
+    return { ...s, v: 27, bar };
+  },
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp'];
 
@@ -120,7 +132,8 @@ export function save(G) {
 }
 export function put(i, s) { try { localStorage.setItem(keyOf(i), JSON.stringify(s)); } catch { /* 저장 불가 환경 */ } }   // 쉬는 캐릭터의 저장을 고친다. 자리를 비운 시각(t)은 그대로 둔다
 const RAID_KEY = 'fantasy-rpg-raid';   // 모든 캐릭터가 함께 쓰는 레이드 기록
-export function loadRaid() { const d = { week: 0, frag: 0, loot: [], last: null, meter: null, pick: null, auto: { on: false, lv: 0, n: 0, sets: 0, frag: 0, lost: null } }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
+export function loadRaid() { const r = readRaid(); if (!r.parts) { r.parts = 1; for (const it of r.loot) it.free = 1; } return r; }   // parts: 세트가 역할마다 나뉜 뒤의 기록. 그전에 모인 세트 장비는 한 번 바꿀 수 있다
+function readRaid() { const d = { week: 0, frag: 0, loot: [], last: null, meter: null, pick: null, auto: { on: false, lv: 0, n: 0, sets: 0, frag: 0, lost: null } }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
 export function saveRaid(r) { try { localStorage.setItem(RAID_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 const RUSH_KEY = 'fantasy-rpg-rush';   // 모든 캐릭터가 함께 쓰는 보스 연속전 기록
 export function loadRush() { const d = { best: 0, time: 0, who: '', week: 0, wk: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem(RUSH_KEY)) }; } catch { return d; } }

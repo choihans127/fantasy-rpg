@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads } from './game.js';
-import { CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
+import { partOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, RUNES } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { iconUrl } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
@@ -290,7 +290,7 @@ function skillPane() {
   if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${say(describe(s, r + 1))}`));
   if (s.up) D.append(el('ul', 'rankUps', s.up.map((_, i) => `<li${r >= UP_AT[i] ? ' class="on"' : ''}><b>${UP_AT[i]}레벨</b>${say(upText(s, i))}</li>`).join('')));
   if (s.fx?.song) D.append(el('small', '', '연주는 레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주가 여럿이면 가장 센 하나만 듣습니다.'));
-  if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link)) {
+  if (s.kind === 'a' && tierSkills(G.cls, i, s.tier).some(x => x.link && (x.id === s.id || x.prev === s.id))) {
     const l = tierSkills(G.cls, i, s.tier), nx = l.find(x => x.link && x.prev === s.id), pv = l.find(x => x.id === s.prev);
     D.append(el('div', 'linkBox', `<b>연계</b>${s.link ? `<p>${pv.name} 뒤에 이어 쓰면 ${linkText(s)}</p>` : ''}${nx ? `<p>쓰고 나면 ${nx.name}${josa(nx.name)} 저절로 이어집니다. 배우기만 하면 되고 칸은 필요 없습니다.</p>` : ''}`));
   }
@@ -332,9 +332,9 @@ function initPoints() {
 const pct = (v) => +(v * 100).toFixed(1) + '%', dec = (t) => (v) => +v.toFixed(2) + t, per = (v) => '초당 ' + (+v.toFixed(1)).toLocaleString(), at = (k) => (s) => s[k];
 const inRune = (k) => () => runesOf(G.cls).some(id => RUNES[id].mods?.some(m => m[0] === k));   // 이 직업의 각인석에 있는 것만
 const STATS = [
-  ['공격', [['공격력', at('atk'), num], ['치명타 확률', at('crit'), pct], ['치명타 피해', at('cdmg'), pct], ['공격 간격', at('aspd'), dec('초')], ['사거리', at('range'), dec('칸')], ['스킬 피해', at('sdmg'), pct], ['재사용 시간 감소', at('cdr'), pct], ['연계 피해', at('link'), pct], ['지속 피해', at('dotUp'), pct], ['기본 공격 독', at('venom'), pct], ['반격 피해', at('thorns'), pct],
+  ['공격', [['공격력', at('atk'), num], ['치명타 확률', at('crit'), pct], ['치명타 피해', at('cdmg'), pct], ['공격 간격', at('aspd'), dec('초')], ['사거리', at('range'), dec('칸')], ['스킬 피해', at('sdmg'), pct], ['재사용 시간 감소', at('cdr'), pct], ['연계 피해', at('link'), pct], ['지속 피해', at('dotUp'), pct], ['기본 공격 독', at('venom'), pct], ['가까운 적 피해', at('near'), pct, () => partOf(G.cls, G.job) === 'melee'], ['먼 적 피해', at('far'), pct, () => partOf(G.cls, G.job) === 'ranged'], ['반격 피해', at('thorns'), pct],
     ['보스 피해', at('giant'), pct, inRune('giant')], ['스킬 연발', at('echo'), pct, inRune('echo')], ['처치 폭발', at('blast'), pct, inRune('blast')], ['남는 연타', at('keep'), pct, inRune('keep')], ['색 터짐 피해', at('paint'), pct, () => paintOf(G.cls, G.job)], ['연주 효과', at('song'), pct, () => allSkills(G.cls, G.job, G.tier).some(x => x.fx?.song)]]],
-  ['생존 · 보조', [['체력', at('hp'), num], ['방어력', at('def'), num], ['회피 확률', at('dodge'), pct], ['체력 회복', (s) => s.hp * s.regen, per], ['흡혈', at('ls'), pct], ['처치 시 체력', at('killHp'), pct], ['회복량', at('heal'), pct], ['되살아남', at('revive'), pct, inRune('revive')], ['마나', at('mp'), num], ['마나 회복', (s) => s.mp * s.mpr * manaOf(G.cls).rate, per], ['처치 시 마나', at('killMp'), pct], ['이동 속도', at('spd'), dec('칸')], ['골드 획득', at('gold'), pct], ['경험치 획득', at('exp'), pct]]],
+  ['생존 · 보조', [['체력', at('hp'), num], ['방어력', at('def'), num], ['회피 확률', at('dodge'), pct], ['체력 회복', (s) => s.hp * s.regen, per], ['흡혈', at('ls'), pct], ['처치 시 체력', at('killHp'), pct], ['회복량', at('heal'), pct], ['동료에게 가는 효과', at('aid'), pct, () => partOf(G.cls, G.job) === 'aid'], ['도발 시간', at('hold'), pct, () => partOf(G.cls, G.job) === 'tank'], ['되살아남', at('revive'), pct, inRune('revive')], ['마나', at('mp'), num], ['마나 회복', (s) => s.mp * s.mpr * manaOf(G.cls).rate, per], ['처치 시 마나', at('killMp'), pct], ['이동 속도', at('spd'), dec('칸')], ['골드 획득', at('gold'), pct], ['경험치 획득', at('exp'), pct]]],
 ];
 function charPane() {
   const c = CLASSES[G.cls], n = used(), attr = { ...G.attr }; for (const k in draft) attr[k] += draft[k];

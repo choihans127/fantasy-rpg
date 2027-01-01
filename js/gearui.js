@@ -1,13 +1,13 @@
 // 장비 탭과 드롭 알림
 import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, enhance, enhCost, canEnhance } from './game.js';
-import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, RAID, modText } from './data.js';
+import { GRADES, MYTHIC, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, SET_GRADE, PARTS, partOf, partJobs, RAID, modText } from './data.js';
 import { portraitOf, lookKey } from './sprites.js';
 import { fitCards, fitsKey } from './fitui.js';
 import { power, isAcc, lookOf, sellPrice, mainText, traitText, optText, fxText, setCount, setTier } from './items.js';
 import { ask } from './ask.js';
 import { save } from './save.js';
 import { gearIcon } from './icons.js';
-import { raid, raise, canRaise, melt, meltOf } from './raid.js';
+import { raid, raise, canRaise, melt, meltOf, swapsOf, swapSet } from './raid.js';
 import { toast } from './ui.js';
 import { powBox, powWin, powTag } from './powui.js';
 import { morph } from './morph.js';
@@ -20,7 +20,9 @@ const fxHtml = (it) => fxText(it).map(t => `<small class="sp">◆ ${t}</small>`)
 // 세트: 지금 낀 개수와 다음 효과. full이면 5단계를 모두 보여 준다
 export const setList = (id, n = 0, m = 0, word = say) => `<ul class="setFx">${SET_AT.map((a, i) => `<li class="${m >= a ? 'on up' : n >= a ? 'on' : ''}"><b>${a}개</b><span>${word(modText(setTier(id, i, m >= a)))}${m >= a ? ' <i>Mythic</i>' : ''}</span></li>`).join('')}</ul>`;
 const setHtml = (it, full) => { if (!it.set) return ''; const S = SETS[it.set], n = setCount(G.eq, it.set), m = setCount(G.eq, it.set, MYTHIC), i = SET_AT.findIndex(a => a > n);
-  return `<small class="set" style="color:${S.col}">${S.name} 세트 ${n}/10${full && m ? ` (Mythic ${m})` : ''}${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${say(modText(S.fx[i]))}`}</small>` + (full ? setList(it.set, n, m) : ''); };
+  return `<small class="set" style="color:${S.col}">${S.name} 세트 ${n}/10 · ${PARTS[S.part].name}용${full && m ? ` (Mythic ${m})` : ''}${full || i < 0 ? '' : ` · ${SET_AT[i]}개: ${say(modText(S.fx[i]))}`}</small>` + (full ? setList(it.set, n, m) : ''); };
+// 세트에 맞는 역할과 직업 한 줄. 지금 캐릭터에게 맞으면 알려 준다
+export const partLine = (id) => `<small class="part"><b style="color:${SETS[id].col}">${PARTS[SETS[id].part].name}용</b> ${partJobs(SETS[id].part).join(', ')}</small>`;
 const traitHtml = (it) => traitText(it) ? `<small class="tr">${say(traitText(it))}</small>` : '';
 // 착용하면 달라지는 수치. [이름, 수치, 퍼센트로 적을지, 낮을수록 좋은지]
 const DIFF = [['공격력', 'atk'], ['방어력', 'def'], ['체력', 'hp'], ['마나', 'mp'], ['치명타', 'crit', 1], ['공격 간격', 'aspd', 2, 1], ['치명타 피해', 'cdmg', 1], ['스킬 피해', 'sdmg', 1], ['재사용 감소', 'cdr', 1], ['흡혈', 'ls', 1], ['마나 회복', 'mpr', 1], ['사거리', 'range', 3], ['골드', 'gold', 1], ['경험치', 'exp', 1]];
@@ -83,7 +85,7 @@ function cell(it, now) {
   b.onclick = () => { if (all || PLACES.find(p => p.id === sel).slot !== it.slot) sel = bestPlace(it); openWin({ it }); }; return b;
 }
 /* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
-let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기 / { fit } 의상 / { pow } 권능석
+let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 약한 장비 한꺼번에 팔기 / { fit } 의상 / { pow } 권능석 / { swap } 세트를 바꿀 장비
 function openWin(w) { win = w; winAt = Date.now(); drawWin(); $('gWinIn').firstChild.scrollTop = 0; }
 export const openPow = () => { sel = 'weapon'; openWin({ pow: true }); };
 export function closeWin() { win = null; $('gWin').hidden = true; }
@@ -91,13 +93,13 @@ const btn = (text, fn, cls = '') => { const b = document.createElement('button')
 const col = (title, ...kids) => { const d = document.createElement('div'), h = document.createElement('em'); d.className = 'winCol'; h.textContent = title; d.append(h, ...kids); return d; };
 function drawWin() {
   if (win && win.it && !G.inv.includes(win.it)) win = null;   // 팔았거나 착용했다
-  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.fit) return drawFits(); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
+  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.fit) return drawFits(); if (win.swap) return drawSwap(); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
   const { it } = win, now = G.eq[sel], slot = PLACES.find(p => p.id === sel).slot, foot = document.createElement('div'), cols = document.createElement('div'); foot.className = 'gb'; cols.className = 'winCols';
   if (it) {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
     if (same.length > 1) for (const p of same) { const b = btn(p.name, () => { sel = p.id; drawWin(); }); b.setAttribute('aria-pressed', p.id === sel); pick.append(b); }
     cols.append(col('고른 장비', card(it, diffHtml(it, preview(), sel))), col(`지금 낀 장비 · ${placeName(sel)}`, ...(same.length > 1 ? [pick] : []), now ? card(now) : none('비어 있습니다')));
-    foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn(it.set ? '잠김 · 풀면 분해 가능' : '잠김') : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), ...(it.set && !it.lock ? [btn(`분해 (조각 ${meltOf(it)}개)`, () => meltAsk(it))] : []), lockBtn(it));
+    foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn(it.set ? '잠김 · 풀면 분해 가능' : '잠김') : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), ...(it.set && !it.lock ? [btn(`분해 (조각 ${meltOf(it)}개)`, () => meltAsk(it))] : []), ...swapBtn(it), lockBtn(it));
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
     cols.append(col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다')), col('장비 칸 강화', enhBox(), ...(sel === 'weapon' ? [powBox(openPow)] : [])));
@@ -105,9 +107,21 @@ function drawWin() {
       const c = RAID.up(now.slot);
       foot.append(btn(`Mythic으로 올리기 (조각 ${raid.frag}/${c})`, canRaise(now) ? () => ask('Mythic으로 올릴까요?', `${now.name}\n레이드 조각 ${c}개를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나 더 붙습니다.`, '올리기', () => { raise(now); gearPane(); }) : null));
     }
-    foot.append(btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
+    foot.append(...swapBtn(now), btn(n ? `가방의 ${SLOT[slot]} ${n}개 보기` : `가방에 ${SLOT[slot]} 없음`, n ? () => { all = false; closeWin(); gearPane(); $('inv').scrollIntoView({ block: 'end' }); } : null));
   }
   foot.append(btn('닫기', closeWin)); morph($('gWinIn'), [cols, foot]);
+}
+/* ----- 세트 바꾸기: 역할이 생기기 전에 모은 세트 장비를 한 번 다른 세트로 ----- */
+let swapTo = '';
+const swapBtn = (it) => it?.free && !G.party ? [btn('세트 바꾸기 (1번)', () => { const to = Object.keys(SETS).filter(id => id !== it.set); swapTo = to.find(id => SETS[id].part === partOf(G.cls, G.job)) || to[0]; openWin({ swap: it, back: win }); })] : [];
+function drawSwap() {
+  const it = win.swap, back = () => openWin(win.back), l = swapsOf(it.set), foot = document.createElement('div'), box = document.createElement('div'), segs = document.createElement('div'); foot.className = 'gb'; box.className = 'bulk'; segs.className = 'segs';
+  if (!it.free) return back();
+  for (const id in SETS) if (id !== it.set) { const b = btn('', () => { swapTo = id; drawSwap(); }, 'in'); b.style.setProperty('--g', SETS[id].col); b.setAttribute('aria-pressed', id === swapTo); b.innerHTML = `<b>${SETS[id].name}</b><span>${PARTS[SETS[id].part].name}용</span>${SETS[id].part === partOf(G.cls, G.job) ? '<small>내 역할</small>' : ''}`; segs.append(b); }
+  box.innerHTML = `<div class="gt"><b>세트 바꾸기</b><em>지금 ${SETS[it.set].name} · ${PARTS[SETS[it.set].part].name}용</em></div>`; box.append(segs);
+  box.insertAdjacentHTML('beforeend', partLine(swapTo) + setList(swapTo) + '<small>등급, 수치, 옵션은 그대로이고 세트만 바뀝니다. 장비 하나마다 한 번만 바꿀 수 있습니다.</small>');
+  const go = (list) => ask(`${SETS[swapTo].name} 세트로 바꿀까요?`, `${list.length > 1 ? `${SETS[it.set].name} 장비 ${list.length}개` : it.name}\n한 번 바꾸면 되돌릴 수 없습니다.`, '바꾸기', () => { const n = swapSet(list, swapTo); if (n) toast(`${SETS[swapTo].name} 세트로 ${n}개를 바꿨습니다`, 1.8); closeWin(); gearPane(); }, true);
+  foot.append(btn('이 장비만', () => go([it]), 'main'), ...(l.length > 1 ? [btn(`${SETS[it.set].name} ${l.length}개 모두`, () => go(l))] : []), btn('뒤로', back)); morph($('gWinIn'), [box, foot]);
 }
 let fitsOf = '';   // 지금 그려져 있는 의상 창. 사냥 중에 바뀐 것이 없으면 다시 그리지 않는다
 function drawFits() { const key = fitsKey(); if (key === fitsOf && $('gWinIn').querySelector('.robes')) return; fitsOf = key; const foot = document.createElement('div'); foot.className = 'gb'; foot.append(btn('닫기', closeWin)); $('gWinIn').replaceChildren(...fitCards(), foot); }
