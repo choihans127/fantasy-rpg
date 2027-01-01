@@ -38,5 +38,16 @@ export default (K, { limb }) => {
   const arrow = (S, x, y, z, dx, dz, L, s, c, dy = 0) => { const Q = Math.hypot(dx, dz) || 1, X = dx / Q, Z = dz / Q, at = (f, o, h = 0) => [x + X * f - Z * o, y + dy * f / L + h, z + Z * f + X * o], t = (a, b, d, k) => S.tri([...a, 0, 0], [...b, 0, 0], [...d, 0, 0], () => k); limb(S, 2, v => at(4 * s + (L - 4 * s) * v, 0), () => 1.2 * s, u => c[u < 0 ? 3 : 2]); for (const m of [-1, 1]) { t(at(0, 0, 1), at(8 * s, m * 3.8 * s, 1), at(6 * s, 0, 2), c[m < 0 ? 0 : 1]); for (let j = 0; j < 2; j++) t(at(L - (9 - j * 4) * s, 0, 1), at(L - (4 - j * 4) * s, m * 4.2 * s, 1), at(L - (3 - j * 4) * s, 0, 1), c[m < 0 ? 4 : 5]); } };
   // 초승달 날. a는 볼록한 쪽, w 가운데의 반너비, k 벌어진 정도
   const crescent = (S, x, y, z, r, a, w, skin, k = 2.1) => limb(S, 26, v => { const b = a + (v * 2 - 1) * k; return [x + cos(b) * r, y, z + sin(b) * r]; }, v => w * sin(v * PI) ** 0.8 + 0.2, skin);
-  return { pick, round, orb, lathe, sword, petal3, puff, shards, body, settle, tongue, bolt, disk, plate, flash, ray, starlet, arrow, crescent };
+  const wet = (c, l, n) => l > 0.86 + n * 0.1 ? c[5] : pick(c.slice(0, 5), l + (n - 0.5) * 0.18);   // 젖어 반들거리는 결
+  // 아래로 내리찍는 주먹. (x, y, z)는 손가락 마디의 밑, s 크기, hue(u, v)는 그 자리의 색, melt 녹아내린 정도, tail 위로 끌리는 물감의 길이
+  const fist = (S0, x, y, z, s, hue, t, melt, tail, q) => { if (melt >= 1) return; const k = (1 - melt) ** 1.4, w = 1 + melt * 0.75, m = (p) => [x + (p[0] - x) * w, p[1], z + (p[2] - z) * k, p[3], p[4]], S = { tri: (a, b, c, f) => S0.tri(m(a), m(b), m(c), f), ball: (X, Y, Z, r, ...c) => S0.ball(x + (X - x) * w, Y, z + (Z - z) * k, r * (1 - melt * 0.6), ...c) };
+    const L = (b) => (u, v) => { const n = nz(u * 9 + b * 7 + q, v * 14 - t * 4); return wet(hue(u * 0.3 + b, v), 0.64 - u * 0.46, n); }, O = (b) => (u, v, l) => wet(hue(u + b, v), l + 0.06, nz(u * 24 + b * 9 + q, v * 9 - t * 4));
+    const E = (b, c) => (u, v) => abs(u) > 0.84 || v < 0.05 || v > 0.96 ? c : L(b)(u, v), cap = (v) => sqrt(max(0.04, 1 - abs(v * 2 - 1) ** 6));
+    orb(S, x, y - 2 * s, z + 26 * s, [25 * s, 13 * s, 19 * s], O(0.1));   // 손등
+    for (let i = 0; i < 4; i++) { const X = x + (i - 1.5) * 11.6 * s, h = [2.4, 0, 0.6, 3][i] * s; limb(S, 10, v => [X, y + (9 + 7 * sin(v * PI * 0.8)) * s, z + h + (5 + 21 * v) * s], v => 6.7 * cap(v) * s, (u, v) => v > 0.36 && v < 0.41 && abs(u) < 0.6 ? hue(i * 0.2, 0.3)[1] : E(i * 0.2 + 0.05, hue(i * 0.2, 0.3)[0])(u, v)); }   // 접은 손가락 넷
+    limb(S, 12, v => [x + (-26 + 33 * v) * s, y + (12 + 12 * sin(v * 2)) * s, z + (37 - 12 * v + 3 * sin(v * 3)) * s], v => 6.4 * cap(v) * s, E(0.9, hue(0.9, 0.3)[0]));   // 엄지
+    // 손목 위로 길게 끌리는 물감. 끝은 여러 가닥으로 갈라진다
+    const T = tail * s; if (T > 4) { limb(S, 16, v => [x + sin(v * 5 - t * 9 + q) * 4 * v * s, y - 2, z + 40 * s + T * v], v => (12 + 4 * v * (1 - v) - 1.5 * sin(v * 14 - t * 12) - 9 * v ** 2) * s * min(1, (1 - v) * 5 + 0.05), L(0.4)); for (let j = 0; j < 4; j++) { const o = (j - 1.5) * 7; limb(S, 9, v => [x + (o + sin(v * 6 + j * 2 - t * 11) * 3) * s, y + (j % 2 ? 6 : -5) * s, z + 40 * s + T * (0.3 + (0.55 + 0.22 * (j % 3)) * v)], v => 5 * (1 - v) ** 0.7 * s, L(j * 0.27)); } }
+    for (let j = 0; j < 6; j++) { const f = (t * 1.3 + rnd(j + q)) % 1, X = (rnd(j * 3 + q) - 0.5) * 38 * s; S.ball(x + X, y + 14 * s, z + 16 * s * (1 - f), 2.6 * s * (1 - f * 0.5), hue(j * 0.3, 0.4)[3], hue(j * 0.3, 0.4)[1]); } };   // 흘러내리는 방울
+  return { pick, round, orb, lathe, sword, petal3, puff, shards, body, settle, tongue, bolt, disk, plate, flash, ray, starlet, arrow, crescent, wet, fist };
 };
