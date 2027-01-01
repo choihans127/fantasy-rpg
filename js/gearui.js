@@ -1,6 +1,6 @@
 // 장비 탭과 드롭 알림
 import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, enhance, enhCost, canEnhance } from './game.js';
-import { GRADES, MYTHIC, DIVINE, DIVINE_LV, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, PARTS, partOf, partJobs, RAID, RAID_FORMS, raidForm, modText } from './data.js';
+import { mightText, GRADES, MYTHIC, DIVINE, DIVINE_LV, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, PARTS, partOf, partJobs, RAID, RAID_FORMS, raidForm, modText } from './data.js';
 import { portraitOf, lookKey } from './sprites.js';
 import { fitCards, fitsKey } from './fitui.js';
 import { power, lookOf, sellPrice, mainText, traitText, optText, fxText, setNow, setTier, nextGrade } from './items.js';
@@ -36,7 +36,7 @@ function diffHtml(it, now, place) {
     return `<i class="${(d > 0) !== !!low ? 'up' : 'down'}">${say(n)} ${v > 0 ? '+' : '−'}${num2(Math.abs(v))}${u === 1 ? '%' : u === 2 ? '초' : u === 3 ? '칸' : ''}</i>`;
   }).join('');
   const p = might({ gear: it, place }) - might();
-  return `<small class="cmp"><b class="mt ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">전투력 ${p ? (p > 0 ? '▲ ' : '▼ ') + num(Math.abs(p)) : '그대로'}</b><span>착용하면</span>${l || '수치 변화 없음'}</small>`;
+  return `<small class="cmp"><b class="mt ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">전투력 ${p ? (p > 0 ? '▲ ' : '▼ ') + mightText(Math.abs(p)) : '그대로'}</b><span>착용하면</span>${l || '수치 변화 없음'}</small>`;
 }
 const num2 = (n) => n.toLocaleString();
 function lockBtn(it) {

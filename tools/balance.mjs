@@ -1,7 +1,7 @@
 // 밸런스 점검표: node tools/balance.mjs
 // 2차 갈래마다 한 표. 스킬포인트는 절반을 패시브에 앞에서부터 찍었다고 보고, 장비는 넣지 않는다.
 // 포인트를 직업 추천 비율대로 찍었다고 보고, 같은 레벨 몬스터를 몇 대에 잡고 몇 대를 버티는지 본다.
-import { CLASSES, lapPow, monStat, expNeed, derive, POINTS_PER_LV, TIER_LV, FORK, SP_JOB, SP_PER_LV, SKILL_MAX, tierSkills, passiveMods } from '../js/data.js';
+import { CLASSES, lapPow, swell, monStat, expNeed, derive, POINTS_PER_LV, TIER_LV, FORK, SP_JOB, SP_PER_LV, SKILL_MAX, tierSkills, passiveMods } from '../js/data.js';
 const red = (d, def, K) => Math.max(1, d * K / (K + def));
 const tierAt = (L) => TIER_LV.filter(v => L >= v).length - 1;   // 그 레벨에서 할 수 있는 전직을 모두 했다고 본다
 function passives(id, job, L) {
@@ -18,20 +18,20 @@ for (const [id, c] of Object.entries(CLASSES)) for (const branch of [0, 1]) {
     const s = derive(id, L, a, branch, tierAt(L)), mods = passives(id, tierAt(L) >= FORK ? branch : -1, L), m = monStat(L);
     m.hp *= lapPow(L); m.atk *= lapPow(L);
     for (const k in s) { let flat = 0, pct = 0; for (const x of mods) if (x.stat === k) { if (x.kind === 'flat') flat += x.value; else pct += x.value; } s[k] = (s[k] + flat) * (1 + pct); }
-    const kill = Math.ceil(m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, 40 + L * 2)), live = Math.ceil(s.hp / red(m.atk, s.def, 30 + L * 2) / (1 - s.dodge));
-    console.log([L, Math.round(s.hp), Math.round(s.atk), kill, live, Math.ceil(expNeed(L) / m.exp)].map(v => String(v).padStart(6)).join(''));
+    const kill = Math.ceil(m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, (40 + L * 2) * swell(L))), live = Math.ceil(s.hp / red(m.atk, s.def, (30 + L * 2) * swell(L)) / (1 - s.dodge));
+    console.log([L, Math.round(s.hp), Math.round(s.atk), kill, live, Math.ceil(expNeed(L) / m.exp)].map(v => String(v).padStart(8)).join(''));
   }
 }
 
 // 장비 등급별 영향: 같은 레벨 무기를 들었을 때 일반 몬스터를 잡는 타수 (추가 옵션 제외, 패시브 제외)
 import { GRADES, DROPS } from '../js/data.js';
-import { makeItem, optsOf, fxOf } from '../js/items.js';
+import { makeItem, baseOf, optsOf, fxOf } from '../js/items.js';
 console.log('\n무기 등급별 잡는타수 (맨손 → ' + GRADES.map(g => g.name).join(' → ') + ')');
 for (const [id, c] of Object.entries(CLASSES)) for (const L of [10, 30]) {
   const a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
   for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
-  const s = derive(id, L, a), m = monStat(L), hits = (w) => (m.hp / red((s.atk + w) * (1 + s.crit * (s.cdmg - 1)), m.def, 40 + L * 2)).toFixed(1);
-  console.log(`${c.name} Lv.${L}`.padEnd(12), [0, ...GRADES.map((_, g) => makeItem(id, 'weapon', L, g).atk)].map(w => hits(w).padStart(5)).join(''));
+  const s = derive(id, L, a), m = monStat(L), hits = (w) => (m.hp / red((s.atk + w) * (1 + s.crit * (s.cdmg - 1)), m.def, (40 + L * 2) * swell(L))).toFixed(1);
+  console.log(`${c.name} Lv.${L}`.padEnd(12), [0, ...GRADES.map((_, g) => baseOf(makeItem(id, 'weapon', L, g), 'atk'))].map(w => hits(w).padStart(5)).join(''));
 }
 console.log('\n한 마리당 나올 확률(%)');
 for (const [k, d] of Object.entries(DROPS)) { const t = d.weights.reduce((x, y) => x + y); console.log(k === 'mini' ? '두목  ' : '보스  ', d.weights.map((w, i) => `${GRADES[i].name} ${(w / t * d.chance * 100).toFixed(2)}`).join('  ')); }
@@ -45,7 +45,7 @@ for (const [id, c] of Object.entries(CLASSES)) {
   for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
   const s = derive(id, L, a), dps = (it) => {
     const o = Object.fromEntries(optsOf(it)), f = Object.fromEntries(fxOf(it)), as = s.aspd * (1 + (o.aspd || 0)), rate = (v) => v / (as + v * Math.max(0, SPECIAL.gap - as));   // 초당 발동 횟수
-    const hit = (s.atk + it.atk) * (1 + (o.atk || 0)) * (1 + (s.crit + (o.crit || 0)) * (s.cdmg + (f.cdmg || 0) - 1));
+    const hit = (s.atk + baseOf(it, 'atk')) * (1 + (o.atk || 0)) * (1 + (s.crit + (o.crit || 0)) * (s.cdmg + (f.cdmg || 0) - 1));
     const main = hit * (0.5 / as + 0.5 / s.aspd * (1 + (f.sdmg || 0)) / (1 - (f.cdr || 0)));
     return main + hit * ((f.bolt ? rate(f.bolt) * EFFECTS.bolt.mul * 1.5 : 0) + (f.burn ? Math.min(1, rate(f.burn) * EFFECTS.burn.dur) * EFFECTS.burn.mul : 0));
   };
@@ -67,9 +67,9 @@ console.log('\n직업 무기 고유 성능 (기본 무기 = 100, Lv.30, 피해 �
 for (const [id, c] of Object.entries(CLASSES)) c.jobs.forEach((j, n) => {
   const L = 30, a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y), W = JOB_WEAPON[id][n];
   for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
-  const s = derive(id, L, a), w = (3 + 1.4 * L) * 1.15, t = Object.fromEntries(W.mods.map(([k, , v]) => [k, v]));
+  const s = derive(id, L, a), w = (3 + 1.4 * L) * 1.15 * swell(L), t = Object.fromEntries(W.mods.map(([k, , v]) => [k, v]));
   const dmg = (k, m) => (s.atk + w * k) * (1 + s.crit * (s.cdmg + (m.cdmg || 0) - 1)) * (0.5 / (1 + (m.aspd || 0)) + 0.5 * (1 + (m.sdmg || 0)));
-  const ehp = (m) => 1 + s.def * (1 + (m.def || 0)) / (30 + L * 2);
+  const ehp = (m) => 1 + s.def * (1 + (m.def || 0)) / ((30 + L * 2) * swell(L));
   console.log(j.name.padEnd(6), W.name.padEnd(8), `공격 ${Math.round(dmg(W.k, t) / dmg(1, {}) * 100)}  버티기 ${Math.round(ehp(t) / ehp({}) * 100)}`);
 });
 
@@ -87,7 +87,7 @@ REGIONS.forEach((R, i) => {
   const L = i * 5 + 3, c = CLASSES.warrior, a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, sum = Object.values(c.rec).reduce((x, y) => x + y);
   for (const k in c.rec) a[k] = Math.floor((L - 1) * POINTS_PER_LV * c.rec[k] / sum);
   const s = derive('warrior', L, a), m = monStat(L);
-  console.log(`${R.name} (Lv.${i * 5 + 1}~${i * 5 + 5})  ` + R.mons.map(k => { const K = MONSTERS[k], hits = m.hp * K.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def * (K.def || 1), 40 + L * 2), hit = red(m.atk * K.atk, s.def, 30 + L * 2) / (K.shot ? SHOT_CD : 1.2) + (K.venom ? red(m.atk * K.atk * AILMENT.venom, s.def, 30 + L * 2) : 0);
+  console.log(`${R.name} (Lv.${i * 5 + 1}~${i * 5 + 5})  ` + R.mons.map(k => { const K = MONSTERS[k], hits = m.hp * K.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def * (K.def || 1), (40 + L * 2) * swell(L)), hit = red(m.atk * K.atk, s.def, (30 + L * 2) * swell(L)) / (K.shot ? SHOT_CD : 1.2) + (K.venom ? red(m.atk * K.atk * AILMENT.venom, s.def, (30 + L * 2) * swell(L)) : 0);
     return `${K.name} ${hits.toFixed(1)}/${(hit / s.hp * 100).toFixed(1)}%${['shot', 'venom', 'chill', 'charge'].filter(t => K[t]).map(t => ({ shot: ' 원거리', venom: ' 독', chill: ' 둔화', charge: ' 돌진' })[t]).join('')}`; }).join('  |  '));
 });
 
@@ -116,7 +116,7 @@ for (const [id, c] of Object.entries(CLASSES)) for (const L of [10, 30, 60]) {
   const set = (places, g, enh) => { let kill = 0, live = 0; for (let i = 0; i < N; i++) {
     const s = derive(id, L, a), mods = places.flatMap(p => itemMods(makeItem(id, p.slot, L, g), 'eq', enh));
     for (const k in s) { let flat = 0, pct = 0; for (const x of mods) if (x.stat === k) { if (x.kind === 'flat') flat += x.value; else pct += x.value; } s[k] = (s[k] + flat) * (1 + pct); }
-    kill += m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, 40 + L * 2); live += s.hp / red(m.atk, s.def, 30 + L * 2); } return `${(kill / N).toFixed(1)}/${(live / N).toFixed(0)}`.padStart(9); };
+    kill += m.hp / red(s.atk * (1 + s.crit * (s.cdmg - 1)), m.def, (40 + L * 2) * swell(L)); live += s.hp / red(m.atk, s.def, (30 + L * 2) * swell(L)); } return `${(kill / N).toFixed(1)}/${(live / N).toFixed(0)}`.padStart(9); };
   const two = PLACES.filter(p => p.id === 'weapon' || p.id === 'armor'), cap = ENH.cap(L);
   console.log(`${c.name} Lv.${L}`.padEnd(12), set(two, 0, 0), set(PLACES, 0, 0), set(PLACES, 0, cap), set(PLACES, 2, cap), set(PLACES, 5, cap));
 }
