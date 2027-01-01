@@ -1,6 +1,6 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
-import { NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -110,7 +110,7 @@ export function might(o = {}) {
   const T = trait()?.worth || {};
   const out = (T.out || 1) * pow(false) * (s.atk + s.def * byDefOf(G.cls, G.job) * MIGHT.byDef) * critMean(s.crit, s.cdmg) * ((1 + s.sdmg + proc) / s.aspd + (F ? fairyMul(...F) * fairyRate(F[0]) : 0) + (paintOf(G.cls, G.job)?.mul || 0) * (1 + s.paint) * MIGHT.paint) * (1 + weak) * more(MIGHT.out) * (1 + s[s.range > NEAR ? 'far' : 'near'] * 0.8) * (s.mp * s.mpr) ** MIGHT.mana;
   const wall = ranks.reduce((a, [id, lv]) => { const f = skillMap[id]?.fx?.type === 'shield' ? fxAt(skillMap[id], lv) : null; return a + (f?.soak ? s.mp * f.soak * MIGHT.soak / MIGHT.shield : f ? (f.by ? s[f.by] : s.hp * s.heal) * f.pct : 0); }, 0) * MIGHT.shield;   // 배운 보호막이 막아 주는 만큼
-  const live = (T.live || 1) * pow(true) * (s.hp + wall) * (1 + s.def / ((30 + G.lv * 2) * swell(G.lv))) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
+  const live = (T.live || 1) * pow(true) * (s.hp + wall) * (1 + s.def / ((30 + G.lv * 2) * swell(G.lv))) / (1 - (trait()?.block || 0) * (trait()?.cut || 0)) / (1 - Math.min(0.9, s.dodge)) * more(MIGHT.live);
   return Math.round(Math.sqrt(out * live) * (1 + MIGHT.skill * active) * MIGHT.k);
 }
 // 캐릭터를 G에 넣었을 때 늘 붙는 능력치를 모두 계산한다. 새 출처를 더하면 여기에 넣는다. 그래야 레이드의 동료와 캐릭터 목록의 전투력에도 들어간다
@@ -722,11 +722,15 @@ function heroHit(m) {
   const by = m.src || m, awe = 1 - Math.max(by.awe > 0 ? by.aweV : 0, by.weak > 0 ? by.weakV : 0);   // 권능석 위압이나 연주에 꺾인 몬스터(더 센 하나만)
   let d = reduce(m.atk / lift() * awe * rnd(0.85, 1.15) * sting() * (h.rockT > 0 ? 1 - h.rock : 1), stat('def'), hitK());
   { const T = trait(); if (T?.counter) store(1, T.max); if (T?.store) store(d / stat('hp') * (1 + (h.tie?.gain || 0)), T.store); if (h.tie?.gain && !T?.store) { if (paintOf(G.cls, G.job)) stain(by, h.tie.gain); else muster(h.tie.gain); } }   // 보호막으로 막은 것도 센다
+  const T = trait(), held = T?.block && Math.random() < T.block; if (held) { d = Math.max(1, Math.round(d * (1 - T.cut))); show('block', h, { follow: true }); }   // 탱커의 막기: 모으는 힘(반격, 심판)은 막기 전의 피해로 센다
   if (h.ward > 0) { const b = Math.min(h.ward, d); h.ward -= b; d = Math.round(d - b); if (d <= 0) note('막음', POWERS.ward.col); }
   if (h.shield > 0 && d > 0) { const b = Math.min(h.shield, d); h.shield -= b; d = Math.round(d - b); if (d <= 0) note('막음', '#9ac4ff'); }
   if (h.soak > 0 && h.mp > 0 && d > 0) { const b = Math.min(h.mp * h.soak, d); h.mp = Math.max(0, h.mp - b / h.soak); d = Math.round(d - b); note('-' + brief(b), '#6ab0ff'); }   // 마나쉴드: 체력 대신 마나가 준다
   h.hp -= d; if (m.tr && d > 0) ail(m, note);
-  if (d > 0) { note('-' + brief(d), '#ff6a5a'); G.shake = Math.max(G.shake, 0.12); }
+  if (d > 0) {
+    const k = d / stat('hp'), big = k >= PAIN.large ? true : k < PAIN.small ? -1 : false;
+    G.fx.push({ t: 'txt', x: h.x, y: h.y, z: held ? 38 : 22, s: (held ? '막음 -' : '-') + brief(d), col: held ? '#b8d4f4' : big === -1 ? '#d89a90' : '#ff6a5a', big, a: 0, d: 0.6 }); if (big !== -1) G.shake = Math.max(G.shake, big ? 0.18 : 0.12);
+  }
   if (h.hp <= 0 && !(h.reviveT > 0) && stat('revive') > 0) {   // 각인 효과: 쓰러지지 않고 버틴다
     h.hp = stat('hp') * stat('revive'); h.reviveT = RUNE.revive; h.ven = 0; show('꺼지지 않는 불씨', h, { r: 1.6, follow: true }); call(h, '되살아남', '#ffb45a'); return;
   }
