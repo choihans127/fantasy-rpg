@@ -46,7 +46,7 @@ export default {
           { name: '멈추지 않는 손', lv: 54, mods: [['aspd', 'pct', -0.012]] },
           { name: '맞아 본 몸', lv: 60, mods: [['hp', 'pct', 0.03], ['dodge', 'flat', 0.01]] },
         ],
-        next: [{ name: '파산권사', role: '연타 · 파괴', desc: '한 걸음에 파고들어 소나기처럼 두드리고, 마지막 주먹으로 산을 연다.', fx: '#ff6a3a',
+        next: [{ name: '철권', role: '연타 · 파괴', desc: '한 걸음에 파고들어 소나기처럼 두드리고, 마지막 주먹으로 산을 연다.', fx: '#ff6a3a',
           bonus: [['atk', 'pct', 0.02], ['cdmg', 'flat', 0.04], ['hp', 'pct', 0.08]],
           skills: [
             { name: '성큼 딛기', lv: 80, cd: 11, mp: 20, desc: '성큼 뛰어들어 땅이 갈라지도록 내리밟아 {mul}% 피해, {stun}초 기절', pose: 'stomp', fx: { type: 'dash', mul: 3.4, stun: 1 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
@@ -58,7 +58,7 @@ export default {
             { name: '무거운 주먹', lv: 85, mods: [['atk', 'pct', 0.03]] },
             { name: '이어지는 걸음', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '천타권왕', role: '연타 · 초월', desc: '천 번을 두드려도 지치지 않고, 마지막 한 번에 하늘이 멈춘다.', fx: '#ffd04a',
+        { name: '권성', role: '연타 · 극한', desc: '천 번을 두드려도 지치지 않고, 마지막 한 번에 하늘이 멈춘다.', fx: '#ffd04a',
           bonus: [['atk', 'pct', 0.03], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
           skills: [
             { name: '우레 딛기', lv: 120, cd: 11, mp: 28, desc: '벼락을 두른 발로 내리밟아 {mul}% 피해, {stun}초 기절', pose: 'stomp', fx: { type: 'dash', mul: 4.5, stun: 1 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
@@ -83,7 +83,7 @@ export default {
           { name: '맑은 숨', lv: 54, mods: [['heal', 'pct', 0.04], ['regen', 'flat', 0.001]] },
           { name: '넓은 그릇', lv: 60, mods: [['sdmg', 'flat', 0.02], ['mpr', 'pct', 0.04]] },
         ],
-        next: [{ name: '구름손', role: '원거리 · 흐름', desc: '구름을 밀듯 부드럽게 손을 저어 적을 휘감고, 그 기운을 거두어 숨을 고른다.', fx: '#7ad8ff',
+        next: [{ name: '도사', role: '원거리 · 흐름', desc: '구름을 밀듯 부드럽게 손을 저어 적을 휘감고, 그 기운을 거두어 숨을 고른다.', fx: '#7ad8ff',
           bonus: [['atk', 'pct', 0.03], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
           skills: [
             { name: '구름 미는 손', lv: 80, cd: 11, mp: 20, desc: '구름을 밀어 보내 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'proj', mul: 3.8, slow: 2 }, up: [{ vuln: 0.1, vulnT: 4 }, { ls: 0.1 }] },
@@ -95,7 +95,7 @@ export default {
             { name: '아무는 숨', lv: 85, mods: [['heal', 'pct', 0.03], ['ls', 'flat', 0.003]] },
             { name: '이어지는 숨결', lv: 92, mods: [['link', 'flat', 0.06]] },
           ] },
-        { name: '하늘숨', role: '원거리 · 순환', desc: '하늘과 같은 숨을 쉰다. 내쉬면 별이 흔들리고 들이쉬면 상처가 사라진다.', fx: '#a8f0ff',
+        { name: '선인', role: '원거리 · 순환', desc: '하늘과 같은 숨을 쉰다. 내쉬면 별이 흔들리고 들이쉬면 상처가 사라진다.', fx: '#a8f0ff',
           bonus: [['atk', 'pct', 0.04], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
           skills: [
             { name: '하늘 미는 손', lv: 120, cd: 11, mp: 28, desc: '하늘만 한 손바닥으로 밀어붙여 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'proj', mul: 5.0, stun: 0.7 }, up: [{ vuln: 0.12, vulnT: 5 }, { ls: 0.1 }] },

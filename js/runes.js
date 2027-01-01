@@ -8,7 +8,7 @@
 //   pose   쓸 때의 캐릭터 동작: down 위에서 내려찍기, spin 한 바퀴 돌기, up 올려 치기, point 앞으로 내밀기, raise 높이 들기, shout 외치거나 연주하기
 //   icon   아이콘(js/icons.js의 ICONS와 같은 모양)
 // 저장에 자리의 id가 남으니 바꾸지 않는다. 갈래의 특성(CLASSES의 갈래에 붙는 것)과 같은 효과는 넣지 않는다
-// 각인 스킬은 갈래의 특성과 맞물린다: 특성이 모아 둔 힘을 세거나 쓰거나 채운다(규칙은 game.js의 mustered, tune, settle). 힘은 기사 반격, 광전사 잃은 체력(가득 10), 암살자 가까운 표식의 수, 레인저 그 적의 집중, 정령술사 나와 있는 정령, 사제 은총의 보호막(가득 10), 성기사 심판의 빛(가득 10), 격투가 연타, 화공 그 적의 색, 음유시인 흐르는 연주
+// 각인 스킬은 갈래의 특성과 맞물린다: 특성이 모아 둔 힘을 세거나 쓰거나 채운다(규칙은 game.js의 mustered, tune, settle). 힘은 기사 반격, 광전사 잃은 체력(가득 10), 암살자 가까운 표식의 수, 사냥꾼 그 적의 집중, 정령술사 나와 있는 정령, 사제 은총의 보호막(가득 10), 성기사 심판의 빛(가득 10), 격투가 연타, 화공 그 적의 색, 음유시인 흐르는 연주
 //   센다: need·more 힘이 need 이상이면 more번 더(한 스킬의 타격 수는 둘뿐이어야 미리 그린 그림이 늘지 않는다. up에 n을 함께 두지 않는다) / per 힘 하나마다 피해·회복·공격력이 커지는 비율 / perT 약점이 길어지는 초
 //   쓴다: use 1이면 힘을 모두 쓴다. wait는 자동 전투가 기다리는 힘 / blood·bloodUp 체력
 //   채운다: fill 힘, fillFoe 맞은 적마다, lightFoe 심판의 빛(가득 찬 것에 대한 비율), combo 한 대마다 연타, sipFoe 맞은 적마다 체력, hitPct 적을 맞힐 때마다 회복, brim 은총을 가득, gain 그 버프가 도는 동안 맞을 때마다
@@ -71,7 +71,7 @@ const KITS = {
     gale: { name: '달그림자 망토', role: '회피 · 치명타', icon: ['#1c2044', ['moon'], ['hood']], text: '회피 확률 {0}%, 치명타 피해 {1}%, 이동 속도 {2}% 증가', mods: [['dodge', 'flat', 0.05, 0.015], ['cdmg', 'flat', 0.1, 0.03], ['spd', 'pct', 0.05, 0.01]] },
   },
 
-  /* ----- 도적: 레인저 ----- */
+  /* ----- 도적: 사냥꾼 ----- */
   'thief:1': {
     stars: { name: '까마귀 떼', role: '넓은 범위 · 집중', icon: ['#5a6a8a', ['crow', -4, -6], ['crow', 3, 5]],
       skill: { cd: 20, mp: 22, pose: 'raise', desc: '길들인 까마귀 떼가 {n}번 내리꽂혀 범위 안의 적에게 {mul}% 피해씩. 집중이 {need}번 이상 쌓인 적이면 {more}번 더 내리꽂힌다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.9, n: 5, gap: 0.3, need: 5, more: 2, col: '#8a9ac8' }, up: [{ r: 0.4 }, { mul: 0.25 }] } },
@@ -216,7 +216,7 @@ const KITS = {
     stamp: { name: '붉은 낙관', role: '보스', icon: ['#e0d4c0', ['wall'], ['target']], text: T.giant, mods: GIANT },
   },
 
-  /* ----- 음유시인: 전투 악사 ----- */
+  /* ----- 음유시인: 군악사 ----- */
   'bard:0': {
     storm: { name: '폭풍 서곡', role: '넓은 범위 · 연주', icon: ['#243058', ['tornado']],
       skill: { cd: 20, mp: 22, pose: 'shout', desc: '오선이 회오리처럼 몰아쳐 {n}번 덮친다. 범위 안의 적에게 {mul}% 피해씩. 연주가 {need} 이상 흐르면 {more}번 더 덮친다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3.2, n: 5, gap: 0.3, need: 2, more: 2, col: '#8ab8ff' }, up: [{ r: 0.4 }, { mul: 0.25 }] } },
@@ -232,7 +232,7 @@ const KITS = {
     stage: { name: '무대의 열기', role: '공격 대신 체력', icon: ['#5a1c2c', ['flame'], ['notes']], text: T.edge, mods: EDGE },
   },
 
-  /* ----- 음유시인: 치유 악사 ----- */
+  /* ----- 음유시인: 현악사 ----- */
   'bard:1': {
     storm: { name: '달맞이꽃 노래', role: '넓은 범위 · 연주', icon: ['#24305a', ['moonbloom']],
       skill: { cd: 20, mp: 22, pose: 'shout', desc: '달빛을 머금은 꽃이 {n}번 피어 범위 안의 적에게 {mul}% 피해씩. 체력 {pct}% 회복. 흐르는 연주 하나마다 피해와 회복이 {per}% 커진다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 3, n: 5, gap: 0.3, pct: 0.07, per: 0.06, col: '#fff0a8' }, up: [{ r: 0.4 }, { n: 2 }] } },

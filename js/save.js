@@ -92,7 +92,7 @@ const MIGRATE = {
   },
   // 25 → 26: 세트 장비가 역할마다 나뉨. 이미 가진 것은 그대로 두고, 하나마다 한 번 다른 세트로 바꿀 수 있게 표시한다(free). setNew: 시작할 때 알리고 저장하지 않는다
   25: (s) => { const l = [...Object.values(s.eq), ...s.inv].filter(it => it?.set); for (const it of l) it.free = 1; return { ...s, v: 26, ...(l.length ? { setNew: true } : {}) }; },
-  // 26 → 27: 버프 칸을 6개로 늘리고, 전투 악사의 3차와 4차 첫 스킬이 공격에서 연주로 바뀌었다. 공격 칸에 있던 것은 버프 칸으로 옮기고 그 자리에는 같은 차수의 다음 공격을 올린다. 찍은 스킬 레벨은 그대로다
+  // 26 → 27: 버프 칸을 6개로 늘리고, 군악사의 3차와 4차 첫 스킬이 공격에서 연주로 바뀌었다. 공격 칸에 있던 것은 버프 칸으로 옮기고 그 자리에는 같은 차수의 다음 공격을 올린다. 찍은 스킬 레벨은 그대로다
   26: (s) => {
     const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), by = Object.fromEntries(own.map(k => [k.id, k])), bar = Array.from({ length: SLOTS + BUFFS }, (_, i) => s.bar[i] || null);
     for (let i = 0; i < SLOTS; i++) {

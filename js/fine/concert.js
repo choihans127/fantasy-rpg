@@ -1,4 +1,4 @@
-// 음유시인의 큰 기술의 입체 그림. 전투 악사 계열: 승리의 총주, 마지막 악장, 운명의 박자, 커다란 축음기. 치유 악사 계열: 보름달 합창, 잠든 하늘의 합창, 하늘고래의 노래, 큰조개의 노래, 달빛 무대. 떨어지는 음표는 tune.js, 밤바다는 sea.js에 있다. 형식은 woods.js와 같다
+// 음유시인의 큰 기술의 입체 그림. 군악사 계열: 승리의 총주, 마지막 악장, 운명의 박자, 커다란 축음기. 현악사 계열: 보름달 합창, 잠든 하늘의 합창, 하늘고래의 노래, 큰조개의 노래, 달빛 무대. 떨어지는 음표는 tune.js, 밤바다는 sea.js에 있다. 형식은 woods.js와 같다
 export default (B, K, { plunge, solid, limb, pick, orb, lathe, puff, shards, settle, plate, flash, starlet, disk, crescent, splash, note, sweep }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, seg, nz } = K, PI = Math.PI;
   // 1 외곽선, 여섯씩: 2 금, 8 붉은 천, 14 밤, 20 오로라, 26 달, 32 나무, 38 분홍, 44 바다, 50 먹빛
