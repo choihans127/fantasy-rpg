@@ -1,5 +1,5 @@
 // 5차 전직(160레벨). 갈래마다 { tier: js/data.js의 갈래 next에 이어 붙일 한 차수, icons: 스킬 아이콘 }. 형식은 js/data.js와 js/icons.js와 같다
-// 효과 그림은 js/fine/t5.js, 모습은 tools/sprites/high.mjs에 있다. 다른 모듈을 불러오지 않는 자료 파일로 둔다
+// 효과 그림은 js/fine/t5a.js와 t5b.js, 모습은 tools/sprites/cast.mjs와 tools/sprites/jobs/에 있다. 다른 모듈을 불러오지 않는 자료 파일로 둔다
 const LINK = [['link', 'flat', 0.05]];
 
 // 직업 id → [첫째 갈래, 둘째 갈래]
