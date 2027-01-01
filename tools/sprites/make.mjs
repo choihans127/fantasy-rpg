@@ -2,6 +2,7 @@
 // 이름을 적으면 그 그림만 다시 만든다. --list는 그림은 두고 img/에 있는 것으로 js/sheets.js만 다시 쓴다(합치다 충돌했을 때). --preview <파일>을 붙이면 대표 장면만 모아 그린다(--weapon 0~8로 들 무기를 고른다).
 // --design 번호를 붙이면 몸과 다른 무기는 두고 그 디자인의 무기 그림만 만든다(디자인을 더했을 때).
 // 둘째와 셋째 공격 동작(moves)은 img/m/에 따로 만든다. --moves를 붙이면 이것만 만든다(동작을 고쳤을 때).
+// 이 동작의 칸은 위로 pad, 아래로 low만큼 더 높다(큰 무기를 내려치면 발밑으로 내려간다. 끝이 잘리면 늘린다).
 // 스킬에 맞춘 동작(poses.mjs)은 img/s/에 따로 만든다. --moves에도 들어가고, --poses를 붙이면 이것만 만든다(poses.mjs만 고쳤을 때. 모두 만들면 20분쯤).
 // 얼굴 그림(faces.mjs)은 img/f/에 함께 만든다. --faces를 붙이면 이것만 만든다(몇 초. 눈이나 칠하는 법을 고쳤을 때).
 // 직업 그림(wk가 있는 것)은 몸만 img/이름.png로, 무기는 디자인마다 img/w/이름-번호.png로 나눠 만든다. 게임이 둘을 겹쳐 그린다. 의상(outfits.mjs)은 2차 전직 전에 드는 무기도 이름-b번호.png로 만든다.
@@ -28,7 +29,7 @@ if (!isMainThread) {
     };
     if (hasFace(s) && !preview && !moving && only < 0) { const f = faceOf(n, s); parentPort.postMessage(['f/' + n, f.n, f.n, Buffer.from(f.px)]); } if (facing) continue;
     if (!moving) sheet(s, preview && s.rows.length > 1 ? [pick] : s.rows, n, (i, k) => `w/${n}-${i ? 'b' : ''}${k}`);
-    for (const [dir, rows] of [['m', !posing && s.moves], ['s', s.skill]]) if (rows && !preview) { const pad = s.pad || 0; sheet({ ...s, h: s.h + pad, ay: s.ay + pad }, rows, `${dir}/${n}`, (i, k) => `${dir}/${n}-${i ? 'b' : 'w'}${k}`); }
+    for (const [dir, rows] of [['m', !posing && s.moves], ['s', s.skill]]) if (rows && !preview) { const pad = s.pad || 0, low = dir === 'm' && s.low || 0; sheet({ ...s, h: s.h + pad + low, ay: s.ay + pad }, rows, `${dir}/${n}`, (i, k) => `${dir}/${n}-${i ? 'b' : 'w'}${k}`); }
   }
 } else {
   const a = process.argv.slice(2), pi = a.indexOf('--preview'), preview = pi >= 0 && a.splice(pi, 2)[1], wi = a.indexOf('--weapon'), wn = wi >= 0 ? +a.splice(wi, 2)[1] : 2, di = a.indexOf('--design'), only = di >= 0 ? +a.splice(di, 2)[1] : -1, mi = a.indexOf('--moves'), only2 = mi >= 0 && !!a.splice(mi, 1), si = a.indexOf('--poses'), posing = si >= 0 && !!a.splice(si, 1), moving = only2 || posing, fi = a.indexOf('--faces'), facing = fi >= 0 && !!a.splice(fi, 1), list = a[0] === '--list', names = list ? [] : a.length ? a : Object.keys(SPECS).filter(m => (only < 0 || SPECS[m].wk) && (!moving || (posing ? SPECS[m].skill : SPECS[m].moves)) && (!facing || hasFace(SPECS[m]))), n = Math.min(os.cpus().length, names.length), got = {};
@@ -39,7 +40,7 @@ if (!isMainThread) {
     const hash = (m) => crypto.createHash('md5').update(fs.readFileSync(`${root}/img/${m}.png`)).digest('hex').slice(0, 8), has = (m) => fs.existsSync(`${root}/img/${m}.png`);
     const arm = (key, m) => has(m + 0) ? [`  '${key}': ${JSON.stringify(DESIGNS.map((_, k) => { while (!has(m + k)) k--; return `img/${m}${k}.png?v=${hash(m + k)}`; }))},`] : [];
     const arms = (dir, w) => Object.entries(SPECS).filter(([, s]) => s.wk).flatMap(([m, s]) => [...arm(s.key, `${dir}/${m}-${w}`), ...(s.wk0 ? arm(s.key + ':b', `${dir}/${m}-b`) : [])]).join('\n');
-    const move = (m, s) => s.moves && has('m/' + m) ? { m: { src: `img/m/${m}.png?v=${hash('m/' + m)}`, n: s.moves.map(r => r.length), ...(s.pad && { h: s.h + s.pad, ay: s.ay + s.pad }) }, ...(s.skill && has('s/' + m) && { s: { src: `img/s/${m}.png?v=${hash('s/' + m)}`, n: s.skill.map(r => r.length), pose: s.words, ...(s.pad && { h: s.h + s.pad, ay: s.ay + s.pad }) } }) } : {};
+    const move = (m, s) => s.moves && has('m/' + m) ? { m: { src: `img/m/${m}.png?v=${hash('m/' + m)}`, n: s.moves.map(r => r.length), ...(s.pad && { h: s.h + s.pad + (s.low || 0), ay: s.ay + s.pad }) }, ...(s.skill && has('s/' + m) && { s: { src: `img/s/${m}.png?v=${hash('s/' + m)}`, n: s.skill.map(r => r.length), pose: s.words, ...(s.pad && { h: s.h + s.pad, ay: s.ay + s.pad }) } }) } : {};
     const info = Object.entries(SPECS).filter(([m]) => has(m)).map(([m, s]) => `  '${s.key}': ${JSON.stringify({ src: `img/${m}.png?v=${hash(m)}`, w: s.w, h: s.h, ax: s.ax, ay: s.ay, n: s.rows.map(r => r.length), ...s.info, ...(has('f/' + m) && { f: `img/f/${m}.png?v=${hash('f/' + m)}` }), ...move(m, s) })},`);
     fs.writeFileSync(root + '/js/sheets.js', `// tools/sprites/make.mjs가 만든 파일. 직접 고치지 않는다.\n// 그림 목록: 한 칸 크기(w,h), 발 위치(ax,ay), 줄마다 장면 수(n), 게임 속 높이(top), 얼굴 칸(face)과 전신(full)의 [x,y,너비,높이], 둘째와 셋째 공격 동작(m), 스킬에 맞춘 동작(s, pose는 낱말마다의 동작 번호), 크게 그린 얼굴(f)\nexport const SHEETS = {\n${info.join('\n')}\n};\n// 직업 그림에 겹치는 무기. 칸 배치는 같은 이름의 몸 그림과 같다. 순서는 tools/sprites/weapons.mjs의 DESIGNS\nexport const WEAPONS = {\n${arms('w', '')}\n};\n// 둘째와 셋째 공격 동작에 겹치는 무기\nexport const MOVE_ARMS = {\n${arms('m', 'w')}\n};\n// 스킬에 맞춘 동작에 겹치는 무기\nexport const POSE_ARMS = {\n${arms('s', 'w')}\n};\n`);
   }
