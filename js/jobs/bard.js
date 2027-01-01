@@ -9,10 +9,10 @@ export default {
     base: { hp: 165, mp: 110, atk: 15, def: 4, range: 4.2, aspd: 0.8, spd: 3.4, crit: 0.12 },
     attr: { str: 2, con: 5, dex: 8, int: 9, wis: 5 }, atkBy: { int: 0.64, dex: 0.24 }, rec: { int: 3, dex: 1, con: 1 }, grow: { hp: 0.86, mp: 1.55, cost: 0.055 },
     skills: [
-      { name: '튕긴 음표', lv: 1, cd: 3, mp: 8, desc: '음표를 날려 {mul}% 피해', fx: { type: 'proj', mul: 2.4 }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
+      { name: '튕긴 음표', lv: 1, cd: 3, mp: 8, desc: '줄을 튕겨 음표를 날려 {mul}% 피해', pose: 'point', fx: { type: 'proj', mul: 2.4 }, up: [{ crit: 0.15 }, { vuln: 0.1, vulnT: 4 }] },
       { name: '용기의 노래', lv: 3, cd: 18, mp: 16, desc: '연주: {dur}초 동안 공격력 {atk}% 상승', fx: { type: 'buff', song: 1, dur: 20, atk: 0.12 }, up: [{ crit: 0.03 }, { atk: 0.02 }] },
-      { name: '되울림', lv: 6, cd: 7, mp: 14, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 4, mul: 1.8 }, up: [{ n: 1 }, { slow: 2 }] },
-      { name: '큰 울림', lv: 10, cd: 12, mp: 24, desc: '대상 주변에 소리를 터뜨려 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.0 }, up: [{ r: 0.3 }, { stun: 0.7 }] },
+      { name: '되울림', lv: 6, cd: 7, mp: 14, desc: '되울리는 소리가 최대 {n}명에게 번져 {mul}% 피해', pose: 'point', fx: { type: 'chain', n: 4, mul: 1.8 }, up: [{ n: 1 }, { slow: 2 }] },
+      { name: '큰 울림', lv: 10, cd: 12, mp: 24, desc: '줄을 크게 울려 대상 주변에 소리를 터뜨려 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.0 }, up: [{ r: 0.3 }, { stun: 0.7 }] },
     ],
     passives: [
       { name: '맑은 음감', lv: 2, mods: [['crit', 'flat', 0.01]] },
@@ -23,8 +23,8 @@ export default {
     first: { name: '유랑악사', role: '원거리 · 유랑', desc: '길 위에서 익힌 가락으로 적을 흔들고 숨을 고른다.', fx: '#b8a0ff',
       bonus: [['atk', 'pct', 0.03], ['hp', 'pct', 0.08], ['mp', 'pct', 0.06]],
       skills: [
-        { name: '불협화음', lv: 20, cd: 8, mp: 20, desc: '범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 1.8, vuln: 0.08, vulnT: 6, col: '#c08aff' }, up: [{ r: 0.3 }, { slow: 2 }] },
-        { name: '소나기 선율', lv: 26, cd: 11, mp: 26, desc: '범위에 {mul}% 피해가 {n}번 쏟아진다', fx: { type: 'aoe', at: 'target', r: 2, mul: 0.8, n: 4, gap: 0.3 }, up: [{ n: 1 }, { dot: 0.2, dotT: 4 }] },
+        { name: '불협화음', lv: 20, cd: 8, mp: 20, desc: '어긋난 소리가 귀를 찢어 범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가', pose: 'point', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 1.8, vuln: 0.08, vulnT: 6, col: '#c08aff' }, up: [{ r: 0.3 }, { slow: 2 }] },
+        { name: '소나기 선율', lv: 26, cd: 11, mp: 26, desc: '음표가 소나기처럼 범위에 {n}번 쏟아져 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2, mul: 0.8, n: 4, gap: 0.3 }, up: [{ n: 1 }, { dot: 0.2, dotT: 4 }] },
         { name: '쉼표의 위로', lv: 34, cd: 14, mp: 24, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.2 }, up: [{ guard: 0.15, guardT: 6 }, { pct: 0.06 }] },
       ],
       passives: [
@@ -37,9 +37,9 @@ export default {
         grow: { hp: 0.86, mp: 1.45, cost: 0.05 },
         bonus: [['crit', 'flat', 0.03], ['hp', 'pct', 0.06]],
         skills: [
-          { name: '전장의 북소리', lv: 50, cd: 7, mp: 24, desc: '대상 주변에 {mul}% 피해, {stun}초 기절', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.5, stun: 0.7 }, up: [{ r: 0.3 }, { crit: 0.15 }] },
+          { name: '전장의 북소리', lv: 50, cd: 7, mp: 24, desc: '커다란 북을 울려 대상 주변에 {mul}% 피해, {stun}초 기절', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.5, stun: 0.7 }, up: [{ r: 0.3 }, { crit: 0.15 }] },
           { name: '질주의 행진곡', lv: 56, cd: 18, mp: 26, desc: '연주: {dur}초 동안 공격 속도 {aspd}%, 치명타 확률 {crit}% 상승', fx: { type: 'buff', song: 1, dur: 20, aspd: 0.1, crit: 0.04 }, up: [{ aspd: 0.03 }, { crit: 0.02 }] },
-          { name: '위압의 선율', lv: 64, cd: 12, mp: 36, desc: '넓은 범위에 {mul}% 피해, {weakT}초 동안 적의 공격력 {weak}% 감소', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.2, weak: 0.07, weakT: 10 }, up: [{ r: 0.3 }, { slow: 3 }] },
+          { name: '위압의 선율', lv: 64, cd: 12, mp: 36, desc: '무서운 그림자들이 노래에 깨어나 넓은 범위에 {mul}% 피해, {weakT}초 동안 적의 공격력 {weak}% 감소', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.2, weak: 0.07, weakT: 10 }, up: [{ r: 0.3 }, { slow: 3 }] },
         ],
         passives: [
           { name: '날 선 가락', lv: 50, mods: [['sdmg', 'flat', 0.04]] },
@@ -50,8 +50,8 @@ export default {
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
             { name: '돌격 신호', lv: 80, cd: 18, mp: 32, desc: '연주: {dur}초 동안 스킬 피해 {sdmg}%, 치명타 피해 {cdmg}% 상승', fx: { type: 'buff', song: 1, dur: 20, sdmg: 0.05, cdmg: 0.08 }, up: [{ cdmg: 0.05 }, { sdmg: 0.02 }] },
-            { name: '천둥 합주', lv: 88, cd: 11, mp: 34, desc: '범위에 {mul}% 피해가 {n}번 울린다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.9, n: 5, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }] },
-            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.8 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '천둥 합주', lv: 88, cd: 11, mp: 34, desc: '번개가 실린 음표가 범위에 {n}번 울려 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.9, n: 5, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }] },
+            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '수많은 나팔이 한꺼번에 울려 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.8 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '지휘봉의 끝', lv: 80, mods: [['atk', 'pct', 0.03]] },
@@ -62,8 +62,8 @@ export default {
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
             { name: '선봉의 나팔', lv: 120, cd: 18, mp: 42, desc: '연주: {dur}초 동안 방어력 {def}% 상승, 스킬 재사용 시간 {cdr}% 감소', fx: { type: 'buff', song: 1, dur: 20, def: 0.12, cdr: 0.03 }, up: [{ def: 0.05 }, { cdr: 0.015 }] },
-            { name: '만군의 행군', lv: 128, cd: 11, mp: 46, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.82, n: 6, gap: 0.27 }, up: [{ n: 1 }, { slow: 2 }] },
-            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.2 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '만군의 행군', lv: 128, cd: 11, mp: 46, desc: '깃발을 든 병정들이 범위를 {n}번 짓밟고 지나가 {mul}% 피해', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.82, n: 6, gap: 0.27 }, up: [{ n: 1 }, { slow: 2 }] },
+            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '커다란 음표들이 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.2 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '전설의 음색', lv: 120, mods: [['atk', 'pct', 0.03]] },
@@ -74,9 +74,9 @@ export default {
         grow: { hp: 0.82, mp: 1.65, cost: 0.055 },
         bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.1], ['mp', 'pct', 0.1]],
         skills: [
-          { name: '은빛 물결', lv: 50, cd: 7, mp: 24, desc: '범위 {mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.8, slow: 2 }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 5 }] },
+          { name: '은빛 물결', lv: 50, cd: 7, mp: 24, desc: '은빛 물결이 밀려와 범위 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.8, slow: 2 }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 5 }] },
           { name: '생명의 노래', lv: 56, cd: 18, mp: 26, desc: '연주: {dur}초 동안 1초마다 체력 {regen}% 회복, 방어력 {def}% 상승', fx: { type: 'buff', song: 1, dur: 20, regen: 0.01, def: 0.12 }, up: [{ def: 0.05 }, { regen: 0.003 }] },
-          { name: '위안의 화음', lv: 64, cd: 12, mp: 36, desc: '넓은 범위에 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.5, pct: 0.08 }, up: [{ r: 0.3 }, { pct: 0.04 }] },
+          { name: '위안의 화음', lv: 64, cd: 12, mp: 36, desc: '따뜻한 종소리가 넓은 범위에 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.5, pct: 0.08 }, up: [{ r: 0.3 }, { pct: 0.04 }] },
         ],
         passives: [
           { name: '고요한 울림', lv: 50, mods: [['heal', 'pct', 0.05]] },
@@ -86,9 +86,9 @@ export default {
         next: [{ name: '달빛 가객', role: '연주 · 달빛', desc: '달빛에 줄을 매어 밤새 상처 입은 이들을 지킨다.', fx: '#a8d0ff',
           bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.06], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '달빛 가락', lv: 80, cd: 11, mp: 30, desc: '{mul}% 피해, {slow}초 동안 느려짐', fx: { type: 'proj', mul: 4.4, slow: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
-            { name: '밤바다의 노래', lv: 88, cd: 12, mp: 34, desc: '범위에 {mul}% 피해가 {n}번, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 1.0, n: 4, gap: 0.35, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
-            { name: '보름달 합창', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 5.2 }, up: [{ r: 0.3 }, { stun: 0.7 }], link: [{ mul: 0.5 }, { weak: 0.1, weakT: 8 }] },
+            { name: '달빛 가락', lv: 80, cd: 11, mp: 30, desc: '초승달을 날려 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'proj', mul: 4.4, slow: 2 }, up: [{ vuln: 0.12, vulnT: 5 }, { crit: 0.15 }] },
+            { name: '밤바다의 노래', lv: 88, cd: 12, mp: 34, desc: '밤바다의 파도가 범위에 {n}번 덮쳐 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 1.0, n: 4, gap: 0.35, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
+            { name: '보름달 합창', lv: 98, cd: 14, mp: 42, desc: '커다란 보름달이 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 5.2 }, up: [{ r: 0.3 }, { stun: 0.7 }], link: [{ mul: 0.5 }, { weak: 0.1, weakT: 8 }] },
           ],
           passives: [
             { name: '달의 음색', lv: 80, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
@@ -98,9 +98,9 @@ export default {
         { name: '별노래 현자', role: '연주 · 별', desc: '별자리를 악보 삼아 하늘과 함께 노래한다.', fx: '#c8b8ff',
           bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.06], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '별똥 가락', lv: 120, cd: 11, mp: 40, desc: '최대 {n}명에게 번지는 {mul}% 피해', fx: { type: 'chain', n: 6, mul: 5.0 }, up: [{ vuln: 0.12, vulnT: 5 }, { slow: 2 }] },
-            { name: '은하수의 노래', lv: 128, cd: 12, mp: 46, desc: '범위에 {mul}% 피해가 {n}번, 쓰면 최대 체력의 {pct}% 회복', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 1.1, n: 5, gap: 0.3, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
-            { name: '잠든 하늘의 합창', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 6.4 }, up: [{ r: 0.3 }, { stun: 0.7 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '별똥 가락', lv: 120, cd: 11, mp: 40, desc: '별똥별이 쏟아져 최대 {n}명에게 번지는 {mul}% 피해', pose: 'point', fx: { type: 'chain', n: 6, mul: 5.0 }, up: [{ vuln: 0.12, vulnT: 5 }, { slow: 2 }] },
+            { name: '은하수의 노래', lv: 128, cd: 12, mp: 46, desc: '별과 음표가 은하수처럼 범위에 {n}번 쏟아져 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 1.1, n: 5, gap: 0.3, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
+            { name: '잠든 하늘의 합창', lv: 140, cd: 14, mp: 56, desc: '잠든 달과 별들이 노래해 넓은 범위에 {mul}% 피해', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 3, mul: 6.4 }, up: [{ r: 0.3 }, { stun: 0.7 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '별자리 악보', lv: 120, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
