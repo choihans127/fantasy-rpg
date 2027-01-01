@@ -520,7 +520,7 @@ export const ro = (s) => { const n = (s.charCodeAt(s.length - 1) - 0xac00) % 28;
 export const SKILL_MAX = 5;          // 스킬 레벨 상한
 export const SP_PER_LV = 1;          // 레벨업마다 받는 스킬포인트
 export const SP_JOB = 3;             // 전직할 때 받는 스킬포인트
-export const RESET_LV = [100, 150];  // 스킬 초기화권을 한 장씩 받는 레벨
+export const RESET_LV = [140];  // 스킬 초기화권을 한 장씩 받는 레벨
 export const SLOTS = 6;              // 화면에 올리는 공격 스킬 칸 수
 export const BUFFS = 7;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 5개라 각인 스킬까지 모두 들어간다(정령술사만 각인 스킬 둘: 빛과 어둠의 정령)
 export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?.type) || !!s.fx?.spirit;   // 버프 칸에 들어가는 스킬: 강화, 회복, 보호막, 소환, 정령(나타나며 때리는 것도). 그 밖에 때리면서 돕는 것은 공격 스킬이다

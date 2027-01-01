@@ -14,7 +14,7 @@ export const G = {
   cls: null, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0, dust: 0 }, potT: 0,
   job: -1, tier: 0, sk: {}, sp: 0, bar: [], combo: null,   // 전직 갈래(-1 전직 전), 전직 차수(0~TIER_LV의 끝), 스킬별 레벨, 남은 스킬포인트, 화면에 올린 스킬 칸, 이어지는 중인 연계들(없으면 null)
   kills: 0, world: null, hero: null, mons: [], shots: [], zones: [], fx: [], cd: {}, timers: [], traps: [], pets: [], gcd: 0, time: 0, boss: null, shake: 0,
-  rst: { used: 0, seen: 0, attr: 0 },   // 스킬 초기화권, 능력치 초기화(0 아직, 1 알림, 2 씀)
+  rst: { used: 0, seen: 0, old: 0, attr: 0 },   // 스킬 초기화권, 능력치 초기화(0 아직, 1 알림, 2 씀)
   party: null, lead: null,   // 레이드에서 함께 싸우는 캐릭터들과 그중 지금 조작하는 캐릭터. 평소에는 null
   tw: { auto: true, stuck: null },   // 탑 자동 진행: 켰는지, 막혔을 때의 { f 층, lv 레벨, p 전투력, t 시각 }
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
@@ -173,8 +173,8 @@ export function learn(id) {
   if (s.kind === 'a' && G.sk[id] === 1 && !trails(s)) equip(id);   // 처음 배운 액티브는 빈칸이 있으면 바로 올린다. 저절로 이어지는 연계 스킬은 칸이 필요 없다
   emit('hud'); return true;
 }
-/* 스킬 초기화권: 받은 수는 레벨로 정해지고, G.rst에는 쓴 수(used)와 받았다고 알린 수(seen)만 둔다 */
-const resetsGot = () => RESET_LV.filter(v => G.lv >= v).length;
+/* 스킬 초기화권: 받은 수는 레벨로 정해지고, G.rst에는 쓴 수(used), 받았다고 알린 수(seen), 예전에 100·150레벨에서 받은 수(old)를 둔다 */
+const resetsGot = () => G.rst.old + RESET_LV.filter(v => G.lv >= v).length;
 export const resetsLeft = () => resetsGot() - G.rst.used;
 export function newResets() { if (G.party) return 0; const n = resetsGot() - G.rst.seen; if (n > 0) G.rst.seen += n; return Math.max(0, n); }   // 아직 알리지 않은 초기화권 수
 const FREE = '0a0';   // 처음부터 배우고 있는 스킬. 포인트를 쓰지 않은 1레벨은 초기화해도 남는다
