@@ -237,9 +237,22 @@ function applyGear() {
 }
 // 착용. 가방에 있던 장비면 빼고, 벗은 장비는 가방으로 간다. 늘어난 최대 체력만큼은 바로 채운다.
 export function wear(it, place = bestPlace(it)) {
-  const i = G.inv.indexOf(it), old = G.eq[place], hp = stat('hp'); if (i >= 0) G.inv.splice(i, 1);
+  const i = G.inv.indexOf(it), old = G.eq[place], hp = stat('hp'); off = null; if (i >= 0) G.inv.splice(i, 1);
   G.eq[place] = it; applyGear(); if (old) stash(old);
   const h = G.hero; h.hp = Math.min(stat('hp'), h.hp + Math.max(0, stat('hp') - hp)); h.mp = Math.min(stat('mp'), h.mp); emit('hud');
+}
+// 전체 해제와 다시 착용. off는 한꺼번에 벗은 장비로, 다른 장비를 하나라도 끼면 잊는다. 벗었다 껴도 체력과 마나의 비율은 그대로라 회복에 쓸 수 없다
+let off = null;   // { l: [[칸, 장비]], hold: 참인 동안은 얻은 장비를 저절로 끼지 않는다 }
+function dress(fn) { const h = G.hero, hp = h.hp / stat('hp'), mp = h.mp / stat('mp'); fn(); applyGear(); h.hp = stat('hp') * hp; h.mp = stat('mp') * mp; emit('hud'); }
+export const wornCount = () => PLACES.filter(p => G.eq[p.id]).length;
+export const offItems = () => off ? off.l.filter(([p, it]) => G.inv.includes(it) && !G.eq[p]) : [];
+export function stripAll(hold = () => false) {   // 가방이 넘쳐도 팔지 않고 모두 담는다
+  if (G.party || !wornCount()) return 0; const l = PLACES.filter(p => G.eq[p.id]).map(p => [p.id, G.eq[p.id]]);
+  dress(() => { for (const [p, it] of l) { G.eq[p] = null; G.inv.push(it); } }); off = { l, hold }; return l.length;
+}
+export function wearBack() {
+  const l = offItems(); if (G.party || !l.length) return 0;
+  dress(() => { for (const [p, it] of l) { G.inv.splice(G.inv.indexOf(it), 1); G.eq[p] = it; } }); off = null; return l.length;
 }
 // 장비 칸 강화. 칸에 쌓이므로 장비를 바꿔도 남고, 한도는 캐릭터 레벨을 따라 오른다
 export const enhCost = (place) => ENH.cost(G.enh[place] + 1);
@@ -267,7 +280,7 @@ export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
   if (it.g >= SET_GRADE) tally('legend');
-  const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length ? bestPlace(it, open) : null, was = might(), up = !!at && better(it, at, was), old = up ? G.eq[at] : null; let sold = null;   // 세트는 저절로 벗지 않는다
+  const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length && !off?.hold() ? bestPlace(it, open) : null, was = might(), up = !!at && better(it, at, was), old = up ? G.eq[at] : null; let sold = null;   // 세트는 저절로 벗지 않는다
   if (up) wear(it, at); else sold = stash(it);
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, g: it.g, a: 0, d: it.g > MYTHIC ? 4.5 : it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g >= MYTHIC) G.shake = 1;
@@ -325,7 +338,7 @@ const reduce = (dmg, def, K) => Math.max(1, Math.round(dmg * K / (K + def)));
 
 /* ----- 시작 / 스테이지 ----- */
 export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 앞 캐릭터의 전투 상태가 남지 않게 비운다
-  Object.assign(G, { cd: {}, pets: [], fx: [], events: [], combo: null, gcd: 0, potT: 0, shake: 0, run: null, party: null, lead: null }, save); procAt = {}; cur = null; back = null; G.hero = freshHero();
+  Object.assign(G, { cd: {}, pets: [], fx: [], events: [], combo: null, gcd: 0, potT: 0, shake: 0, run: null, party: null, lead: null }, save); procAt = {}; cur = null; back = null; off = null; G.hero = freshHero();
   suit(); loadStage(true);
   G.hero.hp = stat('hp'); G.hero.mp = stat('mp');
 }

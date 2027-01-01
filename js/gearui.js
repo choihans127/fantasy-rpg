@@ -1,5 +1,5 @@
 // 장비 탭과 드롭 알림
-import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, enhance, enhCost, canEnhance } from './game.js';
+import { G, say, wear, sellItem, sellAll, weakItems, toggleLock, preview, might, better, bestPlace, stripAll, wearBack, offItems, wornCount, enhance, enhCost, canEnhance } from './game.js';
 import { mightText, GRADES, MYTHIC, DIVINE, DIVINE_LV, GEAR, PLACES, SLOT_NAME as SLOT, ENH, SETS, SET_AT, PARTS, partOf, partJobs, RAID, RAID_FORMS, raidForm, modText } from './data.js';
 import { portraitOf, lookKey } from './sprites.js';
 import { fitCards, fitsKey } from './fitui.js';
@@ -63,6 +63,11 @@ const none = (t) => { const d = document.createElement('div'); d.className = 'of
 
 export function initGear() {
   $('sellWeak').onclick = () => openWin({ bulk: true });
+  $('stripAll').onclick = () => {
+    if (offItems().length) { const n = wearBack(); if (n) toast(`장비 ${n}개를 다시 착용했습니다`, 1.8); }
+    else { const n = stripAll(() => !$('menu').hidden); if (n) toast(`장비 ${n}개를 벗어 가방에 넣었습니다${G.auto ? '\n메뉴를 닫으면 새로 얻는 장비는 저절로 착용합니다' : ''}`, 2.4); }
+    gearPane();
+  };
   for (const b of $('gOnly').children) b.onclick = () => { all = !b.dataset.s; gearPane(); };
   $('gWin').onclick = (e) => { if (e.target === $('gWin') && Date.now() - winAt > 400) closeWin(); };   // 연달아 누른 두 번째 터치로 닫히지 않게
 }
@@ -161,5 +166,6 @@ export function gearPane() {
   const now = might(), list = G.inv.filter(it => !only || it.slot === only).sort((a, b) => b.g - a.g || power(b) - power(a)), blank = () => { const d = document.createElement('div'); d.className = 'cell'; return d; };
   morph($('inv'), [...list.map(it => cell(it, now)), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank)]);
   drawWin();
+  const back = offItems().length; $('stripAll').textContent = back ? '다시 착용' : '전체 해제'; $('stripAll').disabled = !!G.party || !(back || wornCount());
   $('sellWeak').disabled = !weakItems(TOP).length;
 }
