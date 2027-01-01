@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, canResetAttr, resetAttr, spentPts, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
-import { overCrit, brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
+import { overCrit, brief, mightText, byDefOf, backDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
 import { iconUrl } from './icons.js';
@@ -179,8 +179,8 @@ export function hud() {
   for (const [id, k] of [['potHp', 'hp'], ['potMp', 'mp']]) { const b = $(id); b.querySelector('b').textContent = G.bag[k]; b.querySelector('u').style.height = G.potT / 3 * 100 + '%'; b.setAttribute('aria-label', `${k === 'hp' ? '체력' : '마나'} 물약 ${G.bag[k]}개`); } $('potHp').classList.toggle('none', !G.bag.hp); $('potMp').classList.toggle('none', !G.bag.mp);
   const left = G.pts + G.sp; seen = Math.min(seen, left);
   $('menuBtn').textContent = canJob() ? '전직!' : left ? `메뉴 +${left}` : '메뉴'; $('menuBtn').classList.toggle('has', left > 0 || canJob());
-  $('tabSkill').textContent = canJob() ? '스킬 · 전직!' : G.sp ? `스킬 · 전직 +${G.sp}` : '스킬 · 전직';
-  $('tabGrow').textContent = G.pts ? `성장 +${G.pts}` : '성장'; $('growSeg').firstElementChild.textContent = G.pts ? `능력치 +${G.pts}` : '능력치';
+  $('tabSkill').dataset.n = canJob() ? '!' : G.sp ? `+${G.sp}` : '';
+  $('tabGrow').dataset.n = G.pts ? `+${G.pts}` : ''; $('growSeg').firstElementChild.textContent = G.pts ? `능력치 +${G.pts}` : '능력치';
   const qd = dayReadyCount(), qf = featReadyCount(); $('menuBtn').classList.toggle('gift', qd + qf > 0); $('tabQuest').classList.toggle('gift', qd + qf > 0);   // 받을 보상이 있으면 빨간 점
   $('questSeg').firstElementChild.textContent = qd ? `일일 임무 · ${qd}개 받기` : '일일 임무'; $('questSeg').children[1].textContent = qf ? `업적 · ${qf}개 받기` : '업적';
   if (!$('menu').hidden) { if (held) dirty = true; else menu(); }
@@ -288,7 +288,7 @@ function foldBtn(t, open, name) {
 }
 const traitChip = () => { const t = trait()?.pip ? null : traitNow(); return t?.on ? `<span class="tr">${t.name} ${t.n}</span>` : ''; };
 const traitBox = (t, job = G.job) => el('div', 'linkBox trait', `<b>특성 · ${t.name}</b><p>${say(giftText(t))}</p>${byDefOf(G.cls, job) ? `<p>${say(defText(job))}</p>` : ''}`);
-const defText = (job) => `스킬 피해는 공격력 대신 방어력의 ${Math.round(byDefOf(G.cls, job) * 100)}%로 계산한다. 기본 공격은 그대로 공격력으로 계산한다.`;
+const defText = (job) => `스킬 피해는 공격력 대신 방어력의 ${Math.round(byDefOf(G.cls, job) * 100)}%로 계산한다. 반격도 방어력으로, 기본 공격은 공격력으로 계산한다.`;
 let drawn = '';
 function skillPane() {
   if (place !== pick) place = '';
@@ -327,8 +327,8 @@ function skillPane() {
   }
   const s = m ? tierSkills(G.cls, i, tier).find(x => x.id === m[2]) : skillOf(pick), r = m ? 0 : G.sk[s.id] || 0;
   if (place) return slotPad(D, s);
-  D.append(el('div', 'dHead', `${iconBox(s)}<span><b>${s.name}</b><small>${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}</small></span>`), el('p', '', (r ? '' : '1레벨: ') + say(tell(s, r))));
-  if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${s.kind === 'p' ? say(describe(s, r + 1)) : nextOf(say(describe(s, r)), say(describe(s, r + 1)))}`));
+  D.append(el('div', 'dHead', `${iconBox(s)}<span><b>${s.name}</b><small>${s.kind === 'a' ? `${isBuff(s) ? s.fx.spirit || s.fx.type === 'summon' ? '소환' : '버프' : s.link ? '연계 공격' : '공격'} · 마나 ${num(mpOf(s))} · ${s.cd}초` : '패시브 · 항상 적용'} · ${r}/${SKILL_MAX}</small></span>`), el('p', '', (r ? '' : '1레벨: ') + say(tell(s, r), i)));
+  if (r && r < SKILL_MAX) D.append(el('p', 'next', `다음 레벨: ${s.kind === 'p' ? say(describe(s, r + 1), i) : nextOf(say(describe(s, r)), say(describe(s, r + 1)))}`));
   if (s.up) D.insertAdjacentHTML('beforeend', upRows(s, r, say));
   if (s.fx?.mul && byDefOf(G.cls, i)) D.append(el('small', '', say(`공격력 대신 방어력의 ${Math.round(byDefOf(G.cls, i) * 100)}%로 계산`) + (m ? '' : ` (${num(stat('def') * byDefOf(G.cls, i))})`)));
   if (s.fx?.song) D.append(el('small', '', '레이드의 동료에게도 절반만큼 갑니다. 같은 능력치를 올리는 연주끼리는 가장 센 하나만 듣습니다.'));
@@ -376,7 +376,7 @@ function initPoints() {
 const pct = (v) => +(v * 100).toFixed(1) + '%', dec = (t) => (v) => +v.toFixed(2) + t, per = (v) => '초당 ' + (+v.toFixed(1)).toLocaleString(), at = (k) => (s) => s[k];
 const inRune = (k) => () => runesOf(G.cls).some(id => runeOf(id, G.job).mods?.some(m => m[0] === k));   // 이 직업의 각인석에 있는 것만
 const STATS = [
-  ['공격', [['공격력', at('atk'), num], ['치명타 확률', at('crit'), pct], ['치명타 피해', at('cdmg'), pct], ['강화치명타 확률', (s) => overCrit(s.crit), pct, () => false], ['공격 간격', at('aspd'), dec('초')], ['사거리', at('range'), dec('칸')], ['스킬 공격력', (s) => s.def * byDefOf(G.cls, G.job), num, () => byDefOf(G.cls, G.job)], ['스킬 피해', at('sdmg'), pct], ['재사용 시간 감소', at('cdr'), pct], ['연계 피해', at('link'), pct], ['지속 피해', at('dotUp'), pct], ['정령·소환수 피해', at('pet'), pct, () => traitOf(G.cls, G.job)?.bond || allSkills(G.cls, G.job, G.tier).some(x => x.fx?.pet)], ['기본 공격 독', at('venom'), pct], ['가까운 적 피해', at('near'), pct, () => partOf(G.cls, G.job) === 'melee'], ['먼 적 피해', at('far'), pct, () => partOf(G.cls, G.job) === 'ranged'], ['반격 피해', at('thorns'), pct],
+  ['공격', [['공격력', at('atk'), num], ['치명타 확률', at('crit'), pct], ['치명타 피해', at('cdmg'), pct], ['강화치명타 확률', (s) => overCrit(s.crit), pct, () => false], ['공격 간격', at('aspd'), dec('초')], ['사거리', at('range'), dec('칸')], ['스킬 공격력', (s) => s.def * byDefOf(G.cls, G.job), num, () => byDefOf(G.cls, G.job)], ['스킬 피해', at('sdmg'), pct], ['재사용 시간 감소', at('cdr'), pct], ['연계 피해', at('link'), pct], ['지속 피해', at('dotUp'), pct], ['정령·소환수 피해', at('pet'), pct, () => traitOf(G.cls, G.job)?.bond || allSkills(G.cls, G.job, G.tier).some(x => x.fx?.pet)], ['기본 공격 독', at('venom'), pct], ['가까운 적 피해', at('near'), pct, () => partOf(G.cls, G.job) === 'melee'], ['먼 적 피해', at('far'), pct, () => partOf(G.cls, G.job) === 'ranged'], ['반격 피해', (s) => s.thorns * (backDefOf(G.cls, G.job) || 1), pct],
     ['보스 피해', at('giant'), pct, inRune('giant')], ['스킬 연발', at('echo'), pct, inRune('echo')], ['처치 폭발', at('blast'), pct, inRune('blast')], ['남는 연타', at('keep'), pct, inRune('keep')], ['특성 효과', at('trait'), pct, inRune('trait')], ['색 터짐 피해', at('paint'), pct, () => paintOf(G.cls, G.job)], ['연주 효과', at('song'), pct, () => allSkills(G.cls, G.job, G.tier).some(x => x.fx?.song)]]],
   ['생존 · 보조', [['체력', at('hp'), num], ['방어력', at('def'), num], ['회피 확률', at('dodge'), pct], ['체력 회복', (s) => s.hp * s.regen, per], ['흡혈', at('ls'), pct], ['처치 시 체력', at('killHp'), pct], ['회복량', at('heal'), pct], ['동료에게 가는 효과', at('aid'), pct, () => partOf(G.cls, G.job) === 'aid'], ['도발 시간', at('hold'), pct, () => partOf(G.cls, G.job) === 'tank'], ['되살아남', at('revive'), pct, inRune('revive')], ['마나', at('mp'), num], ['마나 회복', (s) => s.mp * s.mpr * manaOf(G.cls).rate, per], ['처치 시 마나', at('killMp'), pct], ['이동 속도', at('spd'), dec('칸')], ['골드 획득', at('gold'), pct], ['경험치 획득', at('exp'), pct]]],
 ];
