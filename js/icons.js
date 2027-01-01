@@ -1,6 +1,7 @@
 // 스킬 아이콘(24×24 도트). 스킬 이름마다 [바탕색, 그림 조각...] 조합으로 그린다.
 // 실제 그림으로 바꿀 때는 registerIcon('강타', image)만 호출하면 그 스킬만 교체된다.
 import { JOBS } from './jobs/index.js';
+import { HIGH } from './high/index.js';
 import { RUNES } from './runes.js';
 const S = 24, OUT = '#14101c';
 const made = {}, given = {};
@@ -174,6 +175,7 @@ const ICONS = {
   '태양의 검': ['#5a3410', ['orb', '#ffb83a', '#fff0a0'], ['sword', '#ffe07a']], '한낮의 갑주': ['#5a4014', ['orb', '#ffb83a'], ['armor', '#e0c060', '#fff6c0']], '지지 않는 해': ['#5a3c14', ['cycle', '#ffb83a'], ['orb', '#ffc040']],
 };
 for (const J of JOBS) { Object.assign(ICONS, J.icons); Object.assign(G, J.glyphs); }   // 나중에 더한 직업(js/jobs/)
+for (const H of HIGH) { Object.assign(ICONS, H.icons); Object.assign(G, H.glyphs); }   // 5차부터의 전직(js/high/)
 for (const R of Object.values(RUNES)) ICONS[R.name] = R.icon;   // 각인석
 export const hasIcon = (name) => !!(given[name] || ICONS[name]);
 function build(name) { return render(ICONS[name] || ['#3b3350', ['star']]); }
