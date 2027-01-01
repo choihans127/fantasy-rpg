@@ -1,14 +1,16 @@
 // 원정 던전: 캐릭터 몇 명이 길을 따라가며 문지기, 중간 보스, 마지막 보스를 잡는다. 자료와 수치는 data.js의 DEEPS, 맵은 world.js의 carve, 전투 공간은 game.js의 enterRun
-// 문지기를 잡으면 갈림길이 열린다. 중간 보스는 건너뛸 수 있고, 잡은 수가 보상을 정한다(아직 정하지 않음: won)
+// 문지기를 잡으면 갈림길이 열린다. 중간 보스는 건너뛸 수 있고, 잡은 수가 보상을 정한다(won)
 import { G, MOVES, place, wake, live, raiseUp, strike, clearRun, call, show, enterRun, leaveRun, emit, backRun, stopBack } from './game.js';
-import { DEEPS, MONSTERS, jobOf } from './data.js';
+import { DEEPS, DEEP, deepPay, giveMats } from './data.js';
+import { rollLoot, deepLoot } from './items.js';
+import { today } from './dungeon.js';
 import { setGate, blocked, nextStep, clearLine } from './world.js';
-import { raid, crew, powerOf } from './raid.js';
-import { slotNow, load, save } from './save.js';
+import { crew, powerOf, nameOf, give } from './raid.js';
+import { slotNow, load, put, save, loadDeep, saveDeep } from './save.js';
 
 const D2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), TAU = Math.PI * 2;
 const SEE = 7.5, WAKE = 0.3;   // 앞장선 캐릭터에게서 이만큼 안의 몬스터만 노린다(칸) / 보스는 방 안으로 이만큼 들어오면 깨어난다
-const SEAL = { need: 1.6, t: 15, mul: 3.2, stun: 4, vuln: 0.3 };   // 발판: 모두 밟고 버텨야 하는 시간, 그 안에 못 하면 맞는 큰 피해, 깨졌을 때의 기절과 약점
+const SEAL = { need: 1.6, t: 15, mul: 4.5, stun: 4, vuln: 0.3 };   // 발판: 모두 밟고 버텨야 하는 시간, 그 안에 못 하면 맞는 큰 피해, 깨졌을 때의 기절과 약점
 const CRASH = { stun: 3.5, vuln: 0.3 };   // 돌진하다 기둥에 부딪쳤을 때
 
 /* ----- 보스의 기술 ----- */
@@ -20,13 +22,13 @@ Object.assign(MOVES, {
     zone(m.x, m.y, { arms: 1, w: s.w, ang: a, r: d + 0.6, done: () => { m.rush = { x: m.x + ux * d, y: m.y + uy * d, hit, more: s.more ? { ...s, more: s.more - 1, wait: s.wait * 0.8 } : null }; } });
   },
   eggs(m, s) {
-    for (let i = 0; i < s.n; i++) { const a = i / s.n * TAU + Math.random(), r = 2.2 + Math.random() * 1.6, x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (blocked(G.world, x, y)) continue; const e = place({ x, y, kind: 'wEgg' }); e.hatch = s.hatch; e.size = 1.6; }
+    for (let i = 0; i < s.n; i++) { const a = i / s.n * TAU + Math.random(), r = 2.2 + Math.random() * 1.6, x = m.x + Math.cos(a) * r, y = m.y + Math.sin(a) * r; if (blocked(G.world, x, y)) continue; const e = place({ x, y, kind: 'wEgg', k: DEEP.mob }); e.hatch = s.hatch; e.size = 1.6; }
     call(m, '알을 부수세요!', '#c8f07a');
   },
   pool(m, s, h, zone) { const l = live(); for (let i = 0; i < s.n; i++) { const p = l[i % l.length], k = i < l.length ? 0 : 1.6; zone(p.x + (Math.random() - 0.5) * k, p.y + (Math.random() - 0.5) * k, { hold: s.hold, every: s.every, pool: 1 }); } },
   dark(m, s) {
     const L = G.run.lamps.filter(l => l.room === m.def2.at), on = L[Math.random() * L.length | 0]; for (const l of L) l.on = l === on; m.root = s.wait; call(on, '등불 곁으로!', '#ffe08a');
-    G.zones.push({ x: on.x, y: on.y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, col: '#5a4a9a', src: m, hole: s.from, to: s.to, rate: (s.from - s.to) / (s.hold * 0.55), hold: s.hold, every: s.every, dark: 1 });
+    G.zones.push({ x: on.x, y: on.y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, pct: DEEP.bite * s.mul, col: '#5a4a9a', src: m, hole: s.from, to: s.to, rate: (s.from - s.to) / (s.hold * 0.55), hold: s.hold, every: s.every, dark: 1 });
   },
   sweep(m, s, h, zone) { m.root = s.wait + s.hold; zone(m.x, m.y, { arms: s.n, w: s.w, ang: Math.atan2(h.y - m.y, h.x - m.x) + Math.PI / s.n, hold: s.hold, every: s.every, spin: s.spin }); call(m, '빛줄기를 따라 도세요!', '#9ad8ff'); },
 });
@@ -34,12 +36,12 @@ Object.assign(MOVES, {
 /* ----- 던전 한 판 ----- */
 export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 중간 보스까지 모두 잡을지
   const boss = Object.fromEntries(D.bosses.map(B => [B.at, B])), last = D.bosses.at(-1).at, gate = D.bosses[0].at;
-  const R = { id: 'deep', D, name: D.name, lv, hp: D.hp, atk: D.atk, region: D.region, key: 'deep-' + D.id + '-' + Math.random(), seed: D.seed, mons: D.mons, bosses: D.bosses, count: 0, boss: 0, limit: D.limit, loot: false, all,
+  const R = { id: 'deep', D, name: D.name, lv, hp: DEEP.hp(lv), atk: DEEP.atk(lv), bite: DEEP.bite, region: D.region, key: 'deep-' + D.id + '-' + Math.random(), seed: D.seed, mons: D.mons, bosses: D.bosses, count: 0, boss: 0, limit: D.limit, loot: false, all,
     beat: {}, lives: D.lives, lamps: [], pads: null, down: 0, now: null, safe: 'start' };
-  const lead = () => G.lead, room = (id) => G.world.rooms[id], foe = (id) => G.mons.find(m => m.def2 === boss[id]);
+  const lead = () => G.lead.hero.dead ? G.party.find(p => !p.hero.dead) || G.lead : G.lead, room = (id) => G.world.rooms[id], foe = (id) => G.mons.find(m => m.def2 === boss[id]);
   const setUp = (B) => { const r = room(B.at); return place({ x: r.x, y: r.y, B }); };
   function begin() {
-    for (const [k, [x, y, n]] of D.packs.entries()) for (let i = 0; i < n; i++) { const a = i / n * TAU, p = { x: x + Math.cos(a) * 0.9, y: y + Math.sin(a) * 0.9 }; if (!blocked(G.world, p.x, p.y)) place({ ...p, kind: D.mons[i % D.mons.length] }).far = k > 0; }
+    for (const [x, y, n, by] of D.packs) for (let i = 0; i < n; i++) { const a = i / n * TAU, p = { x: x + Math.cos(a) * 0.9, y: y + Math.sin(a) * 0.9 }; if (!blocked(G.world, p.x, p.y)) place({ ...p, k: DEEP.mob, kind: D.mons[i % D.mons.length] }).by = by; }
     for (const B of D.bosses) { setUp(B); for (const [x, y] of B.lamps || []) R.lamps.push({ t: 'lamp', room: B.at, x: room(B.at).x + x, y: room(B.at).y + y, on: true }); }
     setGate(G.world, 'out', true);
   }
@@ -52,16 +54,17 @@ export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 �
   function unseal(m, ok) {
     m.guard = false; R.pads = null; m.scd = 1.5;
     if (ok) { m.stun = SEAL.stun; m.vuln = SEAL.stun + 2; m.vulnV = SEAL.vuln; call(m, '방패가 깨졌다!', '#ffe08a'); show('bossHit', m, { r: 3, col: '#9ad8ff' }); G.shake = 0.6; }
-    else for (const h of live()) { show('bossHit', h, { r: 1.5, col: m.def2.col }); strike(h, { atk: m.atk * SEAL.mul, src: m }); }
+    else for (const h of live()) { show('bossHit', h, { r: 1.5, col: m.def2.col }); strike(h, { atk: m.atk * SEAL.mul, pct: DEEP.bite * SEAL.mul, src: m }); }
   }
   R.tick = (dt) => {
     if (!R.on) { R.on = true; begin(); }
     if (R.down > 0) { if ((R.down -= dt) <= 0) again(); return; }
-    const l = live(); for (const B of D.bosses) { const m = foe(B.at), r = room(B.at); if (m?.sleep && !R.now && l.some(h => D2(h, r) < r.r - WAKE)) { start(m, B, r); break; } }
+    const l = live(); for (const B of D.bosses) { const m = foe(B.at), r = room(B.at); if (m?.sleep && !R.now && (!G.auto || B.at === aim()) && l.some(h => D2(h, r) < r.r - WAKE)) { start(m, B, r); break; } }
     for (const m of [...G.mons]) {
-      if (m.hatch > 0 && (m.hatch -= dt) <= 0) { const p = { x: m.x, y: m.y }; G.mons.splice(G.mons.indexOf(m), 1); show('bossSummon', p, { r: 1.4, col: '#a8e04a' }); for (let i = 0; i < 2; i++) place({ x: p.x + i * 0.4, y: p.y, kind: 'wBrood' }); }
-      if (m.rush) { const q = m.rush, d = D2(m, q), v = 20 * dt; if (d > v) { m.x += (q.x - m.x) / d * v; m.y += (q.y - m.y) / d * v; m.root = Math.max(m.root, 0.1); } else { m.x = q.x; m.y = q.y; m.rush = null; G.shake = 0.5; if (q.hit) { m.stun = CRASH.stun; m.vuln = CRASH.stun; m.vulnV = CRASH.vuln; m.root = 0; call(m, '기둥에 부딪쳤다!', '#ffe08a'); show('bossHit', m, { r: 1.6, col: '#ffe08a' }); } else if (q.more && l.length) MOVES.charge(m, q.more, l[Math.random() * l.length | 0], (x, y, o) => G.zones.push({ x, y, t: 0, d: q.more.wait, atk: m.atk * q.more.mul, col: m.def2.col, src: m, ...o })); } }
+      if (m.hatch > 0 && (m.hatch -= dt) <= 0) { const p = { x: m.x, y: m.y }; G.mons.splice(G.mons.indexOf(m), 1); show('bossSummon', p, { r: 1.4, col: '#a8e04a' }); for (let i = 0; i < 2; i++) place({ x: p.x + i * 0.4, y: p.y, kind: 'wBrood', k: DEEP.mob }); }
+      if (m.rush) { const q = m.rush, d = D2(m, q), v = 20 * dt; if (d > v) { m.x += (q.x - m.x) / d * v; m.y += (q.y - m.y) / d * v; m.root = Math.max(m.root, 0.1); } else { m.x = q.x; m.y = q.y; m.rush = null; G.shake = 0.5; if (q.hit) { m.stun = CRASH.stun; m.vuln = CRASH.stun; m.vulnV = CRASH.vuln; m.root = 0; call(m, '기둥에 부딪쳤다!', '#ffe08a'); show('bossHit', m, { r: 1.6, col: '#ffe08a' }); } else if (q.more && l.length) MOVES.charge(m, q.more, l[Math.random() * l.length | 0], (x, y, o) => G.zones.push({ x, y, t: 0, d: q.more.wait, atk: m.atk * q.more.mul, pct: DEEP.bite * q.more.mul, col: m.def2.col, src: m, ...o })); } }
     }
+    if (!R.now) { const a = lead().hero; for (const h of l) if (D2(h, a) > 13) { h.x = a.x; h.y = a.y; } }   // 너무 뒤처진 동료는 곁으로 온다
     const b = R.now && foe(R.now); if (!b) return;
     if (!G.zones.some(z => z.dark)) for (const q of R.lamps) q.on = true;
     const L = b.def2.low?.[b.phase || 0]; if (L && b.hp < b.max * L.at && !b.rush) { b.phase = (b.phase || 0) + 1; b.moves = L.skills; b.sk = 0; b.scd = 1; b.root = 0; if (L.say) call(b, L.say, '#ff9a7a'); if (L.seal) seal(b); }
@@ -86,9 +89,10 @@ export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 �
     G.party.forEach((q, i) => { q.hero.x = p.x + i * 0.9; q.hero.y = p.y; }); raiseUp(1); emit('deepAgain', { left: R.lives });
   }
   // 노리는 적: 앞장선 캐릭터 가까이의 깨어 있는 것만. 알이 있으면 알부터
-  R.pick = (h) => { const a = lead()?.hero || h, by = a.dead ? h : a; let b = null, bd = 1e9; for (const m of G.mons) { if (m.sleep || (m.far && !R.beat[gate]) || D2(m, by) > (R.now ? 15 : SEE) || (R.now && D2(m, room(R.now)) > room(R.now).r + 1)) continue; const d = D2(m, h) - (m.hatch ? 20 : 0) + (m.guard ? 30 : 0); if (d < bd) { bd = d; b = m; } } return b; };
+  R.pick = (h) => { const a = lead()?.hero || h, by = a.dead ? h : a; let b = null, bd = 1e9; for (const m of G.mons) { if (m.sleep || (m.by && !R.beat[gate] && m.by !== gate) || (m.by && G.auto && m.by !== aim() && m.by !== 'hub' && D2(m, by) > 3.5) || D2(m, by) > (R.now ? 15 : SEE) || (R.now && D2(m, room(R.now)) > room(R.now).r + 1)) continue; const d = D2(m, h) - (m.hatch ? 20 : 0) + (m.guard ? 30 : 0); if (d < bd) { bd = d; b = m; } } return b; };
   // 가야 할 곳. 발판이 있으면 발판, 싸울 적이 없으면 앞장선 캐릭터는 다음 방, 동료는 앞장선 캐릭터
-  R.go = (h, isLead) => {
+  R.go = (h) => {
+    const isLead = h === lead().hero;
     if (R.pads) { const a = lead().hero, free = [...R.pads]; if (a !== h && !a.dead) { free.sort((p, q) => D2(p, a) - D2(q, a)); free.shift(); } for (const o of live()) if (o !== h && o !== a) { const k = free.findIndex(p => D2(p, o) < 0.9); if (k >= 0 && free.length > 1) free.splice(k, 1); } return free.sort((p, q) => D2(p, h) - D2(q, h))[0]; }
     if (R.pick(h)) return null;
     if (isLead) return { ...room(aim()), near: 0.5 };
@@ -104,10 +108,37 @@ export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 �
   R.info = () => R.pads ? `발판 ${R.pads.filter(p => p.on).length}/${R.pads.length} · ${Math.ceil(R.fuse)}초` : `${boss[aim()].role}에게 가는 길 · 보스 ${Object.keys(R.beat).length}/${D.bosses.length}`;
   return R;
 }
-// 데려갈 캐릭터 칸: 지금 캐릭터와, 고른 적이 없으면 전투력이 가장 높은 순서로
-export const deepCrew = (D) => { const C = crew(), me = slotNow(); return [me, ...C.map((s, i) => i).filter(i => i !== me && C[i]?.lv >= 50).sort((a, b) => powerOf(b) - powerOf(a))].slice(0, D.need); };
-export function startDeep(D = DEEPS[0], lv = Math.floor(G.lv / 10) * 10, o = {}, ids = deepCrew(D)) {
-  if (G.party || G.hero.dead || ids.length < D.need) return false; save(G); if (backRun()?.id === 'raid') stopBack(); if (G.run) leaveRun();
-  const list = ids.map(i => i === slotNow() ? G : load(i)), S = deepSpec(D, lv, o), beat = () => Object.keys(S.beat).length;
-  return enterRun(Object.assign(S, { party: { list, home: 0 }, clear: (R) => emit('deepEnd', { win: true, n: beat(), D }), fail: (why) => emit('deepEnd', { win: false, why, n: beat(), D }) }));
+
+/* ----- 들어가기, 기록, 보상 ----- */
+export const deep = loadDeep();   // 모든 캐릭터가 함께 쓰는 기록(js/save.js의 loadDeep)
+export const deepLeft = () => DEEP.day - (deep.day === today() ? deep.n : 0);   // 오늘 더 받을 수 있는 보상
+// 데려갈 캐릭터의 칸: 플레이 중인 캐릭터는 꼭 들어가고, 나머지는 고른 순서대로. 고른 적이 없으면 전투력이 높은 순서로 채운다
+export function deepCrew(D = DEEPS[0], C = crew()) {
+  const me = slotNow(), ok = (i) => C[i]?.lv >= DEEP.lv, l = deep.pick || C.map((_, i) => i).filter(ok).sort((a, b) => powerOf(b) - powerOf(a));
+  return ok(me) ? [me, ...l.filter(i => i !== me && ok(i))].slice(0, D.need) : [];
+}
+export function deepPick(i, D = DEEPS[0]) {   // 누르면 넣거나 뺀다. 자리가 없으면 가장 나중에 고른 캐릭터와 바꾼다
+  const l = deepCrew(D), me = slotNow(); if (i === me) return false;
+  deep.pick = l.includes(i) ? l.filter(x => x !== i && x !== me) : [...l.filter(x => x !== me).slice(0, D.need - 2), i]; saveDeep(deep); return true;
+}
+export function deepLv(D = DEEPS[0]) {   // 고른 보스 레벨. 고르지 않았으면 함께 가는 캐릭터들의 평균에 맞춘다
+  if (deep.lv) return deep.lv; const C = crew(), l = deepCrew(D), a = l.reduce((x, i) => x + C[i].lv, 0) / (l.length || 1); return DEEP.tiers.filter(t => t <= a).pop() || DEEP.tiers[0];
+}
+export function setDeepLv(lv) { deep.lv = lv; saveDeep(deep); }
+export function setDeepSkip(v) { deep.skip = v; saveDeep(deep); }   // 자동일 때 중간 보스를 건너뛸지
+export function startDeep(D = DEEPS[0], lv = deepLv(D), o = { all: !deep.skip }) {
+  const ids = deepCrew(D); if (G.party || G.hero.dead || ids.length < D.need || deepLeft() <= 0) return false;
+  save(G); if (backRun()?.id === 'raid') stopBack(); if (G.run) leaveRun();
+  const list = ids.map(i => i === slotNow() ? G : load(i)), S = deepSpec(D, lv, o), sides = () => Object.keys(S.beat).filter(k => k !== D.bosses[0].at && k !== D.bosses.at(-1).at).length;
+  return enterRun(Object.assign(S, { party: { list, home: 0 }, clear: (R) => won(D, lv, ids, sides(), Math.round(D.limit - R.left)), fail: (why) => emit('deepEnd', { why, D }) }));
+}
+// 막보를 잡았다. 함께 간 캐릭터마다 똑같이 받고, 장비는 저마다 자기 직업 것 하나
+function won(D, lv, ids, n, t) {
+  const all = D.bosses.length - 2, k = n / all, P = deepPay(lv, k), rows = [];
+  for (const i of ids) {
+    const s = i === slotNow() ? G : load(i); if (!s) continue; const item = rollLoot(s.cls, deepLoot(lv, s.lv, k), s.job); rows.push({ who: nameOf(s), item });
+    if (s === G) { giveMats(G, P.mats); give(i, { gold: P.gold, items: [item] }); } else { giveMats(s, P.mats); put(i, s); give(i, { gold: P.gold, items: [item] }); }
+  }
+  const B = deep.best[D.id]; if (!B || lv > B.lv || (lv === B.lv && (n > B.n || (n === B.n && t < B.t)))) deep.best[D.id] = { lv, n, t };
+  deep.n = deep.day === today() ? deep.n + 1 : 1; deep.day = today(); deep.last = { id: D.id, lv, n, all, t, gold: P.gold, mats: P.mats, rows }; saveDeep(deep); emit('deepWin', { D, n, all });
 }

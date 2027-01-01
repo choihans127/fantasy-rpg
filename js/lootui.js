@@ -2,8 +2,9 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say, jobInfo } from './game.js';
-import { PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, expUp, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
-import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
+import { DEEP, DEEPS, deepPay, PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, expUp, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
+import { deepLv } from './deep.js';
+import { GEAR_SLOTS, deepLoot, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { runeChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier, LOOT_MELT } from './raid.js';
@@ -78,6 +79,11 @@ const PLACES_OF = {
       lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="--c:${S.col}">${S.name}</b> 세트 장비 (${PARTS[S.part].name}용)`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `${F.piece} ${RAID.frag(lv)}개 (제작 탭에서 ${RAID.swap}개로 Lv.${L[0]}~${L.at(-1)}의 원하는 세트 장비를 만듦)`], ['세트 장비를 분해하면', `${F.piece} ${LOOT_MELT}개 (올린 것은 더 많이, 오른손과 왼손은 반씩)`], fitLine('black'), fitLine(B.set)],
       note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다. 레이드 장비의 레벨은 10레벨 단위입니다.' + DIVINE_NOTE };
   } },
+  Deep: { name: '원정 던전', now: () => DEEPS[0].bosses.length - 2, view: (n) => {
+    const D = DEEPS[0], all = D.bosses.length - 2, lv = deepLv(D), P = deepPay(lv, n / all);
+    return { title: D.name, sub: `${G.lv < DEEP.lv ? `레벨 ${DEEP.lv}에 열림 · ` : ''}보스 Lv.${lv}`, tabs: Array.from({ length: all + 1 }, (_, i) => [!i ? '막보만' : i === all ? '모두 잡음' : `중간 보스 ${i}마리`, i, i === n]), loot: deepLoot(lv, G.lv, n / all),
+      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(P.gold)} G`], ['함께 받는 재료', matText(P.mats, true)]], note: `막보를 잡았을 때 하루 ${DEEP.day}번까지 받습니다. 횟수는 모든 캐릭터가 함께 셉니다. 장비의 레벨은 10레벨 단위입니다.` + DIVINE_NOTE };
+  } },
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
     const day = v === 'day', tabs = [['일일 임무', 'day', day], ['업적', 'feat', !day]];
     return day ? { title: '일일 임무', sub: '캐릭터마다 하루 한 번', tabs, lines: [fitLine('hanbok')], steps: [...DAILY.list.map(Q => [questText(Q, Q.n), prizeText(Q.r, G.lv)]), ['모두 끝내면', prizeText(DAILY.all, G.lv)]], note: '장비는 나오지 않습니다. 골드는 받을 때의 레벨을 따릅니다.' }
@@ -89,7 +95,7 @@ export function openLoot(where = 'Stage', v = PLACES_OF[where].now()) { at = whe
 export const closeLoot = () => { $('loot').hidden = true; };
 export function initLoot() {
   $('loot').onclick = (e) => { if (e.target === $('loot')) closeLoot(); };
-  $('info').onclick = () => { const R = G.run; if (!R) openLoot('Stage', G.stage); else if (R.id === 'tower') openLoot('Tower', R.f); else if (R.id === 'rift') openLoot('Rift', R.step); else if (R.id === 'rush') openLoot('Rush', Math.ceil(R.n / RUSH.mile) * RUSH.mile); else if (R.id === 'temple') openLoot('Temple', R.now?.id); else if (R.id === 'raid') openLoot('Raid', R.lv); else if (R.id === 'dungeon') openLoot('Dungeon', DUNGEONS.find(D => 'dungeon-' + D.id === R.key).id); };
+  $('info').onclick = () => { const R = G.run; if (!R) openLoot('Stage', G.stage); else if (R.id === 'tower') openLoot('Tower', R.f); else if (R.id === 'rift') openLoot('Rift', R.step); else if (R.id === 'rush') openLoot('Rush', Math.ceil(R.n / RUSH.mile) * RUSH.mile); else if (R.id === 'temple') openLoot('Temple', R.now?.id); else if (R.id === 'raid') openLoot('Raid', R.lv); else if (R.id === 'deep') openLoot('Deep'); else if (R.id === 'dungeon') openLoot('Dungeon', DUNGEONS.find(D => 'dungeon-' + D.id === R.key).id); };
 }
 export const lootBtn = (where, v) => btn('얻는 것', () => openLoot(where, v), 'lootBtn');
 

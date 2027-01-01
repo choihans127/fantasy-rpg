@@ -159,6 +159,9 @@ export function loadRaid() { const r = readRaid(); if (!r.parts) { r.parts = 1; 
 function readRaid() { const d = { week: 0, frag: 0, frag1: 0, frag2: 0, loot: [], last: null, meter: null, pick: null, auto: { on: false, lv: 0, n: 0, sets: 0, frag: 0, lost: null } }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
 export function saveRaid(r) { try { localStorage.setItem(RAID_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 const RUSH_KEY = 'fantasy-rpg-rush';   // 모든 캐릭터가 함께 쓰는 보스 연속전 기록
+const DEEP_KEY = 'fantasy-rpg-deep';
 export function loadRush() { const d = { best: 0, time: 0, who: '', week: 0, wk: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem(RUSH_KEY)) }; } catch { return d; } }
+export function loadDeep() { const d = { day: '', n: 0, pick: null, lv: 0, skip: false, best: {}, last: null }; try { return { ...d, ...JSON.parse(localStorage.getItem(DEEP_KEY)) }; } catch { return d; } }   // 원정 던전 { day 마지막으로 보상을 받은 날, n 그날 받은 횟수, pick 함께 갈 칸 번호, lv 고른 보스 레벨(0이면 알아서), skip 자동일 때 중간 보스를 건너뛸지, best { 던전: { lv, n, t } }, last 지난 보상 }
+export function saveDeep(r) { try { localStorage.setItem(DEEP_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 export function saveRush(r) { try { localStorage.setItem(RUSH_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 export function wipe(i = slot) { try { localStorage.removeItem(keyOf(i)); } catch { /* 무시 */ } }

@@ -448,7 +448,7 @@ function spawn(boss, near, at) {   // at: 정해진 자리에 세운다 { x, y, 
   while ((near ? Math.hypot(x - near.x, y - near.y) > 2.5 : Math.hypot(x - h.x, y - h.y) < 4 || Math.hypot(x - h.x, y - h.y) > (boss ? 7 : G.run ? 11 : HUNT.near)) && n < 200);
   const R = G.run, lv = foeLv(), lapAt = R && !R.lap ? 1 : lv, own = at?.B || (R && typeof R.boss === 'object' ? R.boss : null), b = boss ? (own ? 2 : R ? R.boss : isBossStage(lv) ? 2 : 1) : 0, B = b === 2 ? own || bossOf(lv) : null, S = b ? (B ? BOSS_STAT.boss : BOSS_STAT.mini) : { hp: 1, atk: 1, exp: 1, gold: 1, hit: 1.05, size: 1 };   // boss: 1 보스, 2 지역 보스 / at: 121레벨부터 붙는 이름, 색, 세기(LAPS)를 정하는 레벨. 던전처럼 고유한 몬스터가 나오는 곳에는 붙지 않는다
   const kind = B ? B.kind : at?.kind || pickMon(), K = MONSTERS[kind], s = monStat(lv, foeAt()), pay = !R || R.loot ? 1 : 0;
-  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : (own?.pre ? own.pre + ' ' : '') + lapName((b ? '보스 ' : '') + K.name, lapAt), lap: own?.lap || lapOf(lapAt)?.col || '', def2: B, hit: S.hit, size: S.size * (B?.size || 1), scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * (at ? B?.hpK || 1 : 1) * lapPow(lapAt)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * (at ? B?.atkK || 1 : 1) * lapPow(lapAt), def: s.def * (K.def || 1),
+  const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : (own?.pre ? own.pre + ' ' : '') + lapName((b ? '보스 ' : '') + K.name, lapAt), lap: own?.lap || lapOf(lapAt)?.col || '', def2: B, hit: S.hit, size: S.size * (B?.size || 1), scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * (at ? B?.hpK || at.k || 1 : 1) * lapPow(lapAt)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * (at ? B?.atkK || 1 : 1) * lapPow(lapAt), def: s.def * (K.def || 1),
     exp: s.exp * S.exp * pay, gold: s.gold * S.gold * pay, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, slow: 0, root: 0, vuln: 0, vulnV: 0, vulnBy: null, weak: 0, weakV: 0, paint: 0, paintT: 0, paintAt: 0, mark: 0, el: '', elT: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
     tint: B ? B.tint : K.tint, hue: B?.hue || '' };
   m.hp = m.max; G.mons.push(m); if (at) { m.sleep = !!b; return m; } if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }
@@ -469,7 +469,7 @@ export const call = (p, s, col) => G.fx.push({ t: 'txt', x: p.x, y: p.y, z: 40, 
 // 지역 보스의 기술. 바닥에 원을 먼저 보여 주고 wait초 뒤에 터진다.
 function bossSkill(m) {
   const B = m.def2, L = m.moves || B.skills, s = L[m.sk++ % L.length], h = focus(m); if (!h) return;
-  const zone = (x, y, o = {}) => G.zones.push({ x, y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, col: B.col, src: m, ...o });
+  const zone = (x, y, o = {}) => G.zones.push({ x, y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, pct: (G.run?.bite || 0) * s.mul, col: B.col, src: m, ...o });
   if (MOVES[s.t]) return MOVES[s.t](m, s, h, zone);
   if (s.t === 'summon') { for (let i = 0; i < s.n; i++) spawn(false, m); show('bossSummon', m, { r: 2.5, col: B.col }); return; }
   if (s.t === 'slam') { zone(m.x, m.y); m.root = s.wait; }
@@ -752,7 +752,7 @@ function heroHit(m) {
   const note = (s, col) => G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 22, s, col, a: 0, d: 0.6 });
   if (Math.random() < stat('dodge')) { note('회피', '#b6f27a'); return; }
   const by = m.src || m, awe = 1 - Math.max(by.awe > 0 ? by.aweV : 0, by.weak > 0 ? by.weakV : 0);   // 권능석 위압이나 연주에 꺾인 몬스터(더 센 하나만)
-  let d = reduce(m.atk / lift() * awe * rnd(0.85, 1.15) * sting() * (h.rockT > 0 ? 1 - h.rock : 1), stat('def'), hitK());
+  let d = reduce(m.atk / lift() * awe * rnd(0.85, 1.15) * sting() * (h.rockT > 0 ? 1 - h.rock : 1), stat('def'), hitK()); if (m.pct) d = Math.max(d, Math.round(stat('hp') * m.pct));   // 원정 던전의 기술은 아무리 단단해도 최대 체력의 이만큼은 아프다
   { const T = trait(); if (T?.counter) store(1, T.max); if (T?.store) store(d / stat('hp') * (1 + (h.tie?.gain || 0)), T.store); if (h.tie?.gain && !T?.store) { if (paintOf(G.cls, G.job)) stain(by, h.tie.gain); else muster(h.tie.gain); } }   // 보호막으로 막은 것도 센다
   const T = trait(), held = T?.block && Math.random() < T.block; if (held) { d = Math.max(1, Math.round(d * (1 - T.cut))); show('block', h, { follow: true }); }   // 탱커의 막기: 모으는 힘(반격, 심판)은 막기 전의 피해로 센다
   if (h.ward > 0) { const b = Math.min(h.ward, d); h.ward -= b; d = Math.round(d - b); if (d <= 0) note('막음', POWERS.ward.col); }

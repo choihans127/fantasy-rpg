@@ -1402,32 +1402,41 @@ export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니�
 
 /* ===== 원정 던전 ===== */
 // 캐릭터 몇 명이 길을 따라 나아가는 던전(js/deep.js). 문지기(gate)를 잡으면 막보로 가는 길이 열리고, 갈림길의 중간 보스(side)는 건너뛸 수 있다. 많이 잡을수록 보상이 크다
-// need: 함께 가는 캐릭터 수, limit: 제한 시간(초), lives: 모두 쓰러졌을 때 다시 일어나는 횟수, hp·atk: 지역 보스와 몬스터에 곱하는 배율, path: 맵(js/world.js의 carve), packs: 길목의 몬스터 [x, y, 수]
+// need: 함께 가는 캐릭터 수, limit: 제한 시간(초), lives: 모두 쓰러졌을 때 다시 일어나는 횟수, path: 맵(js/world.js의 carve), packs: 길목의 몬스터 [x, y, 수, 어느 방으로 가는 길인지]
 // bosses: 방 이름 at, hpK·atkK 이 보스만의 배율, low: 체력이 이 비율 아래면 기술 목록이 바뀐다 [{ at, skills, seal 발판을 밟아야 풀리는 방패 }]
 // 기술: charge 일직선 돌진(기둥에 부딪치면 기절) / eggs 알 낳기(hatch초 안에 못 깨면 부화) / pool 남는 독웅덩이 / dark 등불 둘레만 안전한 어둠 / sweep 도는 빛줄기 / 나머지는 지역 보스와 같다
 Object.assign(MONSTERS, {
   wChain: { name: '녹슨 사슬병', art: 'skel', tint: '#5f8a86', hp: 1.0, atk: 1.0, spd: 1.9 },
   wMoth: { name: '우물 나방박쥐', art: 'bat', tint: '#58a8b8', hp: 0.8, atk: 1.0, spd: 2.5, fly: 9 },
   wWisp: { name: '물그림자', art: 'ghost', tint: '#5ac0b0', hp: 0.85, atk: 0.9, spd: 1.7, fly: 5, shot: { r: 3.6, col: '#8affe0' } },
-  wBrood: { name: '갓 깬 거미', art: 'spider', tint: '#8ab04a', hp: 0.35, atk: 0.6, spd: 2.8 },
+  wBrood: { name: '갓 깬 거미', art: 'spider', tint: '#8ab04a', hp: 0.35, atk: 0.4, spd: 2.8 },
   wEgg: { name: '거미알', art: 'egg', tint: '#b8d878', hp: 0.2, atk: 0, spd: 0 },
-  wBull: { name: '문지기', art: 'minotaur', tint: '#6a7a80', hp: 1, atk: 1.1, spd: 1.9 }, wMother: { name: '그물어미', art: 'spider', tint: '#8ab04a', hp: 1, atk: 1, spd: 1.8 }, wEye: { name: '등불 눈', art: 'eyeball', tint: '#d08a3a', hp: 1, atk: 0.9, spd: 1.4, fly: 5 }, wKing: { name: '우물의 왕', art: 'serpent', tint: '#3a5a8a', hp: 1, atk: 1.1, spd: 1.7 },
 });
+// lv·min: 들어갈 수 있는 레벨, day: 하루에 받는 보상 횟수(모든 캐릭터가 함께 센다), hp·atk: 보스 레벨마다의 배율
+// 보상은 막보를 잡았을 때 한 번에 받고, 그때까지 잡은 중간 보스의 수(n)가 몫을 정한다: gear 장비 등급 비율(0마리부터 차례로. 모두 잡으면 마지막 줄), share 골드·강화석·속성석에 곱하는 몫
+export const DEEP = {
+  lv: 50, day: 2, tiers: RAID.tiers,
+  hp: (lv) => RAID.hp(lv) * 0.21, atk: (lv) => RAID.atk(lv) * raidForm(lv).atk * (1.1 + Math.min(0.5, Math.max(0, lv - 80) * 0.0125)), bite: 0.11, mob: 0.35,   // bite: 기술에 맞으면 아무리 단단해도 최대 체력의 (bite × mul)만큼은 준다, mob: 길목의 몬스터의 체력에 더 곱한다
+  gold: 60, stone: (lv) => 20 + Math.floor((lv - 50) / 2), gem: 2,
+  share: (k) => 1 + k * 1.5, gear: [[0, 45, 40, 12, 2.8, 0.2], [0, 15, 50, 27, 7, 1], [0, 0, 45, 38, 15, 2]],
+};
+// k: 잡은 중간 보스의 몫(0~1)
+export const deepPay = (lv, k) => ({ gold: Math.round(monStat(lv).gold * DEEP.gold * DEEP.share(k)), mats: { stone: Math.round(DEEP.stone(lv) * DEEP.share(k)), g: Math.min(ELEM.grades, 1 + Math.floor((lv - 50) / 20)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, Math.round(DEEP.gem * DEEP.share(k))])) }, gear: DEEP.gear[Math.round(k * (DEEP.gear.length - 1))] });
 const PILLARS = [[2.7, 2.7], [-2.7, 2.7], [2.7, -2.7], [-2.7, -2.7]];
 export const DEEPS = [
-  { id: 'well', name: '바닥 없는 우물', need: 2, limit: 900, lives: 2, hp: 32, atk: 3, seed: 1101,
+  { id: 'well', name: '바닥 없는 우물', need: 2, limit: 600, lives: 2, seed: 1101,
     region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12'), name: '바닥 없는 우물', disc: 0, dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
       rooms: [{ id: 'start', x: 6, y: 46, r: 3.2 }, { id: 'gate', x: 16, y: 36, r: 5.8, rim: 1, posts: PILLARS }, { id: 'hub', x: 26, y: 26, r: 3.6 }, { id: 'nest', x: 13, y: 13, r: 5.8, rim: 1 }, { id: 'lamp', x: 39, y: 39, r: 5.8, rim: 1 }, { id: 'deep', x: 41, y: 11, r: 7.2, rim: 1 }],
       links: [['start', 'gate', 1.3, 'gate'], ['hub', 'gate', 1.3, 'out'], ['hub', 'nest', 1.2, 'nest'], ['hub', 'lamp', 1.2, 'lamp'], ['hub', 'deep', 1.6, 'deep']] } },
-    mons: ['wChain', 'wMoth', 'wWisp'], packs: [[10.5, 41.5, 3], [21, 31, 3], [26, 26, 4], [19.5, 19.5, 3], [32.5, 32.5, 3], [33, 19, 4]],
+    mons: ['wChain', 'wMoth', 'wWisp'], packs: [[10.5, 41.5, 3, 'gate'], [21, 31, 3, 'hub'], [26, 26, 4, 'hub'], [19.5, 19.5, 3, 'nest'], [32.5, 32.5, 3, 'lamp'], [33, 19, 4, 'deep']],
     bosses: [
-      { at: 'gate', role: '문지기', kind: 'wBull', name: '사슬 끄는 문지기', tint: '#6a7a80', hue: 'hue-rotate(150deg) saturate(.7)', col: '#ffb45a', size: 1.15, hpK: 0.8, cd: 4.2, tip: '돌진을 기둥으로 유인하면 기절합니다',
+      { at: 'gate', role: '문지기', kind: 'bullman', tag: 'deep-wBull', name: '사슬 끄는 문지기', tint: '#6a7a80', hue: 'hue-rotate(150deg) saturate(.7)', col: '#ffb45a', size: 1.15, hpK: 0.8, cd: 4.2, tip: '돌진을 기둥으로 유인하면 기절합니다',
         skills: [{ t: 'charge', w: 0.8, wait: 1.3, mul: 2 }, { t: 'slam', r: 2.6, wait: 1.3, mul: 1.5 }], low: [{ at: 0.5, say: '사슬이 끊어졌다!', skills: [{ t: 'charge', w: 0.8, wait: 1.1, mul: 2, more: 2 }, { t: 'slam', r: 2.9, wait: 1.2, mul: 1.6 }] }] },
-      { at: 'nest', role: '중간 보스', kind: 'wMother', name: '알 품은 그물어미', tint: '#8ab04a', hue: 'hue-rotate(-170deg) saturate(1.1)', col: '#a8e04a', size: 1.35, cd: 4, tip: '알이 깨어나기 전에 모두 부수세요',
+      { at: 'nest', role: '중간 보스', kind: 'bogspider', tag: 'deep-wMother', name: '알 품은 그물어미', tint: '#8ab04a', hue: 'hue-rotate(-170deg) saturate(1.1)', col: '#a8e04a', size: 1.35, cd: 4, tip: '알이 깨어나기 전에 모두 부수세요',
         skills: [{ t: 'eggs', n: 4, hatch: 9 }, { t: 'pool', n: 2, r: 1.5, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'leap', r: 2, wait: 1, mul: 1.6 }] },
-      { at: 'lamp', role: '중간 보스', kind: 'wEye', name: '등불 삼킨 눈', tint: '#d08a3a', hue: 'hue-rotate(60deg) saturate(1.4)', col: '#ffc24a', size: 1.35, cd: 4.5, tip: '어둠이 좁혀 오면 켜진 등불 곁으로 가세요',
+      { at: 'lamp', role: '중간 보스', kind: 'watcheye', tag: 'deep-wEye', name: '등불 삼킨 눈', tint: '#d08a3a', hue: 'hue-rotate(60deg) saturate(1.4)', col: '#ffc24a', size: 1.35, cd: 4.5, tip: '어둠이 좁혀 오면 켜진 등불 곁으로 가세요',
         lamps: [[3.3, -0.6], [-2.2, 2.8], [-1.4, -3.1]], skills: [{ t: 'dark', r: 11, from: 8, to: 1.7, wait: 1.6, hold: 4.5, every: 0.6, mul: 0.8 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] },
-      { at: 'deep', role: '마지막 보스', kind: 'wKing', name: '우물 밑의 왕 누르', tint: '#3a5a8a', hue: 'hue-rotate(40deg) saturate(1.2)', col: '#7ab8ff', size: 1.9, hpK: 2, atkK: 1.1, cd: 3.8, tip: '방패를 두르면 두 사람이 발판을 하나씩 밟아 깨뜨리세요',
+      { at: 'deep', role: '마지막 보스', kind: 'waveserp', tag: 'deep-wKing', name: '우물 밑의 왕 누르', tint: '#3a5a8a', hue: 'hue-rotate(40deg) saturate(1.2)', col: '#7ab8ff', size: 1.9, hpK: 2, atkK: 1.1, cd: 3.8, tip: '방패를 두르면 두 사람이 발판을 하나씩 밟아 깨뜨리세요',
         lamps: [[4.4, 0], [-2.2, 3.8], [-2.2, -3.8]], skills: [{ t: 'sweep', n: 2, r: 7.2, w: 0.55, wait: 1.5, hold: 5, every: 0.45, spin: 0.55, mul: 0.8 }, { t: 'slam', r: 3, wait: 1.3, mul: 1.6 }],
         low: [{ at: 0.66, seal: 1, skills: [{ t: 'charge', w: 0.9, wait: 1.2, mul: 2 }, { t: 'pool', n: 3, r: 1.5, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'sweep', n: 2, r: 7.2, w: 0.55, wait: 1.4, hold: 5, every: 0.45, spin: -0.6, mul: 0.8 }] },
           { at: 0.33, seal: 1, skills: [{ t: 'dark', r: 14, from: 9, to: 1.8, wait: 1.5, hold: 4.5, every: 0.6, mul: 0.9 }, { t: 'eggs', n: 3, hatch: 9 }, { t: 'sweep', n: 3, r: 7.2, w: 0.55, wait: 1.4, hold: 5.5, every: 0.45, spin: 0.6, mul: 0.8 }] }] },
@@ -1437,7 +1446,7 @@ export const DEEPS = [
 /* ===== 몬스터 도감 ===== */
 // 많이 잡을수록 단계가 오르고, 단계마다 능력이 조금씩 영구히 오른다. 모든 캐릭터가 함께 쌓고 함께 받는다(저장: js/codex.js)
 // at: 종류마다 단계가 오르는 처치 수. 셋째부터 던전과 시공의 틈의 몬스터, 보스, 레이드 보스 / gain: 자리마다 한 단계에 오르는 능력 [수치 이름, 더하는 방식, 값, 이름]
-// 모두 채우면 공격력 16%, 체력 17.5%, 방어력과 치명타 피해 12%, 골드 12%, 경험치 5.5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
+// 모두 채우면 공격력 16%, 체력 19.5%, 방어력과 치명타 피해 12%, 골드 15%, 경험치 6.5%. 길드 연구소(30%)의 절반쯤이다. 고치면 tools/balance.mjs와 tools/raid.mjs로 본다
 // 걸리는 시간: 이미 센 캐릭터가 한 지역에서 자동 사냥하면 몬스터 셋을 끝까지 채우는 데 1시간쯤, 보스는 20분쯤
 // away: 자리를 비운 동안 6초에 한 마리씩 잡은 것으로 치고 그중 도감에 세는 비율(경험치와 골드는 AWAY). seed: 도감이 생기기 전에 지나온 지역마다 몬스터 종류별로 쳐 주는 처치 수(보스는 1)
 export const CODEX = {
@@ -1453,9 +1462,10 @@ export const CODEX_PAGES = [
   ...DUNGEONS.map(D => ({ id: D.id, tab: 'Dungeon', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
   ...RIFTS.map(D => ({ id: 'rift-' + D.id, tab: 'Rift', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('t-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
   { id: 'temple', tab: 'Dungeon', name: '봉인된 신전', list: [...['sGarg', 'sPriest', 'sGuard'].map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-temple', 'dboss', 0, { ...TEMPLE_BOSSES[1], name: '봉인된 옛 신' }, TEMPLE_BOSSES[1])] },
+  ...DEEPS.map(D => ({ id: 'deep-' + D.id, tab: 'Dungeon', name: D.name, list: [...D.mons, 'wBrood', 'wEgg'].map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])).concat(D.bosses.map(B => inBook(B.tag, 'dboss', 0, B, B))) })),
   { id: 'raid', tab: 'Raid', name: '주간 레이드', list: RAID_BOSSES.map(B => inBook('r-' + B.set, 'raid', 0, B, B)) },
 ];
-const BOSS_ID = Object.fromEntries([...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), [TEMPLE_BOSSES[0].tag, 'd-temple'], ...RIFTS.map(D => [D.boss.tag, 't-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
+const BOSS_ID = Object.fromEntries([...DEEPS.flatMap(D => D.bosses.map(B => [B.tag, B.tag])), ...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), [TEMPLE_BOSSES[0].tag, 'd-temple'], ...RIFTS.map(D => [D.boss.tag, 't-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
 export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kind;   // 잡은 몬스터의 도감 이름. 보스는 그 종류로 센다
 
 /* ===== 나중에 더한 직업 ===== */
