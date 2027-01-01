@@ -68,7 +68,7 @@ export default {
           passives: [
             { name: '전설의 음색', lv: 120, mods: [['atk', 'pct', 0.03]] },
             { name: '만인의 합창', lv: 125, mods: [['song', 'flat', 0.02]] },
-            { name: '끝나지 않는 서사', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '끝나지 않는 서사', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
       { name: '현악사', role: '연주 · 회복', desc: '하프를 뜯어 상처를 아물게 하고 잔잔한 물결로 밀어낸다.', pal: { h: '#9ac8d8', c: '#dcecec', d: '#8ab8c0' }, fx: '#a0f0e8',
         rec: { int: 2, wis: 1, con: 1, dex: 1 }, grow: { hp: 0.82, mp: 1.65, cost: 0.055 },
@@ -105,7 +105,7 @@ export default {
           passives: [
             { name: '별자리 악보', lv: 120, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
             { name: '하늘의 공명', lv: 125, mods: [['song', 'flat', 0.02], ['hp', 'pct', 0.02]] },
-            { name: '돌아오는 후렴', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '돌아오는 후렴', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
     ],
   },

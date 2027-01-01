@@ -96,7 +96,7 @@ export const CLASSES = {
           passives: [
             { name: '요새의 심장', lv: 120, mods: [['hp', 'pct', 0.04], ['def', 'pct', 0.03]] },
             { name: '가시 성벽', lv: 125, mods: [['thorns', 'flat', 0.1]] },
-            { name: '물러섬 없는 행진', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '물러섬 없는 행진', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
       { name: '광전사', role: '광역 · 흡혈', desc: '방어를 버리고 휘몰아치며, 준 피해로 체력을 채운다.', pal: { h: '#7a2a2a', c: '#8a3a2a', d: '#4a1c18' }, fx: '#ff7a5a',
         rec: { str: 2, dex: 2, con: 1 }, grow: { hp: 1.21, mp: 1.32 },
@@ -134,7 +134,7 @@ export const CLASSES = {
           passives: [
             { name: '투신의 피', lv: 120, mods: [['atk', 'pct', 0.03]] },
             { name: '핏빛 갑주', lv: 125, mods: [['ls', 'flat', 0.008], ['def', 'pct', 0.03]] },
-            { name: '멎지 않는 북소리', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '멎지 않는 북소리', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
     ],
   },
@@ -204,7 +204,7 @@ export const CLASSES = {
           passives: [
             { name: '월식의 눈', lv: 120, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
             { name: '소리 없는 숨', lv: 125, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
-            { name: '꼬리 무는 그림자', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '꼬리 무는 그림자', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
       { name: '사냥꾼', role: '원거리 · 덫', desc: '활을 들고 멀리서 싸우며 덫으로 적을 묶는다.', weapon: 'ranger', shot: 'arrow', pal: { h: '#4a7a3a', c: '#6a5a34', d: '#46391f' }, fx: '#d6f08a',
         rec: { dex: 4, con: 1 }, grow: { hp: 0.87, mp: 1.89 },
@@ -242,7 +242,7 @@ export const CLASSES = {
           passives: [
             { name: '먹구름의 눈', lv: 120, mods: [['crit', 'flat', 0.01], ['range', 'flat', 0.08]] },
             { name: '질긴 시위', lv: 125, mods: [['atk', 'pct', 0.03]] },
-            { name: '몰아치는 바람', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '몰아치는 바람', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
     ],
   },
@@ -311,7 +311,7 @@ export const CLASSES = {
           passives: [
             { name: '만상의 이치', lv: 120, mods: [['sdmg', 'flat', 0.04]] },
             { name: '마르지 않는 마력', lv: 125, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
-            { name: '돌고 도는 별', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '돌고 도는 별', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
       { name: '정령술사', role: '소환 · 네 정령', desc: '불, 물, 바람, 땅의 정령을 불러 함께 싸운다. 정령이 여럿 모일수록 모두 강해진다.', pal: { h: '#e8f0e0', c: '#2a8a80', d: '#1c5a58' }, fx: '#6ae8c8',
         rec: { int: 3, dex: 1, con: 1 }, trait: { name: '정령 공명', short: '공명', bond: 0.05, max: 6, pip: 1, worth: { out: 1.15 }, text: '함께 나와 있는 정령 하나마다 내가 주는 모든 피해가 {bond}% 커진다. 각인석으로 부른 정령도 센다(최대 {max}).' },
@@ -348,7 +348,7 @@ export const CLASSES = {
           passives: [
             { name: '왕과의 약속', lv: 120, mods: [['atk', 'pct', 0.03]] },
             { name: '자연의 갑옷', lv: 125, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
-            { name: '멈추지 않는 계절', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '멈추지 않는 계절', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
     ],
   },
@@ -418,7 +418,7 @@ export const CLASSES = {
           passives: [
             { name: '천상의 화음', lv: 120, mods: [['heal', 'pct', 0.05], ['atk', 'pct', 0.02]] },
             { name: '은빛 성배', lv: 125, mods: [['mpr', 'pct', 0.06], ['hp', 'pct', 0.02]] },
-            { name: '끝없는 찬송', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '끝없는 찬송', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
       { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
         rec: { con: 2, wis: 2, dex: 1 }, grow: { hp: 1.26, mp: 0.38, cost: 0.008 }, byDef: 1.35, backDef: 1,
@@ -456,7 +456,7 @@ export const CLASSES = {
           passives: [
             { name: '태양의 검', lv: 120, mods: [['atk', 'pct', 0.03]] },
             { name: '한낮의 갑주', lv: 125, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.02]] },
-            { name: '지지 않는 해', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '지지 않는 해', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
     ],
   },
@@ -480,7 +480,7 @@ export const CHAIN = {
   cTwin: { at: 1, text: '연계를 이으면 다음 기본 공격 #번에 화살을 한 발 더 쏨', name: '연계 겹화살', raw: '번' },
   cStrike: { at: 1.5, text: '연계를 이은 뒤 첫 기본 공격의 피해 +#%', name: '연계 뒤 한 방' },
   cHaste: { at: 0.3, text: '연계를 이으면 다른 스킬의 재사용 시간 #초 감소', name: '연계 재사용 감소', raw: '초' },
-  cCrew: { at: 0.3, text: '연계를 이으면 나와 동료 모두의 재사용 시간 #초 감소', name: '연계 합주', raw: '초' },
+  cCrew: { at: 0.2, text: '연계를 이으면 나와 동료 모두의 재사용 시간 #초 감소', name: '연계 합주', raw: '초' },
   cCrewMp: { at: 0.004, text: '연계를 이으면 나와 동료 모두 마나 #% 회복', name: '연계 마나 나눔' },
   cPet: { at: 0.3, text: '연계를 이으면 나와 있는 정령이 모두 한 번 더 공격해 원래의 #% 피해', name: '연계 정령 공격' },
   cHeal: { at: 0.02, text: '연계를 이으면 체력이 가장 적은 동료(혼자면 나)의 체력 #% 회복', name: '연계 치유' },
@@ -1121,7 +1121,7 @@ export const elOf = (region) => region.el || REGION_EL[region.name];   // 없으
 export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (next) => Math.ceil(next / ELEM.per), cost: (next) => next % 2 ? 10 : 20 };
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
-export const MIGHT = { k: 6, chain: 0.016, byDef: 0.6, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, soak: 0.2, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, pet: 0.3, thorns: 0.2, link: 0.15, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2, trait: 0.15 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
+export const MIGHT = { k: 6, chain: 0.016, byDef: 0.6, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, soak: 0.2, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, pet: 0.3, thorns: 0.2, link: 0.19, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2, trait: 0.15 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율

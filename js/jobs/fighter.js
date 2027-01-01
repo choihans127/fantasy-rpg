@@ -68,7 +68,7 @@ export default {
           passives: [
             { name: '왕의 주먹', lv: 120, mods: [['atk', 'pct', 0.03]] },
             { name: '꺼지지 않는 몸', lv: 125, mods: [['hp', 'pct', 0.02], ['ls', 'flat', 0.003]] },
-            { name: '끝없는 연타', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '끝없는 연타', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
       { name: '기공사', role: '원거리 · 회복', desc: '몸 안의 기를 손끝으로 내보내 멀리서 싸우고, 기를 돌려 스스로 상처를 아문다.', shot: '기탄', pal: { h: '#e8f0f0', c: '#2f8a84', d: '#1c5450' }, fx: '#6ae8d0',
         rec: { dex: 3, str: 1, con: 1 }, grow: { hp: 0.94, mp: 1.8 },
@@ -105,7 +105,7 @@ export default {
           passives: [
             { name: '하늘의 맥', lv: 120, mods: [['atk', 'pct', 0.03]] },
             { name: '마르지 않는 숨', lv: 125, mods: [['heal', 'pct', 0.03], ['hp', 'pct', 0.02]] },
-            { name: '돌고 도는 기운', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '돌고 도는 기운', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
     ],
   },

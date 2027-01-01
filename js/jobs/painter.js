@@ -68,7 +68,7 @@ export default {
           passives: [
             { name: '마르지 않는 팔레트', lv: 120, mods: [['paint', 'flat', 0.06], ['mpr', 'pct', 0.04]] },
             { name: '무지개 옷자락', lv: 125, mods: [['hp', 'pct', 0.03], ['atk', 'pct', 0.02]] },
-            { name: '끝없는 그림', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '끝없는 그림', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
       { name: '묵객', role: '단일 · 먹 소환', desc: '먹으로 호랑이와 용을 그려 내어, 한 적을 끝까지 몰아친다.', pal: { h: '#33364a', c: '#dfe2e6', d: '#8a90a0' }, fx: '#8a9ac8', shot: '먹물',
         rec: { dex: 3, con: 1, str: 1 }, paint: { r: 0, mul: 1.4, stun: 0.6 }, grow: { hp: 0.88, mp: 1.8 },
@@ -105,7 +105,7 @@ export default {
           passives: [
             { name: '용의 눈', lv: 120, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
             { name: '깊은 여백', lv: 125, mods: [['paint', 'flat', 0.05], ['hp', 'pct', 0.02]] },
-            { name: '마르지 않는 벼루', lv: 132, mods: [['link', 'flat', 0.1]] },
+            { name: '마르지 않는 벼루', lv: 132, mods: [['link', 'flat', 0.08]] },
           ] }] },
     ],
   },
