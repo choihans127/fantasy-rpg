@@ -786,10 +786,11 @@ function heroTick(dt) {
   if (lead && G.joy.on) { const j = G.joy; h.moving = move(h, j.x + 2 * j.y, 2 * j.y - j.x, pace(), dt); }   // 화면 방향 → 맵 방향
   else if (auto && G.party && sidestep(dt)) h.moving = true;
   else if (auto && t && d > range * 0.9) {
-    h.pathT -= dt;
-    if (clearLine(G.world, h.x, h.y, t.x, t.y)) h.step = t;
+    h.pathT -= dt; h.turn = Math.max(0, (h.turn || 0) - dt);
+    if (!h.turn && clearLine(G.world, h.x, h.y, t.x, t.y)) h.step = t;
     else if (h.pathT <= 0 || !h.step) { h.pathT = 0.25; h.step = nextStep(G.world, h.x, h.y, t.x, t.y); }
     if (h.step) h.moving = move(h, h.step.x - h.x, h.step.y - h.y, pace(), dt);
+    if (!h.moving && h.step === t) { h.turn = rnd(0.6, 2); h.pathT = 0; }   // 곧장 가는 길이 모서리에 걸려 멈췄으면 잠깐 칸을 따라 돌아간다. 같은 모서리를 되풀이하지 않게 시간을 바꿔 가며
   }
   if (t && d <= range && !h.moving) {
     face(t);

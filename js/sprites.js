@@ -8,7 +8,7 @@ import { ramp } from './ramp.js';
 import { fill, tidy } from './store.js';
 import { onLost, keepDrawn } from './lost.js';
 
-// tier: 전직 차수. 처음 직업 'hero:warrior', 1차 'hero:warrior:t1', 2차 'hero:warrior:0', 3차 'hero:warrior:0:1', 4차 'hero:warrior:0:2', 5차 'hero:warrior:0:3'. 그림이 없는 차수는 바로 앞 차수의 그림을 쓴다
+// tier: 전직 차수. 처음 직업 'hero:warrior', 1차 'hero:warrior:t1', 2차 'hero:warrior:0', 3차 'hero:warrior:0:1', 4차 'hero:warrior:0:2', 5차 'hero:warrior:0:3', 6차 'hero:warrior:0:4'. 그림이 없는 차수는 바로 앞 차수의 그림을 쓴다
 export const heroKey = (cls, job, tier = 0) => 'hero:' + cls + (tier < 2 ? tier ? ':t1' : '' : ':' + job + (tier > 2 ? ':' + (tier - 2) : ''));
 // 의상(s.fit)을 입은 캐릭터의 그림 이름. 'fit:hanbok:mage:0', 2차 전직 전이라 다른 무기를 들면 뒤에 ':b'가 붙는다. 그림이 없으면 ''
 export const fitKey = (s) => { const k = s.fit ? `fit:${s.fit}:${fitJob(s)}` : ''; return !SHEETS[k] ? '' : s.tier < FORK && WEAPONS[k + ':b'] ? k + ':b' : k; };
