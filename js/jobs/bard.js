@@ -49,7 +49,7 @@ export default {
         next: [{ name: '전장의 지휘자', role: '연주 · 지휘', desc: '지휘봉을 들어 동료의 기세를 모으고, 북과 나팔로 적진을 울린다.', fx: '#ffa04a',
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '돌격 신호', lv: 80, cd: 18, mp: 32, desc: '연주: {dur}초 동안 스킬 피해 {sdmg}%, 치명타 피해 {cdmg}% 상승', fx: { type: 'buff', song: 1, dur: 20, sdmg: 0.06, cdmg: 0.1 }, up: [{ cdmg: 0.05 }, { sdmg: 0.02 }] },
+            { name: '돌격 신호', lv: 80, cd: 18, mp: 32, desc: '연주: {dur}초 동안 스킬 피해 {sdmg}%, 치명타 피해 {cdmg}% 상승', fx: { type: 'buff', song: 1, dur: 20, sdmg: 0.05, cdmg: 0.08 }, up: [{ cdmg: 0.05 }, { sdmg: 0.02 }] },
             { name: '천둥 합주', lv: 88, cd: 11, mp: 34, desc: '범위에 {mul}% 피해가 {n}번 울린다', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.9, n: 5, gap: 0.3 }, up: [{ n: 1 }, { slow: 2 }] },
             { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.8 }, up: [{ crit: 0.15 }, { r: 0.3 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
@@ -61,9 +61,9 @@ export default {
         { name: '영웅담의 악장', role: '연주 · 전설', desc: '노래한 싸움이 전설이 되고, 전설이 다시 싸움을 이끈다.', fx: '#ff8a3a',
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '선봉의 나팔', lv: 120, cd: 18, mp: 42, desc: '연주: {dur}초 동안 방어력 {def}% 상승, 스킬 재사용 시간 {cdr}% 감소', fx: { type: 'buff', song: 1, dur: 20, def: 0.12, cdr: 0.035 }, up: [{ def: 0.05 }, { cdr: 0.015 }] },
+            { name: '선봉의 나팔', lv: 120, cd: 18, mp: 42, desc: '연주: {dur}초 동안 방어력 {def}% 상승, 스킬 재사용 시간 {cdr}% 감소', fx: { type: 'buff', song: 1, dur: 20, def: 0.12, cdr: 0.03 }, up: [{ def: 0.05 }, { cdr: 0.015 }] },
             { name: '만군의 행군', lv: 128, cd: 11, mp: 46, desc: '범위에 {mul}% 피해가 {n}번 지나간다', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.82, n: 6, gap: 0.27 }, up: [{ n: 1 }, { slow: 2 }] },
-            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.5 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '넓은 범위에 {mul}% 피해', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.2 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4 }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '전설의 음색', lv: 120, mods: [['atk', 'pct', 0.03]] },

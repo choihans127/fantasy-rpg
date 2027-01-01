@@ -4,7 +4,7 @@ import { DAILY, FEAT, monStat, questText, featPrize, bothWord, modText } from '.
 import { featVal, featGot, featSum, titleOwn, titleOf } from './feats.js';
 import { dayOpen, dayVal, dayDone, allReady, dayReadyCount, claimDay, featReady, featReadyCount, claimFeat } from './quest.js';
 import { save } from './save.js';
-import { toast } from './ui.js';
+import { toast, openTab } from './ui.js';
 
 const num = (n) => Math.round(n).toLocaleString(), pc = (v) => +(v * 100).toFixed(1);
 const node = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -40,8 +40,8 @@ export function titlePane(box) {
   const L = FEAT.list.filter(F => F.title), key = JSON.stringify([G.cls, G.title, L.map(F => [titleOwn(F.id), featVal(F.id)])]); if (key === titleKey && box.firstChild) return; titleKey = key;
   const now = titleOf(G), wear = (id) => () => { wearTitle(id); save(G); }, list = node('div', 'labs');
   for (const F of [...L].sort((a, b) => titleOwn(b.id) - titleOwn(a.id))) {
-    const [name, at, mods] = F.title, own = titleOwn(F.id), on = own && G.title === F.id, n = F.at[at - 1];
-    list.append(card(name, on ? '달고 있음' : '', `<em>${say(modText(mods))}</em>`, featVal(F.id), n, `업적 ${F.name}: ${questText(F, n)}`, btn(on ? '떼기' : own ? '달기' : '못 얻음', own ? wear(on ? '' : F.id) : null), !own));
+    const [name, at, mods] = F.title, own = titleOwn(F.id), on = own && G.title === F.id, n = F.at[at - 1], met = !own && featVal(F.id) >= n;   // met: 목표는 이뤘고 업적 보상만 안 받았다
+    list.append(card(name, on ? '달고 있음' : '', `<em>${say(modText(mods))}</em>`, featVal(F.id), n, `업적 ${F.name}: ${questText(F, n)}`, btn(on ? '떼기' : own ? '달기' : met ? '업적에서<br>받기' : '못 얻음', own ? wear(on ? '' : F.id) : met ? () => openTab('Feat') : null), !own && !met));
   }
   box.replaceChildren(top(`<b>${now || '칭호 없음'}</b><small>${now ? `<em>${say(modText(L.find(F => F.id === G.title).title[2]))}</em> · ` : ''}얻은 칭호 ${L.filter(F => titleOwn(F.id)).length}/${L.length}</small>`), list,
     node('p', 'tNote', '칭호는 업적 보상으로 얻고, 모든 캐릭터가 쓸 수 있습니다. 캐릭터마다 하나를 골라 달면 머리 위에 보이고, 달고 있는 칭호의 능력만 오릅니다.'));

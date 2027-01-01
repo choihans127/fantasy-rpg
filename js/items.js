@@ -54,6 +54,7 @@ function convert(it, cls, job) {
 const setName = (it, cls, job) => { it.name = `${SETS[it.set].name} ${isAcc(it.slot) ? ACC_NAME[it.slot][0] : it.slot === 'off' ? offOf(cls, job)[0] : it.slot === 'weapon' && JOB_WEAPON[cls][job]?.name || GEAR_NAME[cls][it.slot]}`; return it; };
 // 실수로 팔리지 않게 잠근 채로 나온다. 무기는 오른손과 왼손을 한 묶음으로 준다
 export const makeSet = (set, kind, cls, job, lv) => (kind === 'weapon' ? ['weapon', 'off'] : [kind]).map(slot => setName({ ...makeItem(cls, slot, lv, SET_GRADE, lv, job), set, lock: true }, cls, job));
+export const reSet = (it, set, cls, job) => setName(Object.assign(it, { set }), cls, job);   // 다른 세트로 바꾼다. 등급, 수치, 옵션은 그대로
 // 세트 장비를 Mythic으로 올린다. 이름, 세트, 있던 옵션은 그대로 두고 기본 수치가 오르고 옵션이 하나 더 붙는다
 export function raiseSet(it, cls, job) {
   const top = makeItem(cls, it.slot, it.lv, MYTHIC, it.lv, job), more = (a = [], b = []) => { const x = b.find(o => !a.some(y => y[0] === o[0])); return x ? [...a, x] : a; };
