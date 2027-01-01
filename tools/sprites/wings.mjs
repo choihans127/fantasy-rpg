@@ -1,7 +1,7 @@
 // 등에 다는 날개: wing-모양-단계(0~4). 몸 그림과 따로 만들어 게임이 겹쳐 그린다(js/wingart.js). 줄은 앞모습과 뒷모습, 한 줄이 날갯짓 한 번(8장)이다.
 // 만들기: node tools/sprites/make.mjs $(node -p "['night','dawn','gold','flame','twin','light'].flatMap(w => [0,1,2,3,4].map(g => `wing-${w}-${g}`)).join(' ')")
 import { R, add, sub, mul, mix, norm, cross, dot, ap, ry, cone, ell, last } from './engine.mjs';
-const PI = Math.PI, N = 8, SIZE = [18, 24, 31, 38, 45], cl = v => Math.max(0, Math.min(1, v)), H6 = a => a.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+const PI = Math.PI, N = 8, SIZE = [32, 35, 38, 42, 45], cl = v => Math.max(0, Math.min(1, v)), H6 = a => a.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
 // 끝이 뾰족하고 살짝 휘는 깃 하나. 날개의 면(u 바깥, v 위, z 앞) 위에서 그린다. dec(t 뿌리0~끝1, x -1~1)
 const quill = (F, u, v, a, l, w, z, { bend = 0, jag = 0, th = .55, dec, mat = 'a', fat = .3 }) => {
   const A = F.P(u, v, z), B = F.P(u + Math.cos(a) * l, v + Math.sin(a) * l, z), Y = norm(sub(B, A)), Z = F.Z, X = norm(cross(Y, Z));
@@ -31,7 +31,7 @@ const LOOKS = {
     ramp: { a: H6(['#a87820', '#cc9830', '#e8b848', '#f8d468', '#ffe890', '#fff4c0']), b: H6(['#2088a0', '#30a8bc', '#48c8d0', '#70e0dc', '#a0f0e8', '#d0fcf4']), c: H6(['#5a4a9a', '#7864b8', '#9a84d4', '#b8a4ea', '#d4c4f8', '#ecE4ff']), glow: H6(['#ffe890', '#fff0b0', '#fff8d0', '#fffde8', '#ffffff', '#ffffff']), horn: R('#ffffff') },
     dec: (i, k) => (t, x) => { const r = Math.abs(x), g = { mat: 'glow', s: .3 }; if (r > .8 || t > .95) return g; if (r < .07 && t < .9) return g; const q = Math.hypot((t - .6) * 2.6, (r - .42) * .9), a = Math.atan2(r - .42, (t - .6) * 2.9); if (t > .36 && t < .84 && Math.abs(((q * 7 - a / PI / 2) % 1 + 1) % 1 - .5) < .17 && q < .42) return g; if (t < .34 && Math.abs(Math.sin(t * 46)) < .32) return g; if (t > .84 && Math.abs(Math.sin(r * 9)) < .25) return g; return { mat: k === 3 ? 'b' : (i + (t > .55)) % 2 ? 'b' : 'a', s: .1 + t * .2 }; } },
 };
-const model = (id, g) => o => { const S = LOOKS[id], L = SIZE[g], n = Math.round(S.n * [.5, .66, .78, .9, 1][g]), ww = .5 + L / 88;
+const model = (id, g) => o => { const S = LOOKS[id], L = SIZE[g], n = Math.round(S.n * [.67, .75, .82, .9, 1][g]), ww = .5 + L / 88;
   const Y = ry(o.back ? PI - .24 : .24), at = v => ap(Y, add([0, 13, 0], v)), big = Math.sin(o.ph), lag = Math.sin(o.ph - .9), lag2 = Math.sin(o.ph - 1.6);
   for (const s of [-1, 1]) {
     const fr = (e, fold, z0, y0 = 7.5) => { const U = [s * Math.cos(fold), 0, -Math.sin(fold)], n0 = [s * Math.sin(fold), 0, Math.cos(fold)]; return { e, Z: ap(Y, n0), P: (u, v, z = 0) => at(add(add([s * 2, y0, z0], mul(U, u * Math.cos(e) - v * Math.sin(e))), add([0, u * Math.sin(e) + v * Math.cos(e), 0], mul(n0, z)))) }; };
