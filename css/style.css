@@ -7,7 +7,7 @@
 }
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:#000;color:var(--text);font-family:var(--font);font-weight:500;font-size:13px;display:flex;justify-content:center;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:var(--text);font-family:var(--font);font-weight:400;font-synthesis:none;font-size:13px;display:flex;justify-content:center;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}

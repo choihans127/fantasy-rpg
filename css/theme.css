@@ -1,7 +1,7 @@
 /* 색, 글꼴, 창 배치. style.css 다음에 불러와 덮어쓴다. 나무와 양피지의 도트 모양은 css/wood.css에 있다. 가로 화면 전용. */
 :root{
   /* 글꼴은 여기와 index.html의 글꼴 파일 줄만 바꾸면 모두 바뀐다 */
-  --font:"Hahmlet","Malgun Gothic",serif; --serif:var(--font);
+  --font:"Jua","Malgun Gothic",sans-serif; --serif:var(--font);
   /* 기본은 양피지 위의 색. 나무판 위(전투 화면, 알림, 시작 화면)의 색은 css/wood.css에서 바꾼다 */
   --ink:#e2cb98; --panel:#e2cb98; --line:#a98a55; --text:#3a2314; --dim:#735637; --gold:#8a2a1c; --hp:#c0402f; --mp:#3f6fb5; --xp:#6fae45;
   --bronze:#a98a55; --rule:#b79a6288; --on:#fff4d8; --good:#37661f; --bad:#a8321f; --hot:#a34e10; --myth:#b81f4c;
