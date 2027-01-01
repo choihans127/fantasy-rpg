@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
-import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
-import { overCrit, brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
+import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, canResetAttr, resetAttr, spentPts, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
+import { overCrit, brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
 import { iconUrl } from './icons.js';
@@ -356,6 +356,7 @@ function menu() {
 let draft = {};   // 아직 적용하지 않은 포인트
 const used = () => Object.values(draft).reduce((a, b) => a + b, 0);
 function addPt(k, n) { const v = (draft[k] || 0) + n; if (v < 0 || (n > 0 && used() >= G.pts)) return false; draft[k] = v; charPane(); return true; }
+const recText = () => Object.entries(recOf(G.cls, G.job, G.tier)).map(([k, n]) => `${ATTRS.find(a => a[0] === k)[2]} ${n}`).join(' · ');   // 추천대로 나누기의 비율
 function initPoints() {
   for (const [k, en, ko, what] of ATTRS) {
     const d = el('div', '', `<span><b>${en}</b> ${ko}</span><small>${what}</small>`), mk = (t, n, name) => {
@@ -368,6 +369,7 @@ function initPoints() {
     d.append(mk('−', -1, '내리기'), el('em', ''), mk('+', 1, '올리기')); d.dataset.k = k; $('ups').append(d);
   }
   $('rec').onclick = () => { draft = recommend(G.pts); charPane(); };
+  $('ptRe').onclick = () => ask('능력치를 초기화할까요?', `능력치에 찍은 ${spentPts()}포인트를 모두 돌려받아 다시 찍습니다.\n${jobInfo().name} 추천은 ${recText()}입니다.\n캐릭터마다 한 번만 쓸 수 있고, 되돌릴 수 없습니다.`, '초기화', () => { draft = {}; if (resetAttr()) menu(); });
   $('ptNo').onclick = () => { draft = {}; charPane(); };
   $('ptOk').onclick = () => { const d = draft; draft = {}; for (const k in d) allocate(k, d[k]); charPane(); };
 }
@@ -385,11 +387,11 @@ function charPane() {
   const row = ([name, get, f, when]) => {
     const v = get(cur); if (when && !v && !when()) return '';
     const d = n ? get(to) - get(now) : 0, t = d && f(Math.abs(d)).replace(/초당 |초/g, '');
-    return `<div${v ? '' : ' class="zero"'}><span>${say(name)}</span><b>${f(v)}${parseFloat(t) ? `<i>${d > 0 ? '+' : '−'}${t}</i>` : ''}</b></div>`;
+    return `<div${v ? '' : ' class="zero"'}><span>${say(name)}</span><b>${parseFloat(t) ? f(v).replace('초당 ', '') : f(v)}${parseFloat(t) ? `<i>${d > 0 ? '+' : '−'}${t}</i>` : ''}</b></div>`;
   };
   const made = el('div', ''); made.innerHTML = `<div class="mtRow"><span>${jobInfo().name} Lv.${G.lv}</span><span>전투력</span><b>${mightText(pow)}${plus ? `<i>${plus > 0 ? '+' : '−'}${mightText(Math.abs(plus))}</i>` : ''}</b></div>`
     + STATS.map(([t, l]) => `<section><h4>${t}</h4>${l.map(row).join('')}</section>`).join('') + `<div><span>골드</span><b>${num(G.gold)} G</b></div><div><span>최고 기록</span><b>${stageLabel(G.best)}</b></div>`; morph($('stats'), [...made.childNodes]);
-  $('ptsLabel').textContent = `능력치 · 남은 포인트 ${G.pts - n}`; $('rec').hidden = n > 0; $('rec').disabled = !G.pts; $('ptNo').hidden = $('ptOk').hidden = !n;
+  $('ptsLabel').textContent = `능력치 · 남은 포인트 ${G.pts - n}`; $('rec').hidden = n > 0; $('rec').disabled = !G.pts; $('ptRe').hidden = n > 0 || !canResetAttr(); $('ptRe').disabled = spentPts() < 1; if (!$('ptRe').hidden) $('ptsLabel').textContent = `남은 포인트 ${G.pts}`; $('rec').textContent = $('ptRe').hidden ? '추천대로 나누기' : '추천대로'; $('ptNo').hidden = $('ptOk').hidden = !n;
   for (const d of $('ups').children) {
     const k = d.dataset.k, v = draft[k] || 0, [minus, plus] = d.querySelectorAll('button');
     d.querySelector('small').textContent = say(attrText(G.cls, k)); d.querySelector('em').textContent = c.attr[k] + G.attr[k] + v; d.classList.toggle('chg', v > 0); minus.disabled = !v; plus.disabled = n >= G.pts;

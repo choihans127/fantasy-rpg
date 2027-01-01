@@ -1,4 +1,4 @@
-import { G, newResets, weakHere, start, update, offlineReward, stopBack, unstick } from './game.js';
+import { G, newResets, newAttrReset, weakHere, start, update, offlineReward, stopBack, unstick } from './game.js';
 import { run, onFault } from './guard.js';
 import { initRender, resize, render } from './render.js';
 import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, AWAY, RUNE, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
@@ -54,12 +54,14 @@ function begin({ gift, runeNew, setNew, spiritNew, ...data }, away) {
   if (setNew) setTimeout(() => toast('세트 장비가 역할마다 나뉘었습니다\n이미 모은 것은 그대로이고, 장비 창에서 하나마다 한 번 다른 세트로 바꿀 수 있습니다', 6), wait + (runeNew ? 6100 : 0));
   if (spiritNew) setTimeout(() => toast('흑마법사가 정령술사로 바뀌었습니다\n레벨과 장비는 그대로이고 스킬포인트를 모두 돌려받았습니다. 메뉴의 스킬 탭에서 다시 찍을 수 있습니다', 7), wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0));
   runeToast(wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0) + (spiritNew ? 7100 : 0));
+  setTimeout(attrToast, wait);
   resetDungeon(); resetRift(); resetAuto(); initTrial(); resetQuest();
   initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { keep(); return saveFile(); }, onImport: importFile });
   running = true; wall = Date.now(); gone = 0; keep(); if (!looping) { looping = true; nextFrame(loop); }
 }
 const tell = (msg) => document.getElementById('toast').hidden && (toast(msg, msg.includes('\n') ? 3.4 : 1.8), true);   // 다른 알림이 떠 있으면 기다린다
 const resetToast = (n) => toast(`스킬 초기화권 ${n}장을 받았습니다\n메뉴의 스킬 탭에서 쓸 수 있습니다`, 4);
+const attrToast = () => { if (newAttrReset()) { toast('능력치를 한 번 초기화할 수 있습니다\n갈래마다 추천 능력치가 다릅니다. 메뉴의 성장 탭에서 다시 찍을 수 있습니다', 5); save(G); } };
 // 새로 열린 각인석 칸. 같은 레벨에 뜨는 다른 알림(전직, 탑)이 있으면 그 뒤에 알린다
 function runeToast(ms, all = G.events) {
   const n = G.party ? 0 : newRuneSlots(G); if (!n) return; save(G);
@@ -75,7 +77,7 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple(), haul: newHaul() });
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0, attr: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple(), haul: newHaul() });
 // 어디서 오류가 나도 다음 프레임은 꼭 부탁한다. 한 번이라도 빠지면 게임이 그대로 멈춘다
 function loop(t) { try { step(t); } finally { nextFrame(loop); } }
 function step(t) {
@@ -91,7 +93,7 @@ function step(t) {
     const all = G.events.splice(0);   // 먼저 비운다. 하나가 실패해도 같은 알림을 되풀이하지 않는다
     run('그림 받기', () => { if (all.some(e => e.type === 'stage')) art(G.stage, G.run); });
     for (const e of all) run('알림 ' + e.type, () => told(e, all));
-    run('알림', () => { const n = newResets(); if (n) resetToast(n); runeToast(200, all); hud(); });
+    run('알림', () => { const n = newResets(); if (n) resetToast(n); attrToast(); runeToast(200, all); hud(); });
   }
   saveT += dt; if (saveT > 5) { saveT = 0; run('저장', keep); }
   fpsDone();

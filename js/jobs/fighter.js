@@ -34,7 +34,7 @@ export default {
       ] },
     jobs: [
       { name: '권사', role: '연타 · 일격', desc: '숨 쉼 없는 주먹으로 연타를 쌓고, 산을 울리는 한 방으로 터뜨린다.', pal: { h: '#8a2a2a', c: '#c03a34', d: '#6a1c20' }, fx: '#ff7a4a',
-        grow: { hp: 1.04, mp: 1.5 },
+        rec: { dex: 2, con: 2, str: 1 }, grow: { hp: 1.04, mp: 1.5 },
         bonus: [['atk', 'pct', 0.03], ['hp', 'pct', 0.1]],
         skills: [
           { name: '쉼 없는 주먹', lv: 50, cd: 7, mp: 18, desc: '주먹을 쉬지 않고 내질러 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 0.54, n: 6 }, up: [{ n: 1 }, { crit: 0.15 }] },
@@ -71,7 +71,7 @@ export default {
             { name: '끝없는 연타', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '기공사', role: '원거리 · 회복', desc: '몸 안의 기를 손끝으로 내보내 멀리서 싸우고, 기를 돌려 스스로 상처를 아문다.', shot: '기탄', pal: { h: '#e8f0f0', c: '#2f8a84', d: '#1c5450' }, fx: '#6ae8d0',
-        grow: { hp: 0.94, mp: 1.8 },
+        rec: { dex: 3, str: 1, con: 1 }, grow: { hp: 0.94, mp: 1.8 },
         bonus: [['range', 'flat', 2.5], ['heal', 'pct', 0.1], ['atk', 'pct', 0.05]],
         skills: [
           { name: '숨결 장풍', lv: 50, cd: 4, mp: 14, desc: '손바닥에서 기운을 내뿜어 {mul}% 피해, 준 피해의 {ls}%만큼 체력 회복', pose: 'point', fx: { type: 'proj', mul: 2.7, ls: 0.08 }, up: [{ vuln: 0.1, vulnT: 4 }, { slow: 1.5 }] },
