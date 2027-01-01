@@ -865,6 +865,9 @@ export const withDivine = (w, lv, p) => lv >= DIVINE_LV ? [...w, p] : w;
 export const GROWTH = { at: [50, 120, 240, 350], v: [1, 1.1, 1.6, 1.9], slow: 0.5 };
 export const growAt = (lv, stat) => { const { at, v, slow } = GROWTH, i = lv < at[1] ? 0 : lv < at[2] ? 1 : 2, k = Math.min(1, Math.max(0, (lv - at[i]) / (at[i + 1] - at[i]))), n = v[i] + (v[i + 1] - v[i]) * k; return stat === 'cdr' || stat === 'aspd' ? 1 + (n - 1) * slow : n; };
 export const STAT_CAP = { cdr: 0.6, aspd: -0.65 };   // 재사용 시간 감소의 끝, 공격 간격이 줄어드는 비율의 끝
+// 장비 합성(제작 탭): 같은 등급 n개로 한 등급 위의 장비 하나. top: 만들 수 있는 가장 높은 등급(Legendary). Mythic부터는 보스와 레이드에서만 얻는다
+// gold[재료 등급]: 드는 골드(만들어질 레벨의 몬스터 몇 마리 몫인지). 지역 보스의 드롭을 모두 합성하면 Legendary가 두 배쯤 된다
+export const FUSE = { n: 5, top: 4, gold: [20, 60, 200, 600] };
 // 장비 기본 수치(Normal 기준). k: 직업별 배율. 상점 장비와 비슷한 선에 맞춘다.
 export const GEAR = {
   weapon: { base: (lv) => ({ atk: 3 + 1.4 * lv }), k: { warrior: 1, thief: 0.93, mage: 1.15, cleric: 0.9 } },
