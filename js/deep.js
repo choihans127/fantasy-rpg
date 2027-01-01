@@ -1,9 +1,10 @@
 // 원정 던전: 캐릭터 몇 명이 길을 따라가며 문지기, 중간 보스, 마지막 보스를 잡는다. 자료와 수치는 data.js의 DEEPS, 맵은 world.js의 carve, 전투 공간은 game.js의 enterRun
 // 문지기를 잡으면 갈림길이 열린다. 중간 보스는 건너뛸 수 있고, 잡은 수가 보상을 정한다(won)
 import { G, MOVES, place, wake, live, raiseUp, strike, clearRun, call, show, enterRun, leaveRun, emit, backRun, stopBack } from './game.js';
-import { DEEPS, DEEP, deepPay, giveMats } from './data.js';
+import { DEEPS, DEEP, WING, deepPay, giveMats } from './data.js';
 import { rollLoot, deepLoot } from './items.js';
 import { today } from './dungeon.js';
+import { giveWing, gainFeather } from './wing.js';
 import { setGate, blocked, nextStep, clearLine } from './world.js';
 import { crew, powerOf, nameOf, give } from './raid.js';
 import { slotNow, load, put, save, loadDeep, saveDeep } from './save.js';
@@ -132,13 +133,13 @@ export function startDeep(D = DEEPS[0], lv = deepLv(D), o = { all: !deep.skip })
   const list = ids.map(i => i === slotNow() ? G : load(i)), S = deepSpec(D, lv, o), sides = () => Object.keys(S.beat).filter(k => k !== D.bosses[0].at && k !== D.bosses.at(-1).at).length;
   return enterRun(Object.assign(S, { party: { list, home: 0 }, clear: (R) => won(D, lv, ids, sides(), Math.round(D.limit - R.left)), fail: (why) => emit('deepEnd', { why, D }) }));
 }
-// 막보를 잡았다. 함께 간 캐릭터마다 똑같이 받고, 장비는 저마다 자기 직업 것 하나
+// 막보를 잡았다. 함께 간 캐릭터마다 똑같이 받고, 장비는 저마다 자기 직업 것 하나. 날개는 막보가, 깃털은 잡은 중간 보스마다(wing.js)
 function won(D, lv, ids, n, t) {
   const all = D.bosses.length - 2, k = n / all, P = deepPay(lv, k), rows = [];
   for (const i of ids) {
-    const s = i === slotNow() ? G : load(i); if (!s) continue; const item = rollLoot(s.cls, deepLoot(lv, s.lv, k), s.job); rows.push({ who: nameOf(s), item });
+    const s = i === slotNow() ? G : load(i); if (!s) continue; const item = rollLoot(s.cls, deepLoot(lv, s.lv, k), s.job), W = giveWing(s, D.wing); rows.push({ who: nameOf(s), item, wing: W.wing, feather: W.feather + (n && gainFeather(n * WING.mid, s).feather) });
     if (s === G) { giveMats(G, P.mats); give(i, { gold: P.gold, items: [item] }); } else { giveMats(s, P.mats); put(i, s); give(i, { gold: P.gold, items: [item] }); }
   }
   const B = deep.best[D.id]; if (!B || lv > B.lv || (lv === B.lv && (n > B.n || (n === B.n && t < B.t)))) deep.best[D.id] = { lv, n, t };
-  deep.n = deep.day === today() ? deep.n + 1 : 1; deep.day = today(); deep.last = { id: D.id, lv, n, all, t, gold: P.gold, mats: P.mats, rows }; saveDeep(deep); emit('deepWin', { D, n, all });
+  deep.n = deep.day === today() ? deep.n + 1 : 1; deep.day = today(); deep.last = { id: D.id, lv, n, all, t, gold: P.gold, mats: P.mats, rows }; saveDeep(deep); emit('deepWin', { D, n, all, rows });
 }

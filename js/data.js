@@ -1438,7 +1438,7 @@ export const DEEP = {
 export const deepPay = (lv, k) => ({ gold: Math.round(monStat(lv).gold * DEEP.gold * DEEP.share(k)), mats: { stone: Math.round(DEEP.stone(lv) * DEEP.share(k)), g: Math.min(ELEM.grades, 1 + Math.floor((lv - 50) / 20)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, Math.round(DEEP.gem * DEEP.share(k))])) }, gear: DEEP.gear[Math.round(k * (DEEP.gear.length - 1))] });
 const PILLARS = [[2.7, 2.7], [-2.7, 2.7], [2.7, -2.7], [-2.7, -2.7]];
 export const DEEPS = [
-  { id: 'well', name: '바닥 없는 우물', need: 2, limit: 600, lives: 2, seed: 1101,
+  { id: 'well', name: '바닥 없는 우물', wing: 'night', need: 2, limit: 600, lives: 2, seed: 1101,
     region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12'), name: '바닥 없는 우물', disc: 0, dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
       rooms: [{ id: 'start', x: 6, y: 46, r: 3.2 }, { id: 'gate', x: 16, y: 36, r: 5.8, rim: 1, posts: PILLARS }, { id: 'hub', x: 26, y: 26, r: 3.6 }, { id: 'nest', x: 13, y: 13, r: 5.8, rim: 1 }, { id: 'lamp', x: 39, y: 39, r: 5.8, rim: 1 }, { id: 'deep', x: 41, y: 11, r: 7.2, rim: 1 }],
       links: [['start', 'gate', 1.3, 'gate'], ['hub', 'gate', 1.3, 'out'], ['hub', 'nest', 1.2, 'nest'], ['hub', 'lamp', 1.2, 'lamp'], ['hub', 'deep', 1.6, 'deep']] } },
