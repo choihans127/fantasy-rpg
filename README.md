@@ -134,6 +134,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/quest.js`, `js/questui.js` | 일일 임무와 업적의 규칙, 임무 탭의 화면(일일 임무, 업적, 칭호) |
 | `js/fit.js`, `js/fitui.js` | 의상의 저장과 얻는 규칙, 의상 창 |
 | `js/plate.js` | 머리 위에 뜨는 칭호의 그림 |
+| `js/bossmark.js` | 두목과 보스의 빛나는 테두리, 기운, 머리 위 문장 |
 | `js/feats.js` | 업적과 칭호의 저장(캐릭터와 따로)과 효과 |
 | `js/ask.js` | 되돌릴 수 없는 일을 하기 전에 묻는 창 |
 | `js/save.js` | 저장(버전 번호 포함)과 캐릭터 칸. 첫 칸은 `fantasy-rpg-save`, 나머지는 뒤에 `-2`부터 `-10`까지 붙는다 |
