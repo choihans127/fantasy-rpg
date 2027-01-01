@@ -45,7 +45,7 @@
 .who .bar{width:134px;height:15px;border:2px solid var(--dark);background:#2b1a10;transform:none} .who .bar span{transform:none;line-height:13.5px;text-shadow:1px 1px var(--dark)} .bar i{box-shadow:none}
 /* 페어리의 얼굴과 큰 기술 게이지(js/palbox.js). 페어리가 없으면 막대가 그 자리까지 늘어난다 */
 .vit{display:flex;align-items:center;gap:7px} .vit>div{flex:1;min-width:137px} .vit .bar{width:auto}
-.pal{position:relative;flex:none;width:34px;height:34px;margin:0 1px -1px 2px;background:#2b1a10;box-shadow:0 0 0 2px var(--dark)} .pal[hidden]{display:none} .pal canvas{position:absolute;inset:0;width:34px;height:34px;image-rendering:pixelated} #app #palFace{inset:4px;width:26px;height:26px}
+.pal{position:relative;flex:none;width:34px;height:34px;margin:0 1px -1px 2px;background:#2b1a10;box-shadow:0 0 0 2px var(--dark)} .pal[hidden]{display:none} .pal canvas{position:absolute;inset:0;width:34px;height:34px;image-rendering:pixelated} #app #palFace{inset:4.2px;width:25.6px;height:25.6px}
 .pal.full #palRing{animation:palFull .8s steps(2) infinite} .pal.cast{animation:palCast .5s steps(5)} @keyframes palFull{50%{filter:brightness(1.7)}} @keyframes palCast{from{filter:brightness(2.6)}}
 #hp{background:linear-gradient(#f0876a 2px,#c0402f 2px 8px,#8a2a20 8px)} #mp{background:linear-gradient(#8ab8f0 2px,#3f6fb5 2px 8px,#2c4f88 8px)} #bosshp{background:linear-gradient(#ffd970 2px,#e0a83a 2px)}
 /* 위쪽 이름판: 두목의 이름과 체력, 던전과 레이드의 남은 시간과 나가기가 모두 이 한 판에 있다 */

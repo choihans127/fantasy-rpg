@@ -40,15 +40,17 @@ const fairy = (el, g) => (o) => {
   // 팔. 공격할 때 앞으로 내민다
   for (const s of SIDE) { const S = at([s * 2.6, 13.6, .2]), H = hit && arm(s) ? at([s * (both ? 2 : 3), 13.4 + (both && hit < 0 ? 5 : hit * 1.6), 3 + hit * 3.4]) : at([s * 5.2, 10.6 - bob * .4, 1.4]); cone(S, H, 1.15, .95, 'skin'); ell(H, [1.25, 1.25, 1.25], Y, 'skin'); if (hit > 0 && arm(s) && !(both && s < 0)) { const r = both ? 3.4 : o.k === 2 ? 2.7 : 2.2; ell(add(H, ap(Y, [both ? -2 : 0, .6, r + .2])), [r, r, r], Y, 'mark'); } }
   // 머리
-  const T = mm(Y, rx(hit * .1)), hd = at([0, 20, .6]), h = v => add(hd, ap(T, v));
+  const T = mm(Y, rx(hit * .1 - (o.bust ? .14 : 0))), hd = at([0, 20, .6]), h = v => add(hd, ap(T, v));
   ell(hd, [6, 5.7, 5.6], T, 'skin'); for (const s of SIDE) cone(h([s * 5.4, -.4, -.4]), h([s * 8.6, 1.6, -1.8]), 1.3, .3, 'skin');
   ell(h([0, 1.7, -1.5]), [6.6, 5.7, 5.7], T, 'hair', q => ({ s: Math.sin(q[0] * 1.9) * .07 })); if (!o.back) for (const [x, l] of [[-4, .2], [-1.4, 1.3], [1.4, 1.2], [4, .2]]) cone(h([x * .8, 4.6, 3.4]), h([x, 4.4 - l, 5]), 1.7, .6, 'hair');
   HAIR[el](h, o.ph);
-  if (!o.back) cone(h([-.7, -3.7, 4.6]), h([.3, -3.7, 4.6]), .4, .4, 'ruby', dk(-.2));
-  if (!o.back) for (const s of SIDE) { ell(h([s * 2.7 - .3, -.6, 5.2]), [1.25, 1.8, .9], T, 'dark', dk(-.6)); ell(h([s * 2.7 - .8, .2, 6]), [.6, .7, .4], T, 'white', dk(.5)); }
+  if (!o.back && !o.bust) cone(h([-.7, -3.7, 4.6]), h([.3, -3.7, 4.6]), .4, .4, 'ruby', dk(-.2));
+  // 얼굴 그림(faces.mjs)에서는 눈과 입을 따로 찍고 앞머리를 더 촘촘히 내린다
+  if (o.bust) for (const [x, y, l, r] of [[-4.6, 3.4, 3.4, 1.5], [-2.5, 4, 2.9, 1.5], [-.4, 4.2, 2.3, 1.4], [1.7, 4.2, 2.7, 1.5], [3.7, 3.6, 3.2, 1.4], [5.3, 2.4, 4, 1.2], [-5.8, 2, 4.4, 1.3]]) { const z = v => Math.sqrt(Math.max(.5, 33 - v * v * .86)); cone(h([x * .75, y, z(x) - .9]), h([x * 1.04, y - l, z(x) + .1]), r, .25, 'hair'); }
+  if (!o.back && !o.bust) for (const s of SIDE) { ell(h([s * 2.7 - .3, -.6, 5.2]), [1.25, 1.8, .9], T, 'dark', dk(-.6)); ell(h([s * 2.7 - .8, .2, 6]), [.6, .7, .4], T, 'white', dk(.5)); }
   // 등급 장식: Elite 머리띠, Legendary 왕관, Mythic 후광. 둘레를 도는 결정은 Legendary부터
   const ring = (r, y, n, w, mat, z = 0) => { for (let i = 0; i < n; i++) { const p = k => h([Math.sin(k / n * PI * 2) * r, y, Math.cos(k / n * PI * 2) * r + z]); cone(p(i), p(i + 1), w, w, mat); } };
-  if (g >= 3) ring(5.7, 3.7, 12, .65, 'gold', -.6);
+  if (g >= 3) ring(o.bust ? 6.3 : 5.7, 3.7, 12, .65, 'gold', -.6);
   if (g >= 4) for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2, p = (r, y) => h([Math.sin(a) * r, y, Math.cos(a) * r - .6]); cone(p(5.7, 4), p(6.4, i % 2 ? 6.4 : 8.2), .9, .25, 'gold'); if (!(i % 2)) ell(p(6, 4.4), [.9, .9, .9], T, 'ruby'); }
   if (g === 5) ring(6.6, 11.4, 16, .7, 'glow', -1);
   if (g >= 4) for (let i = 0, n = g === 5 ? 5 : 3; i < n; i++) { const a = i / n * PI * 2 + o.ph / n, p = at([Math.sin(a) * 13, 9 + Math.sin(a * 2 + o.ph) * 1.6, Math.cos(a) * 11]); cone(p, add(p, [0, 2.6, 0]), 1.5, .2, 'mark'); cone(p, add(p, [0, -2.2, 0]), 1.5, .2, 'mark', dk(-.12)); }
