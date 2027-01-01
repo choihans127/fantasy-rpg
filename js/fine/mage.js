@@ -2,6 +2,7 @@
 import bulk from './bulk.js';
 import spirits from './spirits.js';
 import spirits2 from './spirits2.js';
+import elem from './elem.js';
 import { reel, warm, films } from './reel.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, hypot, round, floor, min, max, TAU, INK, rnd, al, ease, dot, disc, hoop, line, star, cl, seg, LAVA, SMOKE, HOLY, STONE, DIRT, STAR, MOON, LILAC, SOOT, CRUST, BLAST, FROST, BOLTS, SOUL, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, glyph, circle, gather, ring, wave, pool, whirl, frost, flake, beam, fire, fog, pow, crystal, grove, around, thunder, dome, sun, night, WATER, WINDS, LIFE, JADE, rise, plus, petal, flower, drift, drops, crown, ghost } = K;
@@ -28,6 +29,7 @@ export default (B, K) => {
   // 정령 넷의 큰 입체 그림은 spirits.js에 있고 미리 그려 둔 것을 옮긴다. 떨어지는 동안(drop)의 시간은 음수다
   const tall = spirits(B, K, bulk(B, K)), film = (id, part) => { const rolls = [0, 1, 2].map(f => reel('spirits/' + id + f, B, tall[id + f].parts)); return { warm: (rx, of, form) => warm('spirits/' + id + form, rx, of), last: 1, once: 1, mid: e => { if (!e.n) rolls[e.form](e, part, e.drop ? e.a - e.d : e.a); } }; };   // e.form: 정령이 자란 단계
   const roll = films('spirits2', B, spirits2(B, K, bulk(B, K)));   // 단계가 없는 스킬의 입체 그림
+  const el = films('elem', B, elem(B, K, bulk(B, K)));   // 원소술사의 입체 그림
   const look = {
     // 특성: 네 원소가 한 점으로 모였다가 한꺼번에 터진다
     '원소 융합': { d: 1.05, dn: e => { const t = e.a, gone = seg(t, 0.55, 1.05); flare(e, t / 0.26, STAR); circle({ ...e, a: t * 3 }, e.rx * 0.8, LILAC, seg(t, 0, 0.12) * 1.4, 4, 1.8, gone); [LAVA, FROST, BOLTS, SOUL].forEach((c, i) => ring(e, e.rx * (1.2 - i * 0.12), (t - i * 0.06) / 0.4, c, 2)); },
@@ -71,18 +73,16 @@ export default (B, K) => {
     '태초의 불': { d: 1.9,
       dn: e => { const t = e.a, gone = seg(t, 1.3, 1.9); scorch(e, e.rx * 1.12, 0.7, SOOT, gone); flare(e, t / 0.24, LAVA, e.rx * 1.2); al(1 - gone); rift(e, 11, e.rx * 1.05, seg(t, 0, 0.14), 1.2 - t / 1.4, LAVA, 3); al(1); circle({ ...e, a: t * 1.4 }, e.rx * 0.9, LAVA, seg(t, 0, 0.2), 8, 1, seg(t, 0.5, 1.2)); ring(e, e.rx * 1.25, t / 0.32, LAVA, 2.5); ring(e, e.rx * 1.25, (t - 0.16) / 0.4, HOLY, 1.5); },
       up: e => { const t = e.a, k = seg(t, 0, 0.14); if (t < 0.5) sun(e, 'sun', e.x, e.y - 14, 11 + 9 * ease(k), LAVA, 1 - seg(t, 0.16, 0.5)); fire(e, 'ball', e.x, e.y - 12, 36, (t - 0.08) / 0.62); beam(e, 'beam', e.x, e.y, 9, 130, LAVA, 0.9 * seg(t, 0.02, 0.08) * (1 - seg(t, 0.15, 0.42))); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2, q = seg(t, 0.05, 0.55); if (q > 0 && q < 1) blaze(e, e.x + cos(a) * e.rx * (0.35 + 0.65 * ease(q)), e.y + sin(a) * e.rx * (0.18 + 0.32 * ease(q)), 7.5, 34, i % 2 ? HOLY : LAVA, 1.1 * (1 - q * q), t, i); } dust(e, e.rx * 1.2, 9, t / 0.6, SMOKE); rubble(e, 16, STONE, 160, 140, t, 1.1, 2, LAVA); sparks(e, 26, LAVA, 270, t, 0.45, { up: 100 }); embers(e, 28, LAVA, e.rx * 0.9, 60, t - 0.15, 1.7); } },
-    만년설: { d: 1, fall: 0.35, cast: 0.4,
+    만년설: { d: 2.05, fall: 0.35, cast: 0.4, back: 0.6, ...el('peaks'),
       ready: e => { gather(e, FROST, 14); flake(e.x, e.y - 30, 8 * e.k, FROST, e.a * 2); },
       mark: e => { circle(e, e.rx, FROST, e.k * 1.5, 12, 0.8); whirl(e, 'w', e.rx * 1.05, FROST, 4, -1.2, ease(e.k) * 0.9, 2.6); },
-      drop: e => { snow(e, 26, e.a, 1, 60); al(e.k * 0.8); flake(e.x, e.y - 58, 17 * ease(e.k), FROST, e.a); al(1); },
-      dn: e => { const t = e.a; whirl(e, 'w', e.rx * 1.08, FROST, 4, -1.2, 1 - seg(t, 0.5, 1), 2.6); ring(e, e.rx * 1.12, t / 0.3, FROST, 1.5); },   // 눈보라가 돈다
-      up: e => { const t = e.a, k = (t < 0.07 ? t / 0.07 * 1.1 : 1.1 - min(0.1, t - 0.07)) * (1 - seg(t, 0.28, 0.48) ** 2); for (const [u, v, h, w, i] of [[-15, -5, 30, 7, 1], [14, -4, 34, 7.5, 2], [-1, 1, 48, 10, 3]]) { const x = e.x + u * e.s, y = e.y + v; crystal(x, y, h * k, w, 0, FROST, i * 2.7 + floor(e.n / 2)); if (k > 0.5) for (let j = 0; j < 14; j++) { const W = w * (j / 14) * 0.62 + 0.5; bar(x - W - sin(j * 2.1 + i) * 0.8, y - h * k + j / 2 + 2, W * 2, 0.5, j % 4 ? '#ffffff' : FROST[5]); } } snow({ ...e, q: e.q + e.n }, 30, t, 0.9, 58); splinters({ ...e, q: e.q + e.n }, 9, 150, 100, t, 0.65); fog({ ...e, q: e.q + e.n }, 'mist', e.x, e.y + 1, e.rx, e.rx * 0.28, ICY, 0.6 * (1 - seg(t, 0.05, 0.5))); } },   // 눈 덮인 봉우리
-    '별무리 낙하': { d: 2.1, fall: 0.35, cast: 0.45,
+      dn: e => { if (e.a > 1 || e.n % 2) return; const t = e.a; whirl(e, 'w', e.rx * 1.08, FROST, 4, -1.2, 1 - seg(t, 0.5, 1), 2.6); ring(e, e.rx * 1.12, t / 0.3, FROST, 1.5); },   // 눈보라가 돈다
+      up: e => { const t = e.a; if (t > 0.3) return; pow(e.x, e.y - 6, e.n ? 20 : 34, t / 0.2, FROST, e.q + e.n, 12, 0.6); }},   // 눈 덮인 봉우리
+    '별무리 낙하': { d: 2.1, fall: 0.35, cast: 0.45, back: 0.6, ...el('starfall'),
       ready: e => { gather(e, STAR, 14); circle(e, 17, STAR, e.k * 2, 5, 3, seg(e.k, 0.6, 1)); },
       mark: e => { night(e, e.rx * 1.05 * ease(e.k), 0); circle(e, e.rx, STAR, e.k * 1.4, 8, 1.2); },
-      drop: e => { const k = e.k; for (let i = 0; i < 7; i++) { const [x, y] = starAt(e, i), q = cl(k * 1.25 - i * 0.05), z = (1 - q) * 130; if (q > 0) comet(x, y, z, i ? 3.6 : 8, i, e.a); } },
       dn: e => { const t = e.a, gone = seg(t, 1.45, 2.1); night(e, e.rx * 1.06, gone); circle({ ...e, a: t + 0.35 }, e.rx, STAR, 1, 8, 1.2, gone); flare(e, t / 0.24, HOLY); al(1 - gone); rift(e, 9, e.rx * 0.9, seg(t, 0.02, 0.16), 1.15 - t / 1.5, HOLY, 2.2); al(1); ring(e, e.rx * 1.2, t / 0.36, HOLY, 2.5); ring(e, e.rx * 1.2, (t - 0.18) / 0.42, MOON, 1.5); },
-      up: e => { const t = e.a; for (let i = 1; i < 12; i++) { const [x, y] = starAt(e, i), d = (i - 7) * 0.05, k = seg(t, d - 0.16, d); if (i > 6 && k > 0 && k < 1) comet(x, y, (1 - k) * 130, 3.6, i, t); const q = i > 6 ? seg(t, d, d + 0.3) : seg(t, i * 0.012, 0.3 + i * 0.012); if (q > 0 && q < 1) { pow(x, y - 3, 15, q, HOLY, e.q + i, 8, 0.7); sparks({ ...e, x, y, q: e.q + i }, 6, STAR, 110, q * 0.3, 0.3, { up: 60 }); } } beam(e, 'beam', e.x, e.y, 12, 150, HOLY, seg(t, 0, 0.03) * (1 - seg(t, 0.14, 0.42))); pow(e.x, e.y - 6, 42, t / 0.26, HOLY, e.q, 16, 0.75); if (t < 0.14) { star(e.x, e.y - 8, 46 * (1 - t / 0.14), '#fff'); } rubble(e, 14, STONE, 150, 130, t, 1, 1.9, HOLY); for (let i = 0; i < 9; i++) { const k = seg(t, 0.05, 1 + i * 0.08); if (k > 0 && k < 1) { const a = i / 9 * TAU + t * 1.6, r = e.rx * (0.3 + 0.65 * ease(k)), s = 5 * (1 - k) + 1.5; star(e.x + cos(a) * r, e.y - 8 - 26 * ease(k) + sin(a) * r / 2, s, [STAR, MOON, LILAC][i % 3][4]); } } embers(e, 30, STAR, e.rx * 0.95, 60, t - 0.15, 1.8); } },
+      up: e => { const t = e.a; pow(e.x, e.y - 6, 46, t / 0.24, HOLY, e.q, 16, 0.7); embers(e, 20, STAR, e.rx * 0.9, 56, t - 0.15, 1.8); }},
 
     /* ----- 정령 계열 ----- */
     // 여우의 아홉 꼬리처럼 타오르는 불길
@@ -131,18 +131,13 @@ export default (B, K) => {
       mark: e => { circle(e, e.rx, HOLY, e.k * 1.5, 4, -0.8); circle(e, e.rx * 0.6, JADE, e.k * 1.5, 8, 1.2); KING.forEach(([u, v], i) => ring({ ...e, x: e.x + u * e.rx, y: e.y + v * e.rx }, 15, e.k, FOUR[i], 1.5)); },
       dn: e => { const t = e.a, gone = seg(t, 1.6, 2.3), T = { ...e, a: t + 0.35 }; scorch(e, e.rx, 0.4, SOOT, gone); circle(T, e.rx, HOLY, 1, 4, -0.8, gone); circle(T, e.rx * 0.6, JADE, 1, 8, 1.2, gone); KING.forEach(([u, v], i) => { const x = e.x + u * e.rx, y = e.y + v * e.rx; al(0.9 * (1 - gone)); for (let j = 0; j < 7; j++) { const q = (j / 9 + t * 0.9) % 1; disc(x + (e.x - x) * q, y + (e.y - y) * q, 1.9 * (1 - q * 0.5), hue(FOUR[i], 0.6), 1.1); } al(1); }); for (let i = 0; i < 4; i += 2) ring(e, e.rx * 1.25, (t - 0.04 - i * 0.07) / 0.42, FOUR[i], 2); },
       up: e => { const t = e.a; pow(e.x, e.y - 8, 44, t / 0.26, HOLY, e.q, 18, 0.85); if (t < 0.12) star(e.x, e.y - 10, 42 * (1 - t / 0.12), '#fff'); embers(e, 18, HOLY, e.rx * 0.9, 50, t - 0.2, 1.8); } },
-    운석: { d: 1.8, fall: 0.3, cast: 0.4,
+    운석: { d: 1.8, fall: 0.3, cast: 0.4, back: 0.6, ...el('meteor'),
       ready: e => gather(e, LAVA, 12),
       mark: e => { al(0.5 * e.k); disc(e.x, e.y, e.rx * 0.45 * e.k, INK, e.rx * 0.22 * e.k); al(1); circle(e, e.rx * 0.92, LAVA.slice(1), e.k * 1.5, 6, 1.5); },
-      drop: e => { const h = (1 - e.k) * 135, x = e.x + h * 0.42, y = e.y - h - 7, L = 62, C = 0.387, S = -0.922, r = 9; field(e, 'tail', x, y, -13, -66, 40, 13, LAVA, (u, v) => { const s = u * C + v * S, d = abs(-u * S + v * C); if (s < -11 || s > L) return 0; const W = s < 0 ? sqrt(max(0, 121 - s * s)) : 11 * (1 - s / L) ** 0.75; if (d >= W) return 0; const n = nz(s * 2.4 - e.a * 330, d * 6 + (u > v ? 40 : 0)); return (1 - d / W) * 1.1 + 0.5 - s / L * 0.9 - (1 - n) * 0.75; });
-        field(e, 'stone', x, y, -r - 1, -r - 1, r + 1, r + 1, CRUST, (u, v) => { const d = hypot(u, v), n = nz(u * 5 + 20, v * 5 + e.a * 40); if (d > r + n * 0.8) return 0; return d > r - 0.8 ? 0.05 : 0.62 - (u + v) / r * 0.3 + (n - 0.5) * 0.6; }, 0.5);
-        for (const [a, b, c, d] of [[-5, 1, -1, 3], [-1, 3, 3, 1], [3, 1, 6, 4], [-1, 3, -2, 7], [-3, -5, 1, -3], [1, -3, 3, 1]]) { line(x + a, y + b, x + c, y + d, LAVA[4], 1); line(x + a, y + b, x + c, y + d, LAVA[6]); } },
       dn: e => { const t = e.a, gone = seg(t, 1.25, 1.8), r = 25; scorch(e, e.rx * (0.6 + 0.4 * seg(t, 0, 0.12)), 0.6, SOOT, gone); flare(e, t / 0.24, LAVA); al(1 - gone); rift(e, 9, e.rx * 0.9, seg(t, 0, 0.14), 1.1 - t / 1.2, LAVA, 2.8);
         const heat = 1.05 - t / 1.5; field(e, 'pit', e.x, e.y, -r, -r / 2 - 1, r, r / 2 + 1, LAVA, (u, v) => { const p = hypot(u, v * 2) / r, n = nz(u * 4 + e.q * 3, v * 8 + t * 10); return p > 0.66 + n * 0.1 ? 0 : (heat * (1.15 - p) + (n - 0.5) * 0.7) + 0.02; });   // 구덩이 속 용암
         for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, q = 0.76 + rnd(e.q + i) * 0.14, h = 1.2 + rnd(e.q + i * 3) * 2.4, X = e.x + cos(a) * r * q, Y = e.y + sin(a) * r * q / 2; bar(X - 2, Y - h, 4, h + 1.5, INK); bar(X - 1.5, Y - h + 0.5, 3, h, STONE[sin(a) > 0 ? 2 : 3]); bar(X - 1.5, Y - h + 0.5, 3, 0.5, sin(a) > 0 ? LAVA[max(1, floor(heat * 5))] : STONE[5]); } al(1); ring(e, e.rx * 1.12, t / 0.4, LAVA, 1.5); },
-      up: e => { const t = e.a; if (t < 0.07) { al(1 - t * 6); disc(e.x, e.y - 8, 26 * (0.5 + t * 7), '#fff', 20 * (0.5 + t * 7)); al(1); }
-        if (t < 0.72) { const R = 15 + 23 * ease(seg(t, 0, 0.3)), cool = seg(t, 0.16, 0.6), die = seg(t, 0.2, 0.72), cy = e.y - 10 - 26 * ease(t / 0.72); field(e, 'ball', e.x, cy, -R, -R, R, R * 0.8, BLAST, (u, v) => { const d = hypot(u, v * 1.15) / R; if (d > 1) return 0; const n = nz(u * 3 + e.q * 11, v * 3 + t * 95), m = nz(u * 7 + 50, v * 7 + t * 160), z = 1 - d + (n - 0.5) * 0.9 + (m - 0.5) * 0.3 - die * 1.25; return z <= 0 ? 0 : max(0.03, 0.45 + z * 0.9 - cool * 0.75 + v / R * 0.12); }, 1); }
-        dust(e, e.rx * 1.12, 10, t / 0.65, DIRT); rubble(e, 15, STONE, 130, 130, t, 1.15, 2, LAVA); sparks(e, 20, LAVA, 230, t, 0.42, { up: 80 }); embers(e, 20, LAVA, e.rx * 0.6, 44, t - 0.2, 1.5); } },
+      up: e => { const t = e.a; pow(e.x, e.y - 8, 46, t / 0.2, LAVA, e.q, 16, 0.6); sparks(e, 20, LAVA, 250, t, 0.42, { up: 70 }); embers(e, 18, LAVA, e.rx * 0.9, 50, t - 0.15, 1.6); }},
   };
   // 등딱지 무늬: 가운데 육각형과 둘레의 여섯 조각. heat 틈의 빛
   function shell(e, r, o, heat) { if (r < 2 || o <= 0) return; al(o); const P = (a, d) => [e.x + cos(a) * d, e.y + sin(a) * d / 2], L = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, b = a + TAU / 6; L.push([P(a, r * 0.45), P(b, r * 0.45)], [P(a, r * 0.45), P(a, r * 0.97)], [P(a, r * 0.97), P((a + b) / 2, r)], [P((a + b) / 2, r), P(b, r * 0.97)]); } for (const [p, q] of L) line(...p, ...q, INK, 3); for (const [p, q] of L) line(...p, ...q, hue(CLAY, 0.35 + heat * 0.4), 1.6); al(1); }
