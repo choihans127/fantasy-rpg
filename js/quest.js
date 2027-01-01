@@ -1,6 +1,6 @@
 // 일일 임무(캐릭터마다, G.day)와 업적(모든 캐릭터 공용, js/feats.js)의 규칙. 수치는 data.js의 DAILY·FEAT, 세는 곳은 game.js의 tally와 아래 questEvent
 import { G, tally, relab, wearTitle, reward, emit } from './game.js';
-import { DAILY, FEAT, RAID, SET_GRADE, featPrize, monStat, newDay } from './data.js';
+import { DAILY, FEAT, TITLES, RAID, SET_GRADE, featPrize, monStat, newDay } from './data.js';
 import { feats, total, record, featVal, featGot, saveFeats } from './feats.js';
 import { lab } from './guild.js';
 import { ENTRIES, lvOf } from './codex.js';
@@ -42,10 +42,10 @@ export const featReadyCount = () => FEAT.list.reduce((a, F) => a + featReady(F),
 export const readyCount = () => dayReadyCount() + featReadyCount();
 export function claimFeat(id) {   // id가 없으면 모두. 쌓인 단계를 한꺼번에 받는다
   const sum = { gold: 0, stone: 0, frag: 0, titles: [] }, got = []; let n = 0;
-  for (const F of FEAT.list) if (!id || F.id === id) for (let i = featGot(F.id), z = featAt(F); i < z; i++) { const r = featPrize(F, i); got.push(r); for (const k of ['gold', 'stone', 'frag']) sum[k] += r[k] || 0; if (r.title) { sum.titles.push(r.title); sum.wear ||= F.id; } feats.got[F.id] = i + 1; n++; }
+  for (const F of FEAT.list) if (!id || F.id === id) for (let i = featGot(F.id), z = featAt(F); i < z; i++) { const r = featPrize(F, i); got.push(r); for (const k of ['gold', 'stone', 'frag']) sum[k] += r[k] || 0; if (r.title) { sum.titles.push(r.title); const T = TITLES.find(t => t.name === r.title); if (!sum.best || T.g > sum.best.g) sum.best = T; } feats.got[F.id] = i + 1; n++; }
   if (!n) return null; saveFeats(); got.forEach(once);
   slots().forEach((s, i) => { const c = i === slotNow() ? G : s; if (c) give(i, { gold: monStat(c.lv).gold * sum.gold, stone: sum.stone }); });
-  relab(); if (sum.wear && !G.title) { wearTitle(sum.wear); save(G); } return { n, ...sum };
+  relab(); if (sum.best && !G.title) { wearTitle(sum.best.id); save(G); } return { n, ...sum };
 }
 // 캐릭터에 남은 기록을 업적에 옮긴다. s: G 또는 저장된 캐릭터
 function look(s) {

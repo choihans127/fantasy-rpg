@@ -1,9 +1,10 @@
 // "임무" 탭: 일일 임무와 업적 화면. 규칙은 js/quest.js, 목표와 보상은 data.js의 DAILY·FEAT
 import { G, say, wearTitle } from './game.js';
-import { DAILY, FEAT, monStat, questText, featPrize, bothWord, modText } from './data.js';
+import { DAILY, FEAT, TITLES, GRADES, monStat, questText, featPrize, bothWord, modText } from './data.js';
 import { featVal, featGot, featSum, titleOwn, titleOf } from './feats.js';
 import { dayOpen, dayVal, dayDone, allReady, dayReadyCount, claimDay, featReady, featReadyCount, claimFeat } from './quest.js';
 import { save } from './save.js';
+import { plateImg, plateFont } from './plate.js';
 import { morph } from './morph.js';
 import { toast, openTab } from './ui.js';
 
@@ -35,15 +36,19 @@ export function featPane(box) {
   morph(box, [top(`<b>업적 ${sum}/${all}</b><small>${k ? `모든 캐릭터 <em>${up(k)}</em>` : '아직 효과가 없습니다'}${next <= all ? ` · ${next}개를 받으면 ${up(k + 1)}` : ''}</small>`, btn(n ? `모두 받기 (${n})` : '받을 보상 없음', n ? go() : null)), list,
     node('p', 'tNote', '업적은 모든 캐릭터가 함께 쌓습니다. 강화석과 골드는 지금 있는 캐릭터 모두가 저마다 받고, 레이드 조각은 함께 씁니다. 캐릭터를 지워도 업적은 남습니다.')]);
 }
-// 칭호: 얻은 것 중 하나를 골라 단다. 얻은 칭호는 모든 캐릭터가 쓴다
+// 칭호: 얻은 것 중 하나를 골라 단다. 얻은 칭호는 모든 캐릭터가 쓴다. 이름은 머리 위에 뜨는 모양 그대로 보여 준다
 let titleKey = '';
+const plate = (T) => { const [src, w, h] = plateImg(T.name, T.g); return `<img class="plate" src="${src}" width="${w}" height="${h}" alt="${T.name}">`; };
 export function titlePane(box) {
-  const L = FEAT.list.filter(F => F.title), key = JSON.stringify([G.cls, G.title, L.map(F => [titleOwn(F.id), featVal(F.id)])]); if (key === titleKey && box.firstChild) return; titleKey = key;
-  const now = titleOf(G), wear = (id) => () => { wearTitle(id); save(G); }, list = node('div', 'labs');
-  for (const F of [...L].sort((a, b) => titleOwn(b.id) - titleOwn(a.id))) {
-    const [name, at, mods] = F.title, own = titleOwn(F.id), on = own && G.title === F.id, n = F.at[at - 1], met = !own && featVal(F.id) >= n;   // met: 목표는 이뤘고 업적 보상만 안 받았다
-    list.append(card(name, on ? '달고 있음' : '', `<em>${say(modText(mods))}</em>`, featVal(F.id), n, `업적 ${F.name}: ${questText(F, n)}`, btn(on ? '떼기' : own ? '달기' : met ? '업적에서<br>받기' : '못 얻음', own ? wear(on ? '' : F.id) : met ? () => openTab('Feat') : null), !own && !met));
+  const key = JSON.stringify([G.cls, G.title, TITLES.map(T => [titleOwn(T.id), featVal(T.feat)])]); if (key === titleKey && box.firstChild) return;
+  if (!box.firstChild) box.textContent = ' '; titleKey = key; plateFont(TITLES.map(T => T.name).join('')).then(() => { if (titleKey === key) drawTitles(box); });
+}
+function drawTitles(box) {
+  const now = titleOf(G), wear = (id) => () => { wearTitle(id); save(G); }, list = node('div', 'labs'), own = TITLES.filter(T => titleOwn(T.id)).reverse();
+  for (const T of [...own, ...TITLES.filter(T => !titleOwn(T.id))]) {   // 얻은 것은 높은 등급부터, 못 얻은 것은 얻기 쉬운 것부터
+    const has = titleOwn(T.id), on = now === T, F = FEAT.list.find(f => f.id === T.feat), n = F.at[T.at - 1], met = !has && featVal(F.id) >= n;   // met: 목표는 이뤘고 업적 보상만 안 받았다
+    const d = card(plate(T), '', `<b style="--c:${GRADES[T.g].col}">${GRADES[T.g].name}</b> <em>${say(modText(T.mods))}</em>`, featVal(F.id), n, `업적 ${F.name}: ${questText(F, n)}`, btn(on ? '떼기' : has ? '달기' : met ? '업적에서<br>받기' : '못 얻음', has ? wear(on ? '' : T.id) : met ? () => openTab('Feat') : null), !has && !met); d.classList.add('tt'); list.append(d);
   }
-  morph(box, [top(`<b>${now || '칭호 없음'}</b><small>${now ? `<em>${say(modText(L.find(F => F.id === G.title).title[2]))}</em> · ` : ''}얻은 칭호 ${L.filter(F => titleOwn(F.id)).length}/${L.length}</small>`), list,
+  morph(box, [top(`${now ? plate(now) : '<b>칭호 없음</b>'}<small>${now ? `<em>${say(modText(now.mods))}</em> · ` : ''}얻은 칭호 ${own.length}/${TITLES.length}</small>`), list,
     node('p', 'tNote', '칭호는 업적 보상으로 얻고, 모든 캐릭터가 쓸 수 있습니다. 캐릭터마다 하나를 골라 달면 머리 위에 보이고, 달고 있는 칭호의 능력만 오릅니다.')]);
 }

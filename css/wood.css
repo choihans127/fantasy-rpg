@@ -110,3 +110,5 @@
 @media (max-height:400px){.ups{gap:3px} #app .ups div{min-height:46px} .sheet .cHead{margin-bottom:3px;padding-bottom:3px}}
 /* 등급, 속성 같은 자료의 색으로 쓰는 글자. 화면 코드는 style="--c:색"으로 적는다. 종이 위에서는 짙게 바뀐다 */
 #app [style^="--c"]{color:color-mix(in srgb,var(--c) var(--gm),var(--deep))}
+/* 칭호: 머리 위에 뜨는 모양 그대로 */
+.plate{display:block;max-width:100%;image-rendering:pixelated} .lab.tt{align-content:center} .lab.tt>b{height:38px;display:flex;align-items:center} .lab.tt small b{font-size:12px} .qTop .plate{margin-bottom:2px}

@@ -1,5 +1,6 @@
 // 화면 그리기. 낮은 해상도 캔버스(도트)와 글자용 캔버스(선명한 한글) 두 장을 쓴다.
 import { titleOf } from './feats.js';
+import { drawPlate } from './plate.js';
 import { G, team, giftPips } from './game.js';
 import { riftSeen } from './rift.js';
 import { iso, N, TW, TH } from './world.js';
@@ -130,10 +131,7 @@ export function render() {
   if (highOn) for (const f of G.fx) if (f.t === 'line') { const [x, y] = P(f.x, f.y, 11), [x2, y2] = P(f.x2, f.y2, 9); drawLink(high, f, x, y, x2, y2); }
   if (highOn) { high.flush(ctx); highX = camX; highY = camY; } else high.again(ctx, highX - camX, highY - camY);
   if (inked) tx.clearRect(0, 0, tv.width, tv.height); inked = false; tx.textAlign = 'center'; tx.lineJoin = 'round';
-  for (const C of team()) {   // 칭호: 캐릭터 머리 위
-    const s = !C.hero.dead && titleOf(C); if (!s) continue; inked = true; const [x, y] = P(C.hero.x, C.hero.y), q = SC * DPR; tx.font = `${11 * DPR}px Galmuri11, monospace`; tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.fillStyle = '#ffd36a'; tx.globalAlpha = C.hero.stealth > 0 ? 0.5 : 1;
-    tx.strokeText(s, x * q, (y - 36) * q); tx.fillText(s, x * q, (y - 36) * q); tx.globalAlpha = 1;
-  }
+  { const T = !h.dead && titleOf(G); if (T) { inked = true; const [x, y] = P(h.x, h.y), q = SC * DPR; tx.globalAlpha = h.stealth > 0 ? 0.5 : 1; drawPlate(tx, T.name, T.g, x * q, (y - (G.party ? 34 : 29)) * q, DPR, G.time); tx.globalAlpha = 1; } }   // 칭호. 함께 싸울 때는 조작하는 캐릭터만 보여 위험 표시를 가리지 않는다
   for (const f of G.fx) {
     const k = f.a / f.d;
     if (f.t === 'beam') {   // 드롭 빛기둥. 등급 색으로, Mythic은 더 굵고 오래 간다
