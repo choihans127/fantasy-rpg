@@ -95,7 +95,7 @@ function drawWin() {
   if (it) {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
     if (same.length > 1) for (const p of same) { const b = btn(p.name, () => { sel = p.id; drawWin(); }); b.setAttribute('aria-pressed', p.id === sel); pick.append(b); }
-    cols.append(col('고른 장비', card(it, diffHtml(it, preview(), sel))), col(`지금 낀 장비 · ${placeName(sel)}`, now ? card(now) : none('비어 있습니다'), ...(same.length > 1 ? [pick] : [])));
+    cols.append(col('고른 장비', card(it, diffHtml(it, preview(), sel))), col(`지금 낀 장비 · ${placeName(sel)}`, ...(same.length > 1 ? [pick] : []), now ? card(now) : none('비어 있습니다')));
     foot.append(btn('착용', () => wear(it, sel), 'main'), it.lock ? btn(it.set ? '잠김 · 풀면 분해 가능' : '잠김') : btn(`판매 ${num(sellPrice(it))} G`, () => sell(it)), ...(it.set && !it.lock ? [btn(`분해 (조각 ${meltOf(it)}개)`, () => meltAsk(it))] : []), lockBtn(it));
   } else {
     const n = G.inv.filter(x => x.slot === slot).length;
