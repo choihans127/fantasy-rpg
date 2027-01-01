@@ -160,7 +160,7 @@ function enhBox() {
 export function gearPane() {
   for (const b of $('gOnly').children) b.setAttribute('aria-pressed', !b.dataset.s === all);
   const slot = PLACES.find(p => p.id === sel).slot, only = all ? '' : slot;
-  const k = wingKey(); if (k !== wingAt) { wingAt = k; wingEl = wingTile(() => openWin({ wing: true })); }
+  const k = wingKey(); if (k !== wingAt) { const e = wingTile(() => openWin({ wing: true })); wingEl?.replaceWith(e); wingAt = k; wingEl = e; }   // 새 칸으로 먼저 바꿔 끼운다. morph에 맡기면 속이 옛 칸으로 옮겨 가 다음에 그릴 때 빈칸이 된다
   morph($('worn'), [drawBody(), ...PLACES.map(tile), wingEl]);
   $('gOnly').children[1].textContent = `${SLOT[slot]}만`;
   $('invLabel').textContent = `가방 ${G.inv.length}/${GEAR.bagMax}`;

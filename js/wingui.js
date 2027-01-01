@@ -15,7 +15,7 @@ export const wingKey = () => JSON.stringify([G.wing, lookKey(G), lookOf(G.eq.wea
 export function wingTile(open) {
   const w = G.wing, b = el('button', 'slot wing'); b.style.gridArea = 'wing'; b.onclick = open;
   if (w.g) { const c = el('canvas'); c.width = c.height = 36; figure(c, `wing:${w.on}:${w.g - 1}`, ''); b.append(c); } else b.append(el('u'));
-  b.insertAdjacentHTML('beforeend', `<div><span>날개${w.g ? `<i class="en">${w.g}단계</i>` : ''}</span>${w.g ? `<b class="gn">${WINGS[w.on].name}</b>` : '<b class="no">없음</b>'}</div>`); return b;
+  b.insertAdjacentHTML('beforeend', `<div><span>날개${w.g ? `<i class="en">${w.g}단계</i>` : ''}</span>${w.g ? `<b class="gn">${WINGS[w.on].name}</b>` : '<b class="no">원정 던전 보상</b>'}</div>`); return b;
 }
 let drawn = '', look = '';   // 지금 그려져 있는 창. 바뀐 것이 없으면 다시 그리지 않는다. look: 얻지 않은 모양을 미리 볼 때
 export function wingWin(box, close) {
