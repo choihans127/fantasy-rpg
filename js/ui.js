@@ -17,7 +17,8 @@ import { runePane, resetRune } from './runeui.js';
 import { elemPane } from './dungeonui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
 import { dayReadyCount, featReadyCount } from './quest.js';
-import { trialPane, trialFrame } from './trialui.js';
+import { trialPane, trialFrame, backChip } from './trialui.js';
+import { gainMight, resetGains } from './gains.js';
 import { morph } from './morph.js';
 import { initBack } from './back.js';
 import { initHold } from './hold.js';
@@ -30,15 +31,29 @@ const SEGS = { Grow: 'growSeg', Skill: 'skillSeg', Quest: 'questSeg' };   // 묶
 const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Rune: () => runePane($('gRune')), Trial: () => trialPane(), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
-let toastT = 0, holdT = 0, tapped = false;   // tapped: 지금 창 안을 누른 일을 처리하는 중
+let tapped = false;   // 지금 창 안을 누른 일을 처리하는 중
 addEventListener('click', (e) => { if (e.target.closest?.('.sheet,.ask')) { tapped = true; setTimeout(() => { tapped = false; }); } }, true);
-// hold: 놓치면 안 되는 알림. 떠 있는 동안 뒤이은 알림은 끝날 때까지 기다린다
-// 창 안을 눌러서 뜬 알림은 창 위에, 사냥 중에 저절로 뜬 알림은 창 뒤에 보인다
-export function toast(msg, sec = 2.2, hold = false, over = tapped) {
-  const left = over ? 0 : holdT - performance.now(); if (left > 0) return void setTimeout(() => toast(msg, sec, hold, false), left + 50);
-  if (hold || over) holdT = performance.now() + sec * 1000;
-  $('toast').classList.toggle('over', over); $('toast').textContent = msg; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, sec * 1000);
+/* ----- 소식: 위쪽 가운데에 한 번에 하나씩. 겹치면 앞의 것이 읽힐 만큼(SOON) 지난 뒤에 차례로 뜬다 ----- */
+// 얻은 것은 여기가 아니라 js/gains.js로 왼쪽 끝에, 두목이 나온 것은 bossIn으로 위쪽 이름판에 알린다
+const SOON = 1.6, LINE = 4;   // 뒤이은 소식이 있을 때 한 소식이 떠 있는 가장 짧은 시간(초), 기다리는 소식의 최대 수
+let toastT = 0, nextT = 0, freeAt = 0, queue = [];
+function put(m) {
+  const now = performance.now(), el = $('toast'); freeAt = now + (m.hold || m.over ? m.sec : Math.min(m.sec, SOON)) * 1000;
+  el.className = `toast${m.over ? ' over' : ''}${m.line ? ' line' : ''}`; el.textContent = m.msg; if (m.sub) { const s = document.createElement('small'); s.textContent = m.sub; el.append(s); }
+  el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, m.sec * 1000);
 }
+function later() { clearTimeout(nextT); if (queue.length) nextT = setTimeout(() => { if (performance.now() >= freeAt) put(queue.shift()); later(); }, Math.max(0, freeAt - performance.now()) + 30); }
+function tellOne(m) {
+  m.over &&= [...document.querySelectorAll('.sheet,.ask')].some(e => !e.hidden);   // 누른 일로 창이 닫혔으면 사냥 중의 소식이다
+  if (m.over || (!queue.length && performance.now() >= freeAt)) { put(m); return later(); }
+  if (queue.at(-1)?.msg === m.msg) return;
+  queue.push(m); if (queue.length > LINE) queue.splice(Math.max(0, queue.findIndex(x => !x.hold)), 1); later();
+}
+// hold: 놓치면 안 되는 알림. 끝까지 보여 준 뒤에 다음 것이 뜬다
+// 창 안을 눌러서 뜬 알림은 기다리지 않고 창 위에, 사냥 중에 저절로 뜬 알림은 창 뒤에 보인다
+export const toast = (msg, sec = 2.2, hold = false, over = tapped) => tellOne({ msg, sec, hold, over });
+export const news = (msg, sub = '', sec = 2) => tellOne({ msg, sub, sec, line: true });   // 판 없이 글자 한 줄(새 지역, 단계 돌파)
+export function bossIn(big) { const r = $('run'); r.classList.remove('in', 'bigIn'); void r.offsetWidth; r.classList.add(big ? 'bigIn' : 'in'); }
 
 let tipT = 0;   // 스킬이나 물약을 못 쓴 이유. 화면 아래에 잠깐 보인다
 function tip(msg) { if (!msg) return; $('tip').textContent = msg; $('tip').hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { $('tip').hidden = true; }, 1500); }
@@ -77,7 +92,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
   $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slots').hidden = false;
 }
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetRune(); mt = null; $('mtPop').hidden = $('drop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetRune(); mt = null; resetGains(); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게
@@ -145,6 +160,7 @@ function showMight() {
   const v = might(), was = mt; $('cp').textContent = num(v);
   if (G.party) { mt = null; return; }   // 레이드에서는 조작하는 캐릭터의 값만 보여 준다
   mt = v; if (was === null || was === v) return;
+  if ($('menu').hidden) return gainMight(v - was);   // 사냥 중에는 얻은 것 줄에
   if ($('mtPop').hidden) mtFrom = was;   // 이어서 바뀌면 처음 값에서 얼마나 달라졌는지 합쳐서 보여 준다
   const d = v - mtFrom, p = $('mtPop'); p.hidden = !d; if (!d) return;
   p.className = 'mtPop ' + (d > 0 ? 'up' : 'down'); p.innerHTML = `전투력 ${num(v)} <b>${d > 0 ? '▲' : '▼'} ${num(Math.abs(d))}</b>`;
@@ -154,8 +170,8 @@ function showMight() {
 export const closeMenu = () => { $('menu').hidden = true; };
 export function hud() {
   $('nm').textContent = `Lv.${G.lv} ${jobInfo().name}`; $('stage').textContent = G.run ? G.run.name : stageLabel(G.stage); $('gold').textContent = num(G.gold) + ' G';
-  $('prog').textContent = G.run ? `몬스터 Lv.${G.run.lv}` : G.boss ? (G.boss.boss === 2 ? '지역 보스' : '두목 등장') : G.push ? `${G.hunt ? '보스 사냥' : '처치'} ${Math.min(G.kills, KILLS_PER_STAGE)}/${KILLS_PER_STAGE}` : '반복 사냥 중';
-  $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss; if (G.boss) $('bossnm').textContent = `Lv.${G.boss.lv} ${G.boss.name}`;
+  $('info').classList.toggle('lite', !!G.run); $('prog').textContent = G.run ? `몬스터 Lv.${G.run.lv}` : G.push ? `${G.hunt ? '보스 사냥' : '처치'} ${Math.min(G.kills, KILLS_PER_STAGE)}/${KILLS_PER_STAGE}` : '반복 사냥 중';
+  $('chal').hidden = (G.push && !G.hunt) || !!G.boss || !!G.run; $('chal').textContent = G.hunt ? '보스 사냥 끝내기' : '두목에게 도전'; $('boss').hidden = !G.boss;
   $('auto').setAttribute('aria-pressed', G.auto); $('auto').textContent = G.auto ? '자동 ON' : '자동 OFF';
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]); if (i >= SLOTS) { const off = !!s && G.mute.includes(s.id); b.hidden = !s; b.classList.toggle('off', off); if (s) b.setAttribute('aria-label', `${s.name} ${off ? '꺼짐' : '자동'}`); } b.classList.toggle('locked', !s); b.lastElementChild.textContent = s ? s.name : '빈칸'; const im = b.querySelector('img'); im.hidden = !s; if (s && im.dataset.k !== s.name) { im.dataset.k = s.name; im.src = iconUrl(s.name); } }
   showMight(); portraitOf($('face'), G, 'face');
@@ -169,23 +185,26 @@ export function hud() {
   if (!$('menu').hidden) { if (held) dirty = true; else menu(); }
 }
 let xpLv = 0;
+// 매 프레임 부르는 것은 달라졌을 때만 적는다. 같은 값이라도 적으면 브라우저가 화면 배치를 다시 계산한다. 막대는 화면의 한 점보다 작은 차이를 세지 않는다
+const text = (e, v) => { if (e.textContent !== v) e.textContent = v; }, flag = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
+const size = (e, k, v, step = 0.25) => { v = Math.round(v / step) * step; if (e.at !== v) { e.at = v; e.style[k] = v + '%'; } };
+let chips = '';
 // 매 프레임 바뀌는 것
 export function frame() {
   const h = G.hero, mhp = stat('hp'), mmp = stat('mp');
-  $('hp').style.width = h.hp / mhp * 100 + '%'; $('mp').style.width = h.mp / mmp * 100 + '%';
-  $('hpt').textContent = `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield + h.ward > 0 ? ` +${Math.ceil(h.shield + h.ward)}` : ''}`; $('mpt').textContent = `${Math.floor(h.mp)}/${Math.round(mmp)}`;
+  size($('hp'), 'width', h.hp / mhp * 100); size($('mp'), 'width', h.mp / mmp * 100);
+  text($('hpt'), `${Math.min(Math.ceil(h.hp), Math.round(mhp))}/${Math.round(mhp)}${h.shield + h.ward > 0 ? ` +${Math.ceil(h.shield + h.ward)}` : ''}`); text($('mpt'), `${Math.floor(h.mp)}/${Math.round(mmp)}`);
   const need = expNeed(G.lv), xt = `EXP ${(Math.floor(G.exp / need * 1000) / 10).toFixed(1)}%  ·  다음 레벨까지 ${num(Math.max(1, need - G.exp))}`;
-  $('xp').style.width = G.exp / need * 100 + '%';
-  if ($('xpt').textContent !== xt) $('xpt').textContent = xt;
+  size($('xp'), 'width', G.exp / need * 100, 0.05); text($('xpt'), xt);
   if (G.lv !== xpLv) { if (xpLv && G.lv > xpLv) { const x = $('xpBar'); x.classList.remove('up'); void x.offsetWidth; x.classList.add('up'); } xpLv = G.lv; }   // 레벨이 오르면 한 번 빛난다
-  if (G.boss) $('bosshp').style.width = Math.max(0, G.boss.hp / G.boss.max * 100) + '%';
+  if (G.boss) size($('bosshp'), 'width', Math.max(0, G.boss.hp / G.boss.max * 100), 0.1);
   trialFrame(); partyFrame();
-  const sec = (b, t) => { const e = b.querySelector('em'), v = t > 0 ? String(Math.ceil(t)) : ''; if (e.textContent !== v) e.textContent = v; };
+  const sec = (b, t) => text(b.querySelector('em'), t > 0 ? String(Math.ceil(t)) : '');
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
-  for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); b.classList.toggle('on', on > 0); b.querySelector('u').style.height = s && !on ? (G.cd[s.id] || 0) / s.cd * 100 + '%' : 0; b.classList.toggle('nomp', !!s && h.mp < mpOf(s)); b.classList.toggle('chain', linked(s) || leads(s)); }
+  for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); flag(b, 'on', on > 0); size(b.querySelector('u'), 'height', s && !on ? (G.cd[s.id] || 0) / s.cd * 100 : 0, 0.5); flag(b, 'nomp', !!s && h.mp < mpOf(s)); flag(b, 'chain', !!(linked(s) || leads(s))); }
   const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
-  for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr], v = t > 0 ? `남은 시간 ${clock(t)}` : ''; if (e.textContent !== v) e.textContent = v; }
-  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if ($('buffs').innerHTML !== bf) $('buffs').innerHTML = bf;
+  if (!$('menu').hidden) for (const e of document.querySelectorAll('#shopU [data-scr]')) { const t = G.scr[e.dataset.scr]; text(e, t > 0 ? `남은 시간 ${clock(t)}` : ''); }
+  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + backChip() + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if (chips !== bf) $('buffs').innerHTML = chips = bf;
 }
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05
 function shopRow(box, name, desc, label, can, fn) {

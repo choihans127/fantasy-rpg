@@ -1,8 +1,8 @@
 import { G, newResets, weakHere, start, update, offlineReward } from './game.js';
 import { initRender, resize, render } from './render.js';
-import { newBar, MONSTERS, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, RUNES, FORK, ro, regionOf, lapName, artOf, artOfRun } from './data.js';
-import { startScreen, slotScreen, initHud, hud, frame, toast } from './ui.js';
-import { showDrop } from './gearui.js';
+import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, RUNES, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
+import { startScreen, slotScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
+import { gainItem, gainText } from './gains.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
 import { resetRift, riftTick } from './rift.js';
@@ -20,6 +20,7 @@ import { nextFrame } from './clock.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
+import { paintAhead } from './world.js';
 
 const app = document.getElementById('app');
 initRender(document.getElementById('cv'), document.getElementById('tv'));
@@ -28,7 +29,7 @@ new ResizeObserver(fit).observe(app); fit();
 
 // 지금 싸우는 곳과 다음 지역의 그림을 받아 둔다. 탑과 던전에 있는 동안에는 돌아갈 사냥터의 그림도 남긴다
 let artAt = '';
-const art = (stage, R) => { const k = (R ? R.key + R.lv + (R.n || '') : '') + '/' + Math.floor((stage - 1) / 5); if (k === artAt) return; artAt = k; return R ? useArt(artOfRun(R), [...artOf(stage), ...(R.soon ? artOfRun({ ...R, boss: R.soon }) : [])]) : useArt(artOf(stage), artOf(stage + 5)); };
+const art = (stage, R) => { const k = (R ? R.key + R.lv + (R.n || '') : '') + '/' + Math.floor((stage - 1) / 5); if (k === artAt) return; artAt = k; if (!R) paintAhead(regionOf(stage + 5), Math.floor((stage - 1) / 5) + 2); return R ? useArt(artOfRun(R), [...artOf(stage), ...(R.soon ? artOfRun({ ...R, boss: R.soon }) : [])]) : useArt(artOf(stage), artOf(stage + 5)); };
 const keep = () => { save(G); saveCodex(); };
 let running = false, looping = false, last = 0, saveT = 0;
 function begin({ gift, runeNew, setNew, spiritNew, ...data }, away) {
@@ -71,12 +72,12 @@ function loop(t) {
   if (G.events.length) {
     if (G.events.some(e => e.type === 'stage')) art(G.stage, G.run);
     for (const e of G.events) {
-      if (e.type === 'region' && !G.events.some(x => x.type === 'dead')) toast(`${regionOf(G.stage).name}\n${regionOf(G.stage).mons.map(k => lapName(MONSTERS[k].name, G.stage)).join(' · ')}${weakHere() ? `\n약점 속성: ${ELEMENTS[weakHere()].name}` : ''}`, 2.4);
+      if (e.type === 'region' && !G.events.some(x => x.type === 'dead')) news(regionOf(G.stage).name, weakHere() ? `약점 ${ELEMENTS[weakHere()].name}` : '', 2.4);
       if (e.type === 'dead' && !e.run) toast(e.gap ? '쓰러졌습니다\n몬스터의 레벨이 너무 높습니다. 레벨을 올려 다시 도전하세요' : '쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.6);
-      if (e.type === 'clear' && !G.events.some(x => x.type === 'drop')) toast(e.hunt ? '보스 처치!' : '단계 돌파!', 1.2);
-      if (e.type === 'drop') { showDrop(e.item, e.note); save(G); }
-      if (e.type === 'boss') toast(e.big ? `${G.run?.id === 'dungeon' ? '던전 보스' : G.run?.id === 'raid' ? '주간 레이드' : G.run?.id === 'temple' ? '봉인이 풀렸습니다' : G.run?.id === 'rush' ? `${G.run.n}번째 보스` : G.run?.id === 'rift' ? '틈의 수호자' : '지역 보스'}\n${e.name}` : '두목 등장', e.big ? 2 : 1.2);
-      if (e.type === 'rune') { toast(`각인석을 얻었습니다\n${e.ids.map(id => RUNES[id].name).join(' · ')}`, 3); save(G); }
+      if (e.type === 'clear' && !G.events.some(x => x.type === 'region')) news(e.hunt ? '보스 처치!' : '단계 돌파!', '', 1.2);
+      if (e.type === 'drop') { gainItem(e.item, e.note, e.worn); save(G); }
+      if (e.type === 'boss') bossIn(e.big);
+      if (e.type === 'rune') { gainText('각인석', e.ids.map(id => RUNES[id].name).join(' · ')); save(G); }
       trialEvent(e); questEvent(e);
       if (e.type === 'jobReady') toast((G.events.some(x => x.type === 'trialOpen') ? '무한의 탑이 열렸습니다\n' : '') + `${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === FORK ? '길을 고르세요' : '전직하세요'}`, 4);
       if (e.type === 'job') toast(`${ro(e.name)} 전직했습니다`, 3);
@@ -95,5 +96,5 @@ initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.j
 
 initFps();
 const s = load();
-await Promise.all([loadSheets(), art(s?.stage || 1)]);
+await Promise.all([loadSheets(s), art(s?.stage || 1)]);
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000); else if (slots().some(Boolean)) choose(); else create(0);

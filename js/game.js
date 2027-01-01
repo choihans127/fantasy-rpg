@@ -268,7 +268,7 @@ function gain(it) {
   if (up) wear(it, at); else sold = stash(it);
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, myth: it.g === MYTHIC, a: 0, d: it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g === MYTHIC) G.shake = 1;
-  emit('drop', { item: it, note: up ? '바로 착용했습니다' : sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣었습니다' });
+  emit('drop', { item: it, worn: up, note: up ? '바로 착용' : sold ? `가방이 가득 차 ${sold.name} 판매` : '가방에 넣음' });
 }
 export function refit() { keepPools(applyGear); emit('hud'); }   // 낀 장비의 수치가 바뀌었을 때
 export function stow(it) { if (it.g >= SET_GRADE) tally('legend'); stash(it); emit('hud'); }   // 바로 끼지 않고 가방에 넣는다
@@ -328,7 +328,7 @@ export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 
 let worldKey = '';
 function loadStage(fresh) {
   const R = G.run, zone = Math.floor((G.stage - 1) / 5), key = R ? R.key : zone + '';
-  if (key !== worldKey || fresh) { const moved = worldKey && !isNaN(worldKey) && key !== worldKey; worldKey = key; G.world = makeWorld(R ? R.region : regionOf(G.stage), R ? R.seed : zone + 1, inBack); Object.assign(G.hero, G.world.start); if (moved && !G.hunt && !R) emit('region'); }
+  if (key !== worldKey || fresh) { const moved = worldKey && !isNaN(worldKey) && key !== worldKey; worldKey = key; G.world = makeWorld(R ? R.region : regionOf(G.stage), R ? R.seed : zone + 1, inBack, !R); Object.assign(G.hero, G.world.start); if (moved && !G.hunt && !R) emit('region'); }
   G.hero.ven = 0; G.hero.chill = 0;
   G.mons = []; G.shots = []; G.zones = []; G.timers = []; G.traps = []; for (const p of G.pets) { p.x = G.hero.x; p.y = G.hero.y; } G.kills = 0; G.boss = null;
   if (R) for (let i = 0; i < R.count; i++) spawn(); else while (G.mons.length < HUNT.count) spawnPack();
