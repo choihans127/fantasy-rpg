@@ -22,7 +22,7 @@ const el = (tag, cls = '', html = '') => { const e = document.createElement(tag)
 const btn = (html, fn, cls = '', on) => { const b = el('button', cls, html); b.disabled = !fn; b.onclick = fn || null; if (on !== undefined) b.setAttribute('aria-pressed', on); return b; };
 const two = (L, D) => { const w = el('div', 'treeWrap mkWrap'); w.append(L, D); return w; };
 const grade = (g) => `<b style="--c:${GRADES[g].col}">${GRADES[g].name}</b>`;
-const SURE = 2;   // 이 등급(Epic)부터는 재료로 쓰기 전에 묻는다. 파는 것과 같다
+const SURE = 2;   // 이 등급(Epic)부터는 재료로 쓰기 전에 묻는다. 분해와 같다
 
 let from = 0, slot = 'weapon', picks = new Set(), last = null, note = '';   // 합성: 재료 등급, 만들 부위, 고른 재료, 마지막에 누른 장비, 방금 한 일
 let made = null;                          // 방금 만든 장비
@@ -40,7 +40,7 @@ export function openCraft(name, it = null) {
 /* ----- 장비 합성 ----- */
 export function fusePane(box) {
   const redo = () => fusePane(box), list = fuseList(from), now = might(), ups = new Set(list.filter(it => better(it, undefined, now)));
-  for (const it of picks) if (!list.includes(it)) picks.delete(it);   // 그사이 팔렸거나 착용했거나 잠근 것
+  for (const it of picks) if (!list.includes(it)) picks.delete(it);   // 그사이 분해했거나 착용했거나 잠근 것
   if (!list.includes(last)) last = null; if (!G.inv.includes(made)) made = null;
   const l = [...picks], full = l.length === FUSE.n, lv = l.length ? fuseLv(l) : 0, cost = lv ? fuseGold(from, lv) : 0, weak = fuseWeak(from), plan = fusePlan(from), to = from + 1;
   const tabs = el('div', 'segs mkGrades'), L = el('div', 'treeCol'), D = el('div', 'detail'), grid = el('div', 'mkGrid');

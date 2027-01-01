@@ -75,7 +75,7 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
   if (newer(i)) return ask('업데이트가 필요합니다', `${i + 1}번 칸에 이 버전에 없는 직업의 캐릭터가 있습니다.\n게임을 업데이트하면 그대로 이어서 할 수 있습니다.`, '새로고침', () => location.reload());
   startScreen((cls) => { if (running) save(G); useSlotNo(i); begin(newHero(cls), 0); }, slots().some(Boolean) ? choose : null, importFile);
 }
-const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
+const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0, dust: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0, attr: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple(), haul: newHaul() });
 // 어디서 오류가 나도 다음 프레임은 꼭 부탁한다. 한 번이라도 빠지면 게임이 그대로 멈춘다
@@ -102,7 +102,7 @@ function told(e, all) {
   if (e.type === 'region' && !all.some(x => x.type === 'dead')) news(regionOf(G.stage).name, weakHere() ? `약점 ${ELEMENTS[weakHere()].name}` : '', 2.4);
   if (e.type === 'dead' && !e.run) toast(e.gap ? '쓰러졌습니다\n몬스터의 레벨이 너무 높습니다. 레벨을 올려 다시 도전하세요' : '쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.6);
   if (e.type === 'clear' && !all.some(x => x.type === 'region')) news(e.hunt ? '보스 처치!' : '단계 돌파!', '', 1.2);
-  if (e.type === 'drop') { gainItem(e.item, e.note, e.worn); save(G); }
+  if (e.type === 'drop') { gainItem(e.item, e.note, e.worn, e.dust); save(G); }
   if (e.type === 'boss') bossIn(e.big);
   if (e.type === 'rune') { gainText('각인석', e.ids.map(id => runeOf(id, G.job).name).join(' · ')); save(G); }
   trialEvent(e); questEvent(e);
