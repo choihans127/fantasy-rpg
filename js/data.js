@@ -1345,6 +1345,11 @@ export const FITS = {
   hanbok: { name: '한복', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포', 'fighter:0': '택견꾼', 'fighter:1': '연꽃 도인', 'painter:0': '전모 쓴 아씨', 'painter:1': '정자관 화원', 'bard:0': '상모꾼', 'bard:1': '소리꾼' } },
   suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '밤의 귀족', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도', 'fighter:0': '걷어 올린 소매', 'fighter:1': '긴 예복과 안경', 'painter:0': '챙 넓은 모자', 'painter:1': '목도리와 긴 코트', 'bard:0': '재즈 밴드', 'bard:1': '연주회 드레스' } },
   love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '꼬마 악마', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사', 'fighter:0': '챔피언', 'fighter:1': '솜사탕 도사', 'painter:0': '장미 꽃다발', 'painter:1': '연애편지 배달부', 'bard:0': '세레나데', 'bard:1': '사탕 요정' } },
+  // 레이드 세트의 의상: id가 SETS와 같고, 그 세트의 역할(PART_OF)을 맡는 갈래만 한 벌씩 있다
+  glacier: { name: '만년설', who: { 'warrior:0': '얼음 성채의 수호자', 'cleric:1': '눈보라의 날개' } },
+  oath: { name: '검은 맹세', who: { 'warrior:1': '혼검의 기사왕', 'thief:0': '그림자 집행자', 'fighter:0': '타오르는 혼불' } },
+  star: { name: '별빛', who: { 'thief:1': '별사슴 사냥꾼', 'mage:0': '성좌의 대마법사', 'mage:1': '네 정령의 소환사', 'fighter:1': '은하의 도사', 'painter:0': '별똥별 화가', 'painter:1': '초승달 묵객' } },
+  ember: { name: '잿불 여제', who: { 'cleric:0': '용의 여제', 'bard:0': '불꽃 군악대장', 'bard:1': '불새의 노래' } },
 };
 const FIT_JOB = { warrior: 1 };   // 2차 전직 전에 입는 갈래의 옷. 적지 않으면 0. 드는 무기가 같은 쪽으로 고른다
 export const fitJob = (s) => `${s.cls}:${s.job >= 0 ? s.job : FIT_JOB[s.cls] || 0}`;
