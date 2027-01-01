@@ -9,15 +9,16 @@ import { drawFx, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, draw
 import { dots } from './dots.js';
 import { MYTHIC, GRADES, ELEMENTS, CLASSES, POWERS } from './data.js';
 import { lookOf } from './items.js';
+import { brush } from './clock.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
 let inked = true;   // 글자용 캔버스에 지울 것이 있는지
-let cv, ctx, tv, tx, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0, lowX = 0, lowY = 0, highX = 0, highY = 0, seen = null;
-export function initRender(canvas, textCanvas) { cv = canvas; ctx = cv.getContext('2d'); tv = textCanvas; tx = tv.getContext('2d'); }
+let cv, ctx, tv, tx, cvS, tvS, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0, lowX = 0, lowY = 0, highX = 0, highY = 0, seen = null;
+export function initRender(canvas, textCanvas) { cvS = canvas.style; tvS = textCanvas.style; [cv, ctx] = brush(canvas); [tv, tx] = brush(textCanvas); }
 export function resize(cssW, cssH) {
   SC = Math.max(2, Math.round(Math.min(cssW, cssH) / 200)); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
-  cv.width = W * Q; cv.height = H * Q; low.resize(W, H, Q); high.resize(W, H, Q); cv.style.width = W * SC + 'px'; cv.style.height = H * SC + 'px';
-  DPR = Math.min(3, window.devicePixelRatio || 1); tv.width = cssW * DPR; tv.height = cssH * DPR; tv.style.width = cssW + 'px'; tv.style.height = cssH + 'px';
+  cv.width = W * Q; cv.height = H * Q; low.resize(W, H, Q); high.resize(W, H, Q); cvS.width = W * SC + 'px'; cvS.height = H * SC + 'px';
+  DPR = Math.min(3, window.devicePixelRatio || 1); tv.width = cssW * DPR; tv.height = cssH * DPR; tvS.width = cssW + 'px'; tvS.height = cssH + 'px';
 }
 const P = (x, y, z = 0) => { const [a, b] = iso(x, y); return [a - camX + W / 2, b - camY + H * 0.5 - z]; };
 function shadow(x, y, w) { ctx.fillStyle = '#100a2255'; const a = w * 0.62, b = Math.max(2, Math.round(a * 0.42 * Q)); x = Math.round(x); y = Math.round(y); for (let j = -b; j <= b; j++) { const k = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2) * Q) / Q; ctx.fillRect(x - k, y + j / Q, k * 2, 1 / Q); } }

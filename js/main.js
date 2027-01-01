@@ -16,6 +16,7 @@ import { saveFile, openFile } from './backup.js';
 import { ask } from './ask.js';
 import { newRuneSlots } from './rune.js';
 import { initFps, fpsTick, fpsDone } from './fps.js';
+import { nextFrame } from './clock.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
@@ -41,7 +42,7 @@ function begin({ gift, runeNew, setNew, ...data }, away) {
   runeToast(wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0));
   resetDungeon(); resetRift(); resetAuto(); initTrial(); resetQuest();
   initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { keep(); return saveFile(); }, onImport: importFile });
-  running = true; keep(); if (!looping) { looping = true; requestAnimationFrame(loop); }
+  running = true; keep(); if (!looping) { looping = true; nextFrame(loop); }
 }
 const tell = (msg) => document.getElementById('toast').hidden && (toast(msg, msg.includes('\n') ? 3.4 : 1.8), true);   // 다른 알림이 떠 있으면 기다린다
 const resetToast = (n) => toast(`스킬 초기화권 ${n}장을 받았습니다\n메뉴의 스킬 탭에서 쓸 수 있습니다`, 4);
@@ -63,7 +64,7 @@ const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple() });
 function loop(t) {
   fpsTick(t);
-  if (!running) { last = t; return void requestAnimationFrame(loop); }   // 캐릭터를 고르는 중
+  if (!running) { last = t; return void nextFrame(loop); }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
   dungeonTick(); update(dt); fairyTick(dt); autoTick(dt); questTick(dt, tell); riftTick(dt, tell); fitTick(dt, tell); render(); frame();
   if (G.events.length) {
@@ -84,7 +85,7 @@ function loop(t) {
   }
   saveT += dt; if (saveT > 5) { saveT = 0; keep(); }
   fpsDone();
-  requestAnimationFrame(loop);
+  nextFrame(loop);
 }
 document.addEventListener('visibilitychange', () => { if (running && document.hidden) keep(); });
 addEventListener('pagehide', () => { if (running) keep(); });
