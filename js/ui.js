@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
-import { overCrit, brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, SHOP, FITS, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
+import { overCrit, brief, mightText, byDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, UP_AT, allSkills, tierSkills, describe, upText, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
 import { iconUrl } from './icons.js';
@@ -8,14 +8,12 @@ import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './ite
 import { initGear, gearPane, closeWin } from './gearui.js';
 import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
-import { ownFit } from './fit.js';
-import { askFit } from './fitui.js';
 import { slotNow } from './save.js';
 import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
 import { codexPane, resetCodex } from './codexui.js';
 import { runePane, resetRune, nextOf } from './runeui.js';
-import { fusePane, forgePane, raisePane, meltPane, powUpPane, runeUpPane, resetCraft } from './craftui.js';
+import { fusePane, forgePane, kitPane, gemUpPane, powUpPane, runeUpPane, resetCraft } from './craftui.js';
 import { elemPane } from './dungeonui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
 import { dayReadyCount, featReadyCount } from './quest.js';
@@ -28,9 +26,9 @@ import { initHold } from './hold.js';
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 // 왼쪽 탭과 그 안의 창. 강해지는 것은 성장, 던전류는 도전(js/trialui.js), 재료로 만드는 것은 제작(js/craftui.js)에 모은다. 새 창은 index.html의 growSeg와 pane○○, 아래 PANES에 더한다
-const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill', 'Rune'], Trial: ['Trial'], Craft: ['Fuse', 'Forge', 'Raise', 'Melt', 'PowUp', 'RuneUp'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
+const GROUPS = { Grow: ['Char', 'Gear', 'Elem', 'Fairy', 'Lab', 'Codex'], Skill: ['Skill', 'Rune'], Trial: ['Trial'], Craft: ['Fuse', 'Forge', 'Kit', 'GemUp', 'PowUp', 'RuneUp'], Quest: ['Daily', 'Feat', 'Title'], Shop: ['Shop'], Set: ['Set'] };
 const SEGS = { Grow: 'growSeg', Skill: 'skillSeg', Craft: 'craftSeg', Quest: 'questSeg' };   // 묶음 안의 창을 고르는 줄. 보이는 창의 맨 위로 옮겨 다닌다
-const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Rune: () => runePane($('gRune')), Trial: () => trialPane(), Fuse: () => fusePane($('gFuse')), Forge: () => forgePane($('gForge')), Raise: () => raisePane($('gRaise')), Melt: () => meltPane($('gMelt')), PowUp: () => powUpPane($('gPowUp')), RuneUp: () => runeUpPane($('gRuneUp')), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
+const PANES = { Char: () => charPane(), Gear: () => gearPane(), Elem: () => elemPane($('gElem')), Fairy: () => fairyPane($('gFairy')), Lab: () => labPane($('gLab')), Codex: () => codexPane($('gCodex')), Skill: () => skillPane(), Rune: () => runePane($('gRune')), Trial: () => trialPane(), Fuse: () => fusePane($('gFuse')), Forge: () => forgePane($('gForge')), Kit: () => kitPane($('gKit')), GemUp: () => gemUpPane($('gGemUp')), PowUp: () => powUpPane($('gPowUp')), RuneUp: () => runeUpPane($('gRuneUp')), Daily: () => dailyPane($('gDaily')), Feat: () => featPane($('gFeat')), Title: () => titlePane($('gTitle')), Shop: () => shop(), Set: () => {} };
 const lastIn = {};     // 묶음마다 마지막에 본 창
 let shown = 'Char';    // 지금 보이는 창
 let tapped = false;   // 지금 창 안을 누른 일을 처리하는 중
@@ -222,10 +220,10 @@ function shopRow(box, name, desc, label, can, fn) {
   const d = document.createElement('div'), b = document.createElement('button'); d.className = 'shop';
   d.innerHTML = `<span>${name}</span><small>${desc}</small>`; b.textContent = label; b.disabled = !can; b.onclick = fn; d.append(b); box.append(d);
 }
-let shopSlot = 'weapon', shopAt = 'U';   // 상점에서 보고 있는 부위와 칸(U 물약과 주문서, F 의상, W 장비)
+let shopSlot = 'weapon', shopAt = 'U';   // 상점에서 보고 있는 부위와 칸(U 물약과 주문서, W 장비)
 function shop() {
   $('purse').textContent = `가진 돈 ${num(G.gold)} G`;
-  const W = el('div', ''), U = el('div', ''), F = el('div', '');   // 여기에 만들어 두고 끝에서 달라진 곳만 옮긴다
+  const W = el('div', ''), U = el('div', '');   // 여기에 만들어 두고 끝에서 달라진 곳만 옮긴다
   for (const b of $('shopSeg').children) { const on = b.dataset.v === shopAt; b.setAttribute('aria-pressed', on); $('shop' + b.dataset.v).hidden = !on; } $('sOnly').hidden = shopAt !== 'W';
   const gear = (box, slot, list) => list.forEach((it, i) => {
     const price = it[it.length - 1], item = shopItem(G.cls, slot, i, G.job), now = G.eq[placeFor(G.eq, item)], own = !!now && now.g === 0 && now.name === item.name, old = !own && !better(item), tr = traitText(item);
@@ -241,8 +239,7 @@ function shop() {
     for (const n of [1, 10]) add(`${n}개 ${num(it.price * n)} G`, G.gold >= it.price * n, () => buyItem(k, n));
     d.append(row); U.append(d);
   }
-  for (const k in FITS) if (FITS[k].price) shopRow(F, `${FITS[k].name} 의상`, '모든 캐릭터가 입을 수 있고 능력치는 바뀌지 않습니다', ownFit(k) ? '가짐' : `${num(FITS[k].price)} G`, !ownFit(k) && G.gold >= FITS[k].price, () => askFit(k));
-  for (const [id, x] of [['shopW', W], ['shopU', U], ['shopF', F]]) morph($(id), [...x.childNodes]);
+  for (const [id, x] of [['shopW', W], ['shopU', U]]) morph($(id), [...x.childNodes]);
 }
 /* ----- 스킬트리 화면: 왼쪽은 나무, 오른쪽은 고른 것의 설명 ----- */
 let pick = '0a0', armJob = -1;   // pick: 고른 스킬 id 또는 'job0' / 'job1'(다음 전직. 갈래가 없으면 job0), 'job0:2a0'은 그 전직의 스킬 미리 보기. armJob: 한 번 더 누르면 전직할 갈래

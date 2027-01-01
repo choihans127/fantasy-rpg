@@ -86,9 +86,9 @@ const giveSet = (i, { set, kind, lv, free }) => { const s = crew()[i]; give(i, {
 export function assign(n, i) { const it = raid.loot[n]; if (!it || !crew()[i]) return; raid.loot.splice(n, 1); saveRaid(raid); giveSet(i, it); }
 // 조각을 원하는 세트 장비로 바꾼다. lv: 만들 장비의 레벨(RAID.tiers). 받는 캐릭터의 레벨보다 높은 것은 만들 수 없다
 export function trade(set, kind, i, lv) { const s = crew()[i]; if (fragOf(lv) < RAID.swap || !SETS[set] || !RAID.tiers.includes(lv) || !(s?.lv >= lv)) return false; addFrag(-RAID.swap, lv); giveSet(i, { set, kind, lv }); return true; }
-/* 분해: 세트 장비를 조각으로 되돌린다. 가방에 있고 잠그지 않은 것만 되고, 레이드 창에 모인 것은 주인을 정하기 전에 바로 할 수 있다 */
+/* 분해: 세트 장비를 조각으로 되돌린다. 가방에 있고 잠그지 않은 것만 되고, 주인 없는 것은 주인을 정하기 전에 바로 할 수 있다 */
 export const meltOf = (it) => Math.round(RAID.melt * (RAID.swap * (it.slot === 'weapon' || it.slot === 'off' ? 0.5 : 1) + (it.g >= MYTHIC ? RAID.up(it.slot) : 0) + (it.g >= DIVINE ? RAID.divine(it.slot) : 0)));   // 가방의 장비 하나
-export const LOOT_MELT = Math.round(RAID.melt * RAID.swap);   // 레이드 창에 모인 것 하나(무기는 양손 한 묶음)
+export const LOOT_MELT = Math.round(RAID.melt * RAID.swap);   // 주인 없는 것 하나(무기는 양손 한 묶음)
 export function melt(it) { const i = G.inv.indexOf(it); if (i < 0 || !it.set || it.lock || G.party) return 0; const n = meltOf(it); G.inv.splice(i, 1); addFrag(n, it.lv); save(G); emit('hud'); return n; }
 export function meltLoot(list) { const l = raid.loot.filter(x => list.includes(x)); raid.loot = raid.loot.filter(x => !l.includes(x)); for (const x of l) addFrag(LOOT_MELT, x.lv); saveRaid(raid); return l.length * LOOT_MELT; }
 // 역할이 생기기 전에 모은 세트 장비(free)는 한 번씩 다른 세트로 바꿀 수 있다. swapsOf: 지금 캐릭터가 가진 같은 세트의 것 모두
