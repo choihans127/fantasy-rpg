@@ -3,7 +3,7 @@ import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLO
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 29;
+export const VERSION = 30;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -113,6 +113,14 @@ const MIGRATE = {
   },
   // 28 → 29: 꺼 둔 동안의 보상을 정하는 최근 사냥의 벌이
   28: (s) => ({ ...s, v: 29, haul: newHaul() }),
+  // 29 → 30: 정령을 부르는 스킬(각인석의 어둠의 정령도)이 공격 칸에서 버프 칸으로 갔고, 버프 칸이 7개가 됐다. 비는 공격 칸에는 배우고도 못 올린 공격 스킬을 올린다(높은 차수부터. 저절로 이어지는 연계는 칸이 필요 없다)
+  29: (s) => {
+    const own = allSkills(s.cls, s.job, s.tier).filter(k => k.kind === 'a' && s.sk[k.id]), by = Object.fromEntries(own.map(k => [k.id, k])), bar = Array.from({ length: SLOTS + BUFFS }, (_, i) => s.bar[i] || null), of = (id) => id?.startsWith('x:') ? runeOf(id.slice(2), s.job)?.skill : by[id];
+    const move = (id) => { const to = bar.findIndex((v, j) => j >= SLOTS && !v); if (to >= 0) bar[to] = id; };
+    for (let i = 0; i < SLOTS; i++) { const id = bar[i], k = of(id); if (!k || !isBuff(k)) continue; bar[i] = own.findLast(n => !isBuff(n) && !n.link && !bar.includes(n.id))?.id || null; move(id); }
+    for (const k of own) if (isBuff(k) && !bar.includes(k.id)) move(k.id);
+    return { ...s, v: 30, bar };
+  },
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul'];
 
