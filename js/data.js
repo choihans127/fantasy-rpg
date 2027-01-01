@@ -463,7 +463,7 @@ export const CLASSES = {
 for (const J of JOBS) CLASSES[J.id] = J.cls;   // 나중에 더한 직업(js/jobs/)
 for (const H of HIGH) for (const id in H.tiers) H.tiers[id].forEach((t, j) => CLASSES[id].jobs[j].next.push(t));   // 5차부터의 전직(js/high/)
 export const CLASS_IDS = Object.keys(CLASSES);   // 직업 번호 순서
-export const TIER_LV = [0, 20, 50, 80, 120, 160];   // 차수마다의 전직 레벨. 0은 처음 직업, 1차는 갈래 없음, 2차(FORK)에서만 두 갈래로 나뉘고 그 뒤는 일직선
+export const TIER_LV = [0, 20, 50, 80, 120, 160, 200];   // 차수마다의 전직 레벨. 0은 처음 직업, 1차는 갈래 없음, 2차(FORK)에서만 두 갈래로 나뉘고 그 뒤는 일직선
 export const FORK = 2;               // 갈래가 나뉘는 차수
 export const LINK_T = 6;             // 연계를 이어 쓸 수 있는 시간(초)
 // 한 차수의 직업 자료. 0 처음 직업 / 1 first / 2 고른 갈래 / 3부터 갈래의 next
@@ -497,9 +497,9 @@ export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(TIER_LV.length - 1).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
-export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
+export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat', mpr: 'pct', dodge: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
-const PERCENT = [...SCALED, 'crit', 'ls', 'burst'];
+const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge'];
 
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
@@ -527,7 +527,7 @@ function plusText(u, f) {
   if (u.dotT) return `지속 피해 시간 +${u.dotT}초`;
   if (u.vuln) return `${u.vulnT}초 동안 적이 받는 피해 ${p(u.vuln)}% 증가`;
   if (u.weak) return `${u.weakT}초 동안 적의 공격력 ${p(u.weak)}% 감소`;
-  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복'], ['sdmg', '스킬 피해'], ['cdmg', '치명타 피해']]) if (u[k]) return `${n} +${pc(u[k])}%`;
+  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복'], ['sdmg', '스킬 피해'], ['cdmg', '치명타 피해'], ['mpr', '마나 회복'], ['dodge', '회피']]) if (u[k]) return `${n} +${pc(u[k])}%`;
   if (u.cdr) return `재사용 시간 -${pc(u.cdr)}%`;
   if (u.guard) return `${u.guardT}초 동안 방어력 ${p(u.guard)}% 상승`;
   if (u.stun) return more('stun', '기절 시간', '초') || `${u.stun}초 기절`;
