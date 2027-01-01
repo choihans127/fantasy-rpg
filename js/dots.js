@@ -1,6 +1,6 @@
 // 스킬 효과용 도트 판. 효과 하나가 작은 사각형 수천 개라서 캔버스에 하나씩 그리면 느리다. 메모리에 모두 찍은 뒤 그림 한 장으로 옮긴다.
 // js/fx.js의 붓이 캔버스 대신 그대로 쓴다: fillStyle, globalAlpha, fillRect와, 그림을 통째로 옮기는 stamp, paste만 있다. 한 점은 캔버스의 한 점(게임 단위의 1/q)이다
-const cols = new Map(), probe = document.createElement('canvas').getContext('2d');
+const cols = new Map(), probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 function parse(c) {   // 색 이름 → [투명도 0~1, 0xBBGGRR]
   let v = cols.get(c); if (v) return v;
   probe.fillStyle = '#000'; probe.fillStyle = c; const s = probe.fillStyle, n = s[0] === '#' ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)) : s.match(/[\d.]+/g).map(Number);

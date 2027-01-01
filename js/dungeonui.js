@@ -1,4 +1,5 @@
 // "도전" 탭의 요일 던전 화면(오늘 열린 던전, 요일표)과 "성장" 탭의 속성 화면
+import { keepDrawn } from './lost.js';
 import { G, backRun } from './game.js';
 import { last } from './auto.js';
 import { gotText } from './trialui.js';
@@ -49,7 +50,7 @@ export function elemPane(box) {
   const gn = document.createElement('p'); gn.className = 'tNote'; gn.textContent = `속성석은 도전 탭의 요일 던전에서 나옵니다. 던전 단계가 높을수록 높은 등급의 속성석이 나옵니다. 낮은 등급 ${ELEM.merge}개는 위 등급 1개로 합칠 수 있고, 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`;
   box.replaceChildren(h3(`속성 힘<i>약한 몬스터에게 주는 피해가 단계마다 ${Math.round(ELEM.up * 100)}%씩 늘어납니다</i>`), power, gn);
 }
-function face(cv, D) { const g = cv.getContext('2d'), K = MONSTERS[D.mons[1]]; g.imageSmoothingEnabled = false; g.scale(2, 2); getArt('mon:' + K.art).then(() => draw(g, 'mon:' + K.art, { t: 0 }, 16, 29, false, 1, K.tint)); }
+function face(cv, D) { keepDrawn(cv, () => { cv.width = cv.width; face(cv, D); }); const g = cv.getContext('2d'), K = MONSTERS[D.mons[1]]; g.imageSmoothingEnabled = false; g.scale(2, 2); getArt('mon:' + K.art).then(() => draw(g, 'mon:' + K.art, { t: 0 }, 16, 29, false, 1, K.tint)); }
 export function dungeonEvent(e) {
   if (e.type === 'dungeonStart') news(e.D.name, ELEMENTS[e.D.id] ? `약점 ${ELEMENTS[ELEMENTS[e.D.id].weak].name}` : '강화석이 나옵니다');
   if (e.back) return void (e.type === 'dungeonClear' && save(G));   // 뒤에서 돈 것은 끝난 뒤에 한 번에 알린다(js/trialui.js의 autoDone)

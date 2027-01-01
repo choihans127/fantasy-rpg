@@ -6,6 +6,7 @@ import { CLASSES, FORK, fitJob } from './data.js';
 import { SHEETS, WEAPONS } from './sheets.js';
 import { ramp } from './ramp.js';
 import { fill, tidy } from './store.js';
+import { onLost, keepDrawn } from './lost.js';
 
 // tier: 전직 차수. 처음 직업 'hero:warrior', 1차 'hero:warrior:t1', 2차 'hero:warrior:0', 3차 'hero:warrior:0:1', 4차 'hero:warrior:0:2', 5차 'hero:warrior:0:3'. 그림이 없는 차수는 바로 앞 차수의 그림을 쓴다
 export const heroKey = (cls, job, tier = 0) => 'hero:' + cls + (tier < 2 ? tier ? ':t1' : '' : ':' + job + (tier > 2 ? ':' + (tier - 2) : ''));
@@ -52,6 +53,7 @@ export const loadArm = (key, n) => { armOf(key, n); const a = arms[WEAPONS[key]?
 // 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림. lap: 한 바퀴 돌 때마다 그림 전체에 입히는 색(보스도 바뀐다). 밝고 어두운 정도는 그대로 두고 외곽선까지 물들인다
 // 그림 한 장을 한꺼번에 바꾸면 큰 보스는 20ms가 걸려 처음 때릴 때 멈칫한다. 그래서 그리려는 칸(sx, sy)만 그때그때 바꾼다
 const patch = { c: null, g: null };
+onLost(() => { for (const s of [...Object.values(sheets), ...Object.values(arms)]) s.looks = {}; cache.clear(); patch.c = patch.g = null; });
 function look(sh, tint, flash, lap, sx, sy) {
   const hue = !sh.tint && tint.includes('(') ? tint : '', id = (sh.tint ? tint : hue) + (flash ? '!' : '') + lap; if (!id) return sh.img;   // hue: 색이 정해진 보스 그림을 돌려 쓰는 CSS filter
   let o = sh.looks[id];
@@ -85,6 +87,7 @@ export const hasArt = (key) => !!sheetOf(key) || coming(key);
 // 얼굴(face)이나 전신(full)을 캔버스에 꽉 차게 그린다
 // arm: 함께 그릴 무기 디자인 번호(직업 그림만)
 export function portrait(cv, key, part, arm) {
+  keepDrawn(cv, () => portrait(cv, key, part, arm));
   if (coming(key)) { const n = cv.dataset.wait = key + part; return void loadSheet(key).then(() => { if (cv.dataset.wait === n) portrait(cv, key, part, arm); }); } cv.dataset.wait = '';
   const sh = sheetOf(key), [x, y, w, h] = sh?.[part] || (part === 'face' ? [2, 4, 12, 12] : [0, 0, 16, 22]); cv.width = w; cv.height = h;
   cv.getContext('2d').drawImage(sh ? sh.img : sprite(key).img, -x, -y);
@@ -93,6 +96,7 @@ export function portrait(cv, key, part, arm) {
 
 // 몬스터의 서 있는 모습을 빈 곳을 잘라 내고 캔버스 가운데에 크게 그린다(도감). dim: 아직 만나지 못한 몬스터의 그림자
 export function figure(cv, key, tint, dim) {
+  keepDrawn(cv, () => figure(cv, key, tint, dim));
   return getArt(key).then(() => {
     const sh = sheetOf(key), s = sh ? cell(sh, { t: 0 }, tint) : null, src = s ? s.img : sprite(key, {}, tint).img, w = s ? s.w : src.width, h = s ? s.h : src.height;
     const c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, w, h, 0, 0, w, h);
