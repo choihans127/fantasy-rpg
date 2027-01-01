@@ -158,6 +158,7 @@
 - 캐릭터는 새로고침 없이 바뀐다. 전투 상태를 새로 더하면 `js/game.js`의 `start`에서, 화면 상태를 새로 더하면 `js/ui.js`의 `resetView`에서 비운다.
 - 바꾼 뒤에는 `python3 -m http.server`로 띄우고 가로 915×412 크기 브라우저에서 실제로 플레이해 확인한다.
 - 전직 구조: 차수(`G.tier`)는 처음 직업 0, 1차 1, … 7차 7이고 레벨은 `js/data.js`의 `TIER_LV`에 있다. 자료는 `CLASSES`의 본문(0), `first`(1차), `jobs`(2차 두 갈래), 갈래의 `next`(3차부터 차례로)에 적는다.
+  연계 스킬의 구별(2027-01-01에 사용자가 요청): `link`가 있는 스킬은 스킬창, 전투 칸, 칸 고르는 창에서 모두 나무 대신 쇠틀(`img/ui/iron.png`, `js/ui.js`의 `iconBox`, 칸은 `.follow`)에 넣고 앞 스킬과 쇠사슬로 잇는다. 연계를 여는 스킬의 칸에는 작은 사슬이 걸린다(`.opens`). 쇠틀은 다른 뜻으로 쓰지 않는다. `link`만 적으면 새 스킬에도 저절로 붙는다.
   스킬 id는 `0a0`, `1p2`, `4a1`처럼 차수가 앞에 붙는다. 차수를 더하면 `TIER_LV`, `next`, `PREV_NEED`에 함께 더하고, `js/icons.js`에 아이콘도 더한다.
   5차부터의 자료, 아이콘, 버프의 두 글자 이름은 차수마다 `js/high/t차수.js` 한곳에 적고 `js/high/index.js`의 `HIGH`에 더한다(`js/data.js`와 `js/icons.js`가 합친다). 이 차수의 수치는 여기서 고친다. 스킬 효과는 `js/fine/t5a.js`(전사, 도적, 마법사)와 `js/fine/t5b.js`(나머지)에(6차는 `t6a.js`·`t6b.js`, 7차는 `t7a.js`·`t7b.js`. 손발, 구름, 별 같은 모양 부품은 `js/fine/plus.js`), 모습은 `cast.mjs`와 `tools/sprites/jobs/`에 있다.
   차수를 더하면 레이드 보스 체력도 맞춘다: `js/data.js`의 `RAID.grow`에 [레벨, 배율]을 적고 그 차수의 앞뒤 레벨로 `tools/raid.mjs`를 돌린다. 공격하면서 거는 연주는 `fx`의 `songT`(초)다. 액티브의 `link` 값이고(3차부터 있다), 같은 차수의 바로 앞 액티브 뒤에 `LINK_T`초 안에 쓰면 붙는다.

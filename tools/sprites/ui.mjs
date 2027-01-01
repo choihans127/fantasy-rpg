@@ -56,6 +56,13 @@ frame(16, ['#8d774c', ['#d3bd8c', '#a89263']], '#c4ae7e').save('off');          
 frame(16, [INK, ['#2b1a10', '#6b4a2c']], '#45301e').save('slot');                                                        // 아이템 칸
 frame(16, ['#a98a55', ['#f7e9c4', '#d3b983']], '#eedcb0', { cut: 2 }).save('card');                                      // 종이쪽
 frame(16, ['#7a1f18', '#c0402f', ['#fff6d8', '#e3cc98']], '#fbeec9', { cut: 2 }).save('pick');                           // 고른 것
+/* ----- 연계 스킬: 앞 스킬에 이어서 나가는 스킬의 쇠틀(iron, 네 귀퉁이에 못)과 두 스킬을 잇는 쇠사슬(links) ----- */
+{ const p = frame(16, ['#1b1a1f', ['#d5dae0', '#5d626b'], '#8a9098'], '#2b1a10');
+  for (const x of [1, 13]) for (const y of [1, 13]) { for (let i = 0; i < 4; i++) p.set(x + i % 2, y + (i >> 1), '#3a3c44'); p.set(x, y, '#f4f6f8'); }
+  p.save('iron');
+  const S = { S: '#d5dae0', s: '#8a9098', d: '#5d626b', k: '#1b1a1f' }, q = new Pad(12, 7);
+  '...kkkkkk...|..kSSSSSSk..|kkkSkkkkskkk|SSSskkkkSSSs|kkkskkkkdkkk|..kddddddk..|...kkkkkk...'.split('|').forEach((l, y) => [...l].forEach((c, x) => c !== '.' && q.set(x, y, S[c])));
+  q.save('links'); }
 ring(60, [INK, EDGE, '#8d5b33', INK], '#00000044').save('joy'); ring(26, [INK, ['#d9a669', '#6b4222'], ['#b98150', '#7d5029']], '#a06b3c').save('knob');
 /* ----- 메뉴 아이콘 12×12 ----- */
 const C = { k: '#1c120c', w: '#fff4d8', g: '#e0a83a', y: '#ffd970', b: '#8a5a30', B: '#b98150', r: '#c0402f', s: '#8a93a0', S: '#dfe6ec', n: '#4f8f3c', N: '#8fd06a', u: '#3f6fb5', U: '#8ab8f0' };
