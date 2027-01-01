@@ -12,9 +12,9 @@
 .start .card{--text:#3a2314;--dim:#735637;--gold:#8a2a1c;--good:#37661f;--bad:#a8321f;--gm:48%;color:var(--text)}
 
 /* ----- 조각 끼우기 ----- */
-#app :is(.who,.info,.toast,.mtPop,.upd,.run,.gr.big,.askIn,.detail,.ups div,.slots .slot,.card,.rLoot,.enh,.menuBtn,.fsBtn,.chal,.go,.swap,.party button){border-style:solid;border-width:6px;border-color:#0000;border-radius:0;clip-path:none;background:none;box-shadow:none}
+#app :is(.who,.info,.toast,.mtPop,.upd,.run,.gr.big,.askIn,.detail,.ups div,.slots .slot,.card,.enh,.menuBtn,.fsBtn,.chal,.go,.swap,.party button){border-style:solid;border-width:6px;border-color:#0000;border-radius:0;clip-path:none;background:none;box-shadow:none}
 #app :is(.who,.info,.toast,.mtPop,.upd,.run,.gr.big){border-image:var(--plate) 12 fill}
-#app :is(.detail,.ups div,.slots .slot,.card,.rLoot,.enh){border-image:var(--card) 12 fill}
+#app :is(.detail,.ups div,.slots .slot,.card,.enh){border-image:var(--card) 12 fill}
 #app :is(.menuBtn,.fsBtn,.swap,.party button,.run button,.upd button){border:6px solid;border-image:var(--btn) 12 fill;border-radius:0;color:var(--cream)}
 #app :is(.chal,.go,.upd #updGo){border-image:var(--go) 12 fill;color:#fff4d8}
 #app .go:disabled{border-image-source:var(--off);color:#7d6a48}
@@ -161,7 +161,7 @@
 #app .sheet .mkSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px} #app .detail .mkSlots button{min-height:32px;padding:0;font-size:12px} #app .mkWrap .detail{width:216px} #app .mkWrap .detail .cell{width:100%} .mkFive{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
 .mkGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px} #app .sheet .mkGrid .cell[aria-pressed="true"]{border-image:var(--sel) 12 fill} .mkGrid .cell[aria-pressed="true"] img{opacity:.55}
 .segs button small{display:block;font-size:11px;font-weight:400;color:inherit} #app .mkGrades button{flex:1;min-height:44px;padding:0;font-size:12px;letter-spacing:-.02em;white-space:nowrap}
-.list.mkList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px} .list.mkList>div{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:5px 6px} .mkList img{width:36px;height:36px;image-rendering:pixelated;outline:2px solid var(--g);outline-offset:-2px} .mkList>div>div{display:block;background:none;border:0;padding:0;min-width:0} .mkList small{display:block;text-align:left;max-width:none;font-size:11.5px} #app .mkList button{min-height:42px;min-width:84px;padding:0 4px;font-size:12px;line-height:1.2} .mkList .pickd{background:var(--pick);box-shadow:inset 0 0 0 2px #c0402f} .list.mkList>div.mkLoot{grid-template-columns:minmax(0,1fr) auto auto}
+#app .mkWrap .cell .up{font-size:10px} #app .mkWrap .detail>button{min-height:40px;padding:0;font-size:12.5px;line-height:1.2} .gemGrid{display:grid;grid-template-columns:40px repeat(5,minmax(0,1fr));gap:3px;align-items:center;text-align:center} #app .gemGrid button{min-height:34px;padding:0} #app#app .sheet .gemGrid button.can:not([aria-pressed=true]){color:#b9ec8c}
 #app .mkWrap .powGrid{max-width:292px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px} #app .mkWrap .powGrid button{position:relative;aspect-ratio:1;padding:0;min-height:0;border:2px solid var(--g);background:var(--well)} #app .mkWrap .powGrid button[aria-pressed="true"]{opacity:1;outline:2px solid var(--gold);outline-offset:1px} .mkWrap .powHead{display:flex;gap:8px;align-items:center}
 /* 사냥 중에 저절로 바뀌는 숫자: 숫자 너비가 모두 같은 글꼴을 써서 옆의 글자와 버튼이 밀리지 않는다. 이런 자리를 더하면 여기에도 더한다 */
 #app :is(#purse,.useRow i,.buffs,.who .bar span,.xp span,.ic em,.pots b,.run em,.riftBtn,.rfTop .rfT,.uGold,.auMid span,.dps,.fps,.pile b,.mtPop,.stats b){font-family:var(--num)}
@@ -190,3 +190,4 @@
 #app .node.can::after{left:23px}   /* 찍을 수 있다는 표시가 스킬 이름을 가리지 않게 */
 #app #gRune .pad:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}   /* 버프 칸은 일곱 개라 네 칸씩 */
 .stats .zero{opacity:.75}   /* 0인 수치도 읽을 수 있게 */
+.tTop .tBtns:has(>:nth-child(3)){grid-template-columns:1fr 1fr;min-width:150px} .tBtns:has(>:nth-child(3))>:first-child{grid-column:1/-1}   /* 얻는 것과 자동은 나란히 */

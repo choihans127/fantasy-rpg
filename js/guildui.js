@@ -5,6 +5,7 @@ import { LAB, FAIRY, FAIRIES, ELEMENTS, ELEM, GRADES, STONES, REGIONS, REGION_EL
 import { labLv, labCost } from './guild.js';
 import { fairyOpen, fairyOf, maxLv, callFairy, takeFairy, lvCost, raiseLv, gradeNeed, raiseGrade } from './fairy.js';
 import { gemHave, mergeGems } from './dungeon.js';
+import { openCraft } from './craftui.js';
 import { getArt, draw } from './sprites.js';
 import { save } from './save.js';
 
@@ -62,7 +63,7 @@ export function fairyPane(box) {
     if (c) {
       const have = gemHave(pick, c.g), low = have < c.n, gr = node('div', 'fUp');
       gr.append(pay(btn(`${GRADES[g + 1].name}로 올리기<br>${c.g}등급 속성석 ${have}/${c.n}<br>${num(c.gold)} G`, true, () => raiseGrade(pick), 'up'), c.gold, low));
-      if (low && mergeGems(pick, true, c.g)) gr.append(btn('속성석<br>합치기', true, () => mergeGems(pick, false, c.g), 'mg')); acts.append(gr);
+      if (low && mergeGems(pick, true, c.g)) gr.append(btn('합치러<br>가기', true, () => openCraft('GemUp', [pick, c.g]), 'mg')); acts.append(gr);
     }
   }
   main.append(big, info, acts, node('p', 'fSkill', `<b style="--c:${ELEMENTS[pick].col}">${FAIRIES[pick].big.name}</b> <small>${FAIRY.big.cd}초마다 저절로 씀</small><br>${say(bigText(pick, g, lv))}`));
