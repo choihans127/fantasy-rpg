@@ -16,7 +16,7 @@ export const resetRune = () => { pick = mode = msg = key = ''; };
 // 다음 레벨에 달라지는 숫자만 "피해 2604% → 2856%"처럼. 각인 효과와, 글의 모양까지 달라질 때는 글 전체
 const NUM = /\d[\d.,]*(%|초)?/g;
 export const nextOf = (a, b) => { const A = [...a.matchAll(NUM)], Z = [...b.matchAll(NUM)]; if (a.replace(NUM, '#') !== b.replace(NUM, '#')) return b;
-  return A.flatMap((m, i) => m[0] === Z[i][0] ? [] : `${m[1] === '초' ? '시간' : (/초당\s*$/.test(a.slice(0, m.index)) ? '초당 ' : '') + (/^\s*(피해|회복|출혈|독|화상)/.exec(a.slice(m.index + m[0].length))?.[1] || '') || /받는 피해\s*$/.exec(a.slice(0, m.index))?.[0].trim() || a.slice(0, m.index).trim().split(' ').pop().replace(/의$/, '')} ${m[0]} → ${Z[i][0]}`).join(', ') || b; };
+  return A.flatMap((m, i) => m[0] === Z[i][0] ? [] : `${m[1] === '초' ? '시간' : (/초당\s*$/.test(a.slice(0, m.index)) ? '초당 ' : '') + (/^\s*(피해|회복|출혈|독|화상|동상|정령불)/.exec(a.slice(m.index + m[0].length))?.[1] || '') || /받는 피해\s*$/.exec(a.slice(0, m.index))?.[0].trim() || a.slice(0, m.index).trim().split(' ').pop().replace(/의$/, '')} ${m[0]} → ${Z[i][0]}`).join(', ') || b; };
 const barOf = (id) => isBuff(runeOf(id).skill) ? Array.from({ length: BUFFS }, (_, i) => SLOTS + i) : [5, 2, 3, 4, 1, 0];   // 공격 칸은 전투 화면과 같은 자리
 const lost = (id) => !!runeOf(id).skill && G.rune.on.includes(id) && !G.bar.includes(runeKey(id));   // 끼웠지만 스킬 칸에 없는 각인 스킬
 
