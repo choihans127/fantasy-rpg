@@ -61,8 +61,8 @@ const PLACES_OF = {
   Temple: { name: '봉인된 신전', now: () => 'B', view: (id) => {
     const T = TEMPLE.grades, g = T.find(x => x.id === id), p = templePay(g, G.lv), all = sum(g.w);
     return { title: `${id}등급`, sub: `${G.lv < TEMPLE.lv ? `레벨 ${TEMPLE.lv}에 열림 · ` : ''}${g.at ? `${g.at}점부터` : '셋째 봉인까지 풀면'}`, tabs: T.map(x => [x.id, x.id, x === g]),
-      steps: GRADES.map((R, i) => g.w[i] && [`<b style="color:${R.col}">${R.name}</b> 권능석`, pct(g.w[i] / all)]).filter(Boolean),
-      lines: [['함께 받는 것', `${num(p.gold)} G · 경험치 ${num(p.exp)}`], ...Object.keys(POWERS).map(k => [`<b style="color:${POWERS[k].col}">${POWERS[k].name}</b>`, say(powText(k, g.w.indexOf(Math.max(...g.w))))])],
+      steps: GRADES.map((R, i) => g.w[i] && [`<b style="--c:${R.col}">${R.name}</b> 권능석`, pct(g.w[i] / all)]).filter(Boolean),
+      lines: [['함께 받는 것', `${num(p.gold)} G · 경험치 ${num(p.exp)}`], ...Object.keys(POWERS).map(k => [`<b style="--c:${POWERS[k].col}">${POWERS[k].name}</b>`, say(powText(k, g.w.indexOf(Math.max(...g.w))))])],
       note: `마지막 보스를 잡으면 권능석이 반드시 하나 나오고, 종류 ${Object.keys(POWERS).length}가지는 확률이 모두 같습니다. 같은 등급 ${POW.merge}개를 합치면 원하는 종류로 한 등급 위의 권능석이 됩니다.` };
   } },
   Rush: { name: '보스 연속전', now: () => (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile, view: (n) => {
@@ -73,7 +73,7 @@ const PLACES_OF = {
   Raid: { name: '주간 레이드', now: () => bestTier(), view: (lv) => {
     const S = SETS[raidBoss(raidWeek()).set], i = RAID.tiers.indexOf(lv);
     return { title: raidBoss(raidWeek()).name, sub: `이번 주 보스 · Lv.${lv}`, prev: RAID.tiers[i - 1], next: RAID.tiers[i + 1], tabs: RAID.tiers.map(t => [t, t, t === lv]), loot: raidLoot(lv, G.lv),
-      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="color:${S.col}">${S.name}</b> 세트 장비 (${PARTS[S.part].name}용)`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `레이드 조각 ${RAID.frag(lv)}개 (${RAID.swap}개로 원하는 세트 장비와 교환)`], ['세트 장비를 분해하면', `레이드 조각 ${LOOT_MELT}개 (Mythic은 ${LOOT_MELT * 2}개, 오른손과 왼손은 반씩)`], fitLine('black'), fitLine(raidBoss(raidWeek()).set)],
+      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="--c:${S.col}">${S.name}</b> 세트 장비 (${PARTS[S.part].name}용)`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `레이드 조각 ${RAID.frag(lv)}개 (${RAID.swap}개로 원하는 세트 장비와 교환)`], ['세트 장비를 분해하면', `레이드 조각 ${LOOT_MELT}개 (Mythic은 ${LOOT_MELT * 2}개, 오른손과 왼손은 반씩)`], fitLine('black'), fitLine(raidBoss(raidWeek()).set)],
       note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다.' };
   } },
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {

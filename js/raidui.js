@@ -14,7 +14,7 @@ const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const kindName = (k) => k === 'weapon' ? '무기(양손)' : SLOT_NAME[k];
-const pieceName = (it) => `<b style="color:${SETS[it.set].col}">${SETS[it.set].name} ${kindName(it.kind)}</b>`;
+const pieceName = (it) => `<b style="--c:${SETS[it.set].col}">${SETS[it.set].name} ${kindName(it.kind)}</b>`;
 const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.className = cls; portraitOf(c, s, 'face'); return c; };
 
 let fresh = false;   // 방금 싸우고 나왔으면 피해 기록을 위쪽에 보여 준다
@@ -58,7 +58,7 @@ export function raidPane(box) {
   const C = crew(), l = picked(C), pow = C.map((s, i) => s && powerOf(i)), week = raidWeek(), B = raidBoss(week), S = SETS[B.set], done = doneThisWeek(); const A = raid.auto, rest = A.on ? raidRest() : 0, run = backRun()?.id === 'raid'; tier ||= A.on ? A.lv : bestTier(); want.set ||= fitSet(C[slotNow()].cls, C[slotNow()].job) || B.set;
   const key = JSON.stringify([C.map(s => s && [s.lv, s.job, s.tier, s.eq.weapon?.name]), pow, l, week, done, tier, want, raid.loot, raid.frag, raid.last, raid.meter, fresh, A, rest, run, pickKind]); if (key === drawn && box.firstChild) return; drawn = key; box.innerHTML = '';
   if (raid.loot.length) box.append(lootBox(box));   // 주인을 정하지 않은 세트 장비가 있으면 가장 먼저
-  const mine = C[slotNow()].lv >= RAID.lv, left = 7 - ((new Date().getDay() + 6) % 7), top = el('div', 'tTop rTop', `<div class="tNext"><b>${B.name}</b><small>이번 주 보스 · ${left}일 남음${freeWeek(week) ? ' · <b style="color:var(--good)">이번 주는 횟수 제한 없음</b>' : ''}</small><small>세트 장비 <b style="color:${S.col}">${S.name}</b> (${PARTS[S.part].name}용) ${Math.round(RAID.chance(tier) * 100)}%</small></div>`), go = el('button', 'tGo');
+  const mine = C[slotNow()].lv >= RAID.lv, left = 7 - ((new Date().getDay() + 6) % 7), top = el('div', 'tTop rTop', `<div class="tNext"><b>${B.name}</b><small>이번 주 보스 · ${left}일 남음${freeWeek(week) ? ' · <b style="color:var(--good)">이번 주는 횟수 제한 없음</b>' : ''}</small><small>세트 장비 <b style="--c:${S.col}">${S.name}</b> (${PARTS[S.part].name}용) ${Math.round(RAID.chance(tier) * 100)}%</small></div>`), go = el('button', 'tGo');
   go.textContent = done ? '이번 주 완료' : !mine ? `레벨 ${RAID.lv} 필요` : l.length < RAID.min ? `${RAID.min}명부터` : `${l.length}명 직접 출발`; go.disabled = done || l.length < RAID.min || !mine;
   go.onclick = () => { if (startRaid(tier)) closeMenu(); }; const two = el('div', 'tBtns'); two.append(go, lootBtn('Raid', tier)); top.append(two); box.append(top, autoRow(box, { mine, done, n: l.length, rest, run })); if (fresh) meterBox(box);
   const T = el('div', 'segs rTier'); for (const t of RAID.tiers) { const b = el('button', '', `Lv.${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => { tier = t; if (A.on) setAuto(true, t); raidPane(box); }; T.append(b); } box.append(el('h3', '', '보스 레벨'), T);

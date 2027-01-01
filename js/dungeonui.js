@@ -10,7 +10,7 @@ import { toast, closeMenu } from './ui.js';
 import { save } from './save.js';
 
 const num = (n) => Math.round(n).toLocaleString(), DAY = ['일', '월', '화', '수', '목', '금', '토'];
-const el = (id) => `<b style="color:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
+const el = (id) => `<b style="--c:${ELEMENTS[id].col}">${ELEMENTS[id].name}</b>`;
 const prizeName = (D, g) => D.id === 'stone' ? '강화석' : `${g}등급 ${ELEMENTS[D.id].name}의 속성석`;
 export const dungeonLeft = () => dungeonOpen() ? DUNGEONS.reduce((a, D) => a + triesLeft(D), 0) : 0;   // 오늘 남은 횟수를 모두 더한 것
 const h3 = (t) => { const e = document.createElement('h3'); e.innerHTML = t; return e; }, div = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
