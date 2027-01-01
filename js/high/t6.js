@@ -1,5 +1,4 @@
 // 6차 전직(200레벨). 형식은 js/high/t5.js와 같다. 효과 그림은 js/fine/t6a.js와 t6b.js에 있다. 다른 모듈을 불러오지 않는 자료 파일로 둔다
-const LINK = [['link', 'flat', 0.05]];
 
 // 직업 id → [첫째 갈래, 둘째 갈래]
 export const tiers = {
@@ -14,7 +13,7 @@ export const tiers = {
       passives: [
         { name: '별의 갑주', lv: 200, mods: [['hp', 'pct', 0.04], ['def', 'pct', 0.03]] },
         { name: '천구의 무게', lv: 205, mods: [['thorns', 'flat', 0.1], ['regen', 'flat', 0.001]] },
-        { name: '이어지는 성좌', lv: 212, mods: LINK },
+        { name: '이어지는 성좌', lv: 212, mods: [['cFull', 0.7]] },
       ] },
     { name: '초월 수라', role: '광역 · 지옥', desc: '팔이 여섯이라도 모자란다. 벨 것이 남아 있는 한 멈추지 않는다.', fx: '#ff5a2a',
       bonus: [['atk', 'pct', 0.06], ['ls', 'flat', 0.02], ['hp', 'pct', 0.06]],
@@ -26,7 +25,7 @@ export const tiers = {
       passives: [
         { name: '수라의 팔', lv: 200, mods: [['atk', 'pct', 0.03]] },
         { name: '불타는 피', lv: 205, mods: [['ls', 'flat', 0.008], ['def', 'pct', 0.03]] },
-        { name: '끝없는 싸움', lv: 212, mods: LINK },
+        { name: '끝없는 싸움', lv: 212, mods: [['cStrike']] },
       ] },
   ],
   thief: [
@@ -40,7 +39,7 @@ export const tiers = {
       passives: [
         { name: '멎은 숨', lv: 200, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
         { name: '어긋난 그림자', lv: 205, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
-        { name: '되감는 시계', lv: 212, mods: LINK },
+        { name: '되감는 시계', lv: 212, mods: [['cHaste'], ['cFin']] },
       ] },
     { name: '초월 천랑', role: '원거리 · 별무리', desc: '활시위를 당기면 은하가 함께 휜다.', fx: '#7ae0ff',
       bonus: [['atk', 'pct', 0.06], ['crit', 'flat', 0.02], ['hp', 'pct', 0.08]],
@@ -52,7 +51,7 @@ export const tiers = {
       passives: [
         { name: '별을 헤는 눈', lv: 200, mods: [['crit', 'flat', 0.01], ['range', 'flat', 0.08]] },
         { name: '은하 깃옷', lv: 205, mods: [['atk', 'pct', 0.02], ['hp', 'pct', 0.02]] },
-        { name: '꼬리를 무는 별', lv: 212, mods: LINK },
+        { name: '꼬리를 무는 별', lv: 212, mods: [['cFull']] },
       ] },
   ],
   mage: [
@@ -66,7 +65,7 @@ export const tiers = {
       passives: [
         { name: '처음의 불씨', lv: 200, mods: [['sdmg', 'flat', 0.04]] },
         { name: '마르지 않는 바다', lv: 205, mods: [['mp', 'pct', 0.04], ['mpr', 'pct', 0.05]] },
-        { name: '되풀이되는 창조', lv: 212, mods: LINK },
+        { name: '되풀이되는 창조', lv: 212, mods: [['cCrit']] },
       ] },
     { name: '초월 정령왕', role: '소환 · 깊은 숲', desc: '숲의 모든 숨결이 한 사람의 이름을 부른다.', fx: '#7affb0',
       bonus: [['atk', 'pct', 0.06], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
@@ -78,7 +77,7 @@ export const tiers = {
       passives: [
         { name: '숲의 숨결', lv: 200, mods: [['atk', 'pct', 0.02], ['pet', 'flat', 0.02]] },
         { name: '이끼 외투', lv: 205, mods: [['hp', 'pct', 0.03], ['def', 'pct', 0.04]] },
-        { name: '반복되는 노래', lv: 212, mods: LINK },
+        { name: '반복되는 노래', lv: 212, mods: [['cSdmg']] },
       ] },
   ],
   cleric: [
@@ -92,7 +91,7 @@ export const tiers = {
       passives: [
         { name: '받아 적은 말씀', lv: 200, mods: [['heal', 'pct', 0.05], ['atk', 'pct', 0.02]] },
         { name: '꺼지지 않는 심지', lv: 205, mods: [['mpr', 'pct', 0.06], ['hp', 'pct', 0.02]] },
-        { name: '끝없는 계단', lv: 212, mods: LINK },
+        { name: '끝없는 계단', lv: 212, mods: [['cSdmg']] },
       ] },
     { name: '초월 대행자', role: '근접 · 성검', desc: '새벽마다 다시 태어나는 왕. 그의 깃발 아래에는 밤이 없다.', fx: '#ffc04a',
       bonus: [['atk', 'pct', 0.06], ['hp', 'pct', 0.08], ['def', 'pct', 0.08]],
@@ -104,7 +103,7 @@ export const tiers = {
       passives: [
         { name: '왕의 검', lv: 200, mods: [['atk', 'pct', 0.03]] },
         { name: '새벽의 왕관', lv: 205, mods: [['def', 'pct', 0.04], ['hp', 'pct', 0.02]] },
-        { name: '지지 않는 깃발', lv: 212, mods: LINK },
+        { name: '지지 않는 깃발', lv: 212, mods: [['cAfter']] },
       ] },
   ],
   fighter: [
@@ -118,7 +117,7 @@ export const tiers = {
       passives: [
         { name: '무극의 주먹', lv: 200, mods: [['atk', 'pct', 0.03]] },
         { name: '별가루 살갗', lv: 205, mods: [['hp', 'pct', 0.02], ['ls', 'flat', 0.003]] },
-        { name: '멈추지 않는 용', lv: 212, mods: LINK },
+        { name: '멈추지 않는 용', lv: 212, mods: [['cStrike']] },
       ] },
     { name: '초월 선인', role: '원거리 · 연꽃', desc: '진흙에서 핀 꽃처럼, 싸움 한가운데서 고요히 앉는다.', fx: '#ffa8d8',
       bonus: [['atk', 'pct', 0.06], ['heal', 'pct', 0.08], ['hp', 'pct', 0.08]],
@@ -130,7 +129,7 @@ export const tiers = {
       passives: [
         { name: '고요한 못', lv: 200, mods: [['atk', 'pct', 0.03]] },
         { name: '이슬 먹은 몸', lv: 205, mods: [['heal', 'pct', 0.03], ['hp', 'pct', 0.02]] },
-        { name: '피고 지는 꽃', lv: 212, mods: LINK },
+        { name: '피고 지는 꽃', lv: 212, mods: [['cAfter'], ['cFin', 1.5]] },
       ] },
   ],
   painter: [
@@ -144,7 +143,7 @@ export const tiers = {
       passives: [
         { name: '첫 번째 색', lv: 200, mods: [['paint', 'flat', 0.06], ['mpr', 'pct', 0.04]] },
         { name: '햇살 물감', lv: 205, mods: [['hp', 'pct', 0.03], ['atk', 'pct', 0.02]] },
-        { name: '덧칠하는 하루', lv: 212, mods: LINK },
+        { name: '덧칠하는 하루', lv: 212, mods: [['cAspd']] },
       ] },
     { name: '초월 화룡점정', role: '단일 · 현무', desc: '먹 하나로 산을 세우고, 그 산이 걸어 나오게 한다.', fx: '#6ab0a0',
       bonus: [['atk', 'pct', 0.06], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
@@ -156,7 +155,7 @@ export const tiers = {
       passives: [
         { name: '먹을 머금은 산', lv: 200, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },
         { name: '거북 등껍질', lv: 205, mods: [['paint', 'flat', 0.05], ['hp', 'pct', 0.02]] },
-        { name: '굳지 않는 벼루', lv: 212, mods: LINK },
+        { name: '굳지 않는 벼루', lv: 212, mods: [['cExec']] },
       ] },
   ],
   bard: [
@@ -170,7 +169,7 @@ export const tiers = {
       passives: [
         { name: '별의 음계', lv: 200, mods: [['atk', 'pct', 0.03]] },
         { name: '별의 공명', lv: 205, mods: [['song', 'flat', 0.02]] },
-        { name: '되돌이표', lv: 212, mods: LINK },
+        { name: '되돌이표', lv: 212, mods: [['cFull']] },
       ] },
     { name: '초월 녹턴', role: '연주 · 바다 밑', desc: '가장 깊은 바다에서 건져 올린 노래를 뭍의 사람들에게 들려준다.', fx: '#5ad0e8',
       bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.07], ['hp', 'pct', 0.06]],
@@ -182,7 +181,7 @@ export const tiers = {
       passives: [
         { name: '진주 현', lv: 200, mods: [['atk', 'pct', 0.03], ['heal', 'pct', 0.02]] },
         { name: '깊은 물의 숨', lv: 205, mods: [['song', 'flat', 0.02], ['hp', 'pct', 0.02]] },
-        { name: '밀려왔다 가는 노래', lv: 212, mods: LINK },
+        { name: '밀려왔다 가는 노래', lv: 212, mods: [['cCrit', 0.6]] },
       ] },
   ],
 };
@@ -235,31 +234,31 @@ export const glyphs = {
 
 export const icons = {
   '별자리 사슬': ['#1c2c6a', ['rays', '#4a64c0'], ['stars7']], '방패 유성': ['#24347a', ['rain', '#a8c0ff'], ['shield']], '황도의 관문': ['#141c4a', ['rays', '#a8c0ff'], ['starGate']],
-  '별의 갑주': ['#2c3c7a', ['armor', '#8aa0e0', '#e8f0ff'], ['star', '#ffe48a', '#ffffff']], '천구의 무게': ['#1c2850', ['ring', '#a8c0ff'], ['sphere']], '이어지는 성좌': ['#1c2c6a', ['cycle', '#a8c0ff'], ['stars7']],
+  '별의 갑주': ['#2c3c7a', ['armor', '#8aa0e0', '#e8f0ff'], ['star', '#ffe48a', '#ffffff']], '천구의 무게': ['#1c2850', ['ring', '#a8c0ff'], ['sphere']], '이어지는 성좌': ['#1c2c6a', ['halo', '#a8c0ff'], ['stars7']],
   '수라의 도끼': ['#3a100c', ['rays', '#ff5a2a'], ['greatAxe']], '지옥의 팔': ['#2c0a08', ['flame', '#8a1c10', '#d8441a'], ['demonArm']], '터지는 심장': ['#3a0810', ['rays', '#ff5a2a'], ['bigHeart']],
-  '수라의 팔': ['#4a1810', ['ring', '#ff8a5a'], ['demonArm']], '불타는 피': ['#3a100c', ['flame'], ['drop', '#d02a3a', '#ff9a9a', 0, 3]], '끝없는 싸움': ['#4a140c', ['cycle', '#ff5a2a'], ['greatAxe']],
+  '수라의 팔': ['#4a1810', ['ring', '#ff8a5a'], ['demonArm']], '불타는 피': ['#3a100c', ['flame'], ['drop', '#d02a3a', '#ff9a9a', 0, 3]], '끝없는 싸움': ['#4a140c', ['crack', '#3a2a24', '#ff5a2a'], ['greatAxe']],
   '틈새 베기': ['#1c1040', ['speed', '#b08aff'], ['tear']], '거울 살해': ['#2a1c4a', ['slash', '#b08aff'], ['mirror']], '멎은 시계': ['#180c34', ['rays', '#7a4ad0'], ['clock']],
-  '멎은 숨': ['#241848', ['target', '#b08aff'], ['clock']], '어긋난 그림자': ['#1c1438', ['tear'], ['boot', '#4a4468', '#c8b8ff']], '되감는 시계': ['#180c34', ['cycle', '#b08aff'], ['hourglass']],
+  '멎은 숨': ['#241848', ['target', '#b08aff'], ['clock']], '어긋난 그림자': ['#1c1438', ['tear'], ['boot', '#4a4468', '#c8b8ff']], '되감는 시계': ['#180c34', ['hourglass', '#b08aff'], ['hourglass']],
   '혜성 화살': ['#10244a', ['comet'], ['arrow', '#ffffff']], '번개매': ['#14305a', ['bolt'], ['hawk']], '은하 화살비': ['#0c1438', ['galaxy'], ['rain', '#7ae0ff']],
-  '별을 헤는 눈': ['#14284a', ['galaxy', '#4a70b8', '#a8d0ff'], ['eye2', '#7ae0ff']], '은하 깃옷': ['#1c2c54', ['galaxy'], ['robe', '#5a7ac8', '#d8ecff']], '꼬리를 무는 별': ['#10244a', ['cycle', '#7ae0ff'], ['comet']],
+  '별을 헤는 눈': ['#14284a', ['galaxy', '#4a70b8', '#a8d0ff'], ['eye2', '#7ae0ff']], '은하 깃옷': ['#1c2c54', ['galaxy'], ['robe', '#5a7ac8', '#d8ecff']], '꼬리를 무는 별': ['#10244a', ['halo', '#7ae0ff'], ['comet']],
   '용암 기둥': ['#3a140c', ['rays', '#9a2c14'], ['geyser']], '빙하기': ['#143a5c', ['snow'], ['glacier']], '초신성': ['#1c1030', ['ring', '#ffb04a'], ['nova']],
-  '처음의 불씨': ['#3a2414', ['nova'], ['flame']], '마르지 않는 바다': ['#14306a', ['waves', '#8ab4ff'], ['drop', '#4a8ae0', '#c8e4ff', 0, -4]], '되풀이되는 창조': ['#2c1c38', ['cycle', '#ffb04a'], ['nova']],
+  '처음의 불씨': ['#3a2414', ['nova'], ['flame']], '마르지 않는 바다': ['#14306a', ['waves', '#8ab4ff'], ['drop', '#4a8ae0', '#c8e4ff', 0, -4]], '되풀이되는 창조': ['#2c1c38', ['target', '#ffb04a'], ['nova']],
   '덩굴 손': ['#1c3a18', ['rays', '#4a8a2c'], ['vineHand']], '반딧불 폭풍': ['#14301c', ['swirl', '#5a9a34'], ['firefly']], '숲의 눈': ['#102c1c', ['rays', '#7affb0'], ['forestEye']],
-  '숲의 숨결': ['#1c4028', ['wind', '#7affb0'], ['tree']], '이끼 외투': ['#24401c', ['robe', '#5a8a3a', '#b8e07a'], ['leafBig', '#8ad84a', '#e0ffb0']], '반복되는 노래': ['#14402c', ['cycle', '#7affb0'], ['firefly']],
+  '숲의 숨결': ['#1c4028', ['wind', '#7affb0'], ['tree']], '이끼 외투': ['#24401c', ['robe', '#5a8a3a', '#b8e07a'], ['leafBig', '#8ad84a', '#e0ffb0']], '반복되는 노래': ['#14402c', ['rays', '#7affb0'], ['firefly']],
   '심판의 저울': ['#4a3a1c', ['rays', '#fff0b8'], ['scales']], '천 개의 촛불': ['#3a2c24', ['halo'], ['candles']], '하늘 계단': ['#34406a', ['rays', '#fff0b8'], ['stairs']],
-  '받아 적은 말씀': ['#4a4030', ['halo', '#fff0b8'], ['script']], '꺼지지 않는 심지': ['#40302c', ['ring', '#ffd88a'], ['candles']], '끝없는 계단': ['#34406a', ['cycle', '#fff0b8'], ['stairs']],
+  '받아 적은 말씀': ['#4a4030', ['halo', '#fff0b8'], ['script']], '꺼지지 않는 심지': ['#40302c', ['ring', '#ffd88a'], ['candles']], '끝없는 계단': ['#34406a', ['rays', '#fff0b8'], ['stairs']],
   '황금 사자': ['#5a3410', ['speed', '#ffe48a'], ['lion']], '깃발의 맹세': ['#4a2c3a', ['ring', '#ffc04a'], ['banner']], '성검 강림': ['#5a3c14', ['rays', '#fff0b8'], ['holySword']],
-  '왕의 검': ['#54381c', ['crown', '#ffc04a'], ['sword', '#fff0b8', '#ffffff']], '새벽의 왕관': ['#5a3424', ['rays', '#ff9a5a'], ['crown']], '지지 않는 깃발': ['#4a2c3a', ['cycle', '#ffc04a'], ['banner']],
+  '왕의 검': ['#54381c', ['crown', '#ffc04a'], ['sword', '#fff0b8', '#ffffff']], '새벽의 왕관': ['#5a3424', ['rays', '#ff9a5a'], ['crown']], '지지 않는 깃발': ['#4a2c3a', ['waves', '#ffc04a'], ['banner']],
   '용오름': ['#4a2010', ['swirl', '#ffb06a'], ['dragonUp']], '백팔 타격': ['#4a2814', ['stars7', '#ff8a3a'], ['fist']], '별 부수기': ['#2c1c34', ['rays', '#ff8a3a'], ['planet']],
-  '무극의 주먹': ['#54301c', ['ring', '#ff8a3a'], ['fist']], '별가루 살갗': ['#3c2c44', ['star', '#ffd27a', '#ffffff'], ['heart']], '멈추지 않는 용': ['#4a2010', ['cycle', '#ff8a3a'], ['dragonUp']],
+  '무극의 주먹': ['#54301c', ['ring', '#ff8a3a'], ['fist']], '별가루 살갗': ['#3c2c44', ['star', '#ffd27a', '#ffffff'], ['heart']], '멈추지 않는 용': ['#4a2010', ['crack', '#3a2a24', '#ff8a3a'], ['dragonUp']],
   '연꽃탄': ['#4a2444', ['speed', '#ffc8e8'], ['lotus']], '구름용': ['#244a6a', ['wind', '#c8e8ff'], ['cloudDragon']], '연화대': ['#3a2448', ['rays', '#ffa8d8'], ['lotus']],
-  '고요한 못': ['#1c4450', ['waves', '#8ad8d8'], ['lotus']], '이슬 먹은 몸': ['#2c4a54', ['drop', '#6ac8e8', '#e0ffff', -5, -4], ['robe', '#f4e8f4', '#e0a8c8']], '피고 지는 꽃': ['#4a2444', ['cycle', '#ffa8d8'], ['lotus']],
+  '고요한 못': ['#1c4450', ['waves', '#8ad8d8'], ['lotus']], '이슬 먹은 몸': ['#2c4a54', ['drop', '#6ac8e8', '#e0ffff', -5, -4], ['robe', '#f4e8f4', '#e0a8c8']], '피고 지는 꽃': ['#4a2444', ['waves', '#ffa8d8'], ['lotus']],
   '무지개 다리': ['#34568a', ['cloud'], ['rainbow']], '색연필 비': ['#4a4464', ['pencils']], '해바라기 들판': ['#3a6a9a', ['rays', '#ffe88a'], ['sunflower']],
-  '첫 번째 색': ['#5a4a24', ['splat', '#ffd84a'], ['brush', '#ff5a6a']], '햇살 물감': ['#5a4420', ['rays', '#ffe88a'], ['splat', '#ffb03a']], '덧칠하는 하루': ['#54481c', ['cycle', '#ffd84a'], ['rainbow']],
+  '첫 번째 색': ['#5a4a24', ['splat', '#ffd84a'], ['brush', '#ff5a6a']], '햇살 물감': ['#5a4420', ['rays', '#ffe88a'], ['splat', '#ffb03a']], '덧칠하는 하루': ['#54481c', ['speed', '#ffd84a'], ['rainbow']],
   '붓끝 낙하': ['#a8b8b0', ['bigBrush']], '대나무 숲': ['#24403a', ['rays', '#4a7a68'], ['bamboo']], '현무 그리기': ['#b8c4b8', ['turtle']],
-  '먹을 머금은 산': ['#5a6a68', ['rock'], ['splat', '#20202c']], '거북 등껍질': ['#2c443c', ['ring', '#6ab0a0'], ['turtle', '#4a7a6a', '#b0f0d8']], '굳지 않는 벼루': ['#3c4c4a', ['cycle', '#6ab0a0'], ['bigBrush']],
+  '먹을 머금은 산': ['#5a6a68', ['rock'], ['splat', '#20202c']], '거북 등껍질': ['#2c443c', ['ring', '#6ab0a0'], ['turtle', '#4a7a6a', '#b0f0d8']], '굳지 않는 벼루': ['#3c4c4a', ['skull'], ['bigBrush']],
   '천구의 서곡': ['#1c2450', ['rays', '#a8b8ff'], ['sphere']], '심벌즈 격돌': ['#4a3014', ['cymbals']], '운명의 박자': ['#2c2444', ['rays', '#a8b8ff'], ['metronome']],
-  '별의 음계': ['#242c5c', ['stars7'], ['baton']], '별의 공명': ['#24305a', ['waves', '#a8b8ff'], ['sphere']], '되돌이표': ['#2c2850', ['cycle', '#a8b8ff'], ['metronome']],
+  '별의 음계': ['#242c5c', ['stars7'], ['baton']], '별의 공명': ['#24305a', ['waves', '#a8b8ff'], ['sphere']], '되돌이표': ['#2c2850', ['halo', '#a8b8ff'], ['metronome']],
   '물방울 선율': ['#0c3a54', ['bubble']], '진주 비': ['#14405c', ['rain', '#8ae0f0'], ['pearls']], '큰조개의 노래': ['#0c2c4c', ['rays', '#5ad0e8'], ['clam']],
-  '진주 현': ['#1c4054', ['harp', '#5ad0e8', '#ffffff'], ['pearls']], '깊은 물의 숨': ['#0c2c4c', ['bubble'], ['waves', '#8ae0f0']], '밀려왔다 가는 노래': ['#10384c', ['cycle', '#5ad0e8'], ['clam']],
+  '진주 현': ['#1c4054', ['harp', '#5ad0e8', '#ffffff'], ['pearls']], '깊은 물의 숨': ['#0c2c4c', ['bubble'], ['waves', '#8ae0f0']], '밀려왔다 가는 노래': ['#10384c', ['target', '#5ad0e8'], ['clam']],
 };
