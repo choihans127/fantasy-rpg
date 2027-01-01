@@ -1,5 +1,5 @@
 // 무한의 탑 모의 전투: 직업마다 혼자 자동 전투로 1층부터 몇 층까지 오르는지 본다
-// 쓰는 법: node tools/tower.mjs [레벨] [fairy=fire] [n=1] [gear=0,2,4] [rune=1,5,2,6] [runelv=3] [from=0] [hp=1.3 atk=1.15 grow=0.25] (레벨을 안 적으면 50, 80, 120. n: 되풀이해서 평균 낼 횟수, from: 이미 깬 층). 출력: 깬 층(끝난 까닭: 시 시간, 쓰 쓰러짐)
+// 쓰는 법: node tools/tower.mjs [레벨] [fairy=fire] [n=1] [gear=0,2,4] [set=fit] [rune=1,5,2,6] [runelv=3] [from=0] [hp=1.3 atk=1.15 grow=0.25] (레벨을 안 적으면 50, 80, 120. n: 되풀이해서 평균 낼 횟수, from: 이미 깬 층). 출력: 깬 층(끝난 까닭: 시 시간, 쓰 쓰러짐)
 // 오르는 동안 레벨은 그대로 둔다. 화면이 없는 node에서 돌리려고 저장과 캔버스를 흉내 낸다
 const ctx = new Proxy({}, { get: (t, k) => k === 'createImageData' || k === 'getImageData' ? (...a) => { const [w, h] = a.slice(-2); return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h }; } : t[k] ?? (() => ({ addColorStop() {} })), set: (t, k, v) => (t[k] = v, true) });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => ctx, style: {} }) }; globalThis.Image = class {};

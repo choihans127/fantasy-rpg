@@ -145,3 +145,4 @@ import { CODEX, CODEX_PAGES, codexId, DUNGEONS as DGN, RAID_BOSSES, bossOf } fro
   const boss = [...REGIONS.flatMap((_, i) => [bossOf(i * 5 + 5), bossOf(i * 5 + 125)]), ...DGN.map(D => D.boss), ...RAID_BOSSES], miss = [...Object.keys(MONSTERS).filter(k => !ids.includes(k)), ...boss.filter(B => !ids.includes(codexId({ def2: B }))).map(B => B.name)];
   if (new Set(ids).size !== ids.length || miss.length) console.log('!! 도감에 겹치거나 빠진 것:', miss.join(', ') || '이름 겹침'); else console.log('도감에 빠진 몬스터 없음');
 }
+{ const D = await import('../js/data.js'), no = D.CLASS_IDS.flatMap(c => D.CLASSES[c].jobs.filter((_, j) => !D.PARTS[D.partOf(c, j)]).map(J => J.name)); console.log(no.length ? `!! 역할이 없는 갈래(data.js의 PART_OF에 적는다): ${no.join(', ')}` : '역할이 없는 갈래 없음'); }
