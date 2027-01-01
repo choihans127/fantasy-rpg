@@ -2,7 +2,7 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say, jobInfo } from './game.js';
-import { PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
+import { PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, expUp, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
 import { GEAR_SLOTS, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { runeChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
@@ -22,7 +22,7 @@ const btn = (html, fn, cls = '', on) => { const b = el('button', cls, html); b.d
 const pct = (p) => { const v = p * 100; return !v ? '0%' : `${+v.toFixed(v >= 10 ? 1 : v >= 0.1 ? 2 : 3)}%`; };
 const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32', '#544a78'];   // 등급마다 그림 바탕색(gearui.js와 같다)
 const sum = (w) => w.reduce((a, b) => a + b);
-const pay = (s, S) => `${num(s.gold * S.gold)} G · 경험치 ${num(s.exp * S.exp)}`;
+const pay = (s, S) => `${num(s.gold * S.gold)} G · 경험치 ${num(s.exp * S.exp * expUp())}`;
 
 let at = 'Stage', val = {}, grade = -1, slot = 'weapon';   // 보고 있는 곳, 곳마다 고른 값, 고른 등급(-1이면 가장 잘 나오는 등급)과 부위
 // view(값)가 돌려주는 것: title, sub, prev·next(값, 없으면 null), tabs [[이름, 값, 골랐는지]], loot(장비 표), lines [[이름, 내용]], note
