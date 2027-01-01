@@ -27,8 +27,6 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .info{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;background:#14111cd9;border:2px solid var(--line);padding:6px 9px;font-size:11px;font-variant-numeric:tabular-nums}
 .info b{font-weight:normal;font-size:12px}
 .info span{color:var(--dim)} .info .gold{color:var(--gold)}
-.boss{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(70%,260px);text-align:center;font-size:11px;color:var(--gold)}
-.boss .bar{width:100%;height:9px;border-color:var(--gold)} #bosshp{background:var(--gold)}
 .chal{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--gold);color:var(--ink);border:0;padding:8px 16px;font-size:12px}
 .buffs{position:absolute;left:10px;top:78px;display:flex;gap:4px;font-size:10px;pointer-events:none}
 .buffs span{background:#14111cd9;border:1px solid var(--gold);color:var(--gold);padding:2px 5px}
@@ -100,7 +98,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (orientation:landscape){
   .who{left:max(10px,env(safe-area-inset-left))}
   .info{right:max(10px,env(safe-area-inset-right))}
-  .boss,.chal{top:12px}
+  .chal{top:12px}
   .menuBtn{right:max(10px,env(safe-area-inset-right));top:80px}
   .fsBtn{right:calc(max(10px,env(safe-area-inset-right)) + 92px);top:80px}
   .joy{left:max(28px,env(safe-area-inset-left));bottom:26px}
@@ -121,16 +119,13 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .gt em{font-style:normal;font-size:11px;color:color-mix(in srgb,var(--g) var(--gm),var(--deep));flex:none}
 .gn{font-weight:normal;color:color-mix(in srgb,var(--g) var(--gm),var(--deep))}
 .gear small{font-size:11px;color:var(--text)} .gear .op{color:var(--dim);word-break:keep-all}
-.gear .sp,.drop .sp{color:color-mix(in srgb,var(--g) var(--gm),var(--deep));word-break:keep-all}
+.gear .sp{color:color-mix(in srgb,var(--g) var(--gm),var(--deep));word-break:keep-all}
 .gear .up{font-style:normal;color:var(--xp)}
 .gb{display:flex;gap:6px;margin-top:2px} .gb button{flex:1;padding:7px 4px}
 .rates small{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;flex:1;max-width:none} .rates span{flex:none} .rates b{font-weight:normal}
 .myth{background:linear-gradient(90deg,#ff4f7a,#ffd36a,#ff8a4a,#ff4f7a) 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:myth 2.4s linear infinite}
 .mythCard{box-shadow:inset 0 0 14px #ff4f7a66}
 @keyframes myth{to{background-position:-200% 0}}
-.boss{text-shadow:1px 0 #14111c,-1px 0 #14111c,0 1px #14111c,0 -1px #14111c}
-.drop{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:#14111cf2;border:2px solid var(--g);padding:7px 16px;pointer-events:none;white-space:nowrap}
-.drop em{font-style:normal;font-size:10px;color:color-mix(in srgb,var(--g) var(--gm),var(--deep))} .drop b{font-size:14px} .drop small{font-size:11px;color:var(--dim)}
 .mythDrop{box-shadow:0 0 26px #ff4f7a;padding:9px 24px} .mythDrop b{font-size:18px}
 .flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff2c8,#ff4f7a);animation:flash 1.2s ease-out both}
 @keyframes flash{from{opacity:.85}to{opacity:0}}

@@ -6,7 +6,7 @@ import { DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from 
 import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
 import { lootBtn } from './lootui.js';
 import { draw, getArt } from './sprites.js';
-import { toast, closeMenu } from './ui.js';
+import { toast, news, closeMenu } from './ui.js';
 import { save } from './save.js';
 
 const num = (n) => Math.round(n).toLocaleString(), DAY = ['일', '월', '화', '수', '목', '금', '토'];
@@ -51,7 +51,7 @@ export function elemPane(box) {
 }
 function face(cv, D) { const g = cv.getContext('2d'), K = MONSTERS[D.mons[1]]; g.imageSmoothingEnabled = false; g.scale(2, 2); getArt('mon:' + K.art).then(() => draw(g, 'mon:' + K.art, { t: 0 }, 16, 29, false, 1, K.tint)); }
 export function dungeonEvent(e) {
-  if (e.type === 'dungeonStart') toast(`${e.D.name} ${e.step}단계\n${ELEMENTS[e.D.id] ? `약점 속성: ${ELEMENTS[ELEMENTS[e.D.id].weak].name}` : '강화석이 나옵니다'}`, 2);
+  if (e.type === 'dungeonStart') news(e.D.name, ELEMENTS[e.D.id] ? `약점 ${ELEMENTS[ELEMENTS[e.D.id].weak].name}` : '강화석이 나옵니다');
   if (e.back) return void (e.type === 'dungeonClear' && save(G));   // 뒤에서 돈 것은 끝난 뒤에 한 번에 알린다(js/trialui.js의 autoDone)
   if (e.type === 'dungeonClear') { toast(`${e.D.name} ${e.step}단계 돌파!\n${prizeName(e.D, e.g)} ${e.n}개 · ${num(e.gold)} G · 경험치 ${num(e.exp)}`, 3.2); save(G); }
   if (e.type === 'dungeonEnd') toast(`${e.D.name} ${e.step}단계 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '쓰러졌습니다'} · ${e.step > 1 ? '한 단계 내려서 이어 갑니다' : '횟수는 줄지 않았습니다'}`, 3);

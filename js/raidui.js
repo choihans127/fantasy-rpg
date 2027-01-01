@@ -77,7 +77,7 @@ export function raidPane(box) {
   sw.append(row1, el('div', '', partLine(want.set) + setList(want.set, 0, 0, bothWord)), row2);
   if (raid.frag >= RAID.swap) sw.append(el('p', 'tNote', `조각 ${RAID.swap}개를 ${pieceName(want)}와 바꿉니다. 받을 캐릭터를 고르세요.`), givers((i, s) => ask('조각을 바꿀까요?', `조각 ${RAID.swap}개 → ${SETS[want.set].name} ${kindName(want.kind)}\n받는 캐릭터: ${nameOf(s)}`, '바꾸기', () => { if (trade(want.set, want.kind, i)) toast('가방에 넣었습니다', 1.5); raidPane(box); }), want));
   else sw.append(el('p', 'tNote', `세트 장비가 나오지 않았을 때와 세트 장비를 분해할 때 조각을 받습니다. ${RAID.swap}개를 모으면 원하는 세트 장비로 바꿉니다.`));
-  box.append(sw, el('p', 'tNote', `레벨 ${RAID.lv} 이상인 캐릭터 중에서 고른 ${RAID.min}~${RAID.max}명이 함께 싸웁니다. 지금 플레이하는 캐릭터는 꼭 들어가고, 고른 조합은 다음에도 남습니다. 한 명을 조작하고 나머지는 스스로 싸우며, 왼쪽 얼굴을 누르면 조작할 캐릭터가 바뀝니다. 보스가 노리는 캐릭터는 보스 체력바 아래에 나오고, 기사와 성기사의 도발 스킬로 자신을 노리게 할 수 있습니다. ${freeWeek(week) ? '이번 주는 몇 번이든 이길 수 있고 보상도 매번 받습니다. 다음 월요일부터는 한 주에 한 번 이길 수 있고, 져도' : '한 주에 한 번 이길 수 있고, 져도'} 다시 도전할 수 있습니다. 레이드에서 쓴 물약은 줄지 않습니다. 자동 반복은 고른 캐릭터와 보스 레벨로 뒤에서 돌고, 직접 싸울 때와 같은 보상을 받습니다. 나온 세트 장비는 여기에 모아 두니 나중에 주인을 정하거나 조각으로 분해하면 됩니다. 이미 나눠 준 세트 장비는 장비 탭의 가방에서 잠금을 풀고 분해합니다. 세트는 ${GRADES[SET_GRADE].name} 등급으로 나오고 장비 탭에서 조각으로 Mythic까지 올릴 수 있습니다. Mythic만으로 채운 단계는 세트 효과가 ${Math.round((SET_MYTH - 1) * 100)}% 강해집니다. 오른손과 왼손은 둘 다 껴야 1개로 칩니다. 세트마다 맞는 역할이 있지만 어느 직업이든 낄 수 있습니다.`));
+  box.append(sw, el('p', 'tNote', `레벨 ${RAID.lv} 이상인 캐릭터 중에서 고른 ${RAID.min}~${RAID.max}명이 함께 싸웁니다. 지금 플레이하는 캐릭터는 꼭 들어가고, 고른 조합은 다음에도 남습니다. 한 명을 조작하고 나머지는 스스로 싸우며, 왼쪽 얼굴을 누르면 조작할 캐릭터가 바뀝니다. 보스가 노리는 캐릭터는 위쪽 이름판 아래에 나오고, 기사와 성기사의 도발 스킬로 자신을 노리게 할 수 있습니다. ${freeWeek(week) ? '이번 주는 몇 번이든 이길 수 있고 보상도 매번 받습니다. 다음 월요일부터는 한 주에 한 번 이길 수 있고, 져도' : '한 주에 한 번 이길 수 있고, 져도'} 다시 도전할 수 있습니다. 레이드에서 쓴 물약은 줄지 않습니다. 자동 반복은 고른 캐릭터와 보스 레벨로 뒤에서 돌고, 직접 싸울 때와 같은 보상을 받습니다. 나온 세트 장비는 여기에 모아 두니 나중에 주인을 정하거나 조각으로 분해하면 됩니다. 이미 나눠 준 세트 장비는 장비 탭의 가방에서 잠금을 풀고 분해합니다. 세트는 ${GRADES[SET_GRADE].name} 등급으로 나오고 장비 탭에서 조각으로 Mythic까지 올릴 수 있습니다. Mythic만으로 채운 단계는 세트 효과가 ${Math.round((SET_MYTH - 1) * 100)}% 강해집니다. 오른손과 왼손은 둘 다 껴야 1개로 칩니다. 세트마다 맞는 역할이 있지만 어느 직업이든 낄 수 있습니다.`));
 }
 /* ----- 전투 중의 파티 ----- */
 let shown = null, dpsAt = 0;
@@ -86,7 +86,7 @@ const aimName = (i) => { const job = (p) => jobOf(p.cls, p.job, p.tier).name, l 
 export function partyFrame() {
   const P = $('party'), A = $('bossAim'), D = $('dps'), foc = G.boss?.foc; P.hidden = D.hidden = !G.party; A.hidden = !G.party || !foc || !!foc.dead; if (!G.party) { shown = null; return; }
   if (shown !== G.party) { shown = G.party; dpsAt = 0; P.replaceChildren(...G.party.map((p, i) => { const b = el('button', ''); b.append(face(p), el('i', '', '<u></u>')); b.setAttribute('aria-label', `${nameOf(p)} 조작`); b.onclick = () => takeLead(i); return b; })); }
-  if (!A.hidden) { const t = `노리는 캐릭터: ${aimName(team().findIndex(p => p.hero === foc))}`; if (A.textContent !== t) A.textContent = t; }
+  if (!A.hidden) { const t = `노리는 중: ${aimName(team().findIndex(p => p.hero === foc))}`; if (A.textContent !== t) A.textContent = t; }
   team().forEach((p, i) => { const b = P.children[i], h = p.hero; b.setAttribute('aria-pressed', p === G); b.classList.toggle('down', !!h.dead); b.querySelector('u').style.width = Math.max(0, h.hp / (h.max || 1) * 100) + '%'; });
   if (performance.now() >= dpsAt) { dpsAt = performance.now() + 500; D.innerHTML = byDmg(meter()).map(p => `<div${p.i === G.party.indexOf(G.lead) ? ' class="me"' : ''}><i style="width:${p.part * 100}%"></i><span>${p.name}</span><u>${p.aid ? '+' + aid(p.aid) : ''}</u><b>${num(p.dps)}</b><em>${pct(p.part)}</em></div>`).join(''); }
 }
