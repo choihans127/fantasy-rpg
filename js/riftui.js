@@ -41,7 +41,7 @@ export function riftPane(box) {
   const bag = node('div', 'rfHave', `<div><b>각인석 몫 ${have}번</b><span>${Array.from({ length: RIFT.max }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('')}</span></div><small>${have ? `한 번 깰 때 ${riftUse()}번을 써서 각인석을 몫마다 ${RIFT.per}개 받습니다` : '오늘 몫을 다 썼습니다. 지금부터는 확률로만 나옵니다'} · 닫힌 틈 열기 ${canForce() ? '오늘 1번 남음' : '오늘은 씀'}</small>`);
   const first = N.no + (N.open ? 0 : 1), list = node('div', 'rfList', Array.from({ length: 6 }, (_, i) => { const no = first + i, d = riftOf(no), t = N.start + (no - N.no) * RIFT.every * 6e4; return `<div class="${no === N.no && !done ? 'on' : ''}" style="--e:${d.col}"><b>${clock(t)}</b><span>${d.name}</span><small>${no === N.no ? done ? '닫음' : '열림' : ELEMENTS[d.el].name + ' 속성'}</small></div>`; }).join(''));
   morph(box, [top, auto, bag, node('h3', '', `열리는 시각<i>짝수 시마다 ${RIFT.open}분 동안</i>`), list,
-    node('p', 'tNote', `각인석 몫은 하루 ${RIFT.day}번씩, ${RIFT.max}번까지 쌓입니다. 그래서 하루에 두 번만 깨도 그날 몫을 모두 받고, 며칠 쉬어도 밀리지 않습니다. 틈마다 한 번 깰 수 있고, 닫혀 있을 때도 하루 한 번은 열 수 있습니다. 깨면 한 단계 깊어지고, 못 깨면 한 단계 얕은 곳으로 다시 들어갑니다. 쓰러져도 잃는 것은 없습니다. 자동으로 들어가도 직접 싸울 때와 같은 보상을 받으며, 물약은 줄지 않습니다.`)]);
+    node('p', 'tNote', `각인석 몫은 하루 ${RIFT.day}번씩 ${RIFT.max}번까지 쌓여, 하루에 두 번만 깨도 모두 받습니다. 틈마다 한 번 깰 수 있고, 닫혀 있어도 하루 한 번은 엽니다. 깨면 한 단계 깊어지고 못 깨면 얕아지며, 쓰러져도 잃는 것은 없습니다. 자동도 보상은 같고 물약은 줄지 않습니다.`)]);
 }
 export function riftEvent(e) {
   if (e.type === 'riftStart') news(e.D.name, `약점 ${ELEMENTS[ELEMENTS[e.D.el].weak].name}`);
