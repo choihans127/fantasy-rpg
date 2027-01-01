@@ -349,7 +349,7 @@
 #fpsBtn[aria-pressed="false"],#lightBtn[aria-pressed="false"]{color:var(--dim)}
 /* 세트 장비의 역할 */
 .part{display:block;font-size:12px;color:var(--dim);word-break:keep-all} .part b{font-weight:600} .rCrew em{font-style:normal;font-size:11px;color:var(--gold)} .rGive em.fit{color:var(--good)}
-.sheet .rSwap .segs button small{display:block;font-size:11px;font-weight:400;color:var(--dim)} .rSwap .segs button[aria-pressed="true"] small{color:inherit}
+.sheet .rSwap .segs button small{display:block;font-size:11px;font-weight:400;color:inherit}
 
 /* 메뉴의 닫기, 도전 탭의 한눈에, 상점의 나누기 */
 .sheetHead{flex-direction:column} .sheet .menuX{flex:none;height:46px;margin:0 6px 8px 2px;padding:0;font-size:13px;color:var(--text)} #tSeg .open:not([aria-pressed="true"]){color:var(--gold)}
