@@ -449,7 +449,8 @@ function updateZones(dt) {
 export function challenge() { if (G.hunt) return endHunt(); G.push = true; emit('hud'); }
 
 // 그림만 남기는 효과. 모양은 js/fx.js가 이름(look)으로 고른다. o: r 범위, col 색, n 몇 번째, follow 주인공을 따라다님
-export const show = (look, p, o = {}) => G.fx.push({ t: 'fx', look, x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o, follow: o.follow ? G.hero : null });
+export const formOf = () => G.tier > 3 ? 2 : G.tier > 2 ? 1 : 0;   // 정령이 자란 단계: 정령, 상급 정령(3차), 정령왕(4차부터). 정령의 모습과 정령 스킬의 그림이 함께 따른다
+export const show = (look, p, o = {}) => G.fx.push({ t: 'fx', look, form: formOf(), x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o, follow: o.follow ? G.hero : null });
 
 /* ----- 피해 ----- */
 // 지금 싸우는 곳의 약점 속성 id(없으면 undefined)와, 내 속성 힘과 페어리로 더 주는 피해
@@ -554,7 +555,7 @@ function bring(name, n, o) {
 // 정령을 부른다. 차수가 오르면 모습이 자란다(3차 상급, 4차 정령왕). 정령이 있는 동안 오르는 능력치는 같은 이름의 강화로 붙어 동료에게도 간다
 function spirit(name, f, t, mul, p = G.hero) {
   const S = SPIRITS[f.spirit], h = G.hero, own = f.type === 'summon', give = {};
-  bring(name, 1, { el: f.spirit, pet: `spirit-${f.spirit}${G.tier > 3 ? '-2' : G.tier > 2 ? '-1' : ''}`, far: S.far || SPIRITS.far, fly: S.fly, x: p.x + (own ? S.at[0] : 0), y: p.y + (own ? S.at[1] : 0), t, mul, slow: own ? f.slow : 0, tend: f.tend, wall: f.wall, careT: 1, rest: 1 });
+  bring(name, 1, { el: f.spirit, pet: `spirit-${f.spirit}${['', '-1', '-2'][formOf()]}`, far: S.far || SPIRITS.far, fly: S.fly, x: p.x + (own ? S.at[0] : 0), y: p.y + (own ? S.at[1] : 0), t, mul, slow: own ? f.slow : 0, tend: f.tend, wall: f.wall, careT: 1, rest: 1 });
   for (const k in BUFF_KEYS) if (f[k] && (own || k !== 'crit' && k !== 'ls')) give[k] = f[k];   // 공격 스킬의 치명타와 흡혈은 그 한 번의 것
   if (Object.keys(give).length) { addBuff(name, t, give); const n = share(); for (const k in give) give[k] *= n; help(() => addBuff(name, t, give, h)); }
 }
