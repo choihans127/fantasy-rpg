@@ -463,7 +463,7 @@ export const CLASSES = {
 for (const J of JOBS) CLASSES[J.id] = J.cls;   // 나중에 더한 직업(js/jobs/)
 for (const H of HIGH) for (const id in H.tiers) H.tiers[id].forEach((t, j) => CLASSES[id].jobs[j].next.push(t));   // 5차부터의 전직(js/high/)
 export const CLASS_IDS = Object.keys(CLASSES);   // 직업 번호 순서
-export const TIER_LV = [0, 20, 50, 80, 120, 160, 200];   // 차수마다의 전직 레벨. 0은 처음 직업, 1차는 갈래 없음, 2차(FORK)에서만 두 갈래로 나뉘고 그 뒤는 일직선
+export const TIER_LV = [0, 20, 50, 80, 120, 160, 200, 240];   // 차수마다의 전직 레벨. 0은 처음 직업, 1차는 갈래 없음, 2차(FORK)에서만 두 갈래로 나뉘고 그 뒤는 일직선
 export const FORK = 2;               // 갈래가 나뉘는 차수
 export const LINK_T = 6;             // 연계를 이어 쓸 수 있는 시간(초)
 // 한 차수의 직업 자료. 0 처음 직업 / 1 first / 2 고른 갈래 / 3부터 갈래의 next
@@ -497,9 +497,9 @@ export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(TIER_LV.length - 1).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
-export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat', mpr: 'pct', dodge: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
+export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat', mpr: 'pct', dodge: 'flat', near: 'flat', far: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
-const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge'];
+const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge', 'near', 'far'];
 
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
@@ -527,7 +527,7 @@ function plusText(u, f) {
   if (u.dotT) return `지속 피해 시간 +${u.dotT}초`;
   if (u.vuln) return `${u.vulnT}초 동안 적이 받는 피해 ${p(u.vuln)}% 증가`;
   if (u.weak) return `${u.weakT}초 동안 적의 공격력 ${p(u.weak)}% 감소`;
-  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복'], ['sdmg', '스킬 피해'], ['cdmg', '치명타 피해'], ['mpr', '마나 회복'], ['dodge', '회피']]) if (u[k]) return `${n} +${pc(u[k])}%`;
+  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복'], ['sdmg', '스킬 피해'], ['cdmg', '치명타 피해'], ['mpr', '마나 회복'], ['dodge', '회피'], ['near', '가까운 적에게 주는 피해'], ['far', '먼 적에게 주는 피해']]) if (u[k]) return `${n} +${pc(u[k])}%`;
   if (u.cdr) return `재사용 시간 -${pc(u.cdr)}%`;
   if (u.guard) return `${u.guardT}초 동안 방어력 ${p(u.guard)}% 상승`;
   if (u.stun) return more('stun', '기절 시간', '초') || `${u.stun}초 기절`;
@@ -1208,7 +1208,7 @@ export const RAID = {
   lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
   step: 10, tiers: Array.from({ length: 31 }, (_, i) => 50 + i * 10),   // 고를 수 있는 난이도 = 보스 레벨(50~350). 레이드에서 나오는 장비의 레벨도 step씩만 오른다(raidGearLv). 130부터 강화된, 240부터 타락한 레이드다(RAID_FORMS)
   limit: 180, hp: (lv) => (lv <= 120 ? 135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013 : 372 + (lv - 120) * 4 - (lv - 120) ** 2 * 0.0085) * (lv < POW.at[0] ? 1.1 : 1.21) * (1 + Math.min(0.16, (lv - 50) * 0.008)) * (1 + Math.min(0.15, Math.max(0, lv - 80) * 0.0075)) * (RAID.fresh.includes(lv) ? 1.04 : 0.95) * stepUp(RAID.grow, lv), fresh: [50, 60, 80, 120], atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더, 갈래의 특성만큼 모두 10% 더, 각인석만큼 70레벨까지 차츰 16% 더. 연계가 저절로 이어져 남는 칸만큼 80레벨부터 100레벨까지 차츰 15% 더. 120레벨 다음은 4차까지의 세기에 맞춘 다른 식을 쓴다. fresh: 새 전직 스킬을 막 배워 캐릭터가 앞서는 레벨이라 4% 더, 나머지는 5% 덜
-  grow: [[120, 1], [130, 1.1], [140, 1.3], [170, 1.35], [180, 1.72], [200, 1.78], [210, 2.1], [220, 2.3], [350, 2.36]],   // 120레벨 위의 보스 체력에 더 곱하는 배율 [레벨, 배율]. 사이는 고르게 잇는다. 130~140은 4차 스킬을 모두 배운 만큼, 180은 5차, 210~220은 6차 스킬을 모두 배운 만큼이다. 차수를 더하면 여기에 더한다
+  grow: [[120, 1], [130, 1.1], [140, 1.3], [170, 1.35], [180, 1.72], [200, 1.78], [210, 2.1], [220, 2.3], [240, 2.32], [250, 2.42], [260, 2.68], [350, 2.76]],   // 120레벨 위의 보스 체력에 더 곱하는 배율 [레벨, 배율]. 사이는 고르게 잇는다. 130~140은 4차 스킬을 모두 배운 만큼, 180은 5차, 210~220은 6차, 250~260은 7차 스킬을 모두 배운 만큼이다. 차수를 더하면 여기에 더한다
   tries: 3, again: 30, retry: 0.05, turn: 180,   // 자동 반복: 이만큼 이어서 지면 쉬고, 쉬는 시간(분), 파티 전투력이 이만큼 늘면 바로 다시. turn: 탑도 자동이면 레이드 한 판마다 탑이 이 시간(초)만큼 오른다
   gold: 60, stone: (lv) => 30 + (lv - 50),   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석. 자기 직업 장비 하나의 등급 비율은 RAID_FORMS의 gear
   chance: (lv) => lv <= 120 ? 0.3 + (lv - 50) * 0.005 : 0.65 + (lv - 120) * 0.001,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65% → Lv.350 88%)
