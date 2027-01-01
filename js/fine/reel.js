@@ -24,10 +24,10 @@ function setOf(scene, rx, of) {
 const near = (rx) => Math.round(rx * 4) / 4;
 export const warm = (scene, rx, of) => { setOf(scene, near(rx), of); };   // 쓰기 전에 미리 그려 두게 한다
 export const ready = (scene, rx, of) => !!Object.keys(setOf(scene, near(rx), of)?.parts || {}).length;
-// B의 도화지에 name 그림의 t초 장을 (e.x, e.y)에 찍는다
+// B의 도화지에 name 그림의 t초 장을 (e.x, e.y)에 찍는다. turn이 있는 그림은 왼쪽을 보고 쓰면(e.s < 0) 좌우를 뒤집는다
 export const reel = (scene, B, parts) => (e, name, t) => {
   const P = parts[name]; if (t < P.from(e) || t >= P.to(e)) return; const r = setOf(scene, near(e.rx), e.of)?.parts[name]; if (!r) { P.draw(e, t); return; }
-  const f = r.list[Math.min(r.list.length - 1, Math.max(0, Math.floor(t * FPS) - r.i0))]; if (f && f.w > 0) { B.al(P.o ?? 1); B.g.roll(B.H(e.x) + f.x, B.H(e.y) + f.y, f.w, f.h, f.r, P.c); B.al(1); }
+  const f = r.list[Math.min(r.list.length - 1, Math.max(0, Math.floor(t * FPS) - r.i0))]; if (f && f.w > 0) { const m = P.turn && e.s < 0; B.al(P.o ?? 1); B.g.roll(B.H(e.x) + (m ? -f.x - f.w / 2 : f.x), B.H(e.y) + f.y, f.w, f.h, f.r, P.c, m); B.al(1); }
 };
 // 스킬 하나의 look에 펼쳐 넣을 것(warm, mid). made는 file이 만든 장면 모음, 부품은 하나뿐이다. 첫 타격의 그림이 끝까지 잇고, 떨어지는 동안(drop)의 시간은 음수다
 export const films = (file, B, made) => (id) => { const scene = `${file}/${id}`, { parts } = made[id], part = Object.keys(parts)[0], roll = reel(scene, B, parts); return { last: 1, once: 1, dive: parts[part].dive, warm: (rx, of) => warm(scene, rx, of), filmed: (rx, of) => ready(scene, rx, of), mid: e => { if (!e.n) roll(e, part, e.drop ? e.a - e.d : e.a); } }; };
