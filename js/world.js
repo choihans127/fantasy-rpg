@@ -19,7 +19,7 @@ const put = (k, img) => { made.delete(k); made.set(k, img); for (const o of made
 let painter = null, busy = '';
 onLost(() => made.clear());
 // 화면의 바닥을 잃었을 때 같은 그림을 다시 칠한다(js/lost.js)
-export function repaint(w) { if (!w?.img) return; w.tree = tree(w.region.leaf); w.rock = rock(w.region.stone); w.img = paintGround(w, N, TW, TH, rng(w.dice)); if (w.name) put(w.name, w.img); }
+export function repaint(w) { if (!w?.img) return; w.tree = tree(w.region.leaf); w.rock = rock(w.region.stone); w.img = paintGround(w, w.n, TW, TH, rng(w.dice)); if (w.name) put(w.name, w.img); }
 export function paintAhead(region, seed) {
   const k = nameOf(region, seed); if (made.has(k) || busy || typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined') return;
   try {
@@ -33,7 +33,32 @@ export function paintAhead(region, seed) {
   } catch { busy = ''; }
 }
 
+// 길과 방으로 된 맵(원정 던전): region.path = { size 한 변의 칸 수, rooms: [{ id, x, y, r, rim 둘레에 기둥을 세울지, posts 안쪽의 기둥 [[x, y]] }], links: [[방, 방, 길 너비의 절반, 문 이름]] }. 나머지는 허공이고, 문(w.gates)은 둘째 방의 바로 앞 길을 막는다
+function carve(region, seed) {
+  const P = region.path, n = P.size, r = rng(seed * 7919 + 13), tiles = new Uint8Array(n * n).fill(VOID), solid = new Uint8Array(n * n).fill(1), post = new Uint8Array(n * n), objs = [], gates = {}, R = Object.fromEntries(P.rooms.map(o => [o.id, o])), way = new Float32Array(n * n).fill(9);
+  const each = (fn) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) fn(x + 0.5, y + 0.5, y * n + x); };
+  for (const [a, b, half, gate] of P.links) {
+    const A = R[a], B = R[b], L = Math.hypot(B.x - A.x, B.y - A.y), ux = (B.x - A.x) / L, uy = (B.y - A.y) / L, cells = [];
+    each((x, y, i) => {
+      const t = (x - A.x) * ux + (y - A.y) * uy, off = Math.abs((y - A.y) * ux - (x - A.x) * uy - Math.sin(Math.min(1, Math.max(0, t / L)) * Math.PI * 2) * 0.7); if (t < 0 || t > L) return; way[i] = Math.min(way[i], off - half);
+      if (off < half) { tiles[i] = off < half * 0.45 ? STONE : DIRT; solid[i] = 0; } else if (off < half + 0.8 && r() < 0.7 && tiles[i] === VOID) { tiles[i] = GRASS; solid[i] = 0; }
+      if (gate && off < half + 1.6 && t > L - B.r - 1.5 && t < L - B.r + 0.1 && tiles[i] !== VOID) cells.push(i);
+    });
+    if (gate) gates[gate] = { id: gate, cells, shut: false, x: B.x - ux * (B.r + 0.7), y: B.y - uy * (B.r + 0.7), ux, uy, half: half + 0.5 };
+  }
+  for (const o of P.rooms) {
+    each((x, y, i) => { const d = Math.hypot(x - o.x, y - o.y); if (d > o.r) return; tiles[i] = d > o.r - 0.9 ? DIRT : d > o.r * 0.5 && d < o.r * 0.5 + 0.9 || (o.rim && d < 1.2) ? GRASS2 : STONE; solid[i] = 0; });
+    const put = (x, y, v, k = 'tree') => { const i = (y | 0) * n + (x | 0); if (tiles[i] === VOID) return; solid[i] = 1; post[i] = 1; objs.push({ x: (x | 0) + 0.5, y: (y | 0) + 0.5, k, v }); };
+    if (o.rim) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2 + 0.26, x = o.x + Math.cos(a) * (o.r - 0.6), y = o.y + Math.sin(a) * (o.r - 0.6); if (way[(y | 0) * n + (x | 0)] > 0.9) put(x, y, k % 3 ? 1 : 0); }
+    for (const [x, y] of o.posts || []) put(o.x + x, o.y + y, 0);
+  }
+  for (let i = 0; i < n * n; i++) if (tiles[i] < 3 && !solid[i] && r() < 0.06) objs.push({ x: i % n + 0.3 + r() * 0.4, y: (i / n | 0) + 0.3 + r() * 0.4, k: 'deco', v: 5 + (r() * 3 | 0) });
+  const free = []; for (let i = 0; i < n * n; i++) if (!solid[i]) free.push(i);
+  return { n, region, art: 'map:' + region.art, tiles, solid, post, reach: solid.map(v => 1 - v), free, objs, gates, rooms: R, start: { x: P.rooms[0].x, y: P.rooms[0].y }, dice: r.now(), r };
+}
+export function setGate(w, id, shut) { const g = w.gates?.[id]; if (!g || g.shut === shut) return; g.shut = shut; for (const c of g.cells) if (!w.post[c]) w.solid[c] = shut ? 1 : 0; }
 export function makeWorld(region, seed, blind, keep) {   // blind: 화면에 보이지 않는 곳이라 바닥을 칠하지 않는다. keep: 사냥터라 다시 올 곳이니 칠한 바닥을 남긴다
+  if (region.path) { const w = carve(region, seed); if (!blind) { w.tree = tree(region.leaf); w.rock = rock(region.stone); w.img = paintGround(w, w.n, TW, TH, w.r); } return w; }
   const r = rng(seed * 7919 + 13), G = 7, coarse = [];
   for (let i = 0; i <= G * G + G; i++) coarse.push(r());
   const noise = (x, y) => {
@@ -68,14 +93,14 @@ export function makeWorld(region, seed, blind, keep) {   // blind: 화면에 보
   // 나무와 바위의 생김새, 길을 막지 않는 작은 장식
   const dr = rng(seed * 31 + 7); for (const o of objs) if (o.v === undefined) o.v = o.k === 'tree' ? dr() * 3 | 0 : 3 + (dr() * 2 | 0);
   for (let i = 0; i < N * N; i++) if (tiles[i] < 2 && !solid[i] && dr() < 0.05) objs.push({ x: i % N + 0.2 + dr() * 0.6, y: (i / N | 0) + 0.2 + dr() * 0.6, k: 'deco', v: 5 + (dr() * 3 | 0) });
-  const w = { region, art: 'map:' + (region.art ?? REGIONS.indexOf(region)), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
+  const w = { n: N, region, art: 'map:' + (region.art ?? REGIONS.indexOf(region)), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
   w.dice = r.now(); if (blind) return w;
   w.tree = tree(region.leaf); w.rock = rock(region.stone);
   const k = nameOf(region, seed); w.img = (keep && made.get(k)) || paintGround(w, N, TW, TH, r); if (keep) put(w.name = k, w.img);
   return w;
 }
 
-export const blocked = (w, x, y) => x < 0.2 || y < 0.2 || x > N - 0.2 || y > N - 0.2 || w.solid[(y | 0) * N + (x | 0)] === 1;
+export const blocked = (w, x, y) => x < 0.2 || y < 0.2 || x > w.n - 0.2 || y > w.n - 0.2 || w.solid[(y | 0) * w.n + (x | 0)] === 1;
 export function clearLine(w, ax, ay, bx, by) {
   const d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / 0.3);
   for (let i = 1; i < n; i++) if (blocked(w, ax + (bx - ax) * i / n, ay + (by - ay) * i / n)) return false;
@@ -83,7 +108,7 @@ export function clearLine(w, ax, ay, bx, by) {
 }
 // 너비 우선 탐색으로 다음에 갈 칸의 중심을 돌려준다 (막혀 있으면 null)
 export function nextStep(w, ax, ay, bx, by) {
-  const s = (ay | 0) * N + (ax | 0), e = (by | 0) * N + (bx | 0);
+  const N = w.n, s = (ay | 0) * N + (ax | 0), e = (by | 0) * N + (bx | 0);
   if (s === e) return { x: bx, y: by };
   const prev = new Int32Array(N * N).fill(-1), q = [e]; prev[e] = e;
   for (let h = 0; h < q.length; h++) {

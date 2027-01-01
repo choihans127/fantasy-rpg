@@ -27,6 +27,14 @@ export const jelly = (kind) => (o) => {
   return { Hd: Y, hv: at };
 };
 
+/* ----- 거미알 (원정 던전): 바닥에 거미줄로 붙은 알 ----- */
+export const egg = () => (o) => {
+  const w = 1 + Math.sin(o.ph) * .05 + (o.a ? .06 : 0), [Y, at] = frame(o, 9);
+  ell(at([0, 1, 0]), [6.6 * w, 9 / w, 6.4 * w], Y, 'skin', q => { const r = Math.sin(q[0] * 1.1 + 1) * Math.sin(q[1] * .9) * Math.cos(q[2] * .8); return r > .42 ? { mat: 'glow' } : { s: Math.sin(q[1] * 2.2 + q[0]) * .06 }; }); if (!o.back) ell(at([-2, 4.6, 5]), [1.3, 1.9, .6], Y, 'white', () => ({ s: .4 }));
+  for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; chain([[Math.sin(a) * 5, -3, Math.cos(a) * 5], [Math.sin(a) * 8, -7, Math.cos(a) * 8], [Math.sin(a) * (11 + i % 3), -8.6, Math.cos(a) * 10]].map(at), 1.1, .4, 'white', () => ({ s: -.1 })); }
+  return { Hd: Y, hv: at };
+};
+
 /* ----- 뱀 ----- */
 export const serpent = (kind) => (o) => {
   const [Y, at, h] = frame(o, 0), w = Math.sin(o.ph) * 1.2, sc = q => ({ s: Math.sin(q[0] * 2.6 + q[1] * 9) * .07 });

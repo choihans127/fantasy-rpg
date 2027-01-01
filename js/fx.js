@@ -156,6 +156,20 @@ export function auraShield(ctx, x, y, t, col, part) {
   g = ctx; for (let i = 0; i < 3; i++) { const a = t * 1.6 + i / 3 * TAU, s = Math.sin(a), f = Math.cos(a); if (s < 0 !== back) continue; const X = H(x + f * 16.5), Y = H(y + 5 + s * 5), w = H(1.5 + 1.5 * Math.abs(s));   // 옆을 보면 좁아진다
     al(1); for (let j = 0; j < 14; j++) { const v = j / 14, r = H(w * (v < 0.55 ? 1 : 1 - ((v - 0.55) / 0.45) ** 1.6)); g.fillStyle = INK; g.fillRect(X - r - 0.5, Y - 3.5 + j / 2, r * 2 + 1, 0.5); if (r > 0 && j && j < 13) { g.fillStyle = j < 2 ? GOLD[5] : c[back ? 2 : 4]; g.fillRect(X - r, Y - 3.5 + j / 2, r, 0.5); g.fillStyle = j < 2 ? GOLD[3] : c[back ? 1 : 2]; g.fillRect(X, Y - 3.5 + j / 2, r, 0.5); } } g.fillStyle = GOLD[back ? 3 : 5]; g.fillRect(X - 0.5, Y - 2.5, 0.5, 4); } al(1);
 }
+// 원정 던전의 문(사슬 창살), 등불, 발판, 길잡이 화살표
+export function drawProp(ctx, o, x, y, t) {
+  g = ctx;
+  if (o.t === 'bar') { const c = tone(o.col), q = 20 + Math.sin(t * 3 + o.i) * 1.5; al(0.18); g.fillStyle = c[4]; g.fillRect(H(x) - 7, H(y) - q, 14, q); al(1); for (const k of [-5, 0, 5]) { g.fillStyle = INK; g.fillRect(H(x + k) - 1.5, H(y - q), 3, q + 2); g.fillStyle = c[2]; g.fillRect(H(x + k) - 1, H(y - q) + 0.5, 2, q + 1); g.fillStyle = c[4]; g.fillRect(H(x + k) - 1, H(y - q) + 0.5, 0.5, q + 1); for (let j = 0; j < 5; j++) { g.fillStyle = c[5]; g.fillRect(H(x + k) - 0.5, H(y - ((j * 5 + t * 6) % q)), 1, 1.5); } } }
+  if (o.t === 'lamp') {
+    const on = o.on, c = on ? GOLD : tone('#4a5a68'); if (on) { al(0.1); disc(x, y, 30, GOLD[4], 15); al(0.16); disc(x, y - 22, 13, GOLD[4]); } al(1);
+    g.fillStyle = INK; g.fillRect(H(x) - 2, H(y) - 20, 4, 21); g.fillStyle = tone('#6a7078')[2]; g.fillRect(H(x) - 1.5, H(y) - 19.5, 3, 20); g.fillStyle = tone('#6a7078')[4]; g.fillRect(H(x) - 1.5, H(y) - 19.5, 1, 20); disc(x, y, 5, INK, 2.5); disc(x, y - 0.5, 4, tone('#6a7078')[3], 2);
+    disc(x, y - 23, 5, INK, 5.5); disc(x, y - 23, 4.3, c[2], 4.8); disc(x, y - 23, 2.8 + (on ? Math.sin(t * 9) * 0.4 : 0), c[on ? 4 : 1], 3.4); if (on) disc(x, y - 22, 1.5, GOLD[5], 2); g.fillStyle = INK; g.fillRect(H(x) - 4, H(y) - 29.5, 8, 2); g.fillRect(H(x) - 1, H(y) - 32, 2, 3);
+  }
+  if (o.t === 'pad') { const c = o.on ? tone('#5fe08a') : ICE, r = 15; al(0.3); disc(x, y, r, c[3], r / 2); al(0.95); hoop(x, y, r, r / 2, 1.5, c[4]); hoop(x, y, r * 0.66, r * 0.33, 1, c[3], 0, TAU, 3); al(o.on ? 0.3 : 0.12); g.fillStyle = c[4]; g.fillRect(H(x) - 9, H(y) - 40, 18, 40); al(1); for (let i = 0; i < 6; i++) { const k = (t * 0.7 + i * 0.37) % 1, a = i * 1.05; g.fillStyle = c[5]; g.fillRect(H(x + Math.cos(a) * 11), H(y + Math.sin(a) * 5 - k * 26), 1, 2); } }
+  if (o.t === 'seal') { const c = ICE, r = 26 + Math.sin(t * 4); al(0.14); disc(x, y - 18, r, c[4]); al(0.85); hoop(x, y - 18, r, r, 1, c[4]); hoop(x, y - 18, r - 2, r - 2, 0.5, c[5], t, t + 2); hoop(x, y - 18, r - 2, r - 2, 0.5, c[5], t + 3.1, t + 5.1); al(1); }
+  if (o.t === 'way') { const a = o.a, d = 17 + Math.sin(t * 5) * 1.5, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d / 2, p = (b, r) => [X + Math.cos(a + b) * r, Y + Math.sin(a + b) * r / 2]; for (const [w, col] of [[3, INK], [1.5, GOLD[4]]]) for (const s of [-1, 1]) line(...p(0, 5), ...p(s * 2.3, 6), col, w); }
+  al(1);
+}
 // 봉인된 신전 바닥의 봉인 조각: 떠서 도는 금빛 수정과 빛기둥
 export function drawShard(ctx, x, y, t) {
   g = ctx; const z = y - 9 + Math.sin(t * 3 + x) * 1.5, w = 1.5 + 3 * Math.abs(Math.cos(t * 2)); al(0.16); g.fillStyle = GOLD[4]; g.fillRect(H(x) - 4, H(y) - 44, 8, 44); al(0.8); hoop(x, y, 9, 4.5, 0.5, GOLD[4], 0, TAU, 2); al(1);
