@@ -49,6 +49,7 @@ export const fxTime = (look) => (LOOK[look] || LOOK.burst).d;
 export const drawn = (look) => !!LOOK[look];   // 자기 모양이 있는지
 export const fallOf = (look) => !!LOOK[look]?.fall;
 export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭터 곁에 보이는 준비 동작의 시간(초). 없으면 0
+export const warmFx = (look, rx, of) => { LOOK[look]?.warm?.(rx, of); };   // 무거운 그림을 미리 그려 두는 스킬이면 시킨다
 export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가지 않고 쓴 자리에 남는지
 // 바닥 그림은 넓어서, 효과마다 따로 찍어 두고 1초에 30번만 새로 그린다. 옮겨 붙이는 것은 매 프레임이라 자리는 부드럽게 따라간다
 const sheets = [], over = (f) => !f || f.a >= f.d;

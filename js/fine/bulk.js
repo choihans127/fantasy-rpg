@@ -1,4 +1,4 @@
-// 덩어리가 큰 효과의 부품: 굽은 면을 입체로 세워 굵은 색면으로 칠한다(파도). (붓, kit.js의 부품) => 부품 모음
+// 덩어리가 큰 효과의 부품: 굽은 면을 입체로 세워 굵은 색면으로 칠한다(파도). (붓, kit.js의 부품) => 부품 모음. 여기 것은 한 장에 몇 ms씩 걸리니 매번 그리지 말고 js/fine/reel.js로 미리 그려 둔다
 // 바닥 좌표 (gx, gy)와 높이 z를 화면에 (gx, gy / 2 - z)로 옮긴다. gy가 클수록 앞이다. 색은 점을 섞지 않고 끊어 칠해 만화처럼 또렷하게 둔다
 export default (B, K) => {
   const { H, disc, dot, al } = B, { nz, rnd, seg, cl, field } = K, { sin, cos, abs, sqrt, hypot, round, floor, min, max } = Math;
