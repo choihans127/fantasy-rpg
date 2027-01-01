@@ -1,9 +1,9 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, bestBar, runeOf, runeKey, slotsFor } from './data.js';
+import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, bestBar, runeOf, runeKey, slotsFor, raidForm } from './data.js';
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 35;
+export const VERSION = 36;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -136,6 +136,8 @@ const MIGRATE = {
   },
   // 34 → 35: 스킬 초기화권을 140레벨에만 준다. 100, 150레벨에서 이미 받은 것은 남는다
   34: (s) => ({ ...s, v: 35, rst: { ...s.rst, old: [100, 150].filter(v => s.lv >= v).length } }),
+  // 35 → 36: 130레벨부터의 세트 장비 이름 앞에 조각과 같은 말(강화된, 타락한)이 붙는다
+  35: (s) => { for (const it of [...Object.values(s.eq), ...s.inv]) if (it?.set) it.name = `${raidForm(it.lv).pre} ${it.name}`.trim(); return { ...s, v: 36 }; },
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing'];
 
