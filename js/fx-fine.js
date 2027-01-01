@@ -15,8 +15,10 @@ import t5a from './fine/t5a.js';
 import t5b from './fine/t5b.js';
 import t6a from './fine/t6a.js';
 import t6b from './fine/t6b.js';
+import t7a from './fine/t7a.js';
+import t7b from './fine/t7b.js';
 export default (B) => {
   const K = kit(B), all = { look: {}, shot: {}, link: {} };
-  for (const make of [common, warrior, thief, mage, cleric, fighter, painter, bard, t5a, t5b, t6a, t6b, runes, extra]) { const M = make(B, K); for (const k in all) Object.assign(all[k], M[k]); }
+  for (const make of [common, warrior, thief, mage, cleric, fighter, painter, bard, t5a, t5b, t6a, t6b, t7a, t7b, runes, extra]) { const M = make(B, K); for (const k in all) Object.assign(all[k], M[k]); }
   return all;
 };
