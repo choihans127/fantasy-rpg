@@ -1,4 +1,5 @@
-import { G, newResets, weakHere, start, update, offlineReward } from './game.js';
+import { G, newResets, weakHere, start, update, offlineReward, stopBack, unstick } from './game.js';
+import { run, onFault } from './guard.js';
 import { initRender, resize, render } from './render.js';
 import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, RUNE, RUNES, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
 import { startScreen, slotScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
@@ -49,9 +50,9 @@ function begin({ gift, runeNew, setNew, spiritNew, ...data }, away) {
 const tell = (msg) => document.getElementById('toast').hidden && (toast(msg, msg.includes('\n') ? 3.4 : 1.8), true);   // 다른 알림이 떠 있으면 기다린다
 const resetToast = (n) => toast(`스킬 초기화권 ${n}장을 받았습니다\n메뉴의 스킬 탭에서 쓸 수 있습니다`, 4);
 // 새로 열린 각인석 칸. 같은 레벨에 뜨는 다른 알림(전직, 탑)이 있으면 그 뒤에 알린다
-function runeToast(ms) {
+function runeToast(ms, all = G.events) {
   const n = G.party ? 0 : newRuneSlots(G); if (!n) return; save(G);
-  setTimeout(() => toast(`각인석 칸 ${n}개가 열렸습니다\n조각 ${n * RUNE.trade}개를 받았습니다. 메뉴의 스킬 탭에서 원하는 각인석으로 바꾸세요`, 5), ms + (G.events.some(e => e.type === 'jobReady' || e.type === 'trialOpen') ? 4000 : 0));
+  setTimeout(() => toast(`각인석 칸 ${n}개가 열렸습니다\n조각 ${n * RUNE.trade}개를 받았습니다. 메뉴의 스킬 탭에서 원하는 각인석으로 바꾸세요`, 5), ms + (all.some(e => e.type === 'jobReady' || e.type === 'trialOpen') ? 4000 : 0));
 }
 function importFile() { const was = running; openFile({ onStop: () => { running = false; }, onFail: () => { running = was; } }); }
 /* ----- 캐릭터 칸 ----- */
@@ -64,37 +65,42 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple() });
-function loop(t) {
+// 어디서 오류가 나도 다음 프레임은 꼭 부탁한다. 한 번이라도 빠지면 게임이 그대로 멈춘다
+function loop(t) { try { step(t); } finally { nextFrame(loop); } }
+function step(t) {
   fpsTick(t);
-  if (!running) { last = t; return void nextFrame(loop); }   // 캐릭터를 고르는 중
+  if (!running) { last = t; return; }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-  dungeonTick(); update(dt); fairyTick(dt); autoTick(dt); questTick(dt, tell); riftTick(dt, tell); fitTick(dt, tell); render(); frame();
+  run('전투', () => { dungeonTick(); update(dt); fairyTick(dt); }, unstick);
+  run('자동 진행', () => autoTick(dt), stopBack);
+  run('임무', () => { questTick(dt, tell); riftTick(dt, tell); fitTick(dt, tell); });
+  run('그리기', render); run('화면', frame);
   if (G.events.length) {
-    if (G.events.some(e => e.type === 'stage')) art(G.stage, G.run);
-    for (const e of G.events) {
-      if (e.type === 'region' && !G.events.some(x => x.type === 'dead')) news(regionOf(G.stage).name, weakHere() ? `약점 ${ELEMENTS[weakHere()].name}` : '', 2.4);
-      if (e.type === 'dead' && !e.run) toast(e.gap ? '쓰러졌습니다\n몬스터의 레벨이 너무 높습니다. 레벨을 올려 다시 도전하세요' : '쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.6);
-      if (e.type === 'clear' && !G.events.some(x => x.type === 'region')) news(e.hunt ? '보스 처치!' : '단계 돌파!', '', 1.2);
-      if (e.type === 'drop') { gainItem(e.item, e.note, e.worn); save(G); }
-      if (e.type === 'boss') bossIn(e.big);
-      if (e.type === 'rune') { gainText('각인석', e.ids.map(id => RUNES[id].name).join(' · ')); save(G); }
-      trialEvent(e); questEvent(e);
-      if (e.type === 'jobReady') toast((G.events.some(x => x.type === 'trialOpen') ? '무한의 탑이 열렸습니다\n' : '') + `${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === FORK ? '길을 고르세요' : '전직하세요'}`, 4);
-      if (e.type === 'job') toast(`${ro(e.name)} 전직했습니다`, 3);
-    }
-    const n = newResets(); if (n) resetToast(n); runeToast(200);
-    G.events.length = 0; hud();
+    const all = G.events.splice(0);   // 먼저 비운다. 하나가 실패해도 같은 알림을 되풀이하지 않는다
+    run('그림 받기', () => { if (all.some(e => e.type === 'stage')) art(G.stage, G.run); });
+    for (const e of all) run('알림 ' + e.type, () => told(e, all));
+    run('알림', () => { const n = newResets(); if (n) resetToast(n); runeToast(200, all); hud(); });
   }
-  saveT += dt; if (saveT > 5) { saveT = 0; keep(); }
+  saveT += dt; if (saveT > 5) { saveT = 0; run('저장', keep); }
   fpsDone();
-  nextFrame(loop);
+}
+function told(e, all) {
+  if (e.type === 'region' && !all.some(x => x.type === 'dead')) news(regionOf(G.stage).name, weakHere() ? `약점 ${ELEMENTS[weakHere()].name}` : '', 2.4);
+  if (e.type === 'dead' && !e.run) toast(e.gap ? '쓰러졌습니다\n몬스터의 레벨이 너무 높습니다. 레벨을 올려 다시 도전하세요' : '쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.6);
+  if (e.type === 'clear' && !all.some(x => x.type === 'region')) news(e.hunt ? '보스 처치!' : '단계 돌파!', '', 1.2);
+  if (e.type === 'drop') { gainItem(e.item, e.note, e.worn); save(G); }
+  if (e.type === 'boss') bossIn(e.big);
+  if (e.type === 'rune') { gainText('각인석', e.ids.map(id => RUNES[id].name).join(' · ')); save(G); }
+  trialEvent(e); questEvent(e);
+  if (e.type === 'jobReady') toast((all.some(x => x.type === 'trialOpen') ? '무한의 탑이 열렸습니다\n' : '') + `${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === FORK ? '길을 고르세요' : '전직하세요'}`, 4);
+  if (e.type === 'job') toast(`${ro(e.name)} 전직했습니다`, 3);
 }
 document.addEventListener('visibilitychange', () => { if (running && document.hidden) keep(); });
 addEventListener('pagehide', () => { if (running) keep(); });
 // 던전·탑·레이드, 두목전은 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
 initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 
-initFps();
+initFps(); onFault((msg) => news('오류를 건너뛰고 계속합니다', msg, 6));
 const s = load();
 await Promise.all([loadSheets(s), art(s?.stage || 1)]);
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000); else if (slots().some(Boolean)) choose(); else create(0);
