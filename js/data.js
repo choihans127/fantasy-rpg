@@ -463,7 +463,7 @@ export const CLASSES = {
 for (const J of JOBS) CLASSES[J.id] = J.cls;   // 나중에 더한 직업(js/jobs/)
 for (const H of HIGH) for (const id in H.tiers) H.tiers[id].forEach((t, j) => CLASSES[id].jobs[j].next.push(t));   // 5차부터의 전직(js/high/)
 export const CLASS_IDS = Object.keys(CLASSES);   // 직업 번호 순서
-export const TIER_LV = [0, 20, 50, 80, 120, 160];   // 차수마다의 전직 레벨. 0은 처음 직업, 1차는 갈래 없음, 2차(FORK)에서만 두 갈래로 나뉘고 그 뒤는 일직선
+export const TIER_LV = [0, 20, 50, 80, 120, 160, 200];   // 차수마다의 전직 레벨. 0은 처음 직업, 1차는 갈래 없음, 2차(FORK)에서만 두 갈래로 나뉘고 그 뒤는 일직선
 export const FORK = 2;               // 갈래가 나뉘는 차수
 export const LINK_T = 6;             // 연계를 이어 쓸 수 있는 시간(초)
 // 한 차수의 직업 자료. 0 처음 직업 / 1 first / 2 고른 갈래 / 3부터 갈래의 next
@@ -497,9 +497,9 @@ export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
 const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨 대비)
 const PREV_NEED = [[0, 1, 2, 3], ...Array(TIER_LV.length - 1).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
-export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
+export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat', mpr: 'pct', dodge: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
-const PERCENT = [...SCALED, 'crit', 'ls', 'burst'];
+const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge'];
 
 // 한 차수의 스킬 목록
 export function tierSkills(cls, job, tier) {
@@ -527,7 +527,7 @@ function plusText(u, f) {
   if (u.dotT) return `지속 피해 시간 +${u.dotT}초`;
   if (u.vuln) return `${u.vulnT}초 동안 적이 받는 피해 ${p(u.vuln)}% 증가`;
   if (u.weak) return `${u.weakT}초 동안 적의 공격력 ${p(u.weak)}% 감소`;
-  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복'], ['sdmg', '스킬 피해'], ['cdmg', '치명타 피해']]) if (u[k]) return `${n} +${pc(u[k])}%`;
+  for (const [k, n] of [['atk', '공격력'], ['def', '방어력'], ['aspd', '공격 속도'], ['regen', '초당 체력 회복'], ['sdmg', '스킬 피해'], ['cdmg', '치명타 피해'], ['mpr', '마나 회복'], ['dodge', '회피']]) if (u[k]) return `${n} +${pc(u[k])}%`;
   if (u.cdr) return `재사용 시간 -${pc(u.cdr)}%`;
   if (u.guard) return `${u.guardT}초 동안 방어력 ${p(u.guard)}% 상승`;
   if (u.stun) return more('stun', '기절 시간', '초') || `${u.stun}초 기절`;
@@ -684,10 +684,18 @@ export const MONSTERS = {
 export const SHOT_CD = 1.9;   // 멀리서 쏘는 몬스터의 공격 간격(초). 가까이서 때리는 몬스터는 1.2초
 export const AILMENT = { venom: 0.12, venomT: 3, chill: 0.35, chillT: 1.6 };   // 중독: 1초마다 공격력의 비율, 둔화: 이동 속도 감소. 중독만으로는 쓰러지지 않는다
 export const CHARGE = { cd: 5, min: 1.8, max: 4.5, wait: 0.55, t: 0.5, spd: 7, mul: 1.4 };   // 돌진: min~max칸 떨어졌을 때 wait초 웅크렸다가 달려든다
-export const monStat = (lv) => ({
-  hp: Math.round((40 + 16 * lv) * (1 + Math.min(0.3, Math.max(0, lv - 60) / 200))),   // 60레벨부터 120레벨까지 1.3배로 서서히 단단해진다
-  atk: Math.round(5 + 3.2 * lv),
-  def: Math.round(lv * 0.6),
+// 레벨이 오를수록 커지는 배율. 캐릭터, 장비, 몬스터의 공격력·방어력·체력·마나에 똑같이 곱해서 숫자는 가파르게 커지고 같은 레벨끼리의 싸움은 그대로다(1레벨 1배, 50레벨 4.8배, 80레벨 11배, 110레벨 20배)
+// 장비는 자기 레벨의 배율을 쓰고 저장하지 않고 읽을 때 곱한다(js/items.js의 baseOf). 위의 네 수치를 퍼센트가 아닌 값으로 더하는 것을 새로 만들면 이것을 곱한다
+export const SWELL = 25;   // 작을수록 가파르다
+export const swell = (lv) => 1 + ((lv - 1) / SWELL) ** 2;
+// 전투 화면의 피해와 체력처럼 자리가 좁은 곳에 적는 수. 백만(top)부터는 만 단위로 줄인다
+export const brief = (n, top = 1e6) => (n = Math.round(n), n < top ? String(n) : n >= 1e6 && n < 1e7 ? (n / 1e4).toFixed(1) + '만' : n < 1e8 ? Math.round(n / 1e4) + '만' : (n / 1e8).toFixed(1) + '억');
+export const mightText = (n) => Math.abs(n) < 1e8 ? Math.round(n).toLocaleString() : (n < 0 ? '−' : '') + brief(Math.abs(n));   // 전투력. 1억부터는 줄인다
+// at: 배율을 정하는 레벨. 탑처럼 내 레벨보다 높은 몬스터와 싸우는 곳은 내 레벨을 넣는다(js/game.js의 foeAt)
+export const monStat = (lv, at = lv) => ({
+  hp: Math.round((40 + 16 * lv) * (1 + Math.min(0.3, Math.max(0, lv - 60) / 200)) * swell(at)),   // 60레벨부터 120레벨까지 1.3배로 서서히 단단해진다
+  atk: Math.round((5 + 3.2 * lv) * swell(at)),
+  def: Math.round(lv * 0.6 * swell(at)),
   exp: 6 + 3 * lv,
   gold: 4 + 2 * lv,
 });
@@ -718,13 +726,13 @@ export const growOf = (cls, job = -1, tier = 0) => (tier >= FORK && CLASSES[cls]
 export const MANA = { magic: { rate: 0.018, wis: 0.002 }, melee: { rate: 0.05, wis: 0.002 } };   // 마나 회복: 초당 최대 마나의 rate만큼, 지혜 1마다 wis만큼 더. 마법 직업은 다 쓰면 차는 데 30초쯤 걸린다
 export const manaOf = (cls) => MANA[CLASSES[cls].magic ? 'magic' : 'melee'];
 // 스킬에 드는 마나. 마나가 많이 자라는 직업은 레벨이 오르는 만큼 더 쓴다(grow의 cost: 10레벨부터 1마다 더 드는 비율)
-export const costAt = (s, cls, lv, job, tier) => Math.round(s.mp * (1 + (growOf(cls, job, tier).cost || 0) * Math.max(0, lv - 10)));
+export const costAt = (s, cls, lv, job, tier) => Math.round(s.mp * (1 + (growOf(cls, job, tier).cost || 0) * Math.max(0, lv - 10)) * swell(lv));
 export function derive(cls, lv, a, job, tier) {
-  const c = CLASSES[cls], b = c.base, g = growOf(cls, job, tier); let atk = b.atk;
+  const c = CLASSES[cls], b = c.base, g = growOf(cls, job, tier), up = swell(lv); let atk = b.atk;
   for (const k in c.atkBy) atk += c.atkBy[k] * a[k];
   return {
-    atk, hp: b.hp + g.hp * (14 * a.con + 6 * (lv - 1)), mp: b.mp + g.mp * (5 * a.wis + 3 * a.int + 2 * (lv - 1)),
-    def: b.def + 0.6 * a.con + 0.2 * (lv - 1), crit: Math.min(0.6, b.crit + 0.004 * a.dex),
+    atk: atk * up, hp: (b.hp + g.hp * (14 * a.con + 6 * (lv - 1))) * up, mp: (b.mp + g.mp * (5 * a.wis + 3 * a.int + 2 * (lv - 1))) * up,
+    def: (b.def + 0.6 * a.con + 0.2 * (lv - 1)) * up, crit: Math.min(0.6, b.crit + 0.004 * a.dex),
     aspd: b.aspd / (1 + 0.008 * a.dex), heal: 1 + 0.01 * a.wis, mpr: 1 + manaOf(cls).wis * a.wis, range: b.range, spd: b.spd,
     regen: 0.012, cdmg: 1.8, dodge: 0, ls: 0, sdmg: 0, cdr: 0, thorns: 0, venom: 0, gold: 0, exp: 0, killHp: 0, killMp: 0, dotUp: 0, pet: 0, link: 0, paint: 0, song: 0, aid: 0, hold: 0, near: 0, far: 0,   // 패시브로 올리는 수치
     giant: 0, echo: 0, blast: 0, revive: 0, keep: 0,   // 각인석(RUNES)으로만 오르는 수치
@@ -1200,7 +1208,7 @@ export const RAID = {
   lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
   step: 10, tiers: Array.from({ length: 31 }, (_, i) => 50 + i * 10),   // 고를 수 있는 난이도 = 보스 레벨(50~350). 레이드에서 나오는 장비의 레벨도 step씩만 오른다(raidGearLv). 130부터 강화된, 240부터 타락한 레이드다(RAID_FORMS)
   limit: 180, hp: (lv) => (lv <= 120 ? 135 + (lv - 50) * 2.1 + (lv - 50) ** 2 * 0.013 : 372 + (lv - 120) * 4 - (lv - 120) ** 2 * 0.0085) * (lv < POW.at[0] ? 1.1 : 1.21) * (1 + Math.min(0.16, (lv - 50) * 0.008)) * (1 + Math.min(0.15, Math.max(0, lv - 80) * 0.0075)) * (RAID.fresh.includes(lv) ? 1.04 : 0.95) * stepUp(RAID.grow, lv), fresh: [50, 60, 80, 120], atk: (lv) => Math.min(9.5, 4 + (lv - 50) * 0.11),   // 제한 시간(초), 지역 보스에 곱하는 배율. 권능석을 끼울 수 있는 레벨부터 체력 10% 더, 갈래의 특성만큼 모두 10% 더, 각인석만큼 70레벨까지 차츰 16% 더. 연계가 저절로 이어져 남는 칸만큼 80레벨부터 100레벨까지 차츰 15% 더. 120레벨 다음은 4차까지의 세기에 맞춘 다른 식을 쓴다. fresh: 새 전직 스킬을 막 배워 캐릭터가 앞서는 레벨이라 4% 더, 나머지는 5% 덜
-  grow: [[120, 1], [130, 1.1], [140, 1.3], [170, 1.35], [180, 1.72], [350, 1.78]],   // 120레벨 위의 보스 체력에 더 곱하는 배율 [레벨, 배율]. 사이는 고르게 잇는다. 130~140은 4차 스킬을 모두 배운 만큼, 180은 5차 스킬을 모두 배운 만큼이다. 차수를 더하면 여기에 더한다
+  grow: [[120, 1], [130, 1.1], [140, 1.3], [170, 1.35], [180, 1.72], [200, 1.78], [210, 2.1], [220, 2.3], [350, 2.36]],   // 120레벨 위의 보스 체력에 더 곱하는 배율 [레벨, 배율]. 사이는 고르게 잇는다. 130~140은 4차 스킬을 모두 배운 만큼, 180은 5차, 210~220은 6차 스킬을 모두 배운 만큼이다. 차수를 더하면 여기에 더한다
   tries: 3, again: 30, retry: 0.05, turn: 180,   // 자동 반복: 이만큼 이어서 지면 쉬고, 쉬는 시간(분), 파티 전투력이 이만큼 늘면 바로 다시. turn: 탑도 자동이면 레이드 한 판마다 탑이 이 시간(초)만큼 오른다
   gold: 60, stone: (lv) => 30 + (lv - 50),   // 참가한 캐릭터마다: 골드(보스 레벨 몬스터 n마리 몫), 강화석. 자기 직업 장비 하나의 등급 비율은 RAID_FORMS의 gear
   chance: (lv) => lv <= 120 ? 0.3 + (lv - 50) * 0.005 : 0.65 + (lv - 120) * 0.001,   // 세트 장비가 나올 확률(Lv.50 30% → Lv.120 65% → Lv.350 88%)

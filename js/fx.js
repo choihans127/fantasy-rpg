@@ -6,6 +6,7 @@ import fine from './fx-fine.js';
 import { dots } from './dots.js';
 import { Q } from './ground.js';
 import { fault } from './guard.js';
+import { onLost } from './lost.js';
 let g = null;
 // 그림 하나가 잘못돼도 그것만 빠지고 화면은 이어진다. 한 번 실패한 것은 다시 그리지 않는다(반쯤 그려진 것이 깜박이지 않게)
 const broken = new Set();
@@ -67,16 +68,25 @@ export function fxFrame(t) {
 const tickOf = (a) => { const r = light ? 14 : load < 8 ? 30 : load < 14 ? 24 : load < 22 ? 18 : 14; return a < 0.12 && load < 14 && !light ? Math.floor(a * 60) : 100 + Math.floor(a * (a > 0.7 ? r * 0.7 : r)); };
 // part: 'dn' 바닥, 'up' 캐릭터 앞. ctx가 없으면 이번에는 찍지 않고 수만 센다
 export function drawFx(ctx, f, part, x, y, unit) {
-  const L = LOOK[f.look] || LOOK.burst, draw = f.cast ? part === 'up' && L.ready : f.drop ? L[part === 'up' ? 'drop' : 'mark'] : L[part]; if (!draw) return;
+  const L = LOOK[f.look] || LOOK.burst, draw = f.cast ? L[part === 'up' ? 'ready' : 'base'] : f.drop ? L[part === 'up' ? 'drop' : 'mark'] : L[part]; if (!draw) return;
   // 많이 겹치면(또는 "가벼운 효과"면) 터진 뒤의 흔적만 빨리 흐르게 한다. 빠르기는 효과가 처음 보일 때 정해 도중에 바뀌지 않는다
   let t = f.a; if (!L.last && !f.cast && !f.drop && t > 0.3) { t = 0.3 + (t - 0.3) * (f.fast ||= light ? 2.2 : load > 16 ? 1.6 : load > 10 ? 1.3 : 1); if (t >= f.d) return; }
-  drawnNow++; if (!ctx) return; const key = `${f.look} ${f.cast ? 'ready' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, s: f.s || 1, q: f.q || 0, z: f.z || 9 };
-  e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
+  drawnNow++; if (!ctx) return; const key = `${f.look} ${f.cast ? part === 'up' ? 'ready' : 'base' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, d: f.d, s: f.s || 1, q: f.q || 0, z: f.z || 9 };
+  e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30 + (part === 'up') / 120);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
   if (part === 'dn' && ctx.paste) {
-    const s = sheetFor(f, f.drop ? 'mark' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
+    const s = sheetFor(f, f.drop ? 'mark' : f.cast ? 'base' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
     ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
   } else { g = ctx; safely(key, () => draw(e)); }
   ctx.globalAlpha = 1;
+}
+// 캐릭터 사이에 서는 큰 덩어리(mid). 뒤에 있는 것은 가리고 앞에 있는 것은 가리지 않는다. 효과마다 판을 따로 두고 1초에 30번만 새로 찍어 옮긴다(바닥, 앞쪽과 한 프레임에 몰리지 않게 어긋난다). 덩어리가 둘이면 하나는 e.tick, 하나는 e.tick2에 새로 만들어 한 프레임의 일을 반으로 나눈다
+export const midOf = (f) => !f.cast && LOOK[f.look]?.mid && !(f.a >= f.d) ? LOOK[f.look].back || 1 : 0;   // 효과의 자리보다 얼마나 뒤에 서는지. 없으면 0
+const stands = [], SW = 280, SH = 170, SX = 140, SY = 118;
+export function drawMid(ctx, f, x, y, unit) {
+  let s = stands.find(s => s.f === f); if (!s) { s = stands.find(s => over(s.f) || s.at < performance.now() - 500); if (!s) { s = { d: dots() }; s.d.resize(SW, SH, Q); stands.push(s); } s.f = f; s.tick = -1; }
+  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, tick = tickOf(at + 1 / 60), tick2 = tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y); return; }
+  s.tick = both; g = s.d; g.globalAlpha = 1; safely(`${f.look} mid`, () => L.mid({ x: SX, y: SY, k: f.a / f.d, a: f.a, d: f.d, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, s: f.s || 1, q: f.q || 0, drop: f.drop, m: f.memo ||= {}, tick, tick2 }));
+  ctx.save(); ctx.translate(X, Y); s.d.flush(ctx); ctx.restore();
 }
 // 날아가는 것. look이 없으면 직업의 기본 공격
 export function drawShot(ctx, s, x, y, tx, ty, time) {
@@ -115,6 +125,7 @@ export function drawFall(ctx, x, y, col, fire, time) { g = ctx; SHOTS[fire ? 'bo
 // 몸에 붙어 있는 상태
 // 움직이지 않는 부분은 한 번만 찍어 두고 옮긴다(레이드에서는 네 명 몫을 매 프레임 그려서)
 const still = {};
+onLost(() => { for (const k in still) delete still[k]; });
 function stillAt(ctx, key, w, h, x, y, draw) { let c = still[key]; if (!c) { c = still[key] = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const o = c.getContext('2d'), d = dots(); d.resize(w, h, Q); g = d; draw(w / 2, h / 2); o.scale(Q, Q); d.flush(o); } ctx.globalAlpha = 1; ctx.drawImage(c, H(x) - w / 2, H(y) - h / 2, w, h); }
 export function auraShield(ctx, x, y, t, col, part) {
   g = ctx; const c = tone(col); y -= 12; if (part === 'dn') { al(0.6); hoop(x, y + 12, 14, 6.5, 0.5, c[4]); al(1); return; }
