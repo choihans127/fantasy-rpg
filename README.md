@@ -117,6 +117,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/gearui.js` | 성장 탭의 장비 |
 | `js/gains.js` | 사냥 중에 얻은 것과 오른 전투력을 왼쪽 끝에 쌓는 줄 |
 | `js/coin.js` | 사냥으로 번 골드: 쓰러진 자리에 떨어지는 동전과 금액 |
+| `js/palbox.js` | 캐릭터 판의 페어리 칸: 얼굴과 큰 기술 게이지 |
 | `js/dungeon.js`, `js/dungeonui.js` | 요일 던전의 단계·횟수, 속성 힘과 그 화면 |
 | `js/auto.js` | 시공의 틈, 요일 던전, 무한의 탑을 화면 뒤에서 돌리는 자동 진행 |
 | `js/tower.js` | 무한의 탑의 층 구성과 보상 지급 |
