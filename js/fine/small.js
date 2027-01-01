@@ -3,7 +3,8 @@
 import bulk from './bulk.js';
 import { films } from './reel.js';
 import warrior from './small-warrior.js';
-const FILES = { 'small-warrior': warrior };
+import thief from './small-thief.js';
+const FILES = { 'small-warrior': warrior, 'small-thief': thief };
 export default (B, K, look) => {
   const big = bulk(B, K);
   for (const file in FILES) {

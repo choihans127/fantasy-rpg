@@ -48,6 +48,7 @@ const { look: LOOK, shot: SHOTS, link: LINKS } = fine(BRUSH);
 /* ----- 게임이 쓰는 함수 ----- */
 export const fxTime = (look) => (LOOK[look] || LOOK.burst).d;
 export const drawn = (look) => !!LOOK[look];   // 자기 모양이 있는지
+export const stands3d = (look) => !!LOOK[look]?.mid;   // 사이에 서는 입체 그림이 있는지
 export const fallOf = (look) => { const L = LOOK[look]; return L?.dive ? DIVE : L?.fall ? 0.3 : 0; };   // 맞기 전에 떨어지거나 모이는 시간(초). 위에서 내리꽂히는 것(dive)은 천천히 나타났다가 빨라지느라 더 길다
 export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭터 곁에 보이는 준비 동작의 시간(초). 없으면 0. once는 첫 타격의 그림 하나로 끝까지 잇는 것
 export const warmFx = (look, rx, of, form) => { LOOK[look]?.warm?.(rx, of, form); };   // 무거운 그림을 미리 그려 두는 스킬이면 시킨다
