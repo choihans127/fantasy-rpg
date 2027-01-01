@@ -112,7 +112,8 @@
 .sheet .tabs{gap:4px;padding:10px 0 6px 6px} #app .sheet .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin-right:6px;padding:0;min-height:0;font-size:11px;line-height:1.05}
 #tabGrow{--i:url(../img/ui/i-grow.png)} #tabSkill{--i:url(../img/ui/i-skill.png)} #tabTrial{--i:url(../img/ui/i-trial.png)} #tabCraft{--i:url(../img/ui/i-craft.png)} #tabQuest{--i:url(../img/ui/i-quest.png)} #tabShop{--i:url(../img/ui/i-shop.png)} #tabSet{--i:url(../img/ui/i-set.png)}
 #app#app .sheet .tabs button[aria-pressed="true"]{z-index:2;margin-right:-8px;padding-right:14px;border-image-source:var(--card)} .sheet .tabs .gift::after{right:8px;top:0}
-#app .sheet .menuX{height:42px;margin:0 6px 10px}
+#app .sheet .menuX{height:42px;margin:0 6px 10px} .sheet .tabs{min-height:0}
+.sheet .tabs [data-n]::after{content:attr(data-n);position:absolute;left:calc(50% + 13px);top:4px;font-size:11px;line-height:1} /* 남은 포인트는 그림 옆에 적는다. 글자 뒤에 붙이면 두 줄이 되어 닫기가 밀린다 */
 .sheet .pane{height:calc(100% - 20px);margin:10px max(10px,env(safe-area-inset-right)) 10px 0;padding:0 6px 4px;border:14px solid;border-image:url(../img/ui/panel.png) 32 stretch;background:url(../img/ui/parch.png) 0 0/192px 192px padding-box}
 #tSeg,#growSeg,#skillSeg,#craftSeg,#questSeg,.purse{top:0;margin:0;padding:4px 0 6px;background:var(--ink)}
 .sheet h3,.cHead,.tHead,.cxHead{border-bottom-width:2px;border-color:var(--rule)} .sheet h3{color:var(--text)} .stats div{min-height:20px}

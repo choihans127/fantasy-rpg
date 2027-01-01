@@ -1,6 +1,6 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
-import { PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, sellPrice, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -29,7 +29,7 @@ export const G = {
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-export const say = (text) => atkWord(G.cls, text);   // 공격력이 들어갈 수 있는 글은 이것을 거쳐 화면에 낸다
+export const say = (text, job = G.job) => atkWord(G.cls, backWord(G.cls, job, text));   // 공격력이 들어갈 수 있는 글은 이것을 거쳐 화면에 낸다
 export const emit = (type, data) => G.events.push({ type, ...data });
 // 일일 임무와 업적이 세는 수. 레이드 중에는 G에 다른 캐릭터가 들어 있을 수 있어 세지 않는다
 export const tally = (k, n = 1) => { if (G.party) return; total(k, n); G.day.n[k] = (G.day.n[k] || 0) + n; };
@@ -500,7 +500,7 @@ function credit(m, d, o) {
   const h = G.hero, up = new Map(), add = (by, k) => { if (by && by !== h && k > 1) up.set(by, (up.get(by) || 0) + Math.log(k)); };
   if (m.vuln > 0) add(m.vulnBy, 1 + m.vulnV);
   for (const k of ['atk', 'def', 'crit', 'aspd', 'sdmg', 'cdmg', 'cdr']) {
-    if (k === 'def' ? !(o.skill || o.sk) || !byDefOf(G.cls, G.job) : k === 'aspd' ? o.skill || o.tick || o.pet || o.proc : k === 'sdmg' || k === 'cdr' ? !o.skill : k !== 'atk' && o.tick) continue;   // 공격 속도는 기본 공격만, 스킬 피해와 재사용 시간은 스킬만 늘린다
+    if (k === 'def' ? !defK(o) : k === 'aspd' ? o.skill || o.tick || o.pet || o.proc : k === 'sdmg' || k === 'cdr' ? !o.skill : k !== 'atk' && o.tick) continue;   // 공격 속도는 기본 공격만, 스킬 피해와 재사용 시간은 스킬만 늘린다
     const l = h.mods.filter(x => x.by && x.stat === k), top = Math.max(...h.mods.filter(x => x.song && x.stat === k).map(x => Math.abs(x.value)), 0), used = l.filter(x => !x.song || Math.abs(x.value) === top); if (!used.length) continue;
     const worth = { atk: () => force(o), def: () => force(o), aspd: () => 1 / stat('aspd'), sdmg: () => 1 + stat('sdmg'), cdr: () => 1 / (1 - stat('cdr')) }[k] || (() => critMean(stat('crit') + (o.crit || 0), stat('cdmg'))), now = worth(), was = h.mods; for (const x of used) { h.mods = was.filter(y => y !== x); add(x.by, now / worth()); } h.mods = was;
   }
@@ -541,7 +541,7 @@ const bigHit = (s) => { const T = trait(); return !!T?.big && s.cd >= T.big && !
 function release(wait = 0, f = {}) {
   const T = trait(), h = G.hero, n = h.gift, K = 1 + stat('trait'); h.gift = 0;
   if (T.counter) return void G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: `반격 +${Math.round(n * T.counter * K * 100)}%`, col: '#ffd27a', a: 0, d: 0.9 });
-  const fall = (k) => () => { show('심판의 빛', h, { r: T.r, col: '#fff2a8' }); for (const q of around(h, T.r)) hurt(q, T.judge * n / T.store * K * k, { proc: true }); };
+  const fall = (k) => () => { show('심판의 빛', h, { r: T.r, col: '#fff2a8' }); for (const q of around(h, T.r)) hurt(q, T.judge * n / T.store * K * k, { proc: true, back: true }); };
   after(0.35 + wait, fall(1 + (f.judgeUp || 0))); if (f.twice) after(0.95 + wait, fall(f.twice));
 }
 // 전투 화면의 버프 줄에 보일 특성의 지금 상태
@@ -599,7 +599,8 @@ function settle(f, n, t) {
 export const BOND_R = 1.3, bondLook = () => `호응 ${G.cls}:${G.job === 1 ? 1 : 0}`;   // 특성과 맞물릴 때 몸(적에게 남는 힘이면 적)에 서는 그림(js/fine/stones5.js)
 const MIX = ['fire', 'ice', 'bolt'];
 // 피해의 바탕: 공격력. 기사와 성기사의 스킬(스킬이 남긴 지속 피해 sk 포함)은 공격력 대신 방어력 × byDef
-const force = (o) => { const k = o.skill || o.sk ? byDefOf(G.cls, G.job) : 0; return k ? stat('def') * k : stat('atk'); };
+const defK = (o) => o.skill || o.sk ? byDefOf(G.cls, G.job) : o.back ? backDefOf(G.cls, G.job) : 0;   // back: 반격과 심판의 빛
+const force = (o) => { const k = defK(o); return k ? stat('def') * k : stat('atk'); };
 export function hurt(m, mul, o = {}) {
   if (m.hp <= 0 || !G.mons.includes(m)) return;   // 이미 쓰러졌거나 지난 단계의 몬스터
   const h = G.hero, odds = o.tick ? 0 : stat('crit') + (o.crit || 0), crit = Math.random() < odds, over = crit && Math.random() < overCrit(odds);   // over: 강화치명타
@@ -755,7 +756,7 @@ function heroHit(m) {
     const at = G.stage;
     if (G.hunt) { G.hunt = false; G.stage = Math.max(1, G.best - 1); } else G.stage = Math.max(1, G.stage - (G.boss ? 0 : 1 + Math.floor(gapOf(G.lv, at) / 3)));   // 레벨보다 많이 앞서 있으면 더 내려간다
     const gap = gapOf(G.lv, at) > 0; G.push = false; emit('dead', { gap });
-  } else if (stat('thorns') > 0) hurt(m.src || m, stat('thorns'), { proc: true });
+  } else if (stat('thorns') > 0) hurt(m.src || m, stat('thorns'), { proc: true, back: true });
 }
 
 /* ----- 스킬 ----- */

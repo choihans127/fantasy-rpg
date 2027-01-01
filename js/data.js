@@ -61,7 +61,7 @@ export const CLASSES = {
       ] },
     jobs: [
       { name: '기사', role: '방어 · 반격', desc: '단단한 방패로 버티며, 맞을 때마다 되받아친다.', pal: { h: '#dfe6f0', c: '#3f66b0', d: '#28417a' }, fx: '#9ac4ff',
-        rec: { con: 4, dex: 1 }, grow: { hp: 1.35, mp: 1.32 }, byDef: 0.8,
+        rec: { con: 4, dex: 1 }, grow: { hp: 1.35, mp: 1.32 }, byDef: 0.8, backDef: 0.5,
         trait: { name: '되갚는 힘', short: '반격', counter: 0.1, max: 10, t: 10, big: 8, pip: 1, block: 0.4, cut: 0.6, worth: { out: 1.12 }, text: '{block}% 확률로 공격을 방패로 막아 피해를 {cut}% 줄인다. 맞거나 막을 때마다 반격의 힘이 {max}번까지 쌓인다. 재사용 시간이 {big}초 이상인 공격 스킬이 모두 써서, 하나마다 피해가 {counter}% 커진다.' },
         bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2], ['atk', 'pct', 0.08]],
         skills: [
@@ -421,8 +421,8 @@ export const CLASSES = {
             { name: '끝없는 찬송', lv: 132, mods: [['link', 'flat', 0.05]] },
           ] }] },
       { name: '성기사', role: '근접 · 신성', desc: '갑옷을 입고 앞에 나서 신성한 힘으로 내리친다.', pal: { h: '#f0c24b', c: '#c8ccd8', d: '#8a7a3a' }, fx: '#ffe07a',
-        rec: { con: 2, wis: 2, dex: 1 }, grow: { hp: 1.26, mp: 0.38, cost: 0.008 }, byDef: 1.35,
-        trait: { name: '심판의 빛', short: '심판', store: 0.5, judge: 10, r: 2.6, max: 10, t: 15, big: 8, pip: 1, block: 0.3, cut: 0.6, worth: { out: 1.08 }, text: '{block}% 확률로 공격을 막아 피해를 {cut}% 줄인다. 받은 피해를 빛으로 모은다(최대 체력의 {store}%까지). 재사용 시간이 {big}초 이상인 공격 스킬을 쓰면 모은 만큼 주변에 심판의 빛이 떨어져 {judge}% 피해까지 준다.' },
+        rec: { con: 2, wis: 2, dex: 1 }, grow: { hp: 1.26, mp: 0.38, cost: 0.008 }, byDef: 1.35, backDef: 1,
+        trait: { name: '심판의 빛', short: '심판', store: 0.5, judge: 10, r: 2.6, max: 10, t: 15, big: 8, pip: 1, block: 0.3, cut: 0.6, worth: { out: 1.08 }, text: '{block}% 확률로 공격을 막아 피해를 {cut}% 줄인다. 받은 피해를 빛으로 모은다(최대 체력의 {store}%까지). 재사용 시간이 {big}초 이상인 공격 스킬을 쓰면 모은 만큼 주변에 심판의 빛이 떨어져 방어력의 {judge}% 피해까지 준다.' },
         bonus: [['range', 'flat', -2.75], ['atk', 'pct', 0.12], ['hp', 'pct', 0.12], ['def', 'pct', 0.2]],
         skills: [
           { name: '성스러운 강타', lv: 50, cd: 5, mp: 16, desc: '빛나는 망치로 내리쳐 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'down', fx: { type: 'hit', mul: 3.2, stun: 1, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4 }, { stun: 0.5 }] },
@@ -588,8 +588,8 @@ export const PAINT = { max: 5, t: 8, gap: 1.5 };
 // 한 대에 깎인 체력이 최대 체력의 얼마인지에 따라 피해 숫자와 화면 흔들림이 달라진다: small 아래는 작고 흐리게(흔들리지 않음), large부터는 크게
 export const PAIN = { small: 0.02, large: 0.06 };
 // 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기). pip: 1이면 쌓인 수를 스킬 버튼 옆에 숫자로 보인다(js/game.js의 piled). 없으면 버프 줄에 보인다
-// 갈래의 byDef: 스킬 피해를 공격력 대신 방어력에 이만큼을 곱해 계산한다(기사, 성기사). 기본 공격, 특성, 권능석, 무기 효과는 그대로 공격력이다
-export const byDefOf = (cls, job) => CLASSES[cls].jobs[job]?.byDef || 0;
+// 갈래의 byDef: 스킬 피해를 공격력 대신 방어력에 이만큼을 곱해 계산한다(기사, 성기사). backDef: 반격(thorns)과 심판의 빛은 방어력에 이만큼을 곱한다. 기본 공격, 권능석, 무기 효과, 페어리는 그대로 공격력이다
+export const byDefOf = (cls, job) => CLASSES[cls].jobs[job]?.byDef || 0, backDefOf = (cls, job) => CLASSES[cls].jobs[job]?.backDef || 0;
 export const traitOf = (cls, job) => CLASSES[cls].jobs[job]?.trait;
 export const giftText = (t) => t.text.replace(/\{(\w+)\}/g, (_, k) => t[k] < 1 && k !== 'gap' || k === 'fuse' || k === 'judge' ? Math.round(t[k] * 1000) / 10 : t[k]);
 export const paintOf = (cls, job) => CLASSES[cls].jobs[job]?.paint || CLASSES[cls].paint;
@@ -742,7 +742,9 @@ export const ATTRS = [
 export const attrText = (cls, k, job) => [CLASSES[cls].atkBy[k] && '공격력', ATTRS.find(a => a[0] === k)[3], k === 'con' && byDefOf(cls, job) && '스킬 피해'].filter(Boolean).join(', ') || '이 직업에는 효과 없음';
 // 마법으로 싸우는 직업(magic)에게는 공격력을 마법력이라고 보여 준다. 이름만 다르고 계산은 같다. 자료에는 늘 '공격력'으로 적고 화면에 낼 때 바꾼다
 export const atkWord = (cls, text) => CLASSES[cls].magic ? text.replaceAll('공격력', '마법력') : text;
-export const bothWord = (text) => text.replaceAll('공격력', '공격력·마법력');   // 모든 캐릭터가 함께 쓰는 곳(연구소, 레이드)
+const BACK = /공격력의 ([\d.]+)%로 반격/g;   // 반격의 글. 기사와 성기사에게는 방어력의 비율로 바꿔 보여 준다
+export const backWord = (cls, job, text) => { const k = backDefOf(cls, job); return k ? text.replace(BACK, (_, n) => `방어력의 ${+(n * k).toFixed(1)}%로 반격`) : text; };
+export const bothWord = (text) => text.replace(BACK, '$&(탱커는 방어력 기준)').replaceAll('공격력', '공격력·마법력');   // 모든 캐릭터가 함께 쓰는 곳(연구소, 레이드)
 export const POINTS_PER_LV = 5;
 // 찍은 포인트(a)와 레벨에서 실제 전투 수치를 계산한다. 직업마다 공격력에 반영되는 능력치(atkBy)가 다르다.
 // 체력과 마나가 자라는 정도(grow)는 직업마다 다르고, 2차에서 갈래의 값으로 바뀐다
