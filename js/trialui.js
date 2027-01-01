@@ -3,7 +3,8 @@ import { G, leaveRun, backRun } from './game.js';
 import { TOWER, GRADES, MONSTERS, regionOf, lapName, bossOf, towerLv, towerBoss, towerReward, ELEMENTS } from './data.js';
 import { startTower, towerOpen, towerRest } from './tower.js';
 import { quitRush } from './rush.js';
-import { dungeonPane, dungeonEvent, dungeonLeft } from './dungeonui.js';
+import { dungeonPane, dungeonEvent } from './dungeonui.js';
+import { autoPane } from './autoui.js';
 import { stopDungeon } from './dungeon.js';
 import { autoEvent, last } from './auto.js';
 import { riftPane, riftEvent, riftFrame, initRift, runeNames } from './riftui.js';
@@ -15,13 +16,13 @@ import { raidRest, raidAuto } from './raid.js';
 import { raidPane, raidEvent } from './raidui.js';
 import { powsText } from './powui.js';
 import { lootBtn } from './lootui.js';
-import { toast, closeMenu } from './ui.js';
+import { toast, closeMenu, held } from './ui.js';
 import { save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
-const VIEWS = { Tower: towerPane, Dungeon: dungeonPane, Rift: riftPane, Temple: templePane, Hunt: huntPane, Rush: rushPane, Raid: raidPane };
-let view = 'Dungeon';
+const VIEWS = { Auto: (box) => autoPane(box, (v) => { trialPane(v); $('paneTrial').scrollTop = 0; }), Tower: towerPane, Dungeon: dungeonPane, Rift: riftPane, Temple: templePane, Hunt: huntPane, Rush: rushPane, Raid: raidPane };
+let view = 'Auto';
 
 export function initTrial() {
   initRift();
@@ -35,8 +36,7 @@ export function initTrial() {
 export function trialPane(v) {
   if (v) view = v;
   for (const b of $('tSeg').children) { const on = b.dataset.v === view; b.setAttribute('aria-pressed', on); $('t' + b.dataset.v).hidden = !on; }
-  const n = dungeonLeft(); $('tSeg').querySelector('[data-v=Dungeon]').textContent = n ? `요일 던전 · ${n}번` : '요일 던전'; $('tSeg').querySelector('[data-v=Tower]').textContent = G.tower ? `무한의 탑 · ${G.tower}층` : '무한의 탑';
-  $('tSeg').querySelector('[data-v=Rift]').textContent = riftWay() === 'open' ? '시공의 틈 · 열림' : '시공의 틈';
+  $('tSeg').querySelector('[data-v=Rift]').classList.toggle('open', riftWay() === 'open');   // 틈이 열려 있으면 금빛
   VIEWS[view]($('t' + view));
 }
 const mmss = (s) => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
@@ -48,7 +48,7 @@ function backText() {
 // 매 프레임: 직접 들어간 곳의 남은 적과 남은 시간, 뒤에서 도는 자동 진행
 let nextAt = 0;
 export function trialFrame() {
-  riftFrame(); const R = G.run; $('run').hidden = !R;
+  riftFrame(); const R = G.run; if (view === 'Auto' && performance.now() >= nextAt && !held && !$('menu').hidden && !$('paneTrial').hidden) trialPane(); $('run').hidden = !R;
   if (performance.now() >= nextAt) { nextAt = performance.now() + 250; const t = G.party ? '' : backText(), b = $('runNext'); if (b.textContent !== t) b.textContent = t; b.hidden = !t; b.classList.toggle('on', !!backRun()); }
   if (!R) return;
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }, s = Math.max(0, Math.ceil(R.left));

@@ -146,7 +146,7 @@ function drawBulk() {
 function enhBox() {
   const n = G.enh[sel], cap = ENH.cap(G.lv), full = n >= cap, pc = (v) => Math.round(v * ENH.per * 100) + '%', e = document.createElement('div'); e.className = 'enh';
   e.innerHTML = `<div><b>${placeName(sel)} +${n}</b><em>한도 +${cap}</em></div><small>낀 장비의 기본 수치 +${pc(n)}${full ? '' : ` → <i class="up">+${pc(n + 1)}</i>`}. 장비를 바꿔도 남습니다.</small><small class="have">가진 강화석 <b>${num(G.bag.stone)}개</b></small>`;
-  e.append(btn(full ? `Lv.${(cap + 1) * ENH.every}에 +${cap + 1} 열림` : `강화 (강화석 ${enhCost(sel)}개)`, canEnhance(sel) ? () => enhance(sel) : null, 'main')); return e;
+  e.append(btn(full ? `Lv.${(cap + 1) * ENH.every}에 +${cap + 1} 열림` : `강화 (강화석 ${enhCost(sel)}개)`, canEnhance(sel) ? () => enhance(sel) : null, 'main')); if (!full) e.lastChild.dataset.rep = 'enh-' + sel; return e;
 }
 export function gearPane() {
   for (const b of $('gOnly').children) b.setAttribute('aria-pressed', !b.dataset.s === all);
