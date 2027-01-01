@@ -1,15 +1,10 @@
 // 정령술사 3차·4차의 입체 그림: 정령 합창(꼬여 오르는 네 색의 줄기), 뿌리 깊은 분노(거대한 뿌리), 정령 행진(달려가는 네 짐승), 네 왕의 강림(떨어지는 왕관과 네 기둥). 형식은 spirits.js와 같다
 // 여러 번 맞는 스킬은 첫 타격의 그림 하나가 끝까지 잇는다(e.of가 타격 수)
-export default (B, K, { solid, geyser, limb, block }) => {
+export default (B, K, { solid, geyser, limb, block, pick, round, puff, shards, body }) => {
   const { sin, cos, abs, sqrt, floor, min, max, TAU, rnd, ease, cl, seg, nz } = K, PI = Math.PI;
   // 네 원소를 한 도화지에 함께 쓰는 색: 1 외곽선, 2~8 물(bulk.js와 같다), 9~11 고래의 몸, 12~17 불, 18~22 바람, 23~27 땅, 28·29 이끼, 30·31 흙먼지, 32~36 금, 37 흰빛
   const ALL = ['#141026', '#143c7c', '#1c559c', '#2f86d4', '#58b0f0', '#9adcfc', '#84b4e4', '#f2fcff', '#14244e', '#24407c', '#3a62a8', '#7a1614', '#c22e16', '#f05a1a', '#ff8e28', '#ffc84a', '#fff2b8', '#15403c', '#2a7462', '#4cae8c', '#96e4bc', '#effff4', '#4a2e24', '#70503a', '#9a744a', '#c89c64', '#ecd098', '#4c8434', '#9cd05c', '#d8c4a0', '#a08868', '#6a3c10', '#b06c18', '#eaa02c', '#ffd45c', '#fff4c0', '#ffffff'];
   const HUES = [[12, 13, 14, 15, 16, 17], [2, 3, 4, 5, 6, 8], [18, 19, 20, 21, 22, 22], [23, 24, 25, 26, 27, 36]], GOLD = [32, 33, 34, 35, 36, 37], ROCK = [0, 1, 23, 23, 24, 25, 26, 28, 29, 30, 31, 35, 33, 36];
-  const pick = (c, k) => c[max(0, min(5, floor(k * 6)))];
-  // 왼쪽 위에서 빛을 받는 둥근 면. n은 얼룩
-  const round = (u, n, lift = 0) => 0.52 - u * 0.42 - u * u * 0.18 + (n - 0.5) * 0.5 + lift;
-  const puff = (S, t, t0, n, r0, r1, hi, size, c, q, life = 0.5) => { for (let i = 0; i < n; i++) { const k = (t - t0 - rnd(i + q) * 0.08) / (life * (0.7 + 0.5 * rnd(i * 3 + q))); if (k <= 0 || k >= 1) continue; const a = (i + rnd(i * 5 + q)) / n * TAU, r = r0 + (r1 - r0) * ease(k) * (0.7 + 0.4 * rnd(i * 7 + q)); S.ball(cos(a) * r, sin(a) * r, 2 + hi * k * rnd(i * 9 + q), size * (0.5 + 0.7 * rnd(i * 11 + q)) * sin(PI * min(1, 0.25 + k * 0.75)), c[0], c[1]); } };
-  const shards = (S, t, t0, n, v, U, size, c, q, z0 = 4) => { for (let i = 0; i < n; i++) { const a = rnd(i * 5 + q) * TAU, V = v * (0.4 + 0.8 * rnd(i * 3 + q)), T = t - t0, z = z0 + U * (0.4 + 0.7 * rnd(i * 7 + q)) * T - 210 * T * T; if (T <= 0 || z < 0) continue; S.ball(cos(a) * V * T, sin(a) * V * T, z, size * (0.5 + 0.8 * rnd(i * 11 + q)), c[i % c.length], c[(i + 1) % c.length]); } };
 
   /* ----- 정령 합창: 한 번 맞을 때마다 네 색의 줄기가 하나씩 솟아 꼬이고, 마지막에 꽃처럼 벌어진다 ----- */
   const GAP = 0.35, last = (e) => (e.of - 1) * GAP;
@@ -27,7 +22,7 @@ export default (B, K, { solid, geyser, limb, block }) => {
   const ROOT = ['#120c0a', '#2e1c14', '#4c3020', '#70492a', '#9c7040', '#cca25e', '#1f5220', '#3f8a2c', '#7cc440', '#c8f06a', '#f4ffb4', '#7a5638', '#54382a', '#d0487c', '#ff9ac0', '#fff0c0'];
   // [둘레의 각도, 나온 자리, 높이, 굵기, 솟는 때, 안으로 굽은 정도]
   const ROOTS = [[-1.57, 0.5, 112, 11, 0, 0.3], [-2.4, 0.72, 92, 9.5, 0.03, 0.9], [-0.74, 0.72, 98, 9.5, 0.02, 0.9], [-2.95, 0.95, 66, 8, 0.06, 1.1], [-0.2, 0.95, 70, 8, 0.05, 1.1], [2.65, 0.98, 46, 6.5, 0.09, 1.2], [0.5, 0.98, 48, 6.5, 0.08, 1.2], [2, 0.95, 30, 5.5, 0.11, 1.1], [1.12, 0.95, 32, 5.5, 0.12, 1.1], [-1.2, 0.95, 74, 7, 0.05, -0.5], [-1.95, 0.95, 70, 7, 0.07, -0.5]];
-  const roots = (e, t) => solid(e, 'roots', -124, -140, 124, 60, ROOT, S => {
+  const roots = (e, t) => solid(e, 'roots', -140, -143, 140, 62, ROOT, S => {
     ROOTS.forEach(([a, r, h, w, d, bend], i) => { const up = ease(seg(t, d - 0.04, d + 0.16)), slam = ease(seg(t, 0.2 + d, 0.42 + d)) * (bend > 0.5 ? 1 : 0.15), die = seg(t, 1.05 + d, 1.6 + d); if (up <= 0 || die >= 1) return; const H = h * up * (1 - die * 0.35), C = cos(a), N = sin(a), q = i * 23, side = i % 2 ? 1 : -1;
       const P = (v) => { const s = v * v, in_ = bend * s * (0.55 + 0.5 * slam), k = e.rx * r * (1 - in_) + sin(v * 7 + i) * 4 * v, curl = sin(v * 5 + t * 3 * (1 - slam) + i) * 9 * v * side; return [C * k - N * curl, N * k + C * curl, H * (sin(min(1, v * 1.02) * (1.57 + slam * 1.05 * min(1, bend))) * (1 - 0.12 * v))]; }, W = (v) => w * (1 - v) ** 0.62 * (1 + 0.12 * sin(v * 24 + i)) * (0.4 + 0.6 * up) + 0.7;
       limb(S, 24, P, W, (u, v) => { const n = nz(u * 13 + q, v * 22), m = nz(u * 26 + q, v * 9 + 40), g = nz(u * 7 + q + 30, v * 34); if (die > 0 && nz(u * 20 + q, v * 60) < die * 1.2 - (1 - v) * 0.2) return 0; if (abs(g - 0.5) < 0.02 * (1 - seg(t, 0.5, 1.1)) + 0.004 && abs(u) < 0.7) return 11; if (n > 0.8 && v > 0.15) return u < 0 ? 9 : 8; const k = 0.5 - u * 0.5 + (m - 0.5) * 0.9; return k > 0.86 ? 6 : k > 0.62 ? 5 : k > 0.38 ? 4 : k > 0.14 ? 3 : 2; });
@@ -38,9 +33,6 @@ export default (B, K, { solid, geyser, limb, block }) => {
   });
 
   /* ----- 정령 행진: 여우, 고래, 제비, 거북이 차례로 달려 지나가고 마지막에는 함께 달린다 ----- */
-  // 짐승의 몸은 [앞뒤 f, 옆 s, 높이 h]로 적는다. m은 달리는 쪽(1 오른쪽, -1 왼쪽)
-  const body = (S, x, y, z, m, tilt = 0) => { const C = cos(tilt), N = sin(tilt), at = (f, s, h) => [x + m * (f * C - h * N), y + s, z + f * N + h * C], tri = (a, b, c, k) => S.tri([...at(...a), 0, 0], [...at(...b), 0, 0], [...at(...c), 0, 0], () => k);
-    return { at, tri, tube: (pts, w, c, lift = 0, q = 0, eat = 0) => limb(S, 10, v => { const f = v * (pts.length - 1), i = min(pts.length - 2, floor(f)), k = f - i, s = k * k * (3 - 2 * k); return at(...pts[i].map((p, j) => p + (pts[i + 1][j] - p) * s)); }, v => { const f = v * (w.length - 1), i = min(w.length - 2, floor(f)); return w[i] + (w[i + 1] - w[i]) * (f - i); }, (u, v) => { const n = nz(u * 8 + q, v * 30 + q * 3); if (eat && nz(u * 14 + q, v * 40) < eat) return 0; const top = -u * m; return pick(c, 0.5 + top * 0.36 - u * 0.02 + (n - 0.5) * 0.45 + lift); }) }; };
   const fox = (S, x, y, m, t, s) => { const c = HUES[0], j = abs(sin(t * 11)) * 15, A = body(S, x, y, 15 * s + j, m, cos(t * 11) * 0.24), g = sin(t * 22) * 7 * s;
     for (const [d, q] of [[-5, 1], [5, -1]]) { A.tube([[13 * s, d, -3 * s], [17 * s + g * q, d, -10 * s], [20 * s + g * q * 1.7, d, -17 * s]], [3.8 * s, 2.5 * s, 1.5 * s], c, -0.1); A.tube([[-12 * s, d, -2 * s], [-16 * s - g * q, d, -9 * s], [-20 * s - g * q * 1.7, d, -16 * s]], [4.6 * s, 2.7 * s, 1.5 * s], c, -0.1); }
     for (const [d, h, L] of [[-6, 10, 1], [0, 18, 1.15], [6, 5, 1]]) { const w = sin(t * 14 + d) * 5; A.tube([[-14 * s, 0, 2 * s], [-27 * s * L, d, h * s * 0.7 + w], [-42 * s * L, d * 2, (h + 7) * s - w], [-54 * s * L, d * 2, h * s * 0.8 + w]], [3 * s, 8 * s, 6.5 * s, 0.5], c, 0.22, d + 9); }
@@ -62,7 +54,7 @@ export default (B, K, { solid, geyser, limb, block }) => {
     for (let i = 0; i < 20; i++) { const k = (t * 2 + rnd(i)) % 1; S.ball(x - m * (16 + k * 50 * s), y + (rnd(i * 3) - 0.5) * 44 * s, 2 + 15 * k * rnd(i * 5), (2 + 5 * rnd(i * 7)) * sin(PI * (0.2 + k * 0.8)), 30, 31); } };
   // [짐승, 맞는 차례, 세로 자리, 크기]. 여섯 번보다 적게 맞으면 앞에서부터
   const LINE = [[0, 0, -4, 1.1], [3, 1, 6, 1.1], [1, 2, -6, 1.15], [2, 3, 0, 1.15], [1, 4, -44, 0.85], [0, 4, 20, 0.85], [3, 5, -40, 0.9], [2, 5, -8, 1], [0, 5, 36, 0.95]];
-  const march = (e, t) => solid(e, 'march', -186, -140, 186, 60, ALL, S => { for (const [b, n, y, s] of LINE) { const T = t - n * 0.3, k = (T + 0.3) / 0.62; if (k <= 0 || k >= 1 || n >= e.of) continue; const m = n % 2 ? -1 : 1, X = m * (k - 0.5) * 290, zoom = s * min(1, k * 7, (1 - k) * 7);
+  const march = (e, t) => solid(e, 'march', -190, -143, 190, 62, ALL, S => { for (const [b, n, y, s] of LINE) { const T = t - n * 0.3, k = (T + 0.3) / 0.62; if (k <= 0 || k >= 1 || n >= e.of) continue; const m = n % 2 ? -1 : 1, X = m * (k - 0.5) * 290, zoom = s * min(1, k * 7, (1 - k) * 7);
       if (b === 0) fox(S, X, y, m, t + n, zoom); else if (b === 1) whale(S, X, y, m, k, t, zoom); else if (b === 2) bird(S, X, y, 34 + 16 * cos(k * TAU), m, t, zoom); else turtle(S, X, y, m, t, zoom);
       if (b === 1) for (const [x, d] of [[-0.44, 0.03], [0.4, 0.5]]) geyser(S, { gx: m * x * 260, gy: y, t: T + 0.3 - d, R: 22, h: 34, n: 7, life: 0.5, q: n + 3 }); }
     for (let n = 0; n < e.of; n++) { const c = [[16, 15], [30, 31], [8, 6], [22, 21], [8, 6], [36, 35]][n % 6]; puff(S, t, n * 0.3, 22, e.rx * 0.3, e.rx * 1.05, 14, 4.6, c, n * 7); } });
@@ -72,7 +64,7 @@ export default (B, K, { solid, geyser, limb, block }) => {
   const crown = (S, z, R, h, spin, die, hot) => { const N = 60, top = (i) => { const f = i / N * 10 % 1, big = floor(i / N * 10) % 2; return h * 0.46 + h * (big ? 0.34 : 0.56) * max(0, 1 - abs(f - 0.5) * 2.3); }, at = (i, k, z1) => { const a = i / N * TAU + spin, r = R * (1 + 0.16 * k); return [cos(a) * r, sin(a) * r, z + z1, i / N, k]; };
     for (let i = 0; i < N; i++) { const a = (i + 0.5) / N * TAU + spin, front = sin(a) > 0, l = (front ? 1 : -1) * (-cos(a) * 0.75 + sin(a) * 0.35), sk = (u, v) => { const n = nz(u * 128, v * 24); if (die > 0 && nz(u * 200, v * 40 + 9) < die * 1.15) return 0; const shine = abs((u * 3 + v * 0.3 - hot * 1.3) % 1) < 0.05; if (v < 0.07 || (v > 0.36 && v < 0.42)) return front ? 36 : 33; return shine && front ? 37 : pick(GOLD, (front ? 0.44 : 0.22) + l * 0.27 + (n - 0.5) * 0.22 + v * 0.1); }; const A = at(i, 0, 0), b = at(i + 1, 0, 0), c = at(i, top(i) / h, top(i)), d = at(i + 1, top(i + 1) / h, top(i + 1)); S.tri(A, b, c, sk); S.tri(b, c, d, sk); }
     for (let j = 0; j < 10; j++) { const a = (j + 0.5) / 10 * TAU + spin, big = j % 2, c = HUES[j % 4], r = 1 - die; if (r <= 0) continue; const T = at((j + 0.5) / 10 * N, big ? 0.8 : 1.02, h * (big ? 0.8 : 1.02)); S.ball(T[0], T[1], T[2] + 2, (big ? 2.6 : 3.8) * r, big ? 36 : c[4], big ? 34 : c[2]); if (!big) S.ball(T[0] - 1, T[1] + 1, T[2] + 3, 1.3 * r, 37); if (sin(a) > 0) { const q = at((j + 0.5) / 10 * N, 0.2, h * 0.21); S.ball(q[0], q[1] + 1, q[2], 3.6 * r, c[3], c[1]); S.ball(q[0] - 1, q[1] + 3, q[2] + 1, 1.2 * r, 37); } } };
-  const kings = (e, t) => solid(e, 'kings', -140, -142, 140, 62, ALL, S => { const fall = seg(t, -0.3, 0), R = e.rx * 0.5;
+  const kings = (e, t) => solid(e, 'kings', -156, -143, 156, 62, ALL, S => { const fall = seg(t, -0.3, 0), R = e.rx * 0.5;
     KING.forEach(([u, v], i) => { const x = u * e.rx, y = v * e.rx, T = t - 0.04 - i * 0.04, up = ease(seg(T, 0, 0.18)), die = seg(T, 0.75, 1.2), c = HUES[i], H = (v < 0 ? 92 : 74) * up; if (T <= 0 || die >= 1) return;
       if (i === 1) { geyser(S, { gx: x, gy: y, t: T, R: 19, h: 84, n: 11, life: 1, q: 5 }); return; }
       if (i === 3) { for (const [dx, dy, h, r, d] of [[0, -4, 1, 11, 0], [-13, 3, 0.66, 8, 0.03], [12, 4, 0.56, 7.5, 0.05], [1, 15, 0.34, 6.5, 0.07]]) { const g = T - 0.72 - d, drop = g > 0 ? 190 * g * g : 0; for (let s = 0; s < 2; s++) block(S, x + dx, y + dy, s * H * h * 0.55 - 0.5, H * h * (s ? 1 : 0.55), r * (s ? 0.72 : 1), r * (s ? 0.4 : 0.72), dx * 0.008, 0, i + dx + 20, [dx * max(0, g) * 2, 0, -drop], s, 1 - seg(T, 0.1, 0.6), ROCK); } return; }
