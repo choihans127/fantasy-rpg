@@ -328,7 +328,7 @@ export function start(save) {   // 캐릭터를 바꿀 때도 다시 부른다. 
 let worldKey = '';
 function loadStage(fresh) {
   const R = G.run, zone = Math.floor((G.stage - 1) / 5), key = R ? R.key : zone + '';
-  if (key !== worldKey || fresh) { const moved = worldKey && !isNaN(worldKey) && key !== worldKey; worldKey = key; G.world = makeWorld(R ? R.region : regionOf(G.stage), R ? R.seed : zone + 1, inBack); Object.assign(G.hero, G.world.start); if (moved && !G.hunt && !R) emit('region'); }
+  if (key !== worldKey || fresh) { const moved = worldKey && !isNaN(worldKey) && key !== worldKey; worldKey = key; G.world = makeWorld(R ? R.region : regionOf(G.stage), R ? R.seed : zone + 1, inBack, !R); Object.assign(G.hero, G.world.start); if (moved && !G.hunt && !R) emit('region'); }
   G.hero.ven = 0; G.hero.chill = 0;
   G.mons = []; G.shots = []; G.zones = []; G.timers = []; G.traps = []; for (const p of G.pets) { p.x = G.hero.x; p.y = G.hero.y; } G.kills = 0; G.boss = null;
   if (R) for (let i = 0; i < R.count; i++) spawn(); else while (G.mons.length < HUNT.count) spawnPack();

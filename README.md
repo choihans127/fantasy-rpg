@@ -81,6 +81,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/world.js` | 맵 생성, 통행 판정, 길찾기 |
 | `js/render.js` | 화면 그리기 |
 | `js/sprites.js` | 그림 공급. `registerSheet`로 그림 파일 교체 가능 |
+| `js/store.js` | 받은 그림 보관. 새 버전이 나와도 바뀐 그림만 다시 받는다 |
 | `js/sheets.js` | 그림 파일 목록. `tools/sprites/make.mjs`가 만든다 |
 | `js/fx.js` | 효과를 그리는 붓과 함수, 몸에 붙는 상태와 바닥 경고 |
 | `js/fx-fine.js`, `js/fine/` | 스킬 효과 그림. 직업마다 한 파일, 모두가 함께 쓰는 것은 `common.js`, 그리는 부품은 `kit.js` |
