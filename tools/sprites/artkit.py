@@ -1,6 +1,6 @@
 """큰 그림(흰 배경, 한 장에 한 자세)을 게임 크기의 도트로 줄이는 부품. 캐릭터마다의 파일(fromart.py 전사, frommage.py 정령술사)이 함께 쓴다.
 한 모습에 아홉 장: 앞 idle(서기), up(들기), hit(때린 뒤), run2(달리기), 뒤 back, back-up, back-hit, back-run. 자리는 모두 그림의 너비를 1024로 본 점이다"""
-import sys, os, json, math, hashlib
+import sys, os, json, math, hashlib, fcntl
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -120,6 +120,9 @@ def head(x, name, k, at, n=60):
     """캐릭터 판에 쓰는 얼굴(n칸 네모). at: 칸의 아래쪽 가운데가 될 자리"""
     o = shrink(Image.fromarray(x), k, at, name)[AY - n:AY, AX - n // 2:AX + n // 2].copy(); o[o[..., 3] == 254] = 0; return o   # 무기 조각은 뺀다
 
+def tag(who, tier):
+    """그림의 이름과 게임의 이름(처음과 1차는 갈래가 없다)"""
+    n = who + (f'-{tier - 2}' if tier > 2 else '-t1' if tier == 1 else ''); return n, 'hero:' + n.replace('-', ':')
 def game(name, key, design, rows, moves, skill, words, face):
     """게임에 쓰는 그림: img/n/에 몸과 무기를 나눠 쓰고 js/newart.js의 그 이름을 고친다. moves: 둘째와 셋째 공격 동작(앞 둘, 뒤 둘), skill: 스킬의 동작(앞, 뒤), words: 낱말마다의 동작 번호(0~2는 공격 동작)"""
     sets = {'': rows, '-m': moves, '-s': skill}; flat = np.concatenate([o.reshape(-1, 4) for r in sets.values() for l in r for o in l] + [face.reshape(-1, 4)])
@@ -135,6 +138,7 @@ def game(name, key, design, rows, moves, skill, words, face):
             out[s + tail] = dict(src=write(name + s + tail, a.transpose(0, 2, 1, 3, 4).reshape(h * len(r), w * max(n), 4)), w=int(w), h=int(h), ax=int(AX - x0), ay=int(AY - y0), n=n)
     b, arm = out[''], lambda s: {design: [out[s + '-w'][v] for v in ('src', 'w', 'h', 'ax', 'ay')]}
     info = {**b, 'k': .25, 'own': 1, 'face': [b['ax'] - 30, b['ay'] - 92, 60, 60], 'full': [b['ax'] - 50, b['ay'] - 116, 100, 128], 'f': write(name + '-face', flat[at:].reshape(face.shape)), 'm': {**out['-m'], 'k': .25}, 's': {**out['-s'], 'k': .25, 'pose': words}}
+    lock = open('/tmp/newart.lock', 'w'); fcntl.flock(lock, fcntl.LOCK_EX)   # 여러 개를 함께 만들 때 목록이 덮이지 않게
     p = 'js/newart.js'; old = json.loads(open(p).read().split('ART = ')[1].split(';\n')[0]) if os.path.exists(p) else {}; old[key] = dict(body=info, arm=arm(''), move=arm('-m'), pose=arm('-s'))
     open(p, 'w').write("""// tools/sprites/artkit.py가 쓰는 파일. 직접 고치지 않는다.
 // 사용자가 보내 준 그림으로 바꾼 캐릭터(img/n/). js/sheets.js가 끝에서 불러 모형으로 만든 그림의 자리를 이것으로 바꾼다.
