@@ -13,7 +13,7 @@ import { partyFrame } from './raidui.js';
 import { labPane, fairyPane, resetGuild, showOn } from './guildui.js';
 import { codexPane, resetCodex } from './codexui.js';
 import { runePane, resetRune, nextOf } from './runeui.js';
-import { fusePane, rollPane, forgePane, kitPane, wingPane, gemUpPane, powUpPane, runeUpPane, resetCraft } from './craftui.js';
+import { fusePane, rollPane, forgePane, kitPane, wingPane, gemUpPane, powUpPane, runeUpPane, resetCraft, leaveCraft } from './craftui.js';
 import { elemPane } from './dungeonui.js';
 import { resetInfuse } from './infuseui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
@@ -100,7 +100,7 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   };
   const tab = (name, exact) => {   // name: 창 이름 또는 묶음 이름(마지막에 본 창을 연다). exact: 묶음과 이름이 같은 창(Skill)을 그대로 연다
     if (GROUPS[name] && !exact) name = lastIn[name] || GROUPS[name][0];
-    const group = Object.keys(GROUPS).find(k => GROUPS[k].includes(name)); lastIn[group] = shown = name; place = '';
+    const group = Object.keys(GROUPS).find(k => GROUPS[k].includes(name)); if (name !== shown) leaveCraft(); lastIn[group] = shown = name; place = '';
     for (const p in PANES) $('pane' + p).hidden = p !== name;
     for (const g in GROUPS) $('tab' + g).setAttribute('aria-pressed', g === group);
     const S = $(SEGS[group]); if (S) { $('pane' + name).prepend(S); for (const b of S.children) b.setAttribute('aria-pressed', b.dataset.v === name); }
