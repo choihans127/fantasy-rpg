@@ -55,7 +55,7 @@ export function bust(spec, o, f) {
 const POSE = { yaw: FRONT, back: false, hip: [0, 13, 0], twist: -.18, lean: .02, hy: -.46, hp: -.16, fl: [2.7, 0, 1.6], fr: [-2.9, 0, -1.4], hr: [-7.4, 1.4, 3], hl: [6.6, 1.2, 1.8], blade: [-.8, -.2, .35], cape: [0, 0, 0], ph: .6, sway: 0, flut: .6 };
 const GLOW = { fire: ['#6a1a10', '#e0602a', '#ffd070'], water: ['#123a7a', '#2f8ae0', '#a8ecff'], wind: ['#0f5040', '#2fae78', '#b8ffd0'], earth: ['#4a2c12', '#a8702c', '#f0d080'], light: ['#7a4a10', '#e0a030', '#fff0a0'], dark: ['#3a1260', '#9a4ae0', '#f0b0ff'] };
 // 얼굴 그림을 만드는 것: 직업, 의상, 페어리
-export const hasFace = (spec) => /^(hero|fit|fairy):/.test(spec.key);
+export const hasFace = (spec) => !spec.noFace && /^(hero|fit|fairy):/.test(spec.key);
 // 이름에 맞는 얼굴 그림. { n, px }
 export function faceOf(name, spec, over) {
   if (name.startsWith('fairy-')) { const f = { n: 48, k: 2.45, c: [0, 1.6, 0], eye: 'pixie', iris: GLOW[name.split('-')[1]], at: [2.75, -.7, 5], u: .72, hair: 4.6, mouth: [0, -3.5, 4.7], ...over }; return { n: f.n, px: bust(spec, { a: 0, ph: .5, k: 0, bust: 1, spin: 0 }, f) }; }

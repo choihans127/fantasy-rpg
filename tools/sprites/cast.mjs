@@ -16,6 +16,7 @@ import { moves } from './moves.mjs'; import { skillMoves, words } from './poses.
 import { scenery, rough } from './scenery.mjs';
 import { FAIRY_SPECS } from './fairies.mjs';
 import { SPIRITS } from './spirits.mjs';
+import { TRIO } from './trio.mjs';
 import { fitSpecs } from './outfits.mjs';
 import fighter from './jobs/fighter.mjs';
 import painter from './jobs/painter.mjs';
@@ -243,6 +244,7 @@ export const SPECS = {
   ...trio('shard', T.shard, B.gait, [72, 78, 36, 60], 32, { ice: TINT, glow: R('#ff8ad8') }, { ice: R('#5a4ac8'), glow: R('#7af0ff'), gold: R('#d8c8ff') }, 1.4, 2.7),
   // 페어리: fairy-속성-등급(0 Normal ~ 5 Mythic)
   ...FAIRY_SPECS,
+  ...TRIO(hero),
   // 의상: fit-콘셉트-직업-갈래
   ...fitSpecs(),
   // 날개: wing-모양-단계
@@ -255,5 +257,5 @@ export { weapon };
 // 두 배로 세밀하게 그리는 것(tools/sprites/paint.mjs): 직업, 의상과 그 날개 없는 몸, 페어리, 날개, 정령, 몬스터
 // keep: 작은 그림의 점을 그대로 옮길 재질(얼굴과 머리의 느낌을 지킨다), thick: 바깥선만 굵게
 for (const s of Object.values(SPECS)) if (/^(hero|fit|bare|fairy|wing|pet|mon):/.test(s.key)) {
-  s.fine = 2; if (/^(hero|fit|bare)/.test(s.key)) s.keep = ['hair', 'skin']; else if (/^fairy/.test(s.key)) s.keep = ['hair', 'skin', 'dark', 'ruby', ...(s.key.includes('light') ? [] : ['white'])]; else if (/^(wing|pet|mon)/.test(s.key)) s.thick = 1;
+  s.fine = 2; if (s.crisp) continue; if (/^(hero|fit|bare)/.test(s.key)) s.keep = ['hair', 'skin']; else if (/^fairy/.test(s.key)) s.keep = ['hair', 'skin', 'dark', 'ruby', ...(s.key.includes('light') ? [] : ['white'])]; else if (/^(wing|pet|mon)/.test(s.key)) s.thick = 1;
 }

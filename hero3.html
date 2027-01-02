@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>새 전사 견본</title>
+<style>
+body{background:#14111c}
+#lookBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:3px;z-index:3;font-size:12px;pointer-events:none}
+#lookBar>div{display:flex;gap:4px} #lookBar button{pointer-events:auto;background:#2b2018;border:2px solid #6b4a2c;color:#f4e6c8;padding:6px 9px;white-space:nowrap}
+#lookBar button[aria-pressed=true]{background:#f0dfb8;color:#3a2414;border-color:#b8402c}
+</style>
+</head>
+<body>
+<script>
+// 같은 주소의 게임 저장을 건드리지 않는다: 이 화면의 저장은 모두 메모리에만 있고 닫으면 사라진다
+{ const box = () => { const m = new Map(), f = { getItem: (k) => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => void m.set(String(k), String(v)), removeItem: (k) => void m.delete(String(k)), clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null }; return new Proxy(f, { get: (o, k) => k === 'length' ? m.size : o[k] ?? m.get(k), ownKeys: () => [...m.keys()], getOwnPropertyDescriptor: (o, k) => m.has(k) ? { value: m.get(k), enumerable: true, configurable: true, writable: true } : undefined }); };
+  for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { value: box(), configurable: true }); }
+Storage.prototype.setItem = Storage.prototype.removeItem = Storage.prototype.clear = () => {};
+window.process = { argv: [] };   // tools/hero.mjs가 읽는다
+</script>
+<script type="module" src="js/herodemo.js"></script>
+</body>
+</html>

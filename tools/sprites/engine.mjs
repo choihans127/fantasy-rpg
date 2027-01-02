@@ -73,10 +73,10 @@ const proj = p => [AX + p[0] * K, AY - dot(p, U) * K, dot(p, NV)];
 const LIGHT = norm([-.5, .85, .62]), HALF = norm(add(LIGHT, NV));
 // 재질 이름이 'w:'로 시작하면 무기. 무기 색표(wp.ramp)를 먼저 찾는다
 const baseMat = m => m.startsWith('w:') ? m.slice(2) : m;
-// spec: { w, h, ax, ay, k(확대), ramp, model, eyes }
+// spec: { w, h, ax, ay, k(확대), ramp, model, eyes, crisp(fine이어도 결 없이 여섯 단계로만), mark(얼굴을 직접 찍는 함수) }
 // o.wp: 들고 있는 무기 { make, ramp, trail, spark }. base: 무기 없이 그린 같은 장면의 hits. 주면 무기 둘레만 다시 계산한다
 export function render(spec, o, base0 = null) {
-  const F = o.bust ? 1 : spec.fine || 1, fine = F > 1, low = base0?.low ? base0.low : fine && spec.keep ? render({ ...spec, fine: undefined }, { ...o, trail: null, ring: null }) : null; ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; SS = fine ? 3 : 4; if (fine) { W *= F; H *= F; AX *= F; AY *= F; K *= F; } const own = { ...RAMPS, ...spec.ramp }, RAMP = new Proxy(own, { get: (t, m) => typeof m === 'string' && m.startsWith('w:') ? o.wp?.ramp?.[m.slice(2)] || t[m.slice(2)] : t[m] });
+  const F = o.bust ? 1 : spec.fine || 1, fine = F > 1 && !spec.crisp, low = base0?.low ? base0.low : fine && spec.keep ? render({ ...spec, fine: undefined }, { ...o, trail: null, ring: null }) : null; ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; SS = fine ? 3 : 4; if (F > 1) { W *= F; H *= F; AX *= F; AY *= F; K *= F; } const own = { ...RAMPS, ...spec.ramp }, RAMP = new Proxy(own, { get: (t, m) => typeof m === 'string' && m.startsWith('w:') ? o.wp?.ramp?.[m.slice(2)] || t[m.slice(2)] : t[m] });
   const EDGE = spec.edge && hex(spec.edge);   // edge: 바깥 테두리 색. 새까만 옷이 어두운 맵에 묻히지 않게 할 때만 준다
   begin(); const M = spec.model(o), hits = new Array(W * SS * H * SS).fill(null), prims = P; hits.low = low;
   const scr = prims.map(p => proj(p.c)), wps = prims.map((p, i) => p.wpn ? i : -1).filter(i => i >= 0);
@@ -118,19 +118,20 @@ export function render(spec, o, base0 = null) {
     const c = {}; let n = 0; for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) { const h = hits[(y * SS + j) * W * SS + x * SS + i]; if (!h) continue; n++; const g = c[h.mat] ||= { n: 0, s: 0, t: 0 }; g.n++; g.s += h.s; g.t += h.t; }
     if (n < SS * SS * .42) continue; for (const k in c) if (THIN.has(baseMat(k))) c[k].n *= 1.25;
     const [mat, g] = Object.entries(c).sort((a, b) => b[1].n - a[1].n)[0], q = g.n / (THIN.has(baseMat(mat)) ? 1.25 : 1);
-    px[y * W + x] = { mat, l: Math.max(mat === 'hair' ? 1 : 0, Math.min(5, Math.floor(g.s / q * 6))), t: g.t / q * K };
+    px[y * W + x] = { mat, l: Math.max(mat === 'hair' ? 1 : 0, Math.min(5, spec.tones ? g.s / q * 6 - .5 : Math.floor(g.s / q * 6))), t: g.t / q * K };
   }
   at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? null : px[y * W + x]; out = new Uint8ClampedArray(W * H * 4);
   set = (x, y, c, a = 255) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; out.set([...c, a], (y * W + x) * 4); };
   // 외톨이 밝기 점 정리
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = at(x, y); if (!p) continue; const ns = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].filter(q => q && q.mat === p.mat); if (ns.length >= 3 && ns.every(q => q.l !== p.l)) p.l = ns[0].l; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = at(x, y); if (!p) continue; const ns = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].filter(q => q && q.mat === p.mat); if (ns.length >= 3 && ns.every(q => Math.abs(q.l - p.l) > .5)) p.l = ns[0].l; }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = at(x, y), nb = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
-    if (!p) { if (nb.some(q => q)) set(x, y, EDGE && !nb.some(q => q?.mat.startsWith('w:')) ? EDGE : [22, 15, 30]); continue; }
+    if (!p) { if (nb.some(q => q)) set(x, y, spec.tones ? RAMP[nb.find(q => q).mat][0].map((v, i) => v * .62 + [22, 15, 30][i] * .2) : EDGE && !nb.some(q => q?.mat.startsWith('w:')) ? EDGE : [22, 15, 30]); continue; }
     let l = p.l; const f = nb.filter(q => q && q.t - p.t > (p.mat === 'hair' ? 1.1 : p.mat === 'leaf' || p.mat === 'snow' ? 1.6 : 1.9)); if (f.length) l = Math.max(0, l - 2); 
-    set(x, y, f.some(q => q.t - p.t > 4.5) && l < 2 ? RAMP[p.mat][0] : RAMP[p.mat][l]);
+    set(x, y, f.some(q => q.t - p.t > 4.5) && l < 2 ? RAMP[p.mat][0] : spec.tones ? (RAMP[p.mat].fine ||= steps(RAMP[p.mat]))[Math.max(0, Math.round(l * 2))] : RAMP[p.mat][l]);
   }
   // 얼굴은 점으로 직접 찍는다
+  spec.mark?.({ M, proj, at, set, o });
   if (spec.eyes && M.Hd[2][2] > .35) {
     const pr = v => { const [x, y, t] = proj(M.hv(v)), q = at(Math.floor(x), Math.floor(y)); return q && (q.mat === 'skin' || q.mat === 'hair') && q.t / K - t < 3.2 && q.t / K - t > -3 ? [Math.floor(x), Math.floor(y)] : null; };
     const L = [34, 16, 26], WH = [255, 252, 246], [I1, I2, I3] = spec.eyes.map(hex), UN = [236, 214, 206];
