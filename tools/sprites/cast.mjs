@@ -213,3 +213,5 @@ export const SPECS = {
 const parts = (s, o) => { begin(); s.model(o); return count(); };
 for (const [n, s] of Object.entries(SPECS)) if (/^(hero|fit):/.test(s.key) && parts(s, s.rows[0][0]) !== parts(s, { ...s.rows[0][0], bare: 1 })) SPECS['bare-' + n] = { ...s, key: 'bare:' + s.key, bare: 1, model: (o) => s.model({ ...o, bare: 1 }) };
 export { weapon };
+// 두 배로 세밀하게 그리는 것(tools/sprites/paint.mjs): 직업, 의상과 그 날개 없는 몸
+for (const s of Object.values(SPECS)) if (/^(hero|fit|bare):/.test(s.key)) s.fine = 2;
