@@ -1,6 +1,7 @@
 // 전사의 세밀한 스킬 효과. 부품은 kit.js. 강철과 바위, 기사는 금빛 성벽, 광전사는 붉은 피
 import bulk from './bulk.js';
 import war from './war.js';
+import drawn from './drawn.js';
 import { films } from './reel.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, round, floor, min, max, TAU, INK, rnd, al, ease, disc, hoop, line, star, seg, LAVA, HOLY, STONE, DIRT, SOOT, REDS, STEEL, LIFE, AMBERS, nz, field, bar, flare, scorch, rift, rise, rubble, sparks, dust, embers, blaze, slash, circle, gather, ring, spokes, wave, pool, whirl, beam, fire, fog, swing, pow, air, streaks, grove, around, shield, dome, drops, crown, aura, lifts, coil, moon } = K;
@@ -12,6 +13,7 @@ export default (B, K) => {
   const DUSTY = { up: 60, y: -4, flat: 0.5 }, CROSS = [0.5, 2.6, -0.35, 3.6, 1.3, -1.1, 2.1, 0.1];
   // 상처에서 뿜는 피
   const gush = (e, n, t, v = 90, up = 60) => drops(e, n, [REDS], v, up, t, 0.7, 1.7, 9, e.s > 0 ? -0.9 : Math.PI - 0.9, e.s > 0 ? 0.9 : Math.PI + 0.9);
+  const pic = films('drawn', B, drawn(B, K, bulk(B, K)));   // 보내 준 그림으로 만든 것
   const big = films('war', B, war(B, K, bulk(B, K)));   // 입체 그림
   const look = {
     /* ----- 처음과 1차 ----- */
@@ -63,9 +65,9 @@ export default (B, K) => {
     '무너지는 성벽': { d: 1.5, stay: 1,
       dn: e => { const t = e.a, gone = seg(t, 1, 1.5); scorch(e, e.rx * 1.02, 0.5, SOOT, gone); al(1 - gone); rift(e, 9, e.rx * 0.95, seg(t, 0.05, 0.22), 0.4 - t, AMBERS, 2.4); for (let i = 0; i < 24; i++) { const k = 0.1 + rnd(i) * 0.34; if (t < k) continue; const a = i * 2.4 + e.q, r = e.rx * sqrt((i + 0.5) / 24) * 0.95; brick(e.x + cos(a) * r, e.y + sin(a) * r / 2, 1.5 + rnd(i + e.q) * 1.4, i % 3 === 0); } al(1); ring(e, e.rx * 1.12, (t - 0.12) / 0.4, STEEL, 2); wave(e, 'w', e.rx * 1.1, (t - 0.1) / 0.5, DIRT); },
       up: e => { const t = e.a; for (let i = 0; i < 24; i++) { const k = 0.1 + rnd(i) * 0.34, q = 1 - (k - t) / 0.2; if (q <= 0 || q >= 1.0) continue; const a = i * 2.4 + e.q, r = e.rx * sqrt((i + 0.5) / 24) * 0.95, x = e.x + cos(a) * r, y = e.y + sin(a) * r / 2 - 78 * (1 - q * q); al(0.5); bar(x - 0.5, y - 16, 1, 14, STEEL[4]); al(1); brick(x, y, 2.6 + rnd(i + e.q) * 1.7, floor(t * 18 + i) % 2); } for (let i = 0; i < 6; i++) { const d = 0.12 + i * 0.05, a = i * 2.4 + 1; dustAt(e, 'd' + i, e.x + cos(a) * e.rx * 0.55, e.y + sin(a) * e.rx * 0.27, 13, (t - d) / 0.32); } dust(e, e.rx * 1.1, 9, (t - 0.1) / 0.65, DIRT); rubble(e, 16, STEEL.slice(0, 6), 130, 110, t - 0.12, 0.9, 1.6); } },
-    '천년 요새': { d: 1.95, stay: 1, back: 0.6, ...big('fortress'),
+    '천년 요새': { d: 2.3, stay: 1, back: 0.6, ...pic('fort', 'land'), wide: 1, hold: [0.6, 1.14],
       ready: e => gather(e, HOLY, 14), cast: 0.35,
-      dn: e => { const t = e.a, gone = seg(t, 1.3, 1.9); flare(e, t / 0.26, HOLY); circle(e, e.rx, HOLY, seg(t, -0.05, 0.25), 12, 0.35, gone); circle({ ...e, a: -t }, e.rx * 0.5, HOLY, seg(t, 0.05, 0.3), 5, 0.6, gone); al(1 - gone); rift(e, 10, e.rx, seg(t, 0, 0.16), 1.15 - t / 1.4, HOLY, 2.6); al(1); ring(e, e.rx * 1.14, t / 0.36, HOLY, 2.5); ring(e, e.rx * 1.14, (t - 0.16) / 0.4, HOLY, 1.5); },
+      dn: e => { const t = e.a; if (e.n) return; pic.roll('land')(e, 'a', t); flare(e, t / 0.26, HOLY); ring(e, e.rx * 1.3, t / 0.36, HOLY, 2.5); ring(e, e.rx * 1.3, (t - 0.16) / 0.4, HOLY, 1.5); },
       up: e => { const t = e.a; pow(e.x, e.y - 4, 42, t / 0.22, HOLY, e.q, 17, 0.6); sparks(e, 20, HOLY, 240, t, 0.4, { up: 70 }); embers(e, 20, HOLY, e.rx * 0.9, 52, t - 0.2, 1.6); }},
 
     /* ----- 광전사 계열 ----- */

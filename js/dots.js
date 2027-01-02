@@ -39,6 +39,7 @@ export function dots(plain) {   // plain: 캔버스 없이 메모리만. 효과 
     roll(x, y, n, m, d, cs, flip) {
       const X = Math.round(x * q), Y = Math.round(y * q), l = Math.max(0, -X), r = Math.min(n, w - X), t = Math.max(0, -Y), b = Math.min(m, h - Y), a = Math.round(this.globalAlpha * this.fade * 255); if (l >= r || t >= b || a <= 0) return;
       x0 = Math.min(x0, X + l); y0 = Math.min(y0, Y + t); x1 = Math.max(x1, X + r); y1 = Math.max(y1, Y + b); const P = palOf(cs), A = a << 24;
+      if (a === 255 && !flip && !l && !t && r === n && b === m) { for (let i = 0, j = 0, c = 0, o = Y * w + X; j < m && i < d.length; i += 2) { const k = d[i + 1], z = c + d[i]; if (k) { const v = (A | P[k - 1]) >>> 0; for (let p = o + c; p < o + z; p++) px[p] = v; } if (z >= n) { c = 0; j++; o += w; } else c = z; } return; }   // 잘리지도 비치지도 않는 것이 대부분이라 따로 빠르게
       for (let i = 0, j = 0, c = 0; j < b && i < d.length; i += 2) { const k = d[i + 1], z = c + d[i]; if (k && j >= t) { const v = (A | P[k - 1]) >>> 0, o = (Y + j) * w + X, e = o + Math.min(flip ? n - c : z, r); for (let p = o + Math.max(flip ? n - z : c, l); p < e; p++) px[p] = a === 255 || !px[p] ? v : over(px[p], P[k - 1], a); } if (z >= n) { c = 0; j++; } else c = z; }
     },
     get box() { return { px, w, x0, y0, x1, y1 }; },

@@ -1,4 +1,4 @@
-// 전사의 큰 기술의 입체 그림. 기사: 성채의 심판, 천년 요새, 내려앉는 성, 황도의 관문, 하늘을 진 거인. 광전사: 붉은 종말, 전장의 종언, 바다 삼키기, 터지는 심장, 세상 가르기. 형식은 woods.js와 같다
+// 전사의 큰 기술의 입체 그림. 기사: 성채의 심판, 내려앉는 성, 황도의 관문, 하늘을 진 거인. 광전사: 붉은 종말, 전장의 종언, 바다 삼키기, 터지는 심장, 세상 가르기. 형식은 woods.js와 같다. 천년 요새는 drawn.js에 있다
 export default (B, K, { works, plunge, solid, geyser, limb, block, pick, orb, lathe, sword, petal3, puff, shards }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, cl, seg, nz, dive } = K, PI = Math.PI;
   // 1 외곽선, 2~8 피(물기둥과 같은 차례), 9~14 돌, 15~20 금, 21~25 푸른 지붕, 26~31 강철, 32~36 구름, 37~42 불, 43~47 바위, 48~50 밤하늘, 51 흰빛, 52~54 이빨
@@ -20,12 +20,6 @@ export default (B, K, { works, plunge, solid, geyser, limb, block, pick, orb, la
   /* ----- 기사 3차. 성채의 심판: 여섯 탑과 성벽이 둘레를 가둔다 ----- */
   const citadel = scene('citadel', (S, e, t) => { const P = ringOf(e, 6, 0.95, 0.52), die = (i) => seg(t, 0.95 + i * 0.03, 1.4 + i * 0.03); for (let i = 0; i < 6; i++) { const h = 30 * settle(t, 0.08 + i * 0.015), b = P[(i + 1) % 6]; wall(S, P[i], b, (P[i][1] + b[1] > 0 ? 0.55 : 1) * h, die(i), i * 9); } P.forEach(([x, y], i) => tower(S, x, y, (y > 0 ? 36 : 58) * settle(t, i * 0.02), 9.5, 1, die(i), i * 7));
     glow(S, t, 0.02, 0.75, 17, 120, [17, 19, 51], 0, -e.rx * 0.35); puff(S, t, 0, 44, e.rx * 0.6, e.rx * 1.25, 15, 6.5, [14, 12], 2, 0.55); rubble(S, t, 0, 26, e.rx * 1.6, 210, ROCKS.slice(2), 3); rubble(S, t, 0.98, 30, e.rx * 1.1, 130, ROCKS.slice(1), 9, 4); puff(S, t, 1, 34, e.rx * 0.7, e.rx * 1.15, 12, 6, [13, 11], 5, 0.5); });
-
-  /* ----- 기사 4차. 천년 요새: 큰 본성과 두 겹의 성벽 ----- */
-  const fortress = scene('fortress', (S, e, t) => { const d2 = (i) => seg(t, 1.2 + i * 0.02, 1.7 + i * 0.02), P = ringOf(e, 8, 0.98, 0.39); for (let i = 0; i < 8; i++) { const b = P[(i + 1) % 8]; wall(S, P[i], b, (P[i][1] + b[1] > 0 ? 15 : 26) * settle(t, 0.12), d2(i), i * 9); } P.forEach(([x, y], i) => { const h = (y > 0 ? 27 : 46) * settle(t, 0.04 + i * 0.015); tower(S, x, y, h, 8.5, i % 2 ? 2 : 1, d2(i), i * 7); });
-    const b = -e.rx * 0.42, g = settle(t, 0), dk = seg(t, 1.3, 1.8); tower(S, 0, b - 6, 78 * g, 17, 1, dk, 3); tower(S, 0, b - 6, 24 * settle(t, 0.1), 10, 2, dk, 5, 78 * g); for (const m of [-1, 1]) { tower(S, m * 30, b + 4, 64 * settle(t, 0.05), 10.5, 2, dk, 11 + m); wall(S, [m * 30, b + 6], [0, b + 12], 42 * g, dk, 20 + m); if (dk < 0.2) flag(S, m * 30, b + 4, 64 + 30, t, GOLD); }
-    if (dk <= 0) { const o = ease(seg(t, 0.16, 0.4)), y = b + 16.6, N = 10, P = (i, k) => { const v = i / N; return [(k * 2 - 1) * 12 * (1 + 0.03 * sin(v * 9 - t * 7)), y + 1.2 * sin(v * 7 - t * 7) * v, 74 - 52 * v * o, k, v]; }, f = (u, v) => { const x = abs(u - 0.5) * 2, r = hypot(x * 12, (v - 0.44) * 52), q = Math.atan2((v - 0.44) * 52, (u - 0.5) * 24) / TAU * 12; if (v > 1 - 0.2 * (1 - x)) return 0; if (x > 0.84 || v > 0.94 - 0.2 * (1 - x)) return 18; if (x > 0.72) return 16; if (r < 3.4) return 19; if (r < 4.3) return 15; if (r < 8.6 && abs(q - round(q)) < 0.36 * (1 - r / 9.4)) return 18; return v < 0.05 ? 17 : (v * 9 + x) % 1 < 0.08 ? 21 : pick(ROOF, 0.46 - (u - 0.5) * 0.3 + 0.22 * sin(v * 9 - t * 7)); }; for (let i = 0; i < N; i++) { S.tri(P(i, 0), P(i, 1), P(i + 1, 0), f); S.tri(P(i, 1), P(i + 1, 0), P(i + 1, 1), f); } limb(S, 1, v => [-14 + 28 * v, y + 1, 75], () => 1.5, u => u < 0 ? 19 : 16); }   // 본성에 드리운 깃발
-    puff(S, t, 0, 54, e.rx * 0.5, e.rx * 1.25, 18, 7, [14, 12], 2, 0.6); rubble(S, t, 0, 32, e.rx * 1.6, 230, ROCKS.slice(2), 3); rubble(S, t, 1.25, 36, e.rx * 1.1, 150, ROCKS.slice(1), 9, 4); puff(S, t, 1.28, 40, e.rx * 0.5, e.rx * 1.15, 14, 7, [13, 11], 5, 0.5); });
 
   /* ----- 기사 5차. 내려앉는 성: 구름 위의 성이 바위째 떨어져 박힌다 ----- */
   const sky = scene('sky', (S, e, t) => { const fall = dive(t), z = fall * 84 + (t > 0 ? sin(min(1, t / 0.2) * PI) * 4 : 0), die = seg(t, 1.45, 2), R = min(66, e.rx * 0.72), L = [[R * 0.3, -18], [R * 0.7, -6], [R, 6], [R * 0.96, 12]];
@@ -94,5 +88,5 @@ export default (B, K, { works, plunge, solid, geyser, limb, block, pick, orb, la
     for (let i = 0; i < 40; i++) { const p = rnd(i) * 2 - 1, T = t - 0.02 - abs(p) * 0.1, m = i % 2 ? 1 : -1, z = (120 + 140 * rnd(i * 3)) * T - 230 * T * T; if (T > 0 && z > 0) S.ball(p * L + (rnd(i * 5) - 0.5) * 60 * T, line(p) + m * 90 * T * (0.4 + rnd(i * 7)), z, 2 + 4 * rnd(i * 9), i % 3 ? 46 : 5, i % 3 ? 44 : 3); }
     puff(S, t, 0, 54, e.rx * 0.5, e.rx * 1.22, 18, 7, [47, 45], 2, 0.6); }, 0.08);
   const one = (draw, from, to) => ({ parts: { a: { c: WAR, from: () => from, to: () => to, draw } } });
-  return { citadel: one(citadel, 0, 1.62), fortress: one(fortress, 0, 1.9), sky: plunge(one(sky, 0, 2.1), 45, 1), gate: one(gate, 0, 2), titan: one(titan, 0, 2.1), doom: one(doom, 0, 1.45), field: plunge(one(field, 0, 1.9), 45, 1, 0.5), maw: one(maw, 0, 1.4), heart: one(heart, 0, 1.35), cleave: plunge(one(cleave, 0, 2.05), 60, 1, 0.8) };
+  return { citadel: one(citadel, 0, 1.62), sky: plunge(one(sky, 0, 2.1), 45, 1), gate: one(gate, 0, 2), titan: one(titan, 0, 2.1), doom: one(doom, 0, 1.45), field: plunge(one(field, 0, 1.9), 45, 1, 0.5), maw: one(maw, 0, 1.4), heart: one(heart, 0, 1.35), cleave: plunge(one(cleave, 0, 2.05), 60, 1, 0.8) };
 };

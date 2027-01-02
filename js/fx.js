@@ -58,7 +58,7 @@ export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가�
 const MATE = 0.4;   // 원정 던전에서 조작하지 않는 동료의 스킬을 얼마나 진하게 그리는지. 보스의 몸과 예고가 묻히지 않게 한다
 const sheets = [], over = (f) => !f || f.a >= f.d;
 function sheetFor(f, part, rx) {
-  let s = sheets.find(s => s.f === f && s.part === part); if (s) return s; const w = rx > 78 ? 320 : 200, h = rx > 78 ? 170 : 112;   // 아주 넓은 것만 큰 판에
+  let s = sheets.find(s => s.f === f && s.part === part); if (s) return s; const big = rx > 78 || LOOK[f.look]?.wide, w = big ? 320 : 200, h = big ? 170 : 112;   // 아주 넓은 것만 큰 판에
   s = sheets.find(s => s.w === w && (over(s.f) || s.at < performance.now() - 500)); if (!s) { s = { d: dots(true), w, h }; s.d.resize(w, h, Q); sheets.push(s); }   // 끝났거나 한동안 그리지 않은 효과의 것을 다시 쓴다
   return Object.assign(s, { f, part, tick: -1 });
 }
@@ -80,6 +80,7 @@ export function drawFx(ctx, f, part, x, y, unit) {
   drawnNow++; if (!ctx && !(turn > 2 && part === 'dn' && (f.q & 1) === (turn & 1))) return; const key = `${f.look} ${f.cast ? part === 'up' ? 'ready' : 'base' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, d: f.d, s: f.s || 1, q: f.q || 0, z: f.z || 9 }; if (f.drop && L.dive && part === 'up') { const k = e.k; e.k = k ** 3; e.y -= 40 * (1 - Math.min(1, k * 6)) ** 2; }   // 하늘에서 들어와 머뭇거리다 점점 빨라진다
  
   e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30 + (part === 'up') / 120);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
+  if (part === 'dn' && L.hold && !f.cast && t > L.hold[0] && t < L.hold[1]) e.tick = 9e3;   // 바닥 그림이 멈춰 있는 동안
   if (part === 'dn' && (!ctx || ctx.paste)) {
     const s = sheetFor(f, f.drop ? 'mark' : f.cast ? 'base' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick && (!ctx || turns < 4 || s.tick < 0)) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
     if (!ctx) return; ctx.fade = f.mate ? MATE : 1; ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
@@ -93,6 +94,7 @@ const stands = [], SW = 384, SH = 216, SX = 192, SY = 145;
 export function drawMid(ctx, f, x, y, unit) {
   let s = stands.find(s => s.f === f); if (!s) { s = stands.find(s => over(s.f) || s.at < performance.now() - 500); if (!s) { s = { d: dots() }; s.d.resize(SW, SH, Q); stands.push(s); } s.f = f; s.tick = -1; }
   drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1); if (wait && L.calm && L.coming()) return; const tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y, f.mate ? MATE : 1); ctx.globalAlpha = 1; return; }
+  const top = s.tick >= 0 && !f.drop && L.same?.(f.a); if (top && s.top === top) { s.tick = both; s.d.again(ctx, X, Y, f.mate ? MATE : 1); ctx.globalAlpha = 1; return; } s.top = top || null;   // 멈춰 있는 그림은 다시 찍지 않는다
   s.tick = both; g = s.d; g.globalAlpha = 1; safely(`${f.look} mid`, () => L.mid({ x: SX, y: SY, k: f.a / f.d, a: f.a, d: f.d, rx, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, s: f.s || 1, q: f.q || 0, drop: f.drop, m: f.memo ||= {}, tick, tick2 }));
   ctx.save(); ctx.translate(X, Y); s.d.flush(ctx, f.mate ? MATE : 1); ctx.restore();
 }

@@ -33,7 +33,8 @@ export default (B, K) => {
           if (puffy) { const b = LUMP[(floor((u / q + 1) * 31.9) + floor((v / q + 1) * 31.9) * 64)]; if (b < 0) continue; const l = b / 9 - u / q * 0.16 - v / q * 0.5; Z[o] = d; D[o] = l > 0.86 ? hi : l > 0.36 ? k : l > 0.14 ? lo : l > -0.2 ? k2 : deep; continue; }
           const g = (-u * 0.42 - v * 0.62 + sqrt(Q - m) * 0.66) / q; Z[o] = d; D[o] = g > 0.93 ? hi : g > 0.42 ? k : g > 0.2 ? lo : m > Q * 0.8 && u > 0 && g > -0.35 && q > 8 ? lo : k2; } };
       const lit = (k) => N && k && k <= N ? k + N : k, dim = (k) => N && k && k <= N ? k + 2 * N : k;   // 같은 색의 밝은 것과 그늘진 것
-      const G = e.zoom; if (G) { const [g, cz] = G, m = (p) => [p[0] * g, p[1] * g, cz + (p[2] - cz) * g, p[3], p[4]]; draw({ tri: (p, q, s, f) => tri(m(p), m(q), m(s), f), ball: (x, y, z, r, ...a) => ball(x * g, y * g, cz + (z - cz) * g, r * g, ...a), lit, dim }); } else draw({ tri, ball, lit, dim });   // 떨어지기 전에 작게 나타나 커진다(plunge)
+      const raw = (f) => { grow(0, 0, w, h); f(D, Z, w, h); };   // 그림으로 만든 조각을 점마다 바로 적는다(drawn.js)
+      const G = e.zoom; if (G) { const [g, cz] = G, m = (p) => [p[0] * g, p[1] * g, cz + (p[2] - cz) * g, p[3], p[4]]; draw({ tri: (p, q, s, f) => tri(m(p), m(q), m(s), f), ball: (x, y, z, r, ...a) => ball(x * g, y * g, cz + (z - cz) * g, r * g, ...a), lit, dim }); } else draw({ tri, ball, lit, dim, raw });   // 떨어지기 전에 작게 나타나 커진다(plunge)
       l = max(0, l - 1); t = max(0, t - 1); R = min(w, R + 1); b = min(h, b + 1); const W = max(0, R - l), V = max(0, b - t), d = r && r.d.length >= W * V ? r.d : new Uint8Array(W * V * 1.3 | 0); r = e.m[key] = { tick: e.tick, d, w: W, h: V, x: x0 + l / 2, y: y0 + t / 2 };
       for (let y = 0, o = 0; y < V; y++) for (let x = 0, i = (y + t) * w + l; x < W; x++, o++, i++) { let k = D[i]; if (!k && ink && ((x && D[i - 1]) || (x < W - 1 && D[i + 1]) || (y && D[i - w]) || (y < V - 1 && D[i + w]))) k = ink; d[o] = k; }   // 둘레에 짙은 줄을 두른다
     }
