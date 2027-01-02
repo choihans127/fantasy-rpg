@@ -89,5 +89,35 @@ export const ARTS = {
    128
   ],
   "own": 1
+ },
+ "mage5": {
+  "src": "img/trial/mage5.png",
+  "arm": "img/trial/mage5-arm.png",
+  "w": 176,
+  "h": 132,
+  "ax": 80,
+  "ay": 124,
+  "k": 0.25,
+  "n": [
+   4,
+   8,
+   5,
+   4,
+   8,
+   5
+  ],
+  "face": [
+   50,
+   32,
+   60,
+   60
+  ],
+  "full": [
+   30,
+   8,
+   100,
+   128
+  ],
+  "own": 1
  }
 };

@@ -89,6 +89,22 @@ def breathe(o, n, waist=AY - 42):
     p = o.copy(); p[n:waist] = o[:waist - n]; p[:n] = 0; return p
 def run(x, name, f, K): S4 = [shrink(Image.fromarray(o), K, f, name) for o in strides(x, name)]; return [shift(S4[i // 2], d) for i, d in enumerate((0, 1, -2, -3, 0, 1, -2, -3))]
 def foot(x): _, b, c = stand(Image.fromarray(x), 0); return [c, b]
+# 그림이 모자랄 때: 조각을 떼어 돌려 붙인다(fromtwo.py, frommage5.py)
+A4=lambda x:np.dstack([x,mask(x.astype(float))*255]).astype('uint8')
+def part(x,q): a=A4(x); a[~area(q)]=0; return Image.fromarray(a)
+def turn(im,p,deg,to=None,sc=1):
+    """p를 축으로 deg도(시계 방향 +) 돌려 to로 옮긴다"""
+    to=to or p; t=math.radians(deg); c,s=math.cos(t)/sc,math.sin(t)/sc
+    return im.transform((1024,1024),Image.AFFINE,(c,s,p[0]-c*to[0]-s*to[1],-s,c,p[1]+s*to[0]-c*to[1]),Image.NEAREST)
+def dark(im,k): a=np.array(im).astype(float); a[...,:3]*=k; return Image.fromarray(a.astype('uint8'))
+def over(*L):
+    o=Image.new('RGBA',(1024,1024),(255,255,255,255))
+    for l in L: o.alpha_composite(l)
+    return np.array(o.convert('RGB'))
+def limb(a,b,w,col=(66,64,78)):
+    im=Image.new('RGBA',(1024,1024)); d=ImageDraw.Draw(im)
+    for ww,c in ((w,(30,22,32,255)),(w-14,(*col,255))): d.line([a,b],fill=c,width=ww); [d.ellipse([p[0]-ww/2,p[1]-ww/2,p[0]+ww/2,p[1]+ww/2],fill=c) for p in (a,b)]
+    return im
 def save(rows, name, extra={}):
     """몸과 무기를 두 장으로 나눠 img/trial에 쓰고 js/trialart.js의 그 이름을 고친다"""
     n = max(map(len, rows)); S = np.zeros((H0 * len(rows), W0 * n, 4), 'uint8')
