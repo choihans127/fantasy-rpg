@@ -6,6 +6,7 @@ from fromknight import clean, bend, mir
 from fromrogue import gait, stack, only, im
 from fromfist import fill
 from fromsheet import upper
+from nowing import nowing
 SET = {'bard': dict(file='first-c', x=(0, 512, 1024), foot=((185, 697), (187, 698)), y=((990,), (987,)), K=.1137, F=(395, 955), face=(380, 545)),
        'bard-0': dict(x=(0, 352, 690, 1024), foot=((123, 450, 775), (125, 452, 775)), y=((485, 973), (483, 972)), K=.1215, F=(360, 955), face=(345, 560)),
        'bard-1': dict(x=(0, 330, 680, 1024), foot=((124, 453, 782), (127, 456, 786)), y=((481, 974), (475, 969)), K=.1205, F=(350, 955), face=(345, 550))}
@@ -15,7 +16,7 @@ def cell(who, back, t):
     if (who, t, back) == ('bard-0', 7, 1): b = (655, *b[1:])   # 등에 멘 나팔이 옆 칸까지 나와 있다
     o.paste(src.crop(b), b[:2])
     if (who, back) == ('bard-0', 1) and t > 5: o.paste('white', (655, 515, 692, 715) if t == 6 else (655, 715, 692, 1024))
-    a = np.array(o.transform((1024, 1024), Image.AFFINE, (.5, 0, s['foot'][back][c] - 120, 0, .5, s['y'][back][r] - 477.5), Image.BICUBIC, fillcolor='white')); LOOSE[:] = [1]; PURE[:] = []
+    a = np.array(o.transform((1024, 1024), Image.AFFINE, (.5, 0, s['foot'][back][c] - 120, 0, .5, s['y'][back][r] - 477.5), Image.BICUBIC, fillcolor='white')); a = nowing(a, who, t, back); LOOSE[:] = [1]; PURE[:] = []
     if (who, t, back) == ('bard-0', 4, 1): q = area([(530, 600), (540, 578), (552, 572), (557, 600), (548, 622), (532, 628)]); a[q] = np.minimum(a[q], 232)   # 흰 장갑
     m = mask(a.astype(float)); v = a.astype(float); k = np.where(v.min(2) > 212, (212 + (v.min(2) - 212) * 21 / 43) / np.maximum(v.min(2), 1), 1); PURE[:] = [1]; return np.where(m[..., None], v * k[..., None], 255).astype('uint8')
 # 앞: tool 악기(쥔 손까지), far 쥔 손과 그 팔뚝, fore 줄을 튕기는 팔뚝과 손, el 그 팔꿈치, P 악기를 돌리는 축, keep 악기를 걷어도 남는 몸, sh·to 쥔 팔의 어깨와 팔꿈치
