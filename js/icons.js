@@ -5,6 +5,7 @@ import { HIGH } from './high/index.js';
 import { RUNES } from './runes.js';
 import { RUNE_GLYPHS } from './runeicons.js';
 import { GEAR_ART } from './sheets.js';
+import { raidForm, SET_GRADE } from './data.js';
 import { fill } from './store.js';
 const S = 24, OUT = '#14101c';
 const made = {}, given = {};
@@ -244,8 +245,9 @@ function cut(im, key) {   // key: '그림 등급 바탕색 왼손이면 1'
   return made['art ' + key] ||= (() => { const [, g, bg, left] = key.split(' '), n = im.height, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; x.fillStyle = bg; x.fillRect(0, 0, n, n); if (+left) { x.translate(n, 0); x.scale(-1, 1); } x.drawImage(im, g * n, 0, n, n, 0, 0, n, n); return c.toDataURL(); })();
 }
 export const loadGear = (cls) => { for (const n of [0, 1, 2]) { strip(`${cls}-${n}`); strip(`${cls}-off-${n}`); } for (const s of WORN) strip(`${cls}-${s}`); ACC.forEach(strip); };   // 메뉴를 열기 전에 미리 받는다
-// 장비 그림 한 칸(<img>)
+// 장비 그림 한 칸(<img>). 레이드 세트는 강화된 것과 타락한 것의 생김새가 다르다. 그 그림을 받는 동안은 같은 등급의 일반 그림을 보인다
 export function gearImg(it, cls, bg, name = '') {
-  const id = artOf(it, cls), im = strip(id), key = `${id} ${it.g} ${bg} ${it.slot === 'off' && !id.includes('-off') ? 1 : 0}`;
-  return `<img${name && ` class="${name}"`} data-art="${key}" src="${im ? cut(im, key) : gearIcon(it, cls, bg)}" alt="">`;
+  const id = artOf(it, cls), im = strip(id), left = it.slot === 'off' && !id.includes('-off') ? 1 : 0, form = it.set ? raidForm(it.lv).more : 0, sid = id + '-raid', plain = `${id} ${it.g} ${bg} ${left}`;
+  const key = form && GEAR_ART[sid] ? `${sid} ${(form - 1) * 3 + it.g - SET_GRADE} ${bg} ${left}` : plain, own = key !== plain && strip(sid);
+  return `<img${name && ` class="${name}"`} data-art="${key}" src="${own ? cut(own, key) : im ? cut(im, plain) : gearIcon(it, cls, bg)}" alt="">`;
 }
