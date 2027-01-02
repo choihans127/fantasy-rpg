@@ -1,10 +1,10 @@
 // 화면 위 정보창과 조작부
-import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, mightOf, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, canResetAttr, resetAttr, spentPts, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
-import { CHAIN, overCrit, brief, mightText, byDefOf, backDefOf, partOf, traitOf, CLASSES, CLASS_IDS, jobOf, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, chainOf, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
+import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, canResetAttr, resetAttr, spentPts, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
+import { CHAIN, overCrit, brief, mightText, byDefOf, backDefOf, partOf, traitOf, CLASSES, CLASS_IDS, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, chainOf, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
 import { iconUrl } from './icons.js';
-import { shopItem, shopList, placeFor, mainText, traitText, lookOf } from './items.js';
+import { shopItem, shopList, placeFor, mainText, traitText } from './items.js';
 import { initGear, gearPane, closeWin } from './gearui.js';
 import { initLoot, closeLoot } from './lootui.js';
 import { ask } from './ask.js';
@@ -77,21 +77,6 @@ export function startScreen(onPick, onBack, onImport) {   // onBack: 다른 캐�
   $('go').onclick = () => { if (pick) { $('start').hidden = true; onPick(pick); } };
 }
 
-// 캐릭터 고르기. list: 칸마다 저장된 캐릭터(빈칸은 null), now: 플레이 중인 칸(없으면 -1)
-export function slotScreen(list, now, { onPick, onNew, onClose }) {
-  const box = $('slotCards'), done = (fn) => () => { $('slots').hidden = true; fn(); }; box.innerHTML = '';
-  list.forEach((s, i) => {
-    const b = el('button', 'card' + (s ? '' : ' empty')); b.setAttribute('aria-pressed', i === now);
-    if (s) {
-      const cv = document.createElement('canvas'), j = jobOf(s.cls, s.job, s.tier); portraitOf(cv, s, 'full', lookOf(s.eq.weapon));
-      b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${j.name}</b><span>Lv.${s.lv}</span><span>${mightText(mightOf(s))}</span></div>`);
-      b.onclick = done(i === now ? onClose : () => onPick(i));
-    } else { b.innerHTML = '<i>+</i><small>새 캐릭터</small>'; b.onclick = done(() => onNew(i)); }
-    box.append(b);
-  });
-  $('slotX').hidden = now < 0; $('slotX').onclick = done(onClose); $('slotN').textContent = `${list.filter(Boolean).length}/${list.length}`; $('slots').hidden = false;
-  if (box.children[now]) box.scrollTop = box.children[now].offsetTop - box.offsetTop - (box.clientHeight - box.children[now].offsetHeight) / 2; else box.scrollTop = 0;   // 플레이 중인 캐릭터가 보이는 자리부터
-}
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
 function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetRune(); resetCraft(); mt = null; resetGains(); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 

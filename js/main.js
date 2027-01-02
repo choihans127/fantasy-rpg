@@ -2,7 +2,8 @@ import { G, newResets, newAttrReset, weakHere, start, update, offlineReward, sto
 import { run, onFault } from './guard.js';
 import { initRender, resize, render } from './render.js';
 import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, AWAY, RUNE, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
-import { startScreen, slotScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
+import { startScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
+import { slotScreen } from './slotui.js';
 import { gainItem, gainText } from './gains.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
