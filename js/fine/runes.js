@@ -91,10 +91,9 @@ export default (B, K) => {
       up: e => { const t = e.a; drift(e, 14, 30, 42, t, 1.3, (x, y, a, i) => petal(x, y, a, PAINTS[i % 5])); embers(e, 12, HOLY, 24, 34, t, 1.4); } },
     // ── 음유시인 ──
     '폭풍 서곡': { d: 0.8, fall: 0.3,
-      mark: first(e => circle(e, e.rx, TUNE, e.k * 1.4, 7, 1.6)),
-      dn: e => { const t = e.a; if (!(e.n % 2)) whirl(e, 'w', e.rx, TUNE, 3, 1.4, 0.95 * (1 - seg(t, 0.4, 0.8))); sound(e, e.rx * 1.1, t / 0.44, TUNE, 2, 12); } },
+      dn: e => sound(e, e.rx * 1.1, e.a / 0.44, TUNE, 2, 12) },
     '유리를 깨는 고음': { d: 1.2, cast: 0.34, ready: e => { gather(e, GLASS, 12, -14, 20); },
-      dn: e => { const t = e.a; for (const d of [0, 0.09, 0.18]) sound(e, 38, (t - d) / 0.42, GLASS, 2.5, 18); circle(e, 27, GLASS, seg(t, 0, 0.14) * 1.4, 8, 2, seg(t, 0.5, 1.1)); } },
+      dn: e => { const t = e.a; for (const d of [0, 0.09, 0.18]) sound(e, 38, (t - d) / 0.42, GLASS, 2.5, 18); } },
     '깊은 밤의 자장가': { d: 1.9, fall: 0.3,
       mark: e => circle(e, e.rx, SOUL, e.k * 1.4, 6, 0.6),
       dn: e => { const t = e.a; for (const d of [0, 0.3, 0.6]) sound(e, e.rx * 1.05, (t - d) / 0.7, LILAC, 1.5, 8); } },

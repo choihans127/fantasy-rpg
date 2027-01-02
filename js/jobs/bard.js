@@ -49,9 +49,9 @@ export default {
         next: [{ name: '지휘자', role: '연주 · 지휘', desc: '지휘봉을 들어 동료의 기세를 모으고, 북과 나팔로 적진을 울린다.', fx: '#ffa04a',
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '돌격 신호', lv: 80, cd: 18, mp: 32, desc: '돌격 깃발을 세운다. 연주: {dur}초 동안 스킬 피해 {sdmg}%, 치명타 피해 {cdmg}% 상승', fx: { type: 'buff', song: 1, dur: 20, sdmg: 0.05, cdmg: 0.08 }, up: [{ cdmg: 0.05 }, { sdmg: 0.02 }] },
-            { name: '천둥 합주', lv: 88, cd: 11, mp: 34, desc: '번개가 실린 음표가 범위에 {n}번 울려 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.9, n: 5, gap: 0.3 }, up: [{ n: 1 }, { stun: 0.5, ail: 'shock' }] },
-            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '수많은 나팔이 한꺼번에 울려 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.8 }, up: [{ crit: 0.15 }, { weak: 0.06, weakT: 5, ail: 'deaf' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '돌격 신호', lv: 80, cd: 18, mp: 32, desc: '깃발 둘이 꽂히고 불화살이 길을 연다. 연주: {dur}초 동안 스킬 피해 {sdmg}%, 치명타 피해 {cdmg}% 상승', fx: { type: 'buff', song: 1, dur: 20, sdmg: 0.05, cdmg: 0.08 }, up: [{ cdmg: 0.05 }, { sdmg: 0.02 }] },
+            { name: '천둥 합주', lv: 88, cd: 11, mp: 34, desc: '벼락을 두른 음표가 내리꽂혀 범위에 {mul}% 피해를 {n}번 준다', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.9, n: 5, gap: 0.3 }, up: [{ n: 1 }, { stun: 0.5, ail: 'shock' }] },
+            { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '나팔 다발이 내려와 한꺼번에 울려 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.8 }, up: [{ crit: 0.15 }, { weak: 0.06, weakT: 5, ail: 'deaf' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '지휘봉의 끝', lv: 80, mods: [['atk', 'pct', 0.03]] },
@@ -63,7 +63,7 @@ export default {
           skills: [
             { name: '선봉의 나팔', lv: 120, cd: 18, mp: 42, desc: '나팔 소리에 빛의 방패가 둘러선다. 연주: {dur}초 동안 방어력 {def}% 상승, 스킬 재사용 시간 {cdr}% 감소', fx: { type: 'buff', song: 1, dur: 20, def: 0.12, cdr: 0.03 }, up: [{ def: 0.05 }, { cdr: 0.015 }] },
             { name: '만군의 행군', lv: 128, cd: 11, mp: 46, desc: '군악대 병정들이 발맞춰 행진하며 범위를 {n}번 짓밟아 {mul}% 피해', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.82, n: 6, gap: 0.27 }, up: [{ n: 1 }, { vuln: 0.12, vulnT: 5, ail: 'break' }] },
-            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '커다란 음표들이 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.2 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4, ail: 'echo' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
+            { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '높은음자리표와 음표들이 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.2 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4, ail: 'echo' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
             { name: '전설의 음색', lv: 120, mods: [['atk', 'pct', 0.03]] },
