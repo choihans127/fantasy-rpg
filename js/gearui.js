@@ -11,7 +11,7 @@ import { gearImg } from './icons.js';
 import { toast } from './ui.js';
 import { openCraft } from './craftui.js';
 import { powBox, powWin, powTag } from './powui.js';
-import { wingTile, wingWin, wingKey } from './wingui.js';
+import { wingTile, wingWin, wingKey, wingPic } from './wingui.js';
 import { morph } from './morph.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,13 +32,13 @@ const traitHtml = (it) => traitText(it) ? `<small class="tr">${say(traitText(it)
 // 착용하면 달라지는 수치. [이름, 수치, 퍼센트로 적을지, 낮을수록 좋은지]
 const DIFF = [['공격력', 'atk'], ['방어력', 'def'], ['체력', 'hp'], ['마나', 'mp'], ['치명타', 'crit', 1], ['강화치명타', (s) => overCrit(s.crit), 1], ['공격 간격', 'aspd', 2, 1], ['치명타 피해', 'cdmg', 1], ['스킬 피해', 'sdmg', 1], ['재사용 감소', 'cdr', 1], ['흡혈', 'ls', 1], ['마나 회복', 'mpr', 1], ['회피 확률', 'dodge', 1], ['초당 체력 회복', 'regen', 1], ['회복량', 'heal', 1], ['반격 피해', 'thorns', 1], ['가까운 적 피해', 'near', 1], ['먼 적 피해', 'far', 1], ['동료에게 가는 효과', 'aid', 1], ['도발 시간', 'hold', 1],
   ['사거리', 'range', 3], ['골드', 'gold', 1], ['경험치', 'exp', 1]];   // 세트 효과까지, 장비로 달라질 수 있는 수치는 모두 적는다
-function diffHtml(it, now, place) {
-  const to = preview({ gear: it, place });
+export function diffHtml(it, now, place) {   // 날개도 이것으로 견준다
+  const o = it.slot === 'wing' ? { wing: it } : { gear: it, place }, to = preview(o);
   const l = DIFF.map(([n, k, u, low]) => {
     const d = typeof k === 'function' ? k(to) - k(now) : to[k] - now[k], v = u === 1 ? +(d * 100).toFixed(1) : u ? +d.toFixed(2) : Math.round(d); if (!v) return '';
     return `<i class="${(d > 0) !== !!low ? 'up' : 'down'}">${say(n)} ${v > 0 ? '+' : '−'}${num2(Math.abs(v))}${u === 1 ? '%' : u === 2 ? '초' : u === 3 ? '칸' : ''}</i>`;
   }).join('');
-  const p = might({ gear: it, place }) - might();
+  const p = might(o) - might();
   return `<small class="cmp"><b class="mt ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">전투력 ${p ? (p > 0 ? '▲ ' : '▼ ') + mightText(Math.abs(p)) : '그대로'}</b><span>착용하면</span>${l || '수치 변화 없음'}</small>`;
 }
 const num2 = (n) => n.toLocaleString();
@@ -60,7 +60,7 @@ function card(it, cmp = '') {
   return d;
 }
 export const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32', '#544a78'];   // 등급마다 그림 바탕색
-export const pic = (it, name, cls = G.cls) => gearImg(it, cls, BG[it.g], name);
+export const pic = (it, name, cls = G.cls) => it.slot === 'wing' ? wingPic(it, name) : gearImg(it, cls, BG[it.g], name);
 const ROW = 10;   // 가방 한 줄의 칸 수(css의 #inv와 같게)
 const none = (t) => { const d = document.createElement('div'); d.className = 'off'; d.textContent = t; return d; };
 

@@ -1356,20 +1356,28 @@ const RAW = ['stun', 'n', 'dur'];
 export const powAt = (id, g) => Object.fromEntries(Object.entries(POWERS[id]).map(([k, v]) => [k, Array.isArray(v) ? v[g] : v]));
 export const powText = (id, g) => { const v = powAt(id, g); return v.text.replace(/\{(\w+)\}/g, (_, k) => RAW.includes(k) ? v[k] : +(v[k] * 100).toFixed(1)); };
 export const powName = (id) => `${POWERS[id].name}의 권능석`;
-// 날개: 원정 던전에서만 나온다. 마지막 보스가 모양을, 중간 보스가 깃털을 준다(js/wing.js). 캐릭터마다 모으고 키우고, 단계는 모양이 아니라 캐릭터에 쌓여서 모양을 바꿔도 그대로다
-// cost: 다음 단계로 키우는 깃털, mods: 단계마다의 능력치(모양과 상관없이 같다). mid: 중간 보스 하나의 깃털, last: 마지막 보스에서 새 모양이 나오지 않았을 때의 깃털, other: 그 던전의 모양을 가진 뒤 다른 모양이 나올 확률
-// 그림은 tools/sprites/wings.mjs의 wing-모양-단계. 모양을 더하면 둘 다에 같은 id로 적는다. col: 흩날리는 빛 조각
-export const WING = { cost: [20, 40, 80, 140], mid: 3, last: 4, other: 0.1, mods: [['atk', 'pct', [0.02, 0.035, 0.05, 0.07, 0.1]], ['hp', 'pct', [0.02, 0.035, 0.05, 0.07, 0.1]], ['spd', 'pct', [0.02, 0.03, 0.04, 0.06, 0.08]]] };
+// 날개: 원정 던전에서만 나오는 장비(2027-01-02에 사용자가 정함: 레이드 장비처럼). 장비 레벨(10 단위), 등급(Legendary → Mythic → Divine), 옵션이 있고 종류마다 고유 효과가 다르다. 개수를 모으는 세트 효과는 없다
+// 130레벨부터 강화된, 240레벨부터 타락한 날개(RAID_FORMS). 규칙은 js/wing.js, 장비로 만들고 계산하는 것은 js/items.js의 makeWing·wingItemMods. 보이는 모습은 능력과 따로 고른다
+// mid: 중간 보스 하나의 깃털, last: 마지막 보스에서 날개가 나오지 않았을 때의 깃털, chance: 그 종류를 이미 가졌을 때 날개가 나올 확률(처음에는 꼭), main: 나온 날개가 그 던전의 종류일 몫(나머지는 다른 다섯 종류에서 고르게)
+// make: 원하는 날개를 만드는 깃털, up: 그 등급으로 올리는 깃털, melt: 분해하면 돌려받는 몫(1보다 작아야 한다), k: 일반·강화된·타락한 날개에서 깃털을 받고 쓰는 수에 곱하는 값
+// lines: 등급마다의 옵션 수, mods: 어느 날개든 등급마다 주는 능력치. 공격력과 체력은 장비 레벨이 높을수록 더 세진다(growAt)
+export const WING = { mid: 3, last: 8, chance: 0.3, main: 0.7, make: 80, up: { 5: 150, 6: 300 }, melt: 0.6, k: [1, 2, 3], lines: { 4: 2, 5: 3, 6: 4 },
+  mods: [['atk', 'pct', { 4: 0.05, 5: 0.08, 6: 0.11 }], ['hp', 'pct', { 4: 0.05, 5: 0.08, 6: 0.11 }], ['spd', 'pct', { 4: 0.05, 5: 0.08, 6: 0.1 }]] };
+export const WING_OPTS = ['atk', 'def', 'hp', 'crit', 'aspd', 'cdmg', 'sdmg', 'cdr', 'mpr'];   // 날개에 붙는 옵션. 범위는 다른 장비와 같다(OPTS, ACC_OPTS)
+export const wingK = (lv) => WING.k[raidForm(lv).more];
+// 그림은 tools/sprites/wings.mjs의 wing-모양-단계. 종류를 더하면 둘 다에 같은 id로 적는다. col: 흩날리는 빛 조각, fx: 고유 효과. 첫째는 처음부터, 둘째는 Mythic에서 열린다(값은 등급마다)
 export const WINGS = {
-  night: { name: '밤하늘 날개', col: ['#70e0ff', '#3cc4ff', '#9a78d8'] },
-  dawn: { name: '연보라 날개', col: ['#ffffff', '#d0c8fc', '#9480ec'] },
-  gold: { name: '황금 날개', col: ['#fff6c8', '#ffe07a', '#f6c244'] },
-  flame: { name: '불꽃 날개', col: ['#ffee88', '#ff9428', '#f05c24'] },
-  twin: { name: '두 빛 날개', col: ['#ee5050', '#64d6d4', '#ffffff'] },
-  light: { name: '빛무늬 날개', col: ['#ffffff', '#fff0b0', '#8ae0b4'] },
+  night: { name: '밤하늘 날개', what: '급소', col: ['#70e0ff', '#3cc4ff', '#9a78d8'], fx: [['crit', 'flat', { 4: 0.04, 5: 0.05, 6: 0.06 }], ['cdmg', 'flat', { 5: 0.15, 6: 0.2 }]] },
+  dawn: { name: '연보라 날개', what: '마법', col: ['#ffffff', '#d0c8fc', '#9480ec'], fx: [['cdr', 'flat', { 4: 0.04, 5: 0.05, 6: 0.06 }], ['mpr', 'pct', { 5: 0.2, 6: 0.3 }]] },
+  gold: { name: '황금 날개', what: '방어', col: ['#fff6c8', '#ffe07a', '#f6c244'], fx: [['def', 'pct', { 4: 0.1, 5: 0.13, 6: 0.17 }], ['dodge', 'flat', { 5: 0.03, 6: 0.04 }]] },
+  flame: { name: '불꽃 날개', what: '공격', col: ['#ffee88', '#ff9428', '#f05c24'], fx: [['atk', 'pct', { 4: 0.05, 5: 0.065, 6: 0.08 }], ['aspd', 'pct', { 5: -0.04, 6: -0.06 }]] },
+  twin: { name: '두 빛 날개', what: '스킬', col: ['#ee5050', '#64d6d4', '#ffffff'], fx: [['sdmg', 'flat', { 4: 0.06, 5: 0.08, 6: 0.1 }], ['ls', 'flat', { 5: 0.01, 6: 0.015 }]] },
+  light: { name: '빛무늬 날개', what: '생명', col: ['#ffffff', '#fff0b0', '#8ae0b4'], fx: [['hp', 'pct', { 4: 0.08, 5: 0.1, 6: 0.13 }], ['heal', 'pct', { 5: 0.15, 6: 0.2 }]] },
 };
-export const wingMods = (g) => g ? WING.mods.map(([k, kind, v]) => [k, kind, v[g - 1]]) : [];
-export const newWing = () => ({ g: 0, f: 0, own: [], on: '', hide: false });   // g: 단계(0이면 아직 없음), f: 가진 깃털, own: 얻은 모양, on: 단 모양, hide: 모습만 숨김
+export const wingLabel = (id, lv) => `${raidForm(lv).pre} ${WINGS[id].name}`.trim();
+const wingAt = (l, g, lv) => l.filter(([, , v]) => v[g]).map(([k, kind, v]) => [k, kind, Math.round(v[g] * (k === 'spd' ? 1 : growAt(lv, k)) * 1e4) / 1e4]);
+export const wingBase = (g, lv) => wingAt(WING.mods, g, lv), wingFx = (id, g, lv) => wingAt(WINGS[id].fx, g, lv);   // 등급의 능력치와 고유 효과 [[수치, 방식, 값]]
+export const newWing = () => ({ eq: null, bag: [], f: 0, own: [], on: '', hide: false, form: -1 });   // eq: 단 날개, bag: 가진 날개(몇 개든), f: 깃털, own: 얻은 모양, on: 보이는 모양, hide: 모습만 숨김, form: 지금까지 얻은 가장 높은 종류(0 일반, 1 강화된, 2 타락한. 없으면 -1)
 export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(STONES.length).fill(0)])), frag: 0 });   // frag: 권능석 조각, on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
 export const newTemple = () => ({ day: '', n: 0, best: null, auto: false, stuck: null });   // 날짜, 오늘 깬 횟수, 가장 높은 점수, 자동 진행, 뒤에서 졌을 때의 { lv, p 전투력, t 시각 }
 
@@ -1712,7 +1720,7 @@ export const FEAT = {
     { id: 'fairy', tab: 'grow', name: '페어리의 벗', text: '# 페어리 키우기', at: [2, 3, 4, 5, 6], word: (n) => GRADES[n - 1].name, r: 'gold' },   // 등급 번호 + 1. 0은 아직 없음
     { id: 'fairyLv', tab: 'grow', name: '함께 자란 날개', text: '페어리 레벨 # 달성', at: [20, 40, 60, 90, 120], r: 'gold' },
     { id: 'rune', tab: 'grow', name: '새겨진 힘', text: '한 캐릭터의 각인석 레벨 합계 #', at: [5, 12, 20, 30, 40], r: 'stone' },
-    { id: 'wing', tab: 'grow', name: '하늘을 나는 법', text: '날개 #단계', at: [1, 2, 3, 4, 5], r: 'gold' },
+    { id: 'wing', tab: 'grow', name: '하늘을 나는 법', text: '날개 #종류 모으기', at: [1, 2, 3, 4, 5, 6], r: 'gold' },
     { id: 'lab', tab: 'grow', name: '학자의 등불', text: '길드 연구 합계 #단계', at: [5, 20, 50, 100, 180], r: 'gold' },
     { id: 'crew', tab: 'grow', name: '네 개의 깃발', text: `레벨 ${RAID.lv} 이상 캐릭터 #명`, at: [1, 2, 3, 4], r: 'gold', frag: [0, 2, 3, 5] },
     { id: 'jobs', tab: 'grow', name: '일곱 갈래의 길', text: `레벨 ${RAID.lv} 이상인 직업 #가지`, at: [2, 3, 5, 7], r: 'gold' },

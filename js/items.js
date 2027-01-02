@@ -1,7 +1,7 @@
 // 장비 만들기: 등급 뽑기, 수치 계산, 이름. 화면이나 게임 상태를 건드리지 않아 node에서도 돌아간다.
 // 장비 = { slot, name, lv, g(등급 번호), atk?, def?, hp?, mp?, opts: [[수치 이름, 값]], fx?: [[특수 효과 이름, 값]], wt?: [직업, 2차 갈래] }
 // slot: 부위(data.js의 SLOT_NAME). 끼는 칸(PLACES)은 11개이고 반지와 귀걸이는 칸이 둘이다
-import { FITS, fitJob, ARM_COL, infuseStep, GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, rushGear, MYTHIC, DIVINE, DIVINE_LV, DIVINE_DROP, DIVINE_NAME, withDivine, growAt, SETS, setLabel, SET_AT, SET_GRADE, SET_UP, SHOP, raidForm, raidGearLv, deepPay, bossOf, towerLv, towerGear, modText, swell } from './data.js';
+import { RAID, FITS, fitJob, ARM_COL, infuseStep, GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, rushGear, MYTHIC, DIVINE, DIVINE_LV, DIVINE_DROP, DIVINE_NAME, withDivine, growAt, SETS, setLabel, SET_AT, SET_GRADE, SET_UP, SHOP, raidForm, raidGearLv, deepPay, WING, WING_OPTS, wingLabel, wingBase, wingFx, bossOf, towerLv, towerGear, modText, swell } from './data.js';
 
 export const GEAR_SLOTS = Object.keys(DROP_SLOT);   // 장비 부위 9종
 export const isAcc = (slot) => slot === 'ring' || slot === 'ear';
@@ -29,7 +29,7 @@ export function rollGrade(weights, r = Math.random()) {
   return 0;
 }
 // 붙을 수 있는 옵션과 특수 효과 [[이름, 낮은 값, 높은 값]]
-const optPool = (slot) => (isAcc(slot) ? ACC_OPTS : OPTS).map(([s, , lo, hi]) => [s, lo * (GEAR[slot].opt || 1), hi * (GEAR[slot].opt || 1)]);
+const optPool = (slot) => slot === 'wing' ? WING_OPTS.map(s => { const o = optOf(s); return [s, o[2], o[3]]; }) : (isAcc(slot) ? ACC_OPTS : OPTS).map(([s, , lo, hi]) => [s, lo * (GEAR[slot].opt || 1), hi * (GEAR[slot].opt || 1)]);
 const fxPool = (g) => Object.entries(EFFECTS).map(([id, e]) => [id, e.lo * SPECIAL.k[g], e.hi * SPECIAL.k[g]]);
 // pool에서 겹치지 않게 n개를 뽑는다. keep: 그 자리에 그대로 둘 것 { 자리: [이름, 값] }
 function rollLines(pool, n, keep = {}) {
@@ -87,6 +87,19 @@ export function setNow(eq, id) {
   return { n: on.length, at: SET_AT.map(k => ({ on: on.length >= k, g: gs[k - 1] ?? SET_GRADE, lv: ls[k - 1] ?? 0 })) };
 }
 export const setMods = (eq, src) => Object.keys(SETS).filter(id => Object.values(eq).some(it => it?.set === id)).flatMap(id => setNow(eq, id).at.flatMap((t, i) => t.on ? setTier(id, i, t.g, t.lv) : [])).map(([stat, kind, value]) => ({ src, stat, kind, value }));
+/* ----- 날개: 장비와 같은 모양의 자료이지만 장비 칸이 아니라 캐릭터의 wing에 든다(js/wing.js). kind: 종류(WINGS) ----- */
+export const makeWing = (kind, lv, g = SET_GRADE) => ({ slot: 'wing', kind, lv, g, name: wingLabel(kind, lv), opts: rollLines(optPool('wing'), WING.lines[g]) });
+export const wingNext = (it) => !it ? 0 : it.g === SET_GRADE ? MYTHIC : it.g === MYTHIC && it.lv >= DIVINE_LV ? DIVINE : 0;   // 올릴 수 있는 다음 등급. 없으면 0
+// 한 등급 올린다. 있던 옵션은 그대로 두고 하나 더 붙는다
+export function raiseWingItem(it) { const g = wingNext(it); if (!g) return it; it.g = g; it.opts = rollLines(optPool('wing'), WING.lines[g], Object.fromEntries(it.opts.map((x, i) => [i, x]))); delete it.re; return it; }
+// 단계로 키우던 옛 날개({ g 1~5, f, own, on, hide })를 장비로 옮긴다(js/save.js의 42 → 43). 얻은 모양마다 그 종류의 날개 하나, 4단계부터 키운 것은 Mythic. 키우는 데 쓴 깃털과 가진 깃털은 돌려준다
+// 쉬는 캐릭터의 저장은 볼 때마다 옮겨서 읽으니, 옵션은 무작위가 아니라 정해진 것으로 준다
+export function oldWing(w, heroLv) {
+  const lv = raidGearLv(Math.max(RAID.lv, heroLv)), F = raidForm(lv).more, high = w.g >= 4, spent = [0, 20, 60, 140, 280][w.g - 1] || 0, lines = [['atk', 0.045], ['hp', 0.06], ['def', 0.065]];
+  const l = w.own.map(k => ({ ...makeWing(k, lv, high && k === w.on ? MYTHIC : SET_GRADE), opts: lines.slice(0, high && k === w.on ? 3 : 2).map(x => [...x]) })), eq = l.find(it => it.kind === w.on) || null;
+  return { eq, bag: l.filter(it => it !== eq), f: WING.k[F] * (w.f + (high ? Math.max(0, spent - WING.up[MYTHIC]) : spent)), own: w.own, on: w.on, hide: w.hide, form: l.length ? F : -1 };
+}
+export const wingItemMods = (it) => !it ? [] : [...wingBase(it.g, it.lv), ...wingFx(it.kind, it.g, it.lv), ...optsOf(it).map(([s, v]) => [s, optOf(s)[4], v])];
 const traitMods = (it) => it.wt && it.slot === 'weapon' ? JOB_WEAPON[it.wt[0]][it.wt[1]].mods : [];
 export const traitText = (it) => it.wt && it.slot === 'weapon' ? modText(traitMods(it)) : '';
 // Epic 이상 무기에 특수 효과를 붙인다. 이미 있으면 그대로 둔다. 예전 무기는 둘째 기본 옵션부터 특수 효과로 바뀐다.

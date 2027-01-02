@@ -48,7 +48,7 @@ let running = false, looping = false, last = 0, saveT = 0, wall = 0, gone = 0;
 function paid(sec) { const r = offlineReward(sec); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); return r; }
 // 게임을 끄지 않고 다른 앱을 보거나 화면을 꺼 두었다 돌아온 때. 그동안은 그려지지 않아 전투가 멈춰 있으니 꺼 둔 것과 같이 준다. 레이드 중에는 흩어진 뒤에 준다
 function awake() { const now = Date.now(), d = (now - wall) / 1000; wall = now; if (d >= AWAY.min) gone = Math.min(AWAY.max, gone + d); if (gone && !G.party) { const sec = gone; gone = 0; paid(sec); keep(); hud(); } }
-function begin({ gift, runeNew, setNew, spiritNew, linkNew, fragNew, rushNew, ...data }, away) {
+function begin({ gift, runeNew, setNew, spiritNew, linkNew, fragNew, rushNew, wingNew, ...data }, away) {
   start(data);
   if (gift) setTimeout(() => toast(`무한의 탑 ${gift.f}층까지의 추가 보상\n강화석 ${gift.stone}개 · 속성석 ${gift.gem}개를 받았습니다`, 5), away >= 60 ? 4400 : 300);
   if (away) paid(away);
@@ -61,6 +61,7 @@ function begin({ gift, runeNew, setNew, spiritNew, linkNew, fragNew, rushNew, ..
   if (linkNew) setTimeout(() => toast('연계가 전직할 때마다 이어지게 바뀌었습니다\n배운 스킬은 그대로이고, 스킬 칸은 이어지는 연계의 첫 스킬로 다시 채웠습니다', 6), wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0) + (spiritNew ? 7100 : 0));
   const old = [fragNew && `무한의 탑 ${fragNew.f}층까지 ${fragNew.n}개씩`, rushNew && `보스 연속전 ${rushNew.f}명까지 ${rushNew.n}개씩`].filter(Boolean);
   if (old.length) setTimeout(() => toast(`이미 깬 기록의 각인석·권능석 조각을 받았습니다\n${old.join(' · ')}. 메뉴의 제작 탭에서 뽑을 수 있습니다`, 6), wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0) + (spiritNew ? 7100 : 0) + (linkNew ? 6100 : 0));
+  if (wingNew) setTimeout(() => toast('날개가 레벨, 등급, 옵션이 있는 장비가 되었습니다\n얻은 모양마다 날개를 하나씩 받았고, 키우는 데 쓴 깃털도 돌려받았습니다. 장비 창의 날개 칸에서 볼 수 있습니다', 7), wait + (linkNew ? 6100 : 0) + (old.length ? 6100 : 0) + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0) + (spiritNew ? 7100 : 0));
   setTimeout(attrToast, wait);
   resetDungeon(); resetRift(); resetAuto(); initTrial(); resetQuest();
   initHud({ onReset: () => { running = false; wipe(); create(slotNow()); }, onSlots: () => { save(G); choose(); }, onExport: () => { keep(); return saveFile(); }, onImport: importFile });
