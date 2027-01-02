@@ -3,9 +3,17 @@ python3 tools/sprites/fromart.py 그림폴더  → img/trial/warrior.png 와 js/
 그림폴더: idle.png(서기), run.png, up.png(치켜들기), hit.png(내려친 뒤), back.png"""
 import sys, json, math
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 D = sys.argv[1]; H = 100; W0, H0, AX, AY = 176, 132, 80, 124   # H: 머리끝부터 발끝까지의 점 수, 나머지는 칸과 발 위치
+
+# 칼날의 자리(그림의 너비를 1024로 본 점: 날밑 쪽 둘, 칼끝 쪽 둘, 칼끝). 칼날만 따로 떼어 warrior-arm.png에 두면 무기 속성의 빛, 의상의 색, 레이드 장식이 게임의 다른 무기처럼 입혀진다
+BLADE = dict(idle=[(557, 600), (603, 643), (829, 456), (856, 381), (781, 400)], up=[(587, 273), (539, 320), (339, 127), (315, 53), (389, 76)], hit=[(647, 700), (617, 750), (848, 903), (923, 905), (885, 843)],
+             run=[(509, 603), (527, 649), (839, 529), (899, 472), (819, 471)], back=[(678, 570), (728, 605), (896, 362), (904, 288), (836, 325)])
+def blade(x, name):
+    """칼날의 점. 자리를 조금 넓게 잡고 금빛 날밑과 머리카락은 색으로 가려낸다"""
+    S = x.shape[1] / 1024; im = Image.new('L', (x.shape[1], x.shape[0])); d = ImageDraw.Draw(im); q = [(a * S, b * S) for a, b in BLADE[name]]
+    d.polygon(q, fill=1); d.line(q + q[:1], fill=1, width=round(14 * S)); return (np.array(im) > 0) & (x[..., 2] >= x[..., 0] - 4)
 
 def mask(x):
     """바깥의 흰 배경과, 다리 사이처럼 갇힌 새하얀 자리를 지운다(칼날의 흰 빛은 남긴다)"""
@@ -15,10 +23,10 @@ def mask(x):
     out = edge | {i + 1 for i in range(k) if area[i] > (S / 60) ** 2 and dark[i] > 249}
     m = ~np.isin(lab, list(out)); l, k = nd.label(m); return l == 1 + np.argmax(nd.sum(m, l, range(1, k + 1)))
 
-def shrink(im, k, foot):
+def shrink(im, k, foot, name):
     """k배로 줄인다. foot: 원래 그림에서 발의 자리 → 칸의 (AX, AY)"""
     x = np.array(im.convert('RGB')).astype(float); m = mask(x); w, h = round(x.shape[1] * k), round(x.shape[0] * k)
-    a = np.dstack([x * m[..., None], m * 255.0]); ch = [np.array(Image.fromarray(a[..., i].astype('f')).resize((w, h), Image.BOX)) for i in range(4)]
+    a = np.dstack([x * m[..., None], m * 255.0]); cut = np.array(Image.fromarray((blade(x, name) * m * 255.0).astype('f')).resize((w, h), Image.BOX)); ch = [np.array(Image.fromarray(a[..., i].astype('f')).resize((w, h), Image.BOX)) for i in range(4)]
     al = np.maximum(ch[3], 1); c = np.clip(np.dstack([v * 255 / al for v in ch[:3]]), 0, 255); on = ch[3] > 118
     blur = np.dstack([nd.gaussian_filter(c[..., i], .8) for i in range(3)]); c = np.clip(c + (c - blur) * .7, 0, 255)   # 줄이며 흐려진 것을 또렷하게
     rim = on & ~nd.binary_erosion(on); c[rim] = c[rim] * .42 + np.array([22, 12, 24]) * .3   # 바깥선
@@ -26,7 +34,7 @@ def shrink(im, k, foot):
     for y in range(h):
         for xx in range(w):
             X, Y = xx - fx + AX, y - fy + AY
-            if on[y, xx] and 0 <= X < W0 and 0 <= Y < H0: o[Y, X, :3] = c[y, xx]; o[Y, X, 3] = 255
+            if on[y, xx] and 0 <= X < W0 and 0 <= Y < H0: o[Y, X, :3] = c[y, xx]; o[Y, X, 3] = 254 if cut[y, xx] > ch[3][y, xx] * .5 else 255   # 254: 칼날
     return o
 
 def stand(im, tall):
@@ -50,8 +58,8 @@ def arc(o, a0, a1, r0, r1, cx, cy, start=0):
 
 run, up, hit, back = [Image.open(f'{D}/{n}.png') for n in ('run', 'up', 'hit', 'back')]
 y0, y1, fx = stand(hit, 0); K = H / (y1 - y0); F = [fx, y1]                 # 내려친 그림과 나머지는 같은 화면, 같은 크기
-still = Image.open(f'{D}/idle.png'); I = shrink(still, H / (stand(still, 0)[1] - stand(still, 0)[0]), [stand(still, 0)[2], stand(still, 0)[1]])
-R, Up, Hit, B = shrink(run, K, [F[0], stand(run, 0)[1]]), shrink(up, K, F), shrink(hit, K, F), shrink(back, K, [stand(back, 0)[2], stand(back, 0)[1]])
+still = Image.open(f'{D}/idle.png'); a, b, c = stand(still, 0); I = shrink(still, H / (b - a), [c, b], 'idle')
+R, Up, Hit, B = shrink(run, K, [F[0], stand(run, 0)[1]], 'run'), shrink(up, K, F, 'up'), shrink(hit, K, F, 'hit'), shrink(back, K, [stand(back, 0)[2], stand(back, 0)[1]], 'back')
 def breathe(o, n, waist=AY - 42):
     """허리 위를 n점 내린다(허리의 줄을 n개 지운다)"""
     if not n: return o
@@ -61,6 +69,8 @@ rows = [[breathe(I, n) for n in (0, 1, 2, 1)], [shift(R, d) for d in (0, -2, -4,
 n = max(map(len, rows)); S = np.zeros((H0 * len(rows), W0 * n, 4), 'uint8')
 for j, r in enumerate(rows):
     for i, o in enumerate(r): S[j * H0:(j + 1) * H0, i * W0:(i + 1) * W0] = o
-im = Image.fromarray(S); rgb = im.convert('RGB').quantize(160, kmeans=1, dither=0).convert('RGB'); rgb.putalpha(im.split()[3]); import os; os.makedirs('img/trial', exist_ok=True); rgb.save('img/trial/warrior.png', optimize=True)
-info = dict(src='img/trial/warrior.png', w=W0, h=H0, ax=AX, ay=AY, k=.25, n=[len(r) for r in rows], face=[AX - 30, AY - 92, 60, 60], full=[AX - 50, AY - 116, 100, 128])
+import os; os.makedirs('img/trial', exist_ok=True); arm = S[..., 3] == 254; S[arm, 3] = 255
+rgb = Image.fromarray(S).convert('RGB').quantize(160, kmeans=1, dither=0).convert('RGB')
+for name, on in (('warrior', (S[..., 3] > 0) & ~arm), ('warrior-arm', arm)): Image.fromarray(np.dstack([np.array(rgb) * on[..., None], on * 255]).astype('uint8')).save(f'img/trial/{name}.png', optimize=True)
+info = dict(src='img/trial/warrior.png', arm='img/trial/warrior-arm.png', w=W0, h=H0, ax=AX, ay=AY, k=.25, n=[len(r) for r in rows], face=[AX - 30, AY - 92, 60, 60], full=[AX - 50, AY - 116, 100, 128])
 open('js/trialart.js', 'w').write('// tools/sprites/fromart.py가 만든 파일. 견본(hero3.html)에서만 쓴다\nexport const ART = ' + json.dumps(info) + ';\n'); print(info)
