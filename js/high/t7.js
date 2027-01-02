@@ -163,7 +163,7 @@ export const tiers = {
       bonus: [['atk', 'pct', 0.05], ['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
       skills: [
         { name: '세상의 첫 음', lv: 240, cd: 13, mp: 66, desc: '커다란 소리굽쇠가 내려와 울려 범위에 {mul}% 피해. 이어서 {songT}초 동안 연주: 가까운 적에게 주는 피해 +{near}%, 먼 적에게 주는 피해 +{far}%', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 5.6, song: 1, songT: 18, near: 0.04, far: 0.04 }, up: [{ r: 0.3 }, { dot: 0.6, dotT: 4, ail: 'echo' }] },
-        { name: '현의 폭풍', lv: 248, cd: 12, mp: 76, desc: '거대한 현이 튕기며 범위에 {mul}% 피해를 {n}번 준다', pose: 'flurry', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 1.42, n: 7, gap: 0.25 }, up: [{ n: 1 }, { dot: 0.6, dotT: 4, ail: 'bleed' }], link: [{ mul: 0.4 }, { slow: 2 }] },
+        { name: '현의 폭풍', lv: 248, cd: 12, mp: 76, desc: '두 기둥에 맨 거대한 현이 소리 칼날을 날려 범위에 {mul}% 피해를 {n}번 준다', pose: 'flurry', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 1.42, n: 7, gap: 0.25 }, up: [{ n: 1 }, { dot: 0.6, dotT: 4, ail: 'bleed' }], link: [{ mul: 0.4 }, { slow: 2 }] },
         { name: '커다란 축음기', lv: 260, cd: 14, mp: 94, desc: '커다란 축음기가 내려앉으며 노래를 쏟아 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 10.5 }, up: [{ crit: 0.15 }, { dot: 0.6, dotT: 4, ail: 'echo' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
       ],
       passives: [

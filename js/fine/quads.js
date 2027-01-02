@@ -1,4 +1,4 @@
-// 네 장면으로 받은 그림으로 만든 입체 그림(정령술사, 원소술사). 장면마다 선 것 b0~b3과 바닥 g0~g3을 tools/sprites/fromquad.py가 나눠 두고, 여기서는 그 사이를 잇는다
+// 네 장면으로 받은 그림으로 만든 입체 그림(정령술사, 원소술사. 군악사의 장면은 band.js). 장면마다 선 것 b0~b3과 바닥 g0~g3을 tools/sprites/fromquad.py가 나눠 두고, 여기서는 그 사이를 잇는다
 // 한 스킬은 show 한 줄: at 장면이 시작하는 때 넷, by 바뀌는 데 걸리는 시간, how 바뀌는 모양(mix 점점이, rise 밑에서부터, ring 가운데에서 번지며), end 사라지기 시작하는 때와 다 사라지는 때,
 //   move 장면마다의 움직임(dx, dy, sx, sy, sway), shine 빛나는 색의 흐름, more 흩날리는 것. 바닥은 같은 때에 함께 바뀐다(g로 따로 적을 수 있다)
 // 이름: 선 것은 스킬 이름, 바닥은 이름 + 'land'. 장면의 그림은 늘리지 않고 한 크기로 쓴다(fix). play(이름)이 스킬의 look에 펼쳐 넣을 것을 만든다
@@ -6,10 +6,11 @@ import { ART, load, drawing } from './artkit.js';
 import { reel, warm, films } from './reel.js';
 import * as COL from './quadcol.js';
 import stonekit from './stonekit.js';
+import band, { NAMES as BAND, RUNED as BAND_RUNED } from './band.js';
 
 const NAMES = { '네 왕의 강림': 'crown', '정령 합창': 'chorus', '반딧불 폭풍': 'fireflies', '세계수의 씨앗': 'seed', '덩굴 손': 'hand', '버섯 고리': 'mushroom', '씨앗 소나기': 'shower', '어둠의 정령': 'shade', '빛의 정령': 'lightdeer', '정령 행진': 'parade', '혼령 떼': 'spooks', 화염구: 'fireball', '얼음 구슬': 'iceball', 마력탄: 'manabolt', 연쇄번개: 'zap', '왕의 숨결': 'breath', 고드름: 'icicle', 마나쉴드: 'dome', 운석: 'meteor', '뿌리 깊은 분노': 'roots', '숲의 눈': 'eye', '사슴왕의 숲': 'stag', '산거북의 걸음': 'tortoise',
-  '별무리 낙하': 'starfall', '빛의 무덤': 'lightgrave', 초신성: 'supernova', '화산 깨우기': 'volcano', '검은 별': 'darkstar', '멈춘 시간': 'timestop', '혜성 소나기': 'comets', '용암 기둥': 'lavapillar', 빙하기: 'iceage', 만년설: 'snow', 블리자드: 'blizzard', '뇌우 감옥': 'cage', '천둥 창': 'spears', '뇌신의 창': 'godspear', '세 원소의 고리': 'trinity', '용암 분출': 'lavaburst', '푸른 냉기': 'bluefrost', '태초의 불': 'firstfire', '서리 결박': 'frostbind', '타오르는 숨결': 'flamebreath', '천둥 사슬': 'boltchain', '하늘 벼락': 'skybolt' };
-const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령', '멈춘 시간', '혜성 소나기', '뇌신의 창', '세 원소의 고리'];   // 각인석의 스킬
+  '별무리 낙하': 'starfall', '빛의 무덤': 'lightgrave', 초신성: 'supernova', '화산 깨우기': 'volcano', '검은 별': 'darkstar', '멈춘 시간': 'timestop', '혜성 소나기': 'comets', '용암 기둥': 'lavapillar', 빙하기: 'iceage', 만년설: 'snow', 블리자드: 'blizzard', '뇌우 감옥': 'cage', '천둥 창': 'spears', '뇌신의 창': 'godspear', '세 원소의 고리': 'trinity', '용암 분출': 'lavaburst', '푸른 냉기': 'bluefrost', '태초의 불': 'firstfire', '서리 결박': 'frostbind', '타오르는 숨결': 'flamebreath', '천둥 사슬': 'boltchain', '하늘 벼락': 'skybolt', ...BAND };
+const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령', '멈춘 시간', '혜성 소나기', '뇌신의 창', '세 원소의 고리', ...BAND_RUNED];   // 각인석의 스킬
 
 export default (B, K, P) => {
   const { solid, puff, shards, flash } = P, { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, cl, seg } = K, { PI } = Math;
@@ -18,7 +19,7 @@ export default (B, K, P) => {
   const BODY = [420, 300, 210, 196], LAND = [360, 190, 180, 96], FAR = 210;
   // 바뀌는 모양: 점마다 0~1. 이보다 k가 커지면 새 장면이 보인다
   const WAY = { mix: (X, Y) => hash(X >> 1, Y >> 1), rise: (X, Y) => cl((Y + 190) / 200) * -0.78 + 0.78 + hash(X >> 1, Y >> 1) * 0.2, ring: (X, Y, h) => hypot(X, (Y + h) * 1.15) / FAR * 0.86 + hash(X >> 2, Y >> 2) * 0.13, flat: (X, Y) => hypot(X, Y * 2.1) / FAR * 0.86 + hash(X >> 2, Y >> 2) * 0.13, fall: (X, Y) => cl((Y + 190) / 200) * 0.78 + hash(X >> 1, Y >> 1) * 0.2 };
-  const show = (name, { art = name, extra = ['#3a3028', '#5e5042', '#8c7a62', '#bca88a'], at, by, how = ['mix', 'rise', 'ring', 'mix'], end, heart = 70, move = () => ({}), shine, more, turn, dive, land = {}, from = at[0], view = BODY, parts = {}, keep = 0, also, bare, vary = 0 }) => {
+  const show = (name, { art = name, extra = ['#3a3028', '#5e5042', '#8c7a62', '#bca88a'], at, by, how = ['mix', 'rise', 'ring', 'mix'], end, heart = 70, move = () => ({}), shine, more, turn, dive, land = {}, from = at[0], view = BODY, parts = {}, keep = 0, also, bare, vary = 0, veil }) => {
     const pal = COL[art.toUpperCase()], N = pal.length, C = [...pal, ...extra, '#ffffff'], W1 = C.length, E = (i) => N + 1 + i, last = end[1];
     const scene = (kind, { at: A, by: Q, how: M, move: mv, glow }) => (S, t, dim) => { const R = ART[art], hot = R.hot, off = seg(t, ...end);
       const under = kind === 'g' && keep, gate = (i, k) => k >= 1 ? null : k <= 0 ? 0 : (X, Y) => { const v = WAY[M[i]](X, Y, heart); return v > k ? 0 : v > k - 0.05 ? 2 : 1; };
@@ -30,6 +31,7 @@ export default (B, K, P) => {
     const steady = (t) => t < end[0] && G.at.every((a, i) => t < a || t >= a + G.by[i]) ? G.at.filter(a => t >= a).length : 0;   // 바닥이 바뀌지 않는 동안은 한 장을 함께 쓴다
     const floorOf = (e, t) => { if (!ART[art]) { load(art); return; } const k = G.glow || G.under ? 0 : steady(t), dig = S => { ground(S, t, LAND); G.under?.(S, t, { ...T, of: e.of || 7, A: ART[art], box: LAND }); }; if (k) put(e, still(name + k, f => box(f, LAND, C, S => ground(S, t, LAND))), C); else box({ x: e.x, y: e.y, m: e.m, tick: e.tick }, LAND, C, dig, 'low'); };
     const one = (d) => ({ c: C, turn, dive, from: () => from, to: (e) => last + vary * ((e?.of || 7) - 1), draw: d });
+    if (veil !== undefined) parts.veil = () => ({ c: C, from: () => from, to: () => last, draw: (e, t) => { if (ART[art]) box(e, view, C, S => { body(S, t, view); S.raw(D => D.fill(0, 0, (view[3] + veil) * view[0])); }, 'veil'); } });   // 캐릭터 앞을 지나는 아래쪽
     made[name] = { fix: vary ? 0 : 1, load: () => Promise.all([load(art), also && load(also)]), parts: { a: one(draw), ...Object.fromEntries(Object.entries(parts).map(([k, p]) => [k, { turn, ...p(C, { N, E, W1 }) }])) } }; if (!bare) made[name + 'land'] = { fix: vary ? 0 : 1, load: () => load(art), parts: { a: one(floorOf) } };
   };
   // 각인석의 꾸밈(둘레의 각인석, 하늘의 문양). 뒤의 것(rite)은 그림 뒤에, 앞의 것(front)은 그림 앞에 선다
@@ -286,6 +288,8 @@ export default (B, K, P) => {
     move: (i, t) => i === 1 || i === 2 ? { sway: (h) => h > 8 && h < 76 ? 2 * sin(h * 0.3 + floor(t * 30) * 2) : 0 } : {}, shine: (X, Y, t) => 5 * sin(Y * 0.1 + floor(t * 30) * 2.2),
     more: (S, t, { E, W1 }) => spray(S, t, 0.1, 16, 120, 130, [E(1), E(2), W1], { size: 1.7, life: 0.35 }) });
 
+  band({ K, show, spray, motes, mist, plant, whirl, piece, zoom, quake, pop, ritual, shards, flit, WAY });
+
   /* ----- 날아가는 모습 ----- 방향 서른둘, 일렁임 셋으로 돌려 두고 옮기기만 한다. 아직 못 받았으면 직업 파일의 것을 쓴다 */
   const bullet = (name, old) => { const C = [...COL[name.toUpperCase()]], memo = {}; return (e) => { const A = ART[name]; if (!A) { load(name); old(e); return; } const n = round((e.a + TAU) / TAU * 32) % 32, v = floor(e.time * 14) % 3, f = memo[n * 3 + v] ||= (() => { const s = A.fly, R = Math.ceil(hypot(max(-s.x, s.x + s.w), max(-s.y, s.y + s.h))), W = R * 2 + 1, d = new Uint8Array(W * W), c = cos(n / 32 * TAU), q = sin(n / 32 * TAU), m = c < -0.01 ? -1 : 1; for (let Y = -R; Y <= R; Y++) for (let X = -R; X <= R; X++) { const u = X * c + Y * q, w = (Y * c - X * q) * m, k = max(0, -u - 12), U = round(u) - s.x, V = round(w + k * 0.05 * sin(u * 0.14 + v * 2.1)) - s.y; if (U >= 0 && U < s.w && V >= 0 && V < s.h) d[(Y + R) * W + X + R] = s.d[V * s.w + U]; } return { R, W, d }; })();
     B.g.globalAlpha = 1; B.g.stamp(B.H(e.x) - f.R / 2, B.H(e.y) - f.R / 2, f.W, f.W, f.d, C); }; };
@@ -295,7 +299,7 @@ export default (B, K, P) => {
      const roll = films('quads', B, made); for (const name in NAMES) { const id = NAMES[name], { parts: own, fix } = made[id], floor = made[id + 'land'], L = look[name], all = reel('quads/' + id, B, own, fix), low = floor && reel(`quads/${id}land`, B, floor.parts, floor.fix), order = ['a', 'front'].reduce((l, k) => own[k] ? l.filter(o => o !== k).concat(k) : l, Object.keys(own).filter(k => k !== 'veil')), runed = RUNED.includes(name), ring = L.dn, ring2 = L.up;
     Object.assign(L, roll(id, low && id + 'land'), { d: own.a.to(), fall: own.a.from() < -0.05 && !own.a.dive ? 0.3 : 0, back: 0.6, hold: null, drop: null, up: runed ? own.veil ? e => { ring2(e); all(e, 'veil', e.a); } : L.up : own.veil ? e => all(e, 'veil', e.a) : null, mid: e => { if (!e.n) for (const k of order) all(e, k, e.drop ? e.a - e.d : e.a); } });
     if (low) Object.assign(L, { same: null, mark: e => low(e, 'a', e.a - e.d), dn: e => { if (runed) ring(e); if (!e.n) low(e, 'a', e.a); } }); }
-    for (const [name, id] of [['화염구', 'fireball'], ['얼음 구슬', 'iceball'], ['마력탄', 'manabolt'], ['푸른 냉기', 'bluefrost'], ['태초의 불', 'firstfire'], ['타오르는 숨결', 'flamebreath']]) { const L = look[name], { warm } = L; L.warm = (...a) => { load(id); warm(...a); }; shot[name] = bullet(id, shot[name]); }   // 날아가는 모습은 이 자리에서 그리니 자료를 미리 받는다
+    for (const [name, id] of [['화염구', 'fireball'], ['얼음 구슬', 'iceball'], ['마력탄', 'manabolt'], ['푸른 냉기', 'bluefrost'], ['태초의 불', 'firstfire'], ['타오르는 숨결', 'flamebreath'], ['튕긴 음표', 'plucknote']]) { const L = look[name], { warm } = L; L.warm = (...a) => { load(id); warm(...a); }; shot[name] = bullet(id, shot[name]); }   // 날아가는 모습은 이 자리에서 그리니 자료를 미리 받는다
   };
   return Object.defineProperty(made, 'wear', { value: wear, enumerable: false });
 };
