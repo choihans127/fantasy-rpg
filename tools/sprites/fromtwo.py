@@ -4,27 +4,12 @@ import sys, math, os
 src=open(os.path.join(os.path.dirname(__file__),'fromart.py')).read(); i=src.index('r2 = load(')
 exec(src[:i])
 idle, bk = load('idle'), load('back')
-A4=lambda x:np.dstack([x,mask(x.astype(float))*255]).astype('uint8')
-def part(x,q): a=A4(x); a[~area(q)]=0; return Image.fromarray(a)
-def turn(im,p,deg,to=None,sc=1):
-    """p를 축으로 deg도(시계 방향 +) 돌려 to로 옮긴다"""
-    to=to or p; t=math.radians(deg); c,s=math.cos(t)/sc,math.sin(t)/sc
-    return im.transform((1024,1024),Image.AFFINE,(c,s,p[0]-c*to[0]-s*to[1],-s,c,p[1]+s*to[0]-c*to[1]),Image.NEAREST)
-def dark(im,k): a=np.array(im).astype(float); a[...,:3]*=k; return Image.fromarray(a.astype('uint8'))
 def fill(x,q,keep=None):
     """떼어 낸 자리를 둘레의 색으로 메운다"""
     a=A4(x); hole=area(q)&(a[...,3]>0); ok=(a[...,3]>0)&~hole; idx=nd.distance_transform_edt(~ok,return_indices=True)[1]; f=a.copy(); f[hole]=a[idx[0][hole],idx[1][hole]]
     for c in range(3): b=nd.gaussian_filter(f[...,c].astype(float),5); f[...,c][hole]=b[hole]
     if keep is not None: f[hole&~area(keep)]=0
     return Image.fromarray(f)
-def over(*L):
-    o=Image.new('RGBA',(1024,1024),(255,255,255,255))
-    for l in L: o.alpha_composite(l)
-    return np.array(o.convert('RGB'))
-def limb(a,b,w):
-    im=Image.new('RGBA',(1024,1024)); d=ImageDraw.Draw(im)
-    for ww,c in ((w,(30,22,32,255)),(w-14,(66,64,78,255))): d.line([a,b],fill=c,width=ww); [d.ellipse([p[0]-ww/2,p[1]-ww/2,p[0]+ww/2,p[1]+ww/2],fill=c) for p in (a,b)]
-    return im
 # 앞
 q=lambda *p:[(a/.75,b/.75) for a,b in p]
 LN=[(540,725),(640,720),(660,780),(662,884),(555,884),(555,800)]; LF=[(375,765),(475,770),(465,840),(448,916),(366,916),(380,830)]
