@@ -56,7 +56,7 @@ let sel = 'weapon', all = true;   // 고른 장비 칸, 가방을 모두 볼지 
 function card(it, cmp = '') {
   const d = document.createElement('div'); d.className = 'gear' + topCard(it.g); d.style.setProperty('--g', GRADES[it.g].col);
   const top = `<div class="gt">${gradeName(it)}<em>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT[it.slot]}</em></div><small>${say(mainText(it))}</small>${traitHtml(it)}${it.opts.length ? `<small class="op">${say(optText(it))}</small>` : ''}`;
-  d.innerHTML = `${it.slot === 'weapon' ? `<div class="artTop">${pic(it, 'gArt')}<div>${top}</div></div>` : top}${fxHtml(it)}${setHtml(it, !cmp)}${cmp}`;
+  d.innerHTML = `<div class="artTop">${pic(it, 'gArt')}<div>${top}</div></div>${fxHtml(it)}${setHtml(it, !cmp)}${cmp}`;
   return d;
 }
 const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32', '#544a78'];   // 등급마다 그림 바탕색
