@@ -1579,10 +1579,10 @@ export const DEEP = {
   lv: 50, day: 2, tiers: RAID.tiers,
   hp: (lv) => RAID.hp(lv) * 0.21, atk: (lv) => RAID.atk(lv) * raidForm(lv).atk * (1.1 + Math.min(0.5, Math.max(0, lv - 80) * 0.0125)), bite: 0.11, mob: 0.35,   // bite: 기술에 맞으면 아무리 단단해도 최대 체력의 (bite × mul)만큼은 준다, mob: 길목의 몬스터의 체력에 더 곱한다
   gold: 60, stone: (lv) => 20 + Math.floor((lv - 50) / 2), gem: 2, frag: 4,   // frag: 각인석 조각과 권능석 조각. 모두 잡으면 저마다 10개라 하나씩 뽑을 수 있다
-  share: (k) => 1 + k * 1.5, gear: [[0, 45, 40, 12, 2.8, 0.2], [0, 15, 50, 27, 7, 1], [0, 0, 45, 38, 15, 2], [0, 0, 25, 43, 28, 4]],
+  share: (k) => 1 + k * 1.5, gear: [[0, 45, 40, 12, 2.8, 0.2], [0, 15, 50, 27, 7, 1], [0, 0, 45, 38, 15, 2], [0, 0, 25, 43, 28, 4], [0, 0, 12, 43, 37, 8], [0, 0, 4, 38, 46, 12]],
 };
 // k: 잡은 중간 보스의 몫(0~1), D: 던전. pay는 골드와 재료에 곱하는 값, up은 장비 등급 비율을 몇 줄 위의 것으로 쓰는지(큰 던전일수록 오래 걸린다)
-export const deepPay = (lv, k, D = DEEPS[0]) => { const mul = DEEP.share(k) * (D.pay || 1); return { gold: Math.round(monStat(lv).gold * DEEP.gold * mul), mats: { stone: Math.round(DEEP.stone(lv) * mul), g: Math.min(ELEM.grades, 1 + Math.floor((lv - 50) / 20)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, Math.round(DEEP.gem * mul)])), frag: Math.round(DEEP.frag * mul) }, gear: DEEP.gear[Math.round(k * 2) + (D.up || 0)] }; };
+export const deepPay = (lv, k, D = DEEPS[0]) => { const mul = DEEP.share(k) * (D.pay || 1); return { gold: Math.round(monStat(lv).gold * DEEP.gold * mul), mats: { stone: Math.round(DEEP.stone(lv) * mul), g: Math.min(ELEM.grades, 1 + Math.floor((lv - 50) / 20)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, Math.round(DEEP.gem * mul)])), frag: Math.round(DEEP.frag * mul) }, gear: DEEP.gear[Math.round(k * 2) + (D.up || 0) + raidForm(lv).more] }; };
 const PILLARS = [[2.7, 2.7], [-2.7, 2.7], [2.7, -2.7], [-2.7, -2.7]];
 export const DEEPS = [
   { id: 'well', name: '바닥 없는 우물', wing: 'night', need: 2, extra: ['wBrood', 'wEgg'], limit: 600, lives: 2, seed: 1101,
@@ -1592,13 +1592,21 @@ export const DEEPS = [
     mons: ['wChain', 'wMoth', 'wWisp'], packs: [[10.5, 41.5, 3, 'gate'], [21, 31, 3, 'hub'], [26, 26, 4, 'hub'], [19.5, 19.5, 3, 'nest'], [32.5, 32.5, 3, 'lamp'], [33, 19, 4, 'deep']],
     bosses: [
       { at: 'gate', role: '문지기', kind: 'bullman', tag: 'deep-wBull', name: '사슬 끄는 문지기', tint: '#6a7a80', hue: 'hue-rotate(150deg) saturate(.7)', col: '#ffb45a', size: 1.15, hpK: 0.8, cd: 4.2, tip: '돌진을 기둥으로 유인하면 기절합니다',
+        more: [{ t: 'draw', r: 3.6, wait: 1.7, mul: 1.8, tip: '사슬로 끌어당기면 바로 달아나세요' },
+          { t: 'rake', gap: 2.4, w: 0.6, wait: 1.5, again: 1.1, mul: 1.5, tip: '줄 사이에 섰다가 반대로 옮기세요' }],
         skills: [{ t: 'charge', w: 0.8, wait: 1.3, mul: 2 }, { t: 'slam', r: 2.6, wait: 1.3, mul: 1.5 }], low: [{ at: 0.5, say: '사슬이 끊어졌다!', skills: [{ t: 'charge', w: 0.8, wait: 1.1, mul: 2, more: 2 }, { t: 'slam', r: 2.9, wait: 1.2, mul: 1.6 }] }] },
       { at: 'nest', role: '중간 보스', kind: 'bogspider', tag: 'deep-wMother', name: '알 품은 그물어미', tint: '#8ab04a', hue: 'hue-rotate(-170deg) saturate(1.1)', col: '#a8e04a', size: 1.35, cd: 4, tip: '알이 깨어나기 전에 모두 부수세요',
+        more: [{ t: 'chase', n: 7, every: 0.55, r: 1.3, wait: 0.9, mul: 1.1, tip: '쫓아오는 독을 이끌고 계속 움직이세요' },
+          { t: 'share', r: 2.2, wait: 2.4, mul: 3, tip: '초록 원 안에 모여 피해를 나누세요' }],
         skills: [{ t: 'eggs', n: 4, hatch: 9 }, { t: 'pool', n: 2, r: 1.5, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'leap', r: 2, wait: 1, mul: 1.6 }] },
       { at: 'lamp', role: '중간 보스', kind: 'watcheye', tag: 'deep-wEye', name: '등불 삼킨 눈', tint: '#d08a3a', hue: 'hue-rotate(60deg) saturate(1.4)', col: '#ffc24a', size: 1.35, cd: 4.5, tip: '어둠이 좁혀 오면 켜진 등불 곁으로 가세요',
-        lamps: [[3.3, -0.6], [-2.2, 2.8], [-1.4, -3.1]], skills: [{ t: 'dark', r: 11, from: 8, to: 1.7, wait: 1.6, hold: 4.5, every: 0.6, mul: 0.8 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] },
+        lamps: [[3.3, -0.6], [-2.2, 2.8], [-1.4, -3.1]], more: [{ t: 'rake', gap: 2.4, w: 0.6, wait: 1.5, again: 1.1, mul: 1.5, tip: '눈빛 줄기 사이로, 두 번 피하세요' },
+          { t: 'cross', r: 5, w: 0.55, wait: 2, mul: 1.5, tip: '십자가 겹치지 않게 흩어지세요' }],
+        skills: [{ t: 'dark', r: 11, from: 8, to: 1.7, wait: 1.6, hold: 4.5, every: 0.6, mul: 0.8 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] },
       { at: 'deep', role: '마지막 보스', kind: 'waveserp', tag: 'deep-wKing', name: '우물 밑의 왕 누르', tint: '#3a5a8a', hue: 'hue-rotate(40deg) saturate(1.2)', col: '#7ab8ff', size: 1.9, hpK: 2, atkK: 1.1, cd: 3.8, tip: '방패를 두르면 두 사람이 발판을 하나씩 밟아 깨뜨리세요',
-        lamps: [[4.4, 0], [-2.2, 3.8], [-2.2, -3.8]], skills: [{ t: 'sweep', n: 2, r: 7.2, w: 0.55, wait: 1.5, hold: 5, every: 0.45, spin: 0.55, mul: 0.8 }, { t: 'slam', r: 3, wait: 1.3, mul: 1.6 }],
+        lamps: [[4.4, 0], [-2.2, 3.8], [-2.2, -3.8]], more: [{ t: 'chase', n: 8, every: 0.5, r: 1.4, wait: 0.9, mul: 1.2, tip: '쫓아오는 물기둥을 피해 계속 움직이세요' },
+          { t: 'draw', r: 4, wait: 1.7, mul: 2, tip: '소용돌이에 끌려가면 바로 달아나세요' }],
+        skills: [{ t: 'sweep', n: 2, r: 7.2, w: 0.55, wait: 1.5, hold: 5, every: 0.45, spin: 0.55, mul: 0.8 }, { t: 'slam', r: 3, wait: 1.3, mul: 1.6 }],
         low: [{ at: 0.66, seal: 1, skills: [{ t: 'charge', w: 0.9, wait: 1.2, mul: 2 }, { t: 'pool', n: 3, r: 1.5, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'sweep', n: 2, r: 7.2, w: 0.55, wait: 1.4, hold: 5, every: 0.45, spin: -0.6, mul: 0.8 }] },
           { at: 0.33, seal: 1, skills: [{ t: 'dark', r: 14, from: 9, to: 1.8, wait: 1.5, hold: 4.5, every: 0.6, mul: 0.9 }, { t: 'eggs', n: 3, hatch: 9 }, { t: 'sweep', n: 3, r: 7.2, w: 0.55, wait: 1.4, hold: 5.5, every: 0.45, spin: 0.6, mul: 0.8 }] }] },
     ] },
@@ -1609,21 +1617,40 @@ export const DEEPS = [
     mons: ['sWatch', 'sWing', 'sLight'], packs: [[9.2, 58.8, 4, 'gate'], [21.6, 46.4, 4, 'hub'], [28.3, 42.5, 4, 'star'], [31.1, 35.5, 4, 'half'], [38.2, 31.2, 4, 'gem'], [42.1, 23.8, 4, 'bell'], [48.1, 19.9, 5, 'sun']],
     bosses: [
       { at: 'gate', role: '문지기', kind: 'skykeeper', tag: 'deep-sKeeper', name: '등 돌리지 않는 문지기', tint: '#d8b860', col: '#ffcf5a', front: 1, hpK: 0.7, cd: 4.2, tip: '방패가 앞을 막습니다. 등 뒤의 빛나는 심장을 치세요',
+        more: [{ t: 'rake', gap: 2.6, w: 0.65, wait: 1.5, again: 1.1, mul: 1.5, tip: '줄 사이에 섰다가 반대로 옮기세요' },
+          { t: 'draw', r: 3.8, wait: 1.7, mul: 1.8, tip: '방패 앞으로 끌려가면 바로 달아나세요' }],
         skills: [{ t: 'bash', n: 1, r: 6, w: 1.5, wait: 1.3, mul: 1.9 }, { t: 'slam', r: 2.5, wait: 1.4, mul: 1.4 }], low: [{ at: 0.5, say: '빈틈을 막아라!', skills: [{ t: 'bash', n: 2, r: 6, w: 1.1, wait: 1.3, mul: 1.9 }, { t: 'charge', w: 1, wait: 1.2, mul: 2 }, { t: 'slam', r: 2.9, wait: 1.3, mul: 1.5 }] }] },
       { at: 'star', role: '중간 보스', kind: 'stareater', tag: 'deep-sStar', name: '별을 먹는 짐승', tint: '#5a5ac8', col: '#8ab0ff', cd: 4.4, tip: '별이 짐승에게 닿기 전에 한 사람이 하나씩 몸으로 막으세요',
+        more: [{ t: 'cross', r: 5.5, w: 0.5, wait: 2, mul: 1.4, tip: '별빛 십자가 겹치지 않게 흩어지세요' },
+          { t: 'ring', r: 6.4, hole: 2, wait: 2, mul: 1.6, tip: '짐승 곁으로 파고드세요' }],
         skills: [{ t: 'stars', time: 7.5, heal: 0.04, up: 0.08, keep: 5, stun: 3.5, mul: 1.2 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.6 }, { t: 'spread', r: 1.4, wait: 1.3, mul: 1.4 }] },
       { at: 'half', role: '중간 보스', kind: 'halfpriest', tag: 'deep-sHalf', name: '반쪽 얼굴의 신관', tint: '#e8d8a0', col: '#ffd06a', cd: 4, tip: '머리 위의 표식과 같은 빛의 땅으로 가세요',
+        more: [{ t: 'chase', n: 7, every: 0.55, r: 1.3, wait: 0.9, mul: 1.1, tip: '쫓아오는 빛을 이끌고 계속 움직이세요' },
+          { t: 'share', r: 2.2, wait: 2.4, mul: 4, tip: '초록 원 안에 모여 피해를 나누세요' }],
         skills: [{ t: 'halves', wait: 3, more: 1, mul: 2.2 }, { t: 'rain', n: 6, r: 1.3, wait: 1.2, mul: 1.4 }], low: [{ at: 0.5, say: '해와 달이 뒤집힌다!', skills: [{ t: 'halves', wait: 2.6, more: 2, mul: 2.2 }, { t: 'arms', n: 4, r: 6.4, w: 0.6, wait: 1.3, again: 1, mul: 1.5 }] }] },
       { at: 'gem', role: '중간 보스', kind: 'gemwitch', tag: 'deep-sGem', name: '수정 가꾸는 마녀', tint: '#b078f0', col: '#c89aff', cd: 4.2, tip: '수정에 갇힌 동료를 먼저 꺼내세요',
+        more: [{ t: 'rake', gap: 2.6, w: 0.65, wait: 1.5, again: 1.1, mul: 1.5, tip: '수정 줄 사이로, 두 번 피하세요' },
+          { t: 'cross', r: 5.5, w: 0.5, wait: 2, mul: 1.4, tip: '수정 십자가 겹치지 않게 흩어지세요' }],
         skills: [{ t: 'cage', n: 1, time: 12, mul: 3 }, { t: 'pool', n: 3, r: 1.4, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'slam', r: 2.8, wait: 1.3, mul: 1.5 }], low: [{ at: 0.45, say: '둘이면 더 예쁘겠지!', skills: [{ t: 'cage', n: 2, time: 12, mul: 3 }, { t: 'pool', n: 4, r: 1.4, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'leap', r: 2, wait: 1, mul: 1.6 }] }] },
       { at: 'bell', role: '중간 보스', kind: 'bellringer', tag: 'deep-sBell', name: '금 간 종지기', tint: '#c89048', col: '#ffb870', cd: 4, tip: '종소리는 차례로 번집니다. 울리고 지나간 고리 안으로 들어가세요',
+        more: [{ t: 'draw', r: 4, wait: 1.7, mul: 1.9, tip: '울림에 끌려가면 바로 달아나세요' },
+          { t: 'rake', gap: 2.6, w: 0.65, wait: 1.4, again: 1, mul: 1.5, tip: '줄 사이에 섰다가 반대로 옮기세요' }],
         skills: [{ t: 'toll', rings: [0, 2.5, 4.6, 7], order: [0, 1, 2], gap: 1.1, wait: 1.3, mul: 1.8 }, { t: 'slam', r: 2.8, wait: 1.2, mul: 1.5 }], low: [{ at: 0.5, say: '더 크게 울려라!', skills: [{ t: 'toll', rings: [0, 2.5, 4.6, 7], order: [2, 1, 0, 1, 2], gap: 1.1, wait: 1.3, mul: 1.8 }, { t: 'charge', w: 1, wait: 1.2, mul: 1.9 }] }] },
       { at: 'sun', role: '마지막 보스', kind: 'sunqueen', tag: 'deep-sQueen', name: '해를 삼킨 여왕 이르', tint: '#e8b040', col: '#ffc24a', hpK: 1.9, atkK: 1.1, cd: 3.8, tip: '하늘이 어두워지면 떨어진 바위 뒤로 숨으세요',
+        more: [{ t: 'cross', r: 7, w: 0.55, wait: 2, mul: 1.5, tip: '햇살 십자가 겹치지 않게 흩어지세요' },
+          { t: 'chase', n: 9, every: 0.5, r: 1.5, wait: 0.9, mul: 1.2, tip: '쫓아오는 불꽃을 이끌고 계속 움직이세요' }],
         skills: [{ t: 'halves', wait: 3, more: 1, mul: 2.2 }, { t: 'sweep', n: 2, r: 8.6, w: 0.6, wait: 1.5, hold: 5, every: 0.45, spin: 0.5, mul: 0.8 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.6 }],
         low: [{ at: 0.7, seal: 1, skills: [{ t: 'eclipse', n: 4, wait: 4.2, mul: 4 }, { t: 'stars', time: 8, heal: 0.03, up: 0.06, keep: 5, stun: 3, mul: 1.2 }, { t: 'halves', wait: 2.8, more: 1, mul: 2.2 }] },
           { at: 0.35, seal: 1, skills: [{ t: 'eclipse', n: 3, wait: 3.8, mul: 4 }, { t: 'halves', wait: 2.6, more: 2, mul: 2.2 }, { t: 'toll', rings: [0, 3, 5.6, 8.6], order: [0, 1, 2, 1, 0], gap: 1.1, wait: 1.3, mul: 1.8 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] }] },
     ] },
 ];
+// 보스 레벨 130부터 강화된, 240부터 타락한 원정 던전(사용자가 정함). 레벨과 이름 앞의 말, 색, 기술 간격은 레이드의 RAID_FORMS를 함께 쓴다
+// more: 보스마다 더 쓰는 기술. 강화된은 첫째, 타락한은 둘째까지 모든 단계에 더한다. tip은 던전 창에 보인다
+export const deepOf = (D, lv) => {
+  const F = raidForm(lv); if (D.form) D = DEEPS.find(X => X.id === D.id); if (!F.more) return D;   // 이미 입힌 것을 넘겨도 한 번만 입힌다
+  const mix = (B, l) => { const n = [...l]; (B.more || []).slice(0, F.more).forEach((s, i) => n.splice(1 + i * 2, 0, s)); return n; };
+  return { ...D, name: `${F.pre} ${D.name}`, form: F, bosses: D.bosses.map(B => ({ ...B, name: `${F.pre} ${B.name}`, pre: F.pre, lap: F.lap, cd: B.cd * F.cd, skills: mix(B, B.skills), low: B.low?.map(L => ({ ...L, skills: mix(B, L.skills) })) })) };
+};
 // 앞을 막는 방패(front): 바라보는 쪽에서 맞으면 피해가 cut배, cos보다 앞이면 앞이다. turn: 1초에 도는 각도
 export const FRONT = { cut: 0.15, cos: 0.1, turn: 0.9 };
 
