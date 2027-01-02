@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 D = sys.argv[1]; H = 100; W0, H0, AX, AY = 176, 132, 80, 124   # H: 머리끝부터 발끝까지의 점 수, 나머지는 칸과 발 위치
 
+PURE = []   # 비어 있지 않으면 새하얀 점(255)은 아무리 작아도 배경으로 본다(안쪽의 밝은 곳을 미리 눌러 둔 그림만)
 LOOSE = []   # 비어 있지 않으면 몸에서 떨어진 조각(모자 곁의 별, 지팡이 둘레의 구슬)도 남긴다
 BLADE, LEG = {}, {}   # 캐릭터의 파일이 채운다: 그림마다 무기의 자리, 달리는 그림의 다리의 자리
 def blade(x, name):
@@ -30,7 +31,7 @@ def mask(x):
         if i + 1 in out or area[i] < (S / 200) ** 2 or dark[i] < 247: continue
         b = tuple(slice(max(0, v.start - 9 * n), v.stop + 9 * n) for v in b); z = lab[b] == i + 1; ring = nd.binary_dilation(z, iterations=7 * n) & ~nd.binary_dilation(z, iterations=3 * n); c = x[b][ring]
         if len(c) and (c[:, 0] - c[:, 2]).mean() > 75: out.add(i + 1)
-    m = ~np.isin(lab, list(out)); l, k = nd.label(m); n = nd.sum(m, l, range(1, k + 1)); return np.isin(l, 1 + np.where(n > (S / 90) ** 2)[0]) if LOOSE else l == 1 + np.argmax(n)
+    m = ~np.isin(lab, list(out)) & ~((x.min(2) > 253) & bool(PURE)); l, k = nd.label(m); n = nd.sum(m, l, range(1, k + 1)); return np.isin(l, 1 + np.where(n > (S / 90) ** 2)[0]) if LOOSE else l == 1 + np.argmax(n)
 
 def shrink(im, k, foot, name):
     """k배로 줄인다. foot: 원래 그림에서 발의 자리 → 칸의 (AX, AY)"""

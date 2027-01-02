@@ -11,7 +11,7 @@ function measure(on, ink, w, h, u) {
   const seen = new Uint8Array(w * h), out = [], least = 7 * u * u;
   for (let s = 0; s < w * h; s++) if (on[s] && !seen[s]) {
     const q = [s]; seen[s] = 1; for (let i = 0; i < q.length; i++) { const p = q[i], x = p % w; for (const n of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) if (n >= 0 && n < w * h && on[n] && !seen[n]) { seen[n] = 1; q.push(n); } }
-    const all = q.length, e = q.filter(p => ink[p]); if (all < least || e.length < u * 8) continue;
+    const all = q.length, e = q.filter(p => ink[p]); if (all < least || e.length < u * 5) continue;
     let mx = 0, my = 0, a = 0, b = 0, c = 0; for (const p of e) { mx += p % w; my += p / w | 0; } mx /= e.length; my /= e.length; for (const p of e) { const x = p % w - mx, y = (p / w | 0) - my; a += x * x; b += x * y; c += y * y; }
     const t = Math.atan2(2 * b, a - c) / 2, dx = Math.cos(t), dy = Math.sin(t), lo = {}, hi = {}; let t0 = 1e9, t1 = -1e9;
     for (const p of e) { const x = p % w - mx, y = (p / w | 0) - my, k = Math.round(x * dx + y * dy), v = y * dx - x * dy; t0 = Math.min(t0, k); t1 = Math.max(t1, k); if (!(v > lo[k])) lo[k] = v; if (!(v < hi[k])) hi[k] = v; }

@@ -1,6 +1,6 @@
-"""한 갈래의 여러 차수를 한 장에 받은 그림: 앞(이름-front.png)과 뒤(이름-back.png) 한 장씩. 정령술사(3, 4, 6, 7차)와 원소술사(2~7차).
+"""한 갈래의 여러 차수를 한 장에 받은 그림: 앞(이름-front.png)과 뒤(이름-back.png) 한 장씩. 정령술사(3, 4, 6, 7차), 원소술사와 사제(2~7차).
 모두의 자세와 몸이 같아 한 번 적은 자리를 함께 쓴다(지팡이를 두 손으로 비스듬히 쥔 모습). 자리는 한 명을 떼어 정령술사의 크기로 맞춘 1024점이다. 뒤도 오른쪽을 보니 뒤집지 않는다. 동작은 frommage5.py와 같은 법으로 만든다.
-python3 tools/sprites/fromsheet.py 그림폴더 mage-0 [차수]  → img/n/mage-0*.png …, js/newart.js"""
+python3 tools/sprites/fromsheet.py 그림폴더 mage-0|mage-1|cleric-0 [차수]  → img/n/mage-0*.png …, js/newart.js"""
 from artkit import *
 K, F = .1167, (480, 980)   # K: 머리카락 끝에서 발끝까지를 88점으로
 HEAD = [(630, 604), (628, 556), (650, 500), (676, 455), (700, 410), (735, 362), (900, 362), (920, 470), (900, 610), (760, 640), (700, 655), (650, 632), (632, 618)]
@@ -13,22 +13,39 @@ TAIL = [(268, 880), (320, 856), (348, 870), (318, 918), (272, 918)]
 TL, TR = (385, 888), (570, 882)   # 장화의 목
 g = lambda a, b: (480 + (a - 513) * 1.083, 980 + (b - 910) * 1.083)   # 5차의 자리를 이 그림의 자리로
 
-# loose: 떨어진 조각도 남긴다, shine: 구슬의 흰 빛이 배경으로 지워지지 않게 누르는 자리, head: HEAD에서 달리 쓰는 점
+def orb(X, Y, R):
+    """지팡이의 둥근 머리와 목만 두르는 자리(곁의 머리쓰개와 고리를 피한다)"""
+    return [(630, 604), (640, 580), (672, 552), *[(X + R * math.cos(t / 12 * math.pi), Y + R * math.sin(t / 12 * math.pi)) for t in range(10, 29, 2)], (704, 590), (650, 632), (632, 618)]
+# orb: 둥근 머리의 가운데와 크기, ring: 머리 뒤 고리의 가운데 줄과 아래 끝, loose: 떨어진 조각도 남긴다, shine: 구슬의 흰 빛이 배경으로 지워지지 않게 누르는 자리, head: HEAD에서 달리 쓰는 점
 # 한 장에 받은 그림: 이름 → 차수, 나눌 자리(세로줄, 가로줄), 한 명의 크기(정령술사를 1로), 첫 명의 지팡이 끝, 옆 사람과 아랫사람까지의 거리. 몸과 자세가 같아 크기와 자리만 맞추면 나머지 자리는 모두 같다
 SHEET = {
     'mage-1': dict(tiers=(3, 4, 6, 7), x=(0, 512, 1024), y=(0, 512, 1024), size=1, at=(148, 447), dx=(0, 512), dy=(0, 512)),
     'mage-0': dict(tiers=(2, 3, 4, 5, 6, 7), x=(0, 352, 678, 1024), y=(0, 515, 1024), size=.88, at=(97, 440), dx=(0, 326, 649), dy=(0, 466), loose=1, shine=lambda k: (798, 474, 42) if k == 3 else (769, 489, 32), head={1: (644, 572), 2: (672, 508), 3: (690, 464)}),
+    'cleric-0': dict(tiers=(2, 3, 4, 5, 6, 7), x=(0, 356, 674, 1024), y=(0, 515, 1024), size=.89, at=(92, 440), dx=(0, 325, 655), dy=(0, 499), loose=1, orb=((761, 490, 74), (766, 490, 90), (766, 490, 90), (762, 492, 116), (766, 490, 90), (753, 487, 112)), ring={4: (467, 515)}),
 }
 def cell(who, side, k):
     h = SHEET[who]; im = Image.open(f'{D}/{who}-{side}.png').convert('RGB').resize((1024, 1024), Image.LANCZOS); c, r = k % (len(h['x']) - 1), k // (len(h['x']) - 1); o = Image.new('RGB', im.size, 'white'); box = (h['x'][c], h['y'][r], h['x'][c + 1], h['y'][r + 1]); o.paste(im.crop(box), box[:2])
     z = h['size'] / 2; a = np.array(o.transform((1024, 1024), Image.AFFINE, (z, 0, h['at'][0] + h['dx'][c] - 296 * z, 0, z, h['at'][1] + h['dy'][r] - 894 * z), Image.BICUBIC, fillcolor='white'))
     yy, xx = np.ogrid[:1024, :1024]
     if 'shine' in h: X, Y, R = h['shine'](k); m = (xx - X) ** 2 + (yy - Y) ** 2 < R * R; a[m] = np.minimum(a[m], 232)
+    if 'orb' in h:   # 흰 옷이 배경으로 뚫리지 않게 안쪽의 밝은 곳을 233 아래로 누른다
+        LOOSE[:] = [1]; m = mask(a.astype(float)); v = a.astype(float); k = np.where(v.min(2) > 212, (212 + (v.min(2) - 212) * 21 / 43) / np.maximum(v.min(2), 1), 1); a = np.where(m[..., None], v * k[..., None], 255).astype('uint8')
     return a
 def sub(x, q, no): a = np.array(part(x, q)); a[no] = 0; return Image.fromarray(a)
-def fill(x, hold, keep, drop=None):
-    """무기와 손을 걷어 낸 자리를 둘레의 색으로 채운 몸"""
-    b = A4(x); h = nd.binary_dilation(area(hold), iterations=3) & (b[..., 3] > 0); ok = (b[..., 3] > 0) & ~h; ix = nd.distance_transform_edt(~ok, return_indices=True)[1]; b[h] = b[ix[0][h], ix[1][h]]; b[h & ~area(keep)] = 0
+def fill(x, hold, keep, drop=None, soft=None, ring=None):
+    """무기와 손을 걷어 낸 자리를 둘레의 색으로 채운 몸. soft(머리의 자리): 흰 옷이라 외곽선과 자루의 색이 번져 보이니 옷의 색만 부드럽게 편다"""
+    b = A4(x)
+    if soft:
+        X, Y, R = soft; al = b[..., 3] > 0; h = nd.binary_dilation(area(hold), iterations=5) & al; ok = nd.binary_erosion(al, iterations=7) & ~nd.binary_dilation(h, iterations=4) & (b[..., :3].min(2) > 120); ix = nd.distance_transform_edt(~ok, return_indices=True)[1]; f = np.stack([nd.gaussian_filter(b[ix[0], ix[1], c].astype(float), 7) for c in range(3)], 2); b[h, :3] = f[h]; b[h & ~area(keep)] = 0
+        if drop: b[area(drop)] = 0
+        l, n = nd.label(b[..., 3] > 0); yy, xx = np.ogrid[:1024, :1024]; near = (xx - X) ** 2 + (yy - Y) ** 2 < (R + 24) ** 2   # 머리를 떼고 남은 작은 조각
+        for i, q in enumerate(nd.find_objects(l)):
+            z = l[q] == i + 1
+            if z.sum() < 2500 and near[q][z].any(): b[q][z] = 0
+        if ring:   # 머리 뒤의 둥근 고리: 지팡이에 가렸던 곳을 왼쪽의 고리를 뒤집어 잇는다
+            f = b[:, np.clip(2 * ring[0] - np.arange(1024), 0, 1023)]; k = ((xx - X) ** 2 + (yy - Y) ** 2 < (R + 6) ** 2) & (yy < ring[1]) & (b[..., 3] == 0) & (f[..., 3] > 0); b[k] = f[k]
+        return Image.fromarray(b)
+    h = nd.binary_dilation(area(hold), iterations=3) & (b[..., 3] > 0); ok = (b[..., 3] > 0) & ~h; ix = nd.distance_transform_edt(~ok, return_indices=True)[1]; b[h] = b[ix[0][h], ix[1][h]]; b[h & ~area(keep)] = 0
     if drop: b[area(drop)] = 0
     return Image.fromarray(b)
 def stride(x, boots, arm, plan):
@@ -64,10 +81,10 @@ mir = lambda o: np.roll(o[:, ::-1], 2 * AX - W0 + 1, 1); J = lambda o, dx: shift
 rise = lambda i, t: [i, breathe(i, 2), shift(t, -3), shift(t, -2), shift(t, -1)]
 
 def make(who, k, tier):
-    x, y = cell(who, 'front', k), cell(who, 'back', k); LOOSE[:] = [1] if SHEET[who].get('loose') else []; end = f'-{tier - 2}' if tier > 2 else ''; h = [SHEET[who].get('head', {}).get(i, v) for i, v in enumerate(HEAD)]
+    x, y = cell(who, 'front', k), cell(who, 'back', k); LOOSE[:] = [1] if SHEET[who].get('loose') else []; end = f'-{tier - 2}' if tier > 2 else ''; h = orb(*SHEET[who]['orb'][k]) if 'orb' in SHEET[who] else [SHEET[who].get('head', {}).get(i, v) for i, v in enumerate(HEAD)]
     BLADE['idle'] = dict(line=[(292, 896), (640, 618)], head=h, grip=[(472, 746), (616, 648)]); BLADE['back'] = dict(line=[(292, 896), (335, 864)], head=h, grip=[(616, 648)])
     a, b = blade(x.astype(float), 'idle'), blade(y.astype(float), 'back')
-    fr = poser(fill(x, HOLD(h), TORSO), part(x, HOLD(h)), 'idle', (540, 700), h); bk = poser(fill(y, ARM(h), [(547, 616), (592, 616), (592, 745), (547, 745)], TAIL), part(y, ARM(h)), 'back', (572, 660), h, 0)
+    so = SHEET[who]['orb'][k] if 'orb' in SHEET[who] else None; rg = SHEET[who].get('ring', {}).get(k); fr = poser(fill(x, HOLD(h), TORSO, soft=so, ring=rg), part(x, HOLD(h)), 'idle', (540, 700), h); bk = poser(fill(y, ARM(h), [(547, 616), (592, 616), (592, 745), (547, 745)], TAIL, so, rg), part(y, ARM(h)), 'back', (572, 660), h, 0)
     I, B = shrink(Image.fromarray(x), K, F, 'idle'), shrink(Image.fromarray(y), K, F, 'back'); rows = []
     for o, img, boots, arm, name, up, hit in ((I, x, BOOT, a, 'idle', fr('up', -13, 24, -32), fr('hit', 14, 50, -6)), (B, y, BOOTB, b, 'back', bk('bup', -20, 19, -15), bk('bhit', 20, 26, 6))):
         S4 = [shrink(Image.fromarray(r), K, F, name) for r in stride(img, boots, arm, RUN)]
