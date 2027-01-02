@@ -41,7 +41,7 @@ export const ik = (a, b, l1, l2, hint) => { // 어깨 a, 손 b 사이의 팔꿈�
 let P = [];
 export const begin = () => { P = []; };
 export const count = () => P.length, tagFrom = (n) => { for (let i = n; i < P.length; i++) { P[i].wpn = 1; P[i].mat = 'w:' + P[i].mat; const d = P[i].dec; if (d) P[i].dec = q => { const v = d(q); return v?.mat ? { ...v, mat: 'w:' + v.mat } : v; }; } };   // n번째 조각부터 무기로 표시한다
-export const last = () => P[P.length - 1];
+export const last = () => P[P.length - 1], prims = () => P;
 // 원뿔 표면의 자리 [둘레의 각도, 축을 따라간 길이, 축까지의 거리]. 결을 그릴 때만 쓴다
 const coneUV = (a, ab) => { let Y, X, Z; return p => { if (!Y) { Y = norm(ab); X = norm(cross(Y, Math.abs(Y[2]) > .9 ? [1, 0, 0] : [0, 0, 1])); Z = cross(X, Y); } const q = sub(p, a), x = dot(q, X), z = dot(q, Z); return [Math.atan2(x, z), dot(q, Y), Math.hypot(x, z)]; }; };
 export const cone = (a, b, ra, rb, mat, dec) => { const ab = sub(b, a), L2 = dot(ab, ab); P.push({ mat, dec, kind: 'cone', len: Math.sqrt(L2), uv: coneUV(a, ab), c: mix(a, b, .5), R: Math.sqrt(L2) / 2 + Math.max(ra, rb), f: p => { const q = sub(p, a), t = Math.max(0, Math.min(1, dot(q, ab) / L2)); return len(sub(q, mul(ab, t))) - ra - (rb - ra) * t; }, loc: p => { const q = sub(p, a); return [0, dot(q, ab) / L2, 0]; } }); };
@@ -97,7 +97,7 @@ export function render(spec, o, base0 = null) {
     let s = .2 + .62 * Math.max(0, dot(n, LIGHT)) + .1 * n[1] - ao * .2 + (dc?.s || 0);
     if (metal) s += .5 * Math.max(0, dot(n, HALF)) ** 18 * .8 - .06; if (mat === 'skin') s = .42 + s * .55; if (mat === 'blade') s = .74 + (dc?.s || 0) + .012 * (dc?.y || 0);
     if (mat === 'glow') s = .55 + .42 * n[2] + (dc?.s || 0); if (mat === 'jelly') s = .3 + s * .62 + .4 * Math.max(0, dot(n, HALF)) ** 30;
-    if (fine) { hits[y * W * SS + x] = { mat: full, s: s + grain(mat, m, (m.uv || m.loc)(p)), t, p, n: [n[0], dot(n, U)] }; continue; }
+    if (fine) { hits[y * W * SS + x] = { mat: full, s: m.own ? s : s + grain(mat, m, (m.uv || m.loc)(p)), t, p, n: [n[0], dot(n, U)] }; continue; }
     hits[y * W * SS + x] = o.bust ? { mat: full, s, t, p } : { mat: full, s, t };
   }
   if (o.bust) return { hits, M, proj, W, H, K, SS, RAMP };   // 얼굴 그림(faces.mjs)은 여기까지만 쓰고 칠하는 것은 따로 한다
