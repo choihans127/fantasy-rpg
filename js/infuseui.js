@@ -18,7 +18,7 @@ export const resetInfuse = () => { pick = drawn = ''; };
 // 그 단계의 속성을 입힌 모습
 function shot(id, n) {
   const c = el('canvas'), arm = lookOf({ ...G, inf: { on: id, lv: { [id]: n } } }), wing = wingOf(G); c.width = 264; c.height = 212; c.dataset.k = [lookKey(G), wing, arm];
-  wingShot(c, G, wing, arm, wing ? 2 : 3, false, 13); return c;
+  wingShot(c, G, wing, arm, wing ? 2 : 3, false, wing ? 5 : 13); return c;
 }
 export function infusePane(box) {
   const I = G.inf, ids = Object.keys(INFUSES); pick ||= I.on || ids[0];

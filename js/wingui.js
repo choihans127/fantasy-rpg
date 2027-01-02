@@ -39,7 +39,7 @@ export function wingWin(box, close) {
   if (!box.querySelector('.wgs')) { look = drawn = ''; tab = 'wear'; sel = null; }
   const l = wingsOf(), w = G.wing; if (!l.includes(sel)) sel = w.eq || l[0] || null;
   const key = wingKey() + tab + look + l.indexOf(sel) + might(); if (key === drawn) return; drawn = key;
-  const again = () => wingWin(box, close), top = el('div', 'wgs'), foot = el('div', 'gb'), fig = (k, t, dim) => { const f = el('figure'); f.append(shot(k, 132, 104, 1, dim), el('figcaption', '', t)); return f; }, go = (t) => () => { tab = t; look = ''; again(); };
+  const again = () => wingWin(box, close), top = el('div', 'wgs'), foot = el('div', 'gb'), fig = (k, t, dim) => { const f = el('figure'); f.append(shot(k, 132, 106, 1, dim), el('figcaption', '', t)); return f; }, go = (t) => () => { tab = t; look = ''; again(); };
   if (tab === 'wear') {
     const on = sel === w.eq, show = el('div', 'wgView one'), list = el('div', 'mkGrid wgGrid wgOwn');
     show.append(fig(sel ? wingArt(w.on, sel) : view(w.on || Object.keys(WINGS)[0]), !sel ? '날개를 달면' : on ? '지금 모습' : '이 날개를 달면', !sel));

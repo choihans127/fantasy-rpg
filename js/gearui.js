@@ -1,7 +1,7 @@
 // 장비 탭과 드롭 알림
 import { G, say, wear, breakItem, breakAll, bulkItems, scrap, kept, toggleLock, unlock, preview, might, better, bestPlace, stripAll, wearBack, offItems, wornCount, enhance, enhCost, canEnhance } from './game.js';
 import { overCrit, mightText, GRADES, MYTHIC, DIVINE, GEAR, PLACES, SLOT_NAME as SLOT, ENH, DUST, SETS, SET_AT, PARTS, partJobs, modText } from './data.js';
-import { portraitOf, lookKey, wingShot } from './sprites.js';
+import { portraitOf, lookKey, wingShot, wingTall } from './sprites.js';
 import { wingOf } from './wing.js';
 import { fitCards, fitsKey } from './fitui.js';
 import { power, lookOf, dustOf, mainText, traitText, optText, fxText, setNow, setTier } from './items.js';
@@ -81,12 +81,12 @@ const enhTag = (id) => G.enh[id] ? `<i class="en">+${G.enh[id]}</i>` : '';
 const body = document.createElement('button'), doll = document.createElement('canvas'); body.className = 'body'; body.append(doll, Object.assign(document.createElement('span'), { textContent: '의상' })); body.onclick = () => openWin({ fit: true }); let bodyOf = '';
 function drawBody() {
   const W = wingOf(G), key = lookKey(G) + W, arm = lookOf(G); if (bodyOf === key + arm) return body;
-  bodyOf = key + arm; if (W) { doll.width = 190; doll.height = 82; doll.dataset.look = doll.dataset.wait = '-'; wingShot(doll, G, W, arm); } else { doll.dataset.wing = ''; portraitOf(doll, G, 'full', arm); } return body;
+  bodyOf = key + arm; if (W) { doll.width = 190; doll.height = wingTall(W); doll.dataset.look = doll.dataset.wait = '-'; wingShot(doll, G, W, arm); } else { doll.dataset.wing = ''; portraitOf(doll, G, 'full', arm); } return body;
 }
 function tile({ id, name }) {
   const it = G.eq[id], b = document.createElement('button'); b.className = 'slot' + (it ? topCard(it.g) : ''); b.style.gridArea = id;
   if (it) b.style.setProperty('--g', GRADES[it.g].col);
-  b.innerHTML = `${it ? pic(it) : '<u></u>'}<div><span>${name}${enhTag(id)}${id === 'weapon' ? powTag() : ''}</span>${it ? gradeName(it) : '<b class="no">없음</b>'}</div>`;
+  b.innerHTML = `${it ? pic(it) : '<u></u>'}<div><span><i class="pn">${name}${id === 'weapon' ? powTag() : ''}</i>${enhTag(id)}</span>${it ? gradeName(it) : '<b class="no">없음</b>'}</div>`;
   b.onclick = () => { sel = id; openWin({ worn: true }); }; return b;
 }
 // 가방의 아이템 한 칸
