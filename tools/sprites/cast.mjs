@@ -9,6 +9,7 @@ import * as B from './beasts.mjs';
 import * as D from './beasts2.mjs';
 import * as N from './beasts3.mjs';
 import * as T from './rift.mjs';
+import * as K from './skyfoes.mjs';
 import { coat } from './hide.mjs';
 import * as U from './brute.mjs';
 import { dress } from './beastgear.mjs';
@@ -155,8 +156,9 @@ export const SPECS = {
     ['arena', { leaf: R('#4a8a5a'), leaf2: R('#6aa858'), stone: R('#8c8aa0'), stone2: R('#8a7468'), snow: RAMPS.white, icy: R('#7ad0f4'), ember: R('#ff7a30'), gold2: R('#ffd860'), gem: R('#8a7af0') }],
     ['hall', { leaf: R('#7a9a4a'), leaf2: R('#9ab452'), stone: R('#d8cca8'), bloom: R('#ffd86a'), bloom2: R('#ffb070'), ember: R('#ff8a3a'), gold2: R('#ffe080') }],
     ['sunken', { leaf: R('#2a8a78'), leaf2: R('#44a884'), stone: R('#8aa4b4'), bloom: R('#ff8a7a'), bloom2: R('#c08af0') }],
+    ['deeps', { stone: R('#b8bccc'), stone2: R('#5c6478'), snow: R('#e8e2d4'), bloom: R('#6ac8f0'), bloom2: R('#b078f0'), lit: R('#7ae8a0'), hot: R('#ffb040'), dark: R('#2a2c3a') }],   // 원정 던전이 함께 쓰는 문, 등불, 발판, 바위, 수정
     ['burrow', { leaf: R('#6a8a3e'), leaf2: R('#88a044'), stone: R('#8a7462'), bloom: R('#e0803a'), bloom2: R('#e8c060'), wood: R('#8a6444') }],
-  ].map(([kind, ramp]) => ['map-' + kind, { key: 'map:' + kind, w: 88, h: 108, ax: 44, ay: 94, fine: 2, grain: rough, model: scenery(kind), rows: [[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ i }))], ramp }])),
+  ].map(([kind, ramp]) => ['map-' + kind, { key: 'map:' + kind, w: 88, h: 108, ax: 44, ay: 94, fine: 2, grain: rough, model: scenery(kind), rows: [[0, 1, 2, 3, 4, 5, 6, 7, ...(kind === 'deeps' ? [8, 9] : [])].map(i => ({ i }))], ramp }])),
   // 물약
   'potion-hp': { key: 'item:hp', w: 30, h: 34, ax: 15, ay: 30, model: M.potion, rows: [[{}]], ramp: { jelly: R('#e0303c'), glass: R('#9ab4cc'), foam: R('#ff8a80') }, info: { full: [0, 0, 30, 34] } },
   'potion-mp': { key: 'item:mp', w: 30, h: 34, ax: 15, ay: 30, model: M.potion, rows: [[{}]], ramp: { jelly: R('#2f78e0'), glass: R('#9ab4cc'), foam: R('#8ad0ff') }, info: { full: [0, 0, 30, 34] } },
@@ -239,6 +241,13 @@ export const SPECS = {
   ...trio('plant', D.plant, B.gait, [84, 84, 42, 60], 36, { cap: TINT, petal: TINT, leaf: R('#4f9a48'), mark: R('#f0d060') }, { cap: R('#8a2a6a'), petal: R('#f06a9a'), leaf: R('#3f8a58'), mark: R('#ffe070') }, 1.15, 2.7),
   ...trio('eyeball', D.eyeball, B.gait, [72, 80, 36, 60], 34, { skin: TINT, glow: R('#f0b040') }, { skin: R('#4a3a6a'), glow: R('#ff5a7a') }, 1.1, 2.7),
   'egg': beast('mon:egg', D.egg(), { w: 56, h: 52, ax: 28, ay: 36, k: 1, top: 14 }, B.gait, { skin: TINT, glow: R('#e8ff9a') }),   // 원정 던전의 거미알
+  // 원정 던전 "해가 멈춘 하늘성"의 보스 (skyfoes.mjs)
+  'boss-skykeeper': mob('mon:skykeeper:boss', { build: 'giant', body: 'plate', mats: steelM('marble', 'gold'), neckMat: 'dark', loin: 'navy', loinTrim: 'gold', head: B.helm(2), weapon: K.sunMace, wk: 1.1, gear: on(U.pad('marble', 1.15, { gem: 'glow', spike: 'gold' }), K.sunWall, K.bareHeart), k: 2.1, top: 66 }, ['guard', 'slash', 0], { marble: R('#cfc6b8'), steel: R('#cfc6b8'), navy: R('#34489a'), cloth: R('#34489a'), dark: R('#39365a'), glow: R('#ffd86a'), weak: R('#ff6a8a'), ember: R('#ff9a3a') }, ['#a07a2a', '#ffd060', '#fff0b0', '#ffffff']),
+  'boss-stareater': beast('mon:stareater:boss', K.starEater(), { w: 300, h: 250, ax: 140, ay: 184, k: 2.6, top: 56 }, B.gait, { night: R('#39408c'), haze: R('#6a5ac0'), star: R('#ffe48a'), glow: R('#ffe070'), void: R('#241a4a'), gold: R('#e8c878') }),
+  'boss-halfpriest': mob('mon:halfpriest:boss', { build: 'heavy', body: 'robe', fix: { hs: .86, hd: [0, 15.6, 3.4], ar: .8 }, mats: { hand: 'dark', trim: 'gold' }, neckMat: 'cloth2', hemR: 11, head: K.dualMask, weapon: K.dualStaff, wk: 1.15, cape: 'cloth', capeTrim: 'gold', capeLen: 21, gear: U.pad('cloth2', 1.1, { trim: 'gold', spikes: 2, spike: 'gold', gem: 'glow' }), over: K.bothLights, k: 2.1, top: 68 }, ['staff', 'cast', 0], { cloth: R('#e8dcc4'), cloth2: R('#d88a3a'), navy: R('#39468e'), dusk: R('#6f8ad0'), silver: R('#b8c8ea'), gold: R('#f0b83c'), glow: R('#ffd050'), moon: R('#8ad0ff'), dark: R('#37304e') }),
+  'boss-gemwitch': mob('mon:gemwitch:boss', { build: 'lean', body: 'robe', fix: { hs: .92, hd: [0, 15.4, 3.6], sx: 7.6, chest: [6.2, 4.8, 4.8] }, mats: { hand: 'skin', trim: 'gold' }, neckMat: 'skin', hemR: 10.4, head: K.witchFace, weapon: K.shears, wk: 1.15, claws: 1, nail: 'rose', gear: K.gemBed, k: 2.1, top: 66 }, ['staff', 'cast', 0], { cloth: R('#3f5a6e'), cloth2: R('#5a9a98'), skin: R('#a8b0d8'), hair: R('#5fc8c0'), gem: R('#7ae4e0'), rose: R('#f08ac0'), glow: R('#ffb0e0'), gold: R('#d8c088'), dark: R('#33324e') }),
+  'boss-bellringer': mob('mon:bellringer:boss', { build: 'giant', coat: { skin: 'warty' }, mats: { fore: 'leather', shin: 'leather' }, loin: 'cloth', loinTrim: 'gold', fix: { hs: .8, hd: [0, 16.4, 3] }, head: K.bellHead, weapon: K.bellRam, wk: 1.15, gear: on(U.pad('bronze', 1, { side: -1, spikes: 2, spike: 'gold' }), K.smallBells, U.spurs('gold', .8)), k: 2.2, top: 76 }, ['sword', 'slash', 1], { skin: R('#8a90a8'), bronze: R('#b0763a'), rust: R('#5f9a86'), cloth: R('#7a3a5a'), glow: R('#9af0ff'), dark: R('#33304a') }, ['#3a7a9a', '#8ae0f0', '#d8fbff', '#ffffff']),
+  'boss-sunqueen': mob('mon:sunqueen:boss', { build: 'heavy', body: 'robe', fix: { hs: .88, hd: [0, 18, 2.6], hunch: .04, ar: .76, hip: 1.12 }, mats: { hand: 'porcelain', trim: 'gold' }, neckMat: 'porcelain', hemR: 12.5, head: K.queenHead, weapon: K.rayStaff, wk: 1.15, cape: 'navy', capeTrim: 'ember', capeLen: 25, gear: on(K.eclipse(17), K.hovering, U.pad('gold', 1.05, { trim: 'ember', spikes: 3, spike: 'gold', gem: 'glow' }), K.innerSun), k: 2.5, top: 86 }, ['staff', 'cast', 0], { cloth: R('#3a2f6e'), cloth2: R('#c04a3a'), navy: R('#2b2a5e'), veil: R('#4a3f8a'), porcelain: R('#f0e4dc'), gold: R('#f4b838'), glow: R('#ffd44a'), ember: R('#f8742a'), void: R('#1c1430'), dark: R('#2c2444') }),
   // 시공의 틈 (rift.mjs)
   ...trio('shard', T.shard, B.gait, [72, 78, 36, 60], 32, { ice: TINT, glow: R('#ff8ad8') }, { ice: R('#5a4ac8'), glow: R('#7af0ff'), gold: R('#d8c8ff') }, 1.4, 2.7),
   // 페어리: fairy-속성-등급(0 Normal ~ 5 Mythic)

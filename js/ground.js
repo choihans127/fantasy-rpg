@@ -41,7 +41,7 @@ export function groundPixels(w, N, TW, TH, r) {
   const img = new ImageData(W, H), px = new Uint32Array(img.data.buffer), type = new Uint8Array(W * H).fill(OUT);
   const big = blotch(r, 64), mid = blotch(r, 16), fine = blotch(r, 4), at = (n, x, y) => n[(y & M) * S + (x & M)];
   const hw = TW * Q / 2, hh = TH * Q / 2, X0 = W / 2, T = w.tiles, arena = R.disc || R.path, half = N / 2;
-  const rooms = R.path ? R.path.rooms.map(o => ({ x: o.x, y: o.y, r: o.r + 0.3, rim: o.rim })) : R.disc ? [{ x: half, y: half, r: R.disc + 0.3, rim: 1 }] : [];
+  const rooms = R.path ? R.path.rooms.map(o => ({ x: o.x, y: o.y, r: o.r + 0.3, rim: o.rim, mark: o.mark })) : R.disc ? [{ x: half, y: half, r: R.disc + 0.3, rim: 1 }] : [];
   const tile = (x, y) => T[Math.max(0, Math.min(N - 1, y | 0)) * N + Math.max(0, Math.min(N - 1, x | 0))];
 
   // 1) 칸마다 땅 종류: 경계를 얼룩으로 흔들어 자연스럽게 만든다. 돌판 자리는 모서리가 닳은 조각으로 남긴다
@@ -113,13 +113,13 @@ export function groundPixels(w, N, TW, TH, r) {
   // 투기장: 가운데에서 둥글게 깐 판석, 테두리의 띠, 한가운데의 문양
   const EM = { star: (q, a) => { const k = ((a / TAU * 8 % 1) + 1) % 1, n = ((Math.round(a / TAU * 8) % 2) + 2) % 2, t = Math.min(k, 1 - k) * PI / 4, A = n ? 0.68 : 0.95, B = 0.4, W8 = PI / 8; return q < A * B * Math.sin(W8) / (A * Math.sin(t) + B * Math.sin(W8 - t)) && !(q > 0.17 && q < 0.22); }, snow: (q, a) => { const b = Math.abs((a / TAU * 6 % 1 + 1) % 1 - 0.5) / 6 * TAU, x = q * Math.cos(b), y = q * Math.sin(b); return q < 0.96 && (y < 0.055 || Math.abs(x - 0.52 - y) < 0.045 && y < 0.24 || Math.abs(x - 0.74 - y) < 0.04 && y < 0.16); }, flame: (q, a) => { const k = ((a + q * 2.6) / TAU * 5 % 1 + 1) % 1; return q < 0.95 && q > 0.16 && k < 0.5 * (1 - q * 0.7) + 0.06; },
     sword: (q, a) => { const x = Math.abs(q * Math.sin(a + PI / 4)), y = q * Math.cos(a + PI / 4); return y > -0.5 && y < 0.95 && x < Math.min(0.11, (0.95 - y) * 0.4) || Math.abs(y + 0.5) < 0.06 && x < 0.34 || y < -0.5 && y > -0.86 && x < 0.05 || Math.hypot(x, y + 0.88) < 0.09; }, tree: (q, a) => { const k = Math.abs(Math.sin(a * 2.5 + Math.sin(q * 7 + a) * 0.45)); return q < 0.95 && k < 0.34 * (1.06 - q) + 0.05 || q < 0.2; }, eye: (q, a) => { const x = Math.abs(q * Math.cos(a + PI / 4)), y = Math.abs(q * Math.sin(a + PI / 4)), l = 0.5 * (1 - x * x); return q < 0.2 || q > 0.3 && Math.abs(y - l) < 0.05 && x < 1 || q > 0.84 && q < 0.95 && Math.abs(Math.sin(a * 8)) > 0.5; }, wave: (q, a) => { const k = ((a + q * 5) / TAU * 3 % 1 + 1) % 1; return q < 0.95 && k < 0.36; }, seal: (q, a) => { const k = (b) => { const t = ((b % (PI / 2)) + PI / 2) % (PI / 2) - PI / 4; return q * Math.cos(t); }; return Math.abs(k(a) - 0.62) < 0.035 || Math.abs(k(a + PI / 4) - 0.62) < 0.035 || Math.abs(q - 0.4) < 0.03 || q < 0.3 && Math.abs(Math.sin(a * 2)) * q < 0.05 || q < 0.1; } };
-  const emb = EM[R.mark] || EM.star, TR = soft(tones(R.trim || R.dirt)), DK = soft(tones(R.g1));
+  const TR = soft(tones(R.trim || R.dirt)), DK = soft(tones(R.g1));
   const ring = (x, y, u, v) => {
     let o = null, d = 0; for (const p of rooms) { d = Math.hypot(u - p.x, v - p.y); if (d < p.r) { o = p; break; } } const f = at(fine, x, y * 2), n = noise(x, y); if (!o) return slab(K, u, v, x, y, 1, { seam: DK });
     const a = Math.atan2(v - o.y, u - o.x), E = Math.min(4.2, o.r * 0.42), out = o.r - d, band = (T, k, w) => k < 0.05 ? T[0] : k < 0.1 ? T[6] : k > w - 0.06 ? T[1] : null;
     if (out < 0.75) { const s = (a + PI) / TAU * Math.round(o.r * 4.4), k = s - Math.floor(s), q = k < 0.06 || out > 0.7 ? K[0] : out < 0.1 ? K[1] : k < 0.14 || out > 0.6 ? K[6] : K[3 + (hash(s | 0, 5) > 0.6 ? 1 : 0) - (f < 0.3 ? 1 : 0)]; return q; }
     if (out < 1.05) { const t = band(TR, 1.05 - out, 0.3); return t || TR[(Math.floor((a + PI) / TAU * o.r * 12) & 1) ? 3 : 2]; }
-    if (o.rim && d < E + 0.34) {
+    if (o.rim && d < E + 0.34) { const emb = EM[o.mark || R.mark] || EM.star;
       if (d > E) { const t = band(TR, d - E, 0.34); return t || TR[3]; } const q = d / E; if (q > 0.97) return DK[0];
       const on = emb(q, a), edge = on !== emb((d + 0.045) / E, a) || on !== emb(q, a + 0.045 / Math.max(0.3, d)); if (edge) return on ? DK[0] : TR[5]; if (on) return TR[f > 0.66 ? 4 : n < 0.42 ? 2 : 3]; const s = slab(DK, u, v, x, y, 2); return lerp(s, K[2], 0.34);
     }
