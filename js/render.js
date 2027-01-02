@@ -7,7 +7,7 @@ import { riftSeen } from './rift.js';
 import { iso, TW, TH } from './world.js';
 import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
 import { Q, CLIFF } from './ground.js';
-import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, drawShard, drawProp, marks, ailments, sides, MATE } from './fx.js';
+import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, drawShard, drawProp, marks, ailments, sides, MATE } from './fx.js';
 import { dots } from './dots.js';
 import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, POWERS, WINGS } from './data.js';
 import { lookOf } from './items.js';
@@ -162,7 +162,6 @@ export function render() {
     if (G.party) { ctx.strokeStyle = C === G ? '#ffd36a' : '#ffffff55'; ctx.lineWidth = 1; ellipse(x, y, 9, 4.5); ctx.stroke(); }   // 지금 조작하는 캐릭터는 금빛 고리
     const top = Math.max(0, ...Object.values(C.eq).map(e => e ? e.g : 0)), div = top >= DIVINE, myth = top === MYTHIC;
     if (div) { divGround(x, y, G.time); divOrbs(x, y, G.time, false); } else if (myth) { mythGround(x, y, G.time); mythOrbs(x, y, G.time, false); }
-    if (h.buffs.length || Object.values(C.scr || {}).some(t => t > 0)) auraBuff(ctx, x, y, G.time, '#ffd060');
     if (h.shield > 0 || h.soak > 0 && h.mp >= 1) auraShield(ctx, x, y, G.time, '#8ab8ff', 'dn');
     if (h.ward > 0) auraShield(ctx, x, y, -G.time, POWERS.ward.col, 'dn');
     if (h.rockT > 0) auraRock(ctx, x, y, G.time, h.rockT, 'dn');
