@@ -56,7 +56,7 @@ function make(name, g, f, D) {
   x.font = FONT(D); x.lineJoin = 'round'; const fill = x.createLinearGradient(0, (o.ty - 6) * D, 0, (o.ty + 6) * D); o.grad.forEach((c, i) => fill.addColorStop(i / 2, c));
   const each = (fn) => { let X = (p.w - tw) / 2; for (const ch of name) { const w = probe.measureText(ch).width; fn(ch, X * D, (o.ty + 5) * D); X += w; } };
   x.strokeStyle = INK; x.lineWidth = 4 * D; each((c, a, b) => x.strokeText(c, a, b)); x.fillStyle = fill; each((c, a, b) => x.fillText(c, a, b));
-  return { cv, p, by: o.by * D };
+  return { cv, p, tw, ty: o.ty, by: o.by * D };
 }
 // 글꼴을 받은 다음에 그려야 그림에 다른 글꼴이 남지 않는다. 못 받으면 기본 글꼴로 그린다
 export const plateFont = (text) => document.fonts.load(FONT(1), text).catch(() => {});
@@ -68,7 +68,7 @@ export function drawPlate(tx, name, g, x, y, D, t) {   // (x, y): 아래 가운�
 }
 const imgs = {};
 export function plateImg(name, g) {   // 메뉴에 놓을 그림: [주소, 너비, 높이]. 빈 둘레는 잘라 낸다
-  if (imgs[name]) return imgs[name]; const D = Math.min(3, Math.ceil(window.devicePixelRatio || 1)), { cv, p } = make(name, g, 0, D); let l = p.w, r = 0, t = p.h, b = 0;
+  if (imgs[name]) return imgs[name]; const D = Math.min(3, Math.ceil(window.devicePixelRatio || 1)), { cv, p, tw, ty } = make(name, g, 0, D); let l = (p.w - tw) / 2 - 2, r = (p.w + tw) / 2 + 2, t = ty - 9, b = ty + 10;   // 글자의 자리부터: 장식이 없는 Normal도 있다
   p.d.forEach((c, i) => { if (c) { const X = i % p.w, Y = i / p.w | 0; l = Math.min(l, X); r = Math.max(r, X + 1); t = Math.min(t, Y); b = Math.max(b, Y + 1); } });
   const o = mk((r - l) * D, (b - t) * D); o.getContext('2d').drawImage(cv, -l * D, -t * D); return imgs[name] = [o.toDataURL(), r - l, b - t];
 }
