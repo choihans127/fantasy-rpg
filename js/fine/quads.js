@@ -7,8 +7,8 @@ import { reel, warm, films } from './reel.js';
 import * as COL from './quadcol.js';
 import stonekit from './stonekit.js';
 
-const NAMES = { '네 왕의 강림': 'crown', 운석: 'meteor', '뿌리 깊은 분노': 'roots', '숲의 눈': 'eye', '사슴왕의 숲': 'stag', '산거북의 걸음': 'tortoise' };
-const RUNED = ['산거북의 걸음'];   // 각인석의 스킬
+const NAMES = { '네 왕의 강림': 'crown', '정령 합창': 'chorus', '반딧불 폭풍': 'fireflies', '세계수의 씨앗': 'seed', '덩굴 손': 'hand', '버섯 고리': 'mushroom', '씨앗 소나기': 'shower', '어둠의 정령': 'shade', '빛의 정령': 'lightdeer', 운석: 'meteor', '뿌리 깊은 분노': 'roots', '숲의 눈': 'eye', '사슴왕의 숲': 'stag', '산거북의 걸음': 'tortoise' };
+const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령'];   // 각인석의 스킬
 
 export default (B, K, P) => {
   const { solid, puff, shards, flash } = P, { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, cl, seg } = K, { PI } = Math;
@@ -25,7 +25,7 @@ export default (B, K, P) => {
         const { dx = 0, dy = 0, sx = 1, sy = 1, sway } = mv(i, t, a) || {}, [W, H, PX, PY] = dim;
         stand(S, [W, H, PX + round(dx), PY + round(dy)], s, sx, sy, sway, i, (c, X, Y) => { let g = 1; if (on && !(g = on(X, Y))) return 0; if (out && out(X, Y)) return 0; if (off && WAY.fall(X, Y) < off * 1.02) return 0; if (g === 2) return (X + Y) & 1 ? W1 : hot; return c <= hot && glow ? max(1, min(hot, round(c + glow(X, Y, t, i)))) : c; }); } };
     const body = scene('b', { at, by, how, move, glow: shine }), G = { at, by, how: how.map(h => h === 'rise' || h === 'ring' ? 'flat' : h), move: () => null, glow: null, ...land }, ground = scene('g', G), T = { S: null, C, N, E, W1, hot: 0 };
-    const draw = (e, t) => { if (!ART[art]) { load(art); return; } box(e, view, C, S => { body(S, t, view); more?.(S, t, { ...T, hot: ART[art].hot, box: view, s: e.s, A: ART[art] }); }); };
+    const draw = (e, t) => { if (!ART[art]) { load(art); return; } box(e, view, C, S => { body(S, t, view); more?.(S, t, { ...T, hot: ART[art].hot, box: view, A: ART[art] }); }); };
     const steady = (t) => t < end[0] && G.at.every((a, i) => t < a || t >= a + G.by[i]) ? G.at.filter(a => t >= a).length : 0;   // 바닥이 바뀌지 않는 동안은 한 장을 함께 쓴다
     const floorOf = (e, t) => { if (!ART[art]) { load(art); return; } const k = G.glow ? 0 : steady(t); if (k) put(e, still(name + k, f => box(f, LAND, C, S => ground(S, t, LAND))), C); else box({ x: e.x, y: e.y, m: e.m, tick: e.tick }, LAND, C, S => ground(S, t, LAND), 'low'); };
     const one = (d) => ({ c: C, turn, dive, from: () => from, to: () => last, draw: d });
@@ -83,6 +83,47 @@ export default (B, K, P) => {
       beam: (C, { E, W1 }) => ({ c: C, o: 0.5, from: () => 0.06, to: () => 1.66, draw: (e, t) => box(e, BODY, C, S => S.raw((D) => { const [W, H, PX, PY] = BODY, o = ease(seg(t, 0.06, 0.2)) * (1 - ease(seg(t, 1.35, 1.66))), w = 34 * o; if (w < 1) return; for (let Y = 8; Y < PY - 4; Y++) { const f = 1 + 0.1 * sin(Y * 0.09 + t * 22); for (let X = floor(PX - w * 1.3); X <= PX + w * 1.3; X++) { const q = abs(X - PX) / (w * f), n = rnd(X * 3.1 + floor(Y / 9 + t * 40 + rnd(X) * 20) * 17); if (q < 1 && Y > 8 + 46 * rnd(floor(X / 2) * 7.7)) D[Y * W + X] = q < 0.2 ? W1 : q < 0.5 ? E(3) : q < 0.72 || n > 0.25 ? E(2) : 0; } } }), 'beam') }),
       front: () => ({ c: COL.ROYALS, from: () => 0, to: () => 2.2, draw: (e, t) => { if (!ART.royals) { load('royals'); return; } box(e, BODY, COL.ROYALS, S => KING.forEach(([x, y, t0], n) => { const i = WHO[n], a = seg(t, t0, t0 + 0.14), off = seg(t, 1.5 + n * 0.06, 2 + n * 0.06); if (a <= 0 || off >= 1) return;
         stand(S, [BODY[0], BODY[1], BODY[2] + x, BODY[3] + y], ART.royals['k' + i], 1, 0.3 + 0.7 * ease(a) + 0.05 * sin(PI * seg(t, t0 + 0.1, t0 + 0.26)), i === 3 ? null : (h, X) => h < 24 ? 0 : 1.5 * sin(h * 0.07 - t * 9 + i), n, (c, X, Y) => WAY.fall(X, Y) < off * 1.02 || a < 1 && WAY.rise(X, Y) > a * 1.05 ? 0 : c); }), 'kings'); } }) } });
+
+  /* ----- 중간 크기의 스킬 ----- */
+  // 따로 떼어 둔 조각(반딧불, 씨앗, 새싹)을 (x, y)에 찍는다. m이 -1이면 좌우를 뒤집고, lo~hi의 줄만 그린다
+  const piece = (D, [W, H, PX, PY], s, x, y, m = 1, f) => { for (let v = 0; v < s.h; v++) for (let u = 0; u < s.w; u++) { const c = s.d[v * s.w + u]; if (!c || f && !f(u, v)) continue; const X = round(PX + x) + m * (s.x + u), Y = round(PY + y) + s.y + v; if (X >= 0 && X < W && Y >= 0 && Y < H) D[Y * W + X] = c; } };
+  const PETAL = ['#3c7a34', '#7cc04a', '#f08ab0', '#ffd0dc'], GAP = 0.3;
+  // 정령 합창: 불이 타오르고, 물이 감기고, 바람과 땅이 더해져 꼭대기에서 터진다
+  show('chorus', { at: [-0.3, 0.28, 0.62, 1.32], by: [0.16, 0.14, 0.14, 0.12], how: ['rise', 'rise', 'rise', 'mix'], heart: 60, end: [1.95, 2.5], extra: ['#ff8a3a', '#5ab4ff', '#9af0c0', '#c89a5a'],
+    move: (i, t) => ({ sy: i === 3 ? pop(t, 1.34, 0.24, 0.05) : 1 + 0.02 * sin(t * 11), sway: (h) => h < 16 ? 0 : min(1, (h - 16) / 40) * 3.2 * sin(h * 0.06 - t * 13) }),
+    more: (S, t, { E, W1 }) => { for (let n = 0; n < 6; n++) spray(S, t, n * 0.35, 12, 120, 170, [E(n % 4), E(n % 4), W1], { q: n * 17, size: 1.8 }); motes(S, t, 0, 2.1, 44, 92, 90, [E(0), E(1), E(2), E(3)], 3, 1.4); puff(S, t, 0.66, 18, 50, 104, 10, 5, [E(3)], 7, 0.5); spray(S, t, 1.36, 44, 130, 150, [E(0), E(1), E(2), E(3), W1], { q: 5, z0: 110, size: 1.9 }); } });
+  // 반딧불 폭풍: 풀밭의 반딧불이 모여 소용돌이가 되었다가 흩어진다
+  show('fireflies', { at: [-0.3, 0.06, 0.4, 1.5], by: [0.2, 0.2, 0.2, 0.3], how: ['mix', 'rise', 'rise', 'mix'], heart: 70, end: [1.9, 2.5], extra: ['#2c4a1c', '#7aa83a', '#d8ff6a', '#fffcc0'],
+    move: (i, t) => ({ sway: i === 2 || i === 1 ? (h) => h < 20 ? 0 : 3.4 * sin(h * 0.055 - t * 12) : (h) => 2 * sin(h * 0.05 - t * 5) }), shine: (X, Y, t, i) => i === 1 || i === 2 ? 7 * sin(X * 0.06 - Y * 0.03 - t * 20) : 4 * sin(t * 12 + X * 0.3 + Y * 0.2),
+    more: (S, t, { E, W1, box, A }) => { motes(S, t, -0.2, 2, 50, 110, 80, [E(2), W1, E(3)], 3, 1.2); S.raw(D => { const o = seg(t, -0.25, 0.1) * (1 - seg(t, 1.9, 2.4)), g = seg(t, 1.4, 2.2); for (let i = 0; i < 20 * o; i++) { const a = i * 2.4 + t * (3.4 + 1.6 * rnd(i)), r = (56 + 62 * rnd(i * 3)) * (1 + g * 0.3), z = 16 + 130 * rnd(i * 5) + 8 * sin(t * 6 + i); piece(D, box, A.fly, cos(a) * r, sin(a) * r * 0.42 - z, cos(a + 1.57) > 0 ? 1 : -1, sin(t * 60 + i * 2) > 0.2 ? null : (u, v) => v > 6); } }); } });
+  // 세계수의 씨앗: 날아온 씨앗이 내려앉아 깨지고, 꽃과 덩굴이 피어올랐다가 꽃잎과 껍데기만 남는다
+  show('seed', { at: [0, 0.08, 0.3, 1.3], by: [0.02, 0.04, 0.2, 0.24], how: ['mix', 'ring', 'rise', 'mix'], heart: 50, end: [1.75, 2.3], extra: PETAL,
+    move: (i, t) => i === 1 ? { dx: quake(t, 0.08, 0.2, 2), sx: pop(t, 0.08, 0.2, 0.06), sy: pop(t, 0.08, 0.2, 0.06) } : i === 2 ? { sy: 0.7 + 0.3 * ease(seg(t, 0.3, 0.55)), sway: (h) => h < 50 ? 0 : (h - 50) * 0.03 * sin(t * 4) } : {},
+    shine: (X, Y, t) => 3 * sin(hypot(X, Y + 50) * 0.1 - t * 14),
+    more: (S, t, { E, W1, hot, box }) => { spray(S, t, 0.08, 40, 150, 190, [hot, hot - 4, E(1), W1], { z0: 20, size: 1.8 }); shards(S, t, 0.08, 18, 120, 170, 2.6, [hot - 14, hot - 10], 3, 20); puff(S, t, 0, 20, 30, 100, 10, 5.5, [E(1), E(0)], 7, 0.5); motes(S, t, 0.2, 1.8, 26, 70, 80, [hot, W1, E(1)], 3);
+      flit(S, box, t, 46, i => 1.1 + 0.9 * rnd(i), 0.9, (i, T) => { const a = rnd(i * 11) * TAU, q = 90 * Math.sqrt(rnd(i * 13)); return [cos(a + T) * (q + 20 * T), -110 + 70 * T + sin(a) * 40]; }, [[E(3), E(2)], [E(2), E(3)], [E(1), E(0)]], 2.6); } });
+  // 덩굴 손: 손가락 끝이 땅을 뚫고 나와 활짝 폈다가 움켜쥔다
+  show('hand', { at: [-0.3, -0.16, 0, 1.05], by: [0.08, 0.1, 0.05, 0.24], how: ['rise', 'rise', 'mix', 'mix'], heart: 90, end: [1.45, 2], extra: ['#4a6a2c', '#8a7a5a', '#c0ac84', '#c8ff9a'],
+    move: (i, t) => i === 1 ? { sy: 0.45 + 0.55 * ease(seg(t, -0.16, -0.02)) } : i === 2 ? { dx: quake(t, 0, 0.3, 3), sx: 1 - 0.05 * sin(PI * seg(t, 0, 0.16)), sy: 1 - 0.07 * sin(PI * seg(t, 0, 0.16)) } : {}, shine: (X, Y, t) => 3 * sin(Y * 0.1 + t * 14 + X * 0.04),
+    more: (S, t, { E, W1, hot, box }) => { shards(S, t, -0.26, 20, 110, 170, 2.6, [E(1), E(2)], 3); puff(S, t, -0.26, 20, 30, 92, 10, 5.5, [E(2), E(1)], 7, 0.5); flash(S, t / 0.2, 0, 30, 72, 50, [hot - 8, hot - 6, hot - 4, hot - 2, hot, W1], 16); spray(S, t, 0, 36, 140, 150, [hot, hot - 3, E(3)], { z0: 80 }); puff(S, t, 0, 20, 50, 108, 8, 5, [E(2), E(1)], 9, 0.5); flit(S, box, t, 40, i => 0.05 + 1.5 * rnd(i), 0.8, (i, T) => [(rnd(i * 5) - 0.5) * 150 + 12 * sin(T * 5 + i), -150 * rnd(i * 3) - 20 + 60 * T], [[E(0), E(3)], [E(1), E(0)]], 2.2); } });
+  // 버섯 고리: 작은 버섯이 둥글게 돋고, 부풀어 올라 포자를 터뜨리고 시든다
+  show('mushroom', { at: [-0.3, -0.16, 0, 1.1], by: [0.1, 0.1, 0.06, 0.28], how: ['ring', 'rise', 'mix', 'mix'], heart: 40, end: [1.5, 2.05], extra: ['#b08a3a', '#f0d078', '#7a4ab0', '#c89af0'],
+    move: (i, t) => i === 1 ? { sy: 0.4 + 0.66 * ease(seg(t, -0.16, -0.03)) } : i === 2 ? { dx: quake(t, 0, 0.2, 2), sy: pop(t, 0, 0.3, 0.06), sway: (h) => h < 90 ? 0 : 1.6 * sin(h * 0.08 - t * 7) } : {},
+    more: (S, t, { E, W1 }) => { const c = [E(1), E(3), E(0), E(2)]; puff(S, t, -0.16, 14, 40, 96, 8, 4.5, [E(1), E(0)], 7, 0.4); spray(S, t, 0, 54, 150, 150, [E(1), E(3), W1], { z0: 90, size: 1.9 }); for (let i = 0; i < 40; i++) { const T = t - 0.02 - 0.5 * rnd(i), L = 0.9 + 0.5 * rnd(i * 3); if (T < 0 || T > L) continue; const a = i * 2.4, r = 30 + 100 * (T / L) ** 0.6 * (0.5 + 0.6 * rnd(i * 5)); S.ball(cos(a) * r, sin(a) * r, 46 + 60 * rnd(i * 7) + 18 * T, 5.2 * (1 - T / L) * (0.5 + 0.7 * rnd(i * 9)), c[i % 2], c[2 + i % 2], 0, 1); } motes(S, t, 0, 1.9, 40, 100, 70, [E(1), E(3)], 3); } });
+  // 씨앗 소나기: 빛나는 씨앗이 쏟아지고, 떨어진 자리에 싹이 트고 꽃이 핀다. 타격이 다섯이든 일곱이든 그 사이에 맞는다
+  const drops = Array.from({ length: 42 }, (_, i) => { const n = floor(i / 6), a = i * 2.4, r = 100 * Math.sqrt(((i * 5) % 42 + 0.5) / 42); return [cos(a) * r, sin(a) * r * 0.46, n * GAP + (i % 6) * 0.045 - 0.02]; });
+  show('shower', { parts: ritual('LEAF', 54, 2.1), at: [-0.3, 7, 0.95, 1.95], by: [0.2, 1, 0.5, 0.3], how: ['mix', 'mix', 'rise', 'mix'], heart: 20, end: [2.2, 2.7], extra: PETAL, land: { how: ['flat', 'flat', 'mix', 'mix'] },
+    move: (i, t) => i === 2 ? { sy: 0.8 + 0.2 * ease(seg(t, 0.95, 1.4)), sway: (h) => h < 30 ? 0 : 1.4 * sin(t * 4 + h * 0.04) } : {}, shine: (X, Y, t) => 3 * sin(t * 9 + X * 0.05),
+    more: (S, t, { E, W1, hot, box, A }) => { S.raw(D => { for (const [x, y, t0] of drops) { const T = t - t0; if (T > 0.04 && t < 1.5) piece(D, box, A.sprout, x, y, 1, (u, v) => v > A.sprout.h * (1 - T * 5) && hash(u + round(x), v) > seg(t, 1, 1.45)); } for (const [x, y, t0] of drops) { const T = t - t0; if (T > -0.26 && T < 0.02) piece(D, box, A.drop, x - T * 200, y + T * 520); } });
+      for (let i = 0; i < drops.length; i += 1) { const [x, y, t0] = drops[i], T = t - t0; if (T < 0 || T > 0.35) continue; for (let j = 0; j < 7; j++) { const a = j / 7 * TAU + i, r = 40 * T * (1 + rnd(j + i)) + 4; S.ball(x + cos(a) * r, y / 0.5 + sin(a) * r, 46 * T - 150 * T * T + 3, 1.7 * (1 - T / 0.35), j % 2 ? hot : W1); } }
+      flit(S, box, t, 60, i => 1.5 + 0.8 * rnd(i), 0.8, (i, T) => { const a = rnd(i * 11) * TAU, q = 106 * Math.sqrt(rnd(i * 13)); return [cos(a + T) * (q + 30 * T), -34 + sin(a) * q * 0.45 - 40 * T]; }, [[E(3), E(2)], [E(1), E(0)], [W1, E(3)]], 2.4); } });
+  // 어둠의 정령: 어둠 속에서 눈이 뜨이고, 검은 고양이가 뛰쳐나와 할퀸 뒤 연기로 흩어진다
+  show('shade', { parts: ritual('VIO', 52, 1.15), at: [-0.3, -0.12, 0.02, 0.85], by: [0.1, 0.1, 0.05, 0.24], how: ['rise', 'mix', 'mix', 'mix'], heart: 50, end: [1.05, 1.5], turn: 1, extra: ['#1a1230', '#3c2a68', '#7a50c0', '#d8b8ff'],
+    move: (i, t) => i === 1 ? { dx: -24 * (1 - ease(seg(t, -0.14, 0.02))), dy: -10 * sin(PI * seg(t, -0.12, 0.04)) } : i === 2 ? { dx: 10 * ease(seg(t, 0, 0.12)) + quake(t, 0.02, 0.2, 2) } : { sway: (h) => 2.5 * sin(h * 0.06 - t * 8) }, shine: (X, Y, t) => 3 * sin(Y * 0.1 + X * 0.05 + t * 16),
+    more: (S, t, { E, W1, hot }) => { puff(S, t, -0.28, 20, 20, 70, 14, 6, [E(1), E(0)], 7, 0.6); spray(S, t, 0.02, 34, 160, 130, [hot, hot - 3, E(3), W1], { z0: 50, size: 1.8 }); puff(S, t, 0.8, 20, 10, 60, 50, 6.5, [E(1), E(0)], 3, 0.7); motes(S, t, 0, 1.2, 20, 50, 70, [E(2), E(3)], 3); } });
+  // 빛의 정령: 마법진에서 빛이 올라 흰 사슴이 걸어 나오고, 뿔 사이에 해가 걸린다
+  show('lightdeer', { parts: ritual('GOLD', 40, 1.45), at: [0, 0.14, 0.42, 1.15], by: [0.1, 0.18, 0.2, 0.24], how: ['rise', 'rise', 'mix', 'mix'], heart: 70, end: [1.35, 1.75], turn: 1, extra: ['#a87a2c', '#e8c060', '#ffe89a', '#fff8d8'], move: () => ({}), shine: (X, Y, t) => 2.5 * sin(t * 8 + Y * 0.06),
+    more: (S, t, { E, W1 }) => { motes(S, t, 0, 1.4, 36, 56, 100, [E(2), W1, E(3)], 3, 1.3); spray(S, t, 0.44, 24, 110, 110, [E(2), W1], { z0: 120 }); } });
 
   // 스킬의 look에 입힌다. 준비 동작(ready)과 시간(cast)은 직업 파일의 것을 그대로 쓰고, 떨어지는 동안(mark)과 맞은 뒤의 바닥(dn), 선 것(mid)을 바꾼다. 각인석은 둘레의 꾸밈(rite)을 그대로 입는다
   const wear = (look) => { const roll = films('quads', B, made); for (const name in NAMES) { const id = NAMES[name], own = made[id].parts, L = look[name], all = reel('quads/' + id, B, own, 1), low = reel(`quads/${id}land`, B, made[id + 'land'].parts, 1), order = ['a', 'front'].reduce((l, k) => own[k] ? l.filter(o => o !== k).concat(k) : l, Object.keys(own)), runed = RUNED.includes(name), ring = L.dn;

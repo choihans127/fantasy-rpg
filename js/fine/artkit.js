@@ -2,7 +2,7 @@
 export const ART = {};
 const wait = {};
 const FILE = { castle: () => import('./art/castle.js'), march: () => import('./art/march.js'), organ: () => import('./art/organ.js'), world: () => import('./art/world.js'), seasons: () => import('./art/seasons.js'), fire: () => import('./art/fire.js'), water: () => import('./art/water.js'), wind: () => import('./art/wind.js'), earth: () => import('./art/earth.js'),
-  ...Object.fromEntries(['meteor', 'roots', 'eye', 'stag', 'tortoise', 'crown', 'royals'].map(n => [n, () => import(`./art/${n}.js`)])) };   // 네 장면의 그림(fromquad.py)
+  ...Object.fromEntries(['meteor', 'roots', 'eye', 'stag', 'tortoise', 'crown', 'royals', 'chorus', 'fireflies', 'seed', 'hand', 'mushroom', 'shower', 'shade', 'lightdeer'].map(n => [n, () => import(`./art/${n}.js`)])) };   // 네 장면의 그림(fromquad.py)
 export const load = (name) => wait[name] ||= FILE[name]().then(async ({ default: a }) => {
   const d = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(a.data), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()), out = { ...a.more }; let o = 0;
   for (const k in a.sheets) { const [x, y, w, h] = a.sheets[k]; out[k] = { x, y, w, h, d: d.subarray(o, o += w * h) }; } return ART[name] = out;

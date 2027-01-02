@@ -4,7 +4,7 @@ const ctx = () => { let c = '#000000'; return { set fillStyle(v) { if (typeof v 
 globalThis.document = { createElement: () => ({ getContext: ctx }) };
 const faults = []; console.error = (at, e) => faults.push(`${at}: ${e.message}`);   // js/guard.js가 잡은 오류
 const fx = await import('../js/fx.js'), { dots } = await import('../js/dots.js'), { default: fine } = await import('../js/fx-fine.js');
-await import('../js/fine/artkit.js').then(m => Promise.all(['castle', 'fire', 'water', 'wind', 'earth', 'march', 'organ', 'world', 'seasons', 'meteor', 'roots', 'eye', 'stag', 'tortoise', 'crown', 'royals'].map(m.load))).then(l => l.every(Boolean) || faults.push('그림 자료(js/fine/art)를 읽지 못함'));   // 그림으로 만든 효과는 자료를 받은 뒤에만 그린다
+await import('../js/fine/artkit.js').then(m => Promise.all(['castle', 'fire', 'water', 'wind', 'earth', 'march', 'organ', 'world', 'seasons', 'meteor', 'roots', 'eye', 'stag', 'tortoise', 'crown', 'royals', 'chorus', 'fireflies', 'seed', 'hand', 'mushroom', 'shower', 'shade', 'lightdeer'].map(m.load))).then(l => l.every(Boolean) || faults.push('그림 자료(js/fine/art)를 읽지 못함'));   // 그림으로 만든 효과는 자료를 받은 뒤에만 그린다
 const nop = () => {}, all = fine(new Proxy({ tone: fx.tone, rnd: () => 0.5, ease: k => k, WHITE: fx.tone('#dfe8f6'), INK: '#160f1e', TAU: Math.PI * 2 }, { get: (t, k) => t[k] ?? nop }));   // 이름 목록만 쓴다
 const d = dots(true); d.resize(240, 130, 2); const X = 120, Y = 80, col = '#aa66ff', N = 10;
 for (const look in all.link) for (let i = 0; i <= N; i++) for (const q of [0, 3.7]) fx.drawLink(d, { look, col, q, d: 0.6, a: i / N * 0.599 }, X, Y, X + (q ? -70 : 80), Y - 30);

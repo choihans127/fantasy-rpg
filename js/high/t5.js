@@ -71,7 +71,7 @@ export const tiers = {
     { name: '각성 정령왕', role: '소환 · 세계수', desc: '모든 정령이 돌아가는 나무를 지키며, 그 뿌리를 어디든 내린다.', fx: '#a8ff8a',
       bonus: [['atk', 'pct', 0.05], ['hp', 'pct', 0.08], ['pet', 'flat', 0.06]],
       skills: [
-        { name: '세계수의 씨앗', lv: 160, cd: 11, mp: 54, desc: '씨앗이 터지며 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5, slow: 3, col: '#c8f06a' }, up: [{ vuln: 0.14, vulnT: 5, ail: 'crack' }, { stun: 0.7, ail: 'bind' }] },
+        { name: '세계수의 씨앗', lv: 160, cd: 11, mp: 54, desc: '씨앗이 깨지며 꽃과 덩굴이 피어나 범위에 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', proj: true, r: 2.2, mul: 5, slow: 3, col: '#c8f06a' }, up: [{ vuln: 0.14, vulnT: 5, ail: 'crack' }, { stun: 0.7, ail: 'bind' }] },
         { name: '네 계절의 춤', lv: 168, cd: 12, mp: 62, desc: '봄, 여름, 가을, 겨울이 차례로 지나며 범위에 {mul}% 피해를 {n}번 준다', pose: 'spin', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.6, n: 4, gap: 0.4, col: '#a8ff8a' }, up: [{ r: 0.3 }, { stun: 0.7, ail: 'freeze' }], link: [{ mul: 0.65 }, { ls: 0.03 }] },
         { name: '세계수 강림', lv: 180, cd: 14, mp: 74, desc: '하늘까지 닿는 나무가 솟아 넓은 범위에 {mul}% 피해, {dotT}초 동안 초당 {dot}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.2, mul: 6.8, dot: 0.6, dotT: 5, col: '#a8ff8a' }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 6, ail: 'crush' }], link: [{ mul: 0.75 }, { dotT: 3 }] },
       ],
