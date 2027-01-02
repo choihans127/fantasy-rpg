@@ -509,7 +509,7 @@ function updateZones(dt) {
     }
     if (z.leap && !blocked(G.world, z.x, z.y)) { z.src.x = z.x; z.src.y = z.y; }
     if (!z.test) show(z.hole ? 'bossRing' : z.arms ? 'bossArms' : 'bossHit', z, { r: z.r, col: z.col, ...(z.hole && { z: z.hole / z.r }), ...(z.arms && { n: z.arms, q: z.ang }) }); G.shake = Math.max(G.shake, 0.4);
-    const l = heroes().filter(h => inZone(z, h)), a = z.share ? { ...z, atk: z.atk / Math.max(1, l.length) } : z;
+    const l = heroes().filter(h => inZone(z, h)), a = z.share ? { ...z, atk: z.atk / Math.max(1, l.length), pct: (z.pct || 0) / Math.max(1, l.length) } : z;
     if (l.length) z.got?.(); z.done?.(); for (const h of l) as(h.who, () => heroHit(a));
     if (!heroes().length) break; if (z.next) G.zones.push({ ...z, t: 0, next: null, ...z.next });
   }

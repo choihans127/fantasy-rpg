@@ -225,3 +225,4 @@
 /* 원정 던전: 출발과 얻는 것은 나란히, 다섯 명이면 피해량 줄이 하나 더 길어 그만큼 아래로 */
 #app .dpTop{grid-template-columns:1fr 210px;padding:6px 12px} .dpTop .tBtns{grid-template-columns:1.3fr 1fr} .dpTabs{padding:0}
 .app:has(.party:not([hidden])>:nth-child(5)) .buffs{top:231px} .app:has(.party:not([hidden])>:nth-child(5)) .gains{top:255px}
+.dpForms{padding:0} .dpForms button{flex:1} .dpRoad small.more{color:var(--bad)}
