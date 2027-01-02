@@ -1,5 +1,5 @@
 // 의상: 능력치 없이 겉모습만 바꾸는 옷. 2차 갈래마다 x 콘셉트 5가지. 이름은 fit-콘셉트-직업-갈래, key는 fit:콘셉트:직업:갈래
-// 손에 든 무기는 다른 직업 그림과 같이 착용한 장비를 따라간다(weapons.mjs).
+// 손에 든 무기는 다른 직업 그림과 같이 차수에 맞는 것을 의상의 색으로 물들인다(js/data.js의 FITS에 적는 arm).
 import { R, RAMPS, add, mul, mix, ap, mm, rx, ry, rz, cone, ell, box, tri, skirt, carve } from './engine.mjs';
 import * as H from './human.mjs';
 import { moves } from './moves.mjs'; import { skillMoves, words } from './poses.mjs';

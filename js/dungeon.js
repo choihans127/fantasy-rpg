@@ -1,6 +1,6 @@
 // 요일 던전과 속성 힘. 수치는 data.js의 DUNGEON·DUNGEONS·ELEM, 전투 공간은 game.js의 enterRun
 import { G, enterRun, reward, refill, emit, backRun, stopBack } from './game.js';
-import { DUNGEON, DUNGEONS, ELEM, REGIONS, monStat, expNeed, expUp } from './data.js';
+import { DUNGEON, DUNGEONS, ELEM, INFUSE, REGIONS, monStat, expNeed, expUp } from './data.js';
 
 export const dungeonOpen = () => G.lv >= DUNGEON.lv;
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };   // 휴대폰 시각으로 자정에 바뀐다
@@ -73,3 +73,10 @@ export function mergeGems(id, dry, to = elemNeed(id)?.g) {
   for (let i = 0; i < to - 1; i++) { const m = Math.floor(B[i] / ELEM.merge); if (!m) continue; if (dry) return true; B[i] -= m * ELEM.merge; B[i + 1] += m; did = true; }
   if (did) emit('hud'); return did;
 }
+/* ----- 무기 속성(data.js의 INFUSE) ----- */
+export const infuseNeed = (id) => { const next = G.inf.lv[id] + 1; return next > INFUSE.max ? null : { g: INFUSE.grade(next), n: INFUSE.cost(next) }; };
+export function raiseInfuse(id) {   // 아무 속성도 입히지 않았으면 처음 올린 것을 바로 입힌다
+  const c = infuseNeed(id); if (!c || gemHave(id, c.g) < c.n) return false;
+  spendGems(id, c.g, c.n); if (!G.inf.lv[id]++ && !G.inf.on) G.inf.on = id; emit('hud'); return true;
+}
+export function wearInfuse(id) { if (id && !G.inf.lv[id]) return false; G.inf.on = id; emit('hud'); return true; }   // ''이면 벗긴다

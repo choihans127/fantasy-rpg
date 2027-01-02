@@ -8,9 +8,9 @@ import { save } from './save.js';
 
 const el = (tag, cls = '', html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const btn = (text, fn, cls = '') => { const b = el('button', cls, text); b.disabled = !fn; b.onclick = fn; return b; };
-const shot = (id, g, w, h, q, dim) => { const c = el('canvas'); c.width = w; c.height = h; wingShot(c, G, `wing:${id}:${g - 1}`, lookOf(G.eq.weapon), q, dim); return c; };
+const shot = (id, g, w, h, q, dim) => { const c = el('canvas'); c.width = w; c.height = h; wingShot(c, G, `wing:${id}:${g - 1}`, lookOf(G), q, dim); return c; };
 const TOP = WING.cost.length + 1;
-export const wingKey = () => JSON.stringify([G.wing, lookKey(G), lookOf(G.eq.weapon)]);   // 날개 칸과 창에 보이는 것
+export const wingKey = () => JSON.stringify([G.wing, lookKey(G), lookOf(G)]);   // 날개 칸과 창에 보이는 것
 
 export function wingTile(open) {
   const w = G.wing, b = el('button', 'slot wing'); b.style.gridArea = 'wing'; b.onclick = open;

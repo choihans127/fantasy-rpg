@@ -14,6 +14,8 @@ const TOP = process.argv.includes('opt=top'), LIKE = ['atk', 'sdmg', 'cdmg', 'cr
 function best(it) { const far = (lo, hi) => Math.abs(lo) > Math.abs(hi) ? lo : hi, put = (l, all) => all.sort((a, b) => LIKE.indexOf(a[0]) - LIKE.indexOf(b[0])).slice(0, l.length); it.opts = put(it.opts, (I.isAcc(it.slot) ? D.ACC_OPTS : D.OPTS).map(([s, , lo, hi]) => [s, far(lo, hi) * (D.GEAR[it.slot].opt || 1)])); if (it.fx) it.fx = put(it.fx, Object.entries(D.EFFECTS).map(([id, e]) => [id, e.hi * D.SPECIAL.k[it.g]])); }
 // 날개: 부를 때 wing=1~5를 적으면 모두 그 단계의 날개를 단다
 const WG = +(process.argv.find(x => x.startsWith('wing=')) || 'wing=0').slice(5);
+// 무기 속성: 부를 때 inf=fire:20(속성:단계)을 적으면 모두 그 속성을 입힌다
+const IN = (process.argv.find(x => x.startsWith('inf=')) || '').slice(4).split(':'), INF = () => { const s = D.newInfuse(); if (IN[0]) { s.on = IN[0]; s.lv[IN[0]] = +IN[1] || D.INFUSE.max; } return s; };
 export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } = {}) {
   const c = D.CLASSES[cls], a = { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, tier = D.TIER_LV.filter(l => lv >= l).length - 1, rec = D.recOf(cls, job, tier), sum = Object.values(rec).reduce((x, y) => x + y); for (const k in rec) a[k] = Math.floor((lv - 1) * D.POINTS_PER_LV * rec[k] / sum);
   const sk = {}; let sp = lv + D.SP_JOB * tier;   // 처음부터 배운 스킬 하나까지 센 포인트
@@ -22,7 +24,7 @@ export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } 
   // 이어지는 연계 스킬은 칸에 없어도 나가니 올리지 않는다
   const act = all.filter(s => s.kind === 'a'), fill = (l, n) => Array.from({ length: n }, (_, i) => l[i]?.id || null), bar = [...fill(D.bestBar(cls, job, tier, sk).map(id => ({ id })), D.SLOTS), ...fill(act.filter(D.isBuff), D.BUFFS)];
   const pow = D.newPow(), pg = bare ? -1 : GROW(lv).pow; if (pg >= 0) { pow.on[0] = ['thunder', pg]; if (lv >= D.POW.at[1]) pow.on[1] = ['ward', pg]; }
-  return rune({ haul: D.newHaul(), wing: { ...D.newWing(), ...(WG && { g: WG, own: ['night'], on: 'night' }) }, pow, tp: D.newTemple(), day: D.newDay(), title: '', fit: '', v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: EL, own: { [EL]: GROW(lv).fairy } } });
+  return rune({ inf: INF(), haul: D.newHaul(), wing: { ...D.newWing(), ...(WG && { g: WG, own: ['night'], on: 'night' }) }, pow, tp: D.newTemple(), day: D.newDay(), title: '', fit: '', v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: EL, own: { [EL]: GROW(lv).fairy } } });
 }
 // 도감: 그 레벨까지 지나온 지역마다 몬스터 3단계, 보스 2단계까지 채웠다고 본다. C: js/codex.js, CX: none(없음) 또는 full(모두 끝까지)
 let cx = 0;

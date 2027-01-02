@@ -50,7 +50,7 @@ export function raidPane(box) {
   for (const t of formTiers(F)) { const b = el('button', '', `${t}`); b.setAttribute('aria-pressed', t === tier); b.onclick = () => to(t); T.append(b); }
   box.append(el('h3', '', '보스 레벨 <small>장비는 10레벨 단위로 나옵니다</small>'), forms, T, el('div', 'rNew', raidNew(week).map(s => `<div class="${tier >= s.at ? 'on' : ''}"><small>${tier >= s.at ? '새 기술' : '잠김'} · Lv.${s.at}부터</small><b>${s.name}</b><small>${s.tip}</small></div>`).join('')));   // 보스 레벨이 오르며 더 쓰는 기술
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
-    if (!s) return; const me = i === slotNow(), ok = s.lv >= RAID.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s.eq.weapon));
+    if (!s) return; const me = i === slotNow(), ok = s.lv >= RAID.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s));
     b.setAttribute('aria-pressed', on); b.disabled = !ok; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>`), el('small', '', !ok ? `레벨 ${RAID.lv}부터` : me ? '플레이 중' : on ? '참가' : '쉼'), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));
     b.onclick = () => { if (me) toast('플레이 중인 캐릭터는 꼭 함께 갑니다', 1.8); else if (!togglePick(i)) toast(`${RAID.max}명까지 갈 수 있습니다. 먼저 한 명을 빼세요`, 1.8); raidPane(box); }; crewBox.append(b);
   }); box.append(el('h3', '', `데려갈 캐릭터 ${l.length}/${RAID.max} <small>눌러서 넣고 뺍니다. 숫자는 전투력</small>`), crewBox);

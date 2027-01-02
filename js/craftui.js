@@ -174,7 +174,7 @@ export function gemUpPane(box) {
   const go = (fn) => () => { const was = G.gem[id][g - 1]; fn(); const n = G.gem[id][g - 1] - was; said = n > 0 ? `${g}등급 ${n}개를 만들었습니다.` : '합쳤습니다.'; save(G); redo(); };
   grid.append(el('span'), ...G.gem[id].map((_, i) => el('small', '', `${i + 1}등급`)));
   for (const k of ids) { grid.append(el('b', '', `<b style="--c:${ELEMENTS[k].col}">${ELEMENTS[k].name}</b>`)); G.gem[k].forEach((n, i) => { const b = btn(`${n}`, i ? () => { gem = [k, i + 1]; said = ''; redo(); } : null, i && Math.floor(G.gem[k][i - 1] / ELEM.merge) ? 'can' : '', k === id && i + 1 === g); b.setAttribute('aria-label', `${ELEMENTS[k].name} ${i + 1}등급 ${n}개`); grid.append(b); }); }
-  L.append(el('small', '', '만들 속성과 등급을 누르세요. 숫자는 가진 수이고, 초록색은 바로 만들 수 있는 것입니다.'), grid, el('p', 'tNote', `한 등급 아래 ${ELEM.merge}개로 1개를 만듭니다. 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나뉘니 합쳐도 손해가 없습니다. 속성석은 요일 던전에서 나오고, 성장 탭의 속성과 페어리에 씁니다.`));
+  L.append(el('small', '', '만들 속성과 등급을 누르세요. 숫자는 가진 수이고, 초록색은 바로 만들 수 있는 것입니다.'), grid, el('p', 'tNote', `한 등급 아래 ${ELEM.merge}개로 1개를 만듭니다. 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나뉘니 합쳐도 손해가 없습니다. 속성석은 요일 던전에서 나오고, 성장 탭의 속성 힘, 무기 속성, 페어리에 씁니다.`));
   D.append(el('div', '', `<b style="--c:${E.col}">${E.name}의 속성석 ${g}등급</b>`), el('small', '', `${G.gem[id][g - 1]}개 있음<br>재료: ${g - 1}등급 ${low}/${ELEM.merge}개`), ...(said ? [el('small', '', said)] : []),
     btn('1개 만들기', one ? go(() => { G.gem[id][g - 2] -= ELEM.merge; G.gem[id][g - 1]++; }) : null, 'main'), btn(all ? `모두 합치기 (${all}개)` : '모두 합치기', mergeGems(id, true, g) ? go(() => mergeGems(id, false, g)) : null), btn(`모든 속성을 ${g}등급까지`, every.length ? go(() => every.forEach(k => mergeGems(k, false, g))) : null));
   morph(box, [two(L, D)]);

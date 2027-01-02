@@ -15,6 +15,7 @@ import { codexPane, resetCodex } from './codexui.js';
 import { runePane, resetRune, nextOf } from './runeui.js';
 import { fusePane, rollPane, forgePane, kitPane, gemUpPane, powUpPane, runeUpPane, resetCraft } from './craftui.js';
 import { elemPane } from './dungeonui.js';
+import { resetInfuse } from './infuseui.js';
 import { dailyPane, featPane, titlePane } from './questui.js';
 import { dayReadyCount, featReadyCount } from './quest.js';
 import { trialPane, trialFrame, backChip } from './trialui.js';
@@ -78,7 +79,7 @@ export function startScreen(onPick, onBack, onImport) {   // onBack: 다른 캐�
 }
 
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetRune(); resetCraft(); mt = null; resetGains(); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetInfuse(); resetRune(); resetCraft(); mt = null; resetGains(); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게

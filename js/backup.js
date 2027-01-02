@@ -29,7 +29,7 @@ function hero(raw) {   // 지금 형식으로 바꿔 보고, 게임이 켜지지
   try {
     const s = upgrade(structuredClone(raw)), num = ['lv', 'exp', 'gold', 'stage', 'best', 'pts', 'sp', 'job', 'tier', 'tower'];
     const ok = FIELDS.every(k => s[k] !== undefined) && num.every(k => Number.isFinite(s[k])) && s.lv >= 1 && s.stage >= 1
-      && ['attr', 'eq', 'enh', 'bag', 'sk', 'gem', 'elem', 'dg', 'fairy', 'tw', 'scr', 'rst', 'day', 'rune', 'rift', 'pow', 'tp', 'haul', 'wing'].every(k => obj(s[k])) && Array.isArray(s.bar) && Array.isArray(s.inv)
+      && ['attr', 'eq', 'enh', 'bag', 'sk', 'gem', 'elem', 'dg', 'fairy', 'tw', 'scr', 'rst', 'day', 'rune', 'rift', 'pow', 'tp', 'haul', 'wing', 'inf'].every(k => obj(s[k])) && Array.isArray(s.bar) && Array.isArray(s.inv)
       && [...Object.values(s.eq).filter(Boolean), ...s.inv].every(it => it.slot && GRADES[it.g] && Array.isArray(it.opts));
     const name = ok && jobOf(s.cls, s.job, s.tier).name; if (name) return { lv: s.lv, name };
   } catch { /* 아래에서 알린다 */ }

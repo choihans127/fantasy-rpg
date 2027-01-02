@@ -30,7 +30,7 @@ export function deepPane(box) {
   const road = el('div', 'dpRoad', D.bosses.map(B => `<div><canvas width="96" height="72"></canvas><span><small>${B.role}</small><b>${B.name}</b><small>${B.tip}</small></span></div>`).join('')); D.bosses.forEach((B, n) => figure(road.children[n].firstChild, `mon:${MONSTERS[B.kind].art}:boss`, B.hue));
   const pay = el('div', 'list dpPay', Array.from({ length: all + 1 }, (_, n) => { const P = deepPay(lv, n / all), g = least(P.gear); return `<div><span>${howMany(n, all)}</span><small><b style="--c:${g.col}">${g.name} 이상 장비</b>${n ? ` · 깃털 ${n * WING.mid}개` : ''} · ${num(P.gold)} G · ${matText(P.mats)}</small></div>`; }).join('') + `<div><span>막보가 늘</span><small>${wingLine(D)}</small></div>`);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
-    if (!s) return; const fit = s.lv >= DEEP.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s.eq.weapon));
+    if (!s) return; const fit = s.lv >= DEEP.lv, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s));
     b.setAttribute('aria-pressed', on); b.disabled = !fit; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>`), el('small', '', !fit ? `레벨 ${DEEP.lv}부터` : i === me ? '플레이 중' : on ? '참가' : '쉼'), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));
     b.onclick = () => { if (!deepPick(i, D)) toast('플레이 중인 캐릭터는 꼭 함께 갑니다', 1.8); deepPane(box); }; crewBox.append(b);
   });
