@@ -219,12 +219,12 @@ function shop() {
   morph($('sOnly'), Object.entries(SLOT_NAME).map(([k, n]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === shopSlot); b.onclick = () => { shopSlot = k; shop(); }; return b; }));
   gear(W, shopSlot, shopList(G.cls, shopSlot, G.job));
   for (const k in SHOP.use) {
-    const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}">${scrLeft(k)}</i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${say(it.desc)}</small>`), row = el('div', 'gb');
-    const add = (t, can, fn) => { const x = el('button', '', t); x.disabled = !can; x.onclick = fn; row.append(x); };
+    const it = SHOP.use[k], d = el('div', 'useRow', `<span>${it.name}${it.dur ? `<i data-scr="${k}">${scrLeft(k)}</i>` : ''}<b>${G.bag[k]}개 있음</b></span><small>${say(it.desc)}</small>`), row = el('div', 'gb'), buy = el('div', 'gb');   // 윗줄은 쓰기, 아랫줄은 사기
+    const add = (t, can, fn, to = row) => { const x = el('button', '', t); x.disabled = !can; x.onclick = fn; to.append(x); };
     add('사용', G.bag[k], () => { if (!useItem(k)) toast(potWhy(k), 1.5); });
     if (it.dur) add('모두 사용', G.bag[k] > 1, () => useItem(k, G.bag[k]));
-    for (const n of [1, 10]) add(`${n}개 ${num(it.price * n)} G`, G.gold >= it.price * n, () => buyItem(k, n));
-    d.append(row); U.append(d);
+    for (const n of [1, 10, 100]) add(`${n}개 ${num(it.price * n)} G`, G.gold >= it.price * n, () => buyItem(k, n), buy);
+    d.append(row, buy); U.append(d);
   }
   for (const [id, x] of [['shopW', W], ['shopU', U]]) morph($(id), [...x.childNodes]);
 }

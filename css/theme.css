@@ -204,7 +204,7 @@
 :root{--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 7h10v8H3z'/%3E%3Cpath d='M5 7V4.5a3 3 0 0 1 6 0V7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
 /* 상점의 물약·주문서 */
 .list div.useRow{display:flex;flex-direction:column;gap:3px} .useRow span{display:flex;justify-content:space-between} .useRow span b{color:var(--gold);font-weight:600;font-size:12px} .useRow span i{font-style:normal;color:var(--gold);font-size:12px;margin:0 auto 0 8px} .useRow small{text-align:left;max-width:none}
-.list .useRow .gb{padding:4px 0 0;background:none;border:0;gap:6px} .sheet .useRow .gb button{flex:1 1 auto;white-space:nowrap} .sheet .useRow .gb button:not(:disabled){color:var(--gold)}
+.list .useRow .gb{padding:4px 0 0;background:none;border:0;gap:6px} .sheet .useRow .gb button{flex:1 1 0;white-space:nowrap} .sheet .useRow .gb button:not(:disabled){color:var(--gold)}
 /* 도전 탭과 탑·던전 표시줄 */
 #tSeg button,#growSeg button,#skillSeg button,#craftSeg button,#questSeg button{flex:1;min-height:42px}
 #menu{isolation:isolate}   /* 위에 붙어 있는 창 버튼이 장비 정보나 얻는 것 창을 덮지 않게 */
