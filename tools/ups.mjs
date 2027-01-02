@@ -16,7 +16,7 @@ function look(cls, job, s, { off = -1, far = 0.9, roll = 0.5 } = {}) {
   const A = at(0.8), B = at(0.8 + far), many = Array.from({ length: 30 }, () => at(0.9)); G.mons = s.fx.type === 'chain' ? [A, ...many] : [A, B]; h.hp = 1; fix('crit', CRIT); fix('heal', 0.5); fix('ls', 0); B.boss = !!s.fx.pull; if (D.CLASSES[cls].hits) h.hits = 10; h.acd = 1e9; h.mp = 1e9; h.sip = 1;
   const o = { ok: 0, big: 0, vuln: 0, stun: 0, slow: 0, weak: 0, dot: 0, dotT: 0, mods: {}, buffT: 0, shield: 0, shieldT: 0, petT: 0, stealth: 0, hp: 0, paint: 0 };
   const seen = new Set(), maxi = (k, v) => o[k] = Math.max(o[k], v || 0), step = () => {
-    for (const f of G.fx) if (f.t === 'txt' && !seen.has(f)) { seen.add(f); if (f.col === '#ff9a36' || f.col === '#ff62d0') o.big++; }
+    for (const f of G.fx) if (f.t === 'txt' && !seen.has(f)) { seen.add(f); if (f.col === '#ff9a36' || f.col === '#ff62d0' || f.col === D.AID_COL && f.big) o.big++; }
     for (const m of G.mons) { maxi('stun', m.stun); maxi('slow', m.slow); maxi('paint', m.paint); if (m.vuln > 0) maxi('vuln', m.vulnV * m.vuln); if (m.weak > 0) maxi('weak', m.weakV * m.weak); for (const x of m.dots) { if (x.name !== s.name) continue; maxi('dot', x.mul); maxi('dotT', x.t); } }
     for (const m of h.mods) if (m.src === 'buff' && m.tag.endsWith(s.name)) o.mods[m.stat] = Math.max(o.mods[m.stat] || 0, Math.abs(m.value)); for (const b of h.buffs) if (b.name === s.name) maxi('buffT', b.t);
     maxi('shield', h.shield); maxi('shieldT', Math.max(h.shieldT || 0, h.soakT || 0)); maxi('stealth', h.stealth); for (const p of G.pets) if (p.name === s.name) maxi('petT', p.t);

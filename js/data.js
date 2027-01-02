@@ -644,6 +644,8 @@ export const SPIRITS = {
   earth: { fly: 0, cd: 1.5, far: 1, at: [0.9, 0.7], go: 0.8, rest: [1.2, 3], leash: 2.3 }, light: { fly: 6, cd: 1, at: [-0.3, -1.6], go: 1.6, rest: [0.8, 2.2], leash: 2.7 }, dark: { fly: 2, cd: 1, at: [-1.5, 1.3], go: 2, rest: [0.8, 2.6], leash: 3.1 },
 };
 export const PAINT = { max: 5, t: 8, gap: 1.5 };
+// 정령이나 무기에 입힌 속성이 준 피해의 숫자 색. 치명타로 터져도 이 색이고 크기만 커진다
+export const AID_COL = '#4ff0d4';
 // 한 대에 깎인 체력이 최대 체력의 얼마인지에 따라 피해 숫자와 화면 흔들림이 달라진다: small 아래는 작고 흐리게(흔들리지 않음), large부터는 크게
 export const PAIN = { small: 0.02, large: 0.06 };
 // 갈래의 특성(jobs의 trait): 2차 전직을 하면 저절로 붙고 레벨이 없다. 수치는 trait에, 규칙은 game.js에 있다. worth: 전투력에 곱하는 값(out 공격, live 버티기). pip: 1이면 쌓인 수를 스킬 버튼 옆에 숫자로 보인다(js/game.js의 piled). 없으면 버프 줄에 보인다
