@@ -93,7 +93,7 @@ export default (B, K) => {
     // ── 현악사 ──
     '달맞이꽃 노래': { d: 0.95, fall: 0.3,
       mark: first(e => circle(e, e.rx, MOONLIT, e.k * 1.4, 8, 0.8)),
-      dn: e => { const t = e.a; if (!e.n) night(e, e.rx * 1.05 * ease(seg(t, 0, 0.2)), seg(t, 0.55, 0.95)); sound(e, e.rx * 1.08, t / 0.44, MOONLIT, 1.5, 10); } },
+      dn: e => { const t = e.a; sound(e, e.rx * 1.08, t / 0.44, MOONLIT, 1.5, 10); } },
     '은빛 소리굽쇠': { d: 1.4, cast: 0.34, ready: e => gather(e, IRON, 12, -18, 22),
       dn: e => { const t = e.a, gone = seg(t, 0.9, 1.4); flare(e, t / 0.24, IRON, 34); for (const d of [0.04, 0.12, 0.2, 0.28, 0.38, 0.48]) sound(e, 46, (t - d) / 0.42, d * 100 % 3 > 1 ? SOUL : IRON, 2, 16); circle(e, 28, IRON, seg(t, 0.03, 0.2) * 1.4, 8, 1.6, gone); } },
   };

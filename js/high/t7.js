@@ -175,7 +175,7 @@ export const tiers = {
       bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.08], ['hp', 'pct', 0.06]],
       skills: [
         { name: '꿈꾸는 오르골', lv: 240, cd: 11, mp: 66, desc: '커다란 오르골이 내려와 열리며 범위에 {mul}% 피해, {stun}초 수면', pose: 'down', fx: { ail: 'sleep', type: 'aoe', at: 'target', r: 2.5, mul: 8.4, stun: 0.8 }, up: [{ vuln: 0.15, vulnT: 5, ail: 'brand' }, { stun: 0.5, ail: 'sleep' }] },
-        { name: '종달새 떼', lv: 248, cd: 12, mp: 76, desc: '종달새 떼가 범위에 {n}번 날아들어 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 1.76, n: 6, gap: 0.26, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
+        { name: '종달새 떼', lv: 248, cd: 12, mp: 76, desc: '종달새들이 번갈아 {n}번 내리꽂혀 범위에 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.8, mul: 1.76, n: 6, gap: 0.26, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
         { name: '달빛 무대', lv: 260, cd: 14, mp: 94, desc: '막이 오르고 커다란 달이 떠올라 넓은 범위에 {mul}% 피해', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 3.3, mul: 12 }, up: [{ r: 0.3 }, { stun: 0.7, ail: 'sleep' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
       ],
       passives: [
