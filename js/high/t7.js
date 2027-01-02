@@ -6,7 +6,7 @@ export const tiers = {
     { name: '진 철옹성', role: '방어 · 하늘의 거인', desc: '하늘이 무너지면 그가 받친다. 그래서 하늘은 무너진 적이 없다.', fx: '#8ad8ff',
       bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.12], ['atk', 'pct', 0.06]],
       skills: [
-        { name: '거인의 손바닥', lv: 240, cd: 12, mp: 48, desc: '하늘에서 거인의 손이 내려와 범위에 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 8.5, stun: 1.2, taunt: 16 }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 5, ail: 'crush' }] },
+        { name: '거인의 손바닥', lv: 240, cd: 12, mp: 48, desc: '구름을 가르고 거인의 손이 내려와 범위에 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.5, mul: 8.5, stun: 1.2, taunt: 16 }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 5, ail: 'crush' }] },
         { name: '성벽의 행진', lv: 248, cd: 12, mp: 54, desc: '성벽이 사방으로 밀고 나가며 주변에 {mul}% 피해를 {n}번 주고 {slow}초 동안 느려지게 함', pose: 'down', fx: { type: 'aoe', at: 'self', r: 3.1, mul: 1.85, n: 5, gap: 0.3, slow: 3 }, up: [{ n: 1 }, { guard: 0.25, guardT: 8 }], link: [{ mul: 0.4 }, { stun: 0.7 }] },
         { name: '하늘을 진 거인', lv: 260, cd: 14, mp: 70, desc: '하늘을 떠받친 거인이 일어나 넓은 주변을 밟아 {mul}% 피해, {taunt}초 동안 자신을 노리게 함', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3.8, mul: 12, taunt: 16 }, up: [{ r: 0.3 }, { vuln: 0.15, vulnT: 5, ail: 'crack' }], link: [{ mul: 0.5 }, { guard: 0.45, guardT: 8 }] },
       ],

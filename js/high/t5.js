@@ -8,7 +8,7 @@ export const tiers = {
       bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.12], ['atk', 'pct', 0.04]],
       skills: [
         { name: '하늘 닻', lv: 160, cd: 12, mp: 36, desc: '구름을 뚫고 떨어진 닻이 주변 {pull}칸의 적까지 끌어모아 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.2, pull: 4.2, mul: 5.6, stun: 1, taunt: 12 }, up: [{ vuln: 0.14, vulnT: 5, ail: 'crush' }, { stun: 0.5 }] },
-        { name: '구름 성벽', lv: 168, cd: 12, mp: 42, desc: '주변에 솟은 구름 벽이 {mul}% 피해를 {n}번 주고 {slow}초 동안 느려지게 함', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 2.9, mul: 1.5, n: 4, gap: 0.35, slow: 3 }, up: [{ n: 1 }, { guard: 0.25, guardT: 8 }], link: [{ mul: 0.4 }, { stun: 0.7 }] },
+        { name: '구름 성벽', lv: 168, cd: 12, mp: 42, desc: '번개를 두른 구름 성벽이 솟아 주변에 {mul}% 피해를 {n}번 주고 {slow}초 동안 느려지게 함', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 2.9, mul: 1.5, n: 4, gap: 0.35, slow: 3 }, up: [{ n: 1 }, { guard: 0.25, guardT: 8 }], link: [{ mul: 0.4 }, { stun: 0.7 }] },
         { name: '내려앉는 성', lv: 180, cd: 14, mp: 54, desc: '하늘의 성이 내려앉아 넓은 주변에 {mul}% 피해, {taunt}초 동안 자신을 노리게 함', pose: 'down', fx: { type: 'aoe', at: 'self', r: 3.6, mul: 8, taunt: 12 }, up: [{ r: 0.3 }, { vuln: 0.14, vulnT: 5, ail: 'crush' }], link: [{ mul: 0.5 }, { guard: 0.4, guardT: 8 }] },
       ],
       passives: [

@@ -7,10 +7,11 @@ import { reel, warm, films } from './reel.js';
 import * as COL from './quadcol.js';
 import stonekit from './stonekit.js';
 import band, { NAMES as BAND, RUNED as BAND_RUNED } from './band.js';
+import knight, { NAMES as KNIGHT, RUNED as KNIGHT_RUNED } from './knight.js';
 
 const NAMES = { '네 왕의 강림': 'crown', '정령 합창': 'chorus', '반딧불 폭풍': 'fireflies', '세계수의 씨앗': 'seed', '덩굴 손': 'hand', '버섯 고리': 'mushroom', '씨앗 소나기': 'shower', '어둠의 정령': 'shade', '빛의 정령': 'lightdeer', '정령 행진': 'parade', '혼령 떼': 'spooks', 화염구: 'fireball', '얼음 구슬': 'iceball', 마력탄: 'manabolt', 연쇄번개: 'zap', '왕의 숨결': 'breath', 고드름: 'icicle', 마나쉴드: 'dome', 운석: 'meteor', '뿌리 깊은 분노': 'roots', '숲의 눈': 'eye', '사슴왕의 숲': 'stag', '산거북의 걸음': 'tortoise',
-  '별무리 낙하': 'starfall', '빛의 무덤': 'lightgrave', 초신성: 'supernova', '화산 깨우기': 'volcano', '검은 별': 'darkstar', '멈춘 시간': 'timestop', '혜성 소나기': 'comets', '용암 기둥': 'lavapillar', 빙하기: 'iceage', 만년설: 'snow', 블리자드: 'blizzard', '뇌우 감옥': 'cage', '천둥 창': 'spears', '뇌신의 창': 'godspear', '세 원소의 고리': 'trinity', '용암 분출': 'lavaburst', '푸른 냉기': 'bluefrost', '태초의 불': 'firstfire', '서리 결박': 'frostbind', '타오르는 숨결': 'flamebreath', '천둥 사슬': 'boltchain', '하늘 벼락': 'skybolt', ...BAND };
-const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령', '멈춘 시간', '혜성 소나기', '뇌신의 창', '세 원소의 고리', ...BAND_RUNED];   // 각인석의 스킬
+  '별무리 낙하': 'starfall', '빛의 무덤': 'lightgrave', 초신성: 'supernova', '화산 깨우기': 'volcano', '검은 별': 'darkstar', '멈춘 시간': 'timestop', '혜성 소나기': 'comets', '용암 기둥': 'lavapillar', 빙하기: 'iceage', 만년설: 'snow', 블리자드: 'blizzard', '뇌우 감옥': 'cage', '천둥 창': 'spears', '뇌신의 창': 'godspear', '세 원소의 고리': 'trinity', '용암 분출': 'lavaburst', '푸른 냉기': 'bluefrost', '태초의 불': 'firstfire', '서리 결박': 'frostbind', '타오르는 숨결': 'flamebreath', '천둥 사슬': 'boltchain', '하늘 벼락': 'skybolt', ...BAND, ...KNIGHT };
+const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령', '멈춘 시간', '혜성 소나기', '뇌신의 창', '세 원소의 고리', ...BAND_RUNED, ...KNIGHT_RUNED];   // 각인석의 스킬
 
 export default (B, K, P) => {
   const { solid, puff, shards, flash } = P, { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, cl, seg } = K, { PI } = Math;
@@ -19,20 +20,22 @@ export default (B, K, P) => {
   const BODY = [420, 300, 210, 196], LAND = [360, 190, 180, 96], FAR = 210;
   // 바뀌는 모양: 점마다 0~1. 이보다 k가 커지면 새 장면이 보인다
   const WAY = { mix: (X, Y) => hash(X >> 1, Y >> 1), rise: (X, Y) => cl((Y + 190) / 200) * -0.78 + 0.78 + hash(X >> 1, Y >> 1) * 0.2, ring: (X, Y, h) => hypot(X, (Y + h) * 1.15) / FAR * 0.86 + hash(X >> 2, Y >> 2) * 0.13, flat: (X, Y) => hypot(X, Y * 2.1) / FAR * 0.86 + hash(X >> 2, Y >> 2) * 0.13, fall: (X, Y) => cl((Y + 190) / 200) * 0.78 + hash(X >> 1, Y >> 1) * 0.2 };
-  const show = (name, { art = name, extra = ['#3a3028', '#5e5042', '#8c7a62', '#bca88a'], at, by, how = ['mix', 'rise', 'ring', 'mix'], end, heart = 70, move = () => ({}), shine, more, turn, dive, land = {}, from = at[0], view = BODY, parts = {}, keep = 0, also, bare, vary = 0, veil }) => {
+  const show = (name, { art = name, extra = ['#3a3028', '#5e5042', '#8c7a62', '#bca88a'], at, by, how = at.length > 4 ? at.map(() => 'mix') : ['mix', 'rise', 'ring', 'mix'], end, heart = 70, move = () => ({}), shine, more, turn, dive, land = {}, from = at[0], view = BODY, parts = {}, keep = 0, also, bare, vary = 0, veil, beats }) => {
     const pal = COL[art.toUpperCase()], N = pal.length, C = [...pal, ...extra, '#ffffff'], W1 = C.length, E = (i) => N + 1 + i, last = end[1];
-    const scene = (kind, { at: A, by: Q, how: M, move: mv, glow }) => (S, t, dim) => { const R = ART[art], hot = R.hot, off = seg(t, ...end);
+    // 여러 번 맞는 스킬(beats): 때릴 때마다 p[0]을 번쩍 보이고 사이에는 p[1]로 선다. 다 때린 뒤에 to초부터의 장면으로 이어진다
+    const late = (of) => beats ? beats.gap * (of - 1) + beats.rest - beats.to : 0, warp = (t, of) => !beats || t < 0 ? [t] : t < late(of) + beats.to ? [t, beats.p[t % beats.gap < beats.on && t < beats.gap * of ? 0 : 1]] : [t - late(of)];
+    const scene = (kind, { at: A, by: Q, how: M, move: mv, glow }) => (S, real, dim, of) => { const [t, pick] = warp(real, of), R = ART[art], hot = R.hot, off = pick ? 0 : seg(t, ...end);
       const under = kind === 'g' && keep, gate = (i, k) => k >= 1 ? null : k <= 0 ? 0 : (X, Y) => { const v = WAY[M[i]](X, Y, heart); return v > k ? 0 : v > k - 0.05 ? 2 : 1; };
-      for (let i = 0; i < 4; i++) { const s = R[kind + i]; if (!s) continue; const a = seg(t, A[i], A[i] + Q[i]), j = [1, 2, 3].find(j => j > i && R[kind + j]), b = j ? seg(t, A[j], A[j] + Q[j]) : 0, on = gate(i, a), out = b > 0 ? gate(j, b) : 0; if (on === 0 || b >= 1 && !(under && j === under && t < A[3])) continue;
+      for (let i = 0; i < A.length; i++) { const s = R[kind + i]; if (!s || pick && i !== pick) continue; const a = pick ? 1 : seg(t, A[i], A[i] + Q[i]), j = A.findIndex((_, j) => j > i && R[kind + j]), b = j > 0 && !pick ? seg(t, A[j], A[j] + Q[j]) : 0, on = gate(i, a), out = b > 0 ? gate(j, b) : 0; if (on === 0 || b >= 1 && !(under && j === under && t < A[3])) continue;
         const { dx = 0, dy = 0, sx = 1, sy = 1, sway } = mv(i, t, a) || {}, [W, H, PX, PY] = dim;
         stand(S, [W, H, PX + round(dx), PY + round(dy)], s, sx, sy, sway, i, (c, X, Y) => { let g = 1; if (on && !(g = on(X, Y))) return 0; if (out && out(X, Y)) return 0; if (off && WAY.fall(X, Y) < off * 1.02) return 0; if (g === 2) return (X + Y) & 1 ? W1 : hot; return c <= hot && glow ? max(1, min(hot, round(c + glow(X, Y, t, i)))) : c; }); } };
     const body = scene('b', { at, by, how, move, glow: shine }), G = { at, by, how: how.map(h => h === 'rise' || h === 'ring' ? 'flat' : h), move: () => null, glow: null, ...land }, ground = scene('g', G), T = { S: null, C, N, E, W1, hot: 0 };
-    const draw = (e, t) => { if (!ART[art]) { load(art); return; } box(e, view, C, S => { body(S, t, view); more?.(S, t, { ...T, of: e.of || 7, hot: ART[art].hot, box: view, A: ART[art] }); }); };
-    const steady = (t) => t < end[0] && G.at.every((a, i) => t < a || t >= a + G.by[i]) ? G.at.filter(a => t >= a).length : 0;   // 바닥이 바뀌지 않는 동안은 한 장을 함께 쓴다
-    const floorOf = (e, t) => { if (!ART[art]) { load(art); return; } const k = G.glow || G.under ? 0 : steady(t), dig = S => { ground(S, t, LAND); G.under?.(S, t, { ...T, of: e.of || 7, A: ART[art], box: LAND }); }; if (k) put(e, still(name + k, f => box(f, LAND, C, S => ground(S, t, LAND))), C); else box({ x: e.x, y: e.y, m: e.m, tick: e.tick }, LAND, C, dig, 'low'); };
-    const one = (d) => ({ c: C, turn, dive, from: () => from, to: (e) => last + vary * ((e?.of || 7) - 1), draw: d });
-    if (veil !== undefined) parts.veil = () => ({ c: C, from: () => from, to: () => last, draw: (e, t) => { if (ART[art]) box(e, view, C, S => { body(S, t, view); S.raw(D => D.fill(0, 0, (view[3] + veil) * view[0])); }, 'veil'); } });   // 캐릭터 앞을 지나는 아래쪽
-    made[name] = { fix: vary ? 0 : 1, load: () => Promise.all([load(art), also && load(also)]), parts: { a: one(draw), ...Object.fromEntries(Object.entries(parts).map(([k, p]) => [k, { turn, ...p(C, { N, E, W1 }) }])) } }; if (!bare) made[name + 'land'] = { fix: vary ? 0 : 1, load: () => load(art), parts: { a: one(floorOf) } };
+    const draw = (e, t) => { if (!ART[art]) { load(art); return; } box(e, view, C, S => { body(S, t, view, e.of); more?.(S, t, { ...T, of: e.of || 7, hot: ART[art].hot, box: view, A: ART[art] }); }); };
+    const steady = (real, of) => { const [t, pick] = warp(real, of); return pick ? 'p' + pick : t < end[0] && G.at.every((a, i) => t < a || t >= a + G.by[i]) ? G.at.filter(a => t >= a).length : 0; };   // 바닥이 바뀌지 않는 동안은 한 장을 함께 쓴다
+    const floorOf = (e, t) => { if (!ART[art]) { load(art); return; } const k = G.glow || G.under ? 0 : steady(t, e.of), dig = S => { ground(S, t, LAND, e.of); G.under?.(S, t, { ...T, of: e.of || 7, A: ART[art], box: LAND }); }; if (k) put(e, still(name + k, f => box(f, LAND, C, S => ground(S, t, LAND, e.of))), C); else box({ x: e.x, y: e.y, m: e.m, tick: e.tick }, LAND, C, dig, 'low'); };
+    const one = (d) => ({ c: C, turn, dive, from: () => from, to: (e) => last + late(e?.of || 5) + vary * ((e?.of || 7) - 1), draw: d });
+    if (veil !== undefined) parts.veil = () => ({ c: C, from: () => from, to: () => last, draw: (e, t) => { if (ART[art]) box(e, view, C, S => { body(S, t, view, e.of); S.raw(D => D.fill(0, 0, (view[3] + veil) * view[0])); }, 'veil'); } });   // 캐릭터 앞을 지나는 아래쪽
+    made[name] = { fix: vary || beats ? 0 : 1, load: () => Promise.all([load(art), also && load(also)]), parts: { a: one(draw), ...Object.fromEntries(Object.entries(parts).map(([k, p]) => [k, { turn, ...p(C, { N, E, W1 }) }])) } }; if (!bare) made[name + 'land'] = { fix: vary || beats ? 0 : 1, load: () => load(art), parts: { a: one(floorOf) } };
   };
   // 각인석의 꾸밈(둘레의 각인석, 하늘의 문양). 뒤의 것(rite)은 그림 뒤에, 앞의 것(front)은 그림 앞에 선다
   const ritual = (color, rx, end) => Object.fromEntries([['rite', -1], ['front', 1]].map(([k, m]) => [k, () => ({ c: stone.C, from: () => -0.26, to: () => end + 0.15, draw: stone.scene(k, (S, e, t) => stone.rite({ ...S, tri: (a, b, c, f) => { if ((a[1] + b[1] + c[1]) * m > 0) S.tri(a, b, c, f); }, ball: (x, y, ...r) => { if (y * m > 0) S.ball(x, y, ...r); } }, { ...e, rx }, t, end, stone[color], m < 0 ? 1 : 0)) })]));
@@ -289,6 +292,7 @@ export default (B, K, P) => {
     more: (S, t, { E, W1 }) => spray(S, t, 0.1, 16, 120, 130, [E(1), E(2), W1], { size: 1.7, life: 0.35 }) });
 
   band({ K, show, spray, motes, mist, plant, whirl, piece, zoom, quake, pop, ritual, shards, flit, WAY });
+  knight({ K, show, spray, motes, mist, quake, pop, ritual, shards, stand, WAY });
 
   /* ----- 날아가는 모습 ----- 방향 서른둘, 일렁임 셋으로 돌려 두고 옮기기만 한다. 아직 못 받았으면 직업 파일의 것을 쓴다 */
   const bullet = (name, old) => { const C = [...COL[name.toUpperCase()]], memo = {}; return (e) => { const A = ART[name]; if (!A) { load(name); old(e); return; } const n = round((e.a + TAU) / TAU * 32) % 32, v = floor(e.time * 14) % 3, f = memo[n * 3 + v] ||= (() => { const s = A.fly, R = Math.ceil(hypot(max(-s.x, s.x + s.w), max(-s.y, s.y + s.h))), W = R * 2 + 1, d = new Uint8Array(W * W), c = cos(n / 32 * TAU), q = sin(n / 32 * TAU), m = c < -0.01 ? -1 : 1; for (let Y = -R; Y <= R; Y++) for (let X = -R; X <= R; X++) { const u = X * c + Y * q, w = (Y * c - X * q) * m, k = max(0, -u - 12), U = round(u) - s.x, V = round(w + k * 0.05 * sin(u * 0.14 + v * 2.1)) - s.y; if (U >= 0 && U < s.w && V >= 0 && V < s.h) d[(Y + R) * W + X + R] = s.d[V * s.w + U]; } return { R, W, d }; })();
