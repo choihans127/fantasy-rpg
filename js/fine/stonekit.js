@@ -1,5 +1,5 @@
 // 각인석의 입체 그림(stones*.js)이 함께 쓰는 재료, 꾸밈, 부품. 각인 스킬은 모두 rite(둘레에 솟는 각인 수정과 하늘의 금빛 문양)를 입어 일반 스킬보다 화려하다
-export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent, tube, crest, mitt, cuff, sleeve, fowl }) => {
+export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent, works, tube, crest, mitt, cuff, sleeve, fowl }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, seg, nz, dive } = K, PI = Math.PI;
   // 1 외곽선, 그다음은 어두운 것부터 여섯씩
   const C = ['#120c18'], ramp6 = (s) => { const i = C.length + 1; C.push(...s.split(' ').map(h => '#' + h)); return [0, 1, 2, 3, 4, 5].map(j => i + j); };
@@ -10,6 +10,7 @@ export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, pet
   // 한 번에 m개씩 e.of번 쏟아지는 것. f(i, T, x, y, 첫째인지): T는 그것이 닿은 뒤 흐른 시간(떨어지는 동안은 음수)
   const rain = (e, t, gap, m, f, lag = 0.05) => { for (let n = 0; n < e.of; n++) for (let j = 0; j < m; j++) { const i = n * m + j, [x, y] = j ? spot(e, i) : spot(e, n * 3, 1); f(i, t - n * gap - j * lag, x, y, !j); } };
   // 각인의 꾸밈: 둘레의 수정 여덟과 하늘의 문양. c는 그 돌의 색
+  const icy = (c) => Object.assign([0, 1, ...c.slice(0, 5)], { ice: 1 });   // block에 주면 얼음의 결로 칠한다
   const rite = (S, e, t, end, c, sky = 1) => { const R = max(44, e.rx * 1.12), t0 = -0.25; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.39, k = settle(t, t0 + i * 0.02, 0.1) * (1 - seg(t, end - 0.25 + i * 0.015, end + 0.02 + i * 0.015)), h = (sin(a) > 0 ? 17 : 27) * k, x = cos(a) * R, y = sin(a) * R; if (h < 2) continue; const lit = 0.5 + 0.5 * sin(t * 9 - i * 0.8); lathe(S, x, y, 0, [[5.4, 0], [5.4, 2.4], [3.6, 3], [4.6, 3 + h * 0.52], [0.1, 3 + h]], (u, v, l, k) => k < 2 ? pick(GOLD, l) : pick(c, l * 0.75 + lit * 0.28), 6, i); S.ball(x, y, 9 + h + 2 * sin(t * 5 + i), 1.6, c[5], c[3]); }
     const o = sky * ease(seg(t, -0.12, 0.05)) * (1 - seg(t, 0.34, 0.6)); if (o > 0.03) { const z = 84 - e.rx * 0.25, r = 30 * o, y = -e.rx * 0.5 - 12, w = t * 2; plate(S, 0, y, z, r * 0.84, r, (u) => (u * 24 + 0.01) % 1 < 0.16 ? GOLD[1] : GOLD[4], 40); plate(S, 0, y, z, r * 0.6, r * 0.66, () => c[4], 30); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + w, p = (b, q) => [cos(b) * q, y - 1, z + sin(b) * q, 0, 0], L = r * (i % 2 ? 1.42 : 1.25); S.tri(p(a - 0.1, r), p(a + 0.1, r), p(a, L), () => i % 2 ? GOLD[5] : GOLD[3]); } for (const s of [0, 1]) for (let i = 0; i < 3; i++) { const a = -w + s * PI / 3 + i * TAU / 3, b = a + TAU / 3; limb(S, 1, v => [(cos(a) * (1 - v) + cos(b) * v) * r * 0.84, y + 1, z + (sin(a) * (1 - v) + sin(b) * v) * r * 0.84], () => 1.3 * o, () => s ? c[3] : c[5]); } } };
   const slabs = (S, e, t, die, n = 10, r = 0.8, h = 22, c = ROCK) => { const M = [0, 1, ...c.slice(0, 5)]; for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.3, H = (sin(a) > 0 ? 0.6 : 1) * h * (0.7 + 0.6 * rnd(i)) * settle(t, 0.012 * (i % 3), 0.07) * (1 - die); if (H > 2) block(S, cos(a) * e.rx * r, sin(a) * e.rx * r, 0, H, 8, 4.4, cos(a) * 0.5, sin(a) * 0.4, i * 1.7, [0, 0, 0], 0, 0, M); } };
@@ -36,5 +37,5 @@ export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, pet
   const WHITE = [BONE[1], BONE[2], BONE[3], BONE[4], BONE[5], BONE[5]], crane = (S, x, y, z, s, h, a, o) => fowl(S, 'crane', { x, y, z, s: s * 0.95, yaw: h, flap: a, die: o >= 1 ? 0 : 1 - o, lite: s < 0.9, t: a, look: { body: WHITE, wing: WHITE, tip: DARK[1], belly: BONE.slice(3), beak: [GOLD[1], GOLD[3]], eye: DARK[1], crest: BLOOD.slice(1, 4) } });
   // 한 장면 { 처음, 끝 }. many: 여러 번 맞는 것은 마지막으로 맞은 뒤 x초까지
   const one = (draw, from, to) => ({ parts: { a: { c: C, from: () => from, to: typeof to === 'number' ? () => to : to, draw } } }), many = (gap, x) => (e) => (e.of - 1) * gap + x;
-  return { C, ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, SKIN, scene, spot, eat, rain, rite, slabs, boom, hoop, shock, flames, shield, bird, hide, hand, one, many, at3, bloom, palmdown, jab, crane };
+  return { works, icy, C, ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, SKIN, scene, spot, eat, rain, rite, slabs, boom, hoop, shock, flames, shield, bird, hide, hand, one, many, at3, bloom, palmdown, jab, crane };
 };
