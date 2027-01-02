@@ -24,7 +24,7 @@ export default (B, K) => {
     // ── 암살자 ──
     '그림자 손아귀': { d: 1.3, fall: 0.3,
       mark: e => pool(e, 'p', e.rx * 1.15 * e.k, VOID, 0.6),
-      dn: e => { const t = e.a, gone = seg(t, 0.75, 1.3); pool(e, 'p', e.rx * (1.15 - 0.25 * ease(seg(t, 0, 0.3))), VOID, 0.9, gone, 18); ring(e, e.rx * 1.35, 1 - t / 0.3, VOID, 2); ring(e, e.rx, (t - 0.24) / 0.36, VOID, 1.5); } },
+      dn: e => { const t = e.a; ring(e, e.rx * 1.35, 1 - t / 0.3, VOID, 2); ring(e, e.rx, (t - 0.24) / 0.36, VOID, 1.5); } },
     // ── 사냥꾼 ──
     '까마귀 떼': { d: 0.75, fall: 0.3,
       mark: first(e => circle(e, e.rx, CROW, e.k * 1.4, 7, 1.2)),
