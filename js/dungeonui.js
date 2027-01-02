@@ -6,6 +6,7 @@ import { DUNGEON, DUNGEONS, ELEMENTS, ELEM, REGION_EL, REGIONS, MONSTERS } from 
 import { dungeonOpen, stepOf, stepLv, dungeonReward, openToday, triesOf, triesLeft, startDungeon, elemNeed, gemHave, raiseElem, mergeGems } from './dungeon.js';
 import { lootBtn } from './lootui.js';
 import { openCraft } from './craftui.js';
+import { infusePane } from './infuseui.js';
 import { draw, getArt } from './sprites.js';
 import { toast, news, closeMenu } from './ui.js';
 import { save } from './save.js';
@@ -34,7 +35,15 @@ export function dungeonPane(box) {
   box.replaceChildren(h3(`오늘의 던전<i>${DAY[day]}요일 · 남은 횟수</i>`), auto, cards, week, note);
 }
 // "성장" 탭의 속성: 요일 던전에서 얻은 속성석으로 속성 힘을 올린다
+let arming = false;   // 성장 탭의 속성: 속성 힘과 무기 속성 중에 보고 있는 것
 export function elemPane(box) {
+  if (!box.firstChild) box.append(div('segs'), div('elBox'));
+  const [tabs, body] = box.children, turn = (on) => { if (arming !== on) { arming = on; elemKey = ''; body.replaceChildren(); elemPane(box); } };
+  if (!tabs.firstChild) tabs.append(btn('속성 힘', true, () => turn(false)), btn('무기 속성', true, () => turn(true)));
+  [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', !!i === arming));
+  if (arming) infusePane(body); else powerPane(body);
+}
+function powerPane(box) {
   const key = JSON.stringify([G.gem, G.elem]); if (key === elemKey && box.firstChild) return; elemKey = key;
   const power = div('elems');
   for (const id in ELEMENTS) {
@@ -43,8 +52,8 @@ export function elemPane(box) {
     const d = div('elem', `<span>${el(id)} ${n}단계<i>${n ? `+${Math.round(n * ELEM.up * 100)}%` : ''}</i></span><small>${own || '속성석 없음'}</small><small>${ELEMENTS[foe].name} 속성에게 강함: ${at.join(', ')}</small>`);
     const m = btn('', mergeGems(id, true), () => openCraft('GemUp', [id, c.g])), b = btn('', !max && have >= c.n, () => raiseElem(id)); b.innerHTML = max ? '최고 단계' : `올리기<br>${c.g}등급 ${have}/${c.n}`; b.className = 'up'; b.dataset.rep = 'elem-' + id; m.innerHTML = '합치러<br>가기'; d.append(m, b); power.append(d);
   }
-  const gn = document.createElement('p'); gn.className = 'tNote'; gn.textContent = `속성석은 도전 탭의 요일 던전에서 나오고, 단계가 높을수록 등급이 높습니다. 낮은 등급 ${ELEM.merge}개는 제작 탭에서 위 등급 1개로 합칠 수 있고, 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`;
-  box.replaceChildren(h3(`속성 힘<i>약한 몬스터에게 주는 피해가 단계마다 ${Math.round(ELEM.up * 100)}%씩 늘어납니다</i>`), power, gn);
+  const gn = document.createElement('p'); gn.className = 'tNote'; gn.textContent = `약한 몬스터에게 주는 피해가 단계마다 ${Math.round(ELEM.up * 100)}%씩 늘어납니다. 속성석은 요일 던전에서 나오고, 높은 등급은 낮은 등급이 필요할 때 저절로 ${ELEM.merge}개로 나눠 씁니다.`;
+  box.replaceChildren(power, gn);
 }
 function face(cv, D) { keepDrawn(cv, () => { cv.width = cv.width; face(cv, D); }); const g = cv.getContext('2d'), K = MONSTERS[D.mons[1]]; g.imageSmoothingEnabled = false; g.scale(2, 2); getArt('mon:' + K.art).then(() => draw(g, 'mon:' + K.art, { t: 0 }, 16, 29, false, 1, K.tint)); }
 export function dungeonEvent(e) {

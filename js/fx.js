@@ -2,7 +2,7 @@
 // 게임은 { t: 'fx', look: 스킬 이름, x, y, ... }만 남기고, 모양은 js/fine/의 look에서 정한다. 목록에 없는 이름은 기본 폭발로 보인다.
 //   효과가 받는 값 e: x,y(발밑 화면 좌표) k(진행 0~1) a(흐른 시간) rx(범위의 가로 반지름) c(색 단계) n(몇 번째 타격) form(정령이 자란 단계 0~2) s(방향 1/-1) q(난수 씨앗)
 import { ramp } from './ramp.js';
-import { AILS } from './data.js';
+import { AILS, ELEMENTS } from './data.js';
 import { DIVE } from './fine/kit.js';
 import fine from './fx-fine.js';
 import { dots } from './dots.js';
@@ -98,6 +98,7 @@ export function drawMid(ctx, f, x, y, unit) {
 // 날아가는 것. look이 없으면 직업의 기본 공격
 export function drawShot(ctx, s, x, y, tx, ty, time) {
   g = ctx; const a = Math.atan2(ty - y, tx - x), c = tone(s.col);
+  if (s.el) { const E = tone(ELEMENTS[s.el].col), C = Math.cos(a), S = Math.sin(a); for (let i = 6; i > 0; i--) { const w = Math.sin(time * 22 - i) * 1.6; al(0.75 - i * 0.1); disc(x - C * i * 3 - S * w, y - S * i * 3 + C * w, 3.4 - i * 0.42, E[i > 3 ? 2 : 3]); } al(0.55); disc(x, y, 4.6, E[3]); al(1); }   // 무기에 입힌 속성의 꼬리
   safely(`${s.look} shot`, () => (SHOTS[s.look] || SHOTS.base)({ x, y, a, c, time }));
   ctx.globalAlpha = 1;
 }

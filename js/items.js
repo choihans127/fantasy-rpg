@@ -1,7 +1,7 @@
 // 장비 만들기: 등급 뽑기, 수치 계산, 이름. 화면이나 게임 상태를 건드리지 않아 node에서도 돌아간다.
 // 장비 = { slot, name, lv, g(등급 번호), atk?, def?, hp?, mp?, opts: [[수치 이름, 값]], fx?: [[특수 효과 이름, 값]], wt?: [직업, 2차 갈래] }
 // slot: 부위(data.js의 SLOT_NAME). 끼는 칸(PLACES)은 11개이고 반지와 귀걸이는 칸이 둘이다
-import { GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, rushGear, MYTHIC, DIVINE, DIVINE_LV, DIVINE_DROP, DIVINE_NAME, withDivine, growAt, SETS, setLabel, SET_AT, SET_GRADE, SET_UP, SHOP, raidForm, raidGearLv, deepPay, bossOf, towerLv, towerGear, modText, swell } from './data.js';
+import { FITS, fitJob, ARM_COL, infuseStep, GRADES, GEAR, GEAR_NAME, ACC_NAME, MYTH_NAME, OFFHAND, OFF_BASE, PLACES, ENH, JOB_WEAPON, OPTS, ACC_OPTS, DROP_SLOT, SPECIAL, EFFECTS, DROPS, rushGear, MYTHIC, DIVINE, DIVINE_LV, DIVINE_DROP, DIVINE_NAME, withDivine, growAt, SETS, setLabel, SET_AT, SET_GRADE, SET_UP, SHOP, raidForm, raidGearLv, deepPay, bossOf, towerLv, towerGear, modText, swell } from './data.js';
 
 export const GEAR_SLOTS = Object.keys(DROP_SLOT);   // 장비 부위 9종
 export const isAcc = (slot) => slot === 'ring' || slot === 'ear';
@@ -141,8 +141,8 @@ export function power(it) {
   return (baseOf(it, 'atk') + baseOf(it, 'def') + (baseOf(it, 'hp') + baseOf(it, 'mp')) / 11) * (1 + o);
 }
 export const dustOf = (it) => GRADES[it.g].dust;   // 분해하면 나오는 강화석 가루
-// 캐릭터가 손에 든 모습의 디자인 번호(tools/sprites/weapons.mjs의 DESIGNS). Normal은 레벨에 따라 낡은 것, 강철, 명품이고 Rare부터는 등급마다 하나씩
-export const lookOf = (it) => !it ? 0 : it.g > 0 ? it.g + 2 : it.lv < 8 ? 0 : it.lv < (it.wt ? 28 : 16) ? 1 : 2;
+// 캐릭터가 손에 든 무기의 모습 '디자인:색:속성:빛의 단계'. 낀 장비와는 상관없이(2027-01-02에 사용자가 정함) 전직 차수가 오를수록 화려해지고(tools/sprites/weapons.mjs의 DESIGNS), 색은 갈래의 옷이나 입은 의상을 따른다(ARM_COL, FITS의 arm). 무기에 속성을 입혔으면 그 속성의 색과 빛이 대신한다
+export const lookOf = (c) => `${c.tier + 1}:${FITS[c.fit]?.who[fitJob(c)] && FITS[c.fit].arm || ARM_COL[c.cls]?.[c.job]?.[c.tier - 2] || ''}:${c.inf?.on || ''}:${c.inf?.on ? infuseStep(c.inf.lv[c.inf.on]) : 0}`;
 const optOf = (s) => OPTS.find(o => o[0] === s) || ACC_OPTS.find(o => o[0] === s);
 // enh: 끼운 칸의 강화 단계. 기본 수치에만 적용된다
 export function itemMods(it, src, enh = 0) {

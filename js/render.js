@@ -155,7 +155,7 @@ export function render() {
     const W = wingOf(C), back = A?.turn >= 0 ? A.turn > 1 : h.back, flip = A?.turn >= 0 ? A.turn === 1 || A.turn === 2 : h.flip;   // 날개: 앞을 보면 몸 뒤에, 돌아서면 몸 앞에
     const wing = (front) => { if (W && front === !!back) draw(ctx, W, { back, action: 'idle', t: h.moving ? G.time * 1.8 : G.time }, x + lunge, y, flip); };
     wing(false);
-    draw(ctx, lookKey(C), { bare: !!W, arm: lookOf(C.eq.weapon), back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, pose: A?.pose, p: A?.p }, x + lunge, y, flip); wing(true); ctx.globalAlpha = 1;
+    draw(ctx, lookKey(C), { bare: !!W, arm: lookOf(C), back, action: A ? 'attack' : h.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: A ? A.move : 0, pose: A?.pose, p: A?.p }, x + lunge, y, flip); wing(true); ctx.globalAlpha = 1;
     if (W && C.wing.g > 2) wingMotes(x, y, C.wing);
     if (h.ven > 0 || h.chill > 0) ailments(ctx, { dots: h.ven > 0 ? [{ name: '독' }] : [], slow: h.chill, ph: 0 }, x, y, 14, G.time);
     if (h.shield > 0 || h.soak > 0 && h.mp >= 1) auraShield(ctx, x, y, G.time, '#8ab8ff', 'up');

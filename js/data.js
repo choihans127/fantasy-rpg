@@ -1158,6 +1158,24 @@ export const ELEM = { max: 10, up: 0.02, grades: 5, per: 2, merge: 3, grade: (ne
 // 전투력(js/game.js의 might): 공격과 버티는 힘을 하나로 합친 수. 화면에 보이는 값과 탑에 다시 도전할 때 견주는 값이 같다
 // out·live: 공격·생존 쪽에 수치만큼 곱해 주는 능력치와 그 비중(치명타, 공격 간격, 스킬 피해, 회피는 식에서 바로 센다). skill: 배운 액티브 1레벨마다. mana: 마나와 마나 회복을 곱한 값의 지수. k: 보기 좋은 크기로 키우는 배율
 export const MIGHT = { k: 6, chain: 0.016, byDef: 0.6, paint: 0.35, skill: 0.01, mana: 0.1, shield: 0.4, soak: 0.2, out: { cdr: 0.6, venom: 0.5, dotUp: 0.3, pet: 0.3, thorns: 0.2, link: 0.19, song: 0.2, giant: 0.5, echo: 0.6, blast: 0.08, keep: 0.2, trait: 0.15 }, live: { ls: 2.5, regen: 4, heal: 0.3, aid: 0.15, hold: 0.05, killHp: 2, revive: 0.25 }, rune: 4 };   // rune: 낀 각인 스킬 하나를 스킬 레벨 몇 개로 칠지(각인석 레벨은 따로 더한다)
+/* ===== 무기 속성 =====
+   속성석으로 무기에 속성을 입히면 기본 공격에만 그 속성의 효과가 붙는다. 단계는 속성마다 캐릭터에 쌓이고(G.inf) 무기를 바꿔도 남으며, 입힐 속성은 언제든 바꾼다. 규칙은 js/game.js의 INFUSE_HIT, 단계 올리기는 js/dungeon.js, 화면은 js/infuseui.js
+   속성 힘(약점 피해), 권능석(가끔 터짐), 페어리와 겹치지 않게 늘 붙는 작은 효과로 둔다
+   per단계마다 한 등급 높은 속성석이 든다. worth: 전투력에서 공격이나 버티는 힘(guard: true)이 느는 비율 [1단계, 끝] */
+export const INFUSE = { max: 20, per: 4, grade: (n) => Math.ceil(n / INFUSE.per), cost: (n) => 10 + (n - 1) % INFUSE.per * 5, worth: [0.01, 0.07] };
+// [1단계, 끝 단계]는 그 사이를 고르게 오른다. text의 {이름}에 %로 들어간다(t, n은 그대로)
+export const INFUSES = {
+  fire: { role: '한 적을 오래', text: '{t}초 동안 매초 공격력의 {dot}% 화상. {n}번까지 겹침', dot: [0.15, 0.6], n: 3, t: 4 },
+  water: { role: '버티기', guard: true, text: '{t}초 동안 이동이 느려지고 공격 간격이 {cut}% 길어짐. 보스는 절반', cut: [0.1, 0.4], t: 2.5 },
+  wind: { role: '여러 적', text: '칼바람이 맞은 적과 그 주변에 공격력의 {mul}% 피해', mul: [0.08, 0.3], r: 1.6 },
+  earth: { role: '단단한 적', text: '{t}초 동안 적의 방어력 {cut}% 감소. 동료의 공격에도 적용', cut: [0.1, 0.35], t: 4 },
+  light: { role: '회복', guard: true, text: '최대 체력의 {hp}%와 최대 마나의 {mp}% 회복. {t}초에 한 번', hp: [0.005, 0.025], mp: [0.005, 0.02], t: 1 },
+  dark: { role: '마무리', text: '잃은 체력이 많은 적일수록 큰 어둠 피해. 최대 공격력의 {mul}%', mul: [0.2, 0.7] },
+};
+export const infuseAt = (id, n) => { const k = (n - 1) / (INFUSE.max - 1); return Object.fromEntries(Object.entries(INFUSES[id]).map(([a, v]) => [a, Array.isArray(v) ? v[0] + (v[1] - v[0]) * k : v])); };
+export const infuseStep = (n) => Math.ceil(n / INFUSE.per);   // 무기에 보이는 빛의 단계(1~5)
+export const infuseText = (id, n) => { const v = infuseAt(id, n); return v.text.replace(/\{(\w+)\}/g, (_, k) => k === 't' || k === 'n' ? v[k] : +(v[k] * 100).toFixed(1)); };
+export const newInfuse = () => ({ on: '', lv: Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, 0])) });   // on: 입힌 속성(없으면 ''), lv: 속성마다의 단계
 export const newGems = () => Object.fromEntries(Object.keys(ELEMENTS).map(k => [k, Array(ELEM.grades).fill(0)]));
 // 던전: 깨야 횟수가 줄어든다.  tries: 하루 횟수(월~토의 그날 속성 던전, 일요일의 던전마다, 강화석 던전). exp·gold는 같은 레벨 몬스터 몇 마리분인지로 적는다. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 // 단계: 1단계 몬스터가 lv레벨이고 한 단계마다 stepLv씩 오른다. hp·atk는 같은 레벨 사냥터 몬스터에 곱하는 배율
@@ -1648,16 +1666,26 @@ export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날
 // 능력치 없이 겉모습만 바꾸는 옷. 얻은 의상은 모든 캐릭터가 함께 쓰고(js/fit.js), 입는 것은 캐릭터마다 고른다(G.fit)
 // who: 2차 갈래마다의 이름. 그림은 tools/sprites/outfits.mjs(fit-의상-직업-갈래). price: 상점 값(G). 값이 없는 것은 js/fit.js의 GOAL을 채우면 얻는다
 export const FITS = {
-  white: { name: '화이트', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '눈꽃 사슴', 'cleric:0': '천사', 'cleric:1': '빛의 성기사', 'fighter:0': '백호 도복', 'fighter:1': '구름 신선', 'painter:0': '흰 꽃의 화가', 'painter:1': '두루미', 'bard:0': '은빛 군악대장', 'bard:1': '달빛 나비' } },
-  black: { name: '블랙', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤숲의 주인', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양', 'fighter:0': '검은 표범', 'fighter:1': '검은 용의 도사', 'painter:0': '검은 장미', 'painter:1': '먹구름 갓', 'bard:0': '밤의 록 스타', 'bard:1': '검은 나비' } },
-  hanbok: { name: '한복', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포', 'fighter:0': '택견꾼', 'fighter:1': '연꽃 도인', 'painter:0': '전모 쓴 아씨', 'painter:1': '정자관 화원', 'bard:0': '상모꾼', 'bard:1': '소리꾼' } },
-  suit: { name: '정장', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '초록 신사', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도', 'fighter:0': '걷어 올린 소매', 'fighter:1': '긴 예복과 안경', 'painter:0': '챙 넓은 모자', 'painter:1': '목도리와 긴 코트', 'bard:0': '재즈 밴드', 'bard:1': '연주회 드레스' } },
-  love: { name: '발렌타인', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '초코 사슴', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사', 'fighter:0': '챔피언', 'fighter:1': '솜사탕 도사', 'painter:0': '장미 꽃다발', 'painter:1': '연애편지 배달부', 'bard:0': '세레나데', 'bard:1': '사탕 요정' } },
+  white: { name: '화이트', arm: '#e4ecfa', who: { 'warrior:0': '은빛 기사', 'warrior:1': '흰 늑대', 'thief:0': '눈길의 그림자', 'thief:1': '백조 깃털', 'mage:0': '얼음 여왕', 'mage:1': '눈꽃 사슴', 'cleric:0': '천사', 'cleric:1': '빛의 성기사', 'fighter:0': '백호 도복', 'fighter:1': '구름 신선', 'painter:0': '흰 꽃의 화가', 'painter:1': '두루미', 'bard:0': '은빛 군악대장', 'bard:1': '달빛 나비' } },
+  black: { name: '블랙', arm: '#5a5678', who: { 'warrior:0': '흑기사', 'warrior:1': '검은 뿔', 'thief:0': '닌자', 'thief:1': '까마귀', 'mage:0': '검은 마녀', 'mage:1': '밤숲의 주인', 'cleric:0': '검은 천사', 'cleric:1': '검은 태양', 'fighter:0': '검은 표범', 'fighter:1': '검은 용의 도사', 'painter:0': '검은 장미', 'painter:1': '먹구름 갓', 'bard:0': '밤의 록 스타', 'bard:1': '검은 나비' } },
+  hanbok: { name: '한복', arm: '#e8b45a', who: { 'warrior:0': '무관', 'warrior:1': '장사', 'thief:0': '삿갓 자객', 'thief:1': '호랑이 사냥꾼', 'mage:0': '색동저고리', 'mage:1': '선비', 'cleric:0': '당의와 족두리', 'cleric:1': '곤룡포', 'fighter:0': '택견꾼', 'fighter:1': '연꽃 도인', 'painter:0': '전모 쓴 아씨', 'painter:1': '정자관 화원', 'bard:0': '상모꾼', 'bard:1': '소리꾼' } },
+  suit: { name: '정장', arm: '#c4ccdc', who: { 'warrior:0': '예복', 'warrior:1': '선글라스 보스', 'thief:0': '중절모 요원', 'thief:1': '빵모자 신사', 'mage:0': '마술사', 'mage:1': '초록 신사', 'cleric:0': '베레모', 'cleric:1': '흰 턱시도', 'fighter:0': '걷어 올린 소매', 'fighter:1': '긴 예복과 안경', 'painter:0': '챙 넓은 모자', 'painter:1': '목도리와 긴 코트', 'bard:0': '재즈 밴드', 'bard:1': '연주회 드레스' } },
+  love: { name: '발렌타인', arm: '#ff8cb4', price: 200000, who: { 'warrior:0': '초콜릿 기사', 'warrior:1': '딸기 광전사', 'thief:0': '하트 두건', 'thief:1': '큐피드', 'mage:0': '딸기 케이크', 'mage:1': '초코 사슴', 'cleric:0': '리본 드레스', 'cleric:1': '장미 기사', 'fighter:0': '챔피언', 'fighter:1': '솜사탕 도사', 'painter:0': '장미 꽃다발', 'painter:1': '연애편지 배달부', 'bard:0': '세레나데', 'bard:1': '사탕 요정' } },
   // 레이드 세트의 의상: id가 SETS와 같고, 그 세트의 역할(PART_OF)을 맡는 갈래만 한 벌씩 있다
-  glacier: { name: '만년설', who: { 'warrior:0': '얼음 성채의 수호자', 'cleric:1': '눈보라의 날개' } },
-  oath: { name: '검은 맹세', who: { 'warrior:1': '혼검의 기사왕', 'thief:0': '그림자 집행자', 'fighter:0': '타오르는 혼불' } },
-  star: { name: '별빛', who: { 'thief:1': '별사슴 사냥꾼', 'mage:0': '성좌의 대마법사', 'mage:1': '네 정령의 소환사', 'fighter:1': '은하의 도사', 'painter:0': '별똥별 화가', 'painter:1': '초승달 묵객' } },
-  ember: { name: '잿불 여제', who: { 'cleric:0': '용의 여제', 'bard:0': '불꽃 군악대장', 'bard:1': '불새의 노래' } },
+  glacier: { name: '만년설', arm: '#8ad4ff', who: { 'warrior:0': '얼음 성채의 수호자', 'cleric:1': '눈보라의 날개' } },
+  oath: { name: '검은 맹세', arm: '#8a58d8', who: { 'warrior:1': '혼검의 기사왕', 'thief:0': '그림자 집행자', 'fighter:0': '타오르는 혼불' } },
+  star: { name: '별빛', arm: '#7a9cff', who: { 'thief:1': '별사슴 사냥꾼', 'mage:0': '성좌의 대마법사', 'mage:1': '네 정령의 소환사', 'fighter:1': '은하의 도사', 'painter:0': '별똥별 화가', 'painter:1': '초승달 묵객' } },
+  ember: { name: '잿불 여제', arm: '#ff8a3a', who: { 'cleric:0': '용의 여제', 'bard:0': '불꽃 군악대장', 'bard:1': '불새의 노래' } },
+};
+// 손에 든 무기의 색: 갈래마다 2차부터 7차까지의 옷에 맞춘다(1차까지는 디자인의 색 그대로). 의상을 입으면 FITS의 arm
+export const ARM_COL = {
+  warrior: [['#9cc0ee', '#b8c4ec', '#ffd884', '#dfe9fb', '#ffe08a', '#e4f0ff'], ['#e8705a', '#f05048', '#ff4a3a', '#c8404a', '#ff7a3a', '#ff5a2a']],
+  thief: [['#9a86c8', '#a078f0', '#8a6af0', '#e05070', '#b09af0', '#b48cff'], ['#8ac060', '#5ad0a0', '#58b8f0', '#a8e0ff', '#5a90ff', '#ffd060']],
+  mage: [['#ff9a4a', '#ff5a4a', '#8a8af8', '#f0d890', '#b088ff', '#c060f0'], ['#6ad08a', '#7ae0a0', '#ffd878', '#80d868', '#ff9ab8', '#ffb0d0']],
+  cleric: [['#e8f0ff', '#ffd878', '#fff0c0', '#ffe49a', '#ffd060', '#ffffff'], ['#d8c890', '#ffd060', '#ffe8a0', '#f0c878', '#ffb840', '#ff8a3a']],
+  fighter: [['#d08a50', '#f06048', '#ffc850', '#ffb030', '#50c8b0', '#ffa848'], ['#e8f0f8', '#b8c8f0', '#a0e8f0', '#70d8c0', '#ff9ac8', '#fff0c0']],
+  painter: [['#ff7aa8', '#ff8ab0', '#ffc860', '#a888f0', '#ffd060', '#ff80a0'], ['#8088b0', '#a0a8c8', '#c04050', '#d08a50', '#70b0b8', '#ff6a6a']],
+  bard: [['#f06060', '#e8505a', '#d84858', '#5a80f0', '#a070e0', '#ffd060'], ['#90d8f0', '#c8b8ff', '#ffe090', '#a8e0ff', '#70d0d8', '#b890ff']],
 };
 const FIT_JOB = { warrior: 1 };   // 2차 전직 전에 입는 갈래의 옷. 적지 않으면 0. 드는 무기가 같은 쪽으로 고른다
 export const fitJob = (s) => `${s.cls}:${s.job >= 0 ? s.job : FIT_JOB[s.cls] || 0}`;

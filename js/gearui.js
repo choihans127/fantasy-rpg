@@ -79,7 +79,7 @@ const enhTag = (id) => G.enh[id] ? `<i class="en">+${G.enh[id]}</i>` : '';
 // 가운데 서 있는 캐릭터. 직업이나 의상, 날개, 손에 든 무기가 바뀔 때만 다시 그린다
 const body = document.createElement('button'), doll = document.createElement('canvas'); body.className = 'body'; body.append(doll, Object.assign(document.createElement('span'), { textContent: '의상' })); body.onclick = () => openWin({ fit: true }); let bodyOf = '';
 function drawBody() {
-  const W = wingOf(G), key = lookKey(G) + W, arm = lookOf(G.eq.weapon); if (bodyOf === key + arm) return body;
+  const W = wingOf(G), key = lookKey(G) + W, arm = lookOf(G); if (bodyOf === key + arm) return body;
   bodyOf = key + arm; if (W) { doll.width = 190; doll.height = 82; doll.dataset.look = doll.dataset.wait = '-'; wingShot(doll, G, W, arm); } else { doll.dataset.wing = ''; portraitOf(doll, G, 'full', arm); } return body;
 }
 function tile({ id, name }) {

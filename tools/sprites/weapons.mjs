@@ -1,4 +1,4 @@
-// 캐릭터가 드는 무기. 종류(KIND)마다 아홉 가지 디자인이 있고, 게임은 착용한 장비에 맞는 것을 고른다(js/items.js의 lookOf).
+// 캐릭터가 드는 무기. 종류(KIND)마다 아홉 가지 디자인이 있고, 게임은 전직 차수에 맞는 것을 골라 갈래나 의상의 색으로 물들인다(js/items.js의 lookOf). 착용한 장비와는 상관없다.
 import { R, add, mul, mix, norm, ap, mm, ry, basis, cone, ell, box, tri } from './engine.mjs';
 const PI = Math.PI, NV = [0, Math.sin(20 * PI / 180), Math.cos(20 * PI / 180)];
 /* ----- 디자인: 번호가 클수록 좋은 무기. 색(ramp)과 휘두른 자국(trail), 모양은 n으로 나눈다 -----
