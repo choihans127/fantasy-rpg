@@ -16,7 +16,7 @@ export function fuse(list, slot) {
   const l = [...new Set(list)], g = l[0]?.g, own = l.length === FUSE.n ? fuseList(g) : []; if (G.party || !GEAR_SLOTS.includes(slot) || !own.length || !l.every(it => own.includes(it))) return null;
   const lv = fuseLv(l), cost = fuseGold(g, lv); if (G.gold < cost) return null;
   const it = makeItem(G.cls, slot, lv, g + 1, lv, G.job);
-  G.gold -= cost; G.inv = [...G.inv.filter(x => !l.includes(x)), it]; if (it.g >= SET_GRADE) tally('legend'); emit('hud'); return it;
+  G.gold -= cost; tally('fuse'); G.inv = [...G.inv.filter(x => !l.includes(x)), it]; if (it.g >= SET_GRADE) tally('legend'); emit('hud'); return it;
 }
 // 약한 장비만으로 몇 번 합성할 수 있는지. 골드가 모자라면 되는 만큼만 [[재료 …], …]
 export function fusePlan(g) {
@@ -34,7 +34,7 @@ const mine = (it) => !G.party && (Object.values(G.eq).includes(it) || G.inv.incl
 // lock: 그대로 둘 줄의 번호(Set). 하나는 남아야 한다
 export function rollOpts(it, lock = new Set()) {
   if (!mine(it) || lock.size >= lineCount(it)) return false; const c = rollCost(it, lock.size); if (G.gold < c.gold || G.bag.stone < c.stone) return false;
-  G.gold -= c.gold; G.bag.stone -= c.stone; it.re = reroll(it, lock); emit('hud'); return true;
+  G.gold -= c.gold; G.bag.stone -= c.stone; it.re = reroll(it, lock); tally('roll'); emit('hud'); return true;
 }
 // take가 참이면 새 옵션으로 바꾸고, 거짓이면 새 옵션을 버린다
 export function pickOpts(it, take) { if (!mine(it) || !it.re) return false; if (take) Object.assign(it, it.re); delete it.re; refit(); return true; }

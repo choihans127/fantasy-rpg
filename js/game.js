@@ -6,6 +6,7 @@ import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
 import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance, fragChance } from './rune.js';
 import { codexMods, countKill, count } from './codex.js';
+import { bookMods, enlistGear } from './book.js';
 import { fxTime, fallOf, stands3d, castOf, stays, drawn } from './fx.js';
 import { FIELDS } from './save.js';
 import { makeWorld, blocked, clearLine, nextStep } from './world.js';
@@ -83,7 +84,8 @@ export function meter() {
 }
 const manual = () => !G.party || cur === G.lead;
 // 소리(js/sound.js)에 넘기는 것. 화면에서 조작하는 캐릭터의 것만 담고, 읽은 쪽이 비운다. hit: 때렸으면 1, 치명타 2, 강화치명타 3. swing: 기본 공격 1 쏘는 순간, 2 맞는 순간. looks: 스킬 이름과 언제인지(0 맞는 순간, 1 되풀이해 맞을 때, 2 떨어지거나 날아가기 시작할 때)
-export const heard = { hit: 0, swing: 0, looks: [] };
+export const heard = { hit: 0, swing: 0, looks: [], cries: [] };   // cries: 운 몬스터와 까닭(hit 공격, die 쓰러짐, come 보스의 등장, art 보스의 기술)
+const yell = (m, why) => { if (!inBack && heard.cries.length < 8) heard.cries.push([m, why]); };
 const hear = (look, when = 0) => { if (look && !inBack && manual() && heard.looks.length < 24) heard.looks.push([look, when]); };
 export const shoot = (o) => { hear(o.look, 2); return G.shots.push({ who: cur, ...o }); };
 
@@ -242,7 +244,7 @@ export function gainRunes(n = 1, quiet = false) {
   const ids = []; front(() => { for (let i = 0; i < n; i++) ids.push(rollRune(G)); for (const id of ids) giveRune(G, id); if (!quiet) emit('rune', { ids }); emit('hud'); }); return ids;
 }
 /* ----- 길드 연구 ----- */
-function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods(), ...featMods(), ...titleMods(G.title)]) G.hero.mods.push({ src: 'lab', ...m }); }
+function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods(), ...featMods(), ...bookMods(), ...titleMods()]) G.hero.mods.push({ src: 'lab', ...m }); }
 // 페어리의 축복. 데리고 다니는 페어리나 그 레벨, 등급이 바뀌면 js/fairy.js가 repal을 부른다
 function applyPal() { dropMods('pal'); const id = G.fairy.on, f = id && G.fairy.own[id]; if (f) for (const m of blessOf(id, ...f)) G.hero.mods.push({ src: 'pal', ...m }); }
 export function repal() { keepPools(applyPal); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp')); emit('hud'); }
@@ -250,7 +252,7 @@ export function repal() { keepPools(applyPal); const h = G.hero; h.hp = Math.min
 function applyWing() { dropMods('wing'); for (const [stat, kind, value] of wingMods(G.wing?.g)) G.hero.mods.push({ src: 'wing', stat, kind, value }); }
 export function rewing() { keepPools(applyWing); emit('hud'); }
 export function relab() { keepPools(applyLab); emit('hud'); }   // 업적 효과가 바뀌었을 때
-export function wearTitle(id) { if (id && !titleOwn(id)) return; keepPools(() => { G.title = id; applyLab(); }); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp')); emit('hud'); }   // 칭호 달기. ''면 뗀다
+export function wearTitle(id) { if (id && !titleOwn(id)) return; G.title = id; emit('hud'); }   // 머리 위에 보일 칭호를 고른다. ''면 뗀다. 능력은 달지 않아도 받는다
 export function research(id) {
   const c = labCost(id); if (c === null || G.gold < c) return false;
   keepPools(() => { G.gold -= c; lab[id] = labLv(id) + 1; applyLab(); }); saveGuild(); emit('hud'); return true;
@@ -295,6 +297,7 @@ export function enhance(place) {
 export const loose = (it) => !it.lock && !it.set && it.g < MYTHIC;
 // 가방에 넣기. 가득 차면 분해해도 되는 것 중 끼어도 전투력이 오르지 않는 것을, 등급이 낮고 약한 것부터 분해한다. 그런 것이 없으면 분해하지 않고 칸을 넘겨 담는다.
 function stash(it) {
+  enlistGear(G.cls, it);
   G.inv.push(it); if (G.inv.length <= GEAR.bagMax) return null;
   const free = weakItems(MYTHIC); if (!free.length) return null;
   const low = Math.min(...free.map(x => x.g)), worst = free.filter(x => x.g === low).map(x => [x, might({ gear: x, place: bestPlace(x) })]).reduce((a, b) => b[1] < a[1] ? b : a)[0]; breakItem(worst); return worst;
@@ -303,7 +306,7 @@ function stash(it) {
 // auto 자동 분해: 사냥 중에 얻은 이 등급까지의 장비를 가방에 넣지 않고 바로 분해한다(-1은 끔). 두 값은 js/gearui.js가 기기에 기억한다
 export const scrap = { keep: true, auto: -1 };
 export const kept = (it, now) => scrap.keep && it.g < MYTHIC && better(it, undefined, now);
-export function addDust(n) { const B = G.bag, d = (B.dust || 0) + n; B.dust = d % DUST.per; B.stone = (B.stone || 0) + Math.floor(d / DUST.per); }   // 가루가 모이면 저절로 강화석이 된다
+export function addDust(n) { tally('salvage'); const B = G.bag, d = (B.dust || 0) + n; B.dust = d % DUST.per; B.stone = (B.stone || 0) + Math.floor(d / DUST.per); }   // 가루가 모이면 저절로 강화석이 된다
 export function breakItem(it) { const i = G.inv.indexOf(it); if (i < 0 || it.lock || it.set || kept(it)) return; G.inv.splice(i, 1); addDust(dustOf(it)); emit('hud'); }   // 세트 장비는 세트 관리에서 레이드 조각으로 분해한다(js/raid.js의 melt)
 export const weakItems = (g) => { const now = might(); return G.inv.filter(it => loose(it) && it.g <= g && !better(it, undefined, now)); };   // 끼어도 전투력이 오르지 않는, 등급 g 이하의 장비
 // 한꺼번에 분해할 수 있는, 등급 g 이하의 장비. 잠금을 끄면 더 좋은 것도 들어가지만 "전체 해제"로 벗어 둔 것은 늘 뺀다
@@ -317,12 +320,13 @@ export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
 export function unlock(list) { for (const it of list) it.lock = false; emit('hud'); }   // 여러 개의 잠금을 한 번에 푼다
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
+  const fresh = enlistGear(G.cls, it);   // 입거나 가방에 넣거나 분해하기 전에 도감에 먼저 등록한다
   if (it.g >= SET_GRADE) tally('legend');
   const h = G.hero, open = placesOf(it.slot).filter(p => !G.eq[p]?.set), at = G.auto && open.length && !off?.hold() ? bestPlace(it, open) : null, was = might(), up = !!at && better(it, at, was), old = up ? G.eq[at] : null; let full = null, dust = 0;   // 세트는 저절로 벗지 않는다
   if (up) wear(it, at); else if (it.g <= scrap.auto && loose(it) && !better(it, undefined, was)) addDust(dust = dustOf(it)); else full = stash(it);   // 자동 분해는 더 좋은 장비를 건드리지 않는다
   G.fx.push({ t: 'beam', x: h.x, y: h.y, col: GRADES[it.g].col, g: it.g, a: 0, d: it.g > MYTHIC ? 4.5 : it.g === MYTHIC ? 3.5 : 1.4 });
   if (it.g >= MYTHIC) G.shake = 1;
-  emit('drop', { item: it, worn: up && { old, place: at, d: might() - was }, dust, note: dust ? `자동 분해 · 강화석 가루 ${dust}개` : full ? `가방이 가득 차 ${full.name} 분해` : '가방에 넣음' });
+  emit('drop', { item: it, worn: up && { old, place: at, d: might() - was }, dust, fresh, note: dust ? `자동 분해 · 강화석 가루 ${dust}개` : full ? `가방이 가득 차 ${full.name} 분해` : '가방에 넣음' });
 }
 export function refit() { keepPools(applyGear); emit('hud'); }   // 낀 장비의 수치가 바뀌었을 때
 export function stow(it) { if (it.g >= SET_GRADE) tally('legend'); stash(it); emit('hud'); }   // 바로 끼지 않고 가방에 넣는다
@@ -461,14 +465,14 @@ function spawn(boss, near, at) {   // at: 정해진 자리에 세운다 { x, y, 
   const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : (own?.pre ? own.pre + ' ' : '') + lapName((b ? '보스 ' : '') + K.name, lapAt), lap: own?.lap || lapOf(lapAt)?.col || '', def2: B, hit: S.hit, size: S.size * (B?.size || 1), scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * (at ? B?.hpK || at.k || 1 : 1) * lapPow(lapAt)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * (at ? B?.atkK || 1 : 1) * lapPow(lapAt), def: s.def * (K.def || 1),
     exp: s.exp * S.exp * pay, gold: s.gold * S.gold * pay, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, stunA: '', slow: 0, root: 0, vuln: 0, vulnV: 0, vulnA: '', vulnBy: null, weak: 0, weakV: 0, weakA: '', paint: 0, paintT: 0, paintAt: 0, mark: 0, el: '', elT: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
     tint: B ? B.tint : K.tint, hue: B?.hue || '' };
-  m.hp = m.max; G.mons.push(m); if (at) { m.sleep = !!b; return m; } if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }
+  m.hp = m.max; G.mons.push(m); if (at) { m.sleep = !!b; return m; } if (b) { G.boss = m; yell(m, 'come'); emit('boss', { name: m.name, big: b === 2 }); }
 }
 // 사냥터의 한 무리. 첫 마리 둘레에 나머지를 놓는다
 function spawnPack() {
   const [a, b] = HUNT.pack, n = Math.min(HUNT.count - G.mons.filter(x => !x.boss).length, a + (Math.random() * (b - a + 1) | 0)); spawn(); const m = G.mons[G.mons.length - 1];
   for (let i = 1; i < n; i++) spawn(false, m);
 }
-export const wake = (m) => { m.sleep = false; G.boss = m; emit('boss', { name: m.name, big: true }); };
+export const wake = (m) => { m.sleep = false; G.boss = m; yell(m, 'come'); emit('boss', { name: m.name, big: true }); };
 export const place = (at) => spawn(!!at.B, null, at);   // 원정 던전(js/deep.js)이 정해진 자리에 세운다
 export const MOVES = {};   // 원정 던전 보스의 기술. 이름 → (m, 기술, 노리는 캐릭터, zone)
 export const live = () => heroes();
@@ -478,7 +482,7 @@ export const clearRun = () => runCleared();
 export const call = (p, s, col) => G.fx.push({ t: 'txt', x: p.x, y: p.y, z: 40, s, col, big: true, a: 0, d: 1.6 });   // 머리 위에 뜨는 짧은 말. 화면 가운데를 가리지 않는다
 // 지역 보스의 기술. 바닥에 원을 먼저 보여 주고 wait초 뒤에 터진다.
 function bossSkill(m) {
-  const B = m.def2, L = m.moves || B.skills, s = L[m.sk++ % L.length], h = focus(m); if (!h) return;
+  const B = m.def2, L = m.moves || B.skills, s = L[m.sk++ % L.length], h = focus(m); if (!h) return; yell(m, 'art');
   const zone = (x, y, o = {}) => G.zones.push({ x, y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, pct: (G.run?.bite || 0) * s.mul, col: B.col, src: m, ...o });
   if (MOVES[s.t]) return MOVES[s.t](m, s, h, zone);
   if (s.t === 'summon') { for (let i = 0; i < s.n; i++) spawn(false, m); show('bossSummon', m, { r: 2.5, col: B.col }); return; }
@@ -746,7 +750,7 @@ export function reward({ gold = 0, exp = 0, item = null }) {
   const up = front(() => { G.gold += gold; G.exp += exp; const n = levelUps(); if (n) leveled(); if (item) gain(item); emit('hud'); return n; }); if (up && inBack) refill(1);
 }
 function kill(m) {
-  tally('kill'); if (m.boss) tally('boss');
+  yell(m, 'die'); tally('kill'); if (m.boss) tally('boss');
   { const T = trait(), h = G.hero; if (T?.mark && m.mark > 0 && G.time >= h.giftAt && !h.dead) { h.giftAt = G.time + T.gap; h.stealth = Math.max(h.stealth, T.hide); } }
   const gold = Math.round(m.gold * (1 + stat('gold'))), exp = Math.round(m.exp * (1 + stat('exp')));
   book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += gold; G.exp += exp * expUp(G.lv); if (earning()) { G.haul.gold += gold; G.haul.exp += exp; }
@@ -1105,6 +1109,7 @@ export function update(dt) {
       if (dm > reach * 0.85) move(m, h.x - m.x, h.y - m.y, m.dash > 0 ? CHARGE.spd * (m.slow > 0 ? 0.4 : 1) : sp, dt);
       if (dm <= reach && m.acd <= 0) {
         m.acd = m.cdm = reach > hit ? SHOT_CD : 1.2; m.flip = (h.x - m.x) - (h.y - m.y) < 0; m.back = (h.x - m.x) + (h.y - m.y) < -0.05;
+        yell(m, 'hit');
         if (reach > hit) shoot({ x: m.x, y: m.y, t: h, col: shot.col, look: '', spd: 7, who: h.who, hit: () => heroHit(m) });
         else if (m.dash > 0) { m.dash = 0; as(h.who, () => heroHit({ ...m, atk: m.atk * CHARGE.mul, src: m })); } else as(h.who, () => heroHit(m));
       }
