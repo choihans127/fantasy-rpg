@@ -10,28 +10,46 @@ const GRASS = 0, GRASS2 = 1, DIRT = 2, STONE = 3, WATER = 4, VOID = 9;   // VOID
 
 function rng(s) { const f = () => (s = (s * 16807) % 2147483647) / 2147483647; f.now = () => s; return f; }
 
-/* ----- 다음 지역의 바닥을 미리 칠하기 -----
-   바닥을 칠하는 데 수십 ms가 걸려서 지역이 바뀌는 순간 화면이 멈칫한다. 그래서 다음 지역의 바닥은 워커가 미리 칠해 두고, 지금 지역의 것도 남겨 던전에서 돌아올 때 쓴다.
+/* ----- 바닥 칠하기 -----
+   바닥 한 장을 칠하는 데 100ms가 넘게 걸려서, 바닥은 모두 워커가 칠한다. 다음 지역의 것은 미리 칠해 두고, 지금 지역의 것도 남겨 던전에서 돌아올 때 쓴다.
+   아직 못 받은 동안(던전에 막 들어간 잠깐)에는 땅의 색만 칠한 대강의 그림(rough)을 깔고, 오면 바꿔 끼운다. 워커가 안 되면 그 자리에서 칠한다.
    워커는 점의 값만 보낸다. ImageBitmap으로 보내면 휴대폰이 그래픽 메모리를 비웠을 때 못 쓰는 그림이 되고, 그것을 그리는 프레임은 통째로 사라진다.
-   같은 지역과 seed는 늘 같은 그림이다. 한 장이 11MB라 두 장까지만 둔다. 아직 없거나 워커가 안 되면 그 자리에서 칠한다 */
+   같은 지역과 seed는 늘 같은 그림이다. 한 장이 11MB라 두 장까지만 둔다 */
 const made = new Map(), nameOf = (region, seed) => region.name + seed;
 const put = (k, img) => { made.delete(k); made.set(k, img); for (const o of made.keys()) { if (made.size <= 2) break; made.delete(o); } };
-let painter = null, busy = '';
+const here = (w) => paintGround(w, w.n, TW, TH, rng(w.dice));
+let painter = null, broke = typeof Worker === 'undefined', now = null; const wait = [];   // now: 칠하는 중인 것 { w, k }, wait: 차례를 기다리는 것. k가 있으면 남겨 두고, w.img가 있으면 바꿔 끼운다
 onLost(() => made.clear());
-// 화면의 바닥을 잃었을 때 같은 그림을 다시 칠한다(js/lost.js)
-export function repaint(w) { if (!w?.img) return; w.tree = tree(w.region.leaf); w.rock = rock(w.region.stone); w.img = paintGround(w, w.n, TW, TH, rng(w.dice)); if (w.name) put(w.name, w.img); }
-export function paintAhead(region, seed) {
-  const k = nameOf(region, seed); if (made.has(k) || busy || typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined') return;
+const done = (o, img) => { if (o.k) put(o.k, img); if (o.w.img) o.w.img = img; };
+function next() {
+  if (now || !wait.length) return; now = wait.shift(); const { w } = now;
   try {
     if (!painter) {
       const url = new URL('./ground.js', import.meta.url).href;   // 게임이 불러온 것과 같은 파일
-      const src = `import { paintGround } from ${JSON.stringify(url)}; onmessage = ({ data: [w, N, TW, TH, s] }) => { const c = paintGround(w, N, TW, TH, () => (s = (s * 16807) % 2147483647) / 2147483647), b = c.getContext('2d').getImageData(0, 0, c.width, c.height); postMessage(b, [b.data.buffer]); };`;
+      const src = `import { groundPixels } from ${JSON.stringify(url)}; onmessage = ({ data: [w, N, TW, TH, s] }) => { const { img } = groundPixels(w, N, TW, TH, () => (s = (s * 16807) % 2147483647) / 2147483647); postMessage(img, [img.data.buffer]); };`;
       painter = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), { type: 'module' });
-      painter.onmessage = ({ data: d }) => { if (busy) { const c = document.createElement('canvas'); c.width = d.width; c.height = d.height; c.getContext('2d').putImageData(d, 0, 0); put(busy, c); } busy = ''; }; painter.onerror = () => { painter = { postMessage() {} }; busy = ''; };
+      painter.onmessage = ({ data: d }) => { const o = now; now = null; if (o) { const c = document.createElement('canvas'); c.width = d.width; c.height = d.height; c.getContext('2d').putImageData(d, 0, 0); done(o, c); } next(); };
+      painter.onerror = fail;
     }
-    const w = makeWorld(region, seed, true); painter.postMessage([{ region, tiles: w.tiles, objs: w.objs }, N, TW, TH, w.dice]); busy = k;
-  } catch { busy = ''; }
+    painter.postMessage([{ region: w.region, tiles: w.tiles, objs: w.objs }, w.n, TW, TH, w.dice]);
+  } catch { fail(); }
 }
+function fail() { broke = true; const all = [now, ...wait]; now = null; wait.length = 0; for (const o of all) if (o?.w.img) done(o, here(o.w)); }   // 보이는 것만 바로 칠한다
+// 보이는 맵의 바닥을 마련한다. k: 남겨 둘 이름(사냥터만)
+function lay(w, k) {
+  w.tree = tree(w.region.leaf); w.rock = rock(w.region.stone); if (k) { w.name = k; if (made.has(k)) { put(k, w.img = made.get(k)); return; } }
+  if (typeof ImageData === 'undefined') { w.img = {}; return; }   // tools/의 모의 전투에는 화면이 없다
+  if (broke) { w.img = here(w); if (k) put(k, w.img); return; }
+  w.img = rough(w); for (let i = wait.length; i--;) if (wait[i].w.img) wait.splice(i, 1); wait.unshift({ w, k }); next();   // 떠난 맵의 것은 그만두고 이것부터
+}
+function rough(w) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), R = w.region, n = w.n; c.width = n * 8; c.height = n * 4 + 4;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const t = w.tiles[y * n + x]; if (t === VOID) continue; g.fillStyle = t === DIRT ? R.dirt : t === WATER ? R.water : t === STONE && (R.disc || R.path) ? R.stone : R.g1; const X = (x - y) * 4 + n * 4, Y = (x + y) * 2; for (let j = 0; j < 4; j++) g.fillRect(X - [2, 4, 4, 2][j], Y + j, [4, 8, 8, 4][j], 1); }
+  return c;
+}
+// 화면의 바닥을 잃었을 때 같은 그림을 다시 칠한다(js/lost.js)
+export function repaint(w) { if (w?.img) lay(w, w.name); }
+export function paintAhead(region, seed) { const k = nameOf(region, seed); if (made.has(k) || now?.k === k || wait.some(o => o.k === k) || broke) return; wait.push({ w: makeWorld(region, seed, true), k }); next(); }
 
 // 길과 방으로 된 맵(원정 던전): region.path = { size 한 변의 칸 수, rooms: [{ id, x, y, r, rim 둘레에 기둥을 세울지, posts 안쪽의 기둥 [[x, y]] }], links: [[방, 방, 길 너비의 절반, 문 이름]] }. 나머지는 허공이고, 문(w.gates)은 둘째 방의 바로 앞 길을 막는다
 function carve(region, seed) {
@@ -54,11 +72,11 @@ function carve(region, seed) {
   }
   for (let i = 0; i < n * n; i++) if (tiles[i] < 3 && !solid[i] && r() < 0.06) objs.push({ x: i % n + 0.3 + r() * 0.4, y: (i / n | 0) + 0.3 + r() * 0.4, k: 'deco', v: 5 + (r() * 3 | 0) });
   const free = []; for (let i = 0; i < n * n; i++) if (!solid[i]) free.push(i);
-  return { n, region, art: 'map:' + region.art, tiles, solid, post, reach: solid.map(v => 1 - v), free, objs, gates, rooms: R, start: { x: P.rooms[0].x, y: P.rooms[0].y }, dice: r.now(), r };
+  return { n, region, art: 'map:' + region.art, tiles, solid, post, reach: solid.map(v => 1 - v), free, objs, gates, rooms: R, start: { x: P.rooms[0].x, y: P.rooms[0].y }, dice: r.now() };
 }
 export function setGate(w, id, shut) { const g = w.gates?.[id]; if (!g || g.shut === shut) return; g.shut = shut; for (const c of g.cells) if (!w.post[c]) w.solid[c] = shut ? 1 : 0; }
 export function makeWorld(region, seed, blind, keep) {   // blind: 화면에 보이지 않는 곳이라 바닥을 칠하지 않는다. keep: 사냥터라 다시 올 곳이니 칠한 바닥을 남긴다
-  if (region.path) { const w = carve(region, seed); if (!blind) { w.tree = tree(region.leaf); w.rock = rock(region.stone); w.img = paintGround(w, w.n, TW, TH, w.r); } return w; }
+  if (region.path) { const w = carve(region, seed); if (!blind) lay(w); return w; }
   const r = rng(seed * 7919 + 13), G = 7, coarse = [];
   for (let i = 0; i <= G * G + G; i++) coarse.push(r());
   const noise = (x, y) => {
@@ -95,9 +113,7 @@ export function makeWorld(region, seed, blind, keep) {   // blind: 화면에 보
   for (let i = 0; i < N * N; i++) if (tiles[i] < 2 && !solid[i] && dr() < 0.05) objs.push({ x: i % N + 0.2 + dr() * 0.6, y: (i / N | 0) + 0.2 + dr() * 0.6, k: 'deco', v: 5 + (dr() * 3 | 0) });
   const w = { n: N, region, art: 'map:' + (region.art ?? REGIONS.indexOf(region)), tiles, solid, reach, free: q, objs, start: { x: mid + 0.5, y: mid + 0.5 } };
   w.dice = r.now(); if (blind) return w;
-  w.tree = tree(region.leaf); w.rock = rock(region.stone);
-  const k = nameOf(region, seed); w.img = (keep && made.get(k)) || paintGround(w, N, TW, TH, r); if (keep) put(w.name = k, w.img);
-  return w;
+  lay(w, keep ? nameOf(region, seed) : ''); return w;
 }
 
 export const blocked = (w, x, y) => x < 0.2 || y < 0.2 || x > w.n - 0.2 || y > w.n - 0.2 || w.solid[(y | 0) * w.n + (x | 0)] === 1;

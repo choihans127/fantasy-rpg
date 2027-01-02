@@ -6,7 +6,7 @@ import { fairyLooks } from './fairy.js';
 import { riftSeen } from './rift.js';
 import { iso, TW, TH } from './world.js';
 import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
-import { Q } from './ground.js';
+import { Q, CLIFF } from './ground.js';
 import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, drawShard, drawProp, marks, ailments } from './fx.js';
 import { dots } from './dots.js';
 import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, POWERS, WINGS } from './data.js';
@@ -102,7 +102,7 @@ export function render() {
   camX = hx + (Math.random() - 0.5) * sh; camY = hy + (Math.random() - 0.5) * sh;
   ctx.setTransform(F, 0, 0, F, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(w.img, Math.round(W / 2 - camX - w.n * TW / 2), Math.round(H * 0.5 - camY), w.img.width / Q, w.img.height / Q);
+  ctx.drawImage(w.img, Math.round(W / 2 - camX - w.n * TW / 2), Math.round(H * 0.5 - camY), w.n * TW, w.n * TH + CLIFF / Q);
 
   let turn = fxFrame(G.time); if (seen !== w) { seen = w; turn = 0; }   // 찍지 않는 판은 지난번 그림을 화면이 움직인 만큼 밀어 쓴다
   const lowOn = turn < 2, highOn = turn === 0 || turn === 2, UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y), dn = part === 'dn'; drawFx((dn ? lowOn : highOn) ? dn ? low : high : null, f, part, x, y, UNIT); };
