@@ -86,6 +86,14 @@ export function setNow(eq, id) {
   const gs = on.map(x => x.g).sort((x, y) => y - x), ls = on.map(x => x.lv).sort((x, y) => y - x);
   return { n: on.length, at: SET_AT.map(k => ({ on: on.length >= k, g: gs[k - 1] ?? SET_GRADE, lv: ls[k - 1] ?? 0 })) };
 }
+// 캐릭터를 고르는 창에 적는 낀 레이드 세트: "강화 세트 Lv.170"(사용자가 정한 형식). more면 개수도 적는다. 레벨이 섞여 있으면 가장 많이 낀 레벨(같으면 높은 쪽). 세는 법은 세트 효과와 같다(양손은 둘 다 껴야 1개). 없으면 ''
+export function setTag(eq, more) {
+  const n = {}, add = (lv) => { n[lv] = (n[lv] || 0) + 1; }, { weapon: a, off: b } = eq;
+  for (const p of PLACES) if (p.slot !== 'weapon' && p.slot !== 'off' && eq[p.id]?.set) add(eq[p.id].lv);
+  if (a?.set && a.set === b?.set) add(Math.min(a.lv, b.lv));
+  const lv = Object.keys(n).map(Number).sort((x, y) => n[y] - n[x] || y - x)[0], F = lv && raidForm(lv); if (!F) return '';
+  return `<i class="setTag"${F.lap ? ` style="--c:${F.lap}"` : ''}>${F.tag} 세트 Lv.${lv}${more ? ` · ${n[lv]}개` : ''}</i>`;
+}
 export const setMods = (eq, src) => Object.keys(SETS).filter(id => Object.values(eq).some(it => it?.set === id)).flatMap(id => setNow(eq, id).at.flatMap((t, i) => t.on ? setTier(id, i, t.g, t.lv) : [])).map(([stat, kind, value]) => ({ src, stat, kind, value }));
 /* ----- 날개: 장비와 같은 모양의 자료이지만 장비 칸이 아니라 캐릭터의 wing에 든다(js/wing.js). kind: 종류(WINGS) ----- */
 export const makeWing = (kind, lv, g = SET_GRADE) => ({ slot: 'wing', kind, lv, g, name: wingLabel(kind, lv), opts: rollLines(optPool('wing'), WING.lines[g]) });

@@ -3,7 +3,7 @@ import { G, team, takeLead, meter } from './game.js';
 import { brief, mightText, RAID, SETS, setLabel, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, partJobs, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, raidGearLv, formTiers, PLACES, jobOf } from './data.js';
 import { raid, crew, picked, togglePick, powerOf, canRaid, raidDone, bestTier, startRaid, nameOf, setAuto, raidRest } from './raid.js';
 import { portraitOf } from './sprites.js';
-import { lookOf } from './items.js';
+import { lookOf, setTag } from './items.js';
 import { gradeName } from './gearui.js';
 import { lootBtn } from './lootui.js';
 import { toast, closeMenu, openTab } from './ui.js';
@@ -55,7 +55,7 @@ export function raidPane(box) {
   box.append(el('h3', '', '보스 레벨 <small>장비는 10레벨 단위로 나옵니다</small>'), forms, T, el('div', 'rNew', raidNew(week).map(s => `<div class="${tier >= s.at ? 'on' : ''}"><small>${tier >= s.at ? '새 기술' : '잠김'} · Lv.${s.at}부터</small><b>${s.name}</b><small>${s.tip}</small></div>`).join('')));   // 보스 레벨이 오르며 더 쓰는 기술
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     if (!s) return; const me = i === slotNow(), ok = canRaid(s) && !used[i], on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s));
-    b.setAttribute('aria-pressed', on); b.disabled = !ok || done; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>`), el('small', '', used[i] ? '이번 주 완료' : !ok ? `레벨 ${RAID.lv}부터` : me ? '플레이 중' : on ? '참가' : '쉼'), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));
+    b.setAttribute('aria-pressed', on); b.disabled = !ok || done; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>${setTag(s.eq)}`), el('small', '', (used[i] ? '이번 주 완료' : !ok ? `레벨 ${RAID.lv}부터` : me ? '플레이 중' : on ? '참가' : '쉼') + ` <em>${PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'}</em>`));
     b.onclick = () => { if (me) toast('플레이 중인 캐릭터는 꼭 함께 갑니다', 1.8); else if (!togglePick(i)) toast(`${RAID.max}명까지 갈 수 있습니다. 먼저 한 명을 빼세요`, 1.8); raidPane(box); }; crewBox.append(b);
   }); box.append(el('h3', '', `데려갈 캐릭터 ${l.length}/${RAID.max} <small>${done ? '횟수가 남은 캐릭터로 바꾸면 또 갈 수 있습니다' : '눌러서 넣고 뺍니다. 숫자는 전투력'}</small>`), crewBox);
   if (!fresh) meterBox(box);

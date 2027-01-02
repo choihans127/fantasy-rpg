@@ -3,7 +3,7 @@ import { mightOf } from './game.js';
 import { CLASS_IDS, jobOf, mightText, stageLabel, expNeed, AWAY } from './data.js';
 import { portraitOf, wingShot, wingTall } from './sprites.js';
 import { wingOf } from './wing.js';
-import { lookOf } from './items.js';
+import { lookOf, setTag } from './items.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -22,7 +22,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
     const b = el('button', 'card' + (s ? '' : ' empty'));
     if (!s) { b.innerHTML = '<i>+</i>'; b.setAttribute('aria-label', '새 캐릭터 만들기'); b.onclick = () => done(() => onNew(i)); return b; }
     const cv = document.createElement('canvas'); portraitOf(cv, s, 'face');
-    b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b${jobOf(s.cls, s.job, s.tier).name.length > 7 ? ' class="long"' : ''}>${jobOf(s.cls, s.job, s.tier).name}</b><span>Lv.${s.lv}</span><small>${mightText(m)}</small></div>${i === now ? '<em>플레이 중</em>' : ''}`);
+    b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b${jobOf(s.cls, s.job, s.tier).name.length > 7 ? ' class="long"' : ''}>${jobOf(s.cls, s.job, s.tier).name}</b><span>Lv.${s.lv}</span><small>${mightText(m)}</small>${setTag(s.eq)}</div>${i === now ? '<em>플레이 중</em>' : ''}`);
     b.onclick = () => { if (pick === i) return go(); pick = i; show(); }; return b;
   });
   function show() {
@@ -34,7 +34,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
     const b = el('button', 'go', pick === now ? '계속하기' : '이 캐릭터로 시작'); b.onclick = go;
     $('slotInfo').replaceChildren(p, el('div', 'nm', `<b>${jobOf(s.cls, s.job, s.tier).name}</b><span>Lv.${s.lv}</span>`),
       el('div', 'xp', `<i style="width:${Math.min(100, s.exp / need * 100)}%"></i><span>경험치 ${(Math.min(1, s.exp / need) * 100).toFixed(1)}%</span>`),
-      el('dl', '', `<dt>전투력</dt><dd>${mightText(x.m)}</dd><dt>사냥터</dt><dd>${stageLabel(s.stage)}</dd><dt>골드</dt><dd>${mightText(s.gold)} G</dd><dt>${pick === now ? '상태' : '쉰 시간'}</dt><dd>${pick === now ? '플레이 중' : `${span(rest)}${full ? ' <small>보상 가득</small>' : ''}`}</dd>`), b);
+      el('dl', '', `<dt>전투력</dt><dd>${mightText(x.m)}</dd><dt>사냥터</dt><dd>${stageLabel(s.stage)}</dd><dt>골드</dt><dd>${mightText(s.gold)} G</dd><dt>${pick === now ? '상태' : '쉰 시간'}</dt><dd>${pick === now ? '플레이 중' : `${span(rest)}${full ? ' <small>보상 가득</small>' : ''}`}</dd>${setTag(s.eq) ? `<dt>레이드</dt><dd>${setTag(s.eq, true)}</dd>` : ''}`), b);
   }
   function lay() {   // 순서를 바꿔도 빈칸은 늘 뒤에 온다
     for (const b of $('slotSort').children) b.setAttribute('aria-pressed', b.dataset.v === by);
