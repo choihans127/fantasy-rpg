@@ -28,4 +28,5 @@ export function nextFrame(f) {
 // 1초 동안 박자가 없으면 본다. 화면이 꺼져 있으면 기다리고, 켜져 있는데도 없으면 원래 박자로 바꾼다
 function watch() { if (!cb) return; if (document.hidden) return void (dog = setTimeout(watch, 1000)); requestAnimationFrame(() => { dog = setTimeout(() => { if (cb && !document.hidden) drop(); }, 300); }); }
 // 게임 화면의 캔버스에서 붓을 꺼낸다. 크기는 cv에, 모양(style)은 원래 캔버스에 적는다
-export function brush(canvas) { let cv = canvas; if (worker) try { cv = canvas.transferControlToOffscreen(); } catch { /* 원래 캔버스에 그린다 */ } const ctx = cv.getContext('2d'); watchLost(cv, ctx); return [cv, ctx]; }
+export const lend = (canvas) => { if (worker) try { return canvas.transferControlToOffscreen(); } catch { /* 원래 캔버스에 그린다 */ } return canvas; };   // 캔버스를 페이지와 따로 화면에 나가게 넘긴다
+export function brush(canvas) { const cv = lend(canvas), ctx = cv.getContext('2d'); watchLost(cv, ctx); return [cv, ctx]; }
