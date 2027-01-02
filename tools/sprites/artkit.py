@@ -1,6 +1,6 @@
 """큰 그림(흰 배경, 한 장에 한 자세)을 게임 크기의 도트로 줄이는 부품. 캐릭터마다의 파일(fromart.py 전사, frommage.py 정령술사)이 함께 쓴다.
 한 모습에 아홉 장: 앞 idle(서기), up(들기), hit(때린 뒤), run2(달리기), 뒤 back, back-up, back-hit, back-run. 자리는 모두 그림의 너비를 1024로 본 점이다"""
-import sys, os, json, math
+import sys, os, json, math, hashlib
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -105,13 +105,35 @@ def limb(a,b,w,col=(66,64,78)):
     im=Image.new('RGBA',(1024,1024)); d=ImageDraw.Draw(im)
     for ww,c in ((w,(30,22,32,255)),(w-14,(*col,255))): d.line([a,b],fill=c,width=ww); [d.ellipse([p[0]-ww/2,p[1]-ww/2,p[0]+ww/2,p[1]+ww/2],fill=c) for p in (a,b)]
     return im
-def save(rows, name, extra={}):
-    """몸과 무기를 두 장으로 나눠 img/trial에 쓰고 js/trialart.js의 그 이름을 고친다"""
-    n = max(map(len, rows)); S = np.zeros((H0 * len(rows), W0 * n, 4), 'uint8')
-    for j, r in enumerate(rows):
-        for i, o in enumerate(r): S[j * H0:(j + 1) * H0, i * W0:(i + 1) * W0] = o
-    os.makedirs('img/trial', exist_ok=True); arm = S[..., 3] == 254; S[arm, 3] = 255; rgb = Image.fromarray(S).convert('RGB').quantize(160, kmeans=1, dither=0).convert('RGB')
-    for f, on in ((name, (S[..., 3] > 0) & ~arm), (name + '-arm', arm)): Image.fromarray(np.dstack([np.array(rgb) * on[..., None], on * 255]).astype('uint8')).save(f'img/trial/{f}.png', optimize=True)
-    p = 'js/trialart.js'; old = json.loads(open(p).read().split('ARTS = ')[1].rstrip().rstrip(';')) if os.path.exists(p) and 'ARTS = ' in open(p).read() else {}
-    old[name] = dict(src=f'img/trial/{name}.png', arm=f'img/trial/{name}-arm.png', w=W0, h=H0, ax=AX, ay=AY, k=.25, n=[len(r) for r in rows], face=[AX - 30, AY - 92, 60, 60], full=[AX - 50, AY - 116, 100, 128], own=1, **extra)
-    open(p, 'w').write('// tools/sprites/artkit.py가 쓰는 파일. 견본(hero3.html)에서만 쓴다\nexport const ARTS = ' + json.dumps(old, indent=1) + ';\n')
+def lean(x, name, new, k, fy, foot=None):
+    """발을 둔 채 몸을 기울인 그림(k: 한 점 올라갈 때마다 옆으로 가는 점, +는 앞으로). 무기의 자리도 new라는 이름으로 함께 적는다"""
+    Y = np.arange(1024); d = np.round(np.clip(fy - Y, 0, None) * k).astype(int); o = np.full_like(x, 255)
+    for y in Y: s = d[y]; r = x[y]; o[y] = np.r_[np.full((s, 3), 255, x.dtype), r[:1024 - s]] if s > 0 else np.r_[r[-s:], np.full((-s, 3), 255, x.dtype)] if s else r
+    m = lambda l: [(a + max(0, fy - b) * k, b) for a, b in l]; b = BLADE[name]; BLADE[new] = {q: m(v) for q, v in b.items()} if isinstance(b, dict) else m(b); return o
+def head(x, name, k, at, n=60):
+    """캐릭터 판에 쓰는 얼굴(n칸 네모). at: 칸의 아래쪽 가운데가 될 자리"""
+    o = shrink(Image.fromarray(x), k, at, name)[AY - n:AY, AX - n // 2:AX + n // 2].copy(); o[o[..., 3] == 254] = 0; return o   # 무기 조각은 뺀다
+
+def game(name, key, design, rows, moves, skill, words, face):
+    """게임에 쓰는 그림: img/n/에 몸과 무기를 나눠 쓰고 js/newart.js의 그 이름을 고친다. moves: 둘째와 셋째 공격 동작(앞 둘, 뒤 둘), skill: 스킬의 동작(앞, 뒤), words: 낱말마다의 동작 번호(0~2는 공격 동작)"""
+    sets = {'': rows, '-m': moves, '-s': skill}; flat = np.concatenate([o.reshape(-1, 4) for r in sets.values() for l in r for o in l] + [face.reshape(-1, 4)])
+    on = flat[:, 3] > 0; q = Image.fromarray(flat[on][None, :, :3]).quantize(200, kmeans=1, dither=0).convert('RGB'); flat[on, :3] = np.array(q)[0]; at = 0; out = {}   # 모든 동작이 같은 색을 쓴다
+    os.makedirs('img/n', exist_ok=True)
+    def write(f, a): Image.fromarray(a).save(f'img/n/{f}.png', optimize=True); return f'img/n/{f}.png?v=' + hashlib.md5(open(f'img/n/{f}.png', 'rb').read()).hexdigest()[:8]
+    for s, r in sets.items():
+        n = [len(l) for l in r]; S = np.zeros((len(r), max(n), H0, W0, 4), 'uint8')
+        for j, l in enumerate(r):
+            for i in range(len(l)): S[j, i] = flat[at:at + H0 * W0].reshape(H0, W0, 4); at += H0 * W0
+        for tail, pick in (('', S[..., 3] == 255), ('-w', S[..., 3] == 254)):
+            a = np.where(pick[..., None], S, 0); a[pick, 3] = 255; ys, xs = np.where(pick.any((0, 1))); x0, x1, y0, y1 = max(0, xs.min() - 1), min(W0, xs.max() + 2), max(0, ys.min() - 1), min(H0, ys.max() + 2); a = a[:, :, y0:y1, x0:x1]; h, w = y1 - y0, x1 - x0
+            out[s + tail] = dict(src=write(name + s + tail, a.transpose(0, 2, 1, 3, 4).reshape(h * len(r), w * max(n), 4)), w=int(w), h=int(h), ax=int(AX - x0), ay=int(AY - y0), n=n)
+    b, arm = out[''], lambda s: {design: [out[s + '-w'][v] for v in ('src', 'w', 'h', 'ax', 'ay')]}
+    info = {**b, 'k': .25, 'own': 1, 'face': [b['ax'] - 30, b['ay'] - 92, 60, 60], 'full': [b['ax'] - 50, b['ay'] - 116, 100, 128], 'f': write(name + '-face', flat[at:].reshape(face.shape)), 'm': {**out['-m'], 'k': .25}, 's': {**out['-s'], 'k': .25, 'pose': words}}
+    p = 'js/newart.js'; old = json.loads(open(p).read().split('ART = ')[1].split(';\n')[0]) if os.path.exists(p) else {}; old[key] = dict(body=info, arm=arm(''), move=arm('-m'), pose=arm('-s'))
+    open(p, 'w').write("""// tools/sprites/artkit.py가 쓰는 파일. 직접 고치지 않는다.
+// 사용자가 보내 준 그림으로 바꾼 캐릭터(img/n/). js/sheets.js가 끝에서 불러 모형으로 만든 그림의 자리를 이것으로 바꾼다.
+// body: SHEETS, arm: WEAPONS, move: MOVE_ARMS, pose: POSE_ARMS에 들어갈 것. own: 1이면 무기를 직업의 색으로 물들이지 않는다(속성을 입혔을 때만 물든다)
+export const ART = """ + '{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in old.items()) + """
+};
+export function renew(S, W, M, P) { for (const [k, a] of Object.entries(ART)) { S[k] = a.body; W[k] = a.arm; M[k] = a.move; P[k] = a.pose; delete S['bare:' + k]; } }   // 새 그림의 옷에는 날개가 없어 날개를 뺀 몸이 따로 필요 없다
+""")

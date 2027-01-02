@@ -1,5 +1,4 @@
-"""새 전사: 보내 준 그림 아홉 장을 줄여 한 장으로 모은다. 견본(hero3.html)에서만 쓴다.
-python3 tools/sprites/fromart.py 그림폴더  → img/trial/warrior.png, warrior-arm.png, js/trialart.js"""
+"""새 전사(처음 모습)의 부품: 보내 준 그림 아홉 장을 줄여 서기, 달리기, 첫 공격을 만든다. 게임의 그림은 이것을 불러 쓰는 fromtwo.py가 쓴다."""
 from artkit import *
 
 # 칼날의 자리(그림의 너비를 1024로 본 점: 날밑 쪽 둘, 칼끝 쪽 둘, 칼끝). 칼날만 따로 떼어 warrior-arm.png에 두면 무기 속성의 빛, 의상의 색, 레이드 장식이 게임의 다른 무기처럼 입혀진다
@@ -21,4 +20,3 @@ BUp, BHit = small(bup, 'back-up', foot(bup)), small(bhit, 'back-hit', foot(bhit)
 r2 = load('run2')
 rows = [[breathe(I, n) for n in (0, 1, 2, 1)], run(r2, 'run2', [483, foot(r2)[1]], K), [Up, shift(Up, 1, -2), arc(Hit.copy(), 1.97, -.56, 82, 52, -8, -32), arc(Hit.copy(), 1.97, -.56, 82, 52, -8, -32, .6), Hit],
         [breathe(B, n) for n in (0, 1, 2, 1)], run(brun, 'back-run', [480, foot(brun)[1]], K), [BUp, shift(BUp, 1, -2), arc(BHit.copy(), 2.2, -.4, 82, 56, -6, -36), arc(BHit.copy(), 2.2, -.4, 82, 56, -6, -36, .6), BHit]]
-if __name__ == '__main__': save(rows, 'warrior')
