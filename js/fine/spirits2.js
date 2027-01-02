@@ -1,4 +1,4 @@
-// 정령술사 3차·4차의 입체 그림: 정령 합창(꼬여 오르는 네 색의 줄기), 뿌리 깊은 분노(거대한 뿌리), 정령 행진(달려가는 네 짐승), 네 왕의 강림(떨어지는 왕관과 네 기둥). 형식은 spirits.js와 같다
+// 정령술사 3차·4차의 입체 그림: 정령 합창(꼬여 오르는 네 색의 줄기), 뿌리 깊은 분노(거대한 뿌리), 정령 행진(달려가는 네 짐승), 네 왕의 강림(떨어지는 왕관과 네 기둥).
 // 여러 번 맞는 스킬은 첫 타격의 그림 하나가 끝까지 잇는다(e.of가 타격 수)
 export default (B, K, { solid, geyser, limb, block, pick, round, puff, shards, beast, finned, fowl, tortoise }) => {
   const { sin, cos, abs, sqrt, floor, min, max, TAU, rnd, ease, cl, seg, nz } = K, PI = Math.PI;
