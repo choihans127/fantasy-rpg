@@ -1,5 +1,5 @@
-"""새 정령술사(2차): 보내 준 그림 아홉 장을 줄여 한 장으로 모은다. 견본(hero3.html)에서만 쓴다.
-python3 tools/sprites/frommage.py 그림폴더  → img/trial/mage.png, mage-arm.png, js/trialart.js"""
+"""새 정령술사(2차): 보내 준 그림 아홉 장을 줄여 한 장으로 모은다. 
+python3 tools/sprites/frommage.py 그림폴더  → img/n/mage-1*.png, js/newart.js"""
 from artkit import *
 Z = 1.536; z = lambda *l: [(a * Z, b * Z) for a, b in l]
 def staff(tail, neck, *head): return dict(line=z(tail, neck), head=z(*head))
@@ -25,4 +25,11 @@ def small(n): return shrink(Image.fromarray(P[n]), K, F[n], n)
 I, Up, Hit, B, BUp, BHit = [small(n) for n in ('idle', 'up', 'hit', 'back', 'back-up', 'back-hit')]
 def cast(u, h): return [u, shift(u, -1), shift(h, 0, 2), shift(h, 0, 1), h]   # 지팡이를 들었다가 앞으로 내민다. 빛은 스킬의 이펙트가 낸다
 rows = [[breathe(I, n) for n in (0, 1, 2, 1)], run(P['run2'], 'run2', F['run2'], K), cast(Up, Hit), [breathe(B, n) for n in (0, 1, 2, 1)], run(P['back-run'], 'back-run', F['back-run'], K), cast(BUp, BHit)]
-if __name__ == '__main__': save(rows, 'mage')
+def tilt(n, k, s=1): return shrink(Image.fromarray(lean(P[n], n, n + str(k), k, F[n][1])), K, F[n], n + str(k))
+def raise_(h, u, k): a = tilt(h, -.1); return [a, shift(a, 1), shift(tilt(u, k), -2), shift(tilt(u, k), -1), tilt(u, k / 2)]   # 둘째: 내민 지팡이를 거두어 위로 올린다
+def push(i, h): a, b = tilt(i, -.13), tilt(h, .12); return [a, shift(a, 1), shift(b, 0, 6), shift(b, 0, 5), shift(b, 0, 3)]   # 셋째: 몸을 젖혔다가 앞으로 숙이며 민다
+def rise(i, u, n): b = tilt(u, -.05); return [i, breathe(i, 2), shift(b, -3), shift(b, -2), shift(n, -1)]   # 지팡이를 높이 든다
+mir = lambda o: np.roll(o[:, ::-1], 2 * AX - W0 + 1, 1)
+if __name__ == '__main__':
+    game('mage-1', 'hero:mage:1', 3, rows, [raise_('hit', 'up', .07), push('idle', 'hit'), raise_('back-hit', 'back-up', .07), push('back', 'back-hit')],
+         [rise(I, 'up', Up), [I, B, mir(B), Hit, Hit], rise(B, 'back-up', BUp), [B, I, mir(I), BHit, BHit]], dict(down=0, point=2, up=1, spin=4, **{'raise': 3, 'shout': 3}), head(P['idle'], 'idle', K * 1.25, (506, 528)))

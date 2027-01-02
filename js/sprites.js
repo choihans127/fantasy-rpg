@@ -18,8 +18,7 @@ export const fitKey = (s) => { const k = s.fit ? `fit:${s.fit}:${fitJob(s)}` : '
 const plain = (key) => key.replace(/:b$|#\d$/, '');   // #1, #2: 강화된 날개와 타락한 날개(wing.js의 wingOf)
 const formOf = (key) => +(/^wing:.*#(\d)$/.exec(key)?.[1] || 0);
 // 캐릭터(G나 저장된 캐릭터)의 지금 모습. 의상 그림을 받는 동안에는 원래 옷으로 보인다
-export const trial = { on: 0 };   // 견본(hero3.html)에서만 켠다: 캐릭터를 다른 그림(hero:warrior4, hero:mage4)으로 바꿔 보인다
-export const lookKey = (s) => { if (trial.on && sheets['hero:' + s.cls + trial.on]) return 'hero:' + s.cls + trial.on; const k = fitKey(s), p = plain(k); if (k && !sheets[p] && !failed[p]) loadSheet(p); return k && sheets[p] ? k : heroKey(s.cls, s.job, s.tier); };
+export const lookKey = (s) => { const k = fitKey(s), p = plain(k); if (k && !sheets[p] && !failed[p]) loadSheet(p); return k && sheets[p] ? k : heroKey(s.cls, s.job, s.tier); };
 const cache = new Map();
 const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율

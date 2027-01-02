@@ -1,9 +1,10 @@
-// 새 캐릭터 견본(hero3.html): 사냥터에서 지금 그림과 보내 준 그림으로 만든 것(전사 tools/sprites/fromart.py·fromtwo.py, 정령술사 2차 frommage.py, 5차 frommage5.py)을 바꿔 가며 본다. 게임의 저장은 읽지도 쓰지도 않는다.
+// 새 캐릭터 견본(hero3.html): 사용자가 보내 준 그림으로 바꾼 캐릭터(js/newart.js)를 차수마다 골라 사냥터에서 본다. 그 차수의 캐릭터가 없어도 볼 수 있다. 게임의 저장은 읽지도 쓰지도 않는다.
 const ask = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
 // 게임 화면(index.html)을 그대로 가져와 쓰고, 저장이 들어갈 자리는 메모리로 바꿔 둔다
 const page = await fetch('index.html').then(r => r.text());
 const { hero } = await import('../tools/hero.mjs'), { VERSION } = await import('./save.js');
-const who = ask.get('who') === 'mage' ? 'mage' : 'warrior', lv = who === 'mage' ? 65 : 45, h = Object.assign(hero(who, lv, who === 'mage' ? 1 : 0, 1, 0.6), { v: VERSION, stage: 40, best: 40, push: false, gold: 1e6, scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 9, attr: 2, old: 0 }, mute: [], tw: { auto: false, stuck: null } }); h.dg.auto = false;
+// 견본의 이름: [직업, 레벨, 갈래, 버튼의 글]
+const SHOW = { warrior: ['warrior', 15, 0, '전사 처음'], mage: ['mage', 65, 1, '정령술사 2차'], t5: ['mage', 165, 1, '정령술사 5차'] }, pick = ask.get('view') === 't5' ? 't5' : SHOW[ask.get('who')] ? ask.get('who') : 'warrior', [who, lv, job] = SHOW[pick], h = Object.assign(hero(who, lv, job, 1, 0.6), { v: VERSION, stage: Math.round(lv * 0.9), best: lv, push: false, gold: 1e6, scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 9, attr: 2, old: 0 }, mute: [], tw: { auto: false, stuck: null } }); h.dg.auto = false;
 h.bag = { hp: 99, mp: 99, atkS: 0, defS: 0, stone: 0, dust: 0 };
 localStorage.setItem('fantasy-rpg-save', JSON.stringify(h)); localStorage.setItem('fantasy-rpg-view', '{}');
 
@@ -12,13 +13,7 @@ document.head.append(...[...doc.head.querySelectorAll('link,meta[name=theme-colo
 await Promise.all([...document.head.querySelectorAll('link[rel=stylesheet]')].map(l => l.sheet || new Promise(r => { l.onload = l.onerror = r; })));
 
 
-const { trial, registerSheet } = await import('./sprites.js'), { ARTS } = await import('./trialart.js');
-// 4: 받은 그림 아홉 장, 5: 앞뒤 두 장만으로 만든 것. 칼날은 게임의 무기처럼 따로 겹쳐 그린다
-const { WEAPONS } = await import('./sheets.js');
-await Promise.all([[4, ARTS[who]], [5, ARTS[who + 2]], [6, ARTS[who + 5]]].filter(v => v[1]).map(([n, A]) => new Promise(ok => { const key = 'hero:' + who + n; WEAPONS[key] = { 2: [A.arm, A.w, A.h, A.ax, A.ay] }; const im = new Image(); im.onload = () => { registerSheet(key, im, A); ok(); }; im.onerror = ok; im.src = A.src; })));
-const bar = document.createElement('div'); bar.id = 'lookBar'; bar.innerHTML = `<div><a href="?who=${who === 'mage' ? 'warrior' : 'mage'}">${who === 'mage' ? '전사' : '정령술사'} 보기</a><button data-m="0">지금 그림</button><button data-m="4">새 그림${who === 'mage' ? ' 2차' : ''}</button>${who === 'mage' ? '<button data-m="6">새 그림 5차</button>' : '<button data-m="5">앞뒤 두 장만</button>'}</div><div><button data-el>속성 없음</button><button data-form>일반 무기</button></div>`; $('app').append(bar);
-const show = (m) => { trial.on = m; for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.m === m); };
-bar.onclick = (e) => { const m = e.target.dataset?.m; if (m) show(+m); }; show({ old: 0, two: 5, t5: 6 }[ask.get('view')] ?? 4);
+const bar = document.createElement('div'); bar.id = 'lookBar'; bar.innerHTML = `<div>${Object.entries(SHOW).map(([k, v]) => `<a href="?who=${k}"${k === pick ? ' class="on"' : ''}>${v[3]}</a>`).join('')}</div><div><button data-el>속성 없음</button><button data-form>일반 무기</button></div>`; $('app').append(bar);
 await import('./main.js');
 const game = await import('./game.js'), { G } = game;
 if (who === 'mage') setTimeout(() => { G.mute = G.bar.filter(id => game.skillOf(id)?.fx?.type === 'shield'); G.hero.shield = G.hero.soakT = 0; }, 300);   // 둥근 보호막이 몸을 가려 견본에서는 끈다

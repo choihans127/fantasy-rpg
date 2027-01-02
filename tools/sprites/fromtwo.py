@@ -1,8 +1,7 @@
-"""시험: 앞(서기)과 뒤 두 장만으로 달리기와 공격을 만든다. 팔다리와 칼을 떼어 돌려 붙이고 드러난 몸은 둘레의 색으로 메운다.
-python3 tools/sprites/fromtwo.py 그림폴더  → img/trial/warrior2.png, warrior2-arm.png. 견본(hero3.html)에서만 쓴다"""
-import sys, math, os
-src=open(os.path.join(os.path.dirname(__file__),'fromart.py')).read(); i=src.index('r2 = load(')
-exec(src[:i])
+"""새 전사의 게임 그림: 받은 그림 아홉 장(fromart.py)에, 서 있는 앞뒤 그림의 칼 든 손을 떼어 돌려 붙인 둘째, 셋째 공격 동작과 스킬의 동작을 더한다.
+python3 tools/sprites/fromtwo.py 그림폴더  → img/n/warrior*.png, js/newart.js"""
+import math
+from fromart import *
 idle, bk = load('idle'), load('back')
 def fill(x,q,keep=None):
     """떼어 낸 자리를 둘레의 색으로 메운다"""
@@ -41,10 +40,21 @@ cb=body(bk,SB,FB); Sb,Fb=part(bk,SB),part(bk,FB); hb=(685,635); eb=(600,640)
 gB=over(cb,turn(Sb,hb,-52,(690,612)),turn(Fb,eb,-16,(602,640))); hitB=over(cb,turn(Sb,hb,86,(640,690)),turn(Fb,eb,34,(586,640)))
 def spin(name,p,deg,to): t=math.radians(deg); c,k=math.cos(t),math.sin(t); return [(to[0]+c*(x-p[0])-k*(y-p[1]),to[1]+k*(x-p[0])+c*(y-p[1])) for x,y in BLADE[name]]   # 돌린 칼날의 자리
 BLADE.update(gF=spin('idle',hand,-58,(548,632)),hitF=spin('idle',hand,72,(585,680)),gB=spin('back',hb,-52,(690,612)),hitB=spin('back',hb,86,(640,690)))
+BLADE.update(tF=spin('idle',hand,34,(600,648)),wF=spin('idle',hand,12,(520,668)),tB=spin('back',hb,46,(712,636)),wB=spin('back',hb,10,(650,648)))
 def sm(x,f,name): return shrink(Image.fromarray(x),K,f,name)
-def steps(l): return [shift(l[i//2],d) for i,d in enumerate((0,1,-2,-3,0,1,-2,-3))]
-def hits(g,h,*a): return [g,shift(g,1,-2),arc(h.copy(),*a),arc(h.copy(),*a,.6),h]
-fF,fB=[513,foot(idle)[1]],foot(bk); idles=lambda o:[breathe(o,n) for n in (0,1,2,1)]
-rows=[idles(sm(idle,fF,'idle')),steps([sm(o,fF,'idle') for o in runF]),hits(sm(gF,fF,'gF'),sm(hitF,fF,'hitF'),1.6,-.5,78,54,-6,-36),
-      idles(B),steps([sm(o,fB,'back') for o in runB]),hits(sm(gB,fB,'gB'),sm(hitB,fB,'hitB'),1.5,-.3,78,58,4,-36)]
-save(rows, 'warrior2')
+fF,fB=[513,foot(idle)[1]],foot(bk); FX=[fx,y1]
+def tilt(x,name,k,f): return sm(lean(x,name,name+str(k),k,f[1]),f,name+str(k))
+# 둘째: 내려친 자리에서 올려 벤다. 셋째: 칼을 당겼다가 앞으로 찌른다
+UA=(-.56,1.97,52,82,-8,-32); UB=(-.4,2.2,56,82,-6,-36)
+up=lambda h,hk,u,uk,A: [tilt(*h[:2],hk,h[2]),shift(tilt(*h[:2],hk,h[2]),1),arc(tilt(*u[:2],uk,u[2]),*A),arc(tilt(*u[:2],uk,u[2]),*A,.6),sm(*[u[0],u[2],u[1]])]
+thr=lambda w,t,g,wn,tn,f: (lambda a,b: [a,shift(a,0,-1),shift(b,0,6),shift(b,0,5),shift(b,0,2)])(tilt(w,wn,-.1,f),tilt(t,tn,.1,f))
+wF=swing(NB,S,FAp,hand,elbow,(405,570),(600,560),(520,668),12,-4,(424,634)); tF=swing(NB,S,FAp,hand,elbow,(405,570),(600,560),(600,648),34,0,(446,630))
+wB=over(cb,turn(Sb,hb,10,(650,648)),turn(Fb,eb,-4,(590,644))); tB=over(cb,turn(Sb,hb,46,(712,636)),turn(Fb,eb,8,(610,640)))
+h1,u1,h2,u2=(hit,'hit',FX),(load('up'),'up',FX),(bhit,'back-hit',foot(bhit)),(bup,'back-up',foot(bup))
+T,TB=thr(wF,tF,0,'wF','tF',fF),thr(wB,tB,0,'wB','tB',fB); moves=[up(h1,-.08,u1,.06,UA),T,up(h2,-.08,u2,.06,UB),TB]
+# 스킬: 돌며 베기(앞뒤를 번갈아 보인다), 치켜들기
+mir=lambda o:np.roll(o[:,::-1],2*AX-W0+1,1)
+SA=(1.97,-.56,82,52,-8,-32,.5)
+spinF=[tilt(*u1[:2],-.06,FX),shift(BHit,0,2),mir(BHit),arc(Hit.copy(),*SA),Hit]; spinB=[tilt(*u2[:2],-.06,u2[2]),shift(Hit,0,2),mir(Hit),arc(BHit.copy(),2.2,-.4,82,56,-6,-36,.5),BHit]
+rise=lambda i,u: [i,breathe(i,2),shift(u,-2),shift(u,-1),u]
+if __name__ == '__main__': game('warrior','hero:warrior',1,rows,moves,[spinF,rise(I,Up),spinB,rise(B,BUp)],dict(down=0,spin=3,up=1,point=2,**{'raise':4,'shout':4}),head(idle,'idle',K*1.12,(500,552)))

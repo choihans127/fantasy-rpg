@@ -1259,3 +1259,6 @@ export const GEAR_ART = {
   'ear': 'img/g/ear.png?v=5131c6ed',
   'ear-raid': 'img/g/ear-raid.png?v=d8d20cc5',
 };
+// 사용자가 보내 준 그림으로 바꾼 캐릭터는 이것이 모형으로 만든 그림을 대신한다
+import { renew } from './newart.js';
+renew(SHEETS, WEAPONS, MOVE_ARMS, POSE_ARMS);

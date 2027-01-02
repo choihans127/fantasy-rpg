@@ -1,5 +1,5 @@
 """새 정령술사(5차): 서 있는 앞(idle.png)과 뒤(back.png) 두 장만 있다. 달리기와 공격은 장화와, 지팡이를 쥔 손을 떼어 옮겨 만든다.
-python3 tools/sprites/frommage5.py 그림폴더  → img/trial/mage5.png, mage5-arm.png"""
+python3 tools/sprites/frommage5.py 그림폴더  → img/n/mage-1-3*.png, js/newart.js"""
 from artkit import *
 x = load('idle'); K = .1265; F = (513, 910)   # K: 머리 위의 나무를 빼고 머리카락 끝에서 발끝까지를 2차와 같게 맞춘 값
 HEAD = [(652, 520), (676, 478), (702, 440), (728, 388), (792, 383), (846, 396), (850, 500), (806, 546), (740, 568), (698, 592), (668, 582), (668, 556)]
@@ -51,4 +51,15 @@ def reach(name, deg, dx, dy):
     BLADE[name] = dict(line=m(HB[:2])[:1] * 2, head=m(HB)); return shrink(Image.fromarray(over(b2, turn(holdB, SH, deg, (SH[0] + dx, SH[1] + dy)))), K, FB, name)
 IB = shrink(Image.fromarray(y), K, FB, 'back'); S4 = [shrink(Image.fromarray(o), K, FB, 'back') for o in RUNB]; UB, HtB = reach('bup', -20, 18, -14), reach('bhit', 20, 24, 6)
 rows = front + [[breathe(IB, n) for n in (0, 1, 2, 1)], [shift(S4[i // 2], d) for i, d in enumerate((0, 1, -2, -3, 0, 1, -2, -3))], [UB, shift(UB, -1), shift(HtB, 0, 2), shift(HtB, 0, 1), HtB]]
-if __name__ == '__main__': save(rows, 'mage5')
+def seq(w, a, b): return [w, shift(w, 1), a, shift(a, 1), b]
+mir = lambda o: np.roll(o[:, ::-1], 2 * AX - W0 + 1, 1); J = lambda o, dx: shift(o, 0, dx)
+def bend(o, k):
+    """줄인 그림을 통째로 기울인다"""
+    p = np.zeros_like(o)
+    for r in range(H0): p[r] = np.roll(o[r], round(max(0, AY - r) * k), 0)
+    return p
+lo, hi, far_, top = strike('lo', 24, 10, 20), strike('hi', -22, 26, -44), strike('far', 20, 62, -4), strike('top', -30, 22, -62); bl, bh, bf, bt = reach('bl', 26, 4, 18), reach('bh', -32, 22, -26), reach('bf', 16, 36, 2), reach('bt', -46, 24, -40)
+moves = [seq(bend(lo, -.06), bend(hi, .05), hi), [bend(I, -.09), bend(I, -.11), J(bend(far_, .09), 5), J(bend(far_, .09), 4), J(far_, 2)], seq(bend(bl, -.06), bend(bh, .05), bh), [bend(IB, -.09), bend(IB, -.11), J(bend(bf, .09), 5), J(bend(bf, .09), 4), J(bf, 2)]]
+rise = lambda i, t: [i, breathe(i, 2), shift(t, -3), shift(t, -2), shift(t, -1)]
+skill = [rise(I, top), [I, IB, mir(IB), far_, far_], rise(IB, bt), [IB, I, mir(I), bf, bf]]
+if __name__ == '__main__': game('mage-1-3', 'hero:mage:1:3', 6, rows, moves, skill, dict(down=0, point=2, up=1, spin=4, **{'raise': 3, 'shout': 3}), head(x, 'idle', K * 1.25, (512, 528)))
