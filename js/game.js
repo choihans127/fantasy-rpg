@@ -839,14 +839,14 @@ function mend(pct, own = true, look = '치유', T = trait()) {   // look: 효과
   if (look) show(look, h, { follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 26, s: '+' + brief(amt), col: '#7ccf5a', a: 0, d: 0.8 });
 }
 // 범위 타격. f.n이 있으면 gap초 간격으로 여러 번 터진다(p가 주인공이면 따라다닌다)
-function burst(p, f, col) { blast(p, f, col); for (let n = 1; n < (f.n || 1); n++) after(n * f.gap, () => G.hero.dead || blast(p, f, col, n)); }
+function burst(p, f, col) { const at = stays(f.name) ? { x: p.x, y: p.y } : p; blast(p, f, col, 0, at); for (let n = 1; n < (f.n || 1); n++) after(n * f.gap, () => G.hero.dead || blast(p, f, col, n, at)); }   // at: 그림의 자리. 쓴 자리에 남는 것은 움직여도 처음 자리에 이어 그린다
 // 떨어지거나 모이는 그림을 먼저 보이고, 땅에 닿는 순간 피해를 준다. m이 있으면 떨어지는 동안 그 적을 따라가 빗나가지 않는다
 function plunge(name, p, f, col, m) {
   const d = fallOf(name), at = d > 0.3 && m || p; if (d) { show(name, at, { r: f.r, col, drop: true, d, of: f.n || 1 }); G.fx.at(-1).follow = at; }
   after(d || 0.3, () => burst({ x: at.x, y: at.y }, f, col));
 }
-function blast(p, f, col, n = 0) {
-  show(f.name, p, { r: f.r, col, n, of: f.n || 1, follow: p === G.hero && !stays(f.name) }); G.shake = Math.max(G.shake, f.heavy ? 0.45 : 0.2);
+function blast(p, f, col, n = 0, at = p) {
+  show(f.name, at, { r: f.r, col, n, of: f.n || 1, follow: p === G.hero && !stays(f.name) }); G.shake = Math.max(G.shake, f.heavy ? 0.45 : 0.2);
   const L = around(p, f.r), o = f.els ? { ...f, el: MIX[n % 3] } : f; for (const m of L) hurt(m, f.mul, o); if (!L.length) return;
   if (f.fillFoe) muster(f.fillFoe * L.length); if (f.lightFoe) muster(f.lightFoe * L.length); if (f.sipFoe) drink(stat('hp') * f.sipFoe * L.length); if (f.hitPct) mend(f.hitPct, true, '');
 }

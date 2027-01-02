@@ -187,7 +187,7 @@ export function render() {
       } });
     }
   }
-  for (const f of G.fx) if (f.t === 'fx' && midOf(f)) list.push({ d: Math.min(f.x + f.y - midOf(f), h.x + h.y - 0.02), f: () => drawMid(ctx, f, ...P(f.x, f.y), UNIT) });   // 큰 파도처럼 서 있는 효과. 내 캐릭터는 가리지 않는다
+  for (const f of G.fx) if (f.t === 'fx' && midOf(f)) { const o = f.follow || f; list.push({ d: Math.min(o.x + o.y - midOf(f), h.x + h.y - 0.02), f: () => drawMid(ctx, f, ...P(o.x, o.y), UNIT) }); }   // 큰 파도처럼 서 있는 효과. 내 캐릭터는 가리지 않는다. 따라다니는 것은 바닥(fxAt)과 함께 움직인다(따로 두면 걸을 때 그림의 위아래가 갈라진다)
   list.sort((a, b) => a.d - b.d).forEach(o => o.f());
 
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'up');
