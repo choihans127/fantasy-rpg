@@ -103,7 +103,7 @@ export function forgePane(box) {
   for (const id in SETS) sets.append(btn(`${SETS[id].name}<small>${PARTS[SETS[id].part].name}</small>`, () => { want.set = id; redo(); }, '', id === want.set));
   for (const k of ['weapon', 'helm', 'armor', 'glove', 'legs', 'boots', 'ring', 'ear']) kinds.append(btn(k === 'weapon' ? '무기' : SLOT_NAME[k], () => { want.kind = k; redo(); }, '', k === want.kind));
   sw.append(forms, lvs, sets, kinds);
-  if (have >= RAID.swap) sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개로 Lv.${make} ${pieceName({ ...want, lv: make })}를 만듭니다. 받을 캐릭터를 고르세요. 레벨 ${make} 이상이어야 받을 수 있습니다.`), givers((i, s) => ask('세트 장비를 만들까요?', `${F.piece} ${RAID.swap}개 → Lv.${make} ${setLabel(want.set, make)} ${kindName(want.kind)}\n받는 캐릭터: ${nameOf(s)}`, '만들기', () => { if (trade(want.set, want.kind, i, make)) toast('가방에 넣었습니다', 1.5); redo(); }), want, make));
+  if (have >= RAID.swap) sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개로 Lv.${make} ${pieceName({ ...want, lv: make })}를 만듭니다. 이 세트에 맞는 직업만 나오고, 레벨 ${make} 이상이어야 받을 수 있습니다.`), givers((i, s) => ask('세트 장비를 만들까요?', `${F.piece} ${RAID.swap}개 → Lv.${make} ${setLabel(want.set, make)} ${kindName(want.kind)}\n받는 캐릭터: ${nameOf(s)}`, '만들기', () => { if (trade(want.set, want.kind, i, make)) toast('가방에 넣었습니다', 1.5); redo(); }), want, make));
   else sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개를 모으면 Lv.${formTiers(F)[0]}~${formTiers(F).at(-1)}의 원하는 세트 장비를 만듭니다(지금 ${have}개). 조각은 주간 레이드에서 세트 장비가 나오지 않았을 때와 세트 장비를 분해할 때 받습니다.`));
   sw.append(el('div', '', partLine(want.set) + setList(want.set, null, make, bothWord))); box.replaceChildren(sw);
 }
@@ -120,7 +120,7 @@ export function kitPane(box) {
   const grid = (...k) => { const g = el('div', 'mkGrid'); g.append(...k); return g; }, head = (t, s) => el('div', 'tHead', `<h3>${t}</h3><small>${s}</small>`);
   L.append(frags());
   const up = own.filter(x => nextGrade(x)).sort((a, b) => worn.has(b) - worn.has(a) || a.g - b.g), can = affordable(up); if (mode === 'many') return manyPane(box, L, D, { up, can, worn, grid, head, redo });
-  if (mode === 'give' && a) L.append(head('받을 캐릭터', '한 번 주면 다른 캐릭터에게 옮길 수 없습니다'), givers((i, s) => ask('이 캐릭터에게 줄까요?', `${setLabel(a[0].set, a[0].lv)} ${kindName(a[0].kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(raid.loot.indexOf(a.at(-1)), i); toast('가방에 넣었습니다', 1.5); mode = ''; redo(); }), a[0]));
+  if (mode === 'give' && a) L.append(head('받을 캐릭터', '세트에 맞는 직업만 나옵니다'), givers((i, s) => ask('이 캐릭터에게 줄까요?', `${setLabel(a[0].set, a[0].lv)} ${kindName(a[0].kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(raid.loot.indexOf(a.at(-1)), i); toast('가방에 넣었습니다', 1.5); mode = ''; redo(); }), a[0]));
   else if (mode === 'swap' && it?.free) {
     const segs = el('div', 'segs'); for (const id in SETS) if (id !== it.set) segs.append(btn(`${SETS[id].name}<small>${PARTS[SETS[id].part].name}용</small>`, () => { swapTo = id; redo(); }, '', id === swapTo));
     L.append(head('바꿀 세트', '등급, 수치, 옵션은 그대로이고 세트만 바뀝니다'), segs, el('div', '', partLine(swapTo) + setList(swapTo, null, it.lv)));
