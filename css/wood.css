@@ -157,7 +157,7 @@
 #app .start .card{padding:4px} #app .start .jobs .card{padding:6px 0}
 /* 캐릭터 고르기: 명부의 칸은 종이, 빈칸은 나무에 난 홈, 오른쪽은 벽에 건 양피지 */
 #app #slots .card{padding:0 2px} #app #slots .card.empty{border-image:none;background:#24140c55;border-color:#24140c33;color:var(--cream)} #app #slots .card.empty i{color:#dcc094} #app .slotSort [aria-pressed="true"]{border-image-source:var(--sel);color:#8a2a1c}
-.slotInfo{--text:#3a2314;--dim:#735637;--gold:#8a2a1c;--good:#37661f;--bad:#a8321f;color:var(--text);padding:2px 6px 4px;border:6px solid;border-image:var(--card) 12 fill} .slotInfo .stand{background:radial-gradient(44% 15% at 50% 94%,#b79a6299 50%,#b79a6255 51% 70%,#0000 71%)}
+.slotInfo{--gm:48%;--text:#3a2314;--dim:#735637;--gold:#8a2a1c;--good:#37661f;--bad:#a8321f;color:var(--text);padding:2px 6px 4px;border:6px solid;border-image:var(--card) 12 fill} .slotInfo .stand{background:radial-gradient(44% 15% at 50% 94%,#b79a6299 50%,#b79a6255 51% 70%,#0000 71%)}
 @media (max-height:400px){.ups{gap:3px} #app .ups div{min-height:46px} .sheet .cHead{margin-bottom:3px;padding-bottom:3px}}
 /* 등급, 속성 같은 자료의 색으로 쓰는 글자. 화면 코드는 style="--c:색"으로 적는다. 종이 위에서는 짙게 바뀐다 */
 #app [style^="--c"]{color:color-mix(in srgb,var(--c) var(--gm),var(--deep))}

@@ -1394,11 +1394,11 @@ export const RAID = {
 };
 export const raidGearLv = (lv) => Math.max(1, Math.floor(lv / RAID.step) * RAID.step);   // 레이드 장비의 레벨. 127레벨이면 120
 // 보스 레벨이 오르면 같은 보스가 더 강한 모습으로 나온다. 이름 앞의 말과 색은 사냥터와 같은 LAPS의 것이다
-// at: 이 보스 레벨부터, piece·key: 이 레이드에서 나오는 조각의 이름과 저장하는 칸(그 레벨의 세트 장비를 만들고 올릴 때만 쓴다), atk: 보스 공격력에 곱한다, cd: 기술 간격에 곱한다, more: RAID_BOSSES의 more에서 더 쓰는 기술의 수, gear: 참가한 캐릭터마다 받는 장비의 등급 비율
+// tag: 캐릭터를 고르는 창에 낀 세트를 짧게 적는 말(js/items.js의 setTag). at: 이 보스 레벨부터, piece·key: 이 레이드에서 나오는 조각의 이름과 저장하는 칸(그 레벨의 세트 장비를 만들고 올릴 때만 쓴다), atk: 보스 공격력에 곱한다, cd: 기술 간격에 곱한다, more: RAID_BOSSES의 more에서 더 쓰는 기술의 수, gear: 참가한 캐릭터마다 받는 장비의 등급 비율
 export const RAID_FORMS = [
-  { at: 50, name: '레이드', pre: '', lap: '', piece: '레이드 조각', key: 'frag', atk: 1, cd: 1, more: 0, gear: [0, 0, 50, 32, 15, 3] },
-  { at: 130, name: '강화된 레이드', pre: LAPS[0].pre, lap: LAPS[0].col, piece: '강화된 조각', key: 'frag1', atk: 1.3, cd: 0.9, more: 1, gear: [0, 0, 35, 38, 22, 5] },
-  { at: 240, name: '타락한 레이드', pre: LAPS[1].pre, lap: LAPS[1].col, piece: '타락한 조각', key: 'frag2', atk: 1.6, cd: 0.8, more: 2, gear: [0, 0, 20, 40, 32, 8] },
+  { at: 50, name: '레이드', tag: '일반', pre: '', lap: '', piece: '레이드 조각', key: 'frag', atk: 1, cd: 1, more: 0, gear: [0, 0, 50, 32, 15, 3] },
+  { at: 130, name: '강화된 레이드', tag: '강화', pre: LAPS[0].pre, lap: LAPS[0].col, piece: '강화된 조각', key: 'frag1', atk: 1.3, cd: 0.9, more: 1, gear: [0, 0, 35, 38, 22, 5] },
+  { at: 240, name: '타락한 레이드', tag: '타락', pre: LAPS[1].pre, lap: LAPS[1].col, piece: '타락한 조각', key: 'frag2', atk: 1.6, cd: 0.8, more: 2, gear: [0, 0, 20, 40, 32, 8] },
 ];
 export const raidForm = (lv) => RAID_FORMS.findLast(F => lv >= F.at) || RAID_FORMS[0];
 // 세트 장비의 이름에 적는 세트: 그 장비 레벨의 조각과 같은 말이 앞에 붙는다(Lv.130부터 강화된, 240부터 타락한)

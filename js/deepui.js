@@ -5,7 +5,7 @@ import { deep, deepNow, deepSet, setDeep, deepLeft, deepCrew, deepPick, deepLv, 
 import { crew, powerOf } from './raid.js';
 import { midFeather } from './wing.js';
 import { portraitOf, figure } from './sprites.js';
-import { lookOf } from './items.js';
+import { lookOf, setTag } from './items.js';
 import { gradeName } from './gearui.js';
 import { lootBtn } from './lootui.js';
 import { matText } from './trialui.js';
@@ -35,7 +35,7 @@ export function deepPane(box) {
   const pay = el('div', 'list dpPay', Array.from({ length: all + 1 }, (_, n) => { const P = deepPay(lv, n / all, D), g = least(P.gear); return `<div><span>${howMany(n, all)}</span><small><b style="--c:${g.col}">${g.name} 이상 장비</b>${n ? ` · 깃털 ${n * midFeather(lv)}개` : ''} · ${num(P.gold)} G · ${matText(P.mats)}</small></div>`; }).join('') + `<div><span>막보가 늘</span><small>${wingLine(D, lv)}</small></div>`);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     if (!s) return; const fit = s.lv >= DEEP.lv && used[i] > 0, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s));
-    b.setAttribute('aria-pressed', on); b.disabled = !fit || left <= 0; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>`), el('small', '', s.lv < DEEP.lv ? `레벨 ${DEEP.lv}부터` : !fit ? '오늘 완료' : `${i === me ? '플레이 중' : on ? '참가' : '쉼'} · ${used[i]}번`), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));
+    b.setAttribute('aria-pressed', on); b.disabled = !fit || left <= 0; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>${setTag(s.eq)}`), el('small', '', (s.lv < DEEP.lv ? `레벨 ${DEEP.lv}부터` : !fit ? '오늘 완료' : `${i === me ? '플레이 중' : on ? '참가' : '쉼'} · ${used[i]}번`) + ` <em>${PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'}</em>`));
     b.onclick = () => { if (!deepPick(i, D)) toast('플레이 중인 캐릭터는 꼭 함께 갑니다', 1.8); deepPane(box); }; crewBox.append(b);
   });
   box.append(tabs, top, forms, row, road, el('h3', '', '보상 <small>막보를 잡을 때 함께 간 캐릭터마다 받습니다</small>'), pay, el('h3', '', `데려갈 캐릭터 ${l.length}/${D.need} <small>${ok && left <= 0 ? '횟수가 남은 캐릭터로 바꾸면 또 갈 수 있습니다' : '눌러서 바꿉니다. 숫자는 전투력, 아래는 오늘 남은 횟수'}</small>`), crewBox);
