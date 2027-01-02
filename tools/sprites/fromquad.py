@@ -30,7 +30,7 @@ row = lambda y0, y1, w=336, n=4: [(i * w, y0, i * w + w, y1) for i in range(n)] 
 def four(*s, box=Q4): return [c and dict(c, box=b) for c, b in zip(s, box)]
 # n 그림 번호, k 줄이는 비율, glow 빛나는 색(따로 묶어 코드가 움직인다), pal 빛나는 색과 나머지의 수, s 장면.
 # one 따로 떼어 여럿 날릴 조각(네모, 윤곽, 잡는 자리, 밝기), add 작아서 묻히는 색, gain 어두운 그림을 밝히기, gz 마법진만 더 크게.
-# 장면: at 바닥의 한가운데, plate 바닥의 반지름, body 바닥 안에 서 있는 것의 윤곽, cut·haze 어둠을 빼는 기준, rag 잘린 가장자리, like 다른 장면의 윤곽을 함께 쓰기, spin 마법진의 뒤쪽 채우기
+# 장면: at 바닥의 한가운데, plate 바닥의 반지름, body 바닥 안에 서 있는 것의 윤곽, cut·haze 어둠을 빼는 기준, rag 잘린 가장자리, like 다른 장면의 윤곽을 함께 쓰기, plus 다른 장면의 윤곽을 더하기, spin 마법진의 뒤쪽 채우기
 QUADS = dict(
     crown=dict(n=3, k=.52, glow=lambda x: x.max(-1) > 225, pal=(20, 60), s=four(
         dict(at=(336, 285), plate=(196, 76), cut=60, haze=110, body=[(200, 10), (470, 10), (455, 200), (215, 200)], only=[(130, 360), (130, 205), (205, 200), (205, 5), (470, 5), (470, 200), (540, 205), (540, 360)]),
@@ -121,24 +121,120 @@ QUADS = dict(
         dict(at=(840, 679), plate=(138, 46), cut=86, haze=130, hole=3000, spin=1, rag=dict(top=40), body=[(770, 560), (780, 660), (800, 676), (826, 676), (850, 660), (864, 690), (905, 690), (910, 560), (1000, 380), (700, 380)]),
         dict(at=(1177, 679), plate=(138, 46), cut=56, haze=90, bits=3, body=[(1080, 560), (1090, 660), (1177, 672), (1260, 660), (1280, 560)]), box=row(378, 756))),
 )
+# 원소술사(그림폴더의 1.png ~ 14.png). flat 바닥뿐인 장면, rings 바닥의 마법진에서 남길 고리(가운데 0, 가장자리 1), hard 바닥 안에서는 이보다 밝은 것만 선 것으로, wide 옆으로만 넓히기, sky 구름처럼 어두운 곳만 따로 빼는 기준, key 자료의 이름(장면을 잇지 않고 코드가 골라 찍는다), fs 떼어 둔 조각의 크기
+bright = lambda n: lambda x: x.max(-1) > n
+full = [(0, 0), (1344, 0), (1344, 900), (0, 900)]
+QUADS.update(
+    starfall=dict(n=1, k=.55, glow=lambda x: (x.max(-1) > 225) & (x[..., 0] > x[..., 2]), pal=(24, 54), one=dict(star=((296, 0, 440, 182), [(305, 110), (318, 176), (340, 180), (372, 150), (425, 20), (434, 2), (415, 2), (345, 90)], (332, 168), 90), blue=((196, 76, 268, 196), [(198, 196), (230, 196), (262, 90), (250, 80), (200, 160)], (213, 186), 74), mauve=((424, 92, 494, 216), [(426, 216), (458, 216), (492, 100), (478, 94), (428, 180)], (441, 206), 74)), s=four(
+        dict(at=(336, 278), plate=(186, 68), cut=52, haze=84, spin=1, flat=1),
+        dict(at=(1008, 278), plate=(190, 70), cut=60, haze=100, body=[(805, 60), (815, 284), (880, 284), (900, 330), (960, 330), (980, 288), (1040, 288), (1065, 330), (1115, 330), (1130, 288), (1210, 284), (1210, 60)]),
+        dict(at=(336, 656), plate=(200, 74), cut=60, haze=110, rag=dict(top=70), body=[(120, 378), (130, 662), (220, 662), (235, 706), (285, 706), (300, 684), (395, 684), (400, 706), (440, 706), (450, 662), (520, 662), (550, 378)]),
+        dict(at=(1008, 656), plate=(190, 70), cut=50, haze=84, bits=4, body=[(805, 440), (815, 662), (880, 662), (900, 706), (960, 706), (960, 668), (930, 620), (1060, 620), (1065, 706), (1115, 706), (1130, 662), (1210, 662), (1210, 440)]))),
+    lightgrave=dict(n=2, k=.5, glow=bright(215), pal=(26, 54), s=four(
+        dict(at=(336, 282), plate=(216, 76), cut=52, haze=90, hole=900, body=[(100, 0), (100, 190), (290, 262), (440, 262), (560, 190), (560, 0)]),
+        dict(at=(1008, 282), plate=(216, 76), cut=56, haze=96, hole=9000, body=[(790, 0), (790, 240), (930, 258), (1110, 262), (1230, 200), (1230, 0)]),
+        dict(at=(336, 636), plate=(300, 112), cut=60, haze=110, body=[(160, 400), (170, 600), (250, 654), (420, 654), (490, 600), (490, 400)]),
+        dict(at=(1008, 636), plate=(230, 90), cut=34, haze=50, bits=4, gain=1.35))),
+    supernova=dict(n=3, k=.5, glow=lambda x: (x[..., 0] > 225) & (x[..., 1] > 130), pal=(26, 54), s=four(
+        dict(at=(336, 350), cut=60, haze=110, hole=4000), dict(at=(1008, 350), cut=52, haze=80), dict(at=(336, 728), cut=52, haze=84, hole=2000), dict(at=(1008, 728), cut=46, haze=66, bits=4, gain=1.25))),
+    volcano=dict(n=5, k=.56, glow=hot, pal=(26, 50), s=four(
+        dict(at=(336, 262), plate=(182, 64), cut=20, haze=25, hole=4000, gain=1.15, body=[(290, 190), (385, 190), (385, 258), (290, 258)]),
+        dict(at=(1008, 262), plate=(186, 64), cut=20, haze=25, hole=4000, gain=1.15, body=[(846, 262), (955, 140), (1065, 140), (1168, 262), (1130, 304), (1010, 312), (880, 304)]),
+        dict(at=(336, 640), plate=(186, 64), cut=20, haze=25, hole=4000, gain=1.15, rag=dict(top=26), body=[(174, 640), (283, 510), (393, 510), (496, 640), (456, 676), (338, 690), (210, 680)]),
+        dict(at=(1008, 640), plate=(186, 64), cut=20, haze=25, hole=4000, gain=1.15, body=[(870, 640), (935, 550), (1085, 550), (1150, 640), (1110, 676), (1010, 690), (900, 676)]))),
+    darkstar=dict(n=4, k=.56, glow=lambda x: (x[..., 2] > 150) & (x[..., 2] > x[..., 1] * 1.25), pal=(26, 48), s=four(
+        dict(at=(336, 332), cut=44, haze=96, hole=4000, gain=1.25),
+        dict(at=(1008, 318), plate=(156, 37), cut=40, haze=60, hole=4000, gain=1.25),
+        dict(at=(336, 664), plate=(186, 64), cut=40, haze=66, hole=4000, gain=1.25, body=[(190, 480), (205, 640), (250, 690), (425, 690), (465, 640), (490, 480)]),
+        dict(at=(1008, 664), plate=(160, 60), cut=34, haze=44, bits=4, gain=1.45))),
+    timestop=dict(n=6, k=.48, glow=lambda x: (x[..., 2] > 215) & (x[..., 2] > x[..., 0]), pal=(20, 60), s=four(
+        dict(at=(336, 276), plate=(178, 64), cut=62, haze=104, hole=900, body=[(230, 30), (230, 200), (268, 244), (404, 244), (440, 200), (440, 30)]),
+        dict(at=(1008, 274), plate=(262, 92), cut=62, haze=104, hole=900, body=[(735, 0), (735, 268), (890, 258), (930, 246), (1085, 246), (1120, 258), (1280, 268), (1280, 0)]),
+        dict(at=(336, 652), plate=(262, 92), cut=62, haze=104, hole=900, body=[(70, 400), (110, 682), (225, 704), (250, 640), (290, 628), (400, 628), (425, 640), (450, 704), (560, 690), (600, 400)]),
+        dict(at=(1008, 656), plate=(182, 66), cut=58, haze=96, bits=5, body=[(740, 400), (830, 660), (870, 700), (920, 690), (930, 630), (1080, 630), (1100, 690), (1150, 700), (1200, 650), (1280, 400)]))),
+    comets=dict(n=7, fs=1, key='h', k=.46, glow=lambda x: x.max(-1) > 235, pal=(0, 80), one=dict(f0=((40, 40, 330, 340), full, (128, 262), 74), f1=((380, 40, 660, 340), full, (440, 282), 74), f2=((720, 40, 1000, 340), full, (772, 282), 80)), s=[
+        *(dict(at=(x, 636), plate=(148, 58), cut=c, haze=h, hole=900, box=(x0, 434, x0 + 336, 756), rag=dict(top=t), body=b) for x, x0, c, h, t, b in ((168, 0, 40, 66, 4, [(20, 434), (40, 610), (100, 660), (230, 660), (300, 610), (320, 434)]), (505, 336, 56, 90, 4, [(350, 434), (380, 620), (430, 668), (590, 668), (630, 620), (660, 434)]), (840, 672, 60, 100, 60, [(690, 434), (730, 610), (800, 650), (880, 650), (950, 610), (990, 434)]))),
+        dict(at=(1177, 632), plate=(150, 62), cut=28, haze=40, hole=4000, box=(1008, 434, 1344, 756)),
+        dict(at=(1177, 256), plate=(130, 64), gz=1.55, cut=60, haze=100, rings=[(.84, 1.1), (.28, .43)], flat=1, box=(1008, 0, 1344, 378))]),
+    lavapillar=dict(n=8, k=.66, glow=hot, pal=(28, 50), s=four(
+        dict(at=(168, 266), plate=(150, 60), cut=32, haze=46, hole=3000),
+        dict(at=(505, 266), plate=(150, 60), cut=32, haze=50, hole=3000, body=[(410, 120), (410, 285), (460, 312), (550, 312), (600, 285), (600, 120)]),
+        dict(at=(841, 266), plate=(150, 60), cut=40, haze=92, hole=3000, body=[(720, 50), (750, 285), (795, 312), (890, 312), (930, 285), (970, 50)]),
+        dict(at=(1177, 266), plate=(150, 60), cut=32, haze=46, hole=3000), box=row(0, 378))),
+    iceage=dict(n=8, k=.66, glow=bright(300), pal=(0, 80), s=four(
+        dict(at=(168, 614), plate=(150, 62), cut=46, haze=70, hole=900, body=[(100, 460), (108, 592), (168, 608), (228, 592), (232, 460)]),
+        dict(at=(505, 614), plate=(158, 64), cut=46, haze=70, hole=900, body=[(366, 440), (374, 622), (450, 630), (505, 600), (550, 614), (630, 622), (644, 440)]),
+        dict(at=(841, 614), plate=(158, 64), cut=46, haze=70, hole=900, body=[(700, 430), (710, 622), (745, 650), (800, 650), (841, 626), (868, 650), (935, 650), (972, 614), (980, 430)]),
+        dict(at=(1177, 618), plate=(150, 60), cut=46, haze=74, hole=900, body=[(1020, 440), (1030, 640), (1090, 664), (1200, 664), (1300, 660), (1330, 440)]), box=row(378, 756))),
+    snow=dict(n=9, k=.74, glow=bright(300), pal=(0, 80), one=dict(f0=((66, 120, 178, 232), full, (122, 176), 84), f1=((172, 54, 264, 154), full, (218, 104), 84), f2=((172, 203, 248, 280), full, (211, 241), 84)), s=four(None,
+        dict(at=(503, 272), plate=(140, 54), cut=56, haze=84, drop=[[(495, 90), (600, 90), (600, 216), (495, 216)]], body=[(400, 180), (500, 180), (500, 258), (400, 262)]),
+        dict(at=(841, 272), plate=(144, 54), cut=56, haze=84, body=[(725, 165), (730, 248), (765, 292), (812, 292), (815, 240), (865, 240), (868, 292), (915, 292), (955, 248), (955, 165)]),
+        dict(at=(1175, 272), plate=(144, 58), cut=50, haze=70, bits=3), box=row(0, 378))),
+    blizzard=dict(n=9, k=.62, glow=bright(300), pal=(0, 80), s=four(
+        dict(at=(168, 642), cut=52, haze=80, bits=5), dict(at=(503, 645), cut=52, haze=80, bits=5, hole=2000), dict(at=(841, 650), plate=(158, 62), cut=52, haze=84, hole=2000, body=[(690, 378), (700, 640), (750, 690), (930, 690), (980, 640), (990, 378)]),
+        dict(at=(1175, 650), cut=52, haze=80, bits=3), box=row(378, 756))),
+    cage=dict(n=10, k=.68, wide=1.3, glow=lambda x: (x[..., 2] > 190) & (x[..., 0] > 120), pal=(30, 44), s=four(
+        dict(at=(168, 287), plate=(104, 42), cut=64, haze=110, hard=216, rings=[(.8, 1.1), (.2, .45)], body=full),
+        dict(at=(504, 287), plate=(104, 42), sky=([(380, 92), (635, 92), (635, 190), (380, 190)], 30, 44), cut=74, haze=124, hard=216, hole=10, rings=[(.8, 1.1), (.2, .45)], body=full),
+        dict(at=(841, 287), plate=(104, 42), key='hit', sky=([(705, 45), (975, 45), (975, 156), (705, 156)], 30, 44), cut=78, haze=130, hard=216, hole=10, rings=[(.8, 1.1), (.2, .45)], body=full),
+        dict(at=(1177, 290), sky=([(1045, 80), (1305, 80), (1305, 166), (1045, 166)], 26, 36), cut=70, haze=116, bits=4), box=row(0, 378))),
+    spears=dict(n=10, k=.68, glow=lambda x: (x[..., 2] > 190) & (x[..., 2] > x[..., 0]), pal=(26, 40), one=dict(fly=((126, 400, 212, 644), full, (168, 638), 80)), s=four(None, None,
+        dict(at=(841, 634), key='all', cut=90, haze=150, hole=20, gain=1.25),
+        dict(at=(1175, 636), plate=(150, 70), cut=40, haze=60, gain=1.2), box=row(378, 756))),
+    godspear=dict(n=11, k=.64, glow=lambda x: x.max(-1) > 235, pal=(30, 48), one=dict(fly=((96, 44, 240, 324), full, (168, 319), 80)), s=four(None,
+        dict(at=(504, 292), plate=(150, 62), cut=46, haze=80, hole=900, body=[(470, 40), (470, 200), (380, 230), (440, 296), (504, 308), (570, 296), (640, 200), (540, 180), (540, 40)]),
+        dict(at=(841, 298), plate=(146, 56), cut=46, haze=80, hole=2000, body=[(700, 40), (710, 250), (770, 318), (910, 318), (970, 250), (980, 40)]),
+        dict(at=(1177, 298), plate=(146, 54), cut=30, haze=44, hole=2000, gain=1.15), box=row(0, 378))),
+    trinity=dict(n=11, k=.52, glow=lambda x: x.max(-1) > 300, pal=(0, 80), s=four(
+        dict(at=(168, 637), plate=(122, 54), gz=1.3, cut=60, haze=100, rings=[(.78, 1.1), (.4, .54)], flat=1),
+        dict(at=(505, 668), cut=60, haze=100, hole=10), dict(at=(841, 674), cut=60, haze=104, hole=10), dict(at=(1177, 637), plate=(124, 56), gz=1.3, cut=54, haze=90), box=row(378, 756))),
+    lavaburst=dict(n=12, k=.66, glow=hot, pal=(28, 50), s=four(
+        dict(at=(168, 252), plate=(150, 60), cut=32, haze=46, hole=3000),
+        dict(at=(505, 252), plate=(150, 60), cut=32, haze=50, hole=3000, body=[(426, 150), (426, 262), (462, 292), (548, 292), (588, 262), (588, 150)]),
+        dict(at=(841, 252), plate=(156, 62), cut=36, haze=56, hole=3000, body=[(680, 50), (690, 216), (735, 264), (795, 300), (895, 300), (945, 264), (1000, 216), (1004, 50)]),
+        dict(at=(1177, 252), plate=(150, 60), cut=32, haze=46, hole=3000), box=row(0, 378))),
+    bluefrost=dict(n=12, fs=.64, k=.66, glow=bright(300), pal=(0, 80), one=dict(fly=((16, 520, 312, 672), full, (262, 596), 70)), s=four(None,
+        dict(at=(505, 630), plate=(150, 50), cut=46, haze=74, hole=900, body=[(360, 440), (380, 600), (450, 646), (560, 646), (620, 600), (640, 440)]),
+        dict(at=(841, 630), plate=(150, 52), cut=52, haze=84, hole=900, body=[(700, 400), (700, 630), (760, 662), (920, 662), (975, 630), (980, 400)]),
+        dict(at=(1177, 632), plate=(150, 54), cut=46, haze=70, bits=4, body=[(1070, 480), (1080, 625), (1150, 625), (1165, 660), (1210, 660), (1215, 625), (1270, 600), (1290, 480)]), box=row(378, 756))),
+    firstfire=dict(n=13, fs=.8, k=.66, glow=lambda x: (x[..., 0] > 235) & (x[..., 1] > 150), pal=(26, 54), one=dict(fly=((40, 150, 262, 262), full, (226, 211), 80)), s=four(None,
+        dict(at=(505, 296), cut=60, haze=100, hole=2000), dict(at=(841, 296), cut=70, haze=116, hole=3000), dict(at=(1175, 284), cut=46, haze=70, bits=5), box=row(0, 378))),
+    frostbind=dict(n=13, k=.66, glow=bright(300), pal=(0, 80), s=four(
+        dict(at=(168, 606), cut=50, haze=80, hole=10), dict(at=(505, 612), plate=(156, 82), cut=46, haze=70, hole=10, body=[(340, 470), (350, 616), (410, 660), (460, 690), (560, 690), (610, 650), (660, 616), (660, 470)]),
+        dict(at=(841, 628), plate=(150, 66), cut=46, haze=70, hole=900, body=[(740, 430), (735, 630), (790, 668), (895, 668), (945, 630), (940, 430)]),
+        dict(at=(1177, 630), plate=(154, 64), cut=46, haze=76, hole=900, body=[(1060, 440), (1060, 640), (1090, 668), (1270, 668), (1290, 600), (1290, 440)]), box=row(378, 756))),
+    flamebreath=dict(n=14, fs=.56, k=.78, glow=hot, pal=(30, 48), one=dict(fly=((10, 80, 266, 224), full, (226, 155), 74)), s=four(None,
+        dict(at=(432, 217), plate=(128, 52), cut=46, haze=76, hole=2000, body=[(300, 80), (340, 200), (380, 238), (500, 238), (550, 200), (560, 80)]),
+        dict(at=(720, 217), plate=(128, 52), cut=46, haze=76, hole=2000, body=[(620, 30), (624, 200), (660, 240), (780, 240), (816, 200), (830, 30)]),
+        dict(at=(1008, 218), plate=(128, 52), cut=26, haze=34, hole=3000, gain=1.3), box=row(0, 288, 288))),
+    boltchain=dict(n=14, k=.5, glow=lambda x: x[..., 1] > 200, pal=(20, 44), s=four(
+        dict(at=(144, 492), cut=60, haze=96, hole=10, rag=dict(left=60)), dict(at=(432, 492), cut=60, haze=96, hole=10, rag=dict(left=50)), dict(at=(720, 492), cut=60, haze=96, hole=10), dict(at=(1008, 492), cut=54, haze=84), box=row(288, 576, 288))),
+    skybolt=dict(n=14, k=.6, glow=lambda x: x.max(-1) > 190, pal=(28, 36), s=four(
+        dict(at=(144, 803), cut=34, haze=46, hole=2000, gain=1.15), dict(at=(432, 803), plus=0, cut=44, haze=72, hole=900, gain=1.15), dict(at=(720, 803), plus=0, cut=60, haze=124, hole=900, gain=1.15), dict(at=(1008, 803), plate=(118, 42), cut=34, haze=46, bits=5, gain=1.15), box=row(576, 864, 288))),
+)
 def quad(D, name):
     q = QUADS[name]; a = unstar(D, q['n']); parts, masks = {}, []
     for i, c in enumerate(q['s']):
         if not c: masks.append(None); continue
         x0, y0, x1, y1 = c['box']; p = a[y0:y1, x0:x1].copy(); h, w = p.shape[:2]; ax, ay = c['at'][0] - x0, c['at'][1] - y0; loc = lambda pts: area([(x - x0, y - y0) for x, y in pts], h, w)
         m = masks[c['like']] if 'like' in c else lit(p, c.get('cut', 24), c.get('haze', 0), c.get('hole', 60), c.get('bits', 8), c.get('gap', 110))
+        if 'sky' in c: z, *u = c['sky']; m = m & ~loc(z) | lit(p, *u) & loc(z)
+        if 'plus' in c: m |= masks[c['plus']]
         if 'rag' in c: m = ragged(m, **c['rag'])
         if 'only' in c: m = m & loc(c['only'])
         for z in c.get('drop', []): m = m & ~loc(z)
         if 'fix' in c: p, m = c['fix'](p, m, ax, ay)
-        p = np.clip(p * c.get('gain', 1), 0, 255); masks.append(m); k = q['k'] * c.get('z', 1); size = round(w * k), round(h * k)
+        p = np.clip(p * c.get('gain', 1), 0, 255); masks.append(m); k = q['k'] * c.get('z', 1); wide = q.get('wide', 1); size = round(w * k * wide), round(h * k)
         def put(key, pp, mm, z=1, o=(ax, ay)):
-            if mm.any(): parts[key] = (-round(o[0] * k * z), -round(o[1] * k * z), *shrink(pp, mm, *(round(v * z) for v in size)))
+            if mm.any(): parts[key] = (-round(o[0] * k * wide * z), -round(o[1] * k * z), *shrink(pp, mm, *(round(v * z) for v in size)))
         Y, X = np.mgrid[:h, :w]; low = ((X - ax) / c['plate'][0]) ** 2 + ((Y - ay) / c['plate'][1]) ** 2 < 1 if 'plate' in c else np.zeros((h, w), bool); low |= Y >= ay if 'plate' in c else False
-        put(f'b{i}', p, m & (~low | loc(c['body'])) if 'body' in c else m & ~low)
+        up = m & ((((X - ax) / c['plate'][0]) ** 2 + ((Y - ay) / c['plate'][1]) ** 2 > 1.25) & ~low | keep(p.max(2) > c['hard'], 24)) if 'hard' in c else m
+        kb, kg = (c['key'], c['key'] + 'g') if 'key' in c else (f'h{i}', f'l{i}') if 'key' in q else (f'b{i}', f'g{i}')
+        if not c.get('flat'): put(kb, p, up & (~low | loc(c['body'])) if 'body' in c else up & ~low)
+        if 'rings' in c: r = np.hypot((X - ax) / c['plate'][0], (Y - ay) / c['plate'][1]); low = low & np.any([(r >= a0) & (r < a1) for a0, a1 in c['rings']], 0)
         if 'lift' in c: low &= ~loc(c['body'])   # 선 것이 떠오르니 바닥에서는 뺀다
-        if low.any(): put(f'g{i}', *(around(p, m & low, ax, ay) if c.get('spin') else (p, m & low)), c.get('gz', 1))
-    for key, ((x0, y0, x1, y1), pts, (u, v), cut) in q.get('one', {}).items(): p = a[y0:y1, x0:x1]; w, h = x1 - x0, y1 - y0; k = q['k']; parts[key] = (-round((u - x0) * k), -round((v - y0) * k), *shrink(p, (p.max(2) > cut) & area([(x - x0, y - y0) for x, y in pts], h, w), round(w * k), round(h * k)))
+        if low.any(): put(kg, *(around(p, m & low, ax, ay) if c.get('spin') else (p, m & low)), c.get('gz', 1))
+    for key, ((x0, y0, x1, y1), pts, (u, v), cut) in q.get('one', {}).items(): p = a[y0:y1, x0:x1]; w, h = x1 - x0, y1 - y0; k = q['k'] * q.get('fs', 1); parts[key] = (-round((u - x0) * k), -round((v - y0) * k), *shrink(p, (p.max(2) > cut) & area([(x - x0, y - y0) for x, y in pts], h, w), round(w * k), round(h * k)))
     parts = {k: (x, y, crisp(c, q.get('crisp', .4)), m) for k, (x, y, c, m) in parts.items()}; use = np.vstack([c[m] for _, _, c, m in parts.values()]); g = q['glow'](use); N, M = q['pal']; pal = np.vstack([shades(use[g], N), shades(use[~g], M)] if N else [shades(use, M)])
     if 'add' in q: pal = np.vstack([pal, q['add']])
     save(name, pal, {k: (x, y, number(c, m, pal)) for k, (x, y, c, m) in parts.items()}, dict(hot=N)); write(name.upper(), pal, 'quadcol.js')
