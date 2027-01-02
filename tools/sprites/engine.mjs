@@ -44,11 +44,13 @@ export const count = () => P.length, tagFrom = (n) => { for (let i = n; i < P.le
 export const last = () => P[P.length - 1], prims = () => P;
 // 원뿔 표면의 자리 [둘레의 각도, 축을 따라간 길이, 축까지의 거리]. 결을 그릴 때만 쓴다
 const coneUV = (a, ab) => { let Y, X, Z; return p => { if (!Y) { Y = norm(ab); X = norm(cross(Y, Math.abs(Y[2]) > .9 ? [1, 0, 0] : [0, 0, 1])); Z = cross(X, Y); } const q = sub(p, a), x = dot(q, X), z = dot(q, Z); return [Math.atan2(x, z), dot(q, Y), Math.hypot(x, z)]; }; };
-export const cone = (a, b, ra, rb, mat, dec) => { const ab = sub(b, a), L2 = dot(ab, ab); P.push({ mat, dec, kind: 'cone', len: Math.sqrt(L2), uv: coneUV(a, ab), c: mix(a, b, .5), R: Math.sqrt(L2) / 2 + Math.max(ra, rb), f: p => { const q = sub(p, a), t = Math.max(0, Math.min(1, dot(q, ab) / L2)); return len(sub(q, mul(ab, t))) - ra - (rb - ra) * t; }, loc: p => { const q = sub(p, a); return [0, dot(q, ab) / L2, 0]; } }); };
+export const cone = (a, b, ra, rb, mat, dec) => { const ab = sub(b, a), L2 = dot(ab, ab), [a0, a1, a2] = a, [b0, b1, b2] = ab; P.push({ mat, dec, kind: 'cone', len: Math.sqrt(L2), uv: coneUV(a, ab), c: mix(a, b, .5), R: Math.sqrt(L2) / 2 + Math.max(ra, rb), seg: [a, b, Math.max(ra, rb)], f: p => { const x = p[0] - a0, y = p[1] - a1, z = p[2] - a2, t = Math.max(0, Math.min(1, (x * b0 + y * b1 + z * b2) / L2)), u = x - b0 * t, v = y - b1 * t, w = z - b2 * t; return Math.sqrt(u * u + v * v + w * w) - ra - (rb - ra) * t; }, loc: p => { const q = sub(p, a); return [0, dot(q, ab) / L2, 0]; } }); };
 const locf = (c, m) => p => { const q = sub(p, c); return [dot(q, m[0]), dot(q, m[1]), dot(q, m[2])]; };
+// 길쭉한 도형이 차지하는 자리: 가장 긴 축의 두 끝과 두께. 무기 둘레를 좁게 잡는 데 쓴다
+const rod = (c, h, m, rd) => { const i = h[0] > h[1] ? h[0] > h[2] ? 0 : 2 : h[1] > h[2] ? 1 : 2, v = mul(m[i], h[i]); return [sub(c, v), add(c, v), Math.hypot(h[(i + 1) % 3], h[(i + 2) % 3]) + rd]; };
 const h3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
-export const ell = (c, r, m, mat, dec) => { const loc = locf(c, m), r0 = r[0] ** 2, r1 = r[1] ** 2, r2 = r[2] ** 2; P.push({ mat, dec, kind: 'ell', size: r, loc, c, R: Math.max(...r), f: p => { const q = loc(p), k0 = h3(q[0] / r[0], q[1] / r[1], q[2] / r[2]), k1 = h3(q[0] / r0, q[1] / r1, q[2] / r2); return k1 < 1e-6 ? -Math.min(...r) : k0 * (k0 - 1) / k1; } }); };
-export const box = (c, h, m, rd, mat, dec, taper = 0) => { const loc = locf(c, m); P.push({ mat, dec, kind: 'box', size: h, loc, c, R: Math.hypot(...h) * (1 + Math.abs(taper)) + rd, f: p => { const q = loc(p), k = 1 - taper * q[1] / h[1], x = Math.abs(q[0]) - Math.max(.05, h[0] * Math.max(.05, k)), y = Math.abs(q[1]) - h[1], z = Math.abs(q[2]) - h[2]; return (h3(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0)) - rd; } }); };
+export const ell = (c, r, m, mat, dec) => { const loc = locf(c, m), r0 = r[0] ** 2, r1 = r[1] ** 2, r2 = r[2] ** 2, [s0, s1, s2] = r, [c0, c1, c2] = c, [[xa, xb, xc], [ya, yb, yc], [za, zb, zc]] = m, lo = -Math.min(...r); P.push({ mat, dec, kind: 'ell', size: r, loc, c, R: Math.max(...r), seg: rod(c, r, m, 0), f: p => { const x = p[0] - c0, y = p[1] - c1, z = p[2] - c2, q = x * xa + y * xb + z * xc, u = x * ya + y * yb + z * yc, v = x * za + y * zb + z * zc, k0 = h3(q / s0, u / s1, v / s2), k1 = h3(q / r0, u / r1, v / r2); return k1 < 1e-6 ? lo : k0 * (k0 - 1) / k1; } }); };
+export const box = (c, h, m, rd, mat, dec, taper = 0) => { const loc = locf(c, m); P.push({ mat, dec, kind: 'box', size: h, loc, c, R: Math.hypot(...h) * (1 + Math.abs(taper)) + rd, seg: rod(c, mul(h, 1 + Math.abs(taper)), m, rd), f: p => { const q = loc(p), k = 1 - taper * q[1] / h[1], x = Math.abs(q[0]) - Math.max(.05, h[0] * Math.max(.05, k)), y = Math.abs(q[1]) - h[1], z = Math.abs(q[2]) - h[2]; return (h3(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0)) - rd; } }); };
 
 // 삼각형 막(날개, 천)
 export const tri = (a, b, c, r, mat, dec) => {
@@ -74,21 +76,25 @@ const baseMat = m => m.startsWith('w:') ? m.slice(2) : m;
 // spec: { w, h, ax, ay, k(확대), ramp, model, eyes }
 // o.wp: 들고 있는 무기 { make, ramp, trail, spark }. base: 무기 없이 그린 같은 장면의 hits. 주면 무기 둘레만 다시 계산한다
 export function render(spec, o, base0 = null) {
-  const F = o.bust ? 1 : spec.fine || 1, fine = F > 1; ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; SS = fine ? 3 : 4; if (fine) { W *= F; H *= F; AX *= F; AY *= F; K *= F; } const own = { ...RAMPS, ...spec.ramp }, RAMP = new Proxy(own, { get: (t, m) => typeof m === 'string' && m.startsWith('w:') ? o.wp?.ramp?.[m.slice(2)] || t[m.slice(2)] : t[m] });
+  const F = o.bust ? 1 : spec.fine || 1, fine = F > 1, low = base0?.low ? base0.low : fine && spec.keep ? render({ ...spec, fine: undefined }, { ...o, trail: null, ring: null }) : null; ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; SS = fine ? 3 : 4; if (fine) { W *= F; H *= F; AX *= F; AY *= F; K *= F; } const own = { ...RAMPS, ...spec.ramp }, RAMP = new Proxy(own, { get: (t, m) => typeof m === 'string' && m.startsWith('w:') ? o.wp?.ramp?.[m.slice(2)] || t[m.slice(2)] : t[m] });
   const EDGE = spec.edge && hex(spec.edge);   // edge: 바깥 테두리 색. 새까만 옷이 어두운 맵에 묻히지 않게 할 때만 준다
-  begin(); const M = spec.model(o), hits = new Array(W * SS * H * SS).fill(null), prims = P;
+  begin(); const M = spec.model(o), hits = new Array(W * SS * H * SS).fill(null), prims = P; hits.low = low;
   const scr = prims.map(p => proj(p.c)), wps = prims.map((p, i) => p.wpn ? i : -1).filter(i => i >= 0);
+  // 무기에서 화면으로 4.2(그늘이 닿는 거리) 안에 드는지
+  const rods = prims.map((p, i) => { if (!p.wpn) return null; if (!p.seg) return [scr[i], [0, 0], ((p.R + 4.2) * K) ** 2, 1]; const a = proj(p.seg[0]), b = proj(p.seg[1]), d = [b[0] - a[0], b[1] - a[1]]; return [a, d, ((p.seg[2] + 4.2) * K) ** 2, d[0] * d[0] + d[1] * d[1] || 1]; });
+  const beside = (i, x, y) => { const [a, d, r, l] = rods[i], u = x - a[0], v = y - a[1], t = Math.max(0, Math.min(1, (u * d[0] + v * d[1]) / l)); return (u - d[0] * t) ** 2 + (v - d[1] * t) ** 2 < r; };
+  const act = [], R2 = prims.map(p => ((p.R + .6) * K) ** 2), fresh = base0 && (hits.fresh = new Uint8Array(W * H));   // fresh: 무기 때문에 다시 비춘 도트
   const TW = (W * SS >> 4) + 1, tiles = [], arms = [], all = prims.map((_, i) => i), touch = (l, x, y, m) => l.filter(i => { const r = (prims[i].R + m) * K, S = 16 / SS, x0 = (x >> 4) * S, y0 = (y >> 4) * S, dx = Math.max(x0 - scr[i][0], 0, scr[i][0] - x0 - S), dy = Math.max(y0 - scr[i][1], 0, scr[i][1] - y0 - S); return dx * dx + dy * dy < r * r; });   // 16칸씩 묶어 그 둘레에 걸치는 조각만 본다
   for (let y = 0; y < H * SS; y++) for (let x = 0; x < W * SS; x++) {
-    const sx = (x + .5) / SS, sy = (y + .5) / SS, act = [];
+    const sx = (x + .5) / SS, sy = (y + .5) / SS;
     const ti = (y >> 4) * TW + (x >> 4);
-    if (base0 && !(arms[ti] ||= touch(wps, x, y, 4.2)).some(i => (sx - scr[i][0]) ** 2 + (sy - scr[i][1]) ** 2 < ((prims[i].R + 4.2) * K) ** 2)) { hits[y * W * SS + x] = base0[y * W * SS + x]; continue; }
-    const near = tiles[ti] ||= touch(all, x, y, .6);
-    let t0 = -60, t1 = 60; for (const i of near) { const dx = sx - scr[i][0], dy = sy - scr[i][1]; if (dx * dx + dy * dy < ((prims[i].R + .6) * K) ** 2) { act.push(prims[i]); t0 = Math.max(t0, scr[i][2] + prims[i].R + 1); t1 = Math.min(t1, scr[i][2] - prims[i].R - 1); } }
+    if (base0 && !(arms[ti] ||= touch(wps, x, y, 4.2)).some(i => beside(i, sx, sy))) { hits[y * W * SS + x] = base0[y * W * SS + x]; continue; }
+    const near = tiles[ti] ||= touch(all, x, y, .6); if (fresh) fresh[(y / SS | 0) * W + (x / SS | 0)] = 1; if (!near.length) continue; act.length = 0;
+    let t0 = -60, t1 = 60; for (const i of near) { const dx = sx - scr[i][0], dy = sy - scr[i][1]; if (dx * dx + dy * dy < R2[i]) { act.push(prims[i]); t0 = Math.max(t0, scr[i][2] + prims[i].R + 1); t1 = Math.min(t1, scr[i][2] - prims[i].R - 1); } }
     if (!act.length) continue;
     const base = add([(sx - AX) / K, 0, 0], mul(U, (AY - sy) / K)); let t = Math.min(60, t0), best = null; const end = Math.max(-60, t1);
-    const map = p => { let d = 1e9; for (const a of act) { if (d < 1e8) { const x = p[0] - a.c[0], y = p[1] - a.c[1], z = p[2] - a.c[2], r = d + a.R + 1; if (x * x + y * y + z * z > r * r) continue; } const v = a.f(p); if (v < d) { d = v; best = a; } } return d; };
-    let hit = false, p; for (let k = 0; k < 90 && t > end; k++) { p = add(base, mul(NV, t)); const d = map(p); if (d < .04) { hit = true; break; } t -= d * .8; }
+    const map = p => { let d = 1e9; for (let i = 0; i < act.length; i++) { const a = act[i]; if (d < 1e8) { const c = a.c, x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], r = d + a.R + 1; if (x * x + y * y + z * z > r * r) continue; } const v = a.f(p); if (v < d) { d = v; best = a; } } return d; };
+    let hit = false; const p = [base[0], 0, 0]; for (let k = 0; k < 90 && t > end; k++) { p[1] = base[1] + NV[1] * t; p[2] = base[2] + NV[2] * t; const d = map(p); if (d < .04) { hit = true; break; } t -= d * .8; }
     if (!hit) continue;
     const m = best, e = .12, n = norm([0, 1, 2].map(i => { const a = [...p], b = [...p]; a[i] += e; b[i] -= e; return m.f(a) - m.f(b); }));
     // 주변이 막힌 정도(그늘)
@@ -103,8 +109,8 @@ export function render(spec, o, base0 = null) {
   if (o.bust) return { hits, M, proj, W, H, K, SS, RAMP };   // 얼굴 그림(faces.mjs)은 여기까지만 쓰고 칠하는 것은 따로 한다
   let px, out, at, set; const face = spec.eyes || spec.face, D = fine ? 2 : 1;   // D: px의 깊이를 모형의 단위로 되돌리는 값
   if (fine) {
-    ({ px, at, set, out } = paint(spec, o, { hits, M, proj, W, H, K, SS, RAMP }));
-    if (face && M.Hd[2][2] > .2) features({ M, proj, RAMP, at: (x, y) => { const q = at(x, y); return q && { mat: q.mat, t: q.t * 2 / K }; }, put: set, get: (x, y) => [...out.subarray((y * W + x) * 4, (y * W + x) * 4 + 3)] }, { eye: spec.soft ? 'soft' : 'bold', iris: spec.eyes, at: [3.5, -2.4, 6.6], u: 1, mouth: [0, -6, 6], ...spec.face }, { shout: o.shout, deep: 3.4 });
+    ({ px, at, set, out } = paint(spec, o, { hits, M, proj, W, H, K, SS, RAMP, low, was: base0 }));
+    if (face && !low && M.Hd[2][2] > .2) features({ M, proj, RAMP, at: (x, y) => { const q = at(x, y); return q && { mat: q.mat, t: q.t * 2 / K }; }, put: set, get: (x, y) => [...out.subarray((y * W + x) * 4, (y * W + x) * 4 + 3)] }, { eye: spec.soft ? 'soft' : 'bold', iris: spec.eyes, at: [3.5, -2.4, 6.6], u: 1, mouth: [0, -6, 6], ...spec.face }, { shout: o.shout, deep: 3.4 });
   } else {
   // 도트로 줄이기: 칸마다 가장 많은 재질 하나만 남긴다
   px = new Array(W * H).fill(null);
@@ -154,10 +160,16 @@ export function render(spec, o, base0 = null) {
   }
   // 빛 조각 (주문, 불씨)
   for (const [v, c, n, rad, sd] of M.sparks || []) { const [cx, cy] = proj(v); for (let i = 0; i < n; i++) { const a = i * 2.4 + sd, r = rad * K * (.45 + .55 * ((i * .618 + sd * .37) % 1)), x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r); if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue; const q = at(x, y); if (q && q.t * D / K > dot(v, NV)) continue; if (fine) { const a = hex(c[i % c.length]), b = hex(c[0]), e = hex(c[Math.min(c.length - 1, 1 + i % 2)]); set(x, y, b); for (const [u, w] of i % 3 ? [[1, 0], [0, 1], [1, 1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!(at(x + u, y + w)?.t * D / K > dot(v, NV))) set(x + u, y + w, i % 3 ? a : e); continue; } set(x, y, hex(c[i % c.length])); if (i % 3 === 0) { set(x + 1, y, hex(c[0])); set(x, y + 1, hex(c[0])); } } }
-  out.hits = hits; return out;
+  out.hits = hits; out.px = px; out.w = W; return out;
 }
 // 몸만 그린 그림 a와 무기까지 그린 그림 b에서 달라진 도트만 남긴다
-export function diff(a, b) { const o = new Uint8ClampedArray(b.length); for (let i = 0; i < b.length; i += 4) if (b[i + 3] && (!a[i + 3] || a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2])) for (let j = 0; j < 4; j++) o[i + j] = b[i + j]; return o; }
+// 무기에서 세 점 넘게 떨어진 곳의 옅은 그늘 차이는 버린다(흩어진 점이 무기처럼 빛나지 않게)
+export function diff(a, b) {
+  const o = new Uint8ClampedArray(b.length), A = new Uint32Array(a.buffer), B = new Uint32Array(b.buffer), O = new Uint32Array(o.buffer), px = b.hits?.cells && b.px, w = px && b.w;
+  const near = (i) => { for (let y = -3; y < 4; y++) for (let x = -3; x < 4; x++) if (px[i + y * w + x]?.mat.startsWith('w:')) return true; return false; };
+  for (let i = 0; i < B.length; i++) if (B[i] >>> 24 && (!(A[i] >>> 24) || (A[i] ^ B[i]) & 0xffffff && (!px || near(i)))) O[i] = B[i];
+  return o;
+}
 // PNG로 만든다. 색이 256가지를 넘지 않으면 색 목록과 번호로 적는다(보이는 것은 똑같고 파일이 3분의 1 넘게 작다)
 // cell: 그림에 함께 적어 두는 칸의 크기와 발 위치(crop). make.mjs가 js/sheets.js를 쓸 때 읽는다
 export function png(w, h, rgba, cell) {

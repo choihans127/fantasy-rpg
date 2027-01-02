@@ -2,7 +2,7 @@
 // 그림을 바꿀 때는 registerSheet(key, image, 정보)만 호출하면 게임 쪽 코드는 그대로 두고 그림만 교체된다.
 //   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'mon:slime:mini'(보스), 'mon:slime:boss'(지역 보스), 'map:0'(지역 나무·바위) ...
 //   state : { back(뒷모습), action('idle'|'walk'|'attack'), frame(0,1..), flash(피격 흰색), t(시간), p(공격 진행 0~1), move(몇 번째 공격 동작인지 0~2) }
-import { CLASSES, FORK, ELEMENTS, fitJob } from './data.js';
+import { CLASSES, CLASS_IDS, FORK, ELEMENTS, fitJob } from './data.js';
 import { SHEETS, WEAPONS, MOVE_ARMS, POSE_ARMS, GEAR_ART } from './sheets.js';
 import { ramp, steps } from './ramp.js';
 import { glow, glowBits } from './glow.js';
@@ -206,6 +206,8 @@ export function sprite(key, st = {}, tint = '') {
   return s;
 }
 // st.arm: 손에 든 무기의 모습(js/items.js의 lookOf), st.bare: 날개를 달아 옷에 그려진 날개를 뺀다
+// 직업마다 마지막으로 그린 모습. 전직하거나 옷을 갈아입어 새 그림을 받는 동안 대신 보인다
+const worn = {}, jobOf = (key) => plain(key).split(':').find(w => CLASS_IDS.includes(w));
 export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
   x = Math.round(x); y = Math.round(y);
   const sh = sheetOf(key), two = st.move !== undefined ? moveOf(key, st.arm, 'm', st.bare) : null, own = two && moveOf(key, st.arm, 's', st.bare);
@@ -216,12 +218,12 @@ export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
     ctx.restore(); return;
   }
   if (sh) {   // 보스·지역 보스 그림은 이미 큰 크기로 그려져 있어 scale을 쓰지 않는다
-    const s = cell(st.bare && bareOf(key) || sh, st, tint), k = s.k; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+    if (st.arm !== undefined) worn[sh.job ||= jobOf(key)] = key; const s = cell(st.bare && bareOf(key) || sh, st, tint), k = s.k; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
     ctx.drawImage(s.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
     const a = st.arm === undefined ? null : armOf(key, st.arm); if (a) putArm(ctx, a, armLook(st.arm), s.sx / s.w * a.w, s.sy / s.h * a.h, a.w, a.h, a.ax, a.ay, a.k, st.t);
     ctx.restore(); return;
   }
-  if (coming(key)) { if (lazy(key)) loadSheet(key); return; }   // 받는 동안에는 잠깐 비워 둔다
+  if (coming(key)) { if (lazy(key)) loadSheet(key); const was = worn[jobOf(key)]; if (was && was !== key && sheets[plain(was)]) draw(ctx, was, { ...st, pose: undefined, move: undefined }, x, y, flip, scale, tint); return; }   // 받는 동안에는 같은 직업의 지난 모습을 보이고, 그것도 없으면 잠깐 비워 둔다
   const s = sprite(key, st, tint), w = s.img.width * scale, h = s.img.height * scale;
   if (flip) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(s.img, -s.ax * scale, y - s.ay * scale, w, h); ctx.restore(); }
   else ctx.drawImage(s.img, x - s.ax * scale, y - s.ay * scale, w, h);

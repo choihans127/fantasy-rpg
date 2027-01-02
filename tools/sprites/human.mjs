@@ -2,7 +2,21 @@
 import { add, sub, mul, mix, norm, len, ap, mm, ry, rx, rz, basis, ik, cone, ell, box, tri, skirt, carve, count, tagFrom } from './engine.mjs';
 const PI = Math.PI, NV = [0, Math.sin(20 * PI / 180), Math.cos(20 * PI / 180)];
 const trimIf = (f) => q => f(q) ? { mat: 'gold' } : null;
+// 잔 장식: 가죽띠(원뿔의 a~b 자리), 밑창과 앞코, 손가락, 옷단의 두 줄
+const wrap = (a, b, mat = 'leather') => q => q[1] > a && q[1] < b ? { mat, s: -.12 } : Math.abs(q[1] - a + .03) < .03 || Math.abs(q[1] - b - .03) < .03 ? { s: -.2 } : null;
+const either = (...L) => q => { for (const f of L) { const v = f && f(q); if (v) return v; } return null; };
+const sole = (L) => q => q[1] < -.75 ? { s: -.34 } : q[1] < -.45 ? { s: .14 } : Math.abs(q[2] - 1.15 * L) < .17 ? { s: -.26 } : q[2] > 1.3 * L ? { s: .08 } : null;
+const fingers = q => q[1] < .35 && Math.abs(Math.abs(q[0]) - .42) < .13 ? { s: -.24 } : q[1] < .5 && q[1] > .25 ? { s: .12 } : null;
 
+// 망토 등의 문장: 마름모 안의 마름모와 위아래의 창끝
+const crest = (x, y, on = true) => { if (on === false) return false; const d = Math.abs(x) * 1.15 + Math.abs(y); return d > 2.1 && d < 3 || d < 1.05 || Math.abs(x) < .32 && Math.abs(y) < 4.6 && d > 2.9 || Math.abs(y) < .3 && Math.abs(x) < 3.6 && d > 2.9; };
+// 치맛단: 금빛 테, 그 위의 가는 줄과 마름모 자수, 앞폭의 테두리
+const hem = (h, front) => q => { const a = Math.atan2(q[0], q[2]), y = q[1] + h / 2, f = front && q[2] > 1.5 ? Math.abs(q[0]) - 1.5 : 9;
+  if (y < 1.15) return { mat: 'gold', s: y > .8 ? .12 : Math.abs(Math.sin(a * 9)) < .25 ? -.24 : 0 };
+  if (h > 7 && y > 1.55 && y < 1.95) return { mat: 'gold', s: -.06 };
+  if (f < -.2) return { mat: front, s: Math.abs(q[0]) < .2 ? -.14 : 0 }; if (f < .2) return { mat: 'gold', s: -.04 };
+  const d = h < 7 ? 9 : Math.abs((((a * 1.6 + .5) % 1) + 1) % 1 - .5) * 3.4 + Math.abs(y - 3.1) * .85; if (d < .9) return { mat: 'gold', s: d < .4 ? .16 : -.06 };
+  const k = Math.sin(a * 7); return { s: k > .5 ? .1 : k < -.6 ? -.14 : 0 }; };
 /* ----- 몸통 (몸 좌표: +x 왼손 쪽, +y 위, +z 앞) ----- */
 export const human = (c) => (o) => {
   const Y = ry(o.yaw), w = v => ap(Y, v), I = Y, hip = o.hip, T = mm(Y, mm(ry(o.twist), rx(o.lean))), at = v => add(w(hip), ap(T, v)), bk = c.bulk || 1;
@@ -11,39 +25,51 @@ export const human = (c) => (o) => {
   // 다리
   for (const s of [1, -1]) {
     const f = s > 0 ? o.fl : o.fr, hj = add(w(hip), w([s * 2 * bk, -.6, 0])), [k, a] = ik(hj, add(w(f), w([0, 1.8, 0])), 6.4, 6.4, w([s * .3, 0, 1])), L = c.leg || 1;
-    cone(hj, k, 2.2 * L, 1.8 * L, c.legMat || 'dark'); cone(mix(k, a, .05), a, 2.1 * L, 1.7 * L, c.shin || c.boot || 'leather', c.bootTrim === false ? null : trimIf(q => q[1] < .2));
-    const ft = mm(Y, mm(ry(s * .2), rx(f[3] || 0))); box(add(a, ap(ft, [0, -.9, .9 * L])), [.9 * L, .4, 1.7 * L], ft, .9, c.boot || 'leather');
+    const under = robe || (c.skirt?.h || 0) >= 8;   // 긴 치마 속의 다리는 무릎 아래만 보인다
+    if (!under) cone(hj, k, 2.2 * L, 1.8 * L, c.legMat || 'dark'); cone(mix(k, a, under ? .42 : .05), a, 2.1 * L, 1.7 * L, c.shin || c.boot || 'leather', under ? q => q[1] > .5 && q[1] < .72 ? { mat: c.belt || 'leather', s: -.1 } : null : c.bootTrim === false ? null : either(trimIf(q => q[1] < .2), q => q[1] < .27 ? { s: -.24 } : null, plate || under ? null : wrap(.56, .7, c.belt)));
+    const ft = mm(Y, mm(ry(s * .2), rx(f[3] || 0))); box(add(a, ap(ft, [0, -.9, .9 * L])), [.9 * L, .4, 1.7 * L], ft, .9, c.boot || 'leather', sole(L));
+    // 무릎받이, 발목띠의 버클, 허벅지의 띠
+    const fw = ap(Y, norm([s * .3, 0, 1])), kc = add(k, mul(fw, .75 * L)), KM = basis(norm(sub(k, hj)), fw);
+    if (plate) { ell(kc, [1.75 * L, 1.95 * L, 1.35], KM, c.boot === 'gold' ? 'steel' : c.boot || 'steel', q => Math.hypot(q[0] / 1.75, q[1] / 1.95) / L > .74 ? { mat: 'gold' } : Math.abs(q[0]) < .3 ? { s: .2 } : null); }
+    else if (!under && c.bootTrim !== false) { ell(kc, [1.45 * L, 1.6 * L, 1.1], KM, c.boot || 'leather', q => Math.hypot(q[0] / 1.45, q[1] / 1.6) / L > .72 ? { s: -.22 } : { s: .1 }); cone(mix(hj, k, .46), mix(hj, k, .6), 2.15 * L, 2.08 * L, c.belt || 'leather', () => ({ s: -.06 })); }
+    if (c.bootTrim !== false && !plate && !under) box(add(mix(k, a, .63), mul(fw, 1.95 * L)), [.55, .5, .15], mm(Y, ry(s * .3)), .2, 'gold', q => Math.abs(q[0]) < .3 && Math.abs(q[1]) < .25 ? { mat: c.boot || 'leather', s: -.3 } : null);
   }
   ell(add(w(hip), w([0, .2, 0])), [3.4 * bk, 2.2, 2.7 * bk], I, c.legMat || 'dark');
   // 윗몸
   const chest = c.chest || (plate ? 'steel' : 'cloth');
   ell(at([0, 3, 0]), [3.2 * bk, 3, 2.5 * bk], T, plate ? 'dark' : chest);
-  ell(at([0, 1.6, 0]), [3.7 * bk, 1.15, 3 * bk], T, c.belt || 'leather', trimIf(q => q[2] > 2 && Math.abs(q[0]) < 1.1));
-  ell(at([0, 5.8, .3]), [4.2 * bk, 3.5, 3.3 * bk], T, chest, c.chestDec || (plate ? trimIf(q => q[2] > .5 && Math.abs(q[1] + 1.9 - Math.abs(q[0]) * .4) < .55) : null));
+  ell(at([0, 1.6, 0]), [3.7 * bk, 1.15, 3 * bk], T, c.belt || 'leather', q => Math.abs(Math.abs(q[1]) - .62) < .13 ? { s: .2 } : Math.abs(q[1]) < .22 && Math.abs(Math.sin(q[0] * 2.6)) < .3 ? { s: -.3 } : null);
+  box(at([0, 1.6, 3 * bk]), [1.05, .85, .25], T, .3, 'gold', q => Math.abs(q[0]) < .5 && Math.abs(q[1]) < .38 ? { mat: c.belt || 'leather', s: -.3 } : { s: q[1] > .5 ? .14 : 0 });
+  if (c.pouch ?? (!robe && !(c.skirt?.h >= 8) && (c.belt || 'leather') === 'leather')) { const P = mm(T, ry(.9)), pc = at([3.3 * bk, .3, 1.9 * bk]); box(pc, [1.05, 1.05, .55], P, .45, c.belt || 'leather', q => q[1] > -.1 ? { s: .1 } : q[1] > -.35 ? { s: -.3 } : null); ell(add(pc, ap(P, [0, -.35, 1.05])), [.42, .42, .3], P, 'gold'); }
+  ell(at([0, 5.8, .3]), [4.2 * bk, 3.5, 3.3 * bk], T, chest, c.chestDec || (plate ? q => { if (q[2] < .5) return null; const v = q[1] + 1.9 - Math.abs(q[0]) * .4, e = q[1] - .9 - Math.abs(q[0]) * .22; return Math.abs(v) < .55 ? { mat: 'gold' } : Math.abs(v - .8) < .2 || Math.abs(e) < .16 ? { s: -.26 } : Math.abs(e - .34) < .18 ? { s: .14 } : Math.abs(q[0]) < .18 ? { s: .2 } : Math.abs(q[0]) < .5 ? { s: -.12 } : null; }
+    : robe || c.chest === 'skin' ? null : q => q[2] > 1 && Math.abs(q[0]) < .17 ? { s: -.28 } : q[2] > 1 && Math.abs(q[0]) < .75 && Math.abs(Math.sin(q[1] * 2.5)) < .3 ? { mat: 'gold', s: -.08 } : Math.abs(Math.abs(q[0]) - 2.5) < .15 ? { s: -.2 } : null));
   if (c.scarf) ell(at([0, 8.6, .4]), [4.6 * bk, 1.7, 4.2 * bk], T, c.scarf);
   if (plate) {
     for (const s of [1, -1]) box(add(w(hip), w([s * 3.4 * bk, -1.7, .2])), [.7, 2.1, 1.9], mm(I, rz(s * .42)), .6, 'steel', trimIf(q => q[1] < -1.5));
-    box(add(w(hip), w([0, -3, 2.9 - sw * .3])), [1.6, 3.4, .2], mm(I, rx(-.16 + sw * .16)), .4, 'cloth', trimIf(q => q[1] < -2.7), -.25);
+    box(add(w(hip), w([0, -3, 2.9 - sw * .3])), [1.6, 3.4, .2], mm(I, rx(-.16 + sw * .16)), .4, 'cloth', q => q[1] < -2.9 || Math.abs(q[0]) > 1.5 - q[1] * .1 ? { mat: 'gold' } : q[1] < -2.55 ? { s: -.25 } : Math.abs(Math.abs(q[0]) * 1.25 + Math.abs(q[1] + .2) - 1) < .3 ? { mat: 'gold' } : Math.abs(q[0]) * 1.25 + Math.abs(q[1] + .2) < .7 ? { s: -.2 } : null, -.25);
   }
   if (robe || c.skirt) {
     const h = c.skirt?.h || 9, r1 = c.skirt?.r || 6.8, m2 = c.skirt?.mat || 'cloth';
-    skirt(add(w(hip), w([0, 1.6 - h / 2, -.1])), I, h, 3.2 * bk, r1 * bk, .86, m2, c.skirt?.dec ? q => c.skirt.dec(q, h) : q => q[1] < -h / 2 + 1.3 ? { mat: 'gold' } : c.front && q[2] > 2 && Math.abs(q[0]) < 1.5 ? { mat: c.front } : { s: Math.sin(Math.atan2(q[0], q[2]) * 7) > .5 ? .1 : Math.sin(Math.atan2(q[0], q[2]) * 7) < -.6 ? -.14 : 0 }, [-.4, -Math.abs(sw) * 1.1 - (o.lean > .1 ? 1.2 : 0)]);
+    skirt(add(w(hip), w([0, 1.6 - h / 2, -.1])), I, h, 3.2 * bk, r1 * bk, .86, m2, c.skirt?.dec ? q => c.skirt.dec(q, h) : hem(h, c.front), [-.4, -Math.abs(sw) * 1.1 - (o.lean > .1 ? 1.2 : 0)]);
   }
   // 망토
   if (c.cape) {
     const cp = o.cape || [0, 0, 0], n = 8, l = c.capeLen || 14.8, c0 = at([0, 8.2, -2.6 * bk]), end = add(c0, w([cp[0] * .7 - .5, -l + cp[1] * .7, -5.2 + cp[2] * .8]));
     const tilt = Math.atan2(5.2 - cp[2] * .8, l - cp[1] * .7);
     for (let i = 0; i < n; i++) { const t = i / (n - 1), p = add(mix(c0, end, t), w([Math.sin(t * 4 + (o.ph || 0)) * .5 * t, 0, -Math.sin(t * PI) * (o.bow ?? 1)])), wd = (4 + 3.6 * t) * bk;
-      box(p, [wd, l / 9, .3], mm(Y, mm(ry(o.twist * (1 - t)), rx(tilt))), .5, c.cape, q => i === n - 1 && q[1] < -.5 ? { mat: c.capeTrim || 'gold' } : { s: Math.sin(q[0] * 1.5 + .6) > .55 ? .14 : Math.sin(q[0] * 1.5 + .6) < -.6 ? -.17 : 0 }); }
+      box(p, [wd, l / 9, .3], mm(Y, mm(ry(o.twist * (1 - t)), rx(tilt))), .5, c.cape, q => i === n - 1 && q[1] < -.5 || wd + .5 - Math.abs(q[0]) < .78 ? { mat: c.capeTrim || 'gold' } : crest(q[0], (i - 4.1) * l / 8.2 - q[1], c.crest) ? { mat: c.capeTrim || 'gold' } : { s: Math.sin(q[0] * 1.5 + .6) > .55 ? .14 : Math.sin(q[0] * 1.5 + .6) < -.6 ? -.17 : 0 }); }
   }
+  if (c.cape && !robe) for (const s of [1, -1]) { ell(at([s * 3.4 * bk, 8, 2.9]), [.85, .85, .5], T, 'gold', q => Math.hypot(q[0], q[1]) < .4 ? { s: -.3 } : null); }
   // 팔과 무기
   const hr = at(o.hr), dir = ap(T, norm(o.blade)), hl = o.two ? add(hr, mul(dir, -2.6)) : at(o.hl), bn = norm(add(NV, [.35, .1, 0])), B = basis(dir, bn), sp = d => add(hr, mul(dir, d));
   for (const s of [1, -1]) {
     const S = at([s * 4.5 * bk, 7.2, 0]), la = 4.7 * (c.arm || 1), [e, h] = ik(S, s > 0 ? hl : hr, la, la, ap(T, o.two ? [s * .8, -.5, -.3] : [s * .6, -.2, -.8])), A = c.armR || 1;
-    if (robe) { const m = c.sleeve || 'cloth', w2 = c.wide || 2.5; cone(S, e, 1.7, 1.9, m, c.sleeveDec && (q => c.sleeveDec(q[1] * .5))); cone(e, mix(e, h, .85), 1.9, w2, m, c.sleeveDec ? q => c.sleeveDec(.5 + q[1] * .5) : trimIf(q => q[1] > .95)); }
-    else { cone(S, e, 1.6 * A, 1.4 * A, c.sleeve || 'cloth'); cone(e, mix(e, h, .8), 1.75 * A, 1.5 * A, plate ? c.vambrace || 'steel' : c.fore || 'leather', c.bootTrim === false ? null : trimIf(q => q[1] < .22)); }
-    ell(h, [1.55 * A, 1.55 * A, 1.55 * A], I, c.hand || 'skin');
-    if (c.pauldron) ell(at([s * 5 * bk, 7.6, 0]), [2.9, 2.5, 3].map(v => v * (c.pauldron === true ? 1 : c.pauldron)), mm(T, rz(s * -.42)), c.pauldronMat || 'steel', trimIf(q => q[1] < -.7));
+    if (robe) { const m = c.sleeve || 'cloth', w2 = c.wide || 2.5; cone(S, e, 1.7, 1.9, m, c.sleeveDec ? q => c.sleeveDec(q[1] * .5) : q => Math.abs(q[1] - .62) < .05 ? { mat: 'gold', s: -.05 } : Math.abs(q[1] - .5) < .04 ? { s: -.2 } : null); cone(e, mix(e, h, .85), 1.9, w2, m, c.sleeveDec ? q => c.sleeveDec(.5 + q[1] * .5) : either(trimIf(q => q[1] > .93), q => q[1] > .87 ? { s: -.24 } : q[1] > .76 && q[1] < .82 ? { mat: 'gold', s: -.06 } : null)); }
+    else { cone(S, e, 1.6 * A, 1.4 * A, c.sleeve || 'cloth', c.sleeve === 'skin' ? null : q => q[1] > .5 && q[1] < .62 ? { s: -.18 } : null); cone(e, mix(e, h, .8), 1.75 * A, 1.5 * A, plate ? c.vambrace || 'steel' : c.fore || 'leather', either(c.bootTrim === false ? null : trimIf(q => q[1] < .2), q => q[1] < .3 && q[1] > .2 ? { s: -.24 } : Math.abs(q[1] - .56) < .05 || Math.abs(q[1] - .74) < .05 ? { s: -.22 } : Math.abs(q[1] - .65) < .04 ? { s: .12 } : null));
+      if (plate) { ell(e, [1.9 * A, 1.7 * A, 1.9 * A], I, c.vambrace || 'steel', q => Math.hypot(q[0], q[1]) > 1.45 * A ? { s: -.16 } : null); cone(mix(e, h, .74), mix(e, h, .86), 1.85 * A, 2.05 * A, c.vambrace || 'steel', q => q[1] > .6 ? { mat: 'gold' } : null); } }
+    ell(h, [1.55 * A, 1.55 * A, 1.55 * A], I, c.hand || 'skin', fingers);
+    if (c.pauldron) ell(at([s * 5 * bk, 7.6, 0]), [2.9, 2.5, 3].map(v => v * (c.pauldron === true ? 1 : c.pauldron)), mm(T, rz(s * -.42)), c.pauldronMat || 'steel', q => q[1] < -.95 ? { mat: 'gold' } : q[1] < -.65 ? { s: -.26 } : Math.abs(q[1] - .55) < .16 ? { s: -.22 } : Math.abs(q[1] - .88) < .17 ? { s: .16 } : null);
+    if (c.pauldron) { const pk = c.pauldron === true ? 1 : c.pauldron, PM = mm(T, rz(s * -.62)); ell(at([s * 5.9 * bk, 6.2, 0]), [2.2 * pk, 1.7, 2.45 * pk], PM, c.pauldronMat || 'steel', q => q[1] < -.6 ? { mat: 'gold' } : q[1] < -.35 ? { s: -.22 } : null); ell(at([s * 5.2 * bk, 8 + .2 * pk, 2.75 * pk]), [.55, .55, .4], T, 'gold'); }
     if (s > 0) X.hl = h; else X.hr = h;
   }
   Object.assign(X, { dir, B, sp, tip: sp(20), hrT: hr });
