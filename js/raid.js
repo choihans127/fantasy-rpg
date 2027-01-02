@@ -100,4 +100,9 @@ export function swapSet(list, set) {
 // 지금 캐릭터의 세트 장비를 그 레벨의 조각으로 한 등급 올린다(Mythic, 200레벨부터는 Divine까지). 올려도 같은 세트로 센다
 export const raiseCost = (it) => (nextGrade(it) === DIVINE ? RAID.divine : RAID.up)(it.slot);
 export const canRaise = (it) => !!nextGrade(it) && fragOf(it.lv) >= raiseCost(it);
-export function raise(it) { if (!canRaise(it)) return false; addFrag(-raiseCost(it), it.lv); raiseSet(it, G.cls, G.job); refit(); save(G); return true; }
+export function raise(list) {   // 여러 개를 한 번에 올린다. 그사이 조각이 모자라진 것은 건너뛰고 올린 것을 돌려준다
+  const l = list.filter(it => canRaise(it) && (addFrag(-raiseCost(it), it.lv), raiseSet(it, G.cls, G.job)));
+  if (l.length) { refit(); save(G); } return l;
+}
+// 가진 조각으로 올릴 수 있는 만큼만 앞에서부터 고른다. 조각은 종류마다 따로 센다
+export const affordable = (list) => { const left = {}; return list.filter(it => { const k = raidForm(it.lv).key, c = nextGrade(it) && raiseCost(it); left[k] ??= raid[k]; if (!c || left[k] < c) return false; left[k] -= c; return true; }); };

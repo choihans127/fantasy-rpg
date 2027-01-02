@@ -308,6 +308,7 @@ export function breakAll(l) {
   for (const it of go) addDust(dustOf(it)); G.inv = G.inv.filter(it => !go.has(it)); emit('hud'); return go.size;
 }
 export function toggleLock(it) { it.lock = !it.lock; emit('hud'); }
+export function unlock(list) { for (const it of list) it.lock = false; emit('hud'); }   // 여러 개의 잠금을 한 번에 푼다
 // 보스 드롭. 자동 사냥 중이고 더 강하면 바로 착용한다.
 function gain(it) {
   if (it.g >= SET_GRADE) tally('legend');
