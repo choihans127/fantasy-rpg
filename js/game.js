@@ -519,7 +519,8 @@ export function challenge() { if (G.hunt) return endHunt(); G.push = true; emit(
 
 // 그림만 남기는 효과. 모양은 js/fx.js가 이름(look)으로 고른다. o: r 범위, col 색, n 몇 번째, follow 주인공을 따라다님
 export const formOf = () => G.tier > 3 ? 2 : G.tier > 2 ? 1 : 0;   // 정령이 자란 단계: 정령, 상급 정령(3차), 정령왕(4차부터). 정령의 모습과 정령 스킬의 그림이 함께 따른다
-export const show = (look, p, o = {}) => { if (!o.cast) hear(look, o.drop ? 2 : o.n ? 1 : 0); return G.fx.push({ t: 'fx', look, form: formOf(), x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o, follow: o.follow ? G.hero : null }); };
+const aside = () => G.run?.id === 'deep' && !!G.party && !!cur && cur !== G.lead;   // 원정 던전에서 동료가 한 일인지. 흐리게 그려 보스의 예고가 보이게 한다
+export const show = (look, p, o = {}) => { if (!o.cast) hear(look, o.drop ? 2 : o.n ? 1 : 0); return G.fx.push({ t: 'fx', look, form: formOf(), x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), mate: aside() && !look.startsWith('boss'), ...o, follow: o.follow ? G.hero : null }); };
 
 /* ----- 피해 ----- */
 // 지금 싸우는 곳의 약점 속성 id(없으면 undefined)와, 내 속성 힘과 페어리로 더 주는 피해
@@ -655,10 +656,10 @@ export function hurt(m, mul, o = {}) {
   const thorn = o.dot && o.markDot && m.mark > 0 ? 1 + o.markDot : 1; gifted(m, o); if (o.prime) m.prime = Math.max(m.prime || 0, o.prime);
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ who: cur, name: o.name, sk: o.skill, mul: o.dot * thorn, t: o.dotT, n: 1, aid, col: o.dotCol || AILS[ailOf(o.ail, 'dot')]?.col, ail: ailOf(o.ail, 'dot') }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) drink(d / lift() * steal);
-  if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: brief(d), col: aid ? AID_COL : o.col || '#c79aff', soft: 1, a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
+  if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: brief(d), col: aid ? AID_COL : o.col || '#c79aff', soft: 1, mate: aside(), a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
   const mine = !inBack && !o.pet && !o.proc && manual(); if (mine) jolt(m, h, o, crit, dist(m, h) <= NEAR);   // 맞는 순간의 멈춤과 밀려남(보이는 것만)
   m.flash = 0.1; if (!inBack && !o.pet && !o.proc && !o.tick && manual()) { heard.hit = Math.max(heard.hit, over ? 3 : crit ? 2 : 1); if (o.basic) heard.swing |= 2; }
-  G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14 + (aid ? 9 : 0), s: brief(d), col: aid ? AID_COL : over ? '#ff62d0' : crit ? '#ff9a36' : '#ffffff', big: over ? 2 : crit, soft: !o.skill, a: 0, d: 0.7 });
+  G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14 + (aid ? 9 : 0), s: brief(d), col: aid ? AID_COL : over ? '#ff62d0' : crit ? '#ff9a36' : '#ffffff', big: over ? 2 : crit, soft: !o.skill, mate: aside(), a: 0, d: 0.7 });
   show('hit', m, { z: 7 + m.fly + (m.size - 1) * 7 });
   if (G.eq.weapon && G.eq.weapon.g >= MYTHIC) G.fx.push({ t: 'mythHit', g: G.eq.weapon.g, x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
   if (!o.pet && !o.proc) { weaponProc(m); powProc(m); if (o.basic) infuseProc(m); }

@@ -214,8 +214,8 @@ export function render() {
     }
     if (f.t === 'gold') { inked = true; const [x, y] = P(f.x, f.y), q = SC * DPR; drawGold(tx, f, x * q, y * q, q, DPR); }
     if (f.t === 'txt') {
-      inked = true; const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.soft && dark > 0.1 ? 9 : f.big === 2 ? 20 : f.big === -1 ? 10 : f.big ? 15 : 12) * DPR, q = SC * DPR;   // soft: 큰 스킬이 나오는 동안 작게 물러나는 숫자
-      tx.font = `${px}px Galmuri11, monospace`; tx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+      inked = true; const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.soft && dark > 0.1 || f.mate ? 9 : f.big === 2 ? 20 : f.big === -1 ? 10 : f.big ? 15 : 12) * DPR, q = SC * DPR;   // soft: 큰 스킬이 나오는 동안 작게 물러나는 숫자
+      tx.font = `${px}px Galmuri11, monospace`; tx.globalAlpha = (k > 0.7 ? (1 - k) / 0.3 : 1) * (f.mate ? 0.5 : 1);
       tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.strokeText(f.s, x * q, y * q); tx.fillStyle = f.col; tx.fillText(f.s, x * q, y * q); tx.globalAlpha = 1;
     }
   }

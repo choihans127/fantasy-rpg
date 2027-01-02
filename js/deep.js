@@ -29,7 +29,7 @@ Object.assign(MOVES, {
   pool(m, s, h, zone) { const l = live(); for (let i = 0; i < s.n; i++) { const p = l[i % l.length], k = i < l.length ? 0 : 1.6; zone(p.x + (Math.random() - 0.5) * k, p.y + (Math.random() - 0.5) * k, { hold: s.hold, every: s.every, pool: 1 }); } },
   dark(m, s) {
     const L = G.run.lamps.filter(l => l.room === m.def2.at), on = L[Math.random() * L.length | 0]; for (const l of L) l.on = l === on; m.root = s.wait; call(on, '등불 곁으로!', '#ffe08a');
-    G.zones.push({ x: on.x, y: on.y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, pct: DEEP.bite * s.mul, col: '#5a4a9a', src: m, hole: s.from, to: s.to, rate: (s.from - s.to) / (s.hold * 0.55), hold: s.hold, every: s.every, dark: 1 });
+    G.zones.push({ x: on.x, y: on.y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, pct: G.run.bite * s.mul, col: '#5a4a9a', src: m, hole: s.from, to: s.to, rate: (s.from - s.to) / (s.hold * 0.55), hold: s.hold, every: s.every, dark: 1 });
   },
   sweep(m, s, h, zone) { m.root = s.wait + s.hold; zone(m.x, m.y, { arms: s.n, w: s.w, ang: Math.atan2(h.y - m.y, h.x - m.x) + Math.PI / s.n, hold: s.hold, every: s.every, spin: s.spin }); call(m, '빛줄기를 따라 도세요!', '#9ad8ff'); },
   /* 하늘성 */
@@ -52,7 +52,7 @@ Object.assign(MOVES, {
   eclipse(m, s) {   // 바위가 떨어지고, 잠시 뒤 해가 타오른다. 바위가 만든 그늘만 안전하다
     const r = here(), a0 = Math.random() * TAU, R = run(); home(m, s.wait + 0.3); call(m, '바위 뒤로 숨으세요!', '#ffe08a'); R.rocks = Array.from({ length: s.n }, (_, i) => { const a = a0 + (i + Math.random() * 0.4) / s.n * TAU, d = r.r * 0.5; return { x: m.x + Math.cos(a) * d, y: m.y + Math.sin(a) * d, ux: Math.cos(a), uy: Math.sin(a), at: G.time + 0.3 + i * 0.12 }; });
     const shade = (p, m = 0) => R.rocks.some(q => { const x = p.x - q.x, y = p.y - q.y, k = x * q.ux + y * q.uy; return k > 0.5 + m && k < SHADE.len - m && Math.abs(y * q.ux - x * q.uy) < SHADE.w - m; });
-    G.zones.push({ x: m.x, y: m.y, r: r.r, t: 0, d: s.wait, atk: m.atk * s.mul, pct: DEEP.bite * s.mul, col: m.def2.col, src: m, kind: 'sun', rocks: R.rocks, test: (p, k) => !shade(p, k), flee: (p) => { const c = R.rocks.map(q => ({ x: q.x + q.ux * 1.7, y: q.y + q.uy * 1.7 })).sort((a, b) => D2(a, p) - D2(b, p))[0]; return c; },
+    G.zones.push({ x: m.x, y: m.y, r: r.r, t: 0, d: s.wait, atk: m.atk * s.mul, pct: G.run.bite * s.mul, col: m.def2.col, src: m, kind: 'sun', rocks: R.rocks, test: (p, k) => !shade(p, k), flee: (p) => { const c = R.rocks.map(q => ({ x: q.x + q.ux * 1.7, y: q.y + q.uy * 1.7 })).sort((a, b) => D2(a, p) - D2(b, p))[0]; return c; },
       done: () => { R.rocks = []; G.shake = 1; show('bossHit', m, { r: 5, col: '#ffd060' }); } });
   },
 });
@@ -61,7 +61,7 @@ const run = () => G.run.self, here = () => G.world.rooms[run().now];   // enterR
 function home(m, t) { const r = here(); if (D2(m, r) > 0.6) { show('link', m, { r: 1.4 }); m.x = r.x; m.y = r.y; show('link', m, { r: 1.4 }); } m.root = t; }   // 방 한가운데로 옮겨 가서 선다
 function half(m, s, r, ang, wait, more) {
   const nx = Math.cos(ang), ny = Math.sin(ang), off = (p) => (p.x - r.x) * nx + (p.y - r.y) * ny;
-  G.zones.push({ x: r.x, y: r.y, r: r.r, t: 0, d: wait, atk: m.atk * s.mul, pct: DEEP.bite * s.mul, col: m.def2.col, src: m, kind: 'half', ang, test: (p, k = 0) => off(p) * (p.omen || 1) < k,
+  G.zones.push({ x: r.x, y: r.y, r: r.r, t: 0, d: wait, atk: m.atk * s.mul, pct: G.run.bite * s.mul, col: m.def2.col, src: m, kind: 'half', ang, test: (p, k = 0) => off(p) * (p.omen || 1) < k,
     flee: (p) => { const t = Math.max(-r.r * 0.6, Math.min(r.r * 0.6, (p.y - r.y) * nx - (p.x - r.x) * ny)), d = (p.omen || 1) * 1.7; return { x: r.x + nx * d - ny * t, y: r.y + ny * d + nx * t }; },
     done: () => { for (const h of live()) { if (off(h) * (h.omen || 1) < 0) show('bossHit', h, { r: 1.2, col: h.omen > 0 ? '#ffd060' : '#9a8aff' }); h.omen = more ? -h.omen : 0; } if (more) { call(m, '뒤집혔다!', '#ffe08a'); half(m, s, r, ang, wait * 0.85, more - 1); } } });
 }
@@ -69,7 +69,7 @@ function half(m, s, r, ang, wait, more) {
 /* ----- 던전 한 판 ----- */
 export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 중간 보스까지 모두 잡을지
   const boss = Object.fromEntries(D.bosses.map(B => [B.at, B])), last = D.bosses.at(-1).at, gate = D.bosses[0].at;
-  const R = { id: 'deep', D, name: D.name, lv, hp: DEEP.hp(lv) * (D.hp || 1), atk: DEEP.atk(lv), bite: DEEP.bite, region: D.region, key: 'deep-' + D.id + '-' + Math.random(), seed: D.seed, mons: D.mons, bosses: D.bosses, count: 0, boss: 0, limit: D.limit, loot: false, all,
+  const R = { id: 'deep', D, name: D.name, lv, hp: DEEP.hp(lv) * (D.hp || 1), atk: DEEP.atk(lv) * (D.atk || 1), bite: DEEP.bite * (D.bite || 1), region: D.region, key: 'deep-' + D.id + '-' + Math.random(), seed: D.seed, mons: D.mons, bosses: D.bosses, count: 0, boss: 0, limit: D.limit, loot: false, all,
     beat: {}, lives: D.lives, lamps: [], orbs: [], rocks: [], queue: [], star: null, ring: -9, pads: null, down: 0, now: null, safe: 'start' };
   const lead = () => G.lead.hero.dead ? G.party.find(p => !p.hero.dead) || G.lead : G.lead, room = (id) => G.world.rooms[id], foe = (id) => G.mons.find(m => m.def2 === boss[id]);
   const setUp = (B) => { const r = room(B.at); return place({ x: r.x, y: r.y, B }); };
@@ -86,7 +86,7 @@ export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 �
   function starTick(b, l, dt) {
     const S = R.star, s = S.s; for (const o of [...R.orbs]) {
       const d = D2(o, b), h = l.find(h => !h.caged && D2(h, o) < 0.9); if (!h && d > 0.9) { o.x += (b.x - o.x) / d * o.v * dt; o.y += (b.y - o.y) / d * o.v * dt; continue; } R.orbs.splice(R.orbs.indexOf(o), 1);
-      if (!h) { S.lost++; b.hp = Math.min(b.max, b.hp + b.max * s.heal); b.atk *= 1 + s.up; show('bossHit', b, { r: 1.6, col: '#8ab0ff' }); call(b, '별을 삼켰다!', '#ff9a7a'); } else { show('bossHit', h, { r: 0.9, col: '#bcd0ff' }); if (h.starT > G.time) strike(h, { atk: b.atk * s.mul, pct: DEEP.bite * s.mul, src: b }); h.starT = G.time + s.keep; }
+      if (!h) { S.lost++; b.hp = Math.min(b.max, b.hp + b.max * s.heal); b.atk *= 1 + s.up; show('bossHit', b, { r: 1.6, col: '#8ab0ff' }); call(b, '별을 삼켰다!', '#ff9a7a'); } else { show('bossHit', h, { r: 0.9, col: '#bcd0ff' }); if (h.starT > G.time) strike(h, { atk: b.atk * s.mul, pct: G.run.bite * s.mul, src: b }); h.starT = G.time + s.keep; }
     }
     if (!R.orbs.length) { R.star = null; b.root = 0; if (!S.lost) { b.stun = s.stun; b.vuln = s.stun; b.vulnV = CRASH.vuln; call(b, '굶주려 쓰러졌다!', '#ffe08a'); } }
   }
@@ -96,7 +96,7 @@ export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 �
   function unseal(m, ok) {
     m.guard = false; R.pads = null; m.scd = 1.5;
     if (ok) { m.stun = SEAL.stun; m.vuln = SEAL.stun + 2; m.vulnV = SEAL.vuln; call(m, '방패가 깨졌다!', '#ffe08a'); show('bossHit', m, { r: 3, col: '#9ad8ff' }); G.shake = 0.6; }
-    else for (const h of live()) { show('bossHit', h, { r: 1.5, col: m.def2.col }); strike(h, { atk: m.atk * SEAL.mul, pct: DEEP.bite * SEAL.mul, src: m }); }
+    else for (const h of live()) { show('bossHit', h, { r: 1.5, col: m.def2.col }); strike(h, { atk: m.atk * SEAL.mul, pct: G.run.bite * SEAL.mul, src: m }); }
   }
   R.tick = (dt) => {
     if (!R.on) { R.on = true; begin(); }
@@ -104,9 +104,9 @@ export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 �
     const l = live(); for (const B of D.bosses) { const m = foe(B.at), r = room(B.at); if (m?.sleep && !R.now && (!G.auto || B.at === aim()) && l.some(h => D2(h, r) < r.r - WAKE)) { start(m, B, r); break; } }
     for (const m of [...G.mons]) {
       if (m.hatch > 0 && (m.hatch -= dt) <= 0) { const p = { x: m.x, y: m.y }; G.mons.splice(G.mons.indexOf(m), 1); show('bossSummon', p, { r: 1.4, col: '#a8e04a' }); for (let i = 0; i < 2; i++) place({ x: p.x + i * 0.4, y: p.y, kind: 'wBrood', k: DEEP.mob }); }
-      if (m.rush) { const q = m.rush, d = D2(m, q), v = 20 * dt; if (d > v) { m.x += (q.x - m.x) / d * v; m.y += (q.y - m.y) / d * v; m.root = Math.max(m.root, 0.1); } else { m.x = q.x; m.y = q.y; m.rush = null; G.shake = 0.5; if (q.hit) { m.stun = CRASH.stun; m.vuln = CRASH.stun; m.vulnV = CRASH.vuln; m.root = 0; call(m, '기둥에 부딪쳤다!', '#ffe08a'); show('bossHit', m, { r: 1.6, col: '#ffe08a' }); } else if (q.more && l.length) MOVES.charge(m, q.more, l[Math.random() * l.length | 0], (x, y, o) => G.zones.push({ x, y, t: 0, d: q.more.wait, atk: m.atk * q.more.mul, pct: DEEP.bite * q.more.mul, col: m.def2.col, src: m, ...o })); } }
+      if (m.rush) { const q = m.rush, d = D2(m, q), v = 20 * dt; if (d > v) { m.x += (q.x - m.x) / d * v; m.y += (q.y - m.y) / d * v; m.root = Math.max(m.root, 0.1); } else { m.x = q.x; m.y = q.y; m.rush = null; G.shake = 0.5; if (q.hit) { m.stun = CRASH.stun; m.vuln = CRASH.stun; m.vulnV = CRASH.vuln; m.root = 0; call(m, '기둥에 부딪쳤다!', '#ffe08a'); show('bossHit', m, { r: 1.6, col: '#ffe08a' }); } else if (q.more && l.length) MOVES.charge(m, q.more, l[Math.random() * l.length | 0], (x, y, o) => G.zones.push({ x, y, t: 0, d: q.more.wait, atk: m.atk * q.more.mul, pct: G.run.bite * q.more.mul, col: m.def2.col, src: m, ...o })); } }
     }
-    for (const m of G.mons.filter(m => m.cage)) if (m.cage.dead || (m.left -= dt) <= 0) { const h = m.cage; G.mons.splice(G.mons.indexOf(m), 1); h.caged = null; if (!h.dead) { show('bossHit', h, { r: 1.5, col: '#c89aff' }); strike(h, { atk: G.boss.atk * m.mul, pct: DEEP.bite * m.mul, src: G.boss }); } }
+    for (const m of G.mons.filter(m => m.cage)) if (m.cage.dead || (m.left -= dt) <= 0) { const h = m.cage; G.mons.splice(G.mons.indexOf(m), 1); h.caged = null; if (!h.dead) { show('bossHit', h, { r: 1.5, col: '#c89aff' }); strike(h, { atk: G.boss.atk * m.mul, pct: G.run.bite * m.mul, src: G.boss }); } }
     for (const h of l) if (h.caged) { h.x = h.caged.x; h.y = h.caged.y; }
     for (const h of l) if (h.caged && !G.mons.includes(h.caged)) { h.caged = null; call(h, '풀려났다!', '#d8b0ff'); }
     if (!R.now) { const a = lead().hero; for (const h of l) if (D2(h, a) > 13) { h.x = a.x; h.y = a.y; } }   // 너무 뒤처진 동료는 곁으로 온다
@@ -162,20 +162,23 @@ export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 �
 export const deep = loadDeep();   // 모든 캐릭터가 함께 쓰는 기록(js/save.js의 loadDeep)
 export const deepLeft = (s = G) => DEEP.day - (s.ent.deep.day === today() ? s.ent.deep.n : 0);   // 이 캐릭터가 오늘 더 받을 수 있는 보상
 const use = (s) => { s.ent.deep = { day: today(), n: DEEP.day - deepLeft(s) + 1 }; };
+export const deepNow = () => DEEPS.find(D => D.id === deep.at) || DEEPS[0];   // 화면에서 고른 던전
+export const deepSet = (D = deepNow()) => deep.set[D.id] ||= { pick: null, lv: 0, skip: false };   // 그 던전에서 고른 동료, 보스 레벨, 중간 보스를 건너뛸지
+export function setDeep(id) { deep.at = id; saveDeep(deep); }
 // 데려갈 캐릭터의 칸: 플레이 중인 캐릭터는 꼭 들어가고, 나머지는 고른 순서대로. 고른 적이 없으면 전투력이 높은 순서로 채운다. 오늘 횟수를 다 쓴 캐릭터는 빠지고 남은 캐릭터가 대신한다
-export function deepCrew(D = DEEPS[0], C = crew()) {
-  return seats(C, (i) => C[i]?.lv >= DEEP.lv && deepLeft(C[i]) > 0, (a, b) => powerOf(b) - powerOf(a), deep.pick, deep.pick ? Math.min(D.need, deep.pick.length + 1) : D.need);   // pick에는 고를 때 플레이 중이던 캐릭터가 없다
+export function deepCrew(D = deepNow(), C = crew()) {
+  return seats(C, (i) => C[i]?.lv >= DEEP.lv && deepLeft(C[i]) > 0, (a, b) => powerOf(b) - powerOf(a), deepSet(D).pick, deepSet(D).pick ? Math.min(D.need, deepSet(D).pick.length + 1) : D.need);   // pick에는 고를 때 플레이 중이던 캐릭터가 없다
 }
-export function deepPick(i, D = DEEPS[0]) {   // 누르면 넣거나 뺀다. 자리가 없으면 가장 나중에 고른 캐릭터와 바꾼다
+export function deepPick(i, D = deepNow()) {   // 누르면 넣거나 뺀다. 자리가 없으면 가장 나중에 고른 캐릭터와 바꾼다
   const l = deepCrew(D), me = slotNow(); if (i === me) return false;
-  deep.pick = l.includes(i) ? l.filter(x => x !== i && x !== me) : [...l.filter(x => x !== me).slice(0, D.need - 2), i]; saveDeep(deep); return true;
+  deepSet(D).pick = l.includes(i) ? l.filter(x => x !== i && x !== me) : [...l.filter(x => x !== me).slice(0, D.need - 2), i]; saveDeep(deep); return true;
 }
-export function deepLv(D = DEEPS[0]) {   // 고른 보스 레벨. 고르지 않았으면 함께 가는 캐릭터들의 평균에 맞춘다
-  if (deep.lv) return deep.lv; const C = crew(), l = deepCrew(D), a = l.length ? l.reduce((x, i) => x + C[i].lv, 0) / l.length : G.lv; return DEEP.tiers.filter(t => t <= a).pop() || DEEP.tiers[0];
+export function deepLv(D = deepNow()) {   // 고른 보스 레벨. 고르지 않았으면 함께 가는 캐릭터들의 평균에 맞춘다
+  if (deepSet(D).lv) return deepSet(D).lv; const C = crew(), l = deepCrew(D), a = l.length ? l.reduce((x, i) => x + C[i].lv, 0) / l.length : G.lv; return DEEP.tiers.filter(t => t <= a).pop() || DEEP.tiers[0];
 }
-export function setDeepLv(lv) { deep.lv = lv; saveDeep(deep); }
-export function setDeepSkip(v) { deep.skip = v; saveDeep(deep); }   // 자동일 때 중간 보스를 건너뛸지
-export function startDeep(D = DEEPS[0], lv = deepLv(D), o = { all: !deep.skip }) {
+export function setDeepLv(lv) { deepSet().lv = lv; saveDeep(deep); }
+export function setDeepSkip(v) { deepSet().skip = v; saveDeep(deep); }   // 자동일 때 중간 보스를 건너뛸지
+export function startDeep(D = deepNow(), lv = deepLv(D), o = { all: !deepSet(D).skip }) {
   const ids = deepCrew(D); if (G.party || G.hero.dead || ids.length < D.need) return false;
   save(G); if (backRun()?.id === 'raid') stopBack(); if (G.run) leaveRun();
   const list = ids.map(i => i === slotNow() ? G : load(i)), S = deepSpec(D, lv, o), sides = () => Object.keys(S.beat).filter(k => k !== D.bosses[0].at && k !== D.bosses.at(-1).at).length;
@@ -183,9 +186,9 @@ export function startDeep(D = DEEPS[0], lv = deepLv(D), o = { all: !deep.skip })
 }
 // 막보를 잡았다. 함께 간 캐릭터마다 똑같이 받고, 장비는 저마다 자기 직업 것 하나. 날개는 막보가, 깃털은 잡은 중간 보스마다(wing.js)
 function won(D, lv, ids, n, t) {
-  const all = D.bosses.length - 2, k = n / all, P = deepPay(lv, k), rows = [];
+  const all = D.bosses.length - 2, k = n / all, P = deepPay(lv, k, D), rows = [];
   for (const i of ids) {
-    const s = i === slotNow() ? G : load(i); if (!s) continue; use(s); const item = rollLoot(s.cls, deepLoot(lv, s.lv, k), s.job), W = giveWing(s, D.wing); rows.push({ who: nameOf(s), item, wing: W.wing, feather: W.feather + (n && gainFeather(n * WING.mid, s).feather) });
+    const s = i === slotNow() ? G : load(i); if (!s) continue; use(s); const item = rollLoot(s.cls, deepLoot(lv, s.lv, k, D), s.job), W = giveWing(s, D.wing); rows.push({ who: nameOf(s), item, wing: W.wing, feather: W.feather + (n && gainFeather(n * WING.mid, s).feather) });
     if (s === G) { giveMats(G, P.mats); give(i, { gold: P.gold, items: [item] }); } else { giveMats(s, P.mats); put(i, s); give(i, { gold: P.gold, items: [item] }); }
   }
   const B = deep.best[D.id]; if (!B || lv > B.lv || (lv === B.lv && (n > B.n || (n === B.n && t < B.t)))) deep.best[D.id] = { lv, n, t };

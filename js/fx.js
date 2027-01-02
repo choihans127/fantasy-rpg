@@ -55,6 +55,7 @@ export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭
 export const warmFx = (look, rx, of, form) => { LOOK[look]?.warm?.(rx, of, form); };   // 무거운 그림을 미리 그려 두는 스킬이면 시킨다
 export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가지 않고 쓴 자리에 남는지
 // 바닥 그림은 넓어서, 효과마다 따로 찍어 두고 1초에 30번만 새로 그린다. 옮겨 붙이는 것은 매 프레임이라 자리는 부드럽게 따라간다
+const MATE = 0.4;   // 원정 던전에서 조작하지 않는 동료의 스킬을 얼마나 진하게 그리는지. 보스의 몸과 예고가 묻히지 않게 한다
 const sheets = [], over = (f) => !f || f.a >= f.d;
 function sheetFor(f, part, rx) {
   let s = sheets.find(s => s.f === f && s.part === part); if (s) return s; const w = rx > 78 ? 320 : 200, h = rx > 78 ? 170 : 112;   // 아주 넓은 것만 큰 판에
@@ -81,9 +82,9 @@ export function drawFx(ctx, f, part, x, y, unit) {
   e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30 + (part === 'up') / 120);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
   if (part === 'dn' && (!ctx || ctx.paste)) {
     const s = sheetFor(f, f.drop ? 'mark' : f.cast ? 'base' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick && (!ctx || turns < 4 || s.tick < 0)) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
-    if (!ctx) return; ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
-  } else { g = ctx; safely(key, () => draw(e)); }
-  ctx.globalAlpha = 1;
+    if (!ctx) return; ctx.fade = f.mate ? MATE : 1; ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
+  } else { g = ctx; g.fade = f.mate ? MATE : 1; safely(key, () => draw(e)); }
+  ctx.globalAlpha = ctx.fade = 1;
 }
 // 미리 그려 둔 것을 아직 못 받았으면 그 자리에서 그리되 1초에 8장만 그린다(filmed). 버프와 회복(calm)은 그리지 않고 받을 때까지 바닥 그림만 보인다: 싸움이 시작될 때 네 명이 한꺼번에 써서 끊기지 않게
 // 캐릭터 사이에 서는 큰 덩어리(mid). 뒤에 있는 것은 가리고 앞에 있는 것은 가리지 않는다. 효과마다 판을 따로 두고 1초에 30번만 새로 찍어 옮긴다(바닥, 앞쪽과 한 프레임에 몰리지 않게 어긋난다). 덩어리가 둘이면 하나는 e.tick, 하나는 e.tick2에 새로 만들어 한 프레임의 일을 반으로 나눈다
@@ -91,9 +92,9 @@ export const midOf = (f) => !f.cast && LOOK[f.look]?.mid && !(f.n && LOOK[f.look
 const stands = [], SW = 384, SH = 216, SX = 192, SY = 145;
 export function drawMid(ctx, f, x, y, unit) {
   let s = stands.find(s => s.f === f); if (!s) { s = stands.find(s => over(s.f) || s.at < performance.now() - 500); if (!s) { s = { d: dots() }; s.d.resize(SW, SH, Q); stands.push(s); } s.f = f; s.tick = -1; }
-  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1); if (wait && L.calm && L.coming()) return; const tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y); return; }
+  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1); if (wait && L.calm && L.coming()) return; const tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y, f.mate ? MATE : 1); ctx.globalAlpha = 1; return; }
   s.tick = both; g = s.d; g.globalAlpha = 1; safely(`${f.look} mid`, () => L.mid({ x: SX, y: SY, k: f.a / f.d, a: f.a, d: f.d, rx, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, s: f.s || 1, q: f.q || 0, drop: f.drop, m: f.memo ||= {}, tick, tick2 }));
-  ctx.save(); ctx.translate(X, Y); s.d.flush(ctx); ctx.restore();
+  ctx.save(); ctx.translate(X, Y); s.d.flush(ctx, f.mate ? MATE : 1); ctx.restore();
 }
 // 날아가는 것. look이 없으면 직업의 기본 공격
 export function drawShot(ctx, s, x, y, tx, ty, time) {

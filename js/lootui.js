@@ -3,7 +3,7 @@
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say, jobInfo } from './game.js';
 import { SHARD, DEEP, DEEPS, WING, deepPay, PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, expUp, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, setLabel, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
-import { deepLv } from './deep.js';
+import { deepLv, deepNow } from './deep.js';
 import { wingLine } from './deepui.js';
 import { GEAR_SLOTS, deepLoot, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { runeChance, fragChance } from './rune.js';
@@ -79,9 +79,9 @@ const PLACES_OF = {
       lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(monStat(lv).gold * RAID.gold)} G · 강화석 ${RAID.stone(lv)}개`], [`<b style="--c:${S.col}">${setLabel(B.set, lv)}</b> 세트 장비 (${PARTS[S.part].name}용)`, `${pct(RAID.chance(lv))} · 부위는 무작위, 받을 캐릭터는 직접 고름`], ['세트 장비가 안 나오면', `${F.piece} ${RAID.frag(lv)}개 (제작 탭에서 ${RAID.swap}개로 Lv.${L[0]}~${L.at(-1)}의 원하는 세트 장비를 만듦)`], ['세트 장비를 분해하면', `${F.piece} ${LOOT_MELT}개 (올린 것은 더 많이, 오른손과 왼손은 반씩)`], fitLine('black'), fitLine(B.set)],
       note: (freeWeek() ? '이번 주는 횟수 제한 없이 이길 때마다 보상을 받습니다.' : '보상은 캐릭터마다 한 주에 한 번, 이겼을 때 받습니다.') + ' 위의 장비 확률은 캐릭터마다 받는 장비이고, 지금 캐릭터의 직업으로 보여 줍니다. 레이드 장비의 레벨은 10레벨 단위입니다.' + DIVINE_NOTE };
   } },
-  Deep: { name: '원정 던전', now: () => DEEPS[0].bosses.length - 2, view: (n) => {
-    const D = DEEPS[0], all = D.bosses.length - 2, lv = deepLv(D), P = deepPay(lv, n / all);
-    return { title: D.name, sub: `${G.lv < DEEP.lv ? `레벨 ${DEEP.lv}에 열림 · ` : ''}보스 Lv.${lv}`, tabs: Array.from({ length: all + 1 }, (_, i) => [!i ? '막보만' : i === all ? '모두 잡음' : `중간 보스 ${i}마리`, i, i === n]), loot: deepLoot(lv, G.lv, n / all),
+  Deep: { name: '원정 던전', now: () => `${deepNow().id}:${deepNow().bosses.length - 2}`, view: (v) => {
+    const full = (X) => X ? `${X.id}:${X.bosses.length - 2}` : null, [id, at] = v.split(':'), D = DEEPS.find(X => X.id === id), n = +at, all = D.bosses.length - 2, lv = deepLv(D), P = deepPay(lv, n / all, D);
+    return { title: D.name, sub: `${D.need}인 · ${G.lv < DEEP.lv ? `레벨 ${DEEP.lv}에 열림 · ` : ''}보스 Lv.${lv}`, prev: full(DEEPS[DEEPS.indexOf(D) - 1]), next: full(DEEPS[DEEPS.indexOf(D) + 1]), tabs: Array.from({ length: all + 1 }, (_, i) => [!i ? '막보만' : i === all ? '모두 잡음' : `중간 ${i}마리`, `${id}:${i}`, i === n]), loot: deepLoot(lv, G.lv, n / all, D),
       lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(P.gold)} G`], ['함께 받는 재료', matText(P.mats, true)], ['막보가 주는 날개', wingLine(D)], ['중간 보스가 주는 깃털', n ? `${n * WING.mid}개 (한 마리에 ${WING.mid}개)` : `없음 (한 마리를 잡을 때마다 ${WING.mid}개)`]], note: `막보를 잡았을 때 캐릭터마다 하루 ${DEEP.day}번까지 받습니다. 장비의 레벨은 10레벨 단위입니다.` + DIVINE_NOTE };
   } },
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
