@@ -1,26 +1,9 @@
-// 정령 스킬의 입체 그림: 불의 정령(여우 꼬리 불길), 물의 정령(고래와 물기둥), 바람의 정령(회오리와 제비), 땅의 정령(솟았다 무너지는 바위). 형식은 sea.js와 같고, reel('spirits/이름+단계')로 미리 그려 둔 것을 옮긴다
+// 정령 스킬의 입체 그림: 물의 정령(고래와 물기둥), 바람의 정령(회오리와 제비), 땅의 정령(솟았다 무너지는 바위). 형식은 sea.js와 같고, reel('spirits/이름+단계')로 미리 그려 둔 것을 옮긴다. 불의 정령은 drawn.js에 있다
 // 정령이 자라는 단계(form: 0 정령, 1 상급, 2 정령왕. js/game.js의 formOf)마다 더 크고 화려해진다. 땅의 정령은 상급부터 배우니 0이 없다
 // 좌표는 bulk.js와 같다: 바닥 (gx, gy)와 높이 z. 캐릭터 사이에 서는 그림(mid)이라 적을 가리지 않는다
 export default (B, K, { solid, geyser, fluke, limb, block, fowl }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, cl, seg, nz } = K;
   const mix = (a, b, k) => a + (b - a) * k;
-
-  /* ----- 불: 여우의 아홉 꼬리 -----  색 번호: 1 외곽선, 2 검붉은, 3 붉은, 4 주황, 5 밝은 주황, 6 노랑, 7 흰 불, 8 연기 그늘, 9 연기 */
-  const BLAZE = ['#3a0a12', '#7a1614', '#c22e16', '#f05a1a', '#ff8e28', '#ffc84a', '#fff2b8', '#2c2028', '#4a3840', '#1c3cb0', '#58b4ff'];
-  // n 꼬리 수, H 높이, X 퍼진 너비, w 굵기, hot 밝기, f 밑동의 불덩이 수
-  const FIRE = [{ n: 5, H: 56, X: 40, w: 9.5, hot: -0.24, f: 20 }, { n: 9, H: 88, X: 54, w: 12, hot: 0, f: 44 }, { n: 9, H: 106, X: 64, w: 13, hot: 0.1, f: 54, back: 6, wisp: 9 }];
-  const tails = (form) => (e, t) => { const A = FIRE[form]; solid(e, 'tails', -116, -131, 116, 50, BLAZE, S => {
-    const R = e.rx / 48; for (let i = 0; i < A.n + (A.back || 0); i++) { const far = i >= A.n, m = far ? A.back - 1 : A.n - 1, s = (far ? i - A.n : i) / m * 2 - 1, d = abs(s) * 0.07, up = ease(seg(t, d - 0.06, d + 0.2)), die = seg(t, 0.52 + d, 1.02 + d * 0.6); if (up <= 0 || die >= 1) continue;
-      const H = A.H * (far ? 0.86 - 0.16 * abs(s) : 1 - 0.386 * abs(s) ** 1.3 - (i % 2) * 0.17) * up, X = s * A.X * (far ? 1.12 : 1) * R, sway = sin(t * 7 + i * 1.3) * 5, back = far ? -16 : (i % 2 ? 9 : -5) * (1 - abs(s)), q = i * 17;
-      limb(S, 18, v => [X * sin(min(1, v * 1.15) * 1.5708) ** 1.5 * (1 - 0.3 * max(0, v - 0.55) ** 1.2 * 2) + sway * v * v + sin(v * 6.5 - t * 12 + i * 2) * 4.5 * v, back + 7 * (1 - v) * (1 - abs(s)), H * v], v => (0.3 + A.w * sin(3.1416 * min(1, v ** 0.8 * 0.84 + 0.16)) ** 0.9) * (1 - die * 0.5) * (0.5 + 0.5 * up), (u, v) => {
-        const n = nz(u * 9 + q, v * 46 - t * 120), m = nz(u * 20 + q * 3, v * 90 - t * 170), a = abs(u + (n - 0.5) * (0.5 + v * 0.7)); if (a > 1.02 - v * 0.16 || m < die * 1.25 - (1 - v) * 0.25) return 0; if (die > 0 && m < die * 1.25 - (1 - v) * 0.25 + 0.07) return 3;
-        const hot = 1 - a + (n - 0.5) * 0.75 + (v > 0.82 ? (v - 0.82) * 1.6 : 0) + (v < 0.2 ? (0.2 - v) * 2 : 0) - die * 0.3 + A.hot - (far ? 0.22 : 0); return hot > 1.06 ? 7 : hot > 0.78 ? 6 : hot > 0.54 ? 5 : hot > 0.3 ? 4 : hot > 0.04 ? 3 : 2; }); }
-    // 꼬리가 모이는 밑동의 불덩이들. 식으면서 연기가 되어 오른다
-    for (let i = 0; i < A.f; i++) { const a = rnd(i * 3) * TAU, r = e.rx * (form ? 0.62 : 0.45) * sqrt(rnd(i * 5)) * ease(seg(t, -0.04, 0.2)), k = seg(t, rnd(i * 7) * 0.25, 0.55 + rnd(i * 9) * 0.5), s = (2.5 + 5.5 * rnd(i * 11)) * sin(3.1416 * min(1, 0.25 + k * 0.75)); if (s < 0.5 || t < -0.02) continue; const hot = 1 - k - r / e.rx * 0.5 + rnd(i) * 0.2, z = 3 + 22 * k * k * (0.5 + rnd(i * 13)); S.ball(cos(a) * r, sin(a) * r + 4, z, s, hot > 0.75 ? 7 : hot > 0.5 ? 6 : hot > 0.25 ? 5 : hot > 0.05 ? 4 : 9, hot > 0.75 ? 6 : hot > 0.5 ? 5 : hot > 0.25 ? 4 : hot > 0.05 ? 3 : 8); }
-    for (let i = 0; i < 16 + form * 30; i++) { const a = rnd(i * 5 + 2) * TAU, k = (t - rnd(i) * 0.3) / (0.5 + rnd(i * 3) * 0.5); if (k <= 0 || k >= 1) continue; const r = e.rx * (0.2 + 0.9 * k * rnd(i * 7)), z = (40 + 62 * rnd(i * 11)) * ease(k); S.ball(cos(a + k) * r, sin(a + k) * r, z, (0.7 + 1.5 * rnd(i * 13)) * (1 - k), k < 0.4 ? 7 : k < 0.7 ? 6 : 5); }   // 튀어 오르는 불티
-    // 정령왕: 둘레를 도는 푸른 여우불
-    for (let i = 0; i < (A.wisp || 0); i++) { const k = seg(t, 0.02 + i * 0.02, 0.2 + i * 0.02), o = k * (1 - seg(t, 0.75 + i * 0.03, 1.05 + i * 0.02)); if (o <= 0) continue; for (let j = 9; j >= 0; j--) { const T = t - j * 0.018, a = i / A.wisp * TAU + T * 4.6, r = e.rx * (0.5 + 0.52 * ease(k)), q = (1 - j / 10) * o; S.ball(cos(a) * r - 0, sin(a) * r, 15 + 9 * sin(T * 5 + i * 2) + j * 1.5, 4.6 * q, j ? j > 4 ? 10 : 11 : 7, j ? 10 : 11); } }
-  }); };
 
   /* ----- 바람: 회오리 -----  색 번호: 1 외곽선, 2 안쪽 어둠, 3 짙은 초록, 4 초록, 5 옅은 초록, 6 흰 바람, 7·8 잎, 9·10 제비 */
   const GALE = ['#0e2c2c', '#15403c', '#2a7462', '#4cae8c', '#96e4bc', '#effff4', '#3c8a30', '#a8e070', '#1c2444', '#5670b4', '#ffd870'];
@@ -67,7 +50,6 @@ export default (B, K, { solid, geyser, fluke, limb, block, fowl }) => {
     for (let i = 0; i < (A.ring || 0); i++) { const a = i / A.ring * TAU + 0.3, d = SLAP + 0.06 + i * 0.03; geyser(S, { gx: cos(a) * e.rx * 1.12, gy: sin(a) * e.rx * 1.12, t: t - d, R: 11, h: 40, n: 4, life: 0.5, q: i * 5 + 3 }); }   // 정령왕: 둘레에서 차례로 솟는 물줄기
   }); };
   const made = {}; for (const f of [0, 1, 2]) Object.assign(made, {
-    ['fire' + f]: { parts: { tails: { c: BLAZE, from: () => -0.06, to: () => 1.2, draw: tails(f) } } },
     ['water' + f]: { parts: { whale: { c: DEEP, from: () => 0, to: () => SPOUTS[f].t + 1.2, draw: whale(f) } } },
     ['wind' + f]: { parts: { twister: { c: GALE, from: () => -0.3, to: e => endOf(e) + 0.6, draw: twister(f) } } },
     ['earth' + f]: { parts: { crags: { c: CRAG, from: () => 0, to: () => 1.75, draw: crags(f) } } },

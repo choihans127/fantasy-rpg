@@ -3,6 +3,7 @@ import bulk from './bulk.js';
 import spirits from './spirits.js';
 import spirits2 from './spirits2.js';
 import elem from './elem.js';
+import drawn from './drawn.js';
 import { reel, warm, films } from './reel.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, hypot, round, floor, min, max, TAU, INK, rnd, al, ease, dot, disc, hoop, line, star, cl, seg, LAVA, SMOKE, HOLY, STONE, DIRT, STAR, MOON, LILAC, SOOT, CRUST, BLAST, FROST, BOLTS, SOUL, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, glyph, circle, gather, ring, wave, pool, whirl, frost, flake, beam, fire, fog, pow, crystal, grove, around, thunder, dome, sun, night, WATER, WINDS, LIFE, JADE, rise, plus, petal, flower, drift, drops, crown, ghost } = K;
@@ -27,7 +28,7 @@ export default (B, K) => {
   // 작은 왕관
   const coronet = (x, y, w, o) => { if (o <= 0) return; al(o); bar(x - w - 0.5, y - 1, w * 2 + 1, 4, INK); for (const d of [-1, 0, 1]) { line(x + d * w * 0.8, y, x + d * w, y - (d ? 5 : 7), INK, 2.4); } for (const d of [-1, 0, 1]) { line(x + d * w * 0.8, y, x + d * w, y - (d ? 5 : 7), HOLY[3], 1.3); disc(x + d * w, y - (d ? 5 : 7), 1, '#fff'); } bar(x - w, y - 0.5, w * 2, 2.5, HOLY[2]); bar(x - w, y - 0.5, w * 2, 0.5, HOLY[4]); al(1); };
   // 정령 넷의 큰 입체 그림은 spirits.js에 있고 미리 그려 둔 것을 옮긴다. 떨어지는 동안(drop)의 시간은 음수다
-  const tall = spirits(B, K, bulk(B, K)), film = (id, part) => { const rolls = [0, 1, 2].map(f => reel('spirits/' + id + f, B, tall[id + f].parts)); return { warm: (rx, of, form) => warm('spirits/' + id + form, rx, of), last: 1, once: 1, mid: e => { if (!e.n) rolls[e.form](e, part, e.drop ? e.a - e.d : e.a); } }; };   // e.form: 정령이 자란 단계
+  const tall = spirits(B, K, bulk(B, K)), pics = drawn(B, K, bulk(B, K)), film = (id, part, file = 'spirits', from = tall) => { const fix = from[id + 0].fix, rolls = [0, 1, 2].map(f => reel(`${file}/${id}${f}`, B, from[id + f].parts, fix)); return { warm: (rx, of, form) => warm(`${file}/${id}${form}`, fix ? 1 : rx, fix ? 1 : of), last: 1, once: 1, mid: e => { if (!e.n) rolls[e.form](e, part, e.drop ? e.a - e.d : e.a); } }; };   // e.form: 정령이 자란 단계
   const roll = films('spirits2', B, spirits2(B, K, bulk(B, K)));   // 단계가 없는 스킬의 입체 그림
   const el = films('elem', B, elem(B, K, bulk(B, K)));   // 원소술사의 입체 그림
   const look = {
@@ -86,10 +87,10 @@ export default (B, K) => {
 
     /* ----- 정령 계열 ----- */
     // 여우의 아홉 꼬리처럼 타오르는 불길
-    '불의 정령': { d: 1.5, fall: 0.3, cast: 0.3, back: 0.6, ...film('fire', 'tails'),
+    '불의 정령': { d: 1.5, fall: 0.3, cast: 0.3, back: 0.6, ...film('blaze', 'a', 'drawn', pics),
       ready: e => { gather(e, LAVA, 8); for (let i = 0; i < 2; i++) { const b = e.a * 9 + i * Math.PI; orb(j => [e.x + cos(b - j * 0.12) * 14, e.y - 9 + sin(b - j * 0.12) * 6], 8, 2, FOUR[0]); } },
       mark: e => { circle(e, e.rx, LAVA, e.k * 1.5, 3, 2.2); for (let i = 0; i < 5; i++) { const k = i / 5; paw(e.x - e.s * e.rx * (1 - k) * 0.95, e.y + (i % 2 ? 3 : -3), 2.3, LAVA[5], e.k > k ? 0.9 : 0); } },
-      dn: e => { const t = e.a, gone = seg(t, 0.95, 1.5); scorch(e, e.rx * 0.95, 0.5, SOOT, gone); if (e.form) circle({ ...e, a: t + 0.3 }, e.rx, LAVA, 1, 3, 2.2, gone); ring(e, e.rx * 1.12, t / 0.32, LAVA, 2); if (e.form > 1) { circle({ ...e, a: -t }, e.rx * 1.28, SKYBOLT, seg(t, 0, 0.25), 9, 1, gone); ring(e, e.rx * 1.5, (t - 0.1) / 0.4, LAVA, 2.5); } for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3; paw(e.x + cos(a) * e.rx * 0.7, e.y + sin(a) * e.rx * 0.35, 2.2, LAVA[4 + i % 2], 1 - gone); } },
+      dn: e => { const t = e.a, gone = seg(t, 0.95, 1.5); scorch(e, e.rx * 0.95, 0.5, SOOT, gone); if (e.form) circle({ ...e, a: t + 0.3 }, e.rx, LAVA, 1, 3, 2.2, gone); ring(e, e.rx * 1.12, t / 0.32, LAVA, 2); if (e.form > 1) { circle({ ...e, a: -t }, e.rx * 1.28, LAVA, seg(t, 0, 0.25), 9, 1, gone); ring(e, e.rx * 1.5, (t - 0.1) / 0.4, LAVA, 2.5); } for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3; paw(e.x + cos(a) * e.rx * 0.7, e.y + sin(a) * e.rx * 0.35, 2.2, LAVA[4 + i % 2], 1 - gone); } },
       up: e => { const t = e.a; pow(e.x, e.y - 6, 24, t / 0.18, LAVA, e.q, 12); sparks(e, 12, LAVA, 180, t, 0.38, { up: 90 }); } },
     // 고래 꼬리가 솟아 내리치면 물기둥이 솟는다(첫 단계는 물기둥만)
     '물의 정령': { d: 2, back: 0.6, ...film('water', 'whale'),
