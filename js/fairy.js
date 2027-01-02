@@ -89,7 +89,7 @@ const BIG = {
       const h = G.hero, was = Math.max(0, t.hp); if (up(g)) for (const m of around(p, b.wr)) if (m !== t) hurt(m, k * b.mul * b.wpart * less(m, b.fin), o);
       if (was <= 0 || !G.mons.includes(t)) return; hurt(t, k * b.mul * less(t, b.fin), o);
       const n = Math.min(was - Math.max(0, t.hp), stat('hp') * b.cap); if (h.dead || n <= 0) return;
-      heal(n / stat('hp')); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: p.x, y2: p.y, col: ELEMENTS.dark.col, look: '영혼 착취', a: 0, d: 0.6 });
+      heal(n / stat('hp')); G.fx.push({ t: 'line', by: h.who, x: h.x, y: h.y, x2: p.x, y2: p.y, col: ELEMENTS.dark.col, look: '영혼 착취', a: 0, d: 0.6 });
     }, t);
   } },
 };
@@ -121,7 +121,7 @@ const ULT = {
 };
 const foes = () => G.mons.filter(m => dist(m, G.hero) <= FAIRY.range).sort((a, b) => dist(a, G.hero) - dist(b, G.hero));
 const power = (id, [g, lv]) => fairyMul(g, lv) * (weakHere() === id ? FAIRY.weakHit : 1);
-const pose = (pal, name, id, big) => { pal.acd = Math.max(pal.acd, 0.8); pal.move = 1; act(pal, pal.acd, 0.5); G.fx.push({ t: 'txt', x: pal.x, y: pal.y, z: 34, s: name, col: ELEMENTS[id].col, big, a: 0, d: big ? 1.2 : 0.9 }); };   // 기술은 늘 셋째 동작
+const pose = (pal, name, id, big) => { pal.acd = Math.max(pal.acd, 0.8); pal.move = 1; act(pal, pal.acd, 0.5); G.fx.push({ t: 'txt', by: G.hero.who, x: pal.x, y: pal.y, z: 34, s: name, col: ELEMENTS[id].col, big, a: 0, d: big ? 1.2 : 0.9 }); };   // 기술은 늘 셋째 동작
 function castBig(id, f, pal) {
   const h = G.hero, near = foes(), g = f[0]; if (!near.length) return;
   const b = artAt(id, 'big', g), S = BIG[id]; if (!S.ready(near, b) && h.bigT > -FAIRY.big.late) return;

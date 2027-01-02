@@ -9,7 +9,7 @@ const nop = () => {}, all = fine(new Proxy({ tone: fx.tone, rnd: () => 0.5, ease
 const d = dots(true); d.resize(240, 130, 2); const X = 120, Y = 80, col = '#aa66ff', N = 10;
 for (const look in all.link) for (let i = 0; i <= N; i++) for (const q of [0, 3.7]) fx.drawLink(d, { look, col, q, d: 0.6, a: i / N * 0.599 }, X, Y, X + (q ? -70 : 80), Y - 30);
 for (const look in all.shot) for (let i = 0; i <= N; i++) { fx.drawShot(d, { look, col }, X, Y, X + 80 - i * 16, Y - 20, i * 0.13); fx.drawFall(d, X, Y, col, i % 2, i * 0.13); }
-for (const look in all.look) for (const form of all.look[look].warm ? [0, 1, 2] : [0]) for (const n of [0, 5]) for (const how of [{}, { cast: 1 }, { drop: true }]) {
+for (const look in all.look) for (const form of all.look[look].warm ? [0, 1, 2] : [0]) for (const n of [0, 5]) for (const how of [{}, { mate: true }, { cast: 1 }, { drop: true }]) {
   const f = { look, form, n, s: n ? 1 : -1, r: 1.7, q: n * 7.3, col, ...how, d: how.drop ? fx.fallOf(look) || 0.45 : how.cast ? fx.castOf(look) || 0.3 : fx.fxTime(look) };
   for (let i = 0; i <= N; i++) { f.a = f.d * i / N * 0.999; fx.drawFx(d, f, 'dn', X, Y, 20); fx.drawFx(d, f, 'up', X, Y, 20); if (fx.midOf(f)) fx.drawMid(ctx(), f, X, Y, 20); }
 }
