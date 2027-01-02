@@ -6,9 +6,9 @@ const rays = (P, r, n, len, mat = 'gold') => { const p = (a, k) => P([Math.sin(a
 export const sunCrown = (r = 10.6, n = 14, len = 5) => ({ hv }) => rays(v => hv([v[0], v[1] + 3.4, -7.4]), r, n, len);
 // 날개 달린 투구: 얼굴이 보이는 열린 투구와 볏
 export const wingHelm = (o2 = {}) => (X) => { const { hv, Hd, o } = X, fl = o.flut || 0;
-  ell(hv([0, 3, -1.3]), o.bust ? [10.9, 9.8, 11.6] : [10, 8.6, 9.6], Hd, 'steel', q => q[2] > 0 && q[1] < 1 && q[1] > -1.4 ? { mat: 'gold' } : Math.abs(q[0]) < 1 ? { mat: 'gold' } : null); carve(hv([0, -4.2, 10.4]), [8.6, 7.6, 11], Hd);
+  ell(hv([0, 3, -1.3]), [10.9, 9.8, 11.6], Hd, 'steel', q => q[2] > 0 && q[1] < 1 && q[1] > -1.4 ? { mat: 'gold' } : Math.abs(q[0]) < 1 ? { mat: 'gold' } : null); carve(hv([0, -4.2, 10.4]), [8.6, 7.6, 11], Hd);
   for (const s of S2) { ell(hv([s * 9.2, 1.4, -.6]), [1.6, 2.4, 2.4], Hd, 'gold'); for (const [i, [y, z, l]] of [[0, 0, 1], [3, -1.4, .84], [-2.4, -2, .7]].entries()) cone(hv([s * 9.8, 2 + y * .5, -1]), hv([s * (9.8 + 4.6 * l), 5.4 + y + 5 * l, -4 + z]), 1.9 - i * .25, .4, 'white', q => ({ s: q[1] > .7 ? .1 : -.02 - i * .07 })); }
-  ell(hv([0, 5, o.bust ? 9.8 : 8]), [1.5, 1.7, 1.1], Hd, 'gem', () => ({ s: .2 }));
+  ell(hv([0, 5, 9.8]), [1.5, 1.7, 1.1], Hd, 'gem', () => ({ s: .2 }));
   if (o2.crest) for (let i = 0; i < 5; i++) { const t = i / 4, a = hv([0, 11 - t * 4, 3 - t * 10]), b = hv([-.6 - t, 15.6 - t * 5 + fl * .2, .4 - t * 12.6]); cone(a, b, 2.1, 1.1, 'cloth', () => ({ s: i % 2 ? -.08 : .06 })); } };
 // 이마를 두르는 관: 작은 깃과 보석
 export const circlet = (fin = 3) => ({ hv, Hd }) => { ell(hv([0, 3.6, -.6]), [10, 1.3, 10.2], Hd, 'gold'); ell(hv([0, 4.4, 9.4]), [1.5, 1.7, 1], Hd, 'gem', () => ({ s: .2 })); for (const s of S2) for (let i = 0; i < fin; i++) cone(hv([s * (9.2 - i * .4), 4, 1 - i * 2.2]), hv([s * (12 - i * .4), 8.4 - i, -1 - i * 2.8]), 1.2, .2, 'gold'); };
