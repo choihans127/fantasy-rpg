@@ -1,7 +1,7 @@
 import { G, newResets, newAttrReset, weakHere, start, update, offlineReward, stopBack, unstick } from './game.js';
 import { run, onFault } from './guard.js';
 import { initRender, resize, render } from './render.js';
-import { newInfuse, newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, AWAY, RUNE, SHARD, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
+import { newInfuse, newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, newRush, AWAY, RUNE, SHARD, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
 import { startScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
 import { slotScreen } from './slotui.js';
 import { gainItem, gainText, gainFrag } from './gains.js';
@@ -16,7 +16,7 @@ import { load, save, wipe, slots, slotNow, useSlotNo, newer } from './save.js';
 import { saveCodex } from './codex.js';
 import { saveFile, openFile } from './backup.js';
 import { ask } from './ask.js';
-import { rushFrags } from './rush.js';
+import { splitRush } from './rush.js';
 import { newRuneSlots } from './rune.js';
 import { initFps, fpsTick, fpsDone } from './fps.js';
 import { nextFrame } from './clock.js';
@@ -46,7 +46,7 @@ let running = false, looping = false, last = 0, saveT = 0, wall = 0, gone = 0;
 function paid(sec) { const r = offlineReward(sec); if (r) setTimeout(() => toast(`자리를 비운 ${Math.floor(r.sec / 60)}분 동안\n${r.gold.toLocaleString()} G · 경험치 ${r.exp.toLocaleString()} 획득`, 4), 300); return r; }
 // 게임을 끄지 않고 다른 앱을 보거나 화면을 꺼 두었다 돌아온 때. 그동안은 그려지지 않아 전투가 멈춰 있으니 꺼 둔 것과 같이 준다. 레이드 중에는 흩어진 뒤에 준다
 function awake() { const now = Date.now(), d = (now - wall) / 1000; wall = now; if (d >= AWAY.min) gone = Math.min(AWAY.max, gone + d); if (gone && !G.party) { const sec = gone; gone = 0; paid(sec); keep(); hud(); } }
-function begin({ gift, runeNew, setNew, spiritNew, linkNew, fragNew, ...data }, away) {
+function begin({ gift, runeNew, setNew, spiritNew, linkNew, fragNew, rushNew, ...data }, away) {
   start(data);
   if (gift) setTimeout(() => toast(`무한의 탑 ${gift.f}층까지의 추가 보상\n강화석 ${gift.stone}개 · 속성석 ${gift.gem}개를 받았습니다`, 5), away >= 60 ? 4400 : 300);
   if (away) paid(away);
@@ -57,7 +57,7 @@ function begin({ gift, runeNew, setNew, spiritNew, linkNew, fragNew, ...data }, 
   if (spiritNew) setTimeout(() => toast('흑마법사가 정령술사로 바뀌었습니다\n레벨과 장비는 그대로이고 스킬포인트를 모두 돌려받았습니다. 메뉴의 스킬 탭에서 다시 찍을 수 있습니다', 7), wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0));
   runeToast(wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0) + (spiritNew ? 7100 : 0) + (linkNew ? 6100 : 0));
   if (linkNew) setTimeout(() => toast('연계가 전직할 때마다 이어지게 바뀌었습니다\n배운 스킬은 그대로이고, 스킬 칸은 이어지는 연계의 첫 스킬로 다시 채웠습니다', 6), wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0) + (spiritNew ? 7100 : 0));
-  const rushNew = rushFrags(), old = [fragNew && `무한의 탑 ${fragNew.f}층까지 ${fragNew.n}개씩`, rushNew && `보스 연속전 ${rushNew.f}명까지 ${rushNew.n}개씩`].filter(Boolean);
+  const old = [fragNew && `무한의 탑 ${fragNew.f}층까지 ${fragNew.n}개씩`, rushNew && `보스 연속전 ${rushNew.f}명까지 ${rushNew.n}개씩`].filter(Boolean);
   if (old.length) setTimeout(() => toast(`이미 깬 기록의 각인석·권능석 조각을 받았습니다\n${old.join(' · ')}. 메뉴의 제작 탭에서 뽑을 수 있습니다`, 6), wait + (runeNew ? 6100 : 0) + (setNew ? 6100 : 0) + (spiritNew ? 7100 : 0) + (linkNew ? 6100 : 0));
   setTimeout(attrToast, wait);
   resetDungeon(); resetRift(); resetAuto(); initTrial(); resetQuest();
@@ -82,7 +82,7 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0, dust: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0, old: 0, attr: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple(), haul: newHaul(), wing: newWing(), inf: newInfuse() });
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0, old: 0, attr: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple(), haul: newHaul(), wing: newWing(), inf: newInfuse(), rush: newRush() });
 // 어디서 오류가 나도 다음 프레임은 꼭 부탁한다. 한 번이라도 빠지면 게임이 그대로 멈춘다
 function loop(t) { try { step(t); } finally { nextFrame(loop); } }
 function step(t) {
@@ -121,6 +121,6 @@ addEventListener('pagehide', () => { if (running && !document.hidden) keep(); })
 initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 
 initFps(); onFault((msg) => news('오류를 건너뛰고 계속합니다', msg, 6));
-const s = load();
+splitRush(); const s = load();
 await Promise.all([loadSheets(s), art(s?.stage || 1)]);
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000); else if (slots().some(Boolean)) choose(); else create(0);

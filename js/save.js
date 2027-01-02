@@ -1,9 +1,9 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { CLASSES, newInfuse, newGems, newFairy, towerMats, towerFrags, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, bestBar, runeOf, runeKey, slotsFor, raidForm } from './data.js';
+import { CLASSES, newInfuse, newGems, newFairy, towerMats, towerFrags, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, newRush, bestBar, runeOf, runeKey, slotsFor, raidForm } from './data.js';
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 39;
+export const VERSION = 40;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -147,8 +147,10 @@ const MIGRATE = {
   },
   // 38 → 39: 속성석으로 무기에 입히는 속성
   38: (s) => ({ ...s, v: 39, inf: newInfuse() }),
+  // 39 → 40: 보스 연속전 기록을 캐릭터마다 둔다. 함께 쓰던 기록은 js/rush.js의 splitRush가 한 캐릭터에게 옮긴다
+  39: (s) => ({ ...s, v: 40, rush: newRush() }),
 };
-export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing', 'inf'];
+export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing', 'inf', 'rush'];
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */
@@ -180,9 +182,9 @@ const RAID_KEY = 'fantasy-rpg-raid';   // 모든 캐릭터가 함께 쓰는 레�
 export function loadRaid() { const r = readRaid(); if (!r.parts) { r.parts = 1; for (const it of r.loot) it.free = 1; } return r; }   // parts: 세트가 역할마다 나뉜 뒤의 기록. 그전에 모인 세트 장비는 한 번 바꿀 수 있다
 function readRaid() { const d = { week: 0, frag: 0, frag1: 0, frag2: 0, loot: [], last: null, meter: null, pick: null, auto: { on: false, lv: 0, n: 0, sets: 0, frag: 0, lost: null } }; try { return { ...d, ...JSON.parse(localStorage.getItem(RAID_KEY)) }; } catch { return d; } }
 export function saveRaid(r) { try { localStorage.setItem(RAID_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
-const RUSH_KEY = 'fantasy-rpg-rush';   // 모든 캐릭터가 함께 쓰는 보스 연속전 기록
+const RUSH_KEY = 'fantasy-rpg-rush';   // 모든 캐릭터를 통틀어 보스 연속전에서 가장 많이 잡은 수. 캐릭터마다의 기록은 G.rush
 const DEEP_KEY = 'fantasy-rpg-deep';
-export function loadRush() { const d = { best: 0, time: 0, who: '', week: 0, wk: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem(RUSH_KEY)) }; } catch { return d; } }
+export function loadRush() { const d = { best: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem(RUSH_KEY)) }; } catch { return d; } }
 export function loadDeep() { const d = { day: '', n: 0, pick: null, lv: 0, skip: false, best: {}, last: null }; try { return { ...d, ...JSON.parse(localStorage.getItem(DEEP_KEY)) }; } catch { return d; } }   // 원정 던전 { day 마지막으로 보상을 받은 날, n 그날 받은 횟수, pick 함께 갈 칸 번호, lv 고른 보스 레벨(0이면 알아서), skip 자동일 때 중간 보스를 건너뛸지, best { 던전: { lv, n, t } }, last 지난 보상 }
 export function saveDeep(r) { try { localStorage.setItem(DEEP_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 export function saveRush(r) { try { localStorage.setItem(RUSH_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }

@@ -1251,14 +1251,17 @@ export const newRift = () => ({ auto: true, no: 0, day: 0, have: RIFT.day, use: 
 
 /* ===== 보스 연속전 ===== */
 // 이미 잡은 지역 보스를 처음 지역부터 쉬지 않고 이어서 잡는다. 다 잡으면 처음 보스부터 다시 나온다. 보스는 내 레벨에 맞춰지고 하나 잡을 때마다 세진다
-// 기록은 모든 캐릭터가 함께 쓴다(js/rush.js). 보상은 잡은 순서마다 한 주에 한 번(gold, stone)과, 처음으로 mile의 배수까지 잡았을 때 한 번(rushFirst)
+// 기록과 보상은 캐릭터마다 따로다(G.rush, js/rush.js). 보상은 잡은 순서마다 한 주에 한 번(gold, stone)과, 처음으로 mile의 배수까지 잡았을 때 한 번(rushFirst)
 export const RUSH = {
   need: 5,                        // 열리는 데 필요한, 잡은 지역 보스의 수
   limit: 300, heal: 0.3,          // 모두 합친 제한 시간(초), 하나 잡을 때마다 회복하는 체력과 마나. 물약은 쓸 수 없다
   hp: 3.5, atk: 1, grow: 0.15,     // 같은 레벨 지역 보스에 곱하는 배율. 하나 잡을 때마다 grow만큼 더한다(rushPow)
+  week: 40,                       // 매주 보상을 받는 수. 그 뒤로는 기록과 첫 보상만 오른다
   gold: 10, stone: (lv) => 1 + Math.floor(lv / 40),   // 한 주에 한 번, 잡은 보스마다: 골드(내 레벨 몬스터 n마리 몫), 강화석
   mile: 5, gem: 2, frag: 5, gear: { low: [0, 70, 24, 5, 0.9, 0.1], high: [0, 0, 70, 23, 6, 1], from: 10 },   // 첫 기록 보상: 여섯 속성의 속성석 n개씩, 각인석 조각과 권능석 조각 frag개씩, 장비 등급 비율(from명부터 high)
 };
+export const newRush = () => ({ best: 0, week: 0, wk: 0 });   // 가장 많이 잡은 수, 마지막으로 보상을 받은 주, 그 주에 보상을 받은 수
+export const rushFrom = (best) => Math.floor(Math.max(0, best - 1) / RUSH.mile) * RUSH.mile + 1;   // 몇 번째 보스부터 시작하는지: 최고 기록이 든 묶음(mile명)의 첫 보스. 잡아 본 보스라 새 주의 보상이 막히지 않는다
 export const rushPow = (n) => 1 + RUSH.grow * (n - 1);   // n: 몇 번째 보스인지
 export const rushList = (best) => Array.from({ length: Math.min(BOSSES.length, Math.floor((best - 1) / BOSS_EVERY)) }, (_, i) => i);   // 이미 잡은 지역 보스의 번호. best: 가장 멀리 간 단계
 export const rushFloor = (i) => ({ ...TOWER_FLOORS[i % TOWER_FLOORS.length], name: '보스 연속전', el: REGION_EL[REGIONS[i].name] });   // 바닥은 투기장이지만 속성은 그 보스의 지역을 따른다
