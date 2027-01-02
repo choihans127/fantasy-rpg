@@ -27,7 +27,7 @@ export function codexMods() {
 export function saveCodex() { if (!dirty) return; try { localStorage.setItem(KEY, JSON.stringify({ v: 1, n })); dirty = false; } catch { /* 저장 불가 환경 */ } }
 // 도감이 없던 때부터 키운 캐릭터: 이미 지나온 지역의 몬스터와 보스는 만난 것으로 친다. 도감 저장이 없을 때 한 번만 한다
 function seed() {
-  for (const s of slots()) if (s) for (const P of CODEX_PAGES) if (P.boss && s.best > P.boss) for (const e of P.list) count(e.id, e.type === 'boss' ? 1 : CODEX.seed);
+  for (const s of slots()) if (s) for (const P of CODEX_PAGES) if (P.boss && s.best > P.boss) for (const e of P.list) if (e.type !== 'more') count(e.id, e.type === 'boss' ? 1 : CODEX.seed);
 }
 let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch { /* 저장 불가 환경이거나 깨진 저장 */ }
 if (old?.n) { for (const id in old.n) if (Number.isFinite(old.n[id])) n[id] = old.n[id]; } else { seed(); saveCodex(); }

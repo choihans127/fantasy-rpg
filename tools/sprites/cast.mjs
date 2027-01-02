@@ -7,7 +7,9 @@ import { weapon, KIND } from './weapons.mjs';
 import * as M from './monsters.mjs';
 import * as B from './beasts.mjs';
 import * as D from './beasts2.mjs';
+import * as N from './beasts3.mjs';
 import * as T from './rift.mjs';
+import { coat } from './hide.mjs';
 import { moves } from './moves.mjs'; import { skillMoves, words } from './poses.mjs';
 import { scenery, rough } from './scenery.mjs';
 import { FAIRY_SPECS } from './fairies.mjs';
@@ -25,16 +27,18 @@ const plate = { body: 'plate', legMat: 'dark', boot: 'steel', hand: 'leather', s
 const AMBER = ['#462218', '#ce7026', '#ffc458'], BLUE = ['#1c2c5c', '#3a78c8', '#9adcff'], GREEN = ['#1a3c2a', '#3a9a58', '#b0f08a'], VIOLET = ['#34184e', '#8a4ac8', '#dca8ff'], RED = ['#4a1018', '#c8303a', '#ff9a8a'];
 // 몬스터: TINT 색 단계는 게임이 지역 색으로 바꿔 끼운다(js/sprites.js의 TINT와 같은 값)
 const TINT = R('#c800c8'), MON = { bootTrim: false, scarf: null };
-const mon = (key, { k = 1, top, ...c }, [hold, atk, two], ramp, trail) => ({ key, w: Math.round(100 * k), h: Math.round(92 * k), ax: Math.round(48 * k), ay: Math.round(76 * k), k, model: human(c), rows: poses(hold, atk, two, 'mon'), ramp: { cloth: R('#8a5a3a'), fur: R('#7a6250'), eye: R('#ffd040'), ...ramp }, trail, info: { top, tint: Object.values(ramp).includes(TINT) } });
+// skinOf: 살갗의 결(hide.mjs의 coat). 재질마다 결의 이름을 적는다
+const skinOf = (c, k) => { const f = human(c), F = k > 1.9 ? .6 : k > 1.4 ? .72 : 1; return c.coat ? (o) => { const M = f(o); coat(c.coat, F); return M; } : f; };
+const mon = (key, { k = 1, top, ...c }, [hold, atk, two], ramp, trail) => ({ key, w: Math.round(120 * k), h: Math.round(112 * k), ax: Math.round(58 * k), ay: Math.round(90 * k), k, model: skinOf(c, k), rows: poses(hold, atk, two, 'mon'), ramp: { cloth: R('#8a5a3a'), fur: R('#7a6250'), eye: R('#ffd040'), ...ramp }, trail, info: { top, tint: Object.values(ramp).includes(TINT) } });
 const beast = (key, model, { top, ...size }, rows, ramp) => ({ key, ...size, model, rows: rows(), ramp: { eye: R('#ffd040'), wing: ramp.fur, ...ramp }, info: { top, tint: Object.values(ramp).includes(TINT) } });
-const gob = { body: 'leather', skirt: { h: 5.4, r: 5.4, mat: 'cloth' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'leather', sleeve: 'skin', fore: 'leather', chest: 'leather', belt: 'fur', head: M.goblinHead, weapon: H.club };
-const bony = { body: 'leather', headMat: 'bone', hand: 'bone', legMat: 'bone', boot: 'bone', sleeve: 'bone', fore: 'bone', chest: 'dark', belt: 'bone', leg: .8, armR: .8, chestDec: q => Math.abs(q[0]) < .6 || Math.abs((q[1] + 9) % 2.1 - 1) < .55 ? { mat: 'bone' } : null, head: M.skullHead, weapon: H.rusty };
+const gob = { coat: { skin: 'warty' }, body: 'leather', skirt: { h: 5.4, r: 5.4, mat: 'cloth' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'leather', sleeve: 'skin', fore: 'leather', chest: 'leather', belt: 'fur', head: M.goblinHead, weapon: H.club };
+const bony = { coat: { bone: 'ribs' }, body: 'leather', headMat: 'bone', hand: 'bone', legMat: 'bone', boot: 'bone', sleeve: 'bone', fore: 'bone', chest: 'dark', belt: 'bone', leg: .8, armR: .8, chestDec: q => Math.abs(q[0]) < .6 || Math.abs((q[1] + 9) % 2.1 - 1) < .55 ? { mat: 'bone' } : null, head: M.skullHead, weapon: H.rusty };
 const FIRE = ['#8a1a1a', '#e0502a', '#ffb050', '#fff0c0'];
-const liz = { body: 'leather', skirt: { h: 5.4, r: 5.4, mat: 'cloth' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'skin', sleeve: 'skin', fore: 'leather', chest: 'leather', belt: 'fur', head: B.lizardHead, weapon: B.spear };
-const imp = { body: 'leather', skirt: { h: 4.4, r: 4.8, mat: 'dark' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'dark', sleeve: 'skin', fore: 'skin', chest: 'skin', belt: 'dark', head: B.impHead, weapon: B.fork };
+const liz = { coat: { skin: 'scales' }, body: 'leather', skirt: { h: 5.4, r: 5.4, mat: 'cloth' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'skin', sleeve: 'skin', fore: 'leather', chest: 'leather', belt: 'fur', head: B.lizardHead, weapon: B.spear };
+const imp = { coat: { skin: 'warty' }, body: 'leather', skirt: { h: 4.4, r: 4.8, mat: 'dark' }, headMat: 'skin', hand: 'skin', legMat: 'skin', boot: 'dark', sleeve: 'skin', fore: 'skin', chest: 'skin', belt: 'dark', head: B.impHead, weapon: B.fork };
 const kni = { body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', headMat: 'dark', pauldron: true, head: B.helm(0), weapon: B.greatsword(19, 2.2), gear: B.shield() };
 // 네발짐승·벌레·정령처럼 사람 모양이 아닌 것: 일반, 보스, (색을 주면) 지역 보스. size: 한 칸 [w, h, ax, ay], m: 일반 크기 배율, bk: 보스 크기
-const trio = (id, model, rows, [w, h, ax, ay], top, ramp, boss, m = 1, bk = 2.5) => Object.fromEntries([['', m, ''], ['-mini', 1.7 * m, ':mini'], ...(boss ? [['boss', bk, ':boss']] : [])].map(([suf, k, key], i) => { const z = v => Math.round(v * k * (i ? 1.12 : 1)); return [suf === 'boss' ? 'boss-' + id : id + suf, beast('mon:' + id + key, model(i), { w: z(w), h: z(h), ax: z(ax), ay: z(ay), k, top: Math.round(top * k * .5 * (i ? 1.1 : 1)) }, rows, { ...ramp, ...(i === 2 && boss) })]; }));
+const trio = (id, model, rows, [w, h, ax, ay], top, ramp, boss, m = 1, bk = 2.5) => Object.fromEntries([['', m, ''], ['-mini', 1.7 * m, ':mini'], ...(boss ? [['boss', bk, ':boss']] : [])].map(([suf, k, key], i) => { const z = v => Math.round(v * k * (i ? 1.12 : 1)); return [suf === 'boss' ? 'boss-' + id : id + suf, beast('mon:' + id + key, model(i), { w: z(w * 1.24), h: z(h * 1.24), ax: z(ax + w * .12), ay: z(ay + h * .14), k, top: Math.round(top * k * .5 * (i ? 1.1 : 1)) }, rows, { ...ramp, ...(i === 2 && boss) })]; }));
 
 // 인간형 몬스터 한 벌: 일반, 보스, (색을 주면) 지역 보스. head는 kind(0~2)를 받는 함수
 const folk = (id, c, move, k, top, ramp, boss, bc = {}, trail) => (ramp = { stone: R('#8a8698'), glow: R('#ffd060'), gem: R('#8ae4ff'), cloth: R('#8a5a3a'), ...ramp }, { [id]: mon('mon:' + id, { ...MON, ...c, head: c.head(0), k, top }, move, ramp, trail), [id + '-mini']: mon(`mon:${id}:mini`, { ...MON, bulk: 1.18 * (c.bulk || 1), armR: 1.2 * (c.armR || 1), ...c, head: c.head(1), k: k * 1.75, top: Math.round(top * 1.85) }, move, ramp, trail),
@@ -156,18 +160,18 @@ export const SPECS = {
   // 일반 몬스터(색은 게임에서 지역 색으로 바꾼다)와 보스
   'goblin': mon('mon:goblin', { ...MON, ...gob, k: .92, top: 23 }, ['club', 'slash', 0], { skin: TINT }),
   'goblin-mini': mon('mon:goblin:mini', { ...MON, ...gob, bulk: 1.25, armR: 1.3, k: 1.7, head: both(M.goblinHead, H.horns('bone', .9), M.boneCap), pauldron: 1.1, pauldronMat: 'bone', cape: 'fur', capeTrim: 'fur', capeLen: 11, top: 45 }, ['club', 'slash', 0], { skin: TINT }),
-  'slime': beast('mon:slime', M.slime(), { w: 44, h: 42, ax: 22, ay: 34, k: 1, top: 12 }, M.hop, { jelly: TINT }),
-  'slime-mini': beast('mon:slime:mini', M.slime('sprout'), { w: 80, h: 84, ax: 40, ay: 68, k: 1.9, top: 26 }, M.hop, { jelly: TINT, leaf: R('#4aa04a') }),
-  'bat': beast('mon:bat', M.bat(), { w: 76, h: 56, ax: 38, ay: 44, k: 1, top: 16 }, M.flap, { fur: TINT }),
-  'bat-mini': beast('mon:bat:mini', M.bat('horn'), { w: 136, h: 104, ax: 68, ay: 82, k: 1.8, top: 30 }, M.flap, { fur: TINT }),
+  'slime': beast('mon:slime', M.slime(), { w: 52, h: 50, ax: 26, ay: 38, k: 1, top: 12 }, M.hop, { jelly: TINT }),
+  'slime-mini': beast('mon:slime:mini', M.slime('sprout'), { w: 96, h: 96, ax: 48, ay: 76, k: 1.9, top: 26 }, M.hop, { jelly: TINT, leaf: R('#4aa04a') }),
+  'bat': beast('mon:bat', M.bat(), { w: 88, h: 70, ax: 44, ay: 54, k: 1, top: 16 }, M.flap, { fur: TINT }),
+  'bat-mini': beast('mon:bat:mini', M.bat('horn'), { w: 156, h: 128, ax: 78, ay: 100, k: 1.8, top: 30 }, M.flap, { fur: TINT }),
   // 지역 보스
-  'boss-slime': beast('mon:slime:boss', M.slime('king'), { w: 116, h: 116, ax: 58, ay: 94, k: 2.8, top: 46 }, M.hop, { jelly: R('#3fbf8a'), leaf: R('#5a9a3a'), cap: R('#c0484a') }),
+  'boss-slime': beast('mon:slime:boss', M.slime('king'), { w: 144, h: 136, ax: 72, ay: 108, k: 2.8, top: 46 }, M.hop, { jelly: R('#3fbf8a'), leaf: R('#5a9a3a'), cap: R('#c0484a') }),
   'boss-goblin': mon('mon:goblin:boss', { ...MON, ...gob, bulk: 1.5, arm: 1.15, armR: 1.55, leg: 1.35, k: 2.15, head: both(M.goblinHead, H.horns('bone', 1.15), M.warMask), pauldron: 1.35, pauldronMat: 'bone', cape: 'fur', capeTrim: 'leaf', capeLen: 14, weapon: M.totem, top: 62 }, ['club', 'slash', 0], { skin: R('#8a52c4'), cloth: R('#4a7a3a'), leaf: R('#5a9a3a'), fur: R('#5a4a52'), glow: R('#b8ff6a') }, ['#4a2a8a', '#a060e0', '#e0b0ff', '#ffffff']),
-  'boss-bat': beast('mon:bat:boss', M.bat('ember'), { w: 220, h: 176, ax: 110, ay: 140, k: 2.5, top: 50 }, M.flap, { fur: R('#b03a2a'), wing: R('#e0702a'), glow: R('#ffa030') }),
+  'boss-bat': beast('mon:bat:boss', M.bat('ember'), { w: 248, h: 208, ax: 124, ay: 164, k: 2.5, top: 50 }, M.flap, { fur: R('#b03a2a'), wing: R('#e0702a'), glow: R('#ffa030') }),
   'boss-frost': mon('mon:frost:boss', { ...MON, body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', scarf: 'white', bulk: 1.45, arm: 1.15, armR: 1.45, leg: 1.4, k: 2.2, cape: 'cloth', capeTrim: 'white', capeLen: 15.4, pauldron: 1.4, hair: X => { H.sides(X, -7); H.nape(X, -9); }, head: M.frostHead, weapon: M.iceBlade, top: 66 }, ['sword', 'slash', 0], { skin: R('#a8d4ec'), steel: R('#7aa0cc'), dark: R('#33426e'), cloth: R('#3a5aa8'), hair: R('#dcecf8'), ice: R('#8adcf8'), glow: R('#7af0ff'), gold: R('#c8d8f0') }, ['#3a70c0', '#7ac0f0', '#d0f4ff', '#ffffff']),
 
   // 레벨 구간별 몬스터: 일반, 보스(-mini), 지역 보스(boss-). 이름은 js/data.js MONSTERS의 art와 같다
-  ...trio('mush', B.mush, M.hop, [60, 58, 30, 46], 22, { cap: TINT }),
+  ...trio('mush', B.mush, M.hop, [60, 58, 30, 46], 22, { cap: TINT, leaf: R('#5a9a4a') }),
   ...trio('boar', k => B.quad('boar', k), B.gait, [76, 62, 38, 46], 22, { fur: TINT, mane: R('#4a3440'), snout: R('#d8908a') }, null, 1.15),
   ...trio('wolf', k => B.quad('wolf', k), B.gait, [84, 72, 42, 52], 28, { fur: TINT, mane: R('#d4d8e4'), horn: R('#9ad8f0'), glow: R('#7af0ff') }, { fur: R('#6a86b8'), mane: RAMPS.white, horn: R('#8adcf8') }, 1.2, 2.7),
   ...trio('spider', B.spider, B.gait, [84, 68, 42, 48], 20, { fur: TINT, mark: R('#e8c050') }, { fur: R('#5a4a7a'), mark: R('#9ae05a') }),
@@ -189,6 +193,20 @@ export const SPECS = {
   'skel-mini': mon('mon:skel:mini', { ...MON, ...bony, head: both(M.skullHead, B.kettle, H.horns('bone', .9)), gear: B.shield(1), bulk: 1.15, k: 1.7, cape: 'cloth', capeLen: 12, top: 46 }, ['club', 'slash', 0], { cap: TINT, steel: TINT, cloth: R('#5a3a5a'), eye: R('#ff6a4a') }),
   'boss-skel': mon('mon:skel:boss', { ...MON, ...bony, head: both(M.skullHead, B.boneCrown), bulk: 1.45, arm: 1.15, armR: 1.2, leg: 1.1, k: 2.15, pauldron: 1.3, pauldronMat: 'steel', scarf: 'fur', cape: 'cloth', capeLen: 15, weapon: B.greatsword(26, 3.2), top: 64 }, ['sword', 'slash', 1], { cloth: R('#4a2a6a'), steel: R('#6a6488'), fur: R('#8a7aa0'), blade: R('#8ae0b0'), eye: R('#6affb0') }, ['#1a5a4a', '#3ac08a', '#a0ffd0', '#ffffff']),
 
+  // 121레벨부터 섞여 나오는 몬스터 (beasts3.mjs). 지역마다 바뀌는 색은 불꽃, 꽃, 결정에 쓴다
+  ...trio('buffalo', N.buffalo, B.gait, [96, 80, 46, 58], 30, { fire: TINT, hide: R('#4e4450'), snout: R('#8a6a6e'), glow: R('#ffe07a') }, null, 1.12),
+  ...trio('hound', N.hound, B.gait, [96, 84, 46, 60], 32, { fire: TINT, hide: R('#4a4250'), glow: R('#ffe07a') }, null, 1.1),
+  ...trio('stag', N.stag, B.gait, [92, 104, 46, 78], 48, { petal: TINT, hide: R('#a87450'), leaf: R('#5a9a4a'), eye: R('#5a3a30'), glow: R('#fff0a0') }, null, 1.05),
+  ...trio('rhino', N.rhino, B.gait, [100, 84, 46, 62], 32, { moss: TINT, hide: R('#7e7a80'), snout: R('#a88a88'), cap: R('#d8604a') }, null, 1.12),
+  ...trio('bear', N.bear, B.gait, [96, 88, 46, 62], 34, { ice: TINT, fur: R('#b8c6d8'), snout: R('#8a90b0'), glow: R('#ffb040') }, null, 1.15),
+  ...trio('griffin', N.griffin, B.gait, [108, 104, 54, 76], 44, { feather: TINT, fur: R('#c8954e'), mark: R('#4a4460') }, null, 1.1),
+  ...trio('firebird', N.firebird, B.gait, [116, 108, 58, 78], 42, { feather: TINT, glow: R('#ffdc70') }, null, 1.08),
+  ...trio('moth', N.moth, B.gait, [100, 92, 50, 68], 36, { wing: TINT, mark: R('#d8c8b8'), fur: R('#6a5a68'), glow: R('#ffe9a0') }, null, 1.1),
+  ...trio('mantis', N.mantis, B.gait, [96, 92, 48, 66], 38, { shell: TINT, belly: R('#c8b070'), mark: R('#e8d070'), eye: R('#f0a040') }, null, 1.1),
+  ...trio('tortoise', N.tortoise, B.gait, [96, 84, 48, 60], 30, { ice: TINT, stone: R('#6e6a7c'), skin: R('#8a9a6a') }, null, 1.1),
+  ...trio('chalice', N.chalice, B.gait, [72, 84, 36, 64], 34, { wine: TINT, gold: R('#dca03c'), eye: R('#e8ff8a') }, null, 1.02),
+  ...trio('puffer', N.puffer, B.gait, [80, 78, 40, 58], 30, { skin: TINT, fin: R('#f0b050'), mark: R('#3e4a6a'), snout: R('#f09a90'), glow: R('#ffd060') }, null, 1.1),
+
   // 61레벨부터 나오는 몬스터 (beasts2.mjs)
   ...trio('crab', D.crab, B.gait, [92, 72, 46, 52], 24, { shell: TINT, mark: R('#f0a0a0') }, { shell: R('#c8503a'), mark: R('#ff9ab0') }, 1.05, 2.8),
   ...trio('jelly', D.jelly, B.gait, [64, 72, 32, 56], 30, { jelly: TINT, glow: R('#a0d8f0') }, null, 1.15),
@@ -197,15 +215,15 @@ export const SPECS = {
   ...trio('bird', D.bird, B.gait, [96, 88, 48, 64], 34, { feather: TINT, mark: R('#4a4460') }, { feather: R('#4a6ac8'), mark: R('#ffd860'), glow: R('#ffe870') }, 1.1, 2.5),
   ...trio('plant', D.plant, B.gait, [84, 84, 42, 60], 36, { cap: TINT, petal: TINT, leaf: R('#4f9a48'), mark: R('#f0d060') }, { cap: R('#8a2a6a'), petal: R('#f06a9a'), leaf: R('#3f8a58'), mark: R('#ffe070') }, 1.15, 2.7),
   ...trio('eyeball', D.eyeball, B.gait, [72, 80, 36, 60], 34, { skin: TINT, glow: R('#f0b040') }, { skin: R('#4a3a6a'), glow: R('#ff5a7a') }, 1.1, 2.7),
-  ...folk('mummy', { body: 'leather', chest: 'cloth', chestDec: D.wrapped, sleeve: 'cloth', fore: 'cloth', legMat: 'cloth', boot: 'cloth', hand: 'cloth', headMat: 'cloth', belt: 'gold', head: D.mummyHead, weapon: H.rusty }, ['club', 'slash', 0], .97, 25, { cloth: TINT, glow: R('#70f0c0'), mark: R('#3a5aa8'), gold: R('#d8a848') }, { cloth: R('#c8b488'), blade: R('#f0d070') }, { weapon: B.greatsword(25, 2.8), pauldronMat: 'gold' }),
-  ...folk('minotaur', { body: 'leather', chest: 'skin', sleeve: 'skin', fore: 'leather', hand: 'skin', legMat: 'fur', boot: 'fur', belt: 'gold', headMat: 'skin', bulk: 1.2, armR: 1.25, skirt: { h: 6, r: 5.8, mat: 'cloth' }, head: D.bullHead, weapon: D.axe }, ['sword', 'slash', 1], 1.08, 28, { skin: TINT, fur: R('#4e3a34'), snout: R('#d8a090'), cloth: R('#7a2a2a') }, { skin: R('#7a4238'), fur: R('#3a2430'), cloth: R('#a83a2a'), blade: R('#f0a860') }, { pauldronMat: 'gold' }),
-  ...folk('gargoyle', { body: 'leather', chest: 'stone', sleeve: 'stone', fore: 'stone', hand: 'stone', legMat: 'stone', boot: 'stone', belt: 'dark', headMat: 'stone', head: D.gargHead, weapon: B.spear }, ['club', 'slash', 0], 1, 27, { stone: TINT, glow: R('#ffb040'), frill: R('#6a5a78') }, { stone: R('#3c4676'), glow: R('#8af0ff'), blade: R('#a0e8ff') }, { cape: null, pauldronMat: 'stone' }),
-  ...folk('clockwork', { body: 'plate', chest: 'brass', legMat: 'dark', boot: 'brass', hand: 'steel', fore: 'brass', sleeve: 'dark', headMat: 'steel', pauldron: 1, pauldronMat: 'brass', head: D.gearHead, weapon: D.wrench }, ['club', 'slash', 0], 1, 27, { brass: TINT, cloth: R('#5a4a4a'), glow: R('#7af0e0') }, { brass: R('#b8763a'), glow: R('#ff8a4a'), cloth: R('#6a3a2a') }, { cape: null, pauldronMat: 'gold' }),
-  ...folk('lich', { body: 'robe', front: 'cloth2', scarf: 'cloth2', headMat: 'bone', hand: 'bone', head: D.lichHead, weapon: D.darkStaff }, ['staff', 'cast', 0], 1, 27, { cloth: TINT, cloth2: R('#3a2c3c'), glow: R('#ff6a7a') }, { cloth: R('#8a1f3a'), cloth2: R('#e0b050'), glow: R('#ff7a8a') }, { pauldronMat: 'gold' }),
-  ...folk('ogre', { body: 'leather', chest: 'skin', sleeve: 'skin', fore: 'leather', hand: 'skin', legMat: 'skin', boot: 'leather', belt: 'fur', headMat: 'skin', bulk: 1.42, armR: 1.4, arm: 1.08, leg: 1.2, skirt: { h: 6, r: 5.4, mat: 'fur' }, head: D.ogreHead, weapon: D.maul }, ['club', 'slash', 0], 1.1, 28, { skin: TINT, fur: R('#6a5040'), hair: R('#3a2430') }),
+  ...folk('mummy', { coat: { cloth: 'wraps' }, body: 'leather', chest: 'cloth', chestDec: D.wrapped, sleeve: 'cloth', fore: 'cloth', legMat: 'cloth', boot: 'cloth', hand: 'cloth', headMat: 'cloth', belt: 'gold', head: D.mummyHead, weapon: H.rusty }, ['club', 'slash', 0], .97, 25, { cloth: TINT, glow: R('#70f0c0'), mark: R('#3a5aa8'), gold: R('#d8a848') }, { cloth: R('#c8b488'), blade: R('#f0d070') }, { weapon: B.greatsword(25, 2.8), pauldronMat: 'gold' }),
+  ...folk('minotaur', { coat: { fur: 'fur', skin: 'warty' }, body: 'leather', chest: 'skin', sleeve: 'skin', fore: 'leather', hand: 'skin', legMat: 'fur', boot: 'fur', belt: 'gold', headMat: 'skin', bulk: 1.2, armR: 1.25, skirt: { h: 6, r: 5.8, mat: 'cloth' }, head: D.bullHead, weapon: D.axe }, ['sword', 'slash', 1], 1.08, 28, { skin: TINT, fur: R('#4e3a34'), snout: R('#d8a090'), cloth: R('#7a2a2a') }, { skin: R('#7a4238'), fur: R('#3a2430'), cloth: R('#a83a2a'), blade: R('#f0a860') }, { pauldronMat: 'gold' }),
+  ...folk('gargoyle', { coat: { stone: 'rock' }, body: 'leather', chest: 'stone', sleeve: 'stone', fore: 'stone', hand: 'stone', legMat: 'stone', boot: 'stone', belt: 'dark', headMat: 'stone', head: D.gargHead, weapon: B.spear }, ['club', 'slash', 0], 1, 27, { stone: TINT, glow: R('#ffb040'), frill: R('#6a5a78') }, { stone: R('#3c4676'), glow: R('#8af0ff'), blade: R('#a0e8ff') }, { cape: null, pauldronMat: 'stone' }),
+  ...folk('clockwork', { coat: { brass: 'plate' }, body: 'plate', chest: 'brass', legMat: 'dark', boot: 'brass', hand: 'steel', fore: 'brass', sleeve: 'dark', headMat: 'steel', pauldron: 1, pauldronMat: 'brass', head: D.gearHead, weapon: D.wrench }, ['club', 'slash', 0], 1, 27, { brass: TINT, cloth: R('#5a4a4a'), glow: R('#7af0e0') }, { brass: R('#b8763a'), glow: R('#ff8a4a'), cloth: R('#6a3a2a') }, { cape: null, pauldronMat: 'gold' }),
+  ...folk('lich', { coat: { bone: 'ribs' }, body: 'robe', front: 'cloth2', scarf: 'cloth2', headMat: 'bone', hand: 'bone', head: D.lichHead, weapon: D.darkStaff }, ['staff', 'cast', 0], 1, 27, { cloth: TINT, cloth2: R('#3a2c3c'), glow: R('#ff6a7a') }, { cloth: R('#8a1f3a'), cloth2: R('#e0b050'), glow: R('#ff7a8a') }, { pauldronMat: 'gold' }),
+  ...folk('ogre', { coat: { skin: 'warty', fur: 'fur' }, body: 'leather', chest: 'skin', sleeve: 'skin', fore: 'leather', hand: 'skin', legMat: 'skin', boot: 'leather', belt: 'fur', headMat: 'skin', bulk: 1.42, armR: 1.4, arm: 1.08, leg: 1.2, skirt: { h: 6, r: 5.4, mat: 'fur' }, head: D.ogreHead, weapon: D.maul }, ['club', 'slash', 0], 1.1, 28, { skin: TINT, fur: R('#6a5040'), hair: R('#3a2430') }),
   ...folk('seraph', { body: 'plate', legMat: 'white', boot: 'steel', hand: 'steel', headMat: 'steel', pauldron: true, head: D.seraphHelm, weapon: B.greatsword(20, 2), gear: C.wings('white', .9, 4) }, ['sword', 'slash', 0], 1, 28, { steel: TINT, cloth: R('#e8e0f0'), glow: R('#7ae8ff') }, { steel: R('#e8d8a0'), cloth: R('#5a7ad8'), blade: R('#fff0a0') }, { gear: all(C.wings('white', 1.35, 6), C.sunCrown(11, 14, 6), C.chestGem, C.tabard('white')), weapon: B.greatsword(28, 3) }),
   'boss-end': mon('mon:end:boss', { ...MON, body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', headMat: 'dark', bulk: 1.5, arm: 1.15, armR: 1.5, leg: 1.4, k: 2.3, pauldron: 1.45, cape: 'cloth', capeTrim: 'gem', capeLen: 17, head: all(B.helm(1), C.spikedCrown('gem', 9, 8), C.sunCrown(12, 16, 7)), gear: all(C.wings('dark', 1.35, 6), C.shoulderSpikes('gem', 1.3, 2), C.chestGem, C.tabard('cloth', 'gem')), weapon: B.greatsword(30, 3.8), top: 72 }, ['sword', 'slash', 1], { steel: R('#3a3458'), dark: R('#2e2848'), cloth: R('#4a1648'), gem: R('#ff5a9a'), glow: R('#ff8ac0'), blade: R('#ff8ab8'), gold: R('#c8508a') }, ['#4a0a4a', '#c02a7a', '#ff8ac0', '#ffffff']),
-  'egg': beast('mon:egg', D.egg(), { w: 44, h: 44, ax: 22, ay: 32, k: 1, top: 14 }, B.gait, { skin: TINT, glow: R('#e8ff9a') }),   // 원정 던전의 거미알
+  'egg': beast('mon:egg', D.egg(), { w: 56, h: 52, ax: 28, ay: 36, k: 1, top: 14 }, B.gait, { skin: TINT, glow: R('#e8ff9a') }),   // 원정 던전의 거미알
   // 시공의 틈 (rift.mjs)
   ...trio('shard', T.shard, B.gait, [72, 78, 36, 60], 32, { ice: TINT, glow: R('#ff8ad8') }, { ice: R('#5a4ac8'), glow: R('#7af0ff'), gold: R('#d8c8ff') }, 1.4, 2.7),
   'boss-dial': mon('mon:dial:boss', { ...MON, body: 'plate', legMat: 'dark', boot: 'steel', hand: 'steel', headMat: 'steel', bulk: 1.45, arm: 1.15, armR: 1.45, leg: 1.4, k: 2.25, pauldron: 1.4, pauldronMat: 'gold', cape: 'cloth', capeTrim: 'gold', capeLen: 13, head: T.dialHead, gear: all(T.brokenDial, C.chestGem, C.tabard('cloth', 'gold')), weapon: T.hourBlade, top: 70 }, ['sword', 'slash', 1], { steel: R('#4a5a80'), dark: R('#2a2c48'), cloth: R('#3a2a6a'), gold: R('#d8a848'), dial: R('#f0e6c8'), gem: R('#7af0ff'), glow: R('#7af0ff'), blade: R('#a8b8e8') }, ['#2a3a8a', '#5a8ae0', '#a0f0ff', '#ffffff']),
@@ -220,5 +238,5 @@ export const SPECS = {
 const parts = (s, o) => { begin(); s.model(o); return count(); };
 for (const [n, s] of Object.entries(SPECS)) if (/^(hero|fit):/.test(s.key) && parts(s, s.rows[0][0]) !== parts(s, { ...s.rows[0][0], bare: 1 })) SPECS['bare-' + n] = { ...s, key: 'bare:' + s.key, bare: 1, model: (o) => s.model({ ...o, bare: 1 }) };
 export { weapon };
-// 두 배로 세밀하게 그리는 것(tools/sprites/paint.mjs): 직업, 의상과 그 날개 없는 몸
-for (const s of Object.values(SPECS)) if (/^(hero|fit|bare):/.test(s.key)) s.fine = 2;
+// 두 배로 세밀하게 그리는 것(tools/sprites/paint.mjs): 직업, 의상과 그 날개 없는 몸, 몬스터
+for (const s of Object.values(SPECS)) if (/^(hero|fit|bare|mon):/.test(s.key)) s.fine = 2;
