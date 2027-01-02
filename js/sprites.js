@@ -127,11 +127,11 @@ export function figure(cv, key, tint, dim) {
   });
 }
 
-// 날개를 단 캐릭터를 캔버스에 그린다(날개 창). q: 도트 한 점의 크기(캔버스 px). dim: 아직 얻지 못한 모양
+// 캐릭터를 캔버스에 통째로 그린다(날개 창, 캐릭터 고르기). key: 날개 그림, 없으면 ''. q: 도트 한 점의 크기(캔버스 px). dim: 아직 얻지 못한 모양
 export function wingShot(cv, s, key, arm, q = 1, dim) {
   const go = () => wingShot(cv, s, key, arm, q, dim), k = plain(fitKey(s)) || nameOf(heroKey(s.cls, s.job, s.tier)), wait = [key, k, 'bare:' + k].filter(n => SHEETS[n] && !sheets[n] && !failed[n]); keepDrawn(cv, go); cv.dataset.wing = key;
   if (wait.length) return void Promise.all(wait.map(loadSheet)).then(() => { if (cv.dataset.wing === key) go(); });
-  const g = cv.getContext('2d'), put = () => { if (cv.dataset.wing !== key) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.setTransform(q * 2, 0, 0, q * 2, cv.width / 2, cv.height - 5 * q); draw(g, key, { action: 'idle', t: 0.3 }, 0, 0); g.globalAlpha = dim ? 0.35 : 1; draw(g, lookKey(s), { bare: true, arm, action: 'idle', t: 0 }, 0, 0); g.globalAlpha = 1; };
+  const g = cv.getContext('2d'), put = () => { if (cv.dataset.wing !== key) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.setTransform(q * 2, 0, 0, q * 2, cv.width / 2, cv.height - 5 * q); if (key) draw(g, key, { action: 'idle', t: 0.3 }, 0, 0); g.globalAlpha = dim ? 0.35 : 1; draw(g, lookKey(s), { bare: !!key, arm, action: 'idle', t: 0 }, 0, 0); g.globalAlpha = 1; };
   put(); loadArm(lookKey(s), arm).then(put);
 }
 // 캐릭터의 지금 모습을 그린다. 의상 그림이 아직 없으면 받은 다음에 그린다
