@@ -1113,6 +1113,7 @@ export const TOWER = {
   stoneK: { mini: 1, big: 2 },    // 강화석: 같은 레벨 강화석 던전 한 번 몫의 배율
   retry: 0.05, again: 30,   // 자동 도전: 막힌 뒤 레벨이 오르거나, 전투력이 retry만큼 늘거나, again분이 지나면 다시 도전한다
   bossK: 2,                       // 보스 층과 지역 보스 층의 골드·경험치 배율
+  frag: { mini: 1, big: 3 },      // 각인석 조각과 권능석 조각을 저마다 이만큼
   gear: { mini: [0, 70, 24, 5, 0.9, 0.1], big: [0, 0, 70, 23, 6, 1] },   // 보스 층과 지역 보스 층의 장비 등급 비율(Normal → Mythic). 반드시 하나 나온다
 };
 // 탑의 바닥: 허공에 뜬 둥근 돌바닥. 10층마다 색이 바뀐다. art: 바위 그림을 빌려 올 지역 번호
@@ -1124,11 +1125,11 @@ export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1) + TOWER.late * 
 export const towerZone = (f) => Math.floor((f - 1) / 10);
 export const towerRegion = (f) => TOWER_FLOORS[towerZone(f) % TOWER_FLOORS.length];
 export const towerGear = (f) => [null, TOWER.gear.mini, TOWER.gear.big][towerBoss(f)];   // 장비 등급 비율. 보통 층은 null
-export function towerMats(f) {   // 보스 층과 지역 보스 층의 재료 { stone 강화석, g 속성석 등급, gem { 속성: 개수 } }. 보통 층은 null
+export function towerMats(f) {   // 보스 층과 지역 보스 층의 재료 { stone 강화석, g 속성석 등급, gem { 속성: 개수 }, frag 각인석 조각과 권능석 조각 }. 보통 층은 null
   const b = towerBoss(f), k = b === 2 ? 'big' : 'mini', E = Object.keys(ELEMENTS); if (!b) return null;
-  return { stone: DUNGEON.stone(towerLv(f)) * TOWER.stoneK[k], g: TOWER.gem.grade(f), gem: Object.fromEntries((b === 2 ? E : [E[Math.floor(f / TOWER.big) % E.length]]).map(e => [e, TOWER.gem[k]])) };
+  return { stone: DUNGEON.stone(towerLv(f)) * TOWER.stoneK[k], g: TOWER.gem.grade(f), gem: Object.fromEntries((b === 2 ? E : [E[Math.floor(f / TOWER.big) % E.length]]).map(e => [e, TOWER.gem[k]])), frag: TOWER.frag[k] };
 }
-export function giveMats(s, m) { if (!m) return; s.bag.stone = (s.bag.stone || 0) + m.stone; for (const e in m.gem) s.gem[e][m.g - 1] += m.gem[e]; }   // s: G 또는 저장된 캐릭터
+export function giveMats(s, m) { if (!m) return; s.bag.stone = (s.bag.stone || 0) + m.stone; for (const e in m.gem) s.gem[e][m.g - 1] += m.gem[e]; if (m.frag && s.rune && s.pow) { s.rune.frag += m.frag; s.pow.frag += m.frag; } }   // s: G 또는 저장된 캐릭터
 export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 높아도 내 레벨까지만 쳐 준다
   const b = towerBoss(f), k = b ? TOWER.bossK : 1, m = monStat(Math.min(towerLv(f), lv));
   return { gold: Math.round(m.gold * TOWER.gold * k), exp: Math.round(Math.min(m.exp * TOWER.exp, expNeed(lv) * TOWER.expCap) * k) * expUp(lv), gear: towerGear(f), mats: towerMats(f) };
@@ -1202,6 +1203,7 @@ export const RIFT = {
   lv: 50, every: 120, open: 30,   // 열리는 레벨, 간격(분), 열려 있는 시간(분)
   day: 3, max: 9, use: 2, force: 1,
   stepLv: 5, hp: 3.5, atk: 2.2, grow: 0.1, count: 14, limit: 180,   // hp, atk: 같은 레벨 몬스터에 곱하는 배율. 한 깊이마다 grow만큼 더한다(riftPow)
+  frag: 3,                       // 깰 때마다 각인석 조각
   per: 2, luck: (step) => Math.min(1, 0.4 + 0.04 * (step - 1)),   // 각인석: 몫 하나마다 per개, 몫이 없어도 luck의 확률로 1개 더
   gold: 60, exp: 30, expCap: 0.1,   // 같은 레벨 몬스터 몇 마리분인지. 경험치는 레벨업에 필요한 양의 expCap을 넘지 않는다
 };
@@ -1234,14 +1236,14 @@ export const RUSH = {
   limit: 300, heal: 0.3,          // 모두 합친 제한 시간(초), 하나 잡을 때마다 회복하는 체력과 마나. 물약은 쓸 수 없다
   hp: 3.5, atk: 1, grow: 0.15,     // 같은 레벨 지역 보스에 곱하는 배율. 하나 잡을 때마다 grow만큼 더한다(rushPow)
   gold: 10, stone: (lv) => 1 + Math.floor(lv / 40),   // 한 주에 한 번, 잡은 보스마다: 골드(내 레벨 몬스터 n마리 몫), 강화석
-  mile: 5, gem: 2, gear: { low: [0, 70, 24, 5, 0.9, 0.1], high: [0, 0, 70, 23, 6, 1], from: 10 },   // 첫 기록 보상: 여섯 속성의 속성석 n개씩, 장비 등급 비율(from명부터 high)
+  mile: 5, gem: 2, frag: 5, gear: { low: [0, 70, 24, 5, 0.9, 0.1], high: [0, 0, 70, 23, 6, 1], from: 10 },   // 첫 기록 보상: 여섯 속성의 속성석 n개씩, 각인석 조각과 권능석 조각 frag개씩, 장비 등급 비율(from명부터 high)
 };
 export const rushPow = (n) => 1 + RUSH.grow * (n - 1);   // n: 몇 번째 보스인지
 export const rushList = (best) => Array.from({ length: Math.min(BOSSES.length, Math.floor((best - 1) / BOSS_EVERY)) }, (_, i) => i);   // 이미 잡은 지역 보스의 번호. best: 가장 멀리 간 단계
 export const rushFloor = (i) => ({ ...TOWER_FLOORS[i % TOWER_FLOORS.length], name: '보스 연속전', el: REGION_EL[REGIONS[i].name] });   // 바닥은 투기장이지만 속성은 그 보스의 지역을 따른다
 export const rushWeekly = (lv) => ({ gold: Math.round(monStat(lv).gold * RUSH.gold), stone: RUSH.stone(lv) });
 export const rushGear = (n) => n % RUSH.mile ? null : n < RUSH.gear.from ? RUSH.gear.low : RUSH.gear.high;
-export const rushFirst = (n, lv) => n % RUSH.mile ? null : { stone: DUNGEON.stone(lv), g: Math.min(ELEM.grades, Math.ceil(n / RUSH.mile)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, RUSH.gem])) };   // giveMats의 재료
+export const rushFirst = (n, lv) => n % RUSH.mile ? null : { stone: DUNGEON.stone(lv), g: Math.min(ELEM.grades, Math.ceil(n / RUSH.mile)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, RUSH.gem])), frag: RUSH.frag };   // giveMats의 재료
 
 /* ===== 봉인된 신전 ===== */
 // 내 레벨에 맞춰진 봉인 셋을 차례로 풀고, 그때까지의 점수로 등급(S~D)이 정해진다. 등급마다 깨어나는 마지막 보스가 다르고, 잡으면 등급에 맞는 권능석이 하나 나온다. 규칙은 js/temple.js
@@ -1253,13 +1255,13 @@ export const TEMPLE = {
   limit: 180, bossLimit: 90,      // 봉인 셋을 푸는 시간과 마지막 보스를 잡는 시간(초)
   score: { time: 50, fast: 45, shard: 5, shards: 2, trap: 20, hit: 2 },
   fall: { every: 4, r: 1.5, wait: 1.2, mul: 1.3 },   // 발밑에 떨어지는 바닥 공격: 간격(초), 반경, 터지기까지, 몬스터 공격력의 배율
-  // at: 이 점수부터, boss: TEMPLE_BOSSES의 번호, w: 권능석의 등급 비율(Normal → Mythic), gold·exp: 내 레벨 몬스터 n마리 몫(경험치는 레벨업에 필요한 양의 expCap까지)
+  // at: 이 점수부터, boss: TEMPLE_BOSSES의 번호, w: 권능석의 등급 비율(Normal → Mythic), frag: 함께 나오는 권능석 조각, gold·exp: 내 레벨 몬스터 n마리 몫(경험치는 레벨업에 필요한 양의 expCap까지)
   grades: [
-    { id: 'S', at: 85, col: '#ff7a9a', boss: 2, w: [0, 0, 45, 37, 15, 3], gold: 150, exp: 40 },
-    { id: 'A', at: 68, col: '#ffc24a', boss: 1, w: [0, 25, 48, 22, 4.5, 0.5], gold: 110, exp: 32 },
-    { id: 'B', at: 50, col: '#c79aff', boss: 1, w: [10, 50, 32, 7, 1, 0], gold: 80, exp: 25 },
-    { id: 'C', at: 30, col: '#7ab8ff', boss: 0, w: [45, 42, 12, 1, 0, 0], gold: 60, exp: 20 },
-    { id: 'D', at: 0, col: '#b8b2a4', boss: 0, w: [80, 20, 0, 0, 0, 0], gold: 40, exp: 15 },
+    { id: 'S', at: 85, col: '#ff7a9a', boss: 2, w: [0, 0, 45, 37, 15, 3], frag: 5, gold: 150, exp: 40 },
+    { id: 'A', at: 68, col: '#ffc24a', boss: 1, w: [0, 25, 48, 22, 4.5, 0.5], frag: 4, gold: 110, exp: 32 },
+    { id: 'B', at: 50, col: '#c79aff', boss: 1, w: [10, 50, 32, 7, 1, 0], frag: 3, gold: 80, exp: 25 },
+    { id: 'C', at: 30, col: '#7ab8ff', boss: 0, w: [45, 42, 12, 1, 0, 0], frag: 2, gold: 60, exp: 20 },
+    { id: 'D', at: 0, col: '#b8b2a4', boss: 0, w: [80, 20, 0, 0, 0, 0], frag: 1, gold: 40, exp: 15 },
   ], expCap: 0.08,
   retry: 0.05, again: 30,         // 자동으로 돌다 지면 레벨이 오르거나, 전투력이 retry만큼 늘거나, again분이 지난 뒤 다시 간다
 };
@@ -1277,6 +1279,12 @@ export const TEMPLE_BOSSES = [
 export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
 export const templeGrade = (score) => TEMPLE.grades.find(g => score >= g.at);
 export function templePay(g, lv) { const m = monStat(lv); return { gold: Math.round(m.gold * g.gold), exp: Math.round(Math.min(m.exp * g.exp, expNeed(lv) * TEMPLE.expCap)) * expUp(lv) }; }
+
+/* ===== 각인석 조각과 권능석 조각 ===== */
+// 곳곳에서 모아 need개마다 같은 종류의 돌 하나를 무작위로 뽑는다(제작 탭). 뽑기는 js/rune.js의 drawRunes와 js/pow.js의 drawPows
+// boss: 사냥터의 지역 보스에서 하나 나올 확률(각인석이 나오는 조건과 같다. js/rune.js의 fragChance). 나머지는 RIFT·TEMPLE·TOWER·DEEP·RUSH의 frag
+// grade: 뽑은 권능석의 등급 비율(Normal → Mythic). 신전의 B등급보다 조금 낮다
+export const SHARD = { need: 10, boss: { rune: 0.1, pow: 0.03 }, grade: [50, 33, 13, 3.3, 0.6, 0.1] };
 
 /* ===== 권능석 ===== */
 // 오른손 칸에 끼우는 돌. 무기를 바꿔도 남고 언제든 바꿔 낄 수 있다. 공격이나 스킬이 맞을 때 chance 확률로 터지고, 돌마다 gap초에 한 번까지만 터진다. 같은 종류를 둘 끼울 수는 없다
@@ -1310,7 +1318,7 @@ export const WINGS = {
 };
 export const wingMods = (g) => g ? WING.mods.map(([k, kind, v]) => [k, kind, v[g - 1]]) : [];
 export const newWing = () => ({ g: 0, f: 0, own: [], on: '', hide: false });   // g: 단계(0이면 아직 없음), f: 가진 깃털, own: 얻은 모양, on: 단 모양, hide: 모습만 숨김
-export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(STONES.length).fill(0)])) });   // on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
+export const newPow = () => ({ on: POW.at.map(() => null), own: Object.fromEntries(Object.keys(POWERS).map(k => [k, Array(STONES.length).fill(0)])), frag: 0 });   // frag: 권능석 조각, on: 끼운 돌 [종류, 등급], own: 끼우지 않은 돌의 종류 → 등급마다의 개수
 export const newTemple = () => ({ day: '', n: 0, best: null, auto: false, stuck: null });   // 날짜, 오늘 깬 횟수, 가장 높은 점수, 자동 진행, 뒤에서 졌을 때의 { lv, p 전투력, t 시각 }
 
 /* ===== 주간 레이드 ===== */
@@ -1492,15 +1500,15 @@ Object.assign(MONSTERS, {
   wEgg: { name: '거미알', art: 'egg', tint: '#b8d878', hp: 0.2, atk: 0, spd: 0 },
 });
 // lv·min: 들어갈 수 있는 레벨, day: 하루에 받는 보상 횟수(모든 캐릭터가 함께 센다), hp·atk: 보스 레벨마다의 배율
-// 보상은 막보를 잡았을 때 한 번에 받고, 그때까지 잡은 중간 보스의 수(n)가 몫을 정한다: gear 장비 등급 비율(0마리부터 차례로. 모두 잡으면 마지막 줄), share 골드·강화석·속성석에 곱하는 몫
+// 보상은 막보를 잡았을 때 한 번에 받고, 그때까지 잡은 중간 보스의 수(n)가 몫을 정한다: gear 장비 등급 비율(0마리부터 차례로. 모두 잡으면 마지막 줄), share 골드·강화석·속성석·조각에 곱하는 몫
 export const DEEP = {
   lv: 50, day: 2, tiers: RAID.tiers,
   hp: (lv) => RAID.hp(lv) * 0.21, atk: (lv) => RAID.atk(lv) * raidForm(lv).atk * (1.1 + Math.min(0.5, Math.max(0, lv - 80) * 0.0125)), bite: 0.11, mob: 0.35,   // bite: 기술에 맞으면 아무리 단단해도 최대 체력의 (bite × mul)만큼은 준다, mob: 길목의 몬스터의 체력에 더 곱한다
-  gold: 60, stone: (lv) => 20 + Math.floor((lv - 50) / 2), gem: 2,
+  gold: 60, stone: (lv) => 20 + Math.floor((lv - 50) / 2), gem: 2, frag: 4,   // frag: 각인석 조각과 권능석 조각. 모두 잡으면 저마다 10개라 하나씩 뽑을 수 있다
   share: (k) => 1 + k * 1.5, gear: [[0, 45, 40, 12, 2.8, 0.2], [0, 15, 50, 27, 7, 1], [0, 0, 45, 38, 15, 2]],
 };
 // k: 잡은 중간 보스의 몫(0~1)
-export const deepPay = (lv, k) => ({ gold: Math.round(monStat(lv).gold * DEEP.gold * DEEP.share(k)), mats: { stone: Math.round(DEEP.stone(lv) * DEEP.share(k)), g: Math.min(ELEM.grades, 1 + Math.floor((lv - 50) / 20)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, Math.round(DEEP.gem * DEEP.share(k))])) }, gear: DEEP.gear[Math.round(k * (DEEP.gear.length - 1))] });
+export const deepPay = (lv, k) => ({ gold: Math.round(monStat(lv).gold * DEEP.gold * DEEP.share(k)), mats: { stone: Math.round(DEEP.stone(lv) * DEEP.share(k)), g: Math.min(ELEM.grades, 1 + Math.floor((lv - 50) / 20)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, Math.round(DEEP.gem * DEEP.share(k))])), frag: Math.round(DEEP.frag * DEEP.share(k)) }, gear: DEEP.gear[Math.round(k * (DEEP.gear.length - 1))] });
 const PILLARS = [[2.7, 2.7], [-2.7, 2.7], [2.7, -2.7], [-2.7, -2.7]];
 export const DEEPS = [
   { id: 'well', name: '바닥 없는 우물', wing: 'night', need: 2, limit: 600, lives: 2, seed: 1101,
@@ -1658,14 +1666,14 @@ export const fitJob = (s) => `${s.cls}:${s.job >= 0 ? s.job : FIT_JOB[s.cls] || 
 export const RUNE = {
   at: [50, 70, 90, 110],           // 칸이 하나씩 열리는 레벨
   max: 5, need: (lv) => lv,        // 레벨 상한, lv에서 다음 레벨로 올릴 때 드는 같은 돌의 수(끝까지 모두 11개)
-  trade: 3,                        // 원하는 각인석 하나로 바꾸는 데 드는 조각. 남는 돌 하나가 조각 하나가 되고, 칸이 열릴 때마다 이만큼 준다
+  trade: 3,                        // 원하는 각인석 하나로 바꾸는 데 드는 가루. 남는 돌 하나가 가루 하나가 되고, 칸이 열릴 때마다 이만큼 준다
   revive: 120,                     // 되살아나는 효과가 다시 준비되는 시간(초)
   boss: { stage: 50, chance: 0.03, gap: 20 },   // 지역 보스: 이 단계부터, 내 레벨보다 gap 넘게 낮지 않으면 이 확률로 하나
 };
 export { RUNES };
 export const runeOf = (id, job) => RUNES[id].of[job === 1 ? 1 : 0];   // 이 갈래에게 이 돌이 무엇인지. 2차 전직 전(-1)에는 첫째 갈래의 것
 export const runesOf = (cls) => Object.keys(RUNES).filter(id => RUNES[id].cls === cls);   // 이 계열이 모으고 낄 수 있는 각인석
-export const newRune = () => ({ own: {}, on: RUNE.at.map(() => null), dust: 0, seen: 0, swap: [] });   // own: id → [레벨, 남는 돌], on: 칸마다 낀 id, dust: 조각, seen: 조각을 준 칸 수, swap: 모든 직업이 같은 돌을 쓰던 때의 돌에서 바뀌어, 한 번 다른 돌과 맞바꿀 수 있는 것
+export const newRune = () => ({ own: {}, on: RUNE.at.map(() => null), dust: 0, frag: 0, seen: 0, swap: [] });   // own: id → [레벨, 남는 돌], on: 칸마다 낀 id, dust: 가루(원하는 돌로 바꾼다), frag: 조각(무작위로 뽑는다, SHARD), seen: 가루를 준 칸 수, swap: 모든 직업이 같은 돌을 쓰던 때의 돌에서 바뀌어, 한 번 다른 돌과 맞바꿀 수 있는 것
 export const runeKey = (id) => 'x:' + id;   // 각인 스킬의 스킬 id
 export const runeSkill = (id, job, lv = 1) => runeOf(id, job).skill && { ...runeOf(id, job).skill, name: runeOf(id, job).name, id: runeKey(id), kind: 'a', rune: id, rank: lv, prev: null };
 export const runeMods = (id, job, lv) => (runeOf(id, job).mods || []).map(([stat, kind, v, up]) => ({ stat, kind, value: Math.round((v + up * (lv - 1)) * 1000) / 1000 }));

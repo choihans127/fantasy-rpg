@@ -61,7 +61,7 @@ export function trialFrame() {
 // 뒤에서 돌아 얻은 것. L은 js/auto.js의 log
 export function gotText(L) {
   const G5 = Object.entries(L.gem), sum = G5.reduce((a, [, n]) => a + n, 0);
-  const mats = [L.stone && `강화석 ${L.stone}개`, sum && (G5.length < 3 ? G5.map(([k, n]) => `${k.slice(-1)}등급 ${ELEMENTS[k.slice(0, -1)].name}의 속성석 ${n}개`).join(' · ') : `속성석 ${sum}개`), L.items && `장비 ${L.items}개`, L.runes.length && `각인석: ${runeNames(L.runes)}`, L.pow.length && powsText(L.pow)].filter(Boolean);
+  const mats = [L.stone && `강화석 ${L.stone}개`, sum && (G5.length < 3 ? G5.map(([k, n]) => `${k.slice(-1)}등급 ${ELEMENTS[k.slice(0, -1)].name}의 속성석 ${n}개`).join(' · ') : `속성석 ${sum}개`), L.items && `장비 ${L.items}개`, L.runes.length && `각인석: ${runeNames(L.runes)}`, L.pow.length && powsText(L.pow), L.rf && L.rf === L.pf ? fragText(L.rf) : [L.rf && `각인석 조각 ${L.rf}개`, L.pf && `권능석 조각 ${L.pf}개`].filter(Boolean).join(' · ')].filter(Boolean);
   return `${L.id === 'rift' ? `시공의 틈 깊이 ${L.f} 닫음` : L.id === 'temple' ? `봉인된 신전 ${L.n}번 완료 · 가장 높은 등급 ${L.g.id}` : L.id === 'tower' ? `무한의 탑 ${L.n}개 층을 올라 ${L.f}층 돌파` : `요일 던전 ${L.n}번 완료`}\n${num(L.gold)} G · 경험치 ${num(L.exp)}${mats.length ? '\n' + mats.join(' · ') : ''}`;
 }
 export function trialEvent(e) {
@@ -81,7 +81,8 @@ export function trialEvent(e) {
 /* ----- 무한의 탑 ----- */
 const foes = (f) => { const b = towerBoss(f); return b === 2 ? `지역 보스 ${bossOf(towerLv(f)).name}` : b ? `보스와 부하 ${TOWER.guards}마리` : `몬스터 ${TOWER.count}마리`; };
 const least = (w) => GRADES[w.findIndex(v => v > 0)];
-export const matText = (m, html) => { const E = Object.keys(m.gem), one = E.length === 1 && ELEMENTS[E[0]]; return `강화석 ${m.stone}개 · ${m.g}등급 ${one ? `${html ? `<i style="--c:${one.col};font-style:normal;font-weight:600">${one.name}</i>` : one.name}의 속성석 ${m.gem[E[0]]}개` : `속성석 ${E.length}종 ${m.gem[E[0]]}개씩`}`; };
+export const matText = (m, html) => { const E = Object.keys(m.gem), one = E.length === 1 && ELEMENTS[E[0]]; return `강화석 ${m.stone}개 · ${m.g}등급 ${one ? `${html ? `<i style="--c:${one.col};font-style:normal;font-weight:600">${one.name}</i>` : one.name}의 속성석 ${m.gem[E[0]]}개` : `속성석 ${E.length}종 ${m.gem[E[0]]}개씩`}${m.frag ? ` · ${fragText(m.frag)}` : ''}`; };
+const fragText = (n) => `각인석·권능석 조각 ${n}개씩`;
 const prize = (f) => { const r = towerReward(f, G.lv); return `${num(r.gold)} G · 경험치 ${num(r.exp)}${r.gear ? ` · <b style="--c:${least(r.gear).col}">${least(r.gear).name} 이상 장비</b>` : ''}${r.mats ? `<br>${matText(r.mats, true)}` : ''}`; };
 let drawn = '';
 function towerPane(box) {

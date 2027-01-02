@@ -2,11 +2,11 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say, jobInfo } from './game.js';
-import { DEEP, DEEPS, WING, deepPay, PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, expUp, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, setLabel, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
+import { SHARD, DEEP, DEEPS, WING, deepPay, PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, expUp, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, setLabel, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
 import { deepLv } from './deep.js';
 import { wingLine } from './deepui.js';
 import { GEAR_SLOTS, deepLoot, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
-import { runeChance } from './rune.js';
+import { runeChance, fragChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier, LOOT_MELT } from './raid.js';
 import { riftStep, riftReward, riftNow, riftOf, riftOpen } from './rift.js';
@@ -38,7 +38,7 @@ const PLACES_OF = {
     return { title: big ? bossOf(s).name : lapName(`${regionOf(s).name} 보스`, s), sub: `Lv.${s} · ${stageLabel(s)}`,
       prev: first > 1 ? to(first - BOSS_EVERY) : null, next: first + BOSS_EVERY <= last ? to(first + BOSS_EVERY) : null,
       tabs: [['보스', mini, !big], ['지역 보스', first + BOSS_EVERY - 1, big]], loot: stageLoot(s, G.lv, big),
-      lines: [[big ? '지역 보스' : '보스', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], ...(big && runeChance(s, G.lv) ? [['각인석', `${pct(runeChance(s, G.lv))} · ${jobInfo().name} ${runesOf(G.cls).length}종 중 무작위 1개`]] : []), [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
+      lines: [[big ? '지역 보스' : '보스', pay(m, big ? BOSS_STAT.boss : BOSS_STAT.mini)], ...(big && runeChance(s, G.lv) ? [['각인석 · 조각', `각인석 ${pct(runeChance(s, G.lv))} · 각인석 조각 ${pct(fragChance(s, G.lv).rune)} · 권능석 조각 ${pct(fragChance(s, G.lv).pow)}`]] : []), [monsOf(s).map(k => lapName(MONSTERS[k].name, s)).join(', '), pay(m, { gold: 1, exp: 1 })]],
       note: `일반 몬스터는 장비를 떨어뜨리지 않습니다.${big ? DIVINE_NOTE : ''}` };
   } },
   Dungeon: { name: '요일 던전', now: () => (DUNGEONS.find(D => D.day === new Date().getDay()) || DUNGEONS[0]).id, view: (id) => {
@@ -53,12 +53,12 @@ const PLACES_OF = {
     const b = towerBoss(f), r = towerReward(f, G.lv), up = (n) => f - (f - 1) % TOWER.big + n - 1;
     return { title: `${f}층`, sub: `${G.lv < TOWER.lv ? `레벨 ${TOWER.lv}에 열림 · ` : ''}몬스터 Lv.${towerLv(f)}${f <= G.tower ? ' · 이미 깸' : ''}`, prev: f > 1 ? Math.max(1, f - TOWER.big) : null, next: f + TOWER.big,
       tabs: [['보통 층', b ? up(1) : f, !b], [`보스 ${up(TOWER.mini)}층`, up(TOWER.mini), b === 1], [`지역 보스 ${up(TOWER.big)}층`, up(TOWER.big), b === 2]], loot: towerLoot(f, G.lv),
-      lines: [['처음 깰 때', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], ...(r.mats ? [['함께 받는 재료', matText(r.mats, true)]] : [])], note: `보상은 층마다 처음 깰 때 한 번 받습니다. ${b ? '속성석은 20층마다 등급이 오릅니다.' : `장비, 강화석, 속성석은 ${TOWER.mini}층마다 나옵니다.`}` };
+      lines: [['처음 깰 때', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], ...(r.mats ? [['함께 받는 재료', matText(r.mats, true)]] : [])], note: `보상은 층마다 처음 깰 때 한 번 받습니다. ${b ? '속성석은 20층마다 등급이 오릅니다.' : `장비, 강화석, 속성석, 조각은 ${TOWER.mini}층마다 나옵니다.`}` };
   } },
   Rift: { name: '시공의 틈', now: () => riftStep(), view: (s) => {
     const r = riftReward(s), D = riftOf(riftNow().no), top = Math.max(12, riftStep() + 4);
     return { title: `깊이 ${s}`, sub: `${riftOpen() ? '' : `레벨 ${RIFT.lv}에 열림 · `}몬스터 Lv.${riftLv(s)}`, prev: s > 1 ? s - 1 : null, next: s < top ? s + 1 : null, tabs: [],
-      steps: [['각인석 몫이 있을 때', `몫 1번마다 <b>${RIFT.per}개</b> (한 번에 ${RIFT.use}번까지)`], ['몫과 상관없이', `${pct(r.luck)} 확률로 <b>1개</b>`]],
+      steps: [['각인석 몫이 있을 때', `몫 1번마다 <b>${RIFT.per}개</b> (한 번에 ${RIFT.use}번까지)`], ['몫과 상관없이', `${pct(r.luck)} 확률로 <b>1개</b>`], ['깰 때마다 각인석 조각', `<b>${RIFT.frag}개</b> (제작 탭에서 ${SHARD.need}개로 무작위 1개)`]],
       lines: [['깰 때마다', `${num(r.gold)} G · 경험치 ${num(r.exp)}`], [`${jobInfo().name} 각인석 ${runesOf(G.cls).length}종 중 무작위`, runesOf(G.cls).map(id => runeOf(id, G.job).name).join(', ')], ['지금 차례의 수호자', D.boss.name]],
       note: `몫은 하루 ${RIFT.day}번씩 ${RIFT.max}번까지 쌓입니다. 깊을수록 하나 더 나올 확률이 오릅니다. 장비는 나오지 않습니다.` };
   } },
@@ -66,13 +66,13 @@ const PLACES_OF = {
     const T = TEMPLE.grades, g = T.find(x => x.id === id), p = templePay(g, G.lv), all = sum(g.w);
     return { title: `${id}등급`, sub: `${G.lv < TEMPLE.lv ? `레벨 ${TEMPLE.lv}에 열림 · ` : ''}${g.at ? `${g.at}점부터` : '셋째 봉인까지 풀면'}`, tabs: T.map(x => [x.id, x.id, x === g]),
       steps: GRADES.map((R, i) => g.w[i] && [`<b style="--c:${R.col}">${R.name}</b> 권능석`, pct(g.w[i] / all)]).filter(Boolean),
-      lines: [['함께 받는 것', `${num(p.gold)} G · 경험치 ${num(p.exp)}`], ...Object.keys(POWERS).map(k => [`<b style="--c:${POWERS[k].col}">${POWERS[k].name}</b>`, say(powText(k, g.w.indexOf(Math.max(...g.w))))])],
+      lines: [['함께 받는 것', `권능석 조각 ${g.frag}개 · ${num(p.gold)} G · 경험치 ${num(p.exp)}`], ...Object.keys(POWERS).map(k => [`<b style="--c:${POWERS[k].col}">${POWERS[k].name}</b>`, say(powText(k, g.w.indexOf(Math.max(...g.w))))])],
       note: `마지막 보스를 잡으면 권능석이 반드시 하나 나오고, 종류 ${Object.keys(POWERS).length}가지는 확률이 모두 같습니다. 같은 등급 ${POW.merge}개를 제작 탭에서 합치면 원하는 종류로 한 등급 위의 권능석이 됩니다.` };
   } },
   Rush: { name: '보스 연속전', now: () => (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile, view: (n) => {
     const w = rushWeekly(G.lv), top = Math.max(RUSH.mile * 6, (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile);
     return { title: `${n}명 이어서 잡기`, sub: n <= rush.best ? '이미 받음' : `최고 기록 ${rush.best}명`, prev: n > RUSH.mile ? n - RUSH.mile : null, next: n < top ? n + RUSH.mile : null, tabs: [], loot: rushLoot(n, G.lv),
-      lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], ['매주, 잡은 보스마다', `${num(w.gold)} G · 강화석 ${w.stone}개`], fitLine('suit')], note: `장비와 속성석은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 한 주에 한 번 받습니다. 기록과 보상은 모든 캐릭터가 함께 쓰고, 기록을 세운 캐릭터가 받습니다.` };
+      lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], ['매주, 잡은 보스마다', `${num(w.gold)} G · 강화석 ${w.stone}개`], fitLine('suit')], note: `장비, 속성석, 조각은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 한 주에 한 번 받습니다. 기록과 보상은 모든 캐릭터가 함께 쓰고, 기록을 세운 캐릭터가 받습니다.` };
   } },
   Raid: { name: '주간 레이드', now: () => bestTier(), view: (lv) => {
     const B = raidBoss(raidWeek(), lv), S = SETS[B.set], i = RAID.tiers.indexOf(lv), F = raidForm(lv), L = formTiers(F), from = Math.max(0, Math.min(L.length - 8, L.indexOf(lv) - 3));

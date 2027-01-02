@@ -4,7 +4,7 @@ import { AILS, ailOf, wingMods, PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD,
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
-import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance } from './rune.js';
+import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance, fragChance } from './rune.js';
 import { codexMods, countKill, count } from './codex.js';
 import { fxTime, fallOf, stands3d, castOf, stays, drawn } from './fx.js';
 import { FIELDS } from './save.js';
@@ -737,7 +737,9 @@ function kill(m) {
   if (m.boss) {
     const it = rollLoot(G.cls, stageLoot(G.stage, G.lv, m.boss === 2), G.job); G.boss = null;
     if (!G.hunt) { G.stage++; G.best = Math.max(G.best, G.stage); }
-    const st = m.lv; emit('clear', { hunt: G.hunt }); loadStage(); if (it) gain(it); if (m.boss === 2 && Math.random() < runeChance(st, G.lv)) gainRunes(1); return;
+    const st = m.lv; emit('clear', { hunt: G.hunt }); loadStage(); if (it) gain(it); if (m.boss === 2 && Math.random() < runeChance(st, G.lv)) gainRunes(1);
+    const F = m.boss === 2 && fragChance(st, G.lv); if (F) for (const k in F) if (Math.random() < F[k]) { G[k].frag++; emit('shard', { k }); }
+    return;
   }
   G.kills++;
   if (G.push && G.kills >= KILLS_PER_STAGE && !G.boss) spawn(true);

@@ -1,8 +1,7 @@
 // 봉인된 신전: 봉인 셋을 풀며 점수를 쌓고, 점수로 정해진 등급의 옛 신을 잡으면 권능석이 나온다. 수치는 data.js의 TEMPLE, 전투 공간은 game.js의 enterRun
 import { G, enterRun, reward, refill, emit, might, show, backRun, stopBack } from './game.js';
-import { TEMPLE, TEMPLE_BOSSES, TEMPLE_FLOORS, POWERS, templeGrade, templePay, monStat } from './data.js';
-import { rollGrade } from './items.js';
-import { gainPow } from './pow.js';
+import { TEMPLE, TEMPLE_BOSSES, TEMPLE_FLOORS, templeGrade, templePay, monStat } from './data.js';
+import { gainPow, anyPow } from './pow.js';
 import { today } from './dungeon.js';
 
 const S = TEMPLE.score, F = TEMPLE.fall;
@@ -39,9 +38,9 @@ function seal(st, left) {
   const s = scoreOf(st, left), g = templeGrade(s.sum), B = TEMPLE_BOSSES[g.boss]; emit('templeSeal', { g, s });
   return { id: 'temple', name: `봉인된 신전 · ${g.id}등급`, lv: G.lv, hp: B.hp, atk: B.atk, region: TEMPLE_FLOORS[2], key: 'temple9', seed: 979, mons: ['sPriest', 'sGuard'], count: 0, boss: B, limit: TEMPLE.bossLimit, loot: false, now: g,
     clear() {
-      const pow = [Object.keys(POWERS)[Math.random() * Object.keys(POWERS).length | 0], rollGrade(g.w)], r = templePay(g, G.lv);
+      const pow = anyPow(g.w), r = templePay(g, G.lv);
       roll(); G.tp.n++; G.tp.best = Math.max(G.tp.best ?? 0, s.sum); G.tp.stuck = null;
-      const on = gainPow(...pow); emit('templeClear', { g, s, pow, on, ...r }); reward(r); return null;
+      const on = gainPow(...pow); G.pow.frag += g.frag; emit('templeClear', { g, s, pow, on, ...r }); reward(r); return null;
     },
     fail };
 }
