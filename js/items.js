@@ -141,8 +141,8 @@ export function power(it) {
   return (baseOf(it, 'atk') + baseOf(it, 'def') + (baseOf(it, 'hp') + baseOf(it, 'mp')) / 11) * (1 + o);
 }
 export const dustOf = (it) => GRADES[it.g].dust;   // 분해하면 나오는 강화석 가루
-// 캐릭터가 손에 든 무기의 모습 '디자인:색:속성:빛의 단계'. 낀 장비와는 상관없이(2027-01-02에 사용자가 정함) 전직 차수가 오를수록 화려해지고(tools/sprites/weapons.mjs의 DESIGNS), 색은 갈래의 옷이나 입은 의상을 따른다(ARM_COL, FITS의 arm). 무기에 속성을 입혔으면 그 속성의 색과 빛이 대신한다
-export const lookOf = (c) => `${c.tier + 1}:${FITS[c.fit]?.who[fitJob(c)] && FITS[c.fit].arm || ARM_COL[c.cls]?.[c.job]?.[c.tier - 2] || ''}:${c.inf?.on || ''}:${c.inf?.on ? infuseStep(c.inf.lv[c.inf.on]) : 0}`;
+// 캐릭터가 손에 든 무기의 모습 '디자인:색:속성:빛의 단계:레이드 종류'. 낀 장비와는 상관없이(2027-01-02에 사용자가 정함) 전직 차수가 오를수록 화려해지고(tools/sprites/weapons.mjs의 DESIGNS), 색은 갈래의 옷이나 입은 의상을 따른다(ARM_COL, FITS의 arm). 무기에 속성을 입혔으면 그 속성의 색과 빛이 대신한다
+export const lookOf = (c) => `${c.tier + 1}:${FITS[c.fit]?.who[fitJob(c)] && FITS[c.fit].arm || ARM_COL[c.cls]?.[c.job]?.[c.tier - 2] || ''}:${c.inf?.on || ''}:${c.inf?.on ? infuseStep(c.inf.lv[c.inf.on]) : 0}:${c.eq?.weapon?.set ? raidForm(c.eq.weapon.lv).more : 0}`;
 const optOf = (s) => OPTS.find(o => o[0] === s) || ACC_OPTS.find(o => o[0] === s);
 // enh: 끼운 칸의 강화 단계. 기본 수치에만 적용된다
 export function itemMods(it, src, enh = 0) {
