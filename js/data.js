@@ -524,6 +524,7 @@ export const RESET_LV = [140];  // 스킬 초기화권을 한 장씩 받는 레�
 export const SLOTS = 6;              // 화면에 올리는 공격 스킬 칸 수
 export const BUFFS = 7;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 5개라 각인 스킬까지 모두 들어간다(정령술사만 각인 스킬 둘: 빛과 어둠의 정령)
 export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?.type) || !!s.fx?.spirit;   // 버프 칸에 들어가는 스킬: 강화, 회복, 보호막, 소환, 정령(나타나며 때리는 것도). 그 밖에 때리면서 돕는 것은 공격 스킬이다
+export const grand = (s) => s.cd >= 14 && !!s.fx?.mul && !isBuff(s);   // 큰 스킬: 갈래마다 차수별로 가장 큰 공격. 나오는 동안 소리와 화면에서 다른 것이 비켜 준다
 // 스킬을 쓸 때의 캐릭터 동작. 스킬에 pose로 적고, 없으면 종류로 정한다. 드는 법마다의 자세는 tools/sprites/poses.mjs에 있다
 //   down 내려찍기, spin 한 바퀴 돌기, whirl 이어지는 동안 계속 돌기, flurry 세 동작을 빠르게 잇기, up 올려 치기, point 찌르거나 쏘거나 내밀기, raise 높이 들기, shout 외치거나 연주하기, stomp 발로 내리밟기(격투가의 권갑만)
 export const poseOf = (s) => s.pose || (isBuff(s) ? 'raise' : s.fx.type === 'hit' && s.fx.n > 2 ? 'flurry' : s.fx.at === 'self' ? 'spin' : 'point');
@@ -623,6 +624,7 @@ export function passiveMods(cls, job, sk, tier) {   // 전직 보너스와 배�
   return out;
 }
 const STAT_TEXT = {
+  gold: '골드 +#%', exp: '경험치 +#%',
   atk: '공격력 +#%', def: '방어력 +#%', hp: '최대 체력 +#%', mp: '최대 마나 +#%', crit: '치명타 확률 +#%', cdmg: '치명타 피해 +#%', aspd: '공격 간격 #%', spd: '이동 속도 +#%',
   mpr: '마나 회복 +#%', heal: '회복량 +#%', regen: '초당 체력 회복 +#%', dodge: '회피 확률 +#%', ls: '준 피해의 #%만큼 체력 회복', sdmg: '스킬 피해 +#%', cdr: '재사용 시간 -#%',
   thorns: '맞으면 공격력의 #%로 반격', venom: '기본 공격에 3초 동안 초당 공격력 #% 독', killHp: '처치하면 체력 #% 회복', killMp: '처치하면 마나 #% 회복', dotUp: '지속 피해 +#%', pet: '정령과 소환수 피해 +#%', link: '연계로 쓴 스킬 피해 +#%', aid: '동료에게 가는 치유·보호막·강화 +#%', hold: '도발 시간 +#%', near: '가까운 적에게 주는 피해 +#%', far: '먼 적에게 주는 피해 +#%', song: '연주 효과 +#%', paint: '색이 터지는 피해 +#%',
@@ -831,53 +833,53 @@ export function derive(cls, lv, a, job, tier) {
 // 지역은 5단계(몬스터 레벨 5)마다 바뀌고 121단계부터는 처음 지역부터 다시 돈다(그때마다 LAPS의 색과 이름이 붙는다). 그림은 cast.mjs의 map-번호와 같은 순서
 // mons: 첫째는 1단계부터, 둘째는 2단계부터, 셋째는 4단계부터 나온다(monsOf)
 export const REGIONS = [
-  { name: '바람 초원', g1: '#4f9a4a', g2: '#57a652', sp: '#3f8440', dirt: '#b99a62', stone: '#8f9098', water: '#3f7fd0', edge: '#5a4030', sky: '#1b2a44', flowers: ['#f0d850', '#f4f4fa', '#f090b0'],
+  { name: '바람 초원', floor: 'meadow', g1: '#4f9a4a', g2: '#57a652', sp: '#3f8440', dirt: '#b99a62', stone: '#8f9098', water: '#3f7fd0', edge: '#5a4030', sky: '#1b2a44', flowers: ['#f0d850', '#f4f4fa', '#f090b0'],
     leaf: ['#1f6a3a', '#2a7f45', '#37954f', '#49ab5c'], trees: 0.035, rocks: 0.01, water_: 0.2, mons: ['slime', 'mush', 'bat'] },
-  { name: '속삭이는 숲', g1: '#356f42', g2: '#3c7a48', sp: '#28583a', dirt: '#7d6a48', stone: '#6f7a70', water: '#2f6a9a', edge: '#3a2c22', sky: '#101c1c', flowers: ['#b890f0', '#e8e8f0', '#6ac0d8'],
+  { name: '속삭이는 숲', floor: 'forest', g1: '#356f42', g2: '#3c7a48', sp: '#28583a', dirt: '#7d6a48', stone: '#6f7a70', water: '#2f6a9a', edge: '#3a2c22', sky: '#101c1c', flowers: ['#b890f0', '#e8e8f0', '#6ac0d8'],
     leaf: ['#17492e', '#1f5c38', '#2a7044', '#3a8a52'], trees: 0.1, rocks: 0.015, water_: 0.16, mons: ['goblin', 'boar', 'spider'] },
-  { name: '붉은 황무지', g1: '#c49a5c', g2: '#cca466', sp: '#a87e48', dirt: '#a8683c', stone: '#8a6a5a', water: '#c8552a', edge: '#5a3020', sky: '#2a1414', lava: true, flowers: ['#e8703a', '#f0d8a0'],
+  { name: '붉은 황무지', floor: 'waste', g1: '#c49a5c', g2: '#cca466', sp: '#a87e48', dirt: '#a8683c', stone: '#8a6a5a', water: '#c8552a', edge: '#5a3020', sky: '#2a1414', lava: true, flowers: ['#e8703a', '#f0d8a0'],
     leaf: ['#6a5a2a', '#84702e', '#9a8638', '#b09a48'], trees: 0.012, rocks: 0.05, water_: 0.14, mons: ['scorpion', 'lizard', 'duskbat'] },
-  { name: '서리 설원', g1: '#dfe9f2', g2: '#e9f1f8', sp: '#bfd0e0', dirt: '#a9bccf', stone: '#8c9cb0', water: '#6ab0e8', edge: '#5a6a80', sky: '#141c30', flowers: ['#8ad8f8', '#ffffff'],
+  { name: '서리 설원', floor: 'snow', g1: '#dfe9f2', g2: '#e9f1f8', sp: '#bfd0e0', dirt: '#a9bccf', stone: '#8c9cb0', water: '#6ab0e8', edge: '#5a6a80', sky: '#141c30', flowers: ['#8ad8f8', '#ffffff'],
     leaf: ['#2a5a5a', '#3a7272', '#e9f1f8', '#ffffff'], trees: 0.05, rocks: 0.03, water_: 0.2, mons: ['iceslime', 'wolf', 'snowisp'] },
-  { name: '잊힌 묘지', g1: '#56705a', g2: '#5e7860', sp: '#465c50', dirt: '#6e6068', stone: '#8a8aa2', water: '#3a4a6a', edge: '#33293a', sky: '#12121e', flowers: ['#e8e4f0', '#a07ae0'],
+  { name: '잊힌 묘지', floor: 'grave', g1: '#56705a', g2: '#5e7860', sp: '#465c50', dirt: '#6e6068', stone: '#8a8aa2', water: '#3a4a6a', edge: '#33293a', sky: '#12121e', flowers: ['#e8e4f0', '#a07ae0'],
     leaf: ['#33443a', '#3f5446', '#4d6654', '#5a7a62'], trees: 0.055, rocks: 0.012, water_: 0.12, mons: ['skel', 'ghost', 'bloodbat'] },
-  { name: '독안개 늪', g1: '#5c7038', g2: '#66793e', sp: '#46582e', dirt: '#6a5a38', stone: '#6a7458', water: '#5a7a3a', edge: '#33301e', sky: '#121a12', flowers: ['#c060e0', '#c8e060'],
+  { name: '독안개 늪', floor: 'swamp', g1: '#5c7038', g2: '#66793e', sp: '#46582e', dirt: '#6a5a38', stone: '#6a7458', water: '#5a7a3a', edge: '#33301e', sky: '#121a12', flowers: ['#c060e0', '#c8e060'],
     leaf: ['#33441e', '#445826', '#566e2e', '#6a8438'], trees: 0.07, rocks: 0.012, water_: 0.24, mons: ['toxmush', 'boglizard', 'bogspider'] },
-  { name: '수정 갱도', g1: '#6e6478', g2: '#766c80', sp: '#584e64', dirt: '#8a6c54', stone: '#9088a4', water: '#3a6aa0', edge: '#352a40', sky: '#120e1c', flowers: ['#c070f0', '#60d0f0'],
+  { name: '수정 갱도', floor: 'cave', g1: '#6e6478', g2: '#766c80', sp: '#584e64', dirt: '#8a6c54', stone: '#9088a4', water: '#3a6aa0', edge: '#352a40', sky: '#120e1c', flowers: ['#c070f0', '#60d0f0'],
     leaf: ['#5a3a7a', '#744a98', '#9060b8', '#b080d8'], trees: 0.04, rocks: 0.045, water_: 0.12, mons: ['miner', 'gemwisp', 'golem'] },
-  { name: '잿불 화산', g1: '#5e4a4c', g2: '#665052', sp: '#48383e', dirt: '#7c4a3a', stone: '#6e5a60', water: '#d8542a', edge: '#33201f', sky: '#200c0c', lava: true, flowers: ['#ff8a3a', '#ffc050'],
+  { name: '잿불 화산', floor: 'basalt', g1: '#5e4a4c', g2: '#665052', sp: '#48383e', dirt: '#7c4a3a', stone: '#6e5a60', water: '#d8542a', edge: '#33201f', sky: '#200c0c', lava: true, flowers: ['#ff8a3a', '#ffc050'],
     leaf: ['#3a2a2e', '#4c363a', '#5e4448', '#725458'], trees: 0.03, rocks: 0.04, water_: 0.2, mons: ['imp', 'lavascorp', 'lavagolem'] },
-  { name: '달빛 고목숲', g1: '#3a6078', g2: '#416880', sp: '#2c4c66', dirt: '#6a5e78', stone: '#7480a8', water: '#4a7ae0', edge: '#262440', sky: '#0c1024', flowers: ['#8af0f8', '#d8a8ff', '#ffffff'],
+  { name: '달빛 고목숲', floor: 'moon', g1: '#3a6078', g2: '#416880', sp: '#2c4c66', dirt: '#6a5e78', stone: '#7480a8', water: '#4a7ae0', edge: '#262440', sky: '#0c1024', flowers: ['#8af0f8', '#d8a8ff', '#ffffff'],
     leaf: ['#26387a', '#304a98', '#3e5eb8', '#5a7ad0'], trees: 0.09, rocks: 0.012, water_: 0.17, mons: ['moonwolf', 'moonwisp', 'treant'] },
-  { name: '망령의 성채', g1: '#625e70', g2: '#6a6678', sp: '#4e4a5e', dirt: '#6e5450', stone: '#8c889c', water: '#4a2a4a', edge: '#2a2434', sky: '#100c18', flowers: ['#c03a5a', '#e0c070'],
+  { name: '망령의 성채', floor: 'castle', g1: '#625e70', g2: '#6a6678', sp: '#4e4a5e', dirt: '#6e5450', stone: '#8c889c', water: '#4a2a4a', edge: '#2a2434', sky: '#100c18', flowers: ['#c03a5a', '#e0c070'],
     leaf: ['#3a3844', '#4a4856', '#5c5a68', '#706e7c'], trees: 0.045, rocks: 0.025, water_: 0.12, mons: ['guard', 'wraith', 'knight'] },
-  { name: '얼음 협곡', g1: '#a8cce8', g2: '#b2d4ee', sp: '#8ab2d6', dirt: '#8aa0c4', stone: '#7aa0cc', water: '#3a7ac8', edge: '#38507c', sky: '#0e1830', flowers: ['#8ae4ff', '#c0b0ff'],
+  { name: '얼음 협곡', floor: 'glacier', g1: '#a8cce8', g2: '#b2d4ee', sp: '#8ab2d6', dirt: '#8aa0c4', stone: '#7aa0cc', water: '#3a7ac8', edge: '#38507c', sky: '#0e1830', flowers: ['#8ae4ff', '#c0b0ff'],
     leaf: ['#3a7aa8', '#5a9ac8', '#8ac8e8', '#d0f0ff'], trees: 0.05, rocks: 0.035, water_: 0.22, mons: ['icewolf', 'whelp', 'icegolem'] },
-  { name: '용의 둥지', g1: '#6e4650', g2: '#764c56', sp: '#563640', dirt: '#8a5a48', stone: '#6a5678', water: '#e0482a', edge: '#2e1a26', sky: '#1a0a14', lava: true, flowers: ['#ff5a6a', '#ffb060'],
+  { name: '용의 둥지', floor: 'nest', g1: '#6e4650', g2: '#764c56', sp: '#563640', dirt: '#8a5a48', stone: '#6a5678', water: '#e0482a', edge: '#2e1a26', sky: '#1a0a14', lava: true, flowers: ['#ff5a6a', '#ffb060'],
     leaf: ['#3a2434', '#4c3044', '#603e54', '#785068'], trees: 0.035, rocks: 0.035, water_: 0.18, mons: ['abyssimp', 'dragoon', 'drake'] },
-  { name: '산호 해안', g1: '#e0cc98', g2: '#e8d4a2', sp: '#c8b07e', dirt: '#c8a878', stone: '#c89a90', water: '#3ab0d0', edge: '#8a6a50', sky: '#0e2a3a', flowers: ['#ff8a7a', '#ffffff', '#7ae0e0'],
+  { name: '산호 해안', floor: 'coast', g1: '#e0cc98', g2: '#e8d4a2', sp: '#c8b07e', dirt: '#c8a878', stone: '#c89a90', water: '#3ab0d0', edge: '#8a6a50', sky: '#0e2a3a', flowers: ['#ff8a7a', '#ffffff', '#7ae0e0'],
     leaf: ['#2a7a5a', '#389468', '#4cae78', '#6ac88e'], trees: 0.04, rocks: 0.03, water_: 0.27, mons: ['crab', 'lampjelly', 'waveserp'] },
-  { name: '모래 왕릉', g1: '#d0a860', g2: '#d8b26a', sp: '#b48c48', dirt: '#a87848', stone: '#b89868', water: '#4a8a9a', edge: '#6a4828', sky: '#24180e', flowers: ['#f0d060', '#4ac0b0'],
+  { name: '모래 왕릉', floor: 'tomb', g1: '#d0a860', g2: '#d8b26a', sp: '#b48c48', dirt: '#a87848', stone: '#b89868', water: '#4a8a9a', edge: '#6a4828', sky: '#24180e', flowers: ['#f0d060', '#4ac0b0'],
     leaf: ['#5a7a3a', '#6e9046', '#84a452', '#9ab862'], trees: 0.035, rocks: 0.04, water_: 0.1, mons: ['scarab', 'mummy', 'tombserp'] },
-  { name: '하늘 절벽', g1: '#88b08a', g2: '#92ba92', sp: '#6e9a7a', dirt: '#a8a090', stone: '#a0a8b8', water: '#a8d8f8', edge: '#5a6a88', sky: '#3a5a8a', flowers: ['#ffffff', '#ffe070', '#8ab8ff'],
+  { name: '하늘 절벽', floor: 'cliff', g1: '#88b08a', g2: '#92ba92', sp: '#6e9a7a', dirt: '#a8a090', stone: '#a0a8b8', water: '#a8d8f8', edge: '#5a6a88', sky: '#3a5a8a', flowers: ['#ffffff', '#ffe070', '#8ab8ff'],
     leaf: ['#3a7a6a', '#4c9480', '#64ac94', '#84c8ac'], trees: 0.04, rocks: 0.045, water_: 0.24, mons: ['hawk', 'cloudwisp', 'cliffgarg'] },
-  { name: '식인 정원', g1: '#4a7a3e', g2: '#528446', sp: '#3a6434', dirt: '#7a5a4a', stone: '#7a8068', water: '#7a3a7a', edge: '#33251e', sky: '#1a1020', flowers: ['#ff6aa0', '#ffd060', '#c080ff'],
+  { name: '식인 정원', floor: 'garden', g1: '#4a7a3e', g2: '#528446', sp: '#3a6434', dirt: '#7a5a4a', stone: '#7a8068', water: '#7a3a7a', edge: '#33251e', sky: '#1a1020', flowers: ['#ff6aa0', '#ffd060', '#c080ff'],
     leaf: ['#2a5a2e', '#38703a', '#4a8848', '#64a45a'], trees: 0.1, rocks: 0.01, water_: 0.18, mons: ['pollen', 'thornbug', 'mawbloom'] },
-  { name: '거인의 미궁', g1: '#7c7660', g2: '#847e68', sp: '#66604c', dirt: '#8a7454', stone: '#a09478', water: '#4a6a5a', edge: '#38301f', sky: '#16140c', flowers: ['#c0d060', '#e8e0c0'],
+  { name: '거인의 미궁', floor: 'maze', g1: '#7c7660', g2: '#847e68', sp: '#66604c', dirt: '#8a7454', stone: '#a09478', water: '#4a6a5a', edge: '#38301f', sky: '#16140c', flowers: ['#c0d060', '#e8e0c0'],
     leaf: ['#46542e', '#58683a', '#6c7e46', '#829656'], trees: 0.075, rocks: 0.04, water_: 0.1, mons: ['watcheye', 'mazegarg', 'bullman'] },
-  { name: '태엽 공방', g1: '#6a5c54', g2: '#72645c', sp: '#564a44', dirt: '#94683c', stone: '#8a7a70', water: '#3a4a4e', edge: '#2e221c', sky: '#181008', flowers: ['#f0b850', '#7af0e0'],
+  { name: '태엽 공방', floor: 'works', g1: '#6a5c54', g2: '#72645c', sp: '#564a44', dirt: '#94683c', stone: '#8a7a70', water: '#3a4a4e', edge: '#2e221c', sky: '#181008', flowers: ['#f0b850', '#7af0e0'],
     leaf: ['#5a4632', '#70583c', '#886c48', '#a48658'], trees: 0.06, rocks: 0.035, water_: 0.12, mons: ['gearspider', 'clockman', 'steamgolem'] },
-  { name: '핏빛 사원', g1: '#6a3e42', g2: '#724448', sp: '#542e34', dirt: '#8a5a4e', stone: '#8a6468', water: '#a01a2a', edge: '#2e1418', sky: '#1c060a', lava: true, flowers: ['#ff4a5a', '#f0c080'],
+  { name: '핏빛 사원', floor: 'blood', g1: '#6a3e42', g2: '#724448', sp: '#542e34', dirt: '#8a5a4e', stone: '#8a6468', water: '#a01a2a', edge: '#2e1418', sky: '#1c060a', lava: true, flowers: ['#ff4a5a', '#f0c080'],
     leaf: ['#4a1a22', '#62242e', '#7c303a', '#98404a'], trees: 0.055, rocks: 0.025, water_: 0.16, mons: ['gorebat', 'bloodlich', 'ogre'] },
-  { name: '무너진 천공섬', g1: '#b0c4a8', g2: '#bacdb2', sp: '#94ac90', dirt: '#c8b88a', stone: '#d0ccc0', water: '#8ac0f0', edge: '#7a7488', sky: '#4a6aa8', flowers: ['#fff0a0', '#ffffff', '#a0c0ff'],
+  { name: '무너진 천공섬', floor: 'ruin', g1: '#b0c4a8', g2: '#bacdb2', sp: '#94ac90', dirt: '#c8b88a', stone: '#d0ccc0', water: '#8ac0f0', edge: '#7a7488', sky: '#4a6aa8', flowers: ['#fff0a0', '#ffffff', '#a0c0ff'],
     leaf: ['#6a8a5a', '#80a26a', '#98ba7c', '#b4d094'], trees: 0.045, rocks: 0.04, water_: 0.26, mons: ['starhawk', 'skygolem', 'seraph'] },
-  { name: '심해 궁전', g1: '#2e5a74', g2: '#34627c', sp: '#24485e', dirt: '#4a6a7a', stone: '#5a86a0', water: '#123a6a', edge: '#142838', sky: '#04101e', flowers: ['#6af0e0', '#b080ff', '#ff90b0'],
+  { name: '심해 궁전', floor: 'deepsea', g1: '#2e5a74', g2: '#34627c', sp: '#24485e', dirt: '#4a6a7a', stone: '#5a86a0', water: '#123a6a', edge: '#142838', sky: '#04101e', flowers: ['#6af0e0', '#b080ff', '#ff90b0'],
     leaf: ['#1a5a62', '#247078', '#328a8e', '#48a8a6'], trees: 0.06, rocks: 0.025, water_: 0.2, mons: ['deepjelly', 'pearlcrab', 'deeplizard'] },
-  { name: '악몽의 서재', g1: '#4e4058', g2: '#564660', sp: '#3e3248', dirt: '#7a5840', stone: '#6e6078', water: '#2a2040', edge: '#221a2a', sky: '#0e0814', flowers: ['#f0d890', '#9a7aff'],
+  { name: '악몽의 서재', floor: 'library', g1: '#4e4058', g2: '#564660', sp: '#3e3248', dirt: '#7a5840', stone: '#6e6078', water: '#2a2040', edge: '#221a2a', sky: '#0e0814', flowers: ['#f0d890', '#9a7aff'],
     leaf: ['#3e2a4a', '#50385e', '#644874', '#7c5c8e'], trees: 0.07, rocks: 0.02, water_: 0.12, mons: ['bookghost', 'nighteye', 'inklich'] },
-  { name: '별무덤', g1: '#3a3c62', g2: '#40426a', sp: '#2e3052', dirt: '#5a4a72', stone: '#6a6a94', water: '#2a5ac8', edge: '#1a1a34', sky: '#060614', flowers: ['#ffe890', '#a0c0ff', '#ff9ac0'],
+  { name: '별무덤', floor: 'stars', g1: '#3a3c62', g2: '#40426a', sp: '#2e3052', dirt: '#5a4a72', stone: '#6a6a94', water: '#2a5ac8', edge: '#1a1a34', sky: '#060614', flowers: ['#ffe890', '#a0c0ff', '#ff9ac0'],
     leaf: ['#2a2a5a', '#383a72', '#4a4c8c', '#6264aa'], trees: 0.045, rocks: 0.04, water_: 0.16, mons: ['meteor', 'starknight', 'stardrake'] },
-  { name: '세계의 끝', g1: '#3e2e44', g2: '#44334a', sp: '#302236', dirt: '#5e3850', stone: '#5a4a66', water: '#c02a7a', edge: '#180e1e', sky: '#0a0410', lava: true, flowers: ['#ff5a9a', '#c0a0ff'],
+  { name: '세계의 끝', floor: 'end', g1: '#3e2e44', g2: '#44334a', sp: '#302236', dirt: '#5e3850', stone: '#5a4a66', water: '#c02a7a', edge: '#180e1e', sky: '#0a0410', lava: true, flowers: ['#ff5a9a', '#c0a0ff'],
     leaf: ['#2e1a34', '#3e2646', '#50345a', '#684674'], trees: 0.045, rocks: 0.035, water_: 0.2, mons: ['fallen', 'voiddrake', 'doomogre'] },
 ];
 export const regionOf = (stage) => REGIONS[Math.floor((stage - 1) / 5) % REGIONS.length];
@@ -1119,8 +1121,8 @@ export const TOWER = {
   gear: { mini: [0, 70, 24, 5, 0.9, 0.1], big: [0, 0, 70, 23, 6, 1] },   // 보스 층과 지역 보스 층의 장비 등급 비율(Normal → Mythic). 반드시 하나 나온다
 };
 // 탑의 바닥: 허공에 뜬 둥근 돌바닥. 10층마다 색이 바뀐다. art: 바위 그림을 빌려 올 지역 번호
-const towerFloor = (g, stone, edge, sky) => ({ name: '무한의 탑', disc: 9.5, art: 9, g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
-const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06')];
+const towerFloor = (g, stone, edge, sky, mark = 'star', trim = '') => ({ name: '무한의 탑', floor: 'arena', mark, trim, disc: 9.5, art: 'arena', g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
+const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14', 'star', '#a08a5a'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14', 'wave', '#4a8a9a'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808', 'flame', '#74524a'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06', 'eye', '#a87e3a')];
 export const towerLv = (f) => TOWER.lv + f - 1;
 export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 보스, 2 지역 보스
 export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1) + TOWER.late * Math.max(0, f - TOWER.lateAt);
@@ -1205,13 +1207,13 @@ export const DUNGEONS = [
     boss: { name: '그믐의 묘왕', tag: '묘왕의', kind: 'dDark1', tint: '#8a5ad0', hue: 'hue-rotate(235deg) saturate(1.7)', col: '#c08aff', cd: 4, skills: [{ t: 'slam', r: 2.6, wait: 1.1, mul: 1.6 }, { t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'summon', n: 2 }] } },
   { id: 'fire', day: 2, name: '타오르는 제단', base: 7, look: {}, mons: ['dFire1', 'dFire2'],
     boss: { name: '제단의 불지기', tag: '불지기의', kind: 'dFire2', fire: true, tint: '#ff5a2a', hue: '', col: '#ff8a3a', cd: 4, skills: [{ t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'leap', r: 1.8, wait: 1, mul: 1.6 }] } },
-  { id: 'water', day: 3, name: '가라앉은 신전', base: 10, look: { g1: '#5a9ab8', g2: '#64a4c0', sp: '#4684a4', dirt: '#b8a880', stone: '#a8b4c0', water: '#2a6ac0', sky: '#081a2c', water_: 0.3 }, mons: ['dWater1', 'dWater2'],
+  { id: 'water', day: 3, name: '가라앉은 신전', base: 10, look: { floor: 'sunken', art: 'sunken', g1: '#5a9ab8', g2: '#64a4c0', sp: '#4684a4', dirt: '#b8a880', stone: '#a8b4c0', water: '#2a6ac0', sky: '#081a2c', water_: 0.3 }, mons: ['dWater1', 'dWater2'],
     boss: { name: '신전을 채운 물살', tag: '물살의', kind: 'dWater1', tint: '#3a8af0', hue: 'hue-rotate(50deg)', col: '#6ab4ff', cd: 4.5, skills: [{ t: 'slam', r: 2.8, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] } },
   { id: 'wind', day: 4, name: '하늘마루 벼랑', base: 0, look: { g1: '#7ab88a', g2: '#84c294', sp: '#649f78', sky: '#7ab0d8', edge: '#6a6a78' }, mons: ['dWind1', 'dWind2'],
     boss: { name: '폭풍을 탄 갈기', tag: '폭풍의', kind: 'dWind2', tint: '#4ad08a', hue: 'hue-rotate(-70deg)', col: '#8af0b0', cd: 3.8, skills: [{ t: 'leap', r: 1.8, wait: 0.9, mul: 1.6 }, { t: 'rain', n: 4, r: 1.3, wait: 1.1, mul: 1.5 }] } },
-  { id: 'light', day: 5, name: '새벽빛 회랑', base: 3, look: { g1: '#e8dcb8', g2: '#f0e6c6', sp: '#d0c098', dirt: '#c8a868', stone: '#c8bc98', water: '#8ac8e8', sky: '#4a3a30' }, mons: ['dLight1', 'dLight2'],
+  { id: 'light', day: 5, name: '새벽빛 회랑', base: 3, look: { floor: 'hall', art: 'hall', g1: '#e8dcb8', g2: '#f0e6c6', sp: '#d0c098', dirt: '#c8a868', stone: '#c8bc98', water: '#8ac8e8', sky: '#4a3a30' }, mons: ['dLight1', 'dLight2'],
     boss: { name: '새벽의 심판관', tag: '심판관의', kind: 'dLight2', tint: '#ffe08a', hue: 'hue-rotate(140deg) brightness(1.3)', col: '#fff0a0', cd: 4, skills: [{ t: 'slam', r: 2.8, wait: 1.1, mul: 1.6 }, { t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }] } },
-  { id: 'earth', day: 6, name: '뿌리 깊은 땅굴', base: 2, look: { g1: '#8a6a48', g2: '#927250', sp: '#70543a', dirt: '#6a4c34', water: '#4a7a6a', sky: '#140c08', lava: false }, mons: ['dEarth1', 'dEarth2'],
+  { id: 'earth', day: 6, name: '뿌리 깊은 땅굴', base: 2, look: { floor: 'burrow', art: 'burrow', g1: '#8a6a48', g2: '#927250', sp: '#70543a', dirt: '#6a4c34', water: '#4a7a6a', sky: '#140c08', lava: false }, mons: ['dEarth1', 'dEarth2'],
     boss: { name: '땅굴의 늙은 뿌리', tag: '늙은뿌리의', kind: 'dEarth2', art: 'treant', tint: '#c08a4a', hue: 'hue-rotate(-170deg) saturate(.8)', col: '#dcae66', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.2, mul: 1.7 }, { t: 'summon', n: 2 }] } },
   { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
     boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
@@ -1238,7 +1240,7 @@ Object.assign(MONSTERS, {
 });
 // 모양은 DUNGEONS와 같다. el: 몬스터와 수호자의 속성, col: 화면에서 쓰는 색
 export const RIFTS = [
-  { id: 'clock', name: '멈춘 시계탑', el: 'light', col: '#ffd87a', base: 17, look: { g1: '#4e4a78', g2: '#565284', sp: '#3e3a62', dirt: '#8a7a5a', stone: '#8c88a8', water: '#5a4ac0', edge: '#2a2448', sky: '#0c0820', flowers: ['#ffd87a', '#b0a0ff'] }, mons: ['rClock1', 'rClock2'],
+  { id: 'clock', name: '멈춘 시계탑', el: 'light', col: '#ffd87a', base: 17, look: { floor: 'clock', g1: '#4e4a78', g2: '#565284', sp: '#3e3a62', dirt: '#8a7a5a', stone: '#8c88a8', water: '#5a4ac0', edge: '#2a2448', sky: '#0c0820', flowers: ['#ffd87a', '#b0a0ff'] }, mons: ['rClock1', 'rClock2'],
     boss: { name: '멈춘 시간의 파수꾼', tag: '파수꾼의', kind: 'rClock1', art: 'dial', tint: '#4a5a80', col: '#8af0ff', cd: 3.8, skills: [{ t: 'slam', r: 3, wait: 1.1, mul: 1.6 }, { t: 'leap', r: 2, wait: 0.9, mul: 1.6 }, { t: 'rain', n: 6, r: 1.2, wait: 1, mul: 1.4 }] } },
   { id: 'grove', name: '거꾸로 자란 숲', el: 'earth', col: '#b88aff', base: 8, look: { g1: '#3a4a6a', g2: '#425474', sp: '#2e3c58', dirt: '#6a4a78', stone: '#7a7498', water: '#8a3ab0', edge: '#241a38', sky: '#0a0618', flowers: ['#e08aff', '#8affd0'] }, mons: ['rGrove1', 'rGrove2'],
     boss: { name: '틈에 뿌리내린 눈', tag: '틈새눈의', kind: 'rGrove2', art: 'eyeball', tint: '#4a3a6a', hue: 'hue-rotate(70deg) saturate(1.5)', col: '#e08aff', cd: 4, skills: [{ t: 'rain', n: 7, r: 1.2, wait: 1.1, mul: 1.4 }, { t: 'summon', n: 2 }, { t: 'slam', r: 2.8, wait: 1.1, mul: 1.6 }] } },
@@ -1301,7 +1303,7 @@ export const TEMPLE_BOSSES = [
   { name: '한쪽 눈을 뜬 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', tint: '#9a7ae0', hue: 'hue-rotate(215deg) saturate(1.3)', col: '#c79aff', size: 1, hp: 8.5, atk: 1.05, cd: 3.8, skills: [{ t: 'rain', n: 6, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'slam', r: 2.9, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] },
   { name: '봉인을 부순 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', fire: true, tint: '#ff7a5a', hue: 'hue-rotate(-40deg) saturate(1.9)', col: '#ff8a6a', size: 1.15, hp: 10, atk: 1.1, cd: 3.2, skills: [{ t: 'leap', r: 2.1, wait: 0.9, mul: 1.7 }, { t: 'rain', n: 8, r: 1.3, wait: 1, mul: 1.6 }, { t: 'slam', r: 3.2, wait: 1.1, mul: 1.7 }] },
 ];
-export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
+export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10', 'seal', '#5a8a7a'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814', 'seal', '#7a5aa0'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06', 'seal', '#a8803a')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
 export const templeGrade = (score) => TEMPLE.grades.find(g => score >= g.at);
 export function templePay(g, lv) { const m = monStat(lv); return { gold: Math.round(m.gold * g.gold), exp: Math.round(Math.min(m.exp * g.exp, expNeed(lv) * TEMPLE.expCap)) * expUp(lv) }; }
 
@@ -1375,7 +1377,7 @@ export const raidForm = (lv) => RAID_FORMS.findLast(F => lv >= F.at) || RAID_FOR
 // 세트 장비의 이름에 적는 세트: 그 장비 레벨의 조각과 같은 말이 앞에 붙는다(Lv.130부터 강화된, 240부터 타락한)
 export const setLabel = (id, lv) => `${raidForm(lv).pre} ${SETS[id].name}`.trim();
 export const formTiers = (F) => RAID.tiers.filter(t => raidForm(t) === F);
-const raidFloor = (g, stone, edge, sky) => ({ ...towerFloor(g, stone, edge, sky), name: '주간 레이드', disc: 10.5 });
+const raidFloor = (g, stone, edge, sky, mark, trim) => ({ ...towerFloor(g, stone, edge, sky, mark, trim), name: '주간 레이드', disc: 10.5 });
 //  more: 강화된 레이드는 첫째까지, 타락한 레이드는 둘째까지 더 쓰는 기술 / size: 지역 보스보다 큰 정도 / hp: (lv) 이 보스만의 체력 배율(없으면 1) / share: 한 명에게 떨어지는 큰 기술. 원 안의 사람 수만큼 피해를 나눈다 / spread: 모두의 발밑에 떨어진다
 //  grow: 보스 레벨이 RAID_GROW(80, 110)에 닿을 때마다 하나씩 더 쓰는 기술. 그 뒤로는 계속 쓰고, 보스마다 나오는 차례가 다르다. 두 가지 모두 레이드에만 있다
 //    ring: 보스 곁(hole 안)만 안전한 고리 / arms: 보스에게서 뻗는 n갈래(너비의 절반이 w). 한 번 터지면 사이로 돌아가 한 번 더 온다
@@ -1385,19 +1387,19 @@ const GROWN = (lv) => lv >= RAID_GROW[0] ? 1.07 : 1;   // 새 기술을 쓰는 �
 // 기술의 이름과 피하는 법. 레이드 창에 보인다
 const RAID_TIP = { ring: ['', '보스 곁으로 들어가기'], arms: ['', '갈래 사이로, 두 번'], slam: ['내려찍기', '보스에게서 떨어지기'], rain: ['쏟아지는 파편', '원 밖으로'], leap: ['도약', '떨어질 자리 비우기'], spread: ['흩뿌리기', '서로 흩어지기'], summon: ['부하 소환', '먼저 쓰러뜨리기'] };
 export const RAID_BOSSES = [
-  { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, hp: (lv) => 0.93 * GROWN(lv), cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14'), mons: ['iceslime', 'snowisp', 'icewolf'],
+  { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, hp: (lv) => 0.93 * GROWN(lv), cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14', 'snow', '#5a9ac0'), mons: ['iceslime', 'snowisp', 'icewolf'],
     skills: [{ t: 'slam', r: 3.4, wait: 1.4, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'summon', n: 2 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }],
     grow: [RING('눈보라 고리'), ARMS('얼음 갈래')],
     more: [{ t: 'rain', n: 8, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }] },
-  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: (lv) => 1.46 - (lv - 50) * 0.0014, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806'), mons: ['imp', 'lavascorp'],
+  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: (lv) => 1.46 - (lv - 50) * 0.0014, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806', 'flame', '#7a4a3c'), mons: ['imp', 'lavascorp'],
     skills: [{ t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }],
     grow: [ARMS('불타는 발톱'), RING('재의 폭풍')],
     more: [{ t: 'slam', r: 3.3, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }] },
-  { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, hp: (lv) => GROWN(lv), cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812'), mons: ['guard', 'wraith'],
+  { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, hp: (lv) => GROWN(lv), cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812', 'sword', '#6a5a9a'), mons: ['guard', 'wraith'],
     skills: [{ t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }],
     grow: [ARMS('십자 검격'), RING('맹세의 고리')],
     more: [{ t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }] },
-  { name: '별을 삼킨 고목', set: 'star', kind: 'treant', tint: '#5a7ad0', col: '#ffe08a', size: 1.15, hp: (lv) => GROWN(lv), cd: 4, floor: raidFloor('#2c3a34', '#8a9a72', '#1c2822', '#060c0a'), mons: ['moonwisp', 'moonwolf'],
+  { name: '별을 삼킨 고목', set: 'star', kind: 'treant', tint: '#5a7ad0', col: '#ffe08a', size: 1.15, hp: (lv) => GROWN(lv), cd: 4, floor: raidFloor('#2c3a34', '#8a9a72', '#1c2822', '#060c0a', 'tree', '#b09a50'), mons: ['moonwisp', 'moonwolf'],
     skills: [{ t: 'rain', n: 9, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'summon', n: 2 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }],
     grow: [RING('별무리 고리'), ARMS('별빛 뿌리')],
     more: [{ t: 'slam', r: 3.3, wait: 1.4, mul: 1.7 }, { t: 'leap', r: 2.1, wait: 1, mul: 1.8 }] },
@@ -1539,7 +1541,7 @@ export const deepPay = (lv, k) => ({ gold: Math.round(monStat(lv).gold * DEEP.go
 const PILLARS = [[2.7, 2.7], [-2.7, 2.7], [2.7, -2.7], [-2.7, -2.7]];
 export const DEEPS = [
   { id: 'well', name: '바닥 없는 우물', wing: 'night', need: 2, limit: 600, lives: 2, seed: 1101,
-    region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12'), name: '바닥 없는 우물', disc: 0, dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
+    region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12', 'wave', '#4a8a96'), name: '바닥 없는 우물', disc: 0, art: 'sunken', dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
       rooms: [{ id: 'start', x: 6, y: 46, r: 3.2 }, { id: 'gate', x: 16, y: 36, r: 5.8, rim: 1, posts: PILLARS }, { id: 'hub', x: 26, y: 26, r: 3.6 }, { id: 'nest', x: 13, y: 13, r: 5.8, rim: 1 }, { id: 'lamp', x: 39, y: 39, r: 5.8, rim: 1 }, { id: 'deep', x: 41, y: 11, r: 7.2, rim: 1 }],
       links: [['start', 'gate', 1.3, 'gate'], ['hub', 'gate', 1.3, 'out'], ['hub', 'nest', 1.2, 'nest'], ['hub', 'lamp', 1.2, 'lamp'], ['hub', 'deep', 1.6, 'deep']] } },
     mons: ['wChain', 'wMoth', 'wWisp'], packs: [[10.5, 41.5, 3, 'gate'], [21, 31, 3, 'hub'], [26, 26, 4, 'hub'], [19.5, 19.5, 3, 'nest'], [32.5, 32.5, 3, 'lamp'], [33, 19, 4, 'deep']],
@@ -1605,34 +1607,60 @@ export const DAILY = {
   all: { gold: 80, stone: 5 },   // 열린 임무를 모두 끝내면
 };
 // 업적: 모든 캐릭터가 함께 쌓고, 강화석과 골드는 받을 때 있는 캐릭터 모두에게 준다. at: 단계마다의 목표
-// 앞의 아홉과 pow는 가장 높은 기록, 나머지는 지금까지 센 수(js/feats.js). 단계 보상은 FEAT.stone이나 FEAT.gold의 같은 순서 값이고, frag가 있으면 레이드 조각을 더 준다
+// 가장 높은 기록은 js/quest.js의 look·check가 record로, 센 수는 tally가 적는다(js/feats.js). at은 뒤에만 더한다(앞의 값과 차례를 바꾸면 받은 단계와 칭호가 어긋난다). 단계 보상은 FEAT.stone이나 FEAT.gold의 같은 순서 값이고, frag가 있으면 레이드 조각을 더 준다
 // 새 종류의 보상(의상 등)은 featPrize에 값을 더하고, 주는 방법을 js/quest.js의 ONCE에, 적는 글을 js/questui.js의 prizeText에 더한다. 일일 임무의 r과 all에도 같은 종류를 쓸 수 있다
 export const FEAT = {
-  stone: [3, 5, 8, 12, 15], gold: [50, 100, 200, 300, 500],
-  every: 10, up: [['atk', 0.01], ['hp', 0.01]],   // 보상을 받은 단계가 every개 모일 때마다 모든 캐릭터가 영구히 받는 능력(비율)
+  stone: [3, 5, 8, 12, 15, 20, 25, 30], gold: [50, 100, 200, 300, 500, 700, 900, 1200],
+  every: 10, up: [['atk', 0.01], ['hp', 0.01]], full: 10, late: 0.5,   // 보상을 받은 단계가 every개 모일 때마다 모든 캐릭터가 영구히 받는 능력(비율). full번 받은 뒤로는 late배씩 오른다
+  tabs: { grow: '성장', fight: '사냥', trial: '도전', book: '수집' },   // 업적 창의 묶음(tab)
   list: [
-    { id: 'lv', name: '성장의 길', text: '레벨 # 달성', at: [20, 50, 80, 120, 150], r: 'stone' },
-    { id: 'stage', name: '개척자', text: '사냥터 #단계 돌파', at: [10, 40, 80, 120, 180], r: 'stone' },
-    { id: 'tier', name: '새로운 이름', text: '#차 전직', at: [1, 2, 3, 4], r: 'stone' },
-    { id: 'tower', name: '탑을 오르는 자', text: '무한의 탑 #층 돌파', at: [10, 20, 35, 50, 70], r: 'stone' },
-    { id: 'enh', name: '장인의 손길', text: '한 캐릭터의 장비 칸 강화 합계 +#', at: [10, 40, 90, 150, 220], r: 'gold' },
-    { id: 'lab', name: '학자의 등불', text: '길드 연구 합계 #단계', at: [5, 20, 50, 100, 180], r: 'gold' },
-    { id: 'fairy', name: '페어리의 벗', text: '# 페어리 키우기', at: [2, 3, 4, 5, 6], word: (n) => GRADES[n - 1].name, r: 'gold' },   // 등급 번호 + 1. 0은 아직 없음
-    { id: 'codex', name: '걸어 다니는 도감', text: '몬스터 도감 단계 합계 #', at: [20, 80, 180, 320, 500], r: 'gold' },
-    { id: 'crew', name: '네 개의 깃발', text: `레벨 ${RAID.lv} 이상 캐릭터 #명`, at: [1, 2, 3, 4], r: 'gold', frag: [0, 2, 3, 5] },
-    { id: 'kill', name: '사냥꾼', text: '몬스터 #마리 처치', at: [1000, 5000, 20000, 60000, 150000], r: 'stone' },
-    { id: 'boss', name: '우두머리 사냥꾼', text: '보스 #마리 처치', at: [20, 100, 300, 800, 2000], r: 'stone' },
-    { id: 'dungeon', name: '던전의 주인', text: '요일 던전 #번 완료', at: [5, 30, 100, 250, 500], r: 'stone' },
-    { id: 'rift', name: '틈을 닫는 자', text: '시공의 틈 #번 닫기', at: [3, 15, 50, 120, 250], r: 'stone' },
-    { id: 'raid', name: '함께 싸우는 자들', text: '주간 레이드 #번 승리', at: [1, 3, 8, 15, 30], r: 'gold', frag: [2, 3, 5, 5, 10] },
-    { id: 'temple', name: '봉인을 살피는 자', text: '봉인된 신전 #번 완료', at: [2, 15, 50, 120, 250], r: 'stone' },
-    { id: 'templeS', name: '흠 없는 해방', text: '봉인된 신전 S등급 #번', at: [1, 5, 15, 40, 80], r: 'gold' },
-    { id: 'pow', name: '권능을 쥔 손', text: '# 권능석 얻기', at: [2, 3, 4, 5, 6], word: (n) => GRADES[n - 1].name, r: 'stone' },   // 등급 번호 + 1
-    { id: 'legend', name: '전설 수집가', text: 'Legendary 이상 장비 #개 얻기', at: [1, 5, 20, 50, 120], r: 'gold' },
-    { id: 'daily', name: '성실한 모험가', text: '하루 임무를 모두 끝낸 날 #일', at: [1, 7, 30, 60, 100], r: 'stone' },
+    { id: 'lv', tab: 'grow', name: '성장의 길', text: '레벨 # 달성', at: [20, 50, 80, 120, 150, 200, 250, 300], r: 'stone' },
+    { id: 'tier', tab: 'grow', name: '새로운 이름', text: '#차 전직', at: [1, 2, 3, 4, 5, 6, 7], r: 'stone' },
+    { id: 'might', tab: 'grow', name: '힘의 증명', text: '전투력 # 달성', at: [1e4, 5e5, 5e6, 5e7, 2e8, 1e9, 4e9, 1e10], word: (n) => mightText(n), r: 'gold' },
+    { id: 'enh', tab: 'grow', name: '장인의 손길', text: '한 캐릭터의 장비 칸 강화 합계 +#', at: [10, 40, 90, 150, 220, 320, 430, 550], r: 'gold' },
+    { id: 'elem', tab: 'grow', name: '여섯 빛깔', text: '한 캐릭터의 속성 힘 합계 #단계', at: [5, 15, 30, 45, 60], r: 'stone' },
+    { id: 'infuse', tab: 'grow', name: '빛을 머금은 무기', text: '한 캐릭터의 무기 속성 합계 #단계', at: [5, 20, 45, 80, 120], r: 'stone' },
+    { id: 'fairy', tab: 'grow', name: '페어리의 벗', text: '# 페어리 키우기', at: [2, 3, 4, 5, 6], word: (n) => GRADES[n - 1].name, r: 'gold' },   // 등급 번호 + 1. 0은 아직 없음
+    { id: 'fairyLv', tab: 'grow', name: '함께 자란 날개', text: '페어리 레벨 # 달성', at: [20, 40, 60, 90, 120], r: 'gold' },
+    { id: 'rune', tab: 'grow', name: '새겨진 힘', text: '한 캐릭터의 각인석 레벨 합계 #', at: [5, 12, 20, 30, 40], r: 'stone' },
+    { id: 'wing', tab: 'grow', name: '하늘을 나는 법', text: '날개 #단계', at: [1, 2, 3, 4, 5], r: 'gold' },
+    { id: 'lab', tab: 'grow', name: '학자의 등불', text: '길드 연구 합계 #단계', at: [5, 20, 50, 100, 180], r: 'gold' },
+    { id: 'crew', tab: 'grow', name: '네 개의 깃발', text: `레벨 ${RAID.lv} 이상 캐릭터 #명`, at: [1, 2, 3, 4], r: 'gold', frag: [0, 2, 3, 5] },
+    { id: 'jobs', tab: 'grow', name: '일곱 갈래의 길', text: `레벨 ${RAID.lv} 이상인 직업 #가지`, at: [2, 3, 5, 7], r: 'gold' },
+    { id: 'kill', tab: 'fight', name: '사냥꾼', text: '몬스터 #마리 처치', at: [1000, 5000, 20000, 60000, 150000, 400000, 1000000, 2500000], r: 'stone' },
+    { id: 'boss', tab: 'fight', name: '우두머리 사냥꾼', text: '보스 #마리 처치', at: [20, 100, 300, 800, 2000, 5000, 12000, 30000], r: 'stone' },
+    { id: 'stage', tab: 'fight', name: '개척자', text: '사냥터 #단계 돌파', at: [10, 40, 80, 120, 180, 240, 300], r: 'stone' },
+    { id: 'skill', tab: 'fight', name: '끝없는 수련', text: '스킬 #번 사용', at: [1000, 10000, 50000, 200000, 1000000], r: 'gold' },
+    { id: 'scroll', tab: 'fight', name: '주문을 읊는 자', text: '주문서 #장 사용', at: [5, 30, 100, 300, 1000], r: 'gold' },
+    { id: 'fall', tab: 'fight', name: '오뚝이', text: '쓰러졌다가 #번 일어나기', at: [1, 10, 50, 150], r: 'gold' },
+    { id: 'daily', tab: 'fight', name: '성실한 모험가', text: '하루 임무를 모두 끝낸 날 #일', at: [1, 7, 30, 60, 100, 200, 365], r: 'stone' },
+    { id: 'dungeon', tab: 'trial', name: '던전의 주인', text: '요일 던전 #번 완료', at: [5, 30, 100, 250, 500, 1000, 2000], r: 'stone' },
+    { id: 'tower', tab: 'trial', name: '탑을 오르는 자', text: '무한의 탑 #층 돌파', at: [10, 20, 35, 50, 70, 100, 130, 160], r: 'stone' },
+    { id: 'rift', tab: 'trial', name: '틈을 닫는 자', text: '시공의 틈 #번 닫기', at: [3, 15, 50, 120, 250, 500, 1000], r: 'stone' },
+    { id: 'temple', tab: 'trial', name: '봉인을 살피는 자', text: '봉인된 신전 #번 완료', at: [2, 15, 50, 120, 250, 500], r: 'stone' },
+    { id: 'templeS', tab: 'trial', name: '흠 없는 해방', text: '봉인된 신전 S등급 #번', at: [1, 5, 15, 40, 80], r: 'gold' },
+    { id: 'rush', tab: 'trial', name: '쉬지 않는 칼', text: '보스 연속전 #명 처치', at: [5, 10, 15, 25, 40], r: 'gold' },
+    { id: 'deep', tab: 'trial', name: '깊은 곳을 걷는 자', text: '원정 던전 #번 정복', at: [1, 5, 20, 60, 150], r: 'gold' },
+    { id: 'deepAll', tab: 'trial', name: '남김없이', text: '원정 던전의 모든 보스를 잡고 #번 정복', at: [1, 5, 15, 40, 100], r: 'gold' },
+    { id: 'raid', tab: 'trial', name: '함께 싸우는 자들', text: '주간 레이드 #번 승리', at: [1, 3, 8, 15, 30, 60, 100], r: 'gold', frag: [2, 3, 5, 5, 10, 10, 15] },
+    { id: 'raid1', tab: 'trial', name: '더 단단한 벽', text: '강화된 레이드 #번 승리', at: [1, 5, 15, 30], r: 'gold' },
+    { id: 'raid2', tab: 'trial', name: '무너진 왕좌', text: '타락한 레이드 #번 승리', at: [1, 5, 15, 30], r: 'gold' },
+    { id: 'codex', tab: 'book', name: '걸어 다니는 도감', text: '몬스터 도감 단계 합계 #', at: [20, 80, 180, 320, 500, 620, 700], r: 'gold' },
+    { id: 'gearBook', tab: 'book', name: '무기고의 주인', text: '장비 도감에 #가지 등록', at: [20, 60, 120, 200, 280, 360], r: 'stone' },
+    { id: 'itemBook', tab: 'book', name: '진기한 것들', text: '수집 도감에 #가지 등록', at: [10, 30, 60, 90, 130], r: 'stone' },
+    { id: 'legend', tab: 'book', name: '전설 수집가', text: 'Legendary 이상 장비 #개 얻기', at: [1, 5, 20, 50, 120, 300, 700, 1500], r: 'gold' },
+    { id: 'mythic', tab: 'book', name: '신화를 두른 자', text: 'Mythic 이상 장비 #칸 착용', at: [1, 3, 6, 9, 11], r: 'gold' },
+    { id: 'divine', tab: 'book', name: '신에게 닿은 자', text: 'Divine 장비 #칸 착용', at: [1, 3, 6, 9, 11], r: 'gold' },
+    { id: 'set', tab: 'book', name: '하나로 이어진 것', text: '같은 세트 장비 #개 착용', at: [2, 4, 6, 8, 10], r: 'gold' },
+    { id: 'pow', tab: 'book', name: '권능을 쥔 손', text: '# 권능석 얻기', at: [2, 3, 4, 5, 6], word: (n) => GRADES[n - 1].name, r: 'stone' },   // 등급 번호 + 1
+    { id: 'fits', tab: 'book', name: '옷장의 주인', text: '의상 #가지 얻기', at: [1, 3, 5, 7, 9], r: 'gold' },
+    { id: 'fuse', tab: 'book', name: '대장간의 단골', text: '장비 #번 합성', at: [3, 20, 60, 150, 400], r: 'stone' },
+    { id: 'roll', tab: 'book', name: '운을 시험하는 자', text: '장비 옵션 #번 뽑기', at: [5, 30, 100, 300, 800], r: 'stone' },
+    { id: 'salvage', tab: 'book', name: '쇳가루 장수', text: '장비 #개 분해', at: [50, 500, 2000, 8000, 25000], r: 'gold' },
   ],
 };
-// 칭호: id, 업적의 id와 그 보상을 받는 단계, 이름, 등급(GRADES의 번호), 달면 오르는 능력. 얻은 칭호는 모든 캐릭터가 쓰고, 캐릭터마다 하나를 골라 머리 위에 단다(모양은 js/plate.js)
+// 칭호: id, 업적의 id와 그 보상을 받는 단계, 이름, 등급(GRADES의 번호), 얻으면 오르는 능력. 얻은 칭호의 능력은 달지 않아도 모두 더해져 모든 캐릭터가 받고(2027-01-02에 사용자가 정함), 머리 위에 다는 것은 캐릭터마다 하나를 골라 이름만 보인다(모양은 js/plate.js)
+// 모두 더해지니 새 칭호의 능력은 하나하나 작게 둔다. 모두 얻었을 때의 합은 tools/balance.mjs가 알려 준다
 // 얻었는지는 업적에서 받은 단계로 정해진다. 저장에는 id가 남으니 바꾸지 않는다
 export const TITLES = [
   { id: 'lv1', feat: 'lv', at: 1, name: '갓 길을 나선 자', g: 0, mods: [['atk', 'pct', 0.01]] },
@@ -1663,6 +1691,36 @@ export const TITLES = [
   { id: 'legend5', feat: 'legend', at: 5, name: '전설을 거느린 자', g: 4, mods: [['sdmg', 'flat', 0.06]] },
   { id: 'codex5', feat: 'codex', at: 5, name: '만물을 꿰뚫은 눈', g: 5, mods: [['crit', 'flat', 0.03], ['atk', 'pct', 0.03]] },
   { id: 'templeS5', feat: 'templeS', at: 5, name: '신화를 다시 쓴 자', g: 5, mods: [['sdmg', 'flat', 0.06], ['hp', 'pct', 0.05]] },
+  { id: 'fall1', feat: 'fall', at: 1, name: '흙먼지를 턴 자', g: 0, mods: [['hp', 'pct', 0.01]] },
+  { id: 'scroll1', feat: 'scroll', at: 1, name: '주문을 처음 읊은 자', g: 0, mods: [['mp', 'pct', 0.01]] },
+  { id: 'salvage1', feat: 'salvage', at: 1, name: '쇳가루 묻은 손', g: 0, mods: [['def', 'pct', 0.01]] },
+  { id: 'skill1', feat: 'skill', at: 2, name: '수련을 거듭한 자', g: 1, mods: [['mpr', 'flat', 0.03]] },
+  { id: 'fuse1', feat: 'fuse', at: 2, name: '대장간의 단골', g: 1, mods: [['def', 'pct', 0.01]] },
+  { id: 'gearBook1', feat: 'gearBook', at: 2, name: '무기고지기', g: 1, mods: [['atk', 'pct', 0.01]] },
+  { id: 'fall', feat: 'fall', at: 3, name: '쓰러지지 않는 오뚝이', g: 1, mods: [['regen', 'flat', 0.001]] },
+  { id: 'roll', feat: 'roll', at: 3, name: '운명의 주사위', g: 2, mods: [['gold', 'flat', 0.03]] },
+  { id: 'salvage', feat: 'salvage', at: 3, name: '쇳가루 장수', g: 2, mods: [['gold', 'flat', 0.03]] },
+  { id: 'elem', feat: 'elem', at: 3, name: '여섯 빛깔의 제자', g: 2, mods: [['sdmg', 'flat', 0.01]] },
+  { id: 'infuse', feat: 'infuse', at: 3, name: '빛을 벼린 자', g: 2, mods: [['atk', 'pct', 0.01]] },
+  { id: 'rune', feat: 'rune', at: 3, name: '돌에 새긴 이름', g: 2, mods: [['cdmg', 'flat', 0.02]] },
+  { id: 'itemBook', feat: 'itemBook', at: 3, name: '진기한 것의 주인', g: 2, mods: [['gold', 'flat', 0.04]] },
+  { id: 'jobs', feat: 'jobs', at: 3, name: '여러 길을 걷는 자', g: 2, mods: [['exp', 'flat', 0.03]] },
+  { id: 'rush', feat: 'rush', at: 3, name: '숨 돌리지 않는 칼', g: 3, mods: [['cdmg', 'flat', 0.03]] },
+  { id: 'wing', feat: 'wing', at: 3, name: '구름을 밟는 자', g: 3, mods: [['spd', 'pct', 0.02]] },
+  { id: 'deep', feat: 'deep', at: 3, name: '깊은 곳의 등불', g: 3, mods: [['hp', 'pct', 0.02]] },
+  { id: 'raid1', feat: 'raid1', at: 3, name: '강철 벽을 넘은 자', g: 3, mods: [['def', 'pct', 0.02]] },
+  { id: 'set', feat: 'set', at: 5, name: '하나로 이어진 자', g: 3, mods: [['hp', 'pct', 0.02]] },
+  { id: 'fits', feat: 'fits', at: 4, name: '천의 얼굴', g: 3, mods: [['exp', 'flat', 0.03]] },
+  { id: 'fairyLv', feat: 'fairyLv', at: 4, name: '페어리가 따르는 이', g: 3, mods: [['mpr', 'flat', 0.05]] },
+  { id: 'gearBook', feat: 'gearBook', at: 5, name: '만병의 주인', g: 4, mods: [['atk', 'pct', 0.02]] },
+  { id: 'deepAll', feat: 'deepAll', at: 4, name: '우물 밑을 비운 자', g: 4, mods: [['cdmg', 'flat', 0.03]] },
+  { id: 'tier7', feat: 'tier', at: 7, name: '진실된 이름', g: 4, mods: [['sdmg', 'flat', 0.02]] },
+  { id: 'tower8', feat: 'tower', at: 8, name: '하늘에 닿은 자', g: 4, mods: [['crit', 'flat', 0.01]] },
+  { id: 'raid2', feat: 'raid2', at: 3, name: '타락을 거둔 자', g: 4, mods: [['atk', 'pct', 0.02]] },
+  { id: 'mythic', feat: 'mythic', at: 5, name: '신화를 두른 자', g: 4, mods: [['hp', 'pct', 0.02]] },
+  { id: 'kill8', feat: 'kill', at: 8, name: '백만의 그림자', g: 5, mods: [['atk', 'pct', 0.02], ['cdmg', 'flat', 0.02]] },
+  { id: 'lv8', feat: 'lv', at: 8, name: '별이 된 이름', g: 5, mods: [['atk', 'pct', 0.02], ['hp', 'pct', 0.02]] },
+  { id: 'divine', feat: 'divine', at: 5, name: '신에게 닿은 자', g: 5, mods: [['sdmg', 'flat', 0.02], ['def', 'pct', 0.02]] },
 ];
 export const questText = (Q, n) => Q.text.replace('#', Q.word ? Q.word(n) : n.toLocaleString());
 const titleAt = (id, n) => { const t = TITLES.find(t => t.feat === id && t.at === n); return t ? { title: t.name } : {}; };
@@ -1715,3 +1773,22 @@ export const runeKey = (id) => 'x:' + id;   // 각인 스킬의 스킬 id
 export const runeSkill = (id, job, lv = 1) => runeOf(id, job).skill && { ...runeOf(id, job).skill, name: runeOf(id, job).name, id: runeKey(id), kind: 'a', rune: id, rank: lv, prev: null };
 export const runeMods = (id, job, lv) => (runeOf(id, job).mods || []).map(([stat, kind, v, up]) => ({ stat, kind, value: Math.round((v + up * (lv - 1)) * 1000) / 1000 }));
 export const runeText = (id, job, lv) => { const s = runeSkill(id, job, lv), m = runeMods(id, job, lv); return s ? describe(s, lv) : runeOf(id, job).text.replace(/\{(\d)\}/g, (_, i) => Math.abs(Math.round(m[i].value * 1000) / 10)); };
+
+/* ===== 장비 도감과 수집 도감 ===== */
+// 한 번이라도 얻은 것이 등록된다. 쪽마다 절반을 모으면 효과의 절반, 모두 모으면 전부를 모든 캐릭터가 영구히 받는다. 저장과 규칙은 js/book.js, 화면은 js/bookui.js
+// 장비는 등급마다 생김새가 다르니 직업, 부위, 등급으로 한 가지를 센다(레벨과 갈래는 가리지 않는다). 세트 장비는 그 직업의 장비로도, 세트의 것으로도 등록된다
+// gear: 등급마다의 효과. 직업과 등급에 따라 공격력, 체력, 방어력이 돌아간다. 모두 채우면 tools/balance.mjs가 적는 만큼 오른다
+// 등록되는 이름(id)은 저장에 남으니 바꾸지 않는다
+export const BOOK = { gear: [0.002, 0.002, 0.003, 0.004, 0.005, 0.006, 0.008] };
+const BODY = ['weapon', 'off', 'helm', 'armor', 'glove', 'legs', 'boots'], ACCS = ['ring', 'ear'], TRIO = [['atk', 'pct'], ['hp', 'pct'], ['def', 'pct']];
+export const gearBookId = (cls, it) => ACCS.includes(it.slot) ? `g:${it.slot}:${it.g}` : `g:${cls}:${it.slot}:${it.g}`;   // 반지와 귀걸이는 모든 직업이 함께 쓴다
+export const BOOK_PAGES = [
+  ...CLASS_IDS.flatMap((c, ci) => GRADES.map((Gr, g) => ({ id: `gear-${c}-${g}`, tab: 'gear', part: c, name: Gr.name, col: Gr.col, gain: [...TRIO[(ci + g) % 3], BOOK.gear[g]], list: BODY.map(slot => ({ id: gearBookId(c, { slot, g }), name: SLOT_NAME[slot], slot, g, cls: c })) }))),
+  ...ACCS.map((slot, i) => ({ id: 'gear-' + slot, tab: 'gear', part: 'acc', name: SLOT_NAME[slot], gain: [...TRIO[i], 0.01], list: GRADES.map((Gr, g) => ({ id: gearBookId('', { slot, g }), name: Gr.name, slot, g })) })),
+  ...Object.keys(SETS).map((id) => ({ id: 'set-' + id, tab: 'gear', part: 'set', name: `${SETS[id].name} 세트`, col: SETS[id].col, gain: { glacier: ['def', 'pct', 0.02], ember: ['hp', 'pct', 0.02], oath: ['cdmg', 'flat', 0.02], star: ['sdmg', 'flat', 0.01] }[id], list: [...BODY, ...ACCS].map(slot => ({ id: `s:${id}:${slot}`, name: SLOT_NAME[slot], slot, g: SET_GRADE })) })),
+  ...Object.keys(ELEMENTS).map((el, i) => ({ id: 'fairy-' + el, tab: 'item', part: 'fairy', name: `${ELEMENTS[el].name} 페어리`, col: ELEMENTS[el].col, gain: [...TRIO[i % 2], 0.01], list: STONES.map((Gr, g) => ({ id: `f:${el}:${g}`, name: Gr.name, art: `fairy:${el}:${g}` })) })),
+  ...CLASS_IDS.map(c => ({ id: 'rune-' + c, tab: 'item', part: 'rune', name: `${CLASSES[c].name} 각인석`, gain: ['cdmg', 'flat', 0.01], list: runesOf(c).map(id => ({ id: 'r:' + id, name: '', rune: id })) })),
+  ...Object.keys(POWERS).map(id => ({ id: 'pow-' + id, tab: 'item', part: 'pow', name: powName(id), col: POWERS[id].col, gain: ['def', 'pct', 0.01], list: STONES.map((Gr, g) => ({ id: `p:${id}:${g}`, name: Gr.name, pow: id, g })) })),
+  { id: 'fits', tab: 'item', part: 'look', name: '의상', gain: ['gold', 'flat', 0.05], list: Object.keys(FITS).map(id => ({ id: 'c:' + id, name: FITS[id].name, fit: id })) },
+  { id: 'wings', tab: 'item', part: 'look', name: '날개', gain: ['exp', 'flat', 0.03], list: Object.keys(WINGS).map(id => ({ id: 'w:' + id, name: WINGS[id].name.replace(' 날개', ''), art: `wing:${id}:0` })) },
+];

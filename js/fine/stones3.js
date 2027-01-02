@@ -1,9 +1,10 @@
 // 격투가, 화공, 음유시인의 각인석 공격 스킬의 입체 그림(js/runes.js의 이름). 재료와 꾸밈은 stonekit.js
 import stonekit from './stonekit.js';
 import beast from './dragon.js';
-export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent, splash, note: note1, gloss }) => {
+export default (B, K, P) => {
+  const { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent, splash, note: note1, gloss } = P;
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, seg, nz, dive } = K, PI = Math.PI;
-  const { C, ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, scene, spot, eat, rain, rite, slabs, boom, hoop, shock, flames, one, many, at3, bloom, palmdown, jab, crane } = stonekit(B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent });
+  const { C, ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, scene, spot, eat, rain, rite, slabs, boom, hoop, shock, flames, one, many, at3, bloom, palmdown, jab, crane } = stonekit(B, K, P);
   const GAP = 0.3, HUES = [BLOOD, GOLD, LEAF, NIGHT, VIO];   // 여러 번 맞는 간격(js/runes.js의 gap)과 채색의 다섯 색
   const note = (S, x, y, z, s, kind, c, a) => { if (s > 0.8) note1(S, x, y, z, s / 14, kind, c, a); };   // s: 음표의 키에 가까운 값
   const low = (S, Z = 0, o = 0) => ({ tri: (a, b, c, f) => { const q = (p) => [p[0], p[1] + o, max(0, p[2] + Z), p[3], p[4]]; if (max(a[2], b[2], c[2]) + Z > 0) S.tri(q(a), q(b), q(c), f); }, ball: (x, y, z, ...r) => { if (z + Z > 0) S.ball(x, y + o, z + Z, ...r); } });

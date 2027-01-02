@@ -27,13 +27,14 @@ function wornUp(d) {
   if (performance.now() - toldAt > 300) told = 0; told += d; toldAt = performance.now();
   const c = $('cp'); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); c.onanimationend = () => c.classList.remove('hit');
 }
-export function gainItem(it, note, worn, dust) {
+export function gainItem(it, note, worn, dust, fresh) {
+  if (fresh) note = `도감에 새로 등록${dust ? ' · 자동 분해' : ''}`;
   const G0 = GRADES[it.g], my = it.g >= MYTHIC, top = it.g >= DIVINE;
-  if (dust && it.g < BIG) {   // 자동 분해한 것은 한 줄에 합친다
+  if (dust && it.g < BIG && !fresh) {   // 자동 분해한 것은 한 줄에 합친다
     let r = rows.find(x => x.kind === 'dust'); const n = (r?.n || 0) + 1, sum = (r?.sum || 0) + dust, html = `${pic(it)}<p><b>자동 분해 ${n}개</b><small>강화석 가루 ${sum}개</small></p>`;
     if (r) { r.el.style.setProperty('--g', G0.col); r.el.innerHTML = html; keep(r, 3.5); } else r = add(html, 3.5, { kind: 'dust', col: G0.col }); r.n = n; r.sum = sum; return;
   }
-  if (it.g <= LOW && !worn) {   // 낮은 등급은 한 줄로
+  if (it.g <= LOW && !worn && !fresh) {   // 낮은 등급은 한 줄로
     const r = rows.find(x => x.kind === 'low');
     if (r) { r.n++; r.g = Math.max(r.g, it.g); r.el.style.setProperty('--g', GRADES[r.g].col); r.el.innerHTML = `${pic(it)}<p><b>장비 ${r.n}개</b><small>${r.g ? `${GRADES[r.g].name}까지` : GRADES[0].name}</small></p>`; return keep(r, 3.5); }
   }

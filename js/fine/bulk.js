@@ -1,6 +1,10 @@
 // 덩어리가 큰 효과의 부품: 굽은 면을 입체로 세워 굵은 색면으로 칠한다(파도). (붓, kit.js의 부품) => 부품 모음. 여기 것은 한 장에 몇 ms씩 걸리니 매번 그리지 말고 js/fine/reel.js로 미리 그려 둔다
 // 바닥 좌표 (gx, gy)와 높이 z를 화면에 (gx, gy / 2 - z)로 옮긴다. gy가 클수록 앞이다. 색은 점을 섞지 않고 끊어 칠해 만화처럼 또렷하게 둔다
 import forms from './forms.js';
+import beasts from './beasts.js';
+import birds from './birds.js';
+import flesh from './flesh.js';
+import arms from './arms.js';
 import { DIVE } from './kit.js';
 export default (B, K) => {
   const { H, disc, dot, al } = B, { nz, rnd, seg, cl, field, TAU } = K, { sin, cos, abs, sqrt, hypot, round, floor, min, max } = Math;
@@ -95,5 +99,6 @@ export default (B, K) => {
   // 위에서 떨어지는 장면을 느리게 나타났다가 빨라지게 바꾼다. 장면의 음수 시각을 DIVE초로 늘려 처음은 느린 그림처럼, 끝은 빠르게 흘린다. 멀리 있을 때는 작고(far배) 다가올수록 커진다. cz는 그때의 가운데 높이(0이면 크기를 바꾸지 않는다): 화면은 캐릭터 위로 100쯤까지만 보이니 머뭇거리는 동안 그 안에 있게 낮게 둔다
   // 장면이 스스로 K.dive로 떨어지면 own을 1로 둔다. 이 부품이 있는 스킬은 js/game.js가 DIVE초 뒤에 피해를 준다
   const plunge = ({ parts }, cz = 45, own = 0, far = 0.42) => { const P = parts.a, d0 = -P.from({ of: 1 }); return { parts: { a: { ...P, dive: DIVE, from: () => -DIVE, draw: (e, t) => { if (t >= 0) { e.zoom = null; return P.draw(e, t); } const k = cl(1 + t / DIVE); e.zoom = cz ? [(far + (1 - far) * k ** 3) * (0.2 + 0.8 * (1 - (1 - min(1, k / 0.35)) ** 3)), cz] : null; P.draw(e, own ? t : -d0 * (1 - k ** 3)); e.zoom = null; } } } }; };
-  return { plunge, solid, billow, geyser, net, fluke, mound, limb, block, ...forms(K, { limb }) };
+  const F = forms(K, { limb }), M = flesh(K, { limb, ...F });
+  return { plunge, solid, billow, geyser, net, fluke, mound, limb, block, ...F, ...beasts(K, { limb, ...F }), ...birds(K, { limb, ...F }), ...M, ...arms(K, { limb, ...F, ...M }) };
 };
