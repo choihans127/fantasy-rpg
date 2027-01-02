@@ -163,7 +163,7 @@ export const tiers = {
     { name: '각성 마에스트로', role: '연주 · 신화', desc: '지휘봉이 오르면 하늘과 땅이 악기가 되어 답한다.', fx: '#ffd06a',
       bonus: [['atk', 'pct', 0.03], ['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
       skills: [
-        { name: '승전가', lv: 160, cd: 13, mp: 50, desc: '승리의 나팔이 울려 범위에 {mul}% 피해. 이어서 {songT}초 동안 연주: 준 피해의 {ls}%만큼 체력 회복, 초당 체력 {regen}% 회복', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.6, song: 1, songT: 18, ls: 0.02, regen: 0.006 }, up: [{ r: 0.3 }, { ls: 0.01 }] },
+        { name: '승전가', lv: 160, cd: 13, mp: 50, desc: '월계관 아래 두 나팔이 울려 범위에 {mul}% 피해. 이어서 {songT}초 동안 연주: 준 피해의 {ls}%만큼 체력 회복, 초당 체력 {regen}% 회복', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.6, song: 1, songT: 18, ls: 0.02, regen: 0.006 }, up: [{ r: 0.3 }, { ls: 0.01 }] },
         { name: '거인의 북', lv: 168, cd: 12, mp: 58, desc: '커다란 북을 두드려 범위에 {mul}% 피해를 {n}번 준다', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 1.1, n: 6, gap: 0.28 }, up: [{ n: 1 }, { stun: 0.5 }], link: [{ mul: 0.4 }, { slow: 2 }] },
         { name: '마지막 악장', lv: 180, cd: 14, mp: 70, desc: '커다란 오르간이 울려 넓은 범위에 {mul}% 피해', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 3.1, mul: 7 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4, ail: 'echo' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
       ],

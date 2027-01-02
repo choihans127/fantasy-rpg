@@ -10,7 +10,7 @@ export default {
     attr: { str: 2, con: 5, dex: 8, int: 9, wis: 5 }, atkBy: { int: 0.64, dex: 0.24 }, rec: { int: 3, dex: 1, con: 1 }, grow: { hp: 0.86, mp: 1.55, cost: 0.055 },
     skills: [
       { name: '튕긴 음표', lv: 1, cd: 3, mp: 8, desc: '줄을 튕겨 음표를 날려 {mul}% 피해', pose: 'point', fx: { type: 'proj', mul: 2.4 }, up: [{ crit: 0.15 }, { dot: 0.25, dotT: 3, ail: 'echo' }] },
-      { name: '용기의 노래', lv: 3, cd: 18, mp: 16, desc: '연주: {dur}초 동안 공격력 {atk}% 상승', fx: { type: 'buff', song: 1, dur: 20, atk: 0.12 }, up: [{ crit: 0.03 }, { atk: 0.02 }] },
+      { name: '용기의 노래', lv: 3, cd: 18, mp: 16, desc: '사자 머리 하프를 켠다. 연주: {dur}초 동안 공격력 {atk}% 상승', fx: { type: 'buff', song: 1, dur: 20, atk: 0.12 }, up: [{ crit: 0.03 }, { atk: 0.02 }] },
       { name: '되울림', lv: 6, cd: 7, mp: 14, desc: '되울리는 소리가 최대 {n}명에게 번져 {mul}% 피해', pose: 'point', fx: { type: 'chain', n: 4, mul: 1.8 }, up: [{ n: 1 }, { dot: 0.25, dotT: 3, ail: 'echo' }] },
       { name: '큰 울림', lv: 10, cd: 12, mp: 24, desc: '줄을 크게 울려 대상 주변에 소리를 터뜨려 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 3.0 }, up: [{ r: 0.3 }, { stun: 0.7 }] },
     ],
@@ -25,7 +25,7 @@ export default {
       skills: [
         { name: '불협화음', lv: 20, cd: 8, mp: 20, desc: '어긋난 소리가 귀를 찢어 범위 {mul}% 피해, {vulnT}초 동안 받는 피해 {vuln}% 증가', pose: 'point', fx: { type: 'aoe', at: 'target', r: 1.9, mul: 1.8, vuln: 0.08, vulnT: 6, col: '#c08aff' }, up: [{ r: 0.3 }, { weak: 0.05, weakT: 5, ail: 'deaf' }] },
         { name: '소나기 선율', lv: 26, cd: 11, mp: 26, desc: '음표가 소나기처럼 범위에 {n}번 쏟아져 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2, mul: 0.8, n: 4, gap: 0.3 }, up: [{ n: 1 }, { dot: 0.25, dotT: 3, ail: 'echo' }] },
-        { name: '쉼표의 위로', lv: 34, cd: 14, mp: 24, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.2 }, up: [{ guard: 0.15, guardT: 6 }, { pct: 0.06 }] },
+        { name: '쉼표의 위로', lv: 34, cd: 14, mp: 24, desc: '커다란 쉼표 아래 새싹이 돋아 최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.2 }, up: [{ guard: 0.15, guardT: 6 }, { pct: 0.06 }] },
       ],
       passives: [
         { name: '떠돌이의 다리', lv: 20, mods: [['dodge', 'flat', 0.01], ['hp', 'pct', 0.02]] },
@@ -37,9 +37,9 @@ export default {
         rec: { int: 2, dex: 1, con: 1, wis: 1 }, grow: { hp: 0.86, mp: 1.45, cost: 0.05 },
         bonus: [['crit', 'flat', 0.03], ['hp', 'pct', 0.06]],
         skills: [
-          { name: '전장의 북소리', lv: 50, cd: 7, mp: 24, desc: '커다란 북을 울려 대상 주변에 {mul}% 피해, {stun}초 기절', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.5, stun: 0.7 }, up: [{ r: 0.3 }, { stun: 0.5 }] },
-          { name: '질주의 행진곡', lv: 56, cd: 18, mp: 26, desc: '연주: {dur}초 동안 공격 속도 {aspd}%, 치명타 확률 {crit}% 상승', fx: { type: 'buff', song: 1, dur: 20, aspd: 0.1, crit: 0.04 }, up: [{ aspd: 0.03 }, { crit: 0.02 }] },
-          { name: '위압의 선율', lv: 64, cd: 12, mp: 36, desc: '무서운 그림자들이 노래에 깨어나 넓은 범위에 {mul}% 피해, {weakT}초 동안 적의 공격력 {weak}% 감소', pose: 'shout', fx: { ail: 'fear', type: 'aoe', at: 'target', r: 2.4, mul: 3.2, weak: 0.07, weakT: 10 }, up: [{ r: 0.3 }, { weak: 0.02, ail: 'fear' }] },
+          { name: '전장의 북소리', lv: 50, cd: 7, mp: 24, desc: '전쟁 북 셋을 함께 울려 대상 주변에 {mul}% 피해, {stun}초 기절', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.5, stun: 0.7 }, up: [{ r: 0.3 }, { stun: 0.5 }] },
+          { name: '질주의 행진곡', lv: 56, cd: 18, mp: 26, desc: '깃털 실은 바람이 몸을 감싼다. 연주: {dur}초 동안 공격 속도 {aspd}%, 치명타 확률 {crit}% 상승', fx: { type: 'buff', song: 1, dur: 20, aspd: 0.1, crit: 0.04 }, up: [{ aspd: 0.03 }, { crit: 0.02 }] },
+          { name: '위압의 선율', lv: 64, cd: 12, mp: 36, desc: '늑대, 사슴, 올빼미의 그림자가 노래에 깨어나 넓은 범위에 {mul}% 피해, {weakT}초 동안 적의 공격력 {weak}% 감소', pose: 'shout', fx: { ail: 'fear', type: 'aoe', at: 'target', r: 2.4, mul: 3.2, weak: 0.07, weakT: 10 }, up: [{ r: 0.3 }, { weak: 0.02, ail: 'fear' }] },
         ],
         passives: [
           { name: '날 선 가락', lv: 50, mods: [['sdmg', 'flat', 0.04]] },
@@ -49,7 +49,7 @@ export default {
         next: [{ name: '지휘자', role: '연주 · 지휘', desc: '지휘봉을 들어 동료의 기세를 모으고, 북과 나팔로 적진을 울린다.', fx: '#ffa04a',
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '돌격 신호', lv: 80, cd: 18, mp: 32, desc: '연주: {dur}초 동안 스킬 피해 {sdmg}%, 치명타 피해 {cdmg}% 상승', fx: { type: 'buff', song: 1, dur: 20, sdmg: 0.05, cdmg: 0.08 }, up: [{ cdmg: 0.05 }, { sdmg: 0.02 }] },
+            { name: '돌격 신호', lv: 80, cd: 18, mp: 32, desc: '돌격 깃발을 세운다. 연주: {dur}초 동안 스킬 피해 {sdmg}%, 치명타 피해 {cdmg}% 상승', fx: { type: 'buff', song: 1, dur: 20, sdmg: 0.05, cdmg: 0.08 }, up: [{ cdmg: 0.05 }, { sdmg: 0.02 }] },
             { name: '천둥 합주', lv: 88, cd: 11, mp: 34, desc: '번개가 실린 음표가 범위에 {n}번 울려 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 0.9, n: 5, gap: 0.3 }, up: [{ n: 1 }, { stun: 0.5, ail: 'shock' }] },
             { name: '승리의 총주', lv: 98, cd: 14, mp: 42, desc: '수많은 나팔이 한꺼번에 울려 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 2.7, mul: 4.8 }, up: [{ crit: 0.15 }, { weak: 0.06, weakT: 5, ail: 'deaf' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
@@ -61,7 +61,7 @@ export default {
         { name: '마에스트로', role: '연주 · 전설', desc: '노래한 싸움이 전설이 되고, 전설이 다시 싸움을 이끈다.', fx: '#ff8a3a',
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
-            { name: '선봉의 나팔', lv: 120, cd: 18, mp: 42, desc: '연주: {dur}초 동안 방어력 {def}% 상승, 스킬 재사용 시간 {cdr}% 감소', fx: { type: 'buff', song: 1, dur: 20, def: 0.12, cdr: 0.03 }, up: [{ def: 0.05 }, { cdr: 0.015 }] },
+            { name: '선봉의 나팔', lv: 120, cd: 18, mp: 42, desc: '나팔 소리에 빛의 방패가 둘러선다. 연주: {dur}초 동안 방어력 {def}% 상승, 스킬 재사용 시간 {cdr}% 감소', fx: { type: 'buff', song: 1, dur: 20, def: 0.12, cdr: 0.03 }, up: [{ def: 0.05 }, { cdr: 0.015 }] },
             { name: '만군의 행군', lv: 128, cd: 11, mp: 46, desc: '군악대 병정들이 발맞춰 행진하며 범위를 {n}번 짓밟아 {mul}% 피해', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.82, n: 6, gap: 0.27 }, up: [{ n: 1 }, { vuln: 0.12, vulnT: 5, ail: 'break' }] },
             { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '커다란 음표들이 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.2 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4, ail: 'echo' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
@@ -126,7 +126,7 @@ export default {
   buffs: { '용기의 노래': '용기', '쉼표의 위로': '쉼표', '질주의 행진곡': '질주', '돌격 신호': '돌격', '선봉의 나팔': '선봉', '생명의 노래': '활력' },
   // 악보, 악기 조각은 아래 glyphs에 있다
   icons: {
-    '튕긴 음표': ['#1e4a4a', ['speed', TEAL], ['note', MINT, '#ffffff']], '용기의 노래': ['#5a3a14', ['rays', CREAM], ['lute']], 되울림: ['#1e4452', ['waves', TEAL], ['note', FOAM]], '큰 울림': ['#1a4a48', ['dome', TEAL], ['notes', MINT]],
+    '튕긴 음표': ['#1e4a4a', ['speed', TEAL], ['note', MINT, '#ffffff']], '용기의 노래': ['#5a3a14', ['rays', CREAM], ['harp']], 되울림: ['#1e4452', ['waves', TEAL], ['note', FOAM]], '큰 울림': ['#1a4a48', ['dome', TEAL], ['notes', MINT]],
     '맑은 음감': ['#24504e', ['eye', TEAL]], '현 고르기': ['#4a3420', ['lute'], ['up', CREAM]], '긴 호흡': ['#1e4452', ['swirl', '#8ad8d0'], ['drop', '#4aa0f0', '#c8e8ff']], 발장단: ['#4a3a20', ['speed', CREAM], ['boot']],
     불협화음: ['#3a1e52', ['bolt', '#c08aff'], ['note', '#e8c8ff']], '소나기 선율': ['#2a2a5a', ['noteRain', STAR, PALE]], '쉼표의 위로': ['#1e4a3a', ['heart', '#5ad08a', '#d0ffd8'], ['note', '#ffffff']],
     '떠돌이의 다리': ['#3a3420', ['boot'], ['up', MINT]], '손끝의 굳은살': ['#4a2c20', ['fist'], ['up', CREAM]], '넓은 음역': ['#2c2a52', ['staff5', STAR], ['notes', CREAM]],
