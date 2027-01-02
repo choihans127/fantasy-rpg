@@ -5,7 +5,7 @@ export default (B, K, P) => {
   const { ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, scene, hoop, one, shield, jab, ringat, spray, bloom } = smallkit(B, K, P);
   const END = 0.8, up0 = (z) => max(0, z), made = {};
   // o 남은 정도, g 모여든 정도(0에서 1)
-  const add = (id, draw) => { const k = 0.62; made[id] = one(scene('a', (S0, e, t) => { const S = { tri: (a, b, c, f) => S0.tri(...[a, b, c].map(p => [p[0] * k, p[1] * k, p[2] * k, p[3], p[4]]), f), ball: (x, y, z, r, ...c) => S0.ball(x * k, y * k, z * k, r * k, ...c) }; draw(S, t, ease(seg(t, 0, 0.1)) * (1 - seg(t, END - 0.22, END)), ease(seg(t, 0.22, 0.56))); }), 0, END); };
+  const add = (id, draw) => { const k = 0.62; made[id] = one(scene('a', (S0, e, t) => { const S = { ...S0, tri: (a, b, c, f) => S0.tri(...[a, b, c].map(p => [p[0] * k, p[1] * k, p[2] * k, p[3], p[4]]), f), ball: (x, y, z, r, ...c) => S0.ball(x * k, y * k, z * k, r * k, ...c) }; draw(S, t, ease(seg(t, 0, 0.1)) * (1 - seg(t, END - 0.22, END)), ease(seg(t, 0.22, 0.56))); }), 0, END); };
   const wheel = (n, t, spin, f) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + t * spin; f(a, i); } };
   const tail = (S, a, r, z, w, c, dir = 1, len = 0.9) => limb(S, 12, v => [cos(a - dir * v * len) * r, sin(a - dir * v * len) * r, up0(z - v * 7)], v => w * (1 - v), (u, v) => v < 0.2 ? c[5] : pick(c, 0.9 - v * 0.7 - abs(u) * 0.2));
 
