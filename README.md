@@ -112,7 +112,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/clock.js` | 화면을 그리는 박자. 안드로이드 크롬이 60으로 묶는 것을 피해 주사율만큼 그린다 |
 | `js/high/` | 5차부터의 전직 자료와 아이콘. 차수마다 한 파일(`t5.js`, `t6.js`, `t7.js`) |
 | `js/jobs/` | 나중에 더한 직업. 직업마다 자료와 아이콘을 `이름.js` 한곳에 적는다(스킬 효과는 `js/fine/`). 그림 모형은 `tools/sprites/jobs/` |
-| `js/ground.js`, `js/ramp.js` | 지역별 바닥 칠하기, 색 단계 만들기 |
+| `js/ground.js`, `js/floors.js`, `js/ramp.js` | 지역별 바닥 칠하기, 지역마다의 재료와 무늬, 색 단계 만들기 |
 | `img/` | 캐릭터, 몬스터, 나무·바위 도트 그림. `img/w/`는 직업 모습에 겹쳐 그리는 무기 그림(디자인 8가지) |
 | `tools/sprites/beasts.mjs`, `beasts2.mjs` | 몬스터 모형(1~60레벨: 버섯, 늑대, 골렘, 용 / 61레벨부터: 게, 뱀, 식충꽃, 미노타우로스, 태엽 병정) |
 | `tools/pace.cjs` | 자동 사냥으로 레벨마다 걸리는 시간 재기(Playwright 필요) |
