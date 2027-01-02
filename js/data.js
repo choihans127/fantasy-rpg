@@ -1119,7 +1119,7 @@ export const TOWER = {
   gear: { mini: [0, 70, 24, 5, 0.9, 0.1], big: [0, 0, 70, 23, 6, 1] },   // 보스 층과 지역 보스 층의 장비 등급 비율(Normal → Mythic). 반드시 하나 나온다
 };
 // 탑의 바닥: 허공에 뜬 둥근 돌바닥. 10층마다 색이 바뀐다. art: 바위 그림을 빌려 올 지역 번호
-const towerFloor = (g, stone, edge, sky, mark = 'star', trim = '') => ({ name: '무한의 탑', floor: 'arena', mark, trim, disc: 9.5, art: 9, g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
+const towerFloor = (g, stone, edge, sky, mark = 'star', trim = '') => ({ name: '무한의 탑', floor: 'arena', mark, trim, disc: 9.5, art: 'arena', g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
 const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14', 'star', '#a08a5a'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14', 'wave', '#4a8a9a'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808', 'flame', '#74524a'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06', 'eye', '#a87e3a')];
 export const towerLv = (f) => TOWER.lv + f - 1;
 export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 보스, 2 지역 보스
@@ -1205,13 +1205,13 @@ export const DUNGEONS = [
     boss: { name: '그믐의 묘왕', tag: '묘왕의', kind: 'dDark1', tint: '#8a5ad0', hue: 'hue-rotate(235deg) saturate(1.7)', col: '#c08aff', cd: 4, skills: [{ t: 'slam', r: 2.6, wait: 1.1, mul: 1.6 }, { t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'summon', n: 2 }] } },
   { id: 'fire', day: 2, name: '타오르는 제단', base: 7, look: {}, mons: ['dFire1', 'dFire2'],
     boss: { name: '제단의 불지기', tag: '불지기의', kind: 'dFire2', fire: true, tint: '#ff5a2a', hue: '', col: '#ff8a3a', cd: 4, skills: [{ t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'leap', r: 1.8, wait: 1, mul: 1.6 }] } },
-  { id: 'water', day: 3, name: '가라앉은 신전', base: 10, look: { floor: 'sunken', g1: '#5a9ab8', g2: '#64a4c0', sp: '#4684a4', dirt: '#b8a880', stone: '#a8b4c0', water: '#2a6ac0', sky: '#081a2c', water_: 0.3 }, mons: ['dWater1', 'dWater2'],
+  { id: 'water', day: 3, name: '가라앉은 신전', base: 10, look: { floor: 'sunken', art: 'sunken', g1: '#5a9ab8', g2: '#64a4c0', sp: '#4684a4', dirt: '#b8a880', stone: '#a8b4c0', water: '#2a6ac0', sky: '#081a2c', water_: 0.3 }, mons: ['dWater1', 'dWater2'],
     boss: { name: '신전을 채운 물살', tag: '물살의', kind: 'dWater1', tint: '#3a8af0', hue: 'hue-rotate(50deg)', col: '#6ab4ff', cd: 4.5, skills: [{ t: 'slam', r: 2.8, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] } },
   { id: 'wind', day: 4, name: '하늘마루 벼랑', base: 0, look: { g1: '#7ab88a', g2: '#84c294', sp: '#649f78', sky: '#7ab0d8', edge: '#6a6a78' }, mons: ['dWind1', 'dWind2'],
     boss: { name: '폭풍을 탄 갈기', tag: '폭풍의', kind: 'dWind2', tint: '#4ad08a', hue: 'hue-rotate(-70deg)', col: '#8af0b0', cd: 3.8, skills: [{ t: 'leap', r: 1.8, wait: 0.9, mul: 1.6 }, { t: 'rain', n: 4, r: 1.3, wait: 1.1, mul: 1.5 }] } },
-  { id: 'light', day: 5, name: '새벽빛 회랑', base: 3, look: { floor: 'hall', g1: '#e8dcb8', g2: '#f0e6c6', sp: '#d0c098', dirt: '#c8a868', stone: '#c8bc98', water: '#8ac8e8', sky: '#4a3a30' }, mons: ['dLight1', 'dLight2'],
+  { id: 'light', day: 5, name: '새벽빛 회랑', base: 3, look: { floor: 'hall', art: 'hall', g1: '#e8dcb8', g2: '#f0e6c6', sp: '#d0c098', dirt: '#c8a868', stone: '#c8bc98', water: '#8ac8e8', sky: '#4a3a30' }, mons: ['dLight1', 'dLight2'],
     boss: { name: '새벽의 심판관', tag: '심판관의', kind: 'dLight2', tint: '#ffe08a', hue: 'hue-rotate(140deg) brightness(1.3)', col: '#fff0a0', cd: 4, skills: [{ t: 'slam', r: 2.8, wait: 1.1, mul: 1.6 }, { t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }] } },
-  { id: 'earth', day: 6, name: '뿌리 깊은 땅굴', base: 2, look: { floor: 'burrow', g1: '#8a6a48', g2: '#927250', sp: '#70543a', dirt: '#6a4c34', water: '#4a7a6a', sky: '#140c08', lava: false }, mons: ['dEarth1', 'dEarth2'],
+  { id: 'earth', day: 6, name: '뿌리 깊은 땅굴', base: 2, look: { floor: 'burrow', art: 'burrow', g1: '#8a6a48', g2: '#927250', sp: '#70543a', dirt: '#6a4c34', water: '#4a7a6a', sky: '#140c08', lava: false }, mons: ['dEarth1', 'dEarth2'],
     boss: { name: '땅굴의 늙은 뿌리', tag: '늙은뿌리의', kind: 'dEarth2', art: 'treant', tint: '#c08a4a', hue: 'hue-rotate(-170deg) saturate(.8)', col: '#dcae66', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.2, mul: 1.7 }, { t: 'summon', n: 2 }] } },
   { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
     boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
@@ -1539,7 +1539,7 @@ export const deepPay = (lv, k) => ({ gold: Math.round(monStat(lv).gold * DEEP.go
 const PILLARS = [[2.7, 2.7], [-2.7, 2.7], [2.7, -2.7], [-2.7, -2.7]];
 export const DEEPS = [
   { id: 'well', name: '바닥 없는 우물', wing: 'night', need: 2, limit: 600, lives: 2, seed: 1101,
-    region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12', 'wave', '#4a8a96'), name: '바닥 없는 우물', disc: 0, dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
+    region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12', 'wave', '#4a8a96'), name: '바닥 없는 우물', disc: 0, art: 'sunken', dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
       rooms: [{ id: 'start', x: 6, y: 46, r: 3.2 }, { id: 'gate', x: 16, y: 36, r: 5.8, rim: 1, posts: PILLARS }, { id: 'hub', x: 26, y: 26, r: 3.6 }, { id: 'nest', x: 13, y: 13, r: 5.8, rim: 1 }, { id: 'lamp', x: 39, y: 39, r: 5.8, rim: 1 }, { id: 'deep', x: 41, y: 11, r: 7.2, rim: 1 }],
       links: [['start', 'gate', 1.3, 'gate'], ['hub', 'gate', 1.3, 'out'], ['hub', 'nest', 1.2, 'nest'], ['hub', 'lamp', 1.2, 'lamp'], ['hub', 'deep', 1.6, 'deep']] } },
     mons: ['wChain', 'wMoth', 'wWisp'], packs: [[10.5, 41.5, 3, 'gate'], [21, 31, 3, 'hub'], [26, 26, 4, 'hub'], [19.5, 19.5, 3, 'nest'], [32.5, 32.5, 3, 'lamp'], [33, 19, 4, 'deep']],

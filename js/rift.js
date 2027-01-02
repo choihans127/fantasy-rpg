@@ -35,7 +35,7 @@ export function riftReward(step) {   // 골드와 경험치는 내 레벨까지�
 }
 function spec(way, back) {
   const { no } = riftNow(), D = riftOf(no), step = riftStep(); if (!back) emit('riftStart', { D, step });
-  return { id: 'rift', D, step, name: `${D.name} 깊이 ${step}`, lv: riftLv(step), hp: RIFT.hp * riftPow(step), atk: RIFT.atk * riftPow(step), region: { ...REGIONS[D.base], ...D.look, name: D.name, art: D.base, el: D.el }, key: 'rift-' + D.id, seed: 800 + RIFTS.indexOf(D),
+  return { id: 'rift', D, step, name: `${D.name} 깊이 ${step}`, lv: riftLv(step), hp: RIFT.hp * riftPow(step), atk: RIFT.atk * riftPow(step), region: { ...REGIONS[D.base], ...D.look, name: D.name, art: D.look.art ?? D.base, el: D.el }, key: 'rift-' + D.id, seed: 800 + RIFTS.indexOf(D),
     mons: D.mons, count: RIFT.count, boss: D.boss, late: true, limit: RIFT.limit, loot: false,
     clear: () => {
       const r = riftReward(step), S = roll(), n = r.n + (Math.random() < r.luck ? 1 : 0);

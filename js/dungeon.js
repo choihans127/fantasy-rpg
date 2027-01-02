@@ -27,7 +27,7 @@ export function dungeonReward(D, step) {   // 골드와 경험치는 내 레벨�
 // back: 화면 뒤에서 자동으로 도는 중. 오늘 열린 던전을 차례로 모두 돈다 / quiet: 돌파 알림이 바로 앞에 떠 있어 시작을 따로 알리지 않는다
 function spec(D, back, quiet) {
   const step = stepOf(D), lv = stepLv(step); if (!quiet && !back) emit('dungeonStart', { D, step });
-  return { id: 'dungeon', name: `${D.name} ${step}단계`, lv, hp: DUNGEON.hp, atk: DUNGEON.atk, region: { ...REGIONS[D.base], ...D.look, name: D.name, art: D.base, el: D.id === 'stone' ? null : D.id }, key: 'dungeon-' + D.id, seed: 700 + DUNGEONS.indexOf(D),
+  return { id: 'dungeon', name: `${D.name} ${step}단계`, lv, hp: DUNGEON.hp, atk: DUNGEON.atk, region: { ...REGIONS[D.base], ...D.look, name: D.name, art: D.look.art ?? D.base, el: D.id === 'stone' ? null : D.id }, key: 'dungeon-' + D.id, seed: 700 + DUNGEONS.indexOf(D),
     mons: D.mons, count: DUNGEON.count, boss: D.boss, late: true, limit: DUNGEON.limit, loot: false,
     clear: () => {
       const r = dungeonReward(D, step), n = usedToday(); n[D.id] = (n[D.id] || 0) + 1; G.dg.best[D.id] = Math.max(G.dg.best[D.id] || 0, step);
