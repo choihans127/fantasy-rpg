@@ -1,6 +1,6 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
-import { INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, AILS, ailOf, wingMods, PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, wingMods, PAIN, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -20,6 +20,7 @@ export const G = {
   run: null, tower: 0,   // run: 사냥터 밖의 전투(탑, 던전). enterRun이 채우고 저장하지 않는다 / tower: 탑에서 깬 최고 층
   fairy: newFairy(),   // 페어리(js/fairy.js)
   gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true },   // 속성석(속성마다 [1등급 개수, …, 5등급 개수]), 속성 힘의 단계, 던전 기록(js/dungeon.js): 날짜, 오늘 깬 횟수, 던전마다 깬 최고 단계, 자동 진행
+  ent: newEntry(),   // 레이드와 원정 던전에 쓴 횟수(js/raid.js, js/deep.js)
   inf: newInfuse(),   // 무기에 입힌 속성(js/dungeon.js)
   rift: newRift(),   // 시공의 틈(js/rift.js)
   rune: newRune(),   // 각인석(js/rune.js)

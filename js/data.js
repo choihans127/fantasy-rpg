@@ -1344,7 +1344,7 @@ export const newTemple = () => ({ day: '', n: 0, best: null, auto: false, stuck:
 export const PARTY_SHARE = 0.5;   // 함께 싸울 때 치유, 보호막, 강화 스킬이 동료에게 가는 비율
 // [레벨, 값]의 목록에서 그 레벨의 값. 사이는 고르게 잇고 바깥은 끝의 값이다
 export const stepUp = (L, lv) => { const i = L.findIndex(([l]) => lv <= l); if (i <= 0) return L[i < 0 ? L.length - 1 : 0][1]; const [a, x] = L[i - 1], [b, y] = L[i]; return x + (y - x) * (lv - a) / (b - a); };
-// 저장된 캐릭터를 불러 모아 싸운다. 보스는 월요일마다 RAID_BOSSES 순서로 바뀌고, 한 주에 한 번 이길 수 있다. 지는 것은 횟수에 들지 않는다
+// 저장된 캐릭터를 불러 모아 싸운다. 보스는 월요일마다 RAID_BOSSES 순서로 바뀌고, 캐릭터마다 한 주에 한 번 이길 수 있다. 지는 것은 횟수에 들지 않는다
 export const RAID = {
   lv: 50, min: 2, max: 4,         // 참가할 수 있는 레벨과 가장 적은 인원, 가장 많은 인원
   step: 10, tiers: Array.from({ length: 31 }, (_, i) => 50 + i * 10),   // 고를 수 있는 난이도 = 보스 레벨(50~350). 레이드에서 나오는 장비의 레벨도 step씩만 오른다(raidGearLv). 130부터 강화된, 240부터 타락한 레이드다(RAID_FORMS)
@@ -1520,6 +1520,8 @@ Object.assign(MONSTERS, {
 });
 // lv·min: 들어갈 수 있는 레벨, day: 하루에 받는 보상 횟수(모든 캐릭터가 함께 센다), hp·atk: 보스 레벨마다의 배율
 // 보상은 막보를 잡았을 때 한 번에 받고, 그때까지 잡은 중간 보스의 수(n)가 몫을 정한다: gear 장비 등급 비율(0마리부터 차례로. 모두 잡으면 마지막 줄), share 골드·강화석·속성석·조각에 곱하는 몫
+// 캐릭터마다 세는 입장 횟수: raid 마지막으로 레이드를 이긴 주(raidWeek), deep 원정 던전의 보상을 받은 날과 그날 받은 횟수
+export const newEntry = () => ({ raid: 0, deep: { day: '', n: 0 } });
 export const DEEP = {
   lv: 50, day: 2, tiers: RAID.tiers,
   hp: (lv) => RAID.hp(lv) * 0.21, atk: (lv) => RAID.atk(lv) * raidForm(lv).atk * (1.1 + Math.min(0.5, Math.max(0, lv - 80) * 0.0125)), bite: 0.11, mob: 0.35,   // bite: 기술에 맞으면 아무리 단단해도 최대 체력의 (bite × mul)만큼은 준다, mob: 길목의 몬스터의 체력에 더 곱한다
