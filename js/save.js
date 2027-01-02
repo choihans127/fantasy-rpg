@@ -1,9 +1,9 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { CLASSES, newInfuse, newEntry, newGems, newFairy, towerMats, towerFrags, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, newRush, bestBar, runeOf, runeKey, slotsFor, raidForm } from './data.js';
+import { CLASSES, newInfuse, newEntry, newGems, newFairy, towerMats, towerFrags, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newRush, bestBar, runeOf, runeKey, slotsFor, raidForm } from './data.js';
 import { convert } from './rune.js';
-import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
+import { shopItem, addSpecial, toJobWeapon, oldWing, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 42;
+export const VERSION = 43;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -126,7 +126,7 @@ const MIGRATE = {
   // 31 → 32: 기사의 스킬이 방어력으로 계산되어 힘이 덜 중요해졌다. 그 전에 능력치 초기화를 쓴 기사에게만 한 번 더 준다
   31: (s) => ({ ...s, v: 32, rst: s.cls === 'warrior' && s.job === 0 && s.tier >= 2 && s.rst.attr === 2 ? { ...s.rst, attr: 0 } : s.rst }),
   // 32 → 33: 날개
-  32: (s) => ({ ...s, v: 33, wing: newWing() }),
+  32: (s) => ({ ...s, v: 33, wing: { g: 0, f: 0, own: [], on: '', hide: false } }),
   // 33 → 34: 연계가 한 차수 안이 아니라 전직마다 이어진다(js/links.js). 찍은 스킬은 그대로 두고, 공격 칸에는 이어지는 연계의 첫 스킬을 센 것부터 올린다. 그대로 둘 수 있는 것은 제자리에 둔다. linkNew: 시작할 때 알리고 저장하지 않는다
   33: (s) => {
     const stay = (id, i) => i >= SLOTS || id?.startsWith('x:'), free = s.bar.slice(0, SLOTS).filter((id, i) => !stay(id, i)).length, best = bestBar(s.cls, s.job, s.tier, s.sk, free);
@@ -153,6 +153,8 @@ const MIGRATE = {
   40: (s) => ({ ...s, v: 41, ent: newEntry() }),
   // 41 → 42: 보스 연속전 자동 진행
   41: (s) => ({ ...s, v: 42, rush: { ...newRush(), ...s.rush } }),
+  // 42 → 43: 날개가 단계 대신 레벨, 등급, 옵션이 있는 장비가 됐다. wingNew: 시작할 때 알리고 저장하지 않는다
+  42: (s) => ({ ...s, v: 43, wing: oldWing(s.wing, s.lv), ...(s.wing.own.length ? { wingNew: true } : {}) }),
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing', 'inf', 'rush', 'ent'];
 

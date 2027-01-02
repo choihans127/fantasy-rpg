@@ -1,6 +1,7 @@
 // 스킬과 타격 효과 그림. 캐릭터와 같은 크기의 도트로, 색 단계(ramp)를 써서 그린다.
 // 게임은 { t: 'fx', look: 스킬 이름, x, y, ... }만 남기고, 모양은 js/fine/의 look에서 정한다. 목록에 없는 이름은 기본 폭발로 보인다.
 //   효과가 받는 값 e: x,y(발밑 화면 좌표) k(진행 0~1) a(흐른 시간) rx(범위의 가로 반지름) c(색 단계) n(몇 번째 타격) form(정령이 자란 단계 0~2) s(방향 1/-1) q(난수 씨앗)
+import { ZONES, PROPS } from './fxdeep.js';
 import { ramp } from './ramp.js';
 import { AILS, ELEMENTS } from './data.js';
 import { DIVE } from './fine/kit.js';
@@ -149,8 +150,10 @@ function sunZone(x, y, rx, k, z) {   // 타오르기 전의 해. 바위 뒤의 �
   const u = rx / z.r, G2 = tone('#3fd86a'); al(0.3); disc(x, y, rx, FIRE[3], rx / 2); al(0.38); disc(x, y, rx * k, FIRE[4], rx * k / 2); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + k * 2; al(0.5); line(x + Math.cos(a) * rx * 0.2, y + Math.sin(a) * rx * 0.1, x + Math.cos(a) * rx * (0.3 + 0.65 * k), y + Math.sin(a) * rx * (0.15 + 0.325 * k), FIRE[5], 1); } al(0.9); hoop(x, y, rx, rx / 2, 1, FIRE[4]);
   for (const q of z.rocks) { const dx = q.x - z.x, dy = q.y - z.y, a = Math.atan2(dy, dx) + Math.PI / 4, d = (Math.hypot(dx, dy) + 0.5) * u, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d / 2; al(0.72); strip(X, Y, a, 2.9 * u, 1.1 * u, '#1c2c40', G2[4]); al(0.35); strip(X, Y, a, 2.9 * u, 1.1 * u, G2[3]); }
 }
+const B = { al, disc, hoop, line, band, shard, tone, H, INK, FIRE, ICE, get g() { return g; } };   // fxdeep.js에 빌려주는 붓
 export function drawZone(ctx, x, y, rx, k, col, safe, z = {}) {   // safe: 들어가야 하는 원. 붉은색 대신 초록색 / z.hole: 가운데만 안전한 고리, z.arms: 갈래
   g = ctx; const c = tone(col), R = tone(safe ? '#3fd86a' : '#ff4a30');
+  if (ZONES[z.kind]) { ZONES[z.kind](B, x, y, rx, k, z); ctx.globalAlpha = 1; return; }
   if (z.kind === 'half') { halfZone(x, y, rx, k, z); ctx.globalAlpha = 1; return; } if (z.kind === 'sun') { sunZone(x, y, rx, k, z); ctx.globalAlpha = 1; return; }
   if (z.band) { const r = rx * z.hole / z.r; al(0.26); band(x, y, r, rx, R[3]); al(0.42); band(x, y, r, r + (rx - r) * k, c[3]); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, r, r / 2, 1, R[4]); ctx.globalAlpha = 1; return; }   // 안과 밖이 모두 안전한 고리
   if (z.hole) {
@@ -180,7 +183,7 @@ export function auraShield(ctx, x, y, t, col, part) {
 }
 // 원정 던전의 문(사슬 창살), 등불, 발판, 길잡이 화살표
 export function drawProp(ctx, o, x, y, t) {
-  g = ctx;
+  g = ctx; if (PROPS[o.t]) { PROPS[o.t](B, o, x, y, t); al(1); return; }
   if (o.t === 'bar') { const c = tone(o.col), k = (t * 0.5 + o.i * 0.37) % 1; al(0.16 + 0.05 * Math.sin(t * 3 + o.i)); g.fillStyle = c[4]; g.fillRect(H(x) - 6, H(y) - 20, 12, 20); al(1 - k); g.fillStyle = c[5]; g.fillRect(H(x + Math.sin(o.i * 2.7) * 5), H(y - k * 24), 1, 2); }   // 문을 막는 빛. 창살은 map-deeps 그림
   if (o.t === 'lamp' && o.on) { al(0.1); disc(x, y, 30, GOLD[4], 15); al(0.14 + 0.03 * Math.sin(t * 9)); disc(x, y - 22, 13, GOLD[4]); al(0.2); disc(x, y - 22, 7, GOLD[5]); }
   if (o.t === 'pad') { const c = o.on ? tone('#5fe08a') : ICE; al(o.on ? 0.3 : 0.1); g.fillStyle = c[4]; g.fillRect(H(x) - 9, H(y) - 40, 18, 40); al(1); for (let i = 0; i < 6; i++) { const k = (t * 0.7 + i * 0.37) % 1, a = i * 1.05; g.fillStyle = c[5]; g.fillRect(H(x + Math.cos(a) * 11), H(y + Math.sin(a) * 5 - k * 26), 1, 2); } }

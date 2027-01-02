@@ -40,7 +40,7 @@ export function groundPixels(w, N, TW, TH, r) {
   const R = w.region, F = FLOORS[R.floor] || FLOORS.meadow, W = N * TW * Q, GH = N * TH * Q, H = GH + CLIFF;
   const img = new ImageData(W, H), px = new Uint32Array(img.data.buffer), type = new Uint8Array(W * H).fill(OUT);
   const big = blotch(r, 64), mid = blotch(r, 16), fine = blotch(r, 4), at = (n, x, y) => n[(y & M) * S + (x & M)];
-  const hw = TW * Q / 2, hh = TH * Q / 2, X0 = W / 2, T = w.tiles, arena = R.disc || R.path, half = N / 2;
+  const hw = TW * Q / 2, hh = TH * Q / 2, X0 = W / 2, T = w.tiles, arena = R.disc || R.path && !R.path.wild, half = N / 2;
   const LAWN = 6, lands = R.path?.lands, rooms = R.path ? R.path.rooms.filter(o => o.r).map(o => ({ x: o.x, y: o.y, r: o.r + 0.3, rim: o.rim, mark: o.mark })) : R.disc ? [{ x: half, y: half, r: R.disc + 0.3, rim: 1 }] : [];
   const tile = (x, y) => T[Math.max(0, Math.min(N - 1, y | 0)) * N + Math.max(0, Math.min(N - 1, x | 0))];
 

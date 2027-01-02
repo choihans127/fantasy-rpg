@@ -4,7 +4,7 @@
 import { onLost } from './lost.js';
 const made = new Map(), mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), rgb = (s) => s.split(' ').map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
 onLost(() => made.clear());
-const ICE = rgb('#16224a #2b5cc0 #4a9cff #8fd0ff #e6f8ff'), SKIN = rgb('#1c0c34 #42207c #5c30a8 #a050f0 #dca0ff'), BONE = rgb('#2a1c38 #6e5c80 #b0a0c0 #dcd0e6 #ffffff');
+export const ICE = rgb('#16224a #2b5cc0 #4a9cff #8fd0ff #e6f8ff'), SKIN = rgb('#1c0c34 #42207c #5c30a8 #a050f0 #dca0ff'), BONE = rgb('#2a1c38 #6e5c80 #b0a0c0 #dcd0e6 #ffffff');
 const TRIM_PAD = 12;   // 칸 둘레의 여백(게임 칸)
 // 무기 덩어리마다 방향과 너비를 잰다. ink: 어두운 테두리의 점. 휘두른 자국에는 테두리가 없으니 이것만 재면 무기만 남는다
 function measure(on, ink, w, h, u) {

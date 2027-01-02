@@ -13,9 +13,14 @@ await Promise.all([...document.head.querySelectorAll('link[rel=stylesheet]')].ma
 
 
 const { trial, getArt, registerSheet } = await import('./sprites.js'), { ART } = await import('./trialart.js'); await getArt('hero:warrior3');
+(await import('./sheets.js')).WEAPONS['hero:warrior4'] = { 2: [ART.arm, ART.w, ART.h, ART.ax, ART.ay] };   // 칼날은 게임의 무기처럼 따로 겹쳐 그린다
 await new Promise(ok => { const im = new Image(); im.onload = () => { registerSheet('hero:warrior4', im, ART); ok(); }; im.onerror = ok; im.src = ART.src; });
-const bar = document.createElement('div'); bar.id = 'lookBar'; bar.innerHTML = '<div><button data-m="0">지금 전사</button><button data-m="3">모형으로 새로</button><button data-m="4">보내 준 그림</button></div>'; $('app').append(bar);
+const bar = document.createElement('div'); bar.id = 'lookBar'; bar.innerHTML = '<div><button data-m="0">지금 전사</button><button data-m="3">모형으로 새로</button><button data-m="4">보내 준 그림</button></div><div><button data-el>속성 없음</button><button data-form>일반 무기</button></div>'; $('app').append(bar);
 const show = (m) => { trial.on = m; for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.m === m); };
 bar.onclick = (e) => { const m = e.target.dataset?.m; if (m) show(+m); }; show({ old: 0, model: 3 }[ask.get('view')] ?? 4);
 await import('./main.js');
 const { G } = await import('./game.js'); setInterval(() => { G.exp = 0; }, 200);   // 레벨업 빛기둥에 캐릭터가 가리지 않게
+// 무기에 입힌 속성과 레이드 세트의 장식을 바꿔 가며 본다(보이는 것만 바꾸고 능력치는 그대로)
+const EL = [['', '속성 없음'], ['fire', '불'], ['water', '물'], ['wind', '바람'], ['earth', '땅'], ['light', '빛'], ['dark', '어둠']], FORM = [[0, '일반 무기'], [130, '강화된 무기'], [240, '타락한 무기']], own = { ...G.eq.weapon };
+const wear = (b, L, i, f) => { b.textContent = L[i][1]; b.setAttribute('aria-pressed', i > 0); f(L[i][0]); }, dress = (sel, L, name, f) => { const b = bar.querySelector(sel); let i = Math.max(0, L.findIndex(v => String(v[0]) === ask.get(name))); wear(b, L, i, f); b.onclick = (e) => { e.stopPropagation(); wear(b, L, i = (i + 1) % L.length, f); }; };
+dress('[data-el]', EL, 'el', (v) => { G.inf.on = v; if (v) G.inf.lv[v] = 20; }); dress('[data-form]', FORM, 'form', (v) => Object.assign(G.eq.weapon, v ? { set: 'oath', lv: v } : { set: own.set, lv: own.lv }));

@@ -54,7 +54,7 @@ export function claimFeat(id) {   // id가 없으면 모두. 쌓인 단계를 �
 // 캐릭터에 남은 기록을 업적에 옮긴다. s: G 또는 저장된 캐릭터
 function look(s) {
   const own = Object.values(s.fairy.own), sum = (o) => Object.values(o).reduce((a, b) => a + b, 0), eq = Object.values(s.eq).filter(Boolean); enlistAll(s);
-  record('elem', sum(s.elem)); record('infuse', sum(s.inf.lv)); record('rune', Object.values(s.rune.own).reduce((a, r) => a + r[0], 0)); record('wing', s.wing.g); record('fairyLv', Math.max(0, ...own.map(f => f[1])));
+  record('elem', sum(s.elem)); record('infuse', sum(s.inf.lv)); record('rune', Object.values(s.rune.own).reduce((a, r) => a + r[0], 0)); record('wing', s.wing.own.length); record('fairyLv', Math.max(0, ...own.map(f => f[1])));
   record('mythic', eq.filter(it => it.g >= MYTHIC).length); record('divine', eq.filter(it => it.g >= DIVINE).length); record('set', Math.max(...Object.keys(SETS).map(id => setCount(s.eq, id))));
   record('lv', s.lv); record('stage', s.best - 1); record('tier', s.tier); record('tower', s.tower);
   record('enh', sum(s.enh)); record('fairy', own.length ? Math.max(...own.map(f => f[0])) + 1 : 0); record('pow', powTop(s));
@@ -102,7 +102,7 @@ export function questEvent(e) {   // 화면이나 뒤에서 끝난 던전, 탑, 
   if (e.type === 'riftClear') tally('rift');
   if (e.type === 'towerClear' || e.type === 'towerEnd') tally('tower');
   if (e.type === 'raidWin') { tally('raid'); tally(raidKey(raid.last.lv)); }
-  if (e.type === 'deepWin') { tally('deep'); if (e.n === e.all) tally('deepAll'); if (e.D.id === 'sky') tally('deepSky'); }
+  if (e.type === 'deepWin') { tally('deep'); if (e.n === e.all) tally('deepAll'); const own = { river: 'deepRiver', crater: 'deepCrater', sky: 'deepSky' }[e.D.id]; if (own) tally(own); }
   if (e.type === 'dead' && !e.run) tally('fall');
   if (e.type === 'templeClear') { tally('temple'); if (e.g.id === 'S') tally('templeS'); }
 }
