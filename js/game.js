@@ -437,7 +437,7 @@ export function enterBack(spec) {
 }
 export function backTick(fn) {
   if (!back) return; goBack(); try { fn(); } finally { goFront(); }
-  for (const e of back.events) if (/^(dungeon|tower|rift|temple)/.test(e.type)) emit(e.type, { ...e, back: true });   // 전투 중의 알림은 버리고 결과만 넘긴다
+  for (const e of back.events) if (/^(dungeon|tower|rift|temple|rush)/.test(e.type)) emit(e.type, { ...e, back: true });   // 전투 중의 알림은 버리고 결과만 넘긴다
   back.events.length = 0; if (!back.run) back = null;
 }
 // 몬스터의 수치가 커지는 정도(swell)를 정하는 레벨. 사냥터에서는 몬스터의 레벨 그대로라 지나온 곳의 몬스터는 정말 약하다

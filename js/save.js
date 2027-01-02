@@ -3,7 +3,7 @@ import { CLASSES, newInfuse, newEntry, newGems, newFairy, towerMats, towerFrags,
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 41;
+export const VERSION = 42;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -151,6 +151,8 @@ const MIGRATE = {
   39: (s) => ({ ...s, v: 40, rush: newRush() }),
   // 40 → 41: 레이드와 원정 던전의 입장 횟수를 캐릭터마다 센다. 함께 세던 횟수는 누가 썼는지 몰라 모두 새로 시작한다
   40: (s) => ({ ...s, v: 41, ent: newEntry() }),
+  // 41 → 42: 보스 연속전 자동 진행
+  41: (s) => ({ ...s, v: 42, rush: { ...newRush(), ...s.rush } }),
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing', 'inf', 'rush', 'ent'];
 

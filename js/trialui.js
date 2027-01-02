@@ -42,7 +42,7 @@ export function trialPane(v) {
 }
 const mmss = (s) => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
 // 뒤에서 도는 자동 진행. 버프 줄에 남은 시간만 짧게 보인다(자세한 것은 도전 탭의 한눈에). 쉬는 중에는 보이지 않는다
-const SHORT = { rift: '틈', dungeon: '던전', temple: '신전', tower: '탑', raid: '레이드' };
+const SHORT = { rift: '틈', dungeon: '던전', temple: '신전', tower: '탑', raid: '레이드', rush: '연속전' };
 export function backChip() {
   const R = G.party ? null : backRun(); if (!R) return '';
   return `<span class="bk">${SHORT[R.id] || '자동'} ${R.wait > 0 ? (R.party && !R.won ? '전멸' : '돌파') : mmss(Math.max(0, Math.ceil(R.left)))}</span>`;
@@ -62,7 +62,7 @@ export function trialFrame() {
 export function gotText(L) {
   const G5 = Object.entries(L.gem), sum = G5.reduce((a, [, n]) => a + n, 0);
   const mats = [L.stone && `강화석 ${L.stone}개`, sum && (G5.length < 3 ? G5.map(([k, n]) => `${k.slice(-1)}등급 ${ELEMENTS[k.slice(0, -1)].name}의 속성석 ${n}개`).join(' · ') : `속성석 ${sum}개`), L.items && `장비 ${L.items}개`, L.runes.length && `각인석: ${runeNames(L.runes)}`, L.pow.length && powsText(L.pow), L.rf && L.rf === L.pf ? fragText(L.rf) : [L.rf && `각인석 조각 ${L.rf}개`, L.pf && `권능석 조각 ${L.pf}개`].filter(Boolean).join(' · ')].filter(Boolean);
-  return `${L.id === 'rift' ? `시공의 틈 깊이 ${L.f} 닫음` : L.id === 'temple' ? `봉인된 신전 ${L.n}번 완료 · 가장 높은 등급 ${L.g.id}` : L.id === 'tower' ? `무한의 탑 ${L.n}개 층을 올라 ${L.f}층 돌파` : `요일 던전 ${L.n}번 완료`}\n${num(L.gold)} G · 경험치 ${num(L.exp)}${mats.length ? '\n' + mats.join(' · ') : ''}`;
+  return `${L.id === 'rift' ? `시공의 틈 깊이 ${L.f} 닫음` : L.id === 'temple' ? `봉인된 신전 ${L.n}번 완료 · 가장 높은 등급 ${L.g.id}` : L.id === 'rush' ? `보스 연속전 ${L.f}명까지 처치${L.up ? ' · 새 기록' : ''}` : L.id === 'tower' ? `무한의 탑 ${L.n}개 층을 올라 ${L.f}층 돌파` : `요일 던전 ${L.n}번 완료`}${L.gold || L.exp ? `\n${num(L.gold)} G${L.exp ? ` · 경험치 ${num(L.exp)}` : ''}` : ''}${mats.length ? '\n' + mats.join(' · ') : ''}`;
 }
 export function trialEvent(e) {
   autoEvent(e); if (e.type === 'autoDone') { const [t, ...l] = gotText(e.log).split('\n'); gainText(t, l.join(' · '), 6); };
