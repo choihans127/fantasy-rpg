@@ -115,7 +115,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `img/` | 캐릭터, 몬스터, 나무·바위 도트 그림. `img/w/`는 직업 모습에 겹쳐 그리는 무기 그림(디자인 8가지) |
 | `tools/sprites/beasts.mjs`, `beasts2.mjs` | 몬스터 모형(1~60레벨: 버섯, 늑대, 골렘, 용 / 61레벨부터: 게, 뱀, 식충꽃, 미노타우로스, 태엽 병정) |
 | `tools/pace.cjs` | 자동 사냥으로 레벨마다 걸리는 시간 재기(Playwright 필요) |
-| `tools/sprites/` | 그림을 만드는 도구. `node tools/sprites/make.mjs` |
+| `tools/sprites/` | 그림을 만드는 도구. `node tools/sprites/make.mjs`. 장비 창의 무기 그림은 `--gear`로 따로 만든다 |
 | `js/icons.js` | 스킬 아이콘. `registerIcon`으로 그림 파일 교체 가능 |
 | `js/ui.js` | 정보창, 조이스틱, 스킬 버튼, 메뉴 |
 | `css/style.css` | 화면 요소의 기본 배치 |

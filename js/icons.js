@@ -4,6 +4,8 @@ import { JOBS } from './jobs/index.js';
 import { HIGH } from './high/index.js';
 import { RUNES } from './runes.js';
 import { RUNE_GLYPHS } from './runeicons.js';
+import { GEAR_ART } from './sheets.js';
+import { fill } from './store.js';
 const S = 24, OUT = '#14101c';
 const made = {}, given = {};
 export function registerIcon(name, img) { given[name] = img; }
@@ -222,8 +224,26 @@ const MARK = {
 };
 G.runestone = (d, c, id) => { d.M(['....ssssssss....', '..sslllllllsss..', '.sslldddddddsss.', '.slddddddddddks.', 'ssldddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'slddddddddddddks', 'ssdddddddddddkks', '.sddddddddddkks.', '.ssddddddddkkss.', '..sskkkkkkkkss..', '....ssssssss....'], 4, 4, { s: c, l: '#6a6078', d: '#352c44', k: '#221a30' }); MARK[id](d, c); };
 export const powIcon = (id, col, bg) => made[`pow ${id} ${bg}`] ||= render([bg, ['runestone', col, id]]);
-export function gearIcon(it, cls, bg) {
+function gearIcon(it, cls, bg) {
   const [c, l] = CLOTH[cls], n = it.wt ? it.wt[1] + 1 : 0, s = it.slot;
   const p = s === 'weapon' ? ARMS[cls][n] : s === 'off' ? OFFS[cls][n] : s === 'helm' ? HEAD[cls] : s === 'armor' ? BODY[cls] || ['armor', c, l] : s === 'ring' ? ['band'] : s === 'ear' ? ['earring'] : [s === 'boots' ? 'boot' : s, c, l];
   return made[`${s} ${cls} ${n} ${bg}`] ||= render([bg, p]);
+}
+/* ----- 무기 그림: 등급마다 모양이 다른 큰 그림(tools/sprites/gearart.mjs). 아직 못 받았으면 위의 작은 그림을 보이다가 받는 대로 바꿔 끼운다 ----- */
+const LEFT = { 'thief-0': 'thief-0', 'thief-1': 'thief-0', 'fighter-0': 'fighter-0', 'fighter-1': 'fighter-1' };   // 왼손에도 같은 무기를 드는 직업. 좌우를 뒤집어 보인다
+const strips = {}, artOf = (it, cls) => { const id = `${cls}-${it.wt ? it.wt[1] + 1 : 0}`; return it.slot === 'weapon' ? id : it.slot === 'off' ? LEFT[id] : ''; };
+function strip(id) {
+  if (strips[id] || !GEAR_ART[id]) return strips[id]?.ok && strips[id];
+  const im = strips[id] = new Image();
+  im.onload = () => { im.ok = true; for (const el of document.querySelectorAll(`img[data-art^="${id} "]`)) el.src = cut(im, el.dataset.art); };
+  im.onerror = () => { delete strips[id]; }; fill(im, GEAR_ART[id]); return null;
+}
+function cut(im, key) {   // key: '그림 등급 바탕색 왼손이면 1'
+  return made['art ' + key] ||= (() => { const [, g, bg, left] = key.split(' '), n = im.height, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n; x.fillStyle = bg; x.fillRect(0, 0, n, n); if (+left) { x.translate(n, 0); x.scale(-1, 1); } x.drawImage(im, g * n, 0, n, n, 0, 0, n, n); return c.toDataURL(); })();
+}
+export const loadGear = (cls) => { for (const n of [0, 1, 2]) strip(`${cls}-${n}`); };   // 메뉴를 열기 전에 미리 받는다
+// 장비 그림 한 칸(<img>)
+export function gearImg(it, cls, bg, name = '') {
+  const id = artOf(it, cls); if (!id) return `<img${name && ` class="${name}"`} src="${gearIcon(it, cls, bg)}" alt="">`;
+  const im = strip(id), key = `${id} ${it.g} ${bg} ${it.slot === 'off' ? 1 : 0}`; return `<img${name && ` class="${name}"`} data-art="${key}" src="${im ? cut(im, key) : gearIcon(it, cls, bg)}" alt="">`;
 }
