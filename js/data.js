@@ -1120,7 +1120,7 @@ export const TOWER = {
 };
 // 탑의 바닥: 허공에 뜬 둥근 돌바닥. 10층마다 색이 바뀐다. art: 바위 그림을 빌려 올 지역 번호
 const towerFloor = (g, stone, edge, sky, mark = 'star', trim = '') => ({ name: '무한의 탑', floor: 'arena', mark, trim, disc: 9.5, art: 9, g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
-const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14', 'star', '#a08a5a'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14', 'wave', '#4a8a9a'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808', 'flame', '#8a5040'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06', 'eye', '#a87e3a')];
+const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14', 'star', '#a08a5a'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14', 'wave', '#4a8a9a'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808', 'flame', '#74524a'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06', 'eye', '#a87e3a')];
 export const towerLv = (f) => TOWER.lv + f - 1;
 export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 보스, 2 지역 보스
 export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1) + TOWER.late * Math.max(0, f - TOWER.lateAt);
@@ -1301,7 +1301,7 @@ export const TEMPLE_BOSSES = [
   { name: '한쪽 눈을 뜬 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', tint: '#9a7ae0', hue: 'hue-rotate(215deg) saturate(1.3)', col: '#c79aff', size: 1, hp: 8.5, atk: 1.05, cd: 3.8, skills: [{ t: 'rain', n: 6, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'slam', r: 2.9, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] },
   { name: '봉인을 부순 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', fire: true, tint: '#ff7a5a', hue: 'hue-rotate(-40deg) saturate(1.9)', col: '#ff8a6a', size: 1.15, hp: 10, atk: 1.1, cd: 3.2, skills: [{ t: 'leap', r: 2.1, wait: 0.9, mul: 1.7 }, { t: 'rain', n: 8, r: 1.3, wait: 1, mul: 1.6 }, { t: 'slam', r: 3.2, wait: 1.1, mul: 1.7 }] },
 ];
-export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10', 'hex', '#5a8a7a'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814', 'hex', '#7a5aa0'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06', 'hex', '#a8803a')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
+export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10', 'seal', '#5a8a7a'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814', 'seal', '#7a5aa0'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06', 'seal', '#a8803a')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
 export const templeGrade = (score) => TEMPLE.grades.find(g => score >= g.at);
 export function templePay(g, lv) { const m = monStat(lv); return { gold: Math.round(m.gold * g.gold), exp: Math.round(Math.min(m.exp * g.exp, expNeed(lv) * TEMPLE.expCap)) * expUp(lv) }; }
 
@@ -1389,7 +1389,7 @@ export const RAID_BOSSES = [
     skills: [{ t: 'slam', r: 3.4, wait: 1.4, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'summon', n: 2 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }],
     grow: [RING('눈보라 고리'), ARMS('얼음 갈래')],
     more: [{ t: 'rain', n: 8, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }] },
-  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: (lv) => 1.46 - (lv - 50) * 0.0014, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806', 'flame', '#9a5030'), mons: ['imp', 'lavascorp'],
+  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: (lv) => 1.46 - (lv - 50) * 0.0014, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806', 'flame', '#7a4a3c'), mons: ['imp', 'lavascorp'],
     skills: [{ t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }],
     grow: [ARMS('불타는 발톱'), RING('재의 폭풍')],
     more: [{ t: 'slam', r: 3.3, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }] },

@@ -38,6 +38,7 @@ function fail() { broke = true; const all = [now, ...wait]; now = null; wait.len
 // 보이는 맵의 바닥을 마련한다. k: 남겨 둘 이름(사냥터만)
 function lay(w, k) {
   w.tree = tree(w.region.leaf); w.rock = rock(w.region.stone); if (k) { w.name = k; if (made.has(k)) { put(k, w.img = made.get(k)); return; } }
+  if (typeof ImageData === 'undefined') { w.img = {}; return; }   // tools/의 모의 전투에는 화면이 없다
   if (broke) { w.img = here(w); if (k) put(k, w.img); return; }
   w.img = rough(w); for (let i = wait.length; i--;) if (wait[i].w.img) wait.splice(i, 1); wait.unshift({ w, k }); next();   // 떠난 맵의 것은 그만두고 이것부터
 }
