@@ -7,6 +7,7 @@ function parse(c) {   // 색 이름 → [투명도 0~1, 0xBBGGRR]
   v = [n[3] ?? 1, n[2] << 16 | n[1] << 8 | n[0]]; cols.set(c, v); return v;
 }
 const pals = new WeakMap(), palOf = (cs) => { let p = pals.get(cs); if (!p) { const b = Array.from(cs, c => parse(c)[1]), mix = (c, to, k) => [0, 8, 16].reduce((v, h, i) => v | Math.round((c >> h & 255) * (1 - k[i]) + to[i] * k[i]) << h, 0); p = Uint32Array.from([...b, ...b.map(c => mix(c, [255, 252, 244], (c & 255) > (c >> 16 & 255) ? [0.5, 0.46, 0.28] : [0.3, 0.44, 0.5])), ...b.map(c => mix(c, [52, 30, 84], [0.2, 0.2, 0.2]))]); pals.set(cs, p); } return p; };   // 색 목록 → 숫자. 뒤에 같은 차례로 밝은 것과 그늘진 것을 한 벌씩 더 둔다(js/fine/bulk.js의 공이 쓴다). 목록은 한 번 만들어 계속 쓰는 것이어야 한다
+export const tap = { to: null };   // 빛 견본(js/light.js)이 여기에 함수를 적으면 판을 옮길 때마다 같은 그림을 받는다. 게임에서는 비어 있다
 // 두 색을 겹친다. a: 위 색의 진하기 0~255
 const over = (d, c, a) => { const o = a + (d >>> 24) * (255 - a) / 255, k = a / o, B = d >> 16 & 255, G = d >> 8 & 255, R = d & 255; return (o + 0.5 << 24 | B + ((c >> 16 & 255) - B) * k + 0.5 << 16 | G + ((c >> 8 & 255) - G) * k + 0.5 << 8 | R + ((c & 255) - R) * k + 0.5) >>> 0; };
 export function dots(plain) {   // plain: 캔버스 없이 메모리만. 효과 하나를 따로 찍어 두었다가 paste로 옮길 때 쓴다
@@ -49,9 +50,9 @@ export function dots(plain) {   // plain: 캔버스 없이 메모리만. 효과 
     },
     flush(ctx) {   // 찍은 것을 옮기고 비운다
       const W = x1 - x0, H = y1 - y0; shown = null; if (W <= 0) return; shown = [x0, y0, W, H];
-      out.putImageData(img, 0, 0, x0, y0, W, H); ctx.globalAlpha = 1; ctx.drawImage(cv, x0, y0, W, H, x0 / q, y0 / q, W / q, H / q);
+      out.putImageData(img, 0, 0, x0, y0, W, H); ctx.globalAlpha = 1; ctx.drawImage(cv, x0, y0, W, H, x0 / q, y0 / q, W / q, H / q); tap.to?.(ctx, cv, x0, y0, W, H, x0 / q, y0 / q, q);
       this.clear();
     },
-    again(ctx, x, y) { if (shown) { const [l, t, W, H] = shown; ctx.globalAlpha = 1; ctx.drawImage(cv, l, t, W, H, l / q + Math.round(x * q) / q, t / q + Math.round(y * q) / q, W / q, H / q); } },   // 지난번에 옮긴 그림을 (x, y)만큼 밀어 한 번 더 쓴다
+    again(ctx, x, y) { if (shown) { const [l, t, W, H] = shown; ctx.globalAlpha = 1; ctx.drawImage(cv, l, t, W, H, l / q + Math.round(x * q) / q, t / q + Math.round(y * q) / q, W / q, H / q); tap.to?.(ctx, cv, l, t, W, H, l / q + Math.round(x * q) / q, t / q + Math.round(y * q) / q, q); } },   // 지난번에 옮긴 그림을 (x, y)만큼 밀어 한 번 더 쓴다
   };
 }

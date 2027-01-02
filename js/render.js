@@ -18,6 +18,7 @@ import { bossBack, bossCrest } from './bossmark.js';
 import { joltOf, held, dim } from './feel.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
+export const veil = { on: null };   // 빛 견본(js/light.js)이 여기에 함수를 적으면 한 장을 다 그린 뒤 부른다. 게임에서는 비어 있다
 let inked = true;   // 글자용 캔버스에 지울 것이 있는지
 const F = 4;   // 본 캔버스의 촘촘함: 게임 한 칸에 점 넷. 캐릭터 그림이 이 크기로 세밀하다. 바닥과 효과 판은 Q(점 둘)로 찍어 늘려 그린다
 let cv, ctx, tv, tx, cvS, tvS, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0, lowX = 0, lowY = 0, highX = 0, highY = 0, seen = null;
@@ -214,4 +215,5 @@ export function render() {
     }
   }
   if (h.dead) { ctx.fillStyle = '#000a'; ctx.fillRect(0, 0, W, H); }
+  veil.on?.({ cv, W, H, F, SC, camX, camY, dark });
 }

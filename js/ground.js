@@ -243,5 +243,5 @@ export function groundPixels(w, N, TW, TH, r) {
   }
   // 허공에 떠다니는 부스러기
   if (arena) for (let q = 0; q < 90; q++) { const x = 20 + r() * (W - 40) | 0, y = 20 + r() * (H - 60) | 0, a = 1 + r() * r() * 9; let far = true; for (let j = -24; j < 24 && far; j += 8) for (let i = -24; i < 24; i += 8) if (type[(y + j < 0 ? 0 : y + j) * W + x + i] !== OUT) { far = false; break; } if (!far) continue; for (let j = -Math.ceil(a * 0.4); j <= a * 0.9; j++) { const k = Math.round(a * (1 - Math.max(0, j) / a) ** 0.7 * (0.8 + at(fine, x + j * 3, q) * 0.4)); for (let i = -k; i <= k; i++) { const o = (y + j) * W + x + i; if (o > 0 && o < px.length) px[o] = j < -a * 0.1 ? K[1] : E[i < 0 ? 2 : 0]; } } }
-  return { W, H, img };
+  return { W, H, img, type };
 }
