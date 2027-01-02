@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'; import { Worker, isMainThread, workerD
 import { render, diff, png, crop, cellOf } from './engine.mjs'; import { SPECS, weapon } from './cast.mjs'; import { DESIGNS } from './weapons.mjs'; import { faceOf, hasFace } from './faces.mjs'; import { GEAR_ART, gearStrip, raidStrip } from './gearart.mjs';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // 이 그림이 드는 무기 디자인(js/items.js의 lookOf): 직업은 차수마다 하나, 의상은 2차부터의 여섯 가지와 전직 전(wk0)의 두 가지
-const armsOf = (n, s, i) => s.key.startsWith('fit:') ? i ? [1, 2] : [3, 4, 5, 6, 7, 8] : [/-t1$/.test(n) ? 2 : /-\d-\d$/.test(n) ? 3 + +n.at(-1) : /-\d$/.test(n) ? 3 : 1];
+const armsOf = (n, s, i) => s.arms || (s.key.startsWith('fit:') ? i ? [1, 2] : [3, 4, 5, 6, 7, 8] : [/-t1$/.test(n) ? 2 : /-\d-\d$/.test(n) ? 3 + +n.at(-1) : /-\d$/.test(n) ? 3 : 1]);
 const blit = (dst, DW, b, w, h, x0, y0) => { for (let y = 0; y < h; y++) b.copy(dst, ((y0 + y) * DW + x0) * 4, y * w * 4, (y + 1) * w * 4); };
 if (!isMainThread) {
   const { names, preview, wn, only, moving, facing, posing } = workerData, use = (n) => only < 0 || n === only;

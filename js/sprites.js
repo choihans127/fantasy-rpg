@@ -16,7 +16,8 @@ export const heroKey = (cls, job, tier = 0) => 'hero:' + cls + (tier < 2 ? tier 
 export const fitKey = (s) => { const k = s.fit ? `fit:${s.fit}:${fitJob(s)}` : ''; return !SHEETS[k] ? '' : s.tier < FORK && WEAPONS[k + ':b'] ? k + ':b' : k; };
 const plain = (key) => key.replace(/:b$/, '');
 // 캐릭터(G나 저장된 캐릭터)의 지금 모습. 의상 그림을 받는 동안에는 원래 옷으로 보인다
-export const lookKey = (s) => { const k = fitKey(s), p = plain(k); if (k && !sheets[p] && !failed[p]) loadSheet(p); return k && sheets[p] ? k : heroKey(s.cls, s.job, s.tier); };
+export const trial = { on: 0 };   // 견본(hero3.html)에서만 켠다: 전사를 다른 그림(hero:warrior3, hero:warrior4)으로 바꿔 보인다
+export const lookKey = (s) => { if (trial.on && s.cls === 'warrior' && sheets['hero:warrior' + trial.on]) return 'hero:warrior' + trial.on; const k = fitKey(s), p = plain(k); if (k && !sheets[p] && !failed[p]) loadSheet(p); return k && sheets[p] ? k : heroKey(s.cls, s.job, s.tier); };
 const cache = new Map();
 const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율

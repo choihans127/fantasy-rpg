@@ -95,7 +95,16 @@ const hammer = (X, n, dz) => {
 };
 const both = (...f) => (...a) => f.forEach(g => g(...a));
 // 무기 종류. 이름은 js/data.js의 JOB_WEAPON, GEAR_NAME과 짝이 맞는다
+// 3등신 전사의 넓은 칼: 긴 금빛 날밑, 날 밑동의 금빛 쐐기, 가운데가 꺾인 넓은 날
+const broad = (L, W) => (X, n, dz) => {
+  const B = face(X.dir), q = (t, x = 0) => add(add(X.hrT, mul(X.dir, t)), mul(B[0], x)), up = B[0][1] > 0 ? 1 : -1, tip = L - W * 1.1, side = (x) => x * up > 0 ? .1 : -.2;
+  cone(q(-3), q(2.4), .85, .85, 'leather'); cone(q(2.6, -5.2), q(2.6, 5.2), .72, .72, 'gold'); for (const s of [-1, 1]) ell(q(2.7, s * 5.5), [1.05, 1.05, 1.05], B, 'gold');
+  box(q(3 + tip / 2), [W, tip / 2, .3], B, .12, 'blade', v => ({ s: Math.abs(v[0]) < .2 ? .2 : side(v[0]) }));
+  for (const s of [-1, 1]) tri(q(3 + tip, 0), q(3 + tip, s * (W + .1)), q(3 + L + W * .5), .36, 'blade', () => ({ s: side(-s) * .7 }));
+  cone(q(3), q(8.4), 2.1, .2, 'gold'); ell(q(2.7), [1.5, 1.3, 1.3], B, n > 3 ? 'ruby' : 'gold'); X.tip = q(3 + L + W * .5); glint(X, mix(X.hrT, X.tip, .7), n, dz, 6);
+};
 export const KIND = {
+  '금날개 대검': broad(24, 2.7),
   '대검': sword(25, 2.7), '검과 방패': both(sword(20, 2.2), shield()), '양손대검': sword(26, 3.3), '단검': daggers, '쌍단검': daggers, '활': bow,
   '지팡이': staff('orb'), '원소 지팡이': staff('trio'), '정령 지팡이': staff('spirit'), '철퇴': staff('mace'), '홀': staff('sun'), '망치와 방패': both(hammer, shield(1.1)),
 };
