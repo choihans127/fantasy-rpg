@@ -121,7 +121,7 @@ export function render() {
   if (lowOn) { low.flush(ctx); lowX = camX; lowY = camY; } else low.again(ctx, lowX - camX, lowY - camY);
   const list = [];
   for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
-  if (G.run?.props) for (const o of G.run.props()) { const [x, y] = P(o.x, o.y); if (x > -60 && x < W + 60 && y > -30 && y < H + 70) list.push({ d: o.x + o.y + (o.back || 0), f: () => { if (o.art !== undefined) draw(ctx, 'map:deeps', { frame: o.art }, x, y - (o.z || 0)); drawProp(ctx, o, x, y, G.time); } }); }   // 원정 던전의 문, 등불, 발판
+  if (G.run?.props) for (const o of G.run.props()) { const [x, y] = P(o.x, o.y); if (x > -60 && x < W + 60 && y > -30 && y < H + 70) list.push({ d: o.x + o.y + (o.back || 0), f: () => { if (o.art !== undefined) draw(ctx, o.sheet || 'map:deeps', { frame: o.art }, x, y - (o.z || 0)); drawProp(ctx, o, x, y, G.time); } }); }   // 원정 던전의 문, 등불, 발판
   for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: p.move || 0, p: 0.99 - p.swing / (p.long || 0.18) }, x, y - (p.fly || 0), p.flip); } });
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(o.art || w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {

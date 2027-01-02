@@ -7,6 +7,7 @@ import { today } from './dungeon.js';
 import { giveWing, gainFeather, midFeather } from './wing.js';
 import { setGate, blocked, nextStep, clearLine } from './world.js';
 import { crew, powerOf, nameOf, give, seats } from './raid.js';
+import './deepmoves.js';
 import { slotNow, load, put, save, loadDeep, saveDeep } from './save.js';
 
 const D2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), TAU = Math.PI * 2;
@@ -85,7 +86,7 @@ function half(m, s, r, ang, wait, more) {
 export function deepSpec(D0, lv, { all = true } = {}) {   // all: 자동일 때 중간 보스까지 모두 잡을지
   const D = deepOf(D0, lv), F = raidForm(lv), boss = Object.fromEntries(D.bosses.map(B => [B.at, B])), last = D.bosses.at(-1).at, gate = D.bosses[0].at;
   const R = { id: 'deep', D, name: D.name, lv, hp: DEEP.hp(lv) * (D.hp || 1), atk: DEEP.atk(lv) * (D.atk || 1), bite: DEEP.bite * (D.bite || 1), region: D.region, key: 'deep-' + D.id + '-' + Math.random(), seed: D.seed, mons: D.mons, bosses: D.bosses, count: 0, boss: 0, limit: D.limit, loot: false, all,
-    beat: {}, lives: D.lives, lamps: [], orbs: [], rocks: [], queue: [], star: null, ring: -9, pads: null, down: 0, now: null, safe: 'start' };
+    beat: {}, lives: D.lives, lamps: [], orbs: [], rocks: [], queue: [], acts: [], star: null, ring: -9, pads: null, down: 0, now: null, safe: 'start' };
   const lead = () => G.lead.hero.dead ? G.party.find(p => !p.hero.dead) || G.lead : G.lead, room = (id) => G.world.rooms[id], foe = (id) => G.mons.find(m => m.def2 === boss[id]);
   const setUp = (B) => { const r = room(B.at); return place({ x: r.x, y: r.y, B }); };
   function begin() {
@@ -96,7 +97,7 @@ export function deepSpec(D0, lv, { all = true } = {}) {   // all: 자동일 때 
   const shutIn = (id, on) => setGate(G.world, id, on);
   const aim = () => !R.beat[gate] ? gate : (R.all && D.bosses.find(B => !R.beat[B.at] && B.at !== last)?.at) || last;   // 자동일 때 다음에 갈 방
   R.goal = aim; R.self = R;
-  const tidy = () => { R.orbs = []; R.rocks = []; R.queue = []; R.star = null; for (const p of G.party) { p.hero.omen = 0; p.hero.caged = null; } G.mons = G.mons.filter(m => !m.cage); };   // 보스가 벌여 놓은 것을 치운다
+  const tidy = () => { R.orbs = []; R.rocks = []; R.queue = []; for (const a of R.acts) a.end?.(); R.acts = []; R.star = null; for (const p of G.party) { p.hero.omen = 0; p.hero.caged = null; } G.mons = G.mons.filter(m => !m.cage); };   // 보스가 벌여 놓은 것을 치운다
   function facing(b, dt) { const h = b.foc; b.face ??= Math.PI / 4; if (!h || h.dead) return; b.focT = Math.max(b.focT, G.time + 0.5); if (b.stun > 0 || b.root > 0) return; const d = Math.atan2(h.y - b.y, h.x - b.x) - b.face, q = Math.atan2(Math.sin(d), Math.cos(d)); b.face += Math.max(-FRONT.turn * dt, Math.min(FRONT.turn * dt, q)); }   // 방패는 노리는 사람 쪽으로 천천히 돈다
   function starTick(b, l, dt) {
     const S = R.star, s = S.s; for (const o of [...R.orbs]) {
@@ -126,7 +127,7 @@ export function deepSpec(D0, lv, { all = true } = {}) {   // all: 자동일 때 
     for (const h of l) if (h.caged && !G.mons.includes(h.caged)) { h.caged = null; call(h, '풀려났다!', '#d8b0ff'); }
     if (!R.now) { const a = lead().hero; for (const h of l) if (D2(h, a) > 13) { h.x = a.x; h.y = a.y; } }   // 너무 뒤처진 동료는 곁으로 온다
     const b = R.now && foe(R.now); if (!b) return;
-    for (const q of R.queue) if ((q.t -= dt) <= 0) q.fn(); R.queue = R.queue.filter(q => q.t > 0); if (b.def2.front) facing(b, dt); if (R.star) starTick(b, l, dt);
+    for (const q of R.queue) if ((q.t -= dt) <= 0) q.fn(); R.queue = R.queue.filter(q => q.t > 0); if (b.def2.front) facing(b, dt); if (R.star) starTick(b, l, dt); const A = R.acts; for (const a of [...A]) if (a.tick(dt, b, live()) && R.acts === A) A.splice(A.indexOf(a), 1); if (!R.now) return;   // 오래 이어지는 기술(deepmoves.js)
     if (!G.zones.some(z => z.dark)) for (const q of R.lamps) q.on = true;
     const L = b.def2.low?.[b.phase || 0]; if (L && b.hp < b.max * L.at && !b.rush) { b.phase = (b.phase || 0) + 1; b.moves = L.skills; b.sk = 0; b.scd = 1; b.root = 0; G.zones = []; tidy(); if (L.say) call(b, L.say, '#ff9a7a'); if (L.seal) seal(b); }
     if (b.guard) {
@@ -156,20 +157,21 @@ export function deepSpec(D0, lv, { all = true } = {}) {   // all: 자동일 때 
     const isLead = h === lead().hero;
     if (R.pads) { const a = lead().hero, free = [...R.pads]; if (a !== h && !a.dead) { free.sort((p, q) => D2(p, a) - D2(q, a)); free.shift(); } for (const o of live()) if (o !== h && o !== a) { const k = free.findIndex(p => D2(p, o) < 0.9); if (k >= 0 && free.length > 1) free.splice(k, 1); } return free.sort((p, q) => D2(p, h) - D2(q, h))[0]; }
     if (R.star) { const free = R.orbs.filter(o => D2(o, G.world.rooms[R.now]) > 0.9); for (const o of [lead().hero, ...live().filter(p => p !== lead().hero)]) { if (o.starT > G.time || o.caged || !free.length) { if (o === h) break; continue; } const s = free.sort((p, q) => D2(p, o) - D2(q, o))[0]; if (o === h) return { x: s.x, y: s.y, near: 0.3 }; free.shift(); } }   // 앞장선 캐릭터부터 가까운 별을 하나씩 맡는다
+    for (const a of R.acts) { const q = a.go?.(h); if (q) return q; }
     const B = R.now && foe(R.now); if (B?.face !== undefined && B.foc !== h && B.stun <= 0 && !B.sleep) { const k = Math.min(stat('range') * 0.8, 3), c = Math.cos(Math.atan2(h.y - B.y, h.x - B.x) - B.face); if (c > -0.35) return { x: B.x - Math.cos(B.face) * k, y: B.y - Math.sin(B.face) * k, near: 0.4 }; }   // 방패를 피해 등 뒤로 돌아간다
     if (R.pick(h)) return null;
     if (isLead) return { ...room(aim()), near: 0.5 };
     const a = lead().hero; return D2(a, h) > 1.8 ? { x: a.x, y: a.y, near: 1.5 } : null;
   };
   R.props = () => {
-    const w = G.world, l = R.lamps.map(q => ({ ...q, art: q.on ? 2 : 3 })); if (R.pads) l.push(...R.pads.map(p => ({ ...p, art: p.on ? 5 : 4, back: -2 }))); l.push(...R.orbs);
+    const w = G.world, l = R.lamps.map(q => ({ ...q, art: q.on ? 2 : 3 })); if (R.pads) l.push(...R.pads.map(p => ({ ...p, art: p.on ? 5 : 4, back: -2 }))); l.push(...R.orbs); for (const a of R.acts) if (a.props) l.push(...a.props());
     for (const q of R.rocks) { const k = Math.min(1, Math.max(0, (G.time - q.at) / 0.35)); if (k > 0) l.push({ t: 'rock', x: q.x, y: q.y, art: 6, z: (1 - k * k) * 120 }); } for (const p of live()) if (p.omen) l.push({ t: 'omen', x: p.x, y: p.y, on: p.omen, back: 0.1 });
-    for (const g of Object.values(w.gates)) if (g.shut && g.ring) { const n = Math.round(g.ring * 3.6); for (let i = 0; i < n; i++) { const a = i / n * TAU; l.push({ t: 'bar', i, art: (D.region.gate || 0) + 8, x: g.x + Math.cos(a) * g.ring, y: g.y + Math.sin(a) * g.ring, col: '#ffd890' }); } } else if (g.shut) { const n = Math.ceil(g.half * 2); for (let i = 0; i <= n; i++) { const k = (i / n - 0.5) * 2 * g.half; l.push({ t: 'bar', i, art: (D.region.gate || 0) + (Math.abs(g.ux + g.uy) < 0.5 ? 8 : 0), x: g.x - g.uy * k, y: g.y + g.ux * k, col: g.id === 'out' ? '#e0a040' : '#5ab8d0' }); } }
+    for (const g of Object.values(w.gates)) if (g.shut && g.posts) g.posts.forEach(([x, y], i) => l.push({ t: 'bar', i, sheet: 'map:' + (D.region.path.spire ?? D.region.art), art: D.region.bar[i % D.region.bar.length], x, y, col: D.region.barCol })); else if (g.shut && g.ring) { const n = Math.round(g.ring * 3.6); for (let i = 0; i < n; i++) { const a = i / n * TAU; l.push({ t: 'bar', i, art: (D.region.gate || 0) + 8, x: g.x + Math.cos(a) * g.ring, y: g.y + Math.sin(a) * g.ring, col: '#ffd890' }); } } else if (g.shut) { const n = Math.ceil(g.half * 2); for (let i = 0; i <= n; i++) { const k = (i / n - 0.5) * 2 * g.half; l.push({ t: 'bar', i, art: (D.region.gate || 0) + (Math.abs(g.ux + g.uy) < 0.5 ? 8 : 0), x: g.x - g.uy * k, y: g.y + g.ux * k, col: g.id === 'out' ? '#e0a040' : '#5ab8d0' }); } }
     const b = R.now && foe(R.now); if (b?.face !== undefined && b.stun <= 0) l.push({ t: 'front', x: b.x, y: b.y, a: b.face, back: -1.5 }, { t: 'heart', x: b.x - Math.cos(b.face) * 0.55, y: b.y - Math.sin(b.face) * 0.55, back: 0.3 }); if (b && G.time - R.ring < 0.5) l.push({ t: 'ring', x: b.x, y: b.y, k: (G.time - R.ring) / 0.5, back: 0.5 }); if (b?.guard) l.push({ t: 'seal', x: b.x, y: b.y, back: 0.02 });
     const h = G.hero; if (!R.now && !h.dead && R.on && !R.pick(h)) { const r = room(aim()), q = clearLine(w, h.x, h.y, r.x, r.y) ? r : nextStep(w, h.x, h.y, r.x, r.y); if (q) { const dx = q.x - h.x, dy = q.y - h.y; l.push({ t: 'way', x: h.x, y: h.y, a: Math.atan2(dx + dy, dx - dy), back: -1 }); } }
     return l;
   };
-  R.info = () => R.star ? `막을 별 ${R.orbs.length}개` : R.pads ? `발판 ${R.pads.filter(p => p.on).length}/${R.pads.length} · ${Math.ceil(R.fuse)}초` : `${boss[aim()].role}에게 가는 길 · 보스 ${Object.keys(R.beat).length}/${D.bosses.length}`;
+  R.info = () => R.acts.length && R.acts.at(-1).info ? R.acts.at(-1).info() : R.star ? `막을 별 ${R.orbs.length}개` : R.pads ? `발판 ${R.pads.filter(p => p.on).length}/${R.pads.length} · ${Math.ceil(R.fuse)}초` : `${boss[aim()].role}에게 가는 길 · 보스 ${Object.keys(R.beat).length}/${D.bosses.length}`;
   return R;
 }
 

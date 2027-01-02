@@ -3,6 +3,7 @@ import { REGIONS } from './data.js';
 import { tree, rock } from './sprites.js';
 import { paintGround } from './ground.js';
 import { onLost } from './lost.js';
+import { wild } from './terrain.js';
 
 export const N = 36, TW = 32, TH = 16;
 export const iso = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
@@ -85,7 +86,7 @@ function carve(region, seed) {
 }
 export function setGate(w, id, shut) { const g = w.gates?.[id]; if (!g || g.shut === shut) return; g.shut = shut; for (const c of g.cells) if (!w.post[c]) w.solid[c] = shut ? 1 : 0; }
 export function makeWorld(region, seed, blind, keep) {   // blind: 화면에 보이지 않는 곳이라 바닥을 칠하지 않는다. keep: 사냥터라 다시 올 곳이니 칠한 바닥을 남긴다
-  if (region.path) { const w = carve(region, seed); if (!blind) lay(w); return w; }
+  if (region.path) { const w = (region.path.wild ? wild : carve)(region, seed); if (!blind) lay(w); return w; }
   const r = rng(seed * 7919 + 13), G = 7, coarse = [];
   for (let i = 0; i <= G * G + G; i++) coarse.push(r());
   const noise = (x, y) => {
