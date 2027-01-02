@@ -5,11 +5,11 @@ import { towerNext } from './tower.js';
 import { riftNext, riftReady } from './rift.js';
 import { templeNext } from './temple.js';
 import { raid, raidNext, raidReady } from './raid.js';
-import { RAID } from './data.js';
+import { RAID, RIFT } from './data.js';
 import { fairyTick } from './fairy.js';
 
 let log = null, nextAt = 0, turn = 0, did = '';   // turn: 탑이 이어서 오른 시간, did: 마지막으로 돈 곳. 레이드와 탑이 번갈아 돌게 한다
-// log: 이번에 이어서 돈 결과 { id, n 깬 횟수, f 마지막으로 깬 층, gold, exp, stone, gem: { 'fire2': 개수 }, pow: 얻은 권능석 [[종류, 등급]], g: 신전의 가장 높은 등급, items, runes 각인석 id들 }
+// log: 이번에 이어서 돈 결과 { id, n 깬 횟수, f 마지막으로 깬 층, gold, exp, stone, gem: { 'fire2': 개수 }, pow: 얻은 권능석 [[종류, 등급]], g: 신전의 가장 높은 등급, items, runes 각인석 id들, rf 각인석 조각, pf 권능석 조각 }
 export let last = {};   // 곳마다의 지난 결과(log와 같은 모양)
 export function resetAuto() { log = null; last = {}; nextAt = 0; turn = 0; did = ''; stopBack(); }   // 캐릭터를 바꾸면 앞 캐릭터가 돌던 것을 잇지 않는다
 const on = (id) => ({ rift: G.rift, dungeon: G.dg, temple: G.tp, tower: G.tw, raid: { auto: raid.auto.on } })[id].auto;
@@ -31,11 +31,11 @@ export function autoTick(dt) {   // 매 프레임
 }
 export function autoEvent(e) {   // 뒤에서 깬 것을 모아 두었다가 한 번에 알린다
   if (!e.back || !/^(rift|dungeon|temple|tower)Clear$/.test(e.type)) return;
-  const id = e.type.slice(0, -5); log ||= { id, n: 0, f: 0, gold: 0, exp: 0, stone: 0, gem: {}, pow: [], items: 0, runes: [] };
+  const id = e.type.slice(0, -5); log ||= { id, n: 0, f: 0, gold: 0, exp: 0, stone: 0, gem: {}, pow: [], items: 0, runes: [], rf: 0, pf: 0 };
   const gem = (k, g, n) => { log.gem[k + g] = (log.gem[k + g] || 0) + n; };
   log.n++; log.gold += e.gold; log.exp += e.exp;
-  if (id === 'rift') { log.f = e.step; log.runes.push(...e.runes); }
-  else if (id === 'temple') { log.pow.push(e.pow); if (!log.g || e.g.at > log.g.at) log.g = e.g; }
-  else if (id === 'tower') { log.f = e.f; if (e.item) log.items++; if (e.mats) { log.stone += e.mats.stone; for (const k in e.mats.gem) gem(k, e.mats.g, e.mats.gem[k]); } }
+  if (id === 'rift') { log.f = e.step; log.runes.push(...e.runes); log.rf += RIFT.frag; }
+  else if (id === 'temple') { log.pow.push(e.pow); log.pf += e.g.frag; if (!log.g || e.g.at > log.g.at) log.g = e.g; }
+  else if (id === 'tower') { log.f = e.f; if (e.item) log.items++; if (e.mats) { log.stone += e.mats.stone; log.rf += e.mats.frag; log.pf += e.mats.frag; for (const k in e.mats.gem) gem(k, e.mats.g, e.mats.gem[k]); } }
   else if (e.D.id === 'stone') log.stone += e.n; else gem(e.D.id, e.g, e.n);
 }

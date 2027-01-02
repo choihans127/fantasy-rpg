@@ -40,7 +40,7 @@ function spec(way, back) {
     clear: () => {
       const r = riftReward(step), S = roll(), n = r.n + (Math.random() < r.luck ? 1 : 0);
       S.have -= riftUse(); if (way === 'force') S.use = dayNo(); else S.no = no; S.best = Math.max(S.best, step);
-      const runes = n ? gainRunes(n, true) : [];
+      const runes = n ? gainRunes(n, true) : []; G.rune.frag += RIFT.frag;
       emit('riftClear', { D, step, gold: r.gold, exp: r.exp, runes }); reward({ gold: r.gold, exp: r.exp }); refill(1); return null;
     },
     fail: (why) => { cap = step - 1; if (step === 1) quit = true; emit('riftEnd', { D, step, why }); } };

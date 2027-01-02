@@ -1,10 +1,10 @@
 import { G, newResets, newAttrReset, weakHere, start, update, offlineReward, stopBack, unstick } from './game.js';
 import { run, onFault } from './guard.js';
 import { initRender, resize, render } from './render.js';
-import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, AWAY, RUNE, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
+import { newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, AWAY, RUNE, SHARD, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
 import { startScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
 import { slotScreen } from './slotui.js';
-import { gainItem, gainText } from './gains.js';
+import { gainItem, gainText, gainFrag } from './gains.js';
 import { initTrial, trialEvent } from './trialui.js';
 import { dungeonTick, resetDungeon } from './dungeon.js';
 import { resetRift, riftTick } from './rift.js';
@@ -67,7 +67,7 @@ const attrToast = () => { if (newAttrReset()) { toast('능력치를 한 번 초�
 // 새로 열린 각인석 칸. 같은 레벨에 뜨는 다른 알림(전직, 탑)이 있으면 그 뒤에 알린다
 function runeToast(ms, all = G.events) {
   const n = G.party ? 0 : newRuneSlots(G); if (!n) return; save(G);
-  setTimeout(() => toast(`각인석 칸 ${n}개가 열렸습니다\n조각 ${n * RUNE.trade}개를 받았습니다. 메뉴의 스킬 탭에서 원하는 각인석으로 바꾸세요`, 5), ms + (all.some(e => e.type === 'jobReady' || e.type === 'trialOpen') ? 4000 : 0));
+  setTimeout(() => toast(`각인석 칸 ${n}개가 열렸습니다\n가루 ${n * RUNE.trade}개를 받았습니다. 메뉴의 스킬 탭에서 원하는 각인석으로 바꾸세요`, 5), ms + (all.some(e => e.type === 'jobReady' || e.type === 'trialOpen') ? 4000 : 0));
 }
 function importFile() { const was = running; openFile({ onStop: () => { running = false; }, onFail: () => { running = was; } }); }
 /* ----- 캐릭터 칸 ----- */
@@ -106,6 +106,7 @@ function told(e, all) {
   if (e.type === 'clear' && !all.some(x => x.type === 'region')) news(e.hunt ? '보스 처치!' : '단계 돌파!', '', 1.2);
   if (e.type === 'drop') { gainItem(e.item, e.note, e.worn, e.dust); save(G); }
   if (e.type === 'boss') bossIn(e.big);
+  if (e.type === 'shard') { gainFrag(e.k === 'rune' ? '각인석 조각' : '권능석 조각', G[e.k].frag, SHARD.need); save(G); }
   if (e.type === 'rune') { gainText('각인석', e.ids.map(id => runeOf(id, G.job).name).join(' · ')); save(G); }
   trialEvent(e); questEvent(e);
   if (e.type === 'jobReady') toast((all.some(x => x.type === 'trialOpen') ? '무한의 탑이 열렸습니다\n' : '') + `${e.tier}차 전직을 할 수 있습니다\n메뉴의 스킬 탭에서 ${e.tier === FORK ? '길을 고르세요' : '전직하세요'}`, 4);

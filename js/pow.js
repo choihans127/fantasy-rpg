@@ -1,6 +1,7 @@
 // 권능석: 가진 돌을 무기 칸에 끼우고, 빼고, 합친다. 수치는 data.js의 POW·POWERS, 터지는 규칙은 game.js의 POWER
 import { G, emit } from './game.js';
-import { POW, POWERS, STONES } from './data.js';
+import { POW, POWERS, STONES, SHARD } from './data.js';
+import { rollGrade } from './items.js';
 
 export const powOpen = (i) => G.lv >= POW.at[i];
 export const powTop = (s) => Math.max(0, ...s.pow.on.map(p => p ? p[1] + 1 : 0), ...Object.values(s.pow.own).map(l => l.findLastIndex(n => n > 0) + 1));   // 가진 것 중 가장 높은 등급 번호 + 1. 없으면 0
@@ -18,6 +19,9 @@ export function gainPow(id, g) {
   G.pow.own[id][g]++; const same = G.pow.on.findIndex(p => p?.[0] === id), i = same >= 0 ? (g > G.pow.on[same][1] ? same : -1) : G.pow.on.findIndex((p, k) => !p && powOpen(k));
   if (i >= 0) put(i, [id, g]); emit('hud'); return i >= 0;
 }
+// 조각으로 무작위 권능석을 n개 뽑는다. 나온 [종류, 등급]들. 조각이 모자라면 빈 배열
+export const anyPow = (w) => { const K = Object.keys(POWERS); return [K[Math.random() * K.length | 0], rollGrade(w)]; };
+export function drawPows(n = 1) { if (n < 1 || G.pow.frag < n * SHARD.need) return []; G.pow.frag -= n * SHARD.need; return Array.from({ length: n }, () => { const p = anyPow(SHARD.grade); gainPow(...p); return p; }); }
 /* 합치기: 한 등급 아래의 끼우지 않은 돌 POW.merge개로 고른 종류의 돌 하나를 만든다. 같은 종류부터 쓰고, 모자라면 많이 가진 종류를 쓴다 */
 export function mergeCost(id, g) {   // 쓸 돌 { 종류: 개수 }. 모자라면 null
   if (g < 1 || g >= STONES.length) return null;

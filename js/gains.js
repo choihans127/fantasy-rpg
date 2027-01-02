@@ -42,6 +42,11 @@ export function gainItem(it, note, worn, dust) {
   if (my) { const f = $('flash'); f.hidden = false; f.classList.toggle('div', top); f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; setTimeout(() => { f.hidden = true; }, 1200); }
 }
 export const gainText = (title, text, sec = 4) => { add(`<p><b>${title}</b><small>${text.split(' · ').map(t => `<span>${t}</span>`).join(' · ')}</small></p>`, sec, { size: 'wide' }); };
+// 사냥터의 지역 보스가 떨어뜨린 조각. 같은 조각은 한 줄에 합친다. have: 지금까지 모은 수
+export function gainFrag(name, have, need) {
+  let r = rows.find(x => x.kind === name); const n = (r?.n || 0) + 1, html = `<p><b>${name} ${n}개</b><small>모은 조각 ${have}/${need}</small></p>`;
+  if (r) { r.el.innerHTML = html; keep(r, 3.5); } else r = add(html, 3.5, { kind: name }); r.n = n;
+}
 // 전투력이 d만큼 달라졌다. 방금 착용한 줄에 적은 만큼은 빼고, 남은 것을 한 줄에 합쳐서 보여 준다
 export function gainMight(d) {
   if (performance.now() - toldAt < 300) d -= told; told = 0; if (!d) return;

@@ -1,16 +1,17 @@
 // "제작" 탭: 재료로 만드는 것을 모두 모은 곳. 장비 합성과 옵션 다시 뽑기(js/craft.js), 세트 장비 만들기와 관리(나눠 주기·올리기·분해·세트 바꾸기, js/raid.js), 속성석(js/dungeon.js), 권능석(js/pow.js), 각인석(js/rune.js)
 // 다른 창에는 만드는 버튼을 두지 않고 openCraft(창, 고를 것)로 여기를 연다. 새 제작은 index.html의 craftSeg와 pane○○, ui.js의 GROUPS·PANES에 더한다
 import { G, say, better, might, toggleLock, runeAct } from './game.js';
-import { FUSE, mightText, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, runesOf, runeOf, runeText, ELEMENTS, ELEM, setLabel, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
+import { FUSE, mightText, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, SHARD, runesOf, runeOf, runeText, ELEMENTS, ELEM, setLabel, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
 import { nextGrade, linesOf } from './items.js';
 import { fuse, fuseList, fuseWeak, fuseLv, fuseGold, fusePlan, rollable, rollCost, rollOpts, pickOpts, rollGain } from './craft.js';
 import { raid, fragOf, crew, nameOf, trade, assign, swapsOf, swapSet, raise, canRaise, raiseCost, melt, meltOf, meltLoot, LOOT_MELT } from './raid.js';
-import { mergeCost, mergePow } from './pow.js';
+import { mergeCost, mergePow, drawPows } from './pow.js';
 import { mergeGems } from './dungeon.js';
-import { runeLv, runeLeft, runeCost, tradeRune, grindRune } from './rune.js';
+import { runeLv, runeLeft, runeCost, tradeRune, grindRune, drawRunes } from './rune.js';
 import { gradeName, pic, cell, setList, partLine, drawWin, closeWin, openItem } from './gearui.js';
 import { givers, kindName, pieceName } from './raidui.js';
-import { powPic, powHtml } from './powui.js';
+import { powPic, powHtml, powsText } from './powui.js';
+import { runeNames } from './riftui.js';
 import { iconUrl } from './icons.js';
 import { ask } from './ask.js';
 import { toast, openTab } from './ui.js';
@@ -30,10 +31,10 @@ let want = { set: '', kind: 'weapon' }, make = 0, drawn = '';   // 세트 만들
 let first = null, mode = '', swapTo = '';   // 세트 관리: 고른 장비(주인 없는 것은 묶음의 이름), 'give' 받을 캐릭터나 'swap' 바꿀 세트를 고르는 중, 바꿀 세트
 let dice = null, hold = new Set();         // 옵션 다시 뽑기: 고른 장비, 잠근 줄의 번호
 let gem = null;                           // 속성석: 만들 [속성, 등급]
-let stone = null, rune = '', said = '';   // 고른 권능석 [종류, 만들 등급], 고른 각인석, 방금 한 일
-export function resetCraft() { picks = new Set(); last = made = first = stone = gem = dice = null; hold.clear(); mode = note = said = rune = drawn = ''; make = 0; want.set = ''; }
+let stone = null, rune = '', said = '', drew = '';   // drew: 방금 조각으로 뽑은 것, 고른 권능석 [종류, 만들 등급], 고른 각인석, 방금 한 일
+export function resetCraft() { picks = new Set(); last = made = first = stone = gem = dice = null; hold.clear(); mode = note = said = drew = rune = drawn = ''; make = 0; want.set = ''; }
 export function openCraft(name, it = null) {
-  if (G.party) return; said = '';
+  if (G.party) return; said = drew = '';
   if (name === 'PowUp') { if (it) stone = [it[0], Math.max(1, it[1])]; } else if (name === 'RuneUp') rune = it || rune; else if (name === 'GemUp') gem = it || gem; else if (name === 'Roll') { if (it !== dice) hold.clear(); dice = it; } else if (name === 'Kit') { first = it; mode = ''; }
   closeWin(); openTab(name); document.getElementById('pane' + name).scrollTop = 0;
 }
@@ -163,6 +164,11 @@ export function gemUpPane(box) {
   morph(box, [two(L, D)]);
 }
 
+/* ----- 조각으로 무작위 돌 뽑기: 권능석과 각인석 창의 맨 위 줄. fn(n)은 n개를 뽑고 나온 것을 글로 돌려준다 ----- */
+function drawRow(name, have, fn, redo) {
+  const n = Math.floor(have / SHARD.need), e = el('div', 'spLeft mkDraw', `<span>${name} 조각 <b>${have}</b>/${SHARD.need}</span>`), go = (k) => () => { drew = fn(k); save(G); redo(); };
+  e.append(btn('무작위 1개 뽑기', n ? go(1) : null)); if (n > 1) e.append(btn(`${n}개 모두`, go(n))); return e;
+}
 /* ----- 권능석 합치기 ----- */
 export function powUpPane(box) {
   const K = Object.keys(POWERS), redo = () => powUpPane(box), L = el('div', 'treeCol'), D = el('div', 'detail'), grid = el('div', 'powGrid');
@@ -170,21 +176,23 @@ export function powUpPane(box) {
   for (const id of K) for (let g = 0; g < STONES.length; g++) { const n = G.pow.own[id][g], b = btn(`${powPic(id, g)}${n ? `<span>${n}</span>` : ''}`, () => { stone = [id, Math.max(1, g)]; said = ''; redo(); }, n ? '' : 'no', stone[0] === id && stone[1] === g); b.setAttribute('aria-label', `${GRADES[g].name} ${powName(id)} ${n}개`); b.style.setProperty('--g', GRADES[g].col); grid.append(b); }
   const [id, g] = stone, cost = mergeCost(id, g), low = GRADES[g - 1].name, other = cost && Object.keys(cost).some(k => k !== id), have = K.reduce((a, k) => a + G.pow.own[k][g - 1], 0);
   const go = () => { const r = mergePow(id, g); if (r) { said = `만들었습니다.${r.on ? ' 바로 끼웠습니다.' : ''}`; save(G); } redo(); };
-  L.append(el('small', '', '만들 권능석을 누르세요. 숫자는 끼우지 않고 가진 수입니다.'), grid);
+  const all = SHARD.grade.reduce((a, b) => a + b), body = el('div', 'mkPow');
+  L.append(drawRow('권능석', G.pow.frag, (n) => `나온 것: ${powsText(drawPows(n))}`, redo), el('small', drew && 'mkGot', drew || '합쳐서 만들 권능석을 누르세요. 숫자는 끼우지 않고 가진 수입니다.'), body);
+  body.append(grid, el('div', 'mkOdds', `<b>뽑기 확률</b>${SHARD.grade.map((w, i) => `<p>${grade(i)}<span>${+(w / all * 100).toFixed(1)}%</span></p>`).join('')}<small>조각은 봉인된 신전, 원정 던전, 무한의 탑 보스 층, 보스 연속전, 지역 보스에서 나옵니다.</small>`));
   D.append(el('div', 'powHead', `${powPic(id, g)}<div>${powHtml(stone)}</div>`), el('small', '', say(powText(id, g))), el('small', '', `재료: ${low} 권능석 ${Math.min(have, POW.merge)}/${POW.merge}개${cost ? `<br>${Object.entries(cost).map(([k, n]) => `${powName(k)} ${n}개`).join(', ')}` : ''}`), ...(said ? [el('small', '', said)] : []), el('p', 'tNote', `한 등급 아래의 권능석 ${POW.merge}개로 원하는 종류 하나를 만듭니다. 같은 종류부터 쓰고 모자라면 다른 종류를 씁니다. 끼운 것은 쓰지 않습니다. 권능석은 봉인된 신전에서 나오고, 끼우고 빼는 것은 장비 창의 오른손 칸에서 합니다.`),
     btn('만들기', cost ? () => (other || g - 1 >= SURE ? ask(other ? '다른 종류도 써서 만들까요?' : '합쳐서 만들까요?', `${GRADES[g].name} ${powName(id)}을 만듭니다.\n${Object.entries(cost).map(([k, n]) => `${low} ${powName(k)} ${n}개`).join(', ')}를 씁니다. 되돌릴 수 없습니다.`, '만들기', go, true) : go()) : null, 'main'));
   morph(box, [two(L, D)]);
 }
 
-/* ----- 각인석 조각 ----- */
+/* ----- 각인석: 조각으로 무작위, 가루로 원하는 것 ----- */
 export function runeUpPane(box) {
   const ids = runesOf(G.cls), R = (id) => runeOf(id, G.job), redo = () => runeUpPane(box), L = el('div', 'treeCol'), D = el('div', 'detail'), grid = el('div', 'rnGrid'); if (!ids.includes(rune)) rune = ids[0];
   for (const id of ids) { const v = runeLv(G, id), c = runeCost(G, id); grid.append(btn(`<i><img alt="" src="${iconUrl(R(id).name)}"></i><span>${R(id).name}</span><small>${!v ? '없음' : `${v}레벨${c === null ? '' : ` · ${runeLeft(G, id)}/${c}`}`}</small>`, () => { rune = id; said = ''; redo(); }, v ? 'own' : '', id === rune)); }
   const id = rune, v = runeLv(G, id), n = runeLeft(G, id), act = (fn, text) => { if (runeAct(fn)) { said = text; save(G); } redo(); };
-  L.append(el('div', 'spLeft', `<span>각인석 조각 <b>${G.rune.dust}</b></span><small>조각 ${RUNE.trade}개로 원하는 각인석 1개</small>`), grid);
+  L.append(drawRow('각인석', G.rune.frag, (n) => { let l = []; runeAct(() => (l = drawRunes(G, n)).length > 0); return `나온 것: ${runeNames(l)}`; }, redo), el('div', 'spLeft', `<span>각인석 가루 <b>${G.rune.dust}</b>/${RUNE.trade}</span><small>아래에서 고른 각인석 1개를 만듭니다</small>`), ...(drew ? [el('small', 'mkGot', drew)] : []), grid);
   D.append(el('div', 'dHead rnHead', `<i><img alt="" src="${iconUrl(R(id).name)}"></i><b>${R(id).name}</b>`), el('small', '', v ? `${v}/${RUNE.max}레벨${v < RUNE.max ? ` · 남는 돌 ${n}개` : ''}` : '아직 없음'), el('p', '', say(runeText(id, G.job, Math.max(1, v)))), ...(said ? [el('p', 'rnMsg', said)] : []));
-  if (n) D.append(btn(`남는 돌 ${n}개를 조각으로`, () => ask('남는 돌을 조각으로 바꿀까요?', `${R(id).name} 각인석의 남는 돌 ${n}개가 조각 ${n}개가 됩니다.\n지금 레벨은 그대로입니다. 되돌릴 수 없습니다.`, '바꾸기', () => act(() => grindRune(G, id) > 0, '조각으로 바꿨습니다.'), true)));
-  D.append(btn(v >= RUNE.max ? '다 키웠습니다' : `조각 ${RUNE.trade}개로 만들기`, v < RUNE.max && G.rune.dust >= RUNE.trade ? () => act(() => tradeRune(G, id), '1개를 만들었습니다.') : null, 'main'));
-  L.append(el('p', 'tNote', '조각은 각인석 칸이 열릴 때, 다 키운 각인석을 또 얻을 때, 남는 돌을 조각으로 바꿀 때 생깁니다. 끼우고 강화하는 것은 스킬 탭의 각인석 창에서 합니다.'));
+  if (n) D.append(btn(`남는 돌 ${n}개를 가루로`, () => ask('남는 돌을 가루로 바꿀까요?', `${R(id).name} 각인석의 남는 돌 ${n}개가 가루 ${n}개가 됩니다.\n지금 레벨은 그대로입니다. 되돌릴 수 없습니다.`, '바꾸기', () => act(() => grindRune(G, id) > 0, '가루로 바꿨습니다.'), true)));
+  D.append(btn(v >= RUNE.max ? '다 키웠습니다' : `가루 ${RUNE.trade}개로 만들기`, v < RUNE.max && G.rune.dust >= RUNE.trade ? () => act(() => tradeRune(G, id), '1개를 만들었습니다.') : null, 'main'));
+  L.append(el('p', 'tNote', `조각 ${SHARD.need}개는 ${ids.length}종 중 무작위 1개가 됩니다. 시공의 틈, 원정 던전, 무한의 탑 보스 층, 보스 연속전 첫 기록, ${RUNE.boss.stage}단계부터의 지역 보스에서 나옵니다.<br>가루는 각인석 칸이 열릴 때, 다 키운 각인석을 또 얻을 때, 남는 돌을 가루로 바꿀 때 생깁니다.`));
   morph(box, [two(L, D)]);
 }

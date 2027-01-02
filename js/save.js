@@ -3,7 +3,7 @@ import { CLASSES, newGems, newFairy, towerMats, giveMats, allSkills, isBuff, SLO
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 36;
+export const VERSION = 37;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -66,7 +66,7 @@ const MIGRATE = {
   },
   // 18 → 19: 일일 임무와 칭호
   18: (s) => ({ ...s, v: 19, day: newDay(), title: '' }),
-  // 19 → 20: 각인석. 이미 50레벨을 넘었으면 열린 칸만큼 조각을 받는다(rune.js의 newRuneSlots)
+  // 19 → 20: 각인석. 이미 50레벨을 넘었으면 열린 칸만큼 가루를 받는다(rune.js의 newRuneSlots)
   19: (s) => ({ ...s, v: 20, rune: newRune() }),
   // 20 → 21: 입은 의상
   20: (s) => ({ ...s, v: 21, fit: '' }),
@@ -138,6 +138,8 @@ const MIGRATE = {
   34: (s) => ({ ...s, v: 35, rst: { ...s.rst, old: [100, 150].filter(v => s.lv >= v).length } }),
   // 35 → 36: 130레벨부터의 세트 장비 이름 앞에 조각과 같은 말(강화된, 타락한)이 붙는다
   35: (s) => { for (const it of [...Object.values(s.eq), ...s.inv]) if (it?.set) it.name = `${raidForm(it.lv).pre} ${it.name}`.trim(); return { ...s, v: 36 }; },
+  // 36 → 37: 각인석 조각과 권능석 조각. 전부터 있던 각인석의 dust는 이름만 가루가 됐다
+  36: (s) => ({ ...s, v: 37, rune: { ...s.rune, frag: 0 }, pow: { ...s.pow, frag: 0 } }),
 };
 export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing'];
 
