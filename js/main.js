@@ -1,7 +1,7 @@
 import { G, newResets, newAttrReset, weakHere, start, update, offlineReward, stopBack, unstick } from './game.js';
 import { run, onFault } from './guard.js';
 import { initRender, resize, render } from './render.js';
-import { newInfuse, newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, newRush, AWAY, RUNE, SHARD, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
+import { newInfuse, newEntry, newBar, ELEMENTS, newGems, newFairy, newDay, newRune, newRift, newPow, newTemple, newHaul, newWing, newRush, AWAY, RUNE, SHARD, runeOf, FORK, ro, regionOf, artOf, artOfRun } from './data.js';
 import { startScreen, initHud, hud, frame, toast, news, bossIn } from './ui.js';
 import { slotScreen } from './slotui.js';
 import { gainItem, gainText, gainFrag } from './gains.js';
@@ -82,7 +82,7 @@ function create(i) {   // i번 칸에 새 캐릭터. 고르기 전까지는 하�
 }
 const newHero = (cls) => ({ cls, lv: 1, exp: 0, gold: 0, stage: 1, best: 1, push: true, auto: true, attr: { str: 0, con: 0, dex: 0, int: 0, wis: 0 }, pts: 0, eq: newEq(), enh: newEnh(), inv: [], hunt: false, bag: { hp: 3, mp: 1, atkS: 0, defS: 0, stone: 0, dust: 0 },
   job: -1, tier: 0, sk: { '0a0': 1 }, sp: 0, bar: newBar(), mute: [], tower: 0, tw: { auto: true, stuck: null },
-  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0, old: 0, attr: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple(), haul: newHaul(), wing: newWing(), inf: newInfuse(), rush: newRush() });
+  gem: newGems(), elem: { fire: 0, water: 0, wind: 0, earth: 0, light: 0, dark: 0 }, dg: { day: '', n: {}, best: {}, auto: true }, fairy: newFairy(), scr: { atkS: 0, defS: 0 }, rst: { used: 0, seen: 0, old: 0, attr: 0 }, day: newDay(), title: '', rune: newRune(), rift: newRift(), fit: '', pow: newPow(), tp: newTemple(), haul: newHaul(), wing: newWing(), inf: newInfuse(), rush: newRush(), ent: newEntry() });
 // 어디서 오류가 나도 다음 프레임은 꼭 부탁한다. 한 번이라도 빠지면 게임이 그대로 멈춘다
 function loop(t) { try { step(t); } finally { nextFrame(loop); } }
 function step(t) {

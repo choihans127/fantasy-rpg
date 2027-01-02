@@ -7,7 +7,7 @@ import { dungeonOpen } from './dungeon.js';
 import { dungeonLeft } from './dungeonui.js';
 import { templeOpen, templeLeft, templeRest } from './temple.js';
 import { towerOpen, towerRest } from './tower.js';
-import { raid, picked, doneThisWeek, raidRest, setAuto } from './raid.js';
+import { raid, crew, canRaid, picked, raidDone, raidRest, setAuto } from './raid.js';
 import { raidAt } from './raidui.js';
 import { gotText, trialPane } from './trialui.js';
 import { save } from './save.js';
@@ -19,7 +19,7 @@ const ROWS = [
   { id: 'rift', view: 'Rift', name: '시공의 틈', lock: () => riftOpen() ? '' : `레벨 ${RIFT.lv}에 열림`, on: () => G.rift.auto, flip: () => { G.rift.auto = !G.rift.auto; }, info: () => `각인석 몫 ${riftHave()}번`, wait: () => riftStuck() ? '깨지 못해 다음 틈을 기다림' : riftWay() ? '곧 들어갑니다' : `${clock(riftNow().next)}에 열림` },
   { id: 'dungeon', view: 'Dungeon', name: '요일 던전', lock: () => dungeonOpen() ? '' : `레벨 ${DUNGEON.lv}에 열림`, on: () => G.dg.auto, flip: () => { G.dg.auto = !G.dg.auto; }, info: () => `오늘 ${dungeonLeft()}번 남음`, wait: () => dungeonLeft() ? '곧 돕니다' : '오늘은 끝 · 자정에 다시' },
   { id: 'temple', view: 'Temple', name: '봉인된 신전', lock: () => templeOpen() ? '' : `레벨 ${TEMPLE.lv}에 열림`, on: () => G.tp.auto, flip: () => { G.tp.auto = !G.tp.auto; }, info: () => `오늘 ${templeLeft()}번 남음${G.tp.best === null ? '' : ` · 최고 ${templeGrade(G.tp.best).id}등급`}`, wait: () => !templeLeft() ? '오늘은 끝 · 자정에 다시' : templeRest() ? again(templeRest()) : '곧 돕니다' },
-  { id: 'raid', view: 'Raid', name: '주간 레이드', lock: () => picked().length >= RAID.min && G.lv >= RAID.lv || raid.auto.on ? '' : `레벨 ${RAID.lv} 이상 ${RAID.min}명부터`, on: () => raid.auto.on, flip: () => setAuto(!raid.auto.on, raidAt()), info: () => `보스 Lv.${raidAt()} · ${picked().length}명`, got: () => raid.auto.n ? `켠 뒤로 ${raid.auto.n}번 승리 · 세트 장비 ${raid.auto.sets}개 · 조각 ${raid.auto.frag}개` : '', wait: () => picked().length < RAID.min ? `레벨 ${RAID.lv} 이상 ${RAID.min}명부터` : doneThisWeek() ? '이번 주는 끝 · 월요일에 다시' : raidRest() ? again(raidRest()) : '곧 출발합니다' },
+  { id: 'raid', view: 'Raid', name: '주간 레이드', lock: () => canRaid(G) && crew().filter(canRaid).length >= RAID.min || raid.auto.on ? '' : `레벨 ${RAID.lv} 이상 ${RAID.min}명부터`, on: () => raid.auto.on, flip: () => setAuto(!raid.auto.on, raidAt()), info: () => `보스 Lv.${raidAt()} · ${raidDone() ? '이 캐릭터는 이번 주 완료' : picked().length + '명'}`, got: () => raid.auto.n ? `켠 뒤로 ${raid.auto.n}번 승리 · 세트 장비 ${raid.auto.sets}개 · 조각 ${raid.auto.frag}개` : '', wait: () => !canRaid(G) || crew().filter(canRaid).length < RAID.min ? `레벨 ${RAID.lv} 이상 ${RAID.min}명부터` : raidDone() ? '월요일에 다시' : picked().length < RAID.min ? '함께 갈 캐릭터가 없음' : raidRest() ? again(raidRest()) : '곧 출발합니다' },
   { id: 'tower', view: 'Tower', name: '무한의 탑', lock: () => towerOpen() ? '' : `레벨 ${TOWER.lv}에 열림`, on: () => G.tw.auto, flip: () => { G.tw.auto = !G.tw.auto; }, info: () => G.tower ? `최고 ${G.tower}층` : '기록 없음', wait: () => { const w = towerRest(); return w ? `${w.f}층에서 막힘 · ${w.m}분 뒤 다시` : '곧 오릅니다'; } },
 ];
 const put = (e, t) => { if (e.textContent !== t) e.textContent = t; };

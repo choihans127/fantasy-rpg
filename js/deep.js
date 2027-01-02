@@ -6,7 +6,7 @@ import { rollLoot, deepLoot } from './items.js';
 import { today } from './dungeon.js';
 import { giveWing, gainFeather } from './wing.js';
 import { setGate, blocked, nextStep, clearLine } from './world.js';
-import { crew, powerOf, nameOf, give } from './raid.js';
+import { crew, powerOf, nameOf, give, seats } from './raid.js';
 import { slotNow, load, put, save, loadDeep, saveDeep } from './save.js';
 
 const D2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), TAU = Math.PI * 2;
@@ -112,23 +112,23 @@ export function deepSpec(D, lv, { all = true } = {}) {   // all: 자동일 때 �
 
 /* ----- 들어가기, 기록, 보상 ----- */
 export const deep = loadDeep();   // 모든 캐릭터가 함께 쓰는 기록(js/save.js의 loadDeep)
-export const deepLeft = () => DEEP.day - (deep.day === today() ? deep.n : 0);   // 오늘 더 받을 수 있는 보상
-// 데려갈 캐릭터의 칸: 플레이 중인 캐릭터는 꼭 들어가고, 나머지는 고른 순서대로. 고른 적이 없으면 전투력이 높은 순서로 채운다
+export const deepLeft = (s = G) => DEEP.day - (s.ent.deep.day === today() ? s.ent.deep.n : 0);   // 이 캐릭터가 오늘 더 받을 수 있는 보상
+const use = (s) => { s.ent.deep = { day: today(), n: DEEP.day - deepLeft(s) + 1 }; };
+// 데려갈 캐릭터의 칸: 플레이 중인 캐릭터는 꼭 들어가고, 나머지는 고른 순서대로. 고른 적이 없으면 전투력이 높은 순서로 채운다. 오늘 횟수를 다 쓴 캐릭터는 빠지고 남은 캐릭터가 대신한다
 export function deepCrew(D = DEEPS[0], C = crew()) {
-  const me = slotNow(), ok = (i) => C[i]?.lv >= DEEP.lv, l = deep.pick || C.map((_, i) => i).filter(ok).sort((a, b) => powerOf(b) - powerOf(a));
-  return ok(me) ? [me, ...l.filter(i => i !== me && ok(i))].slice(0, D.need) : [];
+  return seats(C, (i) => C[i]?.lv >= DEEP.lv && deepLeft(C[i]) > 0, (a, b) => powerOf(b) - powerOf(a), deep.pick, deep.pick ? Math.min(D.need, deep.pick.length + 1) : D.need);   // pick에는 고를 때 플레이 중이던 캐릭터가 없다
 }
 export function deepPick(i, D = DEEPS[0]) {   // 누르면 넣거나 뺀다. 자리가 없으면 가장 나중에 고른 캐릭터와 바꾼다
   const l = deepCrew(D), me = slotNow(); if (i === me) return false;
   deep.pick = l.includes(i) ? l.filter(x => x !== i && x !== me) : [...l.filter(x => x !== me).slice(0, D.need - 2), i]; saveDeep(deep); return true;
 }
 export function deepLv(D = DEEPS[0]) {   // 고른 보스 레벨. 고르지 않았으면 함께 가는 캐릭터들의 평균에 맞춘다
-  if (deep.lv) return deep.lv; const C = crew(), l = deepCrew(D), a = l.reduce((x, i) => x + C[i].lv, 0) / (l.length || 1); return DEEP.tiers.filter(t => t <= a).pop() || DEEP.tiers[0];
+  if (deep.lv) return deep.lv; const C = crew(), l = deepCrew(D), a = l.length ? l.reduce((x, i) => x + C[i].lv, 0) / l.length : G.lv; return DEEP.tiers.filter(t => t <= a).pop() || DEEP.tiers[0];
 }
 export function setDeepLv(lv) { deep.lv = lv; saveDeep(deep); }
 export function setDeepSkip(v) { deep.skip = v; saveDeep(deep); }   // 자동일 때 중간 보스를 건너뛸지
 export function startDeep(D = DEEPS[0], lv = deepLv(D), o = { all: !deep.skip }) {
-  const ids = deepCrew(D); if (G.party || G.hero.dead || ids.length < D.need || deepLeft() <= 0) return false;
+  const ids = deepCrew(D); if (G.party || G.hero.dead || ids.length < D.need) return false;
   save(G); if (backRun()?.id === 'raid') stopBack(); if (G.run) leaveRun();
   const list = ids.map(i => i === slotNow() ? G : load(i)), S = deepSpec(D, lv, o), sides = () => Object.keys(S.beat).filter(k => k !== D.bosses[0].at && k !== D.bosses.at(-1).at).length;
   return enterRun(Object.assign(S, { party: { list, home: 0 }, clear: (R) => won(D, lv, ids, sides(), Math.round(D.limit - R.left)), fail: (why) => emit('deepEnd', { why, D }) }));
@@ -137,9 +137,9 @@ export function startDeep(D = DEEPS[0], lv = deepLv(D), o = { all: !deep.skip })
 function won(D, lv, ids, n, t) {
   const all = D.bosses.length - 2, k = n / all, P = deepPay(lv, k), rows = [];
   for (const i of ids) {
-    const s = i === slotNow() ? G : load(i); if (!s) continue; const item = rollLoot(s.cls, deepLoot(lv, s.lv, k), s.job), W = giveWing(s, D.wing); rows.push({ who: nameOf(s), item, wing: W.wing, feather: W.feather + (n && gainFeather(n * WING.mid, s).feather) });
+    const s = i === slotNow() ? G : load(i); if (!s) continue; use(s); const item = rollLoot(s.cls, deepLoot(lv, s.lv, k), s.job), W = giveWing(s, D.wing); rows.push({ who: nameOf(s), item, wing: W.wing, feather: W.feather + (n && gainFeather(n * WING.mid, s).feather) });
     if (s === G) { giveMats(G, P.mats); give(i, { gold: P.gold, items: [item] }); } else { giveMats(s, P.mats); put(i, s); give(i, { gold: P.gold, items: [item] }); }
   }
   const B = deep.best[D.id]; if (!B || lv > B.lv || (lv === B.lv && (n > B.n || (n === B.n && t < B.t)))) deep.best[D.id] = { lv, n, t };
-  deep.n = deep.day === today() ? deep.n + 1 : 1; deep.day = today(); deep.last = { id: D.id, lv, n, all, t, gold: P.gold, mats: P.mats, rows }; saveDeep(deep); emit('deepWin', { D, n, all, rows });
+  deep.last = { id: D.id, lv, n, all, t, gold: P.gold, mats: P.mats, rows }; saveDeep(deep); emit('deepWin', { D, n, all, rows });
 }
