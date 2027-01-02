@@ -4,7 +4,8 @@ import { RAID, SET_GRADE, SET_KINDS, SETS, MYTHIC, DIVINE, raidWeek, freeWeek, r
 import { makeSet, raiseSet, nextGrade, reSet, raidLoot, rollLoot } from './items.js';
 import { lab } from './guild.js';
 import { codexMods } from './codex.js';
-import { featMods } from './feats.js';
+import { featMods, titleMods } from './feats.js';
+import { bookMods } from './book.js';
 import { SLOT_MAX, keyOf, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
 // 모든 캐릭터가 함께 쓰는 기록 { week 어느 캐릭터든 마지막으로 이긴 주(횟수는 캐릭터의 ent에 따로 센다), frag·frag1·frag2 레이드마다의 조각(RAID_FORMS의 key), loot 아직 주인을 정하지 않은 세트 장비 [{ set, kind, lv, free 세트를 한 번 바꿀 수 있으면 1 }], last 지난 보상, meter 지난 전투에서 저마다 준 피해, pick 데려가기로 고른 칸 번호(고른 적이 없으면 null),
@@ -15,7 +16,7 @@ const kept = [];
 const peek = (i) => { let raw = null; try { raw = localStorage.getItem(keyOf(i)); } catch { /* 저장 불가 환경 */ } if (kept[i]?.raw !== raw) kept[i] = { raw, s: load(i) }; return kept[i]; };
 export const crew = () => Array.from({ length: SLOT_MAX }, (_, i) => i === slotNow() ? G : peek(i).s);
 export function powerOf(i) {
-  if (i === slotNow()) return mightOf(G); const k = peek(i), l = JSON.stringify([lab, codexMods(), featMods()]);   // 모든 캐릭터가 함께 받는 것이 바뀌면 다시 계산한다
+  if (i === slotNow()) return mightOf(G); const k = peek(i), l = JSON.stringify([lab, codexMods(), featMods(), bookMods(), titleMods()]);   // 모든 캐릭터가 함께 받는 것이 바뀌면 다시 계산한다
   if (k.lab !== l) Object.assign(k, { lab: l, p: mightOf(k.s) }); return k.p;
 }
 /* 데려갈 캐릭터: 플레이 중인 캐릭터는 늘 들어가고, 나머지는 고른 순서대로 RAID.max명까지. 고른 적이 없으면 레벨이 높은 순서로 채운다.
