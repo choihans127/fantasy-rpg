@@ -217,12 +217,6 @@ export function drawShard(ctx, x, y, t) {
 export function auraRock(ctx, x, y, t, left, part) {   // 둘레를 도는 바위. part로 몸의 뒤와 앞을 나눈다
   g = ctx; if (left < 1.5 && t * 8 % 1 < 0.4) return; for (let i = 0; i < 6; i++) { const a = t * 1.8 + i / 6 * TAU, s = Math.sin(a); if ((s < 0) !== (part === 'dn')) continue; const X = x + Math.cos(a) * 14, Y = y - 8 + s * 5 + Math.sin(t * 3 + i * 2) * 1.5 - i % 2 * 6, r = 2.6 + i % 3 * 0.6; disc(X, Y, r + 0.5, INK); disc(X, Y, r, EARTH[1]); disc(X - 0.4, Y - 0.5, r * 0.8, EARTH[2]); g.fillStyle = EARTH[4]; for (let j = 0; j < 4; j++) g.fillRect(H(X - r * 0.7 + j * 0.3), H(Y - r * 0.75) + j / 2, H(r * 1.1 - j * 0.3), 0.5); g.fillStyle = EARTH[5]; g.fillRect(H(X - r * 0.6), H(Y - r * 0.75), H(r * 0.6), 0.5); }
 }
-// 버프: 발밑에 누운 도톰한 고리와 그 위를 도는 구슬 둘, 바닥에서 오르는 작은 빛. 몸보다 먼저 그려 가리지 않는다
-export function auraBuff(ctx, x, y, t, col) {
-  const c = tone(col); stillAt(ctx, 'buff' + col, 32, 20, x, y, (x, y) => { al(0.8); tube(x, y, 12.5, 6, 1, c); }); g = ctx;
-  for (const q of [0, Math.PI]) { const a = t * 2 + q; for (let i = 5; i >= 0; i--) { const b = a - i * 0.16, X = x + Math.cos(b) * 12.5, Y = y + Math.sin(b) * 6 - 1, r = 2 - i * 0.28; al(1); if (i < 2) disc(X, Y, r + 0.5, INK); disc(X, Y, r, c[i ? 4 : 3]); if (!i) disc(X - 0.5, Y - 0.5, 1, c[5]); } }
-  for (let i = 0; i < 5; i++) { const k = (t * 0.8 + i * 0.37) % 1, X = H(x + Math.cos(i * 2.4) * 11.5), Y = H(y - k * 22), h = H(3 * (1 - k)); al(1 - k); g.fillStyle = c[3]; g.fillRect(X, Y, 1, h); g.fillStyle = c[5]; g.fillRect(X, Y, 0.5, h); } al(1);
-}
 function held(a, x, y, w, t, ph) {   // 기절이 아니라 이름이 있는 멈춤
   if (a === 'freeze') { al(0.3); disc(x, y - w * 0.45, w * 0.55, ICE[3], w * 0.55); al(0.9); for (let i = 0; i < 6; i++) { const u = (i - 2.5) / 2.5; shard(x + u * w * 0.55, y + (1 - Math.abs(u)) * 2.5, w * (0.35 + (i * 0.37 + ph) % 0.4), 2, u * 0.25, ICE); } }
   else if (a === 'shock') { al(1); const s = Math.floor(t * 14); for (let i = 0; i < 3; i++) { let X = x + (rnd(s + i * 7) - 0.5) * w, Y = y - w * 0.95; for (let j = 1; j <= 4; j++) { const X2 = x + (rnd(s + i * 7 + j) - 0.5) * w * 1.1, Y2 = Y + w * 0.24; line(X, Y, X2, Y2, ZAP[3], 1); line(X, Y, X2, Y2, ZAP[5], 0.5); X = X2; Y = Y2; } } }
