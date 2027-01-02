@@ -1,6 +1,6 @@
 // 캐릭터 고르기: 왼쪽은 칸 20개가 한눈에 보이는 명부, 오른쪽은 고른 캐릭터의 모습과 상태. 칸을 누르면 고르고, 고른 칸을 한 번 더 누르거나 빨간 버튼을 누르면 시작한다
 import { mightOf } from './game.js';
-import { jobOf, mightText, stageLabel, expNeed, AWAY } from './data.js';
+import { CLASS_IDS, jobOf, mightText, stageLabel, expNeed, AWAY } from './data.js';
 import { portraitOf, wingShot } from './sprites.js';
 import { wingOf } from './wing.js';
 import { lookOf } from './items.js';
@@ -8,7 +8,7 @@ import { lookOf } from './items.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const ORDER = 'fantasy-rpg-order';   // 늘어놓는 순서
-const SORTS = { slot: ['칸 순서'], lv: ['레벨', (a, b) => b.s.lv - a.s.lv || b.m - a.m], might: ['전투력', (a, b) => b.m - a.m] };
+const SORTS = { slot: ['칸 순서'], job: ['직업', (a, b) => CLASS_IDS.indexOf(a.s.cls) - CLASS_IDS.indexOf(b.s.cls) || b.s.lv - a.s.lv || b.m - a.m], lv: ['레벨', (a, b) => b.s.lv - a.s.lv || b.m - a.m], might: ['전투력', (a, b) => b.m - a.m] };
 let by = 'slot'; try { by = SORTS[localStorage.getItem(ORDER)] ? localStorage.getItem(ORDER) : by; } catch { /* 저장 불가 환경 */ }
 const span = (sec) => { const m = Math.floor(sec / 60), h = Math.floor(m / 60); return h >= 24 ? `${Math.floor(h / 24)}일` : h ? `${h}시간${m % 60 ? ` ${m % 60}분` : ''}` : m ? `${m}분` : '방금'; };
 
