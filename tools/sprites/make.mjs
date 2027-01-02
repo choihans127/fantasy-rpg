@@ -26,7 +26,7 @@ if (!isMainThread) {
       rows.forEach((r, j) => r.forEach((o, i) => {
         const s = s0, put = (dst, a) => blit(dst, W, Buffer.from(a), s.w * F, s.h * F, i * s.w * F, j * s.h * F);
         if (s.wk && preview && wn >= 0) return put(out, render(s, { ...o, wp: weapon(s.wk, wn) }));
-        const a = render(s, s.wk ? { ...o, trail: null, ring: null } : o); s.after?.(a); put(out, a); wo.forEach((l, i2) => l.forEach((b, d) => use(d) && armsOf(n, s, i2).includes(d) && put(b, diff(a, render(s, { ...o, wp: weapon(kinds[i2], d) }, a.hits)))));
+        const a = render(s, s.wk ? { ...o, trail: null, ring: null } : o); if (F > 1 && !s.wk && !preview) { const X = s.w * F, Y = s.h * F; let cut = 0; for (let x = 0; x < X; x++) cut ||= a[x * 4 + 3] || a[((Y - 1) * X + x) * 4 + 3]; for (let y = 0; y < Y; y++) cut ||= a[y * X * 4 + 3] || a[(y * X + X - 1) * 4 + 3]; if (cut) console.warn(`${n}: ${j}줄 ${i}번 장면이 칸 밖으로 잘렸다`); } s.after?.(a); put(out, a); wo.forEach((l, i2) => l.forEach((b, d) => use(d) && armsOf(n, s, i2).includes(d) && put(b, diff(a, render(s, { ...o, wp: weapon(kinds[i2], d) }, a.hits)))));
       }));
       wo.forEach((l, i) => l.forEach((b, k) => use(k) && armsOf(n, s, i).includes(k) && post(arm(i, k), b)));
       if (only < 0) post(to, out);

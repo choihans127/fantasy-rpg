@@ -13,11 +13,12 @@ export const CRIES = {
   /* 돌과 쇠 */ golem: 'grind^0.9:0.55 slab@0.2*0.7', gargoyle: 'grind^1.3:0.5 growl*0.7^0.8:0.7', knight: 'shield*0.5^1.2:0.35 moan*0.7^0.8:0.8', clockwork: 'tick*0.8:0.6 trap@0.24*0.7^0.8', shard: 'freeze:0.7 hum*0.6^1.4:0.8',
   /* 떠도는 기운 */ wisp: 'hum', eyeball: 'hum*0.8^0.6 squish*0.6^0.8', seraph: 'choir*0.5^0.75:0.4 whisper*0.6^0.9',
   /* 용과 뱀 */ drake: 'dragon^1.45:0.38 hissing*0.3', serpent: 'hissing^0.9 rattle*0.3^1.6:0.8',
+  /* 121레벨부터 */ buffalo: 'snort^0.75:1.1 grunt*0.4^0.7', hound: 'growl^0.95:0.5 bite@0.18*0.6^0.9 crackle*0.4:0.4', stag: 'snort*0.6^1.5:0.6 petal*0.3:0.5', rhino: 'snort^0.65:1.2 rock*0.3:0.4', bear: 'roar^0.9:0.6 freeze*0.25:0.5', griffin: 'screech*0.3^0.75:0.6 flap*0.5^0.9:0.5', firebird: 'screech*0.25^1.05:0.6 flap*0.4:0.5 crackle*0.35:0.5', moth: 'wings*0.7^1.4:0.7 flap*0.3^1.5:0.4', mantis: 'chitter^1.2:0.7 trap*0.5^1.5', tortoise: 'grind*0.7^1.1:0.5 grunt*0.5^0.75:0.8', chalice: 'trap*0.6^0.9 cackle*0.7^0.7:0.8 squish*0.3', puffer: 'squish^0.8 hissing*0.5^0.7:0.6',
   /* 보스만의 모습 */ frost: 'grunt^0.95 freeze*0.5:0.8', dial: 'tick:0.7 grind*0.6^0.8:0.7',
 };
 const TONE = { fire: 'crackle*0.35:0.4', ice: 'freeze*0.35:0.6', water: 'wave*0.3^1.3:0.24', wind: 'gust*0.35^1.2', earth: 'rock*0.25:0.5', light: 'petal*0.35:0.7', dark: 'void*0.3:0.6' };   // 속성의 음색. 작게 깔린다(물방울처럼 통통 튀는 것은 쓰지 않는다)
 const BODY = [[1, 1], [0.8, 1.5], [0.66, 2]];   // 일반, 보스, 지역 보스의 [높이, 길이]
-const EL = {}; for (const r of REGIONS) for (const k of r.mons) EL[k] ||= REGION_EL[r.name]; for (const d of DUNGEONS) for (const k of d.mons) EL[k] ||= REGION_EL[d.id] || (TONE[d.id] ? d.id : '');
+const EL = {}; for (const r of REGIONS) for (const k of [...r.mons, r.more]) EL[k] ||= REGION_EL[r.name]; for (const d of DUNGEONS) for (const k of d.mons) EL[k] ||= REGION_EL[d.id] || (TONE[d.id] ? d.id : '');
 const made = new Map(), two = (n) => +n.toFixed(2);
 // 그 몬스터의 울음을 적은 글. m: { kind, art, boss }
 export function cryOf(m) {

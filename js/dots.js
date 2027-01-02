@@ -6,7 +6,7 @@ function parse(c) {   // 색 이름 → [투명도 0~1, 0xBBGGRR]
   probe.fillStyle = '#000'; probe.fillStyle = c; const s = probe.fillStyle, n = s[0] === '#' ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)) : s.match(/[\d.]+/g).map(Number);
   v = [n[3] ?? 1, n[2] << 16 | n[1] << 8 | n[0]]; cols.set(c, v); return v;
 }
-const pals = new WeakMap(), palOf = (cs) => { let p = pals.get(cs); if (!p) { p = Uint32Array.from(cs, c => parse(c)[1]); pals.set(cs, p); } return p; };   // 색 목록 → 숫자. 목록은 한 번 만들어 계속 쓰는 것이어야 한다
+const pals = new WeakMap(), palOf = (cs) => { let p = pals.get(cs); if (!p) { const b = Array.from(cs, c => parse(c)[1]), mix = (c, to, k) => [0, 8, 16].reduce((v, h, i) => v | Math.round((c >> h & 255) * (1 - k[i]) + to[i] * k[i]) << h, 0); p = Uint32Array.from([...b, ...b.map(c => mix(c, [255, 252, 244], (c & 255) > (c >> 16 & 255) ? [0.5, 0.46, 0.28] : [0.3, 0.44, 0.5])), ...b.map(c => mix(c, [52, 30, 84], [0.2, 0.2, 0.2]))]); pals.set(cs, p); } return p; };   // 색 목록 → 숫자. 뒤에 같은 차례로 밝은 것과 그늘진 것을 한 벌씩 더 둔다(js/fine/bulk.js의 공이 쓴다). 목록은 한 번 만들어 계속 쓰는 것이어야 한다
 // 두 색을 겹친다. a: 위 색의 진하기 0~255
 const over = (d, c, a) => { const o = a + (d >>> 24) * (255 - a) / 255, k = a / o, B = d >> 16 & 255, G = d >> 8 & 255, R = d & 255; return (o + 0.5 << 24 | B + ((c >> 16 & 255) - B) * k + 0.5 << 16 | G + ((c >> 8 & 255) - G) * k + 0.5 << 8 | R + ((c & 255) - R) * k + 0.5) >>> 0; };
 export function dots(plain) {   // plain: 캔버스 없이 메모리만. 효과 하나를 따로 찍어 두었다가 paste로 옮길 때 쓴다
