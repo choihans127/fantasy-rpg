@@ -9,9 +9,9 @@ const lump = (k = .8, a = .2) => q => ({ s: (cloud(q[0] * k + 9, q[1] * k + 9, q
 // 살갗이 갈라져 속의 불빛이 비친다
 const crack = (mat = 'fire', w = .035) => q => { const e = Math.abs(cloud(q[0] * .34 + 9, q[1] * .34 + 9, q[2] * .34 + 9) - .5); return e < w && cloud(q[0] * .2 + 3, q[1] * .2 + 5, q[2] * .2 + 7) > .4 ? { mat: e < w * .4 ? 'glow' : mat, s: .1, bare: 1 } : e < w * 2 ? { s: -.12 } : null; };
 // 불꽃 한 갈래: 바깥은 불빛, 뿌리는 더 밝다. ph로 흔들린다
-const blaze = (p, d, l, r, ph = 0, mat = 'fire') => { const x = norm([d[2] - .3, .1, -d[0] - .6]), w = (.16 + Math.sin(ph) * .1) * l, P = [p, add(add(p, mul(d, l * .36)), mul(x, w)), add(add(p, mul(d, l * .7)), mul(x, -w * .8)), add(add(p, mul(d, l)), add(mul(x, w * .7), [0, l * .16, 0]))]; rope(P, t => r * [1, 1.15, .68, .06][Math.round(t * 3)], mat, (q, t) => t < .42 - Math.abs(q[0]) / r * .2 ? { mat: 'glow', s: .04 - t * .3 } : { s: .1 - t * .05 }); };
+export const blaze = (p, d, l, r, ph = 0, mat = 'fire') => { const x = norm([d[2] - .3, .1, -d[0] - .6]), w = (.16 + Math.sin(ph) * .1) * l, P = [p, add(add(p, mul(d, l * .36)), mul(x, w)), add(add(p, mul(d, l * .7)), mul(x, -w * .8)), add(add(p, mul(d, l)), add(mul(x, w * .7), [0, l * .16, 0]))]; rope(P, t => r * [1, 1.15, .68, .06][Math.round(t * 3)], mat, (q, t) => t < .42 - Math.abs(q[0]) / r * .2 ? { mat: 'glow', s: .04 - t * .3 } : { s: .1 - t * .05 }); };
 // 네 다리: S { H 몸 높이, x 벌림, zf·zb 앞뒤, r 굵기 [위, 아래], mat, low 아랫다리, foot hoof|paw|pad|talon, tex, l, nail }
-const legs = (o, Y, at, h, bob, S) => { const F = S.F || 1, H = S.H;
+export const legs = (o, Y, at, h, bob, S) => { const F = S.F || 1, H = S.H;
   for (const [x, z, p] of [[-1, S.zf, 0], [1, S.zf, PI], [-1, -S.zb, PI], [1, -S.zb, 0]]) {
     const fr = z > 0, s = Math.sin(o.ph + p), u = Math.max(0, Math.cos(o.ph + p)), f = o.a ? [x * S.x * 1.06, 0, z + (fr ? h * 3.4 : -h * 2)] : [x * S.x, u * 2 - bob * .5, z + s * (S.step || 3.4)], y = Math.max(0, f[1]), [ra, rb] = S.r, k = [x * S.x, H * .47 + y * .6, (z + f[2]) / 2 + (fr ? -.5 : 1.3)], foot = S.foot === 'talon' && !fr ? 'paw' : S.foot, low = S.foot === 'talon' && fr ? 'gold' : S.low || S.mat;
     hide(at([x * (S.x - .5), H - 1.6, z]), [ra * 1.15, ra * 1.7, ra * 1.45], Y, S.mat, S.tex, 9 / F, S.l, .28, along.down, S.dec); limb(at([x * (S.x - .1), H - 3.4, z]), at(k), ra, rb * 1.15, S.mat, S.dec, S.tex, 7 / F, S.l, .18);
@@ -21,8 +21,8 @@ const legs = (o, Y, at, h, bob, S) => { const F = S.F || 1, H = S.H;
     else if (foot === 'pad') { ell(at([f[0], 1.4 + y, f[2] + .4]), [rb * 1.25, 1.7, rb * 1.3], Y, low, lump()); for (const t of [-1, 0, 1]) ell(at([f[0] + t * rb * .7, .9 + y, f[2] + .4 + rb * (1.15 - Math.abs(t) * .2)]), [rb * .36, .8, rb * .34], Y, S.nail || 'bone', () => ({ s: .05 })); }
     else for (const t of [-1, 0, 1]) { const e = at([f[0] + t * 1.5, .8 + y, f[2] + 2.3]); cone(at([f[0], 1.5 + y, f[2]]), e, .95, .7, 'gold'); claw(e, add(e, ap(Y, [t * .4, -.6, 1.6])), .5, 'dark'); }
   } };
-const start = (o, up = .5) => { const bob = Math.abs(Math.sin(o.ph)) * 1.1, [Y, at, h] = frame(o, bob * up); return { bob, Y, at, h, dy: h < 0 ? -1.6 : 0 }; };
-const headAt = (at, Y, hc, tilt) => { const M = mm(Y, rx(tilt)); return [M, v => add(at(hc), ap(M, v))]; };
+export const start = (o, up = .5) => { const bob = Math.abs(Math.sin(o.ph)) * 1.1, [Y, at, h] = frame(o, bob * up); return { bob, Y, at, h, dy: h < 0 ? -1.6 : 0 }; };
+export const headAt = (at, Y, hc, tilt) => { const M = mm(Y, rx(tilt)); return [M, v => add(at(hc), ap(M, v))]; };
 // 새의 날개 한 쌍. c 어깨의 자리, a 펼친 각도, L 길이, back 뒤로 누운 정도
 const pinions = (at, Y, c, a, L, mats, F, { back = 3, n = 9, tip } = {}) => { const pl = plumes(.3), vane = (i) => q => { const t = Math.atan2(q[0], q[2]); return { s: (Math.abs(Math.sin(t)) < .2 ? .14 : 0) + Math.sin(q[1] * 26 + Math.abs(Math.sin(t)) * 4) * .05 - i }; };
   for (const s of S2) { const d = (l, g, z) => at([s * (c[0] + Math.cos(g) * l * L), c[1] + Math.sin(g) * l * L, c[2] + z]), sh = d(0, 0, 0), wr = d(.42, a + .34, .6); limb(sh, wr, 2.7, 2.1, mats[0], null, pl, 10 / F, 1.7 * F, .3); ell(wr, [2.2, 2.2, 2.2], Y, mats[0]);

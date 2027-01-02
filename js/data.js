@@ -1127,7 +1127,7 @@ export const BOSSES = [
 // 이 단계의 지역에 필요한 그림 이름(js/sheets.js)
 export const artOf = (stage) => { const R = regionOf(stage), B = bossOf(stage); return ['map:' + REGIONS.indexOf(R), ...(lapOf(stage) ? [...R.mons, R.more] : R.mons).flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), `mon:${B.art || MONSTERS[B.kind].art}:boss`]; };
 // 사냥터 밖의 전투(js/game.js의 G.run)에 필요한 그림 이름
-export const artOfRun = (R) => { const B = typeof R.boss === 'object' ? R.boss : bossOf(R.lv); return ['map:' + R.region.art, ...R.mons.flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), ...[B, ...(R.bosses || [])].filter(Boolean).map(B => `mon:${B.art || MONSTERS[B.kind].art}:boss`)]; };
+export const artOfRun = (R) => { const B = typeof R.boss === 'object' ? R.boss : bossOf(R.lv); return [...(R.region.path ? ['map:deeps'] : []), ...(R.region.lawn ? ['map:' + R.region.trees_] : []), 'map:' + R.region.art, ...R.mons.flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), ...[B, ...(R.bosses || [])].filter(Boolean).map(B => `mon:${B.art || MONSTERS[B.kind].art}:boss`)]; };
 /* ===== 무한의 탑 ===== */
 // 층마다 몬스터 레벨이 1씩 오른다. 보상은 층마다 처음 깰 때 한 번만 준다(되풀이해서 벌 수 없게).
 export const TOWER = {
@@ -1543,6 +1543,8 @@ export const newFairy = () => ({ on: '', own: {} });   // on: 데리고 다니�
 // 캐릭터 몇 명이 길을 따라 나아가는 던전(js/deep.js). 문지기(gate)를 잡으면 막보로 가는 길이 열리고, 갈림길의 중간 보스(side)는 건너뛸 수 있다. 많이 잡을수록 보상이 크다
 // need: 함께 가는 캐릭터 수, limit: 제한 시간(초), lives: 모두 쓰러졌을 때 다시 일어나는 횟수, path: 맵(js/world.js의 carve), packs: 길목의 몬스터 [x, y, 수, 어느 방으로 가는 길인지]
 // bosses: 방 이름 at, hpK·atkK 이 보스만의 배율, low: 체력이 이 비율 아래면 기술 목록이 바뀐다 [{ at, skills, seal 발판을 밟아야 풀리는 방패 }]
+// front: 앞을 막는 방패. 등 뒤에서만 제대로 맞는다(FRONT) / extra: 길목이 아니라 보스가 부르는 몬스터 / hp: 사람이 많은 만큼 모두의 체력에 곱한다
+// 하늘성의 기술: bash 앞을 길게 내리친다 / stars 별이 보스에게 흘러든다(한 사람이 하나씩 막는다) / halves 해와 달의 표식, 같은 빛의 반쪽으로 / cage 한 사람을 수정에 가둔다 / toll 종소리가 고리로 번진다(rings 고리의 반지름, order 울리는 차례) / eclipse 바위 뒤에 숨는다
 // 기술: charge 일직선 돌진(기둥에 부딪치면 기절) / eggs 알 낳기(hatch초 안에 못 깨면 부화) / pool 남는 독웅덩이 / dark 등불 둘레만 안전한 어둠 / sweep 도는 빛줄기 / 나머지는 지역 보스와 같다
 Object.assign(MONSTERS, {
   wChain: { name: '녹슨 사슬병', art: 'skel', tint: '#5f8a86', hp: 1.0, atk: 1.0, spd: 1.9 },
@@ -1550,6 +1552,16 @@ Object.assign(MONSTERS, {
   wWisp: { name: '물그림자', art: 'ghost', tint: '#5ac0b0', hp: 0.85, atk: 0.9, spd: 1.7, fly: 5, shot: { r: 3.6, col: '#8affe0' } },
   wBrood: { name: '갓 깬 거미', art: 'spider', tint: '#8ab04a', hp: 0.35, atk: 0.4, spd: 2.8 },
   wEgg: { name: '거미알', art: 'egg', tint: '#b8d878', hp: 0.2, atk: 0, spd: 0 },
+  sWatch: { name: '빛바랜 성지기', art: 'knight', tint: '#c8b078', hp: 1.1, atk: 1.0, spd: 1.8 },
+  sWing: { name: '노을 깃새', art: 'bird', tint: '#d87a5a', hp: 0.8, atk: 1.0, spd: 2.5, fly: 9 },
+  sLight: { name: '떠도는 햇무리', art: 'wisp', tint: '#ffd060', hp: 0.85, atk: 0.9, spd: 1.7, fly: 5, shot: { r: 3.6, col: '#ffe08a' } },
+  sGem: { name: '가두는 수정', art: 'shard', tint: '#b078f0', hp: 0.5, atk: 0, spd: 0 },
+  skykeeper: { name: '등 돌리지 않는 문지기', art: 'skykeeper', tint: '#d8b860', hp: 1, atk: 1, spd: 1.5 },
+  stareater: { name: '별을 먹는 짐승', art: 'stareater', tint: '#5a5ac8', hp: 1, atk: 1, spd: 1.9 },
+  halfpriest: { name: '반쪽 얼굴의 신관', art: 'halfpriest', tint: '#e8d8a0', hp: 1, atk: 1, spd: 1.6 },
+  gemwitch: { name: '수정 가꾸는 마녀', art: 'gemwitch', tint: '#b078f0', hp: 1, atk: 1, spd: 1.7 },
+  bellringer: { name: '금 간 종지기', art: 'bellringer', tint: '#c89048', hp: 1, atk: 1, spd: 1.5 },
+  sunqueen: { name: '해를 삼킨 여왕 이르', art: 'sunqueen', tint: '#e8b040', hp: 1, atk: 1, spd: 1.6 },
 });
 // lv·min: 들어갈 수 있는 레벨, day: 하루에 받는 보상 횟수(모든 캐릭터가 함께 센다), hp·atk: 보스 레벨마다의 배율
 // 보상은 막보를 잡았을 때 한 번에 받고, 그때까지 잡은 중간 보스의 수(n)가 몫을 정한다: gear 장비 등급 비율(0마리부터 차례로. 모두 잡으면 마지막 줄), share 골드·강화석·속성석·조각에 곱하는 몫
@@ -1559,13 +1571,13 @@ export const DEEP = {
   lv: 50, day: 2, tiers: RAID.tiers,
   hp: (lv) => RAID.hp(lv) * 0.21, atk: (lv) => RAID.atk(lv) * raidForm(lv).atk * (1.1 + Math.min(0.5, Math.max(0, lv - 80) * 0.0125)), bite: 0.11, mob: 0.35,   // bite: 기술에 맞으면 아무리 단단해도 최대 체력의 (bite × mul)만큼은 준다, mob: 길목의 몬스터의 체력에 더 곱한다
   gold: 60, stone: (lv) => 20 + Math.floor((lv - 50) / 2), gem: 2, frag: 4,   // frag: 각인석 조각과 권능석 조각. 모두 잡으면 저마다 10개라 하나씩 뽑을 수 있다
-  share: (k) => 1 + k * 1.5, gear: [[0, 45, 40, 12, 2.8, 0.2], [0, 15, 50, 27, 7, 1], [0, 0, 45, 38, 15, 2]],
+  share: (k) => 1 + k * 1.5, gear: [[0, 45, 40, 12, 2.8, 0.2], [0, 15, 50, 27, 7, 1], [0, 0, 45, 38, 15, 2], [0, 0, 25, 43, 28, 4]],
 };
-// k: 잡은 중간 보스의 몫(0~1)
-export const deepPay = (lv, k) => ({ gold: Math.round(monStat(lv).gold * DEEP.gold * DEEP.share(k)), mats: { stone: Math.round(DEEP.stone(lv) * DEEP.share(k)), g: Math.min(ELEM.grades, 1 + Math.floor((lv - 50) / 20)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, Math.round(DEEP.gem * DEEP.share(k))])), frag: Math.round(DEEP.frag * DEEP.share(k)) }, gear: DEEP.gear[Math.round(k * (DEEP.gear.length - 1))] });
+// k: 잡은 중간 보스의 몫(0~1), D: 던전. pay는 골드와 재료에 곱하는 값, up은 장비 등급 비율을 몇 줄 위의 것으로 쓰는지(큰 던전일수록 오래 걸린다)
+export const deepPay = (lv, k, D = DEEPS[0]) => { const mul = DEEP.share(k) * (D.pay || 1); return { gold: Math.round(monStat(lv).gold * DEEP.gold * mul), mats: { stone: Math.round(DEEP.stone(lv) * mul), g: Math.min(ELEM.grades, 1 + Math.floor((lv - 50) / 20)), gem: Object.fromEntries(Object.keys(ELEMENTS).map(e => [e, Math.round(DEEP.gem * mul)])), frag: Math.round(DEEP.frag * mul) }, gear: DEEP.gear[Math.round(k * 2) + (D.up || 0)] }; };
 const PILLARS = [[2.7, 2.7], [-2.7, 2.7], [2.7, -2.7], [-2.7, -2.7]];
 export const DEEPS = [
-  { id: 'well', name: '바닥 없는 우물', wing: 'night', need: 2, limit: 600, lives: 2, seed: 1101,
+  { id: 'well', name: '바닥 없는 우물', wing: 'night', need: 2, extra: ['wBrood', 'wEgg'], limit: 600, lives: 2, seed: 1101,
     region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12', 'wave', '#4a8a96'), name: '바닥 없는 우물', disc: 0, art: 'sunken', dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
       rooms: [{ id: 'start', x: 6, y: 46, r: 3.2 }, { id: 'gate', x: 16, y: 36, r: 5.8, rim: 1, posts: PILLARS }, { id: 'hub', x: 26, y: 26, r: 3.6 }, { id: 'nest', x: 13, y: 13, r: 5.8, rim: 1 }, { id: 'lamp', x: 39, y: 39, r: 5.8, rim: 1 }, { id: 'deep', x: 41, y: 11, r: 7.2, rim: 1 }],
       links: [['start', 'gate', 1.3, 'gate'], ['hub', 'gate', 1.3, 'out'], ['hub', 'nest', 1.2, 'nest'], ['hub', 'lamp', 1.2, 'lamp'], ['hub', 'deep', 1.6, 'deep']] } },
@@ -1582,7 +1594,30 @@ export const DEEPS = [
         low: [{ at: 0.66, seal: 1, skills: [{ t: 'charge', w: 0.9, wait: 1.2, mul: 2 }, { t: 'pool', n: 3, r: 1.5, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'sweep', n: 2, r: 7.2, w: 0.55, wait: 1.4, hold: 5, every: 0.45, spin: -0.6, mul: 0.8 }] },
           { at: 0.33, seal: 1, skills: [{ t: 'dark', r: 14, from: 9, to: 1.8, wait: 1.5, hold: 4.5, every: 0.6, mul: 0.9 }, { t: 'eggs', n: 3, hatch: 9 }, { t: 'sweep', n: 3, r: 7.2, w: 0.55, wait: 1.4, hold: 5.5, every: 0.45, spin: 0.6, mul: 0.8 }] }] },
     ] },
+  { id: 'sky', name: '해가 멈춘 하늘성', wing: 'twin', need: 5, hp: 5, atk: 2.1, bite: 1.5, pay: 1.5, up: 1, extra: ['sGem'], limit: 720, lives: 2, seed: 2207,
+    region: { ...towerFloor('#6a6288', '#cfc4b4', '#5a4a70', '#2a2448', 'star', '#c89a4a'), name: '해가 멈춘 하늘성', disc: 0, art: 'hall', gate: 1, clouds: ['#54477c', '#7a6296', '#b8849a'], dirt: '#b09068', g1: '#6a6288', g2: '#746c94', sp: '#5a5278', lawn: '#7a9468', trees_: 0, path: { size: 68, lands: [{ a: [24.0, 44.0], b: [45.3, 22.7], half: 14.5 }],
+      rooms: [{ id: 'start', x: 5.3, y: 62.7, r: 3.6 }, { id: 'gate', x: 14.5, y: 53.5, r: 6.4, rim: 1, mark: 'tree' }, { id: 'hub', x: 21.9, y: 46.1, r: 0 }, { id: 'star', x: 20.4, y: 36.8, r: 6.4, rim: 1, mark: 'star', open: 1 }, { id: 'half', x: 37.5, y: 41.2, r: 6.4, rim: 1, mark: 'eye', open: 1 }, { id: 'gem', x: 33.2, y: 24.1, r: 6.4, rim: 1, mark: 'snow', open: 1 }, { id: 'bell', x: 50.1, y: 28.3, r: 6.6, rim: 1, mark: 'wave', open: 1 }, { id: 'brow', x: 48.4, y: 19.6, r: 0 }, { id: 'sun', x: 57.6, y: 10.4, r: 8.6, rim: 1, mark: 'flame' }],
+      links: [['start', 'gate', 1.8, 'gate'], ['hub', 'gate', 2.2, 'out'], ['hub', 'brow', 2.2], ['brow', 'sun', 2.4, 'sun']] } },
+    mons: ['sWatch', 'sWing', 'sLight'], packs: [[9.2, 58.8, 4, 'gate'], [21.6, 46.4, 4, 'hub'], [28.3, 42.5, 4, 'star'], [31.1, 35.5, 4, 'half'], [38.2, 31.2, 4, 'gem'], [42.1, 23.8, 4, 'bell'], [48.1, 19.9, 5, 'sun']],
+    bosses: [
+      { at: 'gate', role: '문지기', kind: 'skykeeper', tag: 'deep-sKeeper', name: '등 돌리지 않는 문지기', tint: '#d8b860', col: '#ffcf5a', front: 1, hpK: 0.7, cd: 4.2, tip: '방패가 앞을 막습니다. 등 뒤의 빛나는 심장을 치세요',
+        skills: [{ t: 'bash', n: 1, r: 6, w: 1.5, wait: 1.3, mul: 1.9 }, { t: 'slam', r: 2.5, wait: 1.4, mul: 1.4 }], low: [{ at: 0.5, say: '빈틈을 막아라!', skills: [{ t: 'bash', n: 2, r: 6, w: 1.1, wait: 1.3, mul: 1.9 }, { t: 'charge', w: 1, wait: 1.2, mul: 2 }, { t: 'slam', r: 2.9, wait: 1.3, mul: 1.5 }] }] },
+      { at: 'star', role: '중간 보스', kind: 'stareater', tag: 'deep-sStar', name: '별을 먹는 짐승', tint: '#5a5ac8', col: '#8ab0ff', cd: 4.4, tip: '별이 짐승에게 닿기 전에 한 사람이 하나씩 몸으로 막으세요',
+        skills: [{ t: 'stars', time: 7.5, heal: 0.04, up: 0.08, keep: 5, stun: 3.5, mul: 1.2 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.6 }, { t: 'spread', r: 1.4, wait: 1.3, mul: 1.4 }] },
+      { at: 'half', role: '중간 보스', kind: 'halfpriest', tag: 'deep-sHalf', name: '반쪽 얼굴의 신관', tint: '#e8d8a0', col: '#ffd06a', cd: 4, tip: '머리 위의 표식과 같은 빛의 땅으로 가세요',
+        skills: [{ t: 'halves', wait: 3, more: 1, mul: 2.2 }, { t: 'rain', n: 6, r: 1.3, wait: 1.2, mul: 1.4 }], low: [{ at: 0.5, say: '해와 달이 뒤집힌다!', skills: [{ t: 'halves', wait: 2.6, more: 2, mul: 2.2 }, { t: 'arms', n: 4, r: 6.4, w: 0.6, wait: 1.3, again: 1, mul: 1.5 }] }] },
+      { at: 'gem', role: '중간 보스', kind: 'gemwitch', tag: 'deep-sGem', name: '수정 가꾸는 마녀', tint: '#b078f0', col: '#c89aff', cd: 4.2, tip: '수정에 갇힌 동료를 먼저 꺼내세요',
+        skills: [{ t: 'cage', n: 1, time: 12, mul: 3 }, { t: 'pool', n: 3, r: 1.4, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'slam', r: 2.8, wait: 1.3, mul: 1.5 }], low: [{ at: 0.45, say: '둘이면 더 예쁘겠지!', skills: [{ t: 'cage', n: 2, time: 12, mul: 3 }, { t: 'pool', n: 4, r: 1.4, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'leap', r: 2, wait: 1, mul: 1.6 }] }] },
+      { at: 'bell', role: '중간 보스', kind: 'bellringer', tag: 'deep-sBell', name: '금 간 종지기', tint: '#c89048', col: '#ffb870', cd: 4, tip: '종소리는 차례로 번집니다. 울리고 지나간 고리 안으로 들어가세요',
+        skills: [{ t: 'toll', rings: [0, 2.5, 4.6, 7], order: [0, 1, 2], gap: 1.1, wait: 1.3, mul: 1.8 }, { t: 'slam', r: 2.8, wait: 1.2, mul: 1.5 }], low: [{ at: 0.5, say: '더 크게 울려라!', skills: [{ t: 'toll', rings: [0, 2.5, 4.6, 7], order: [2, 1, 0, 1, 2], gap: 1.1, wait: 1.3, mul: 1.8 }, { t: 'charge', w: 1, wait: 1.2, mul: 1.9 }] }] },
+      { at: 'sun', role: '마지막 보스', kind: 'sunqueen', tag: 'deep-sQueen', name: '해를 삼킨 여왕 이르', tint: '#e8b040', col: '#ffc24a', hpK: 1.9, atkK: 1.1, cd: 3.8, tip: '하늘이 어두워지면 떨어진 바위 뒤로 숨으세요',
+        skills: [{ t: 'halves', wait: 3, more: 1, mul: 2.2 }, { t: 'sweep', n: 2, r: 8.6, w: 0.6, wait: 1.5, hold: 5, every: 0.45, spin: 0.5, mul: 0.8 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.6 }],
+        low: [{ at: 0.7, seal: 1, skills: [{ t: 'eclipse', n: 4, wait: 4.2, mul: 4 }, { t: 'stars', time: 8, heal: 0.03, up: 0.06, keep: 5, stun: 3, mul: 1.2 }, { t: 'halves', wait: 2.8, more: 1, mul: 2.2 }] },
+          { at: 0.35, seal: 1, skills: [{ t: 'eclipse', n: 3, wait: 3.8, mul: 4 }, { t: 'halves', wait: 2.6, more: 2, mul: 2.2 }, { t: 'toll', rings: [0, 3, 5.6, 8.6], order: [0, 1, 2, 1, 0], gap: 1.1, wait: 1.3, mul: 1.8 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] }] },
+    ] },
 ];
+// 앞을 막는 방패(front): 바라보는 쪽에서 맞으면 피해가 cut배, cos보다 앞이면 앞이다. turn: 1초에 도는 각도
+export const FRONT = { cut: 0.15, cos: 0.1, turn: 0.9 };
 
 /* ===== 몬스터 도감 ===== */
 // 많이 잡을수록 단계가 오르고, 단계마다 능력이 조금씩 영구히 오른다. 모든 캐릭터가 함께 쌓고 함께 받는다(저장: js/codex.js)
@@ -1605,7 +1640,7 @@ export const CODEX_PAGES = [
   ...DUNGEONS.map(D => ({ id: D.id, tab: 'Dungeon', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
   ...RIFTS.map(D => ({ id: 'rift-' + D.id, tab: 'Rift', name: D.name, list: [...D.mons.map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('t-' + D.id, 'dboss', 0, D.boss, D.boss)] })),
   { id: 'temple', tab: 'Dungeon', name: '봉인된 신전', list: [...['sGarg', 'sPriest', 'sGuard'].map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])), inBook('d-temple', 'dboss', 0, { ...TEMPLE_BOSSES[1], name: '봉인된 옛 신' }, TEMPLE_BOSSES[1])] },
-  ...DEEPS.map(D => ({ id: 'deep-' + D.id, tab: 'Dungeon', name: D.name, list: [...D.mons, 'wBrood', 'wEgg'].map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])).concat(D.bosses.map(B => inBook(B.tag, 'dboss', 0, B, B))) })),
+  ...DEEPS.map(D => ({ id: 'deep-' + D.id, tab: 'Dungeon', name: D.name, list: [...D.mons, ...D.extra].map((k, n) => inBook(k, 'dmon', n, MONSTERS[k])).concat(D.bosses.map(B => inBook(B.tag, 'dboss', 0, B, B))) })),
   { id: 'raid', tab: 'Raid', name: '주간 레이드', list: RAID_BOSSES.map(B => inBook('r-' + B.set, 'raid', 0, B, B)) },
 ];
 const BOSS_ID = Object.fromEntries([...DEEPS.flatMap(D => D.bosses.map(B => [B.tag, B.tag])), ...BOSSES.map((B, i) => [B.tag, 'b' + i]), ...DUNGEONS.map(D => [D.boss.tag, 'd-' + D.id]), [TEMPLE_BOSSES[0].tag, 'd-temple'], ...RIFTS.map(D => [D.boss.tag, 't-' + D.id]), ...RAID_BOSSES.map(B => [B.set, 'r-' + B.set])]);
@@ -1669,6 +1704,7 @@ export const FEAT = {
     { id: 'rush', tab: 'trial', name: '쉬지 않는 칼', text: '보스 연속전 #명 처치', at: [5, 10, 15, 25, 40], r: 'gold' },
     { id: 'deep', tab: 'trial', name: '깊은 곳을 걷는 자', text: '원정 던전 #번 정복', at: [1, 5, 20, 60, 150], r: 'gold' },
     { id: 'deepAll', tab: 'trial', name: '남김없이', text: '원정 던전의 모든 보스를 잡고 #번 정복', at: [1, 5, 15, 40, 100], r: 'gold' },
+    { id: 'deepSky', tab: 'trial', name: '해를 다시 돌린 자들', text: '해가 멈춘 하늘성 #번 정복', at: [1, 5, 15, 40, 100], r: 'gold' },
     { id: 'raid', tab: 'trial', name: '함께 싸우는 자들', text: '주간 레이드 #번 승리', at: [1, 3, 8, 15, 30, 60, 100], r: 'gold', frag: [2, 3, 5, 5, 10, 10, 15] },
     { id: 'raid1', tab: 'trial', name: '더 단단한 벽', text: '강화된 레이드 #번 승리', at: [1, 5, 15, 30], r: 'gold' },
     { id: 'raid2', tab: 'trial', name: '무너진 왕좌', text: '타락한 레이드 #번 승리', at: [1, 5, 15, 30], r: 'gold' },
@@ -1741,6 +1777,7 @@ export const TITLES = [
   { id: 'fairyLv', feat: 'fairyLv', at: 4, name: '페어리가 따르는 이', g: 3, mods: [['mpr', 'flat', 0.05]] },
   { id: 'gearBook', feat: 'gearBook', at: 5, name: '만병의 주인', g: 4, mods: [['atk', 'pct', 0.02]] },
   { id: 'deepAll', feat: 'deepAll', at: 4, name: '우물 밑을 비운 자', g: 4, mods: [['cdmg', 'flat', 0.03]] },
+  { id: 'deepSky', feat: 'deepSky', at: 3, name: '하늘성의 새 주인', g: 4, mods: [['mp', 'pct', 0.02]] },
   { id: 'tier7', feat: 'tier', at: 7, name: '진실된 이름', g: 4, mods: [['sdmg', 'flat', 0.02]] },
   { id: 'tower8', feat: 'tower', at: 8, name: '하늘에 닿은 자', g: 4, mods: [['crit', 'flat', 0.01]] },
   { id: 'raid2', feat: 'raid2', at: 3, name: '타락을 거둔 자', g: 4, mods: [['atk', 'pct', 0.02]] },

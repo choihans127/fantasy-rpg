@@ -55,6 +55,7 @@ export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭
 export const warmFx = (look, rx, of, form) => { LOOK[look]?.warm?.(rx, of, form); };   // 무거운 그림을 미리 그려 두는 스킬이면 시킨다
 export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가지 않고 쓴 자리에 남는지
 // 바닥 그림은 넓어서, 효과마다 따로 찍어 두고 1초에 30번만 새로 그린다. 옮겨 붙이는 것은 매 프레임이라 자리는 부드럽게 따라간다
+const MATE = 0.4;   // 원정 던전에서 조작하지 않는 동료의 스킬을 얼마나 진하게 그리는지. 보스의 몸과 예고가 묻히지 않게 한다
 const sheets = [], over = (f) => !f || f.a >= f.d;
 function sheetFor(f, part, rx) {
   let s = sheets.find(s => s.f === f && s.part === part); if (s) return s; const w = rx > 78 ? 320 : 200, h = rx > 78 ? 170 : 112;   // 아주 넓은 것만 큰 판에
@@ -81,9 +82,9 @@ export function drawFx(ctx, f, part, x, y, unit) {
   e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30 + (part === 'up') / 120);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
   if (part === 'dn' && (!ctx || ctx.paste)) {
     const s = sheetFor(f, f.drop ? 'mark' : f.cast ? 'base' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick && (!ctx || turns < 4 || s.tick < 0)) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
-    if (!ctx) return; ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
-  } else { g = ctx; safely(key, () => draw(e)); }
-  ctx.globalAlpha = 1;
+    if (!ctx) return; ctx.fade = f.mate ? MATE : 1; ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
+  } else { g = ctx; g.fade = f.mate ? MATE : 1; safely(key, () => draw(e)); }
+  ctx.globalAlpha = ctx.fade = 1;
 }
 // 미리 그려 둔 것을 아직 못 받았으면 그 자리에서 그리되 1초에 8장만 그린다(filmed). 버프와 회복(calm)은 그리지 않고 받을 때까지 바닥 그림만 보인다: 싸움이 시작될 때 네 명이 한꺼번에 써서 끊기지 않게
 // 캐릭터 사이에 서는 큰 덩어리(mid). 뒤에 있는 것은 가리고 앞에 있는 것은 가리지 않는다. 효과마다 판을 따로 두고 1초에 30번만 새로 찍어 옮긴다(바닥, 앞쪽과 한 프레임에 몰리지 않게 어긋난다). 덩어리가 둘이면 하나는 e.tick, 하나는 e.tick2에 새로 만들어 한 프레임의 일을 반으로 나눈다
@@ -91,9 +92,9 @@ export const midOf = (f) => !f.cast && LOOK[f.look]?.mid && !(f.n && LOOK[f.look
 const stands = [], SW = 384, SH = 216, SX = 192, SY = 145;
 export function drawMid(ctx, f, x, y, unit) {
   let s = stands.find(s => s.f === f); if (!s) { s = stands.find(s => over(s.f) || s.at < performance.now() - 500); if (!s) { s = { d: dots() }; s.d.resize(SW, SH, Q); stands.push(s); } s.f = f; s.tick = -1; }
-  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1); if (wait && L.calm && L.coming()) return; const tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y); return; }
+  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1); if (wait && L.calm && L.coming()) return; const tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y, f.mate ? MATE : 1); ctx.globalAlpha = 1; return; }
   s.tick = both; g = s.d; g.globalAlpha = 1; safely(`${f.look} mid`, () => L.mid({ x: SX, y: SY, k: f.a / f.d, a: f.a, d: f.d, rx, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, s: f.s || 1, q: f.q || 0, drop: f.drop, m: f.memo ||= {}, tick, tick2 }));
-  ctx.save(); ctx.translate(X, Y); s.d.flush(ctx); ctx.restore();
+  ctx.save(); ctx.translate(X, Y); s.d.flush(ctx, f.mate ? MATE : 1); ctx.restore();
 }
 // 날아가는 것. look이 없으면 직업의 기본 공격
 export function drawShot(ctx, s, x, y, tx, ty, time) {
@@ -131,8 +132,25 @@ function strip(x, y, a, r, w, c, edge) {
   for (let Y = H(lo); Y <= hi; Y += 0.5) { let p = 1e9, q = -1e9; L.forEach(([X, V], i) => { const [X2, V2] = L[(i + 1) % 4]; if ((V <= Y) === (V2 <= Y)) return; const t = X + (X2 - X) * (Y - V) / (V2 - V); p = Math.min(p, t); q = Math.max(q, t); }); if (q > p) g.fillRect(H(p), Y, Math.max(0.5, H(q - p)), 0.5); }
   if (edge) for (let i = 0; i < 3; i++) line(...L[i], ...L[i + 1], edge, 1);
 }
+const arc = (x, y, r, a, half, w, c) => { g.fillStyle = c; for (let b = a - half; b <= a + half; b += 0.7 / r) g.fillRect(H(x + Math.cos(b) * r - w / 2), H(y + Math.sin(b) * r / 2 - w / 4), w, H(w * 0.7) || 0.5); };   // 바닥에 누운 굵은 활 모양
+function emblem(x, y, r, on, flat = 1) {   // 해(1)와 달(-1)의 표식. flat: 바닥에 누우면 0.5
+  al(1); if (on > 0) { for (const [e, c] of [[1, INK], [0, GOLD[3]]]) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; for (let q = r; q < r * 1.75 + e; q += 0.5) { const w = (1 - (q - r) / (r * 0.75 + e)) * r * 0.28 + e; disc(x + Math.cos(a) * q, y + Math.sin(a) * q * flat, w, c, w * flat); } } disc(x, y, r + e, c, (r + e) * flat); } disc(x, y, r * 0.8, GOLD[4], r * 0.8 * flat); disc(x - r * 0.2, y - r * 0.2 * flat, r * 0.45, GOLD[5], r * 0.45 * flat); return; }
+  for (const [e, c] of [[1, INK], [0, '#a89aff'], [-r * 0.22, '#dcd6ff']]) { const R = r * 1.35 + e, S = r * 1.12 - e; g.fillStyle = c; for (let v = -R; v <= R; v += 0.5) for (let u = -R; u <= R; u += 0.5) if (Math.hypot(u, v) < R && Math.hypot(u - r * 0.62, v + r * 0.2) > S) g.fillRect(H(x + u), H(y + v * flat), 0.5, 0.5); }
+}
+function halfZone(x, y, rx, k, z) {   // 해의 땅과 달의 땅으로 나뉜 바닥. 가운데서부터 빛이 차오르고 다 차면 터진다
+  const A = z.ang + Math.PI / 4, C = Math.cos(A), S = Math.sin(A), SUN = ['#8a5a10', '#f0b83a', '#fff0a8'], MOON = ['#2a2478', '#7a68e8', '#d4ccff'];
+  const fill = (r, i, v) => { al(v); for (let j = -Math.round(r); j <= r; j++) { const w = Math.sqrt(Math.max(0, r * r - j * j)), cut = Math.abs(C) < 1e-3 ? (j * S > 0 ? -w : w)  : Math.max(-w, Math.min(w, -j * S / C)), right = Math.abs(C) < 1e-3 || C > 0; g.fillStyle = (right ? SUN : MOON)[i]; g.fillRect(H(x + cut), H(y + j / 2), H(w - cut), 0.5); g.fillStyle = (right ? MOON : SUN)[i]; g.fillRect(H(x - w), H(y + j / 2), H(w + cut), 0.5); } };
+  fill(rx, 0, 0.42); fill(rx * k, 1, 0.4); al(0.95); hoop(x, y, rx, rx / 2, 1, '#fff2c8'); line(x - S * rx, y + C * rx / 2, x + S * rx, y - C * rx / 2, INK, 3); line(x - S * rx, y + C * rx / 2, x + S * rx, y - C * rx / 2, '#fff8e0', 1.5);
+  for (const s of [1, -1]) emblem(x + C * rx * 0.55 * s, y + S * rx * 0.275 * s, 11, s, 0.5);
+}
+function sunZone(x, y, rx, k, z) {   // 타오르기 전의 해. 바위 뒤의 그늘만 안전하다
+  const u = rx / z.r, G2 = tone('#3fd86a'); al(0.3); disc(x, y, rx, FIRE[3], rx / 2); al(0.38); disc(x, y, rx * k, FIRE[4], rx * k / 2); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + k * 2; al(0.5); line(x + Math.cos(a) * rx * 0.2, y + Math.sin(a) * rx * 0.1, x + Math.cos(a) * rx * (0.3 + 0.65 * k), y + Math.sin(a) * rx * (0.15 + 0.325 * k), FIRE[5], 1); } al(0.9); hoop(x, y, rx, rx / 2, 1, FIRE[4]);
+  for (const q of z.rocks) { const dx = q.x - z.x, dy = q.y - z.y, a = Math.atan2(dy, dx) + Math.PI / 4, d = (Math.hypot(dx, dy) + 0.5) * u, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d / 2; al(0.72); strip(X, Y, a, 2.9 * u, 1.1 * u, '#1c2c40', G2[4]); al(0.35); strip(X, Y, a, 2.9 * u, 1.1 * u, G2[3]); }
+}
 export function drawZone(ctx, x, y, rx, k, col, safe, z = {}) {   // safe: 들어가야 하는 원. 붉은색 대신 초록색 / z.hole: 가운데만 안전한 고리, z.arms: 갈래
   g = ctx; const c = tone(col), R = tone(safe ? '#3fd86a' : '#ff4a30');
+  if (z.kind === 'half') { halfZone(x, y, rx, k, z); ctx.globalAlpha = 1; return; } if (z.kind === 'sun') { sunZone(x, y, rx, k, z); ctx.globalAlpha = 1; return; }
+  if (z.band) { const r = rx * z.hole / z.r; al(0.26); band(x, y, r, rx, R[3]); al(0.42); band(x, y, r, r + (rx - r) * k, c[3]); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, r, r / 2, 1, R[4]); ctx.globalAlpha = 1; return; }   // 안과 밖이 모두 안전한 고리
   if (z.hole) {
     const r = rx * z.hole / z.r, G = tone('#3fd86a'); al(0.24); band(x, y, r, rx, R[3]); al(0.4); band(x, y, r, r + (rx - r) * k, c[3]); al(0.2); disc(x, y, r, G[4], r / 2); al(0.9); hoop(x, y, rx, rx / 2, 1, R[4]); hoop(x, y, r, r / 2, 1, G[5]);
     for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, q = r * (1.55 - 0.3 * (k * 3 % 1)), p = (b, m) => [x + Math.cos(b) * m, y + Math.sin(b) * m / 2]; line(...p(a - 0.1, q + 4), ...p(a, q), G[5], 1); line(...p(a + 0.1, q + 4), ...p(a, q), G[5], 1); }   // 안쪽을 가리키는 화살표
@@ -161,13 +179,14 @@ export function auraShield(ctx, x, y, t, col, part) {
 // 원정 던전의 문(사슬 창살), 등불, 발판, 길잡이 화살표
 export function drawProp(ctx, o, x, y, t) {
   g = ctx;
-  if (o.t === 'bar') { const c = tone(o.col), q = 20 + Math.sin(t * 3 + o.i) * 1.5; al(0.18); g.fillStyle = c[4]; g.fillRect(H(x) - 7, H(y) - q, 14, q); al(1); for (const k of [-5, 0, 5]) { g.fillStyle = INK; g.fillRect(H(x + k) - 1.5, H(y - q), 3, q + 2); g.fillStyle = c[2]; g.fillRect(H(x + k) - 1, H(y - q) + 0.5, 2, q + 1); g.fillStyle = c[4]; g.fillRect(H(x + k) - 1, H(y - q) + 0.5, 0.5, q + 1); for (let j = 0; j < 5; j++) { g.fillStyle = c[5]; g.fillRect(H(x + k) - 0.5, H(y - ((j * 5 + t * 6) % q)), 1, 1.5); } } }
-  if (o.t === 'lamp') {
-    const on = o.on, c = on ? GOLD : tone('#4a5a68'); if (on) { al(0.1); disc(x, y, 30, GOLD[4], 15); al(0.16); disc(x, y - 22, 13, GOLD[4]); } al(1);
-    g.fillStyle = INK; g.fillRect(H(x) - 2, H(y) - 20, 4, 21); g.fillStyle = tone('#6a7078')[2]; g.fillRect(H(x) - 1.5, H(y) - 19.5, 3, 20); g.fillStyle = tone('#6a7078')[4]; g.fillRect(H(x) - 1.5, H(y) - 19.5, 1, 20); disc(x, y, 5, INK, 2.5); disc(x, y - 0.5, 4, tone('#6a7078')[3], 2);
-    disc(x, y - 23, 5, INK, 5.5); disc(x, y - 23, 4.3, c[2], 4.8); disc(x, y - 23, 2.8 + (on ? Math.sin(t * 9) * 0.4 : 0), c[on ? 4 : 1], 3.4); if (on) disc(x, y - 22, 1.5, GOLD[5], 2); g.fillStyle = INK; g.fillRect(H(x) - 4, H(y) - 29.5, 8, 2); g.fillRect(H(x) - 1, H(y) - 32, 2, 3);
-  }
-  if (o.t === 'pad') { const c = o.on ? tone('#5fe08a') : ICE, r = 15; al(0.3); disc(x, y, r, c[3], r / 2); al(0.95); hoop(x, y, r, r / 2, 1.5, c[4]); hoop(x, y, r * 0.66, r * 0.33, 1, c[3], 0, TAU, 3); al(o.on ? 0.3 : 0.12); g.fillStyle = c[4]; g.fillRect(H(x) - 9, H(y) - 40, 18, 40); al(1); for (let i = 0; i < 6; i++) { const k = (t * 0.7 + i * 0.37) % 1, a = i * 1.05; g.fillStyle = c[5]; g.fillRect(H(x + Math.cos(a) * 11), H(y + Math.sin(a) * 5 - k * 26), 1, 2); } }
+  if (o.t === 'bar') { const c = tone(o.col), k = (t * 0.5 + o.i * 0.37) % 1; al(0.16 + 0.05 * Math.sin(t * 3 + o.i)); g.fillStyle = c[4]; g.fillRect(H(x) - 6, H(y) - 20, 12, 20); al(1 - k); g.fillStyle = c[5]; g.fillRect(H(x + Math.sin(o.i * 2.7) * 5), H(y - k * 24), 1, 2); }   // 문을 막는 빛. 창살은 map-deeps 그림
+  if (o.t === 'lamp' && o.on) { al(0.1); disc(x, y, 30, GOLD[4], 15); al(0.14 + 0.03 * Math.sin(t * 9)); disc(x, y - 22, 13, GOLD[4]); al(0.2); disc(x, y - 22, 7, GOLD[5]); }
+  if (o.t === 'pad') { const c = o.on ? tone('#5fe08a') : ICE; al(o.on ? 0.3 : 0.1); g.fillStyle = c[4]; g.fillRect(H(x) - 9, H(y) - 40, 18, 40); al(1); for (let i = 0; i < 6; i++) { const k = (t * 0.7 + i * 0.37) % 1, a = i * 1.05; g.fillStyle = c[5]; g.fillRect(H(x + Math.cos(a) * 11), H(y + Math.sin(a) * 5 - k * 26), 1, 2); } }
+  if (o.t === 'star') { const c = tone('#9ab8ff'), Y = y - 12 + Math.sin(t * 4 + o.i) * 1.5; al(0.3); disc(x, y, 7, c[1], 3.5); al(0.16); disc(x, Y, 15, c[4]); al(0.3); disc(x, Y, 10, c[4]); stillAt(ctx, 'dstar', 24, 24, x, Y, (x, y) => { for (const [r, q] of [[9.6, INK], [8.6, c[3]], [7, c[4]], [4.4, c[5]], [2.4, '#ffffff']]) { g.fillStyle = q; al(1); for (let v = -r; v <= r; v += 0.5) for (let u = -r; u <= r; u += 0.5) { const a = Math.atan2(u, -v) / TAU * 5, e = Math.abs(a - Math.round(a)) * 2; if (Math.hypot(u, v) < r * (1 - e * 0.56)) g.fillRect(H(x + u), H(y + v), 0.5, 0.5); } } }); g = ctx; for (let i = 0; i < 4; i++) { const k = (t * 0.9 + i * 0.27) % 1, a = i * 2.4 + o.i; al(1 - k); star(x + Math.cos(a) * 12 * k, Y + Math.sin(a) * 9 * k, 1.5, c[5]); } }
+  if (o.t === 'omen') { const Y = y - 39 + Math.sin(t * 5) * 1.2; al(0.22); disc(x, Y, 9, o.on > 0 ? GOLD[4] : '#9a8aff'); stillAt(ctx, 'omen' + o.on, 22, 22, x, Y, (x, y) => emblem(x, y, 5, o.on)); g = ctx; }
+  if (o.t === 'front') { const a = o.a + Math.PI / 4, S = Math.sin(t * 4) * 1; for (const [r, w, q, v] of [[30, 5, INK, 0.5], [30, 3.5, GOLD[3], 0.95], [30, 1, GOLD[5], 1], [25 + S, 1, GOLD[4], 0.6]]) { al(v); arc(x, y, r, a, 1.35, w, q); } for (const s of [-1, 0, 1]) { const b = a + s * 0.7, X = x + Math.cos(b) * 30, Y = y + Math.sin(b) * 15; al(1); disc(X, Y, 3.4, INK, 2.6); disc(X, Y, 2.6, GOLD[4], 1.9); } }
+  if (o.t === 'heart') { const k = 1 + Math.sin(t * 6) * 0.15; al(0.18); disc(x, y - 17, 10 * k, '#ff9a4a'); al(0.35); disc(x, y - 17, 5 * k, '#ffc86a'); }
+  if (o.t === 'ring') { for (let i = 0; i < 3; i++) { const k = o.k - i * 0.14; if (k <= 0) continue; al(1 - k); hoop(x, y - 34, 12 + k * 46, 6 + k * 23, 1.5, GOLD[4]); } }
   if (o.t === 'seal') { const c = ICE, r = 26 + Math.sin(t * 4); al(0.14); disc(x, y - 18, r, c[4]); al(0.85); hoop(x, y - 18, r, r, 1, c[4]); hoop(x, y - 18, r - 2, r - 2, 0.5, c[5], t, t + 2); hoop(x, y - 18, r - 2, r - 2, 0.5, c[5], t + 3.1, t + 5.1); al(1); }
   if (o.t === 'way') { const a = o.a, d = 17 + Math.sin(t * 5) * 1.5, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d / 2, p = (b, r) => [X + Math.cos(a + b) * r, Y + Math.sin(a + b) * r / 2]; for (const [w, col] of [[3, INK], [1.5, GOLD[4]]]) for (const s of [-1, 1]) line(...p(0, 5), ...p(s * 2.3, 6), col, w); }
   al(1);

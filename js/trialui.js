@@ -55,7 +55,7 @@ export function trialFrame() {
   if (B) put('bossPct', `${Math.max(0, Math.ceil(B.hp / B.max * 100))}%`);
   if (!R) { if (B) { put('runName', B.boss === 2 ? '지역 보스' : '보스'); put('runLeft', who); } return; }
   const s = Math.max(0, Math.ceil(R.left));
-  put('runName', R.name); put('runLeft', R.wait > 0 ? '돌파!' : who || (R.info ? R.info() : R.boss && !R.late ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`)); put('runT', mmss(s));
+  put('runName', R.id === 'deep' && who ? '' : R.name); put('runLeft', R.wait > 0 ? '돌파!' : who || (R.info ? R.info() : R.boss && !R.late ? '보스를 잡으세요' : `남은 적 ${G.mons.length}`)); put('runT', mmss(s));
   $('runT').classList.toggle('low', s <= 10 && !(R.wait > 0));
 }
 // 뒤에서 돌아 얻은 것. L은 js/auto.js의 log
