@@ -151,6 +151,8 @@ export function figure(cv, key, tint, dim) {
 }
 
 // 캐릭터를 캔버스에 통째로 그린다(날개 창, 캐릭터 고르기). key: 날개 그림, 없으면 ''. q: 게임 한 칸의 절반이 차지하는 크기(두 배로 늘리기 전의 캔버스 px). dim: 아직 얻지 못한 모양. low: 발 아래에 남기는 자리
+// 날개 끝까지 잘리지 않는 캔버스의 높이(q가 1, low가 5일 때): 그림의 높이에 발밑 여백을 더하고, 강화된, 타락한 날개는 결정과 발톱(13까지)만큼 더한다
+export const wingTall = (key) => { const S = SHEETS[plain(key)]; return Math.ceil(S.ay * S.k * 2) + 6 + (formOf(key) ? 13 : 0); };
 export function wingShot(cv, s, key, arm, q = 1, dim, low = 5) {
   const go = () => wingShot(cv, s, key, arm, q, dim, low), k = plain(fitKey(s)) || nameOf(heroKey(s.cls, s.job, s.tier)), wait = [plain(key), k, 'bare:' + k].filter(n => SHEETS[n] && !sheets[n] && !failed[n]); dense(cv); keepDrawn(cv, go); cv.dataset.wing = key;
   if (wait.length) return void Promise.all(wait.map(loadSheet)).then(() => { if (cv.dataset.wing === key) go(); });

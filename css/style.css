@@ -15,7 +15,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #cv,#tv{position:absolute;left:0;top:0}
 #cv{image-rendering:pixelated}
 #tv{pointer-events:none}
-.hud{position:absolute;inset:0;pointer-events:none}
+.hud{position:absolute;inset:0;pointer-events:none;isolation:isolate}   /* 안의 z-index가 메뉴와 창 위로 올라오지 않게 가둔다 */
 .hud>*{pointer-events:auto}
 .who{position:absolute;left:10px;top:10px;display:flex;gap:8px;align-items:center;background:#14111cd9;border:2px solid var(--line);padding:6px 9px 6px 6px}
 .face{width:40px;height:40px;border:2px solid var(--gold);background:#2d2740;image-rendering:pixelated;flex:none}

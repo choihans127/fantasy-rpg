@@ -1,7 +1,7 @@
 // 캐릭터 고르기: 왼쪽은 칸 20개가 한눈에 보이는 명부, 오른쪽은 고른 캐릭터의 모습과 상태. 칸을 누르면 고르고, 고른 칸을 한 번 더 누르거나 빨간 버튼을 누르면 시작한다
 import { mightOf } from './game.js';
 import { CLASS_IDS, jobOf, mightText, stageLabel, expNeed, AWAY } from './data.js';
-import { portraitOf, wingShot } from './sprites.js';
+import { portraitOf, wingShot, wingTall } from './sprites.js';
 import { wingOf } from './wing.js';
 import { lookOf } from './items.js';
 
@@ -29,7 +29,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
     tiles.forEach((b, i) => { if (list[i]) b.setAttribute('aria-pressed', i === pick); });
     const x = all[pick], s = x?.s; if (!s) return $('slotInfo').replaceChildren();
     const cv = document.createElement('canvas'), need = expNeed(s.lv), rest = Math.max(0, (Date.now() - (s.t || Date.now())) / 1000), full = rest >= AWAY.max;
-    const W = wingOf(s); cv.width = W ? 160 : 120; cv.height = W ? 98 : 74; wingShot(cv, s, W, lookOf(s));
+    const W = wingOf(s); cv.width = W ? 160 : 120; cv.height = W ? wingTall(W) : 74; wingShot(cv, s, W, lookOf(s));
     const p = el('div', 'stand'); p.append(cv);
     const b = el('button', 'go', pick === now ? '계속하기' : '이 캐릭터로 시작'); b.onclick = go;
     $('slotInfo').replaceChildren(p, el('div', 'nm', `<b>${jobOf(s.cls, s.job, s.tier).name}</b><span>Lv.${s.lv}</span>`),
