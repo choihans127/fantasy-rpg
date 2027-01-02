@@ -160,8 +160,8 @@ def organ(big, strip):
     save('organ', pal, sh, dict(gold=6, hot=20))
 def shrink(x, m, w, h, how=Image.BOX):   # 남길 곳만 줄인다. 가장자리에 둘레의 어둠이 섞이지 않는다
     q = np.dstack([x * m[..., None], m * 255.]); q = np.dstack([np.array(Image.fromarray(q[..., i].astype('f')).resize((w, h), how)) for i in range(4)]); al = q[..., 3] / 255; return np.clip(q[..., :3] / np.maximum(al, .01)[..., None], 0, 255), al > .5
-def write(var, pals):   # js/fine/drawn.js의 색 줄을 바꾼다
-    import re; f = OUT + '../drawn.js'; t = open(f).read(); row = lambda p: '[' + ', '.join("'#%02x%02x%02x'" % tuple(int(v) for v in c) for c in p) + ']'; s = row(pals) if np.ndim(pals) == 2 else '[' + ', '.join(row(p) for p in pals) + ']'; t, n = re.subn(r'(\b' + var + r' = ).*?' + r'\]' * np.ndim(pals[0]) + r'(?=[,;])', lambda m: m[1] + s, t, count=1); assert n; open(f, 'w').write(t)
+def write(var, pals, file='drawn.js'):   # js/fine/drawn.js(네 장면의 그림은 quadcol.js)의 색 줄을 바꾼다
+    import re; f = OUT + '../' + file; t = open(f).read(); row = lambda p: '[' + ', '.join("'#%02x%02x%02x'" % tuple(int(v) for v in c) for c in p) + ']'; s = row(pals) if np.ndim(pals) == 2 else '[' + ', '.join(row(p) for p in pals) + ']'; t, n = re.subn(r'(\b' + var + r' = ).*?' + r'\]' * np.ndim(pals[0]) + r'(?=[,;])', lambda m: m[1] + s, t, count=1); assert n; open(f, 'w').write(t)
 golden = lambda x: (x[..., 0] > 165) & (x[..., 0] - x[..., 2] > 75) & (x[..., 0] > x[..., 1] * 1.08) & (x[..., 1] > x[..., 0] * .5)
 magic = lambda x: (x[..., 1] > 130) & (x[..., 1] > x[..., 0] * 1.3) & (x[..., 2] > x[..., 1] * .34)
 
@@ -209,7 +209,7 @@ def seasons(strip):
 # 네 정령왕. 장면마다 가운데와 바닥의 자리(at), 남길 밝기(cut), 마법진(ring: 가운데와 반지름), 줄이는 크기(k). 단계가 낮으면 더 작게 줄인다
 KINGS = dict(fire=dict(k=.5, cut=(112, 116, 112, 84), at=[(168, 501), (503, 501), (841, 520), (1177, 520)], ring=(168, 501, 147, 70)), water=dict(k=.5, cut=(128, 84, 72, 64), at=[(168, 501), (503, 501), (841, 520), (1177, 520)], ring=(168, 501, 147, 70)),
     wind=dict(k=.47, cut=(136, 92, 92, 62), at=[(169, 546), (504, 546), (840, 546), (1180, 546)], ring=(169, 546, 140, 58)), earth=dict(k=.6, cut=(54, 42, 42, 44), at=[(171, 464), (499, 487), (838, 490), (1176, 470)], ring=(171, 464, 132, 63)))
-def king(el, strip):
+def figures(el, strip):   # 정령왕 한 장을 네 장면의 윤곽으로 나눈다. fromquad.py의 네 왕도 쓴다
     K = KINGS[el]; s = np.array(Image.open(strip).convert('RGB')).astype(float); H, W = s.shape[:2]; l = s.max(2); Y, X = np.mgrid[:H, :W]; z = lambda pts: [(x / 2 + 336, y / 2 + 140) for x, y in pts]   # 자리는 둘째 장면부터 두 배로 키워 읽은 것이다
     span = [(0, 336), (336, 662), (662, 1030) if el != 'earth' else (668, 1012), (1030, 1344)]; star = (X > 1196) & (X < 1252) & (Y > 608); cx, cy, rx, ry = K['ring']; r = ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2; body = []
     for i, (x0, x1) in enumerate(span):
@@ -219,7 +219,9 @@ def king(el, strip):
         if i == 1 and el in ('fire', 'water'): m &= (Y < 437) | area(z([(85, 620), (150, 590), (165, 560), (480, 560), (560, 580), (606, 640), (530, 680), (522, 740), (450, 790), (330, 802), (190, 782), (140, 700)]), H, W)
         if i == 1 and el == 'wind': m &= (Y < 484) | area(z([(130, 640), (530, 640), (545, 700), (485, 800), (420, 832), (330, 842), (230, 828), (170, 770), (130, 700)]), H, W)
         m |= nd.binary_closing(m, np.ones((5, 5))) & (l > 14); hole = nd.binary_fill_holes(m) & ~m; m |= hole & ~keep(hole, 160); body.append(keep(m, 9))
-    sheets, px = {}, []
+    return s, body, span, (H, W, X, Y)
+def king(el, strip):
+    s, body, span, (H, W, X, Y) = figures(el, strip); K = KINGS[el]; cx, cy, rx, ry = K['ring']; z = lambda pts: [(x / 2 + 336, y / 2 + 140) for x, y in pts]; sheets = {}
     def part(m, i, k):
         x0, x1 = span[i]; y0, y1 = 130, 610; a, b = K['at'][i]; w, h = round((x1 - x0) * k), round((y1 - y0) * k); c, cm = shrink(s[y0:y1, x0:x1], m[y0:y1, x0:x1], w, h, Image.BICUBIC if k > .5 else Image.BOX); return -round((a - x0) * k), -round((b - y0) * k), crisp(c, .35), cm
     for f, q in ((0, .6), (1, .72), (2, 1)):
@@ -235,4 +237,4 @@ def king(el, strip):
                 if plate[i] is not None: sheets['land' + n + str(f)] = part(m & plate[i], i, k)
     use = np.vstack([c[m] for _, _, c, m in sheets.values()]); hot = golden(use) if el == 'earth' else np.zeros(len(use), bool); pal = np.vstack([shades(use[hot], 10), shades(use[~hot], 50)]) if el == 'earth' else shades(use, 60)
     save(el, pal, {k: (x, y, number(c, m, pal)) for k, (x, y, c, m) in sheets.items()}); write(el.upper(), pal)
-{'castle': castle, 'march': march, 'organ': organ, 'world': world, 'seasons': seasons, 'king': king}[A[0]](*A[1:])
+if __name__ == '__main__': {'castle': castle, 'march': march, 'organ': organ, 'world': world, 'seasons': seasons, 'king': king}[A[0]](*A[1:])

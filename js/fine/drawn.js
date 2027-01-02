@@ -1,12 +1,8 @@
 // 사용자가 보내 준 그림으로 만든 입체 그림: 천년 요새(fort)와 그 땅(land), 네 정령왕(fire0~2, water, wind, earth)과 바닥(fireland0~2 …), 만군의 행군(march), 마지막 악장(organ)과 바닥의 오선(staff), 세계수 강림(world)과 그 땅(grove), 네 계절의 춤(seasons)과 그 마법진(rings). 자료는 js/fine/art/에 있고 tools/sprites/fromfx.py가 만든다
 // reel('drawn/이름')으로 미리 그려 둔 것을 옮긴다. 그림의 점이 효과의 점과 꼭 같으니 늘리거나 줄이지 않고, 범위가 달라져도 크기는 그대로다(fix)
 // 자료는 처음 쓸 때 받는다(load). 아직 못 받았으면 그리지 않는다
-const ART = {}, wait = {};
-const FILE = { castle: () => import('./art/castle.js'), march: () => import('./art/march.js'), organ: () => import('./art/organ.js'), world: () => import('./art/world.js'), seasons: () => import('./art/seasons.js'), fire: () => import('./art/fire.js'), water: () => import('./art/water.js'), wind: () => import('./art/wind.js'), earth: () => import('./art/earth.js') };
-export const load = (name) => wait[name] ||= FILE[name]().then(async ({ default: a }) => {
-  const d = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(a.data), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()), out = { ...a.more }; let o = 0;
-  for (const k in a.sheets) { const [x, y, w, h] = a.sheets[k]; out[k] = { x, y, w, h, d: d.subarray(o, o += w * h) }; } return ART[name] = out;
-}).catch(() => { wait[name] = null; });
+import { ART, load, drawing } from './artkit.js';
+export { load };
 // 자료의 색. 번호 차례가 그림과 같아야 한다(fromfx.py를 다시 돌리면 이 줄도 바꾼다)
 const STONE = ['#b78444', '#c5944e', '#b89462', '#d7a757', '#cca972', '#ecbd62', '#e4c180', '#fad77d', '#fdee99', '#0d162e', '#152343', '#1f2f52', '#283a5f', '#2c426e', '#394e74', '#365387', '#476087', '#4a699b', '#5a7caa', '#698fbe', '#86acd7', '#110c08', '#1b1815', '#2d1e11', '#252221', '#2e2b26', '#3e2b19', '#3c3428', '#343432', '#4d3828', '#3e3c36', '#434340', '#514135', '#494d30', '#6d4725', '#4b4a44', '#5e4b3b', '#51504b', '#5d6239', '#5f5649', '#575754', '#6e553f', '#605f58', '#6e5f4c', '#8a5f32', '#7e644a', '#686760', '#746d5c', '#8a6f53', '#848349', '#9f7541', '#787468', '#957a5d', '#837e6f', '#8d8878', '#a48864', '#989381', '#b39977', '#a39d8b', '#b3a990', '#bbb49f', '#cbc4b0', '#e6e0c7'];
 const BAND = ['#684a18', '#ce9c38', '#191719', '#1d1c21', '#21212a', '#2f211f', '#421c15', '#22273a', '#2b2930', '#3e2b27', '#282d40', '#502d1a', '#5a1d21', '#353138', '#2e344a', '#4e362f', '#5e3922', '#3e3a41', '#702228', '#333b54', '#6b3137', '#6c4227', '#39425b', '#85292a', '#48454c', '#5d453a', '#744e31', '#454f66', '#9f312c', '#595354', '#8e442e', '#815835', '#b2362e', '#725e50', '#916135', '#606069', '#a65637', '#88664a', '#bc4c39', '#9c6f3e', '#7c7573', '#ab7940', '#987b5f', '#c27246', '#b6884b', '#b98f67', '#ca9752', '#98928f', '#ce9c7a', '#d8ae61', '#afaead', '#dbb694', '#ebca76', '#f6cba2', '#d9d3c5', '#efeee4'], PIPES = ['#836428', '#9c7e41', '#b49659', '#d1b26d', '#e8ca7f', '#fae496', '#7d5122', '#7e5331', '#8c5f2a', '#865f3c', '#946738', '#a27234', '#9a7348', '#ae8043', '#b18c5a', '#c0934c', '#cfa459', '#ddb668', '#ebcc7f', '#fbe899', '#180a04', '#241104', '#27160d', '#311706', '#261c17', '#311b11', '#3d1e08', '#382014', '#2f251f', '#4d1415', '#45260f', '#3e2418', '#43291d', '#4b2a17', '#382e27', '#522e0f', '#4b2f1f', '#681d1b', '#54311c', '#61370a', '#45362c', '#5d3517', '#543724', '#5d3822', '#653d1d', '#4c3f35', '#633f28', '#6f4516', '#832922', '#574433', '#6b4224', '#744a24', '#6e482e', '#5e4d3d', '#7a4d2f', '#6d553d', '#a0382b', '#72614d', '#bd523b', '#8d8171', '#bbb1a0', '#eee9d5', '#ac465c', '#9169aa', '#dc718f', '#dfd7e3'];
@@ -17,10 +13,10 @@ const DUST = STONE.length + 1, CAST = [...STONE, '#4a3e32', '#6e5e4a', '#94826a'
 export default (B, K, { solid, puff, shards, flash, limb }) => {
   const { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, cl, seg, nz } = K, H2 = B.H;
   // 바뀌지 않는 장은 한 벌만 두고 함께 쓴다(still: reel.js가 한 번만 담는다)
-  const memo = {}, still = (key, make) => memo[key] ||= (() => { const m = {}; make({ x: 0, y: 0, m, tick: 0 }); const r = m.a, d = r.d.slice(0, r.w * r.h); d.still = 1; return { ...r, d }; })(), put = (e, r, c) => { if (r.w > 0) B.g.stamp(H2(e.x) + r.x, H2(e.y) + r.y, r.w, r.h, r.d, c); };
+  const { hash, still, put, stand, blade, flit, fan } = drawing(B, K);
 
   /* ----- 천년 요새 -----  칸은 576×432점, 캐릭터의 자리는 (288, 300). 시간: 0.34초에 다 솟고, 1.25초부터 무너져 1.8초에 폐허가 되고, 2초부터 흩어진다 */
-  const W = 576, V = 432, OX = 288, OY = 300, UP = 0.34, FALL = 1.25, GONE = 1.98, hash = (x, y) => rnd(x * 7.3 + y * 131.7);
+  const W = 576, V = 432, OX = 288, OY = 300, UP = 0.34, FALL = 1.25, GONE = 1.98;
   const canvas = (e, draw) => solid(e, 'a', -OX / 2, -OY / 2, OX / 2, (V - OY) / 2, CAST, draw, 0);
   const lay = (S, s, f, z = -500) => S.raw((D, Z) => { for (let y = 0, i = 0; y < s.h; y++) for (let x = 0; x < s.w; x++, i++) { const k = s.d[i]; if (!k) continue; const X = s.x + x, Y = s.y + y, c = f ? f(k, X, Y) : k; if (c) { const o = Y * W + X; D[o] = c; Z[o] = z; } } });
   const gone = (t) => { const k = seg(t, GONE, GONE + 0.27); return k ? (X, Y) => hash(X >> 1, Y >> 1) * 0.7 + hypot(X - OX, (Y - OY) * 2) / 900 < k : null; };
@@ -86,15 +82,7 @@ export default (B, K, { solid, puff, shards, flash, limb }) => {
   // 바닥의 오선 마법진. 둘레를 따라 그려지고 밝은 곳이 돈다
   const staff = (e, t) => { const A = ART.organ; if (!A) { load('organ'); return; } const on = seg(t, -0.34, 0.02), off = seg(t, 1.85, 2.3); solid(e, 'a', -82, -47, 82, 47, OC, S => S.raw((D) => { const s = A.ring; for (let v = 0, i = 0; v < s.h; v++) for (let u = 0; u < s.w; u++, i++) { let c = s.d[i]; if (!c) continue; const X = s.x + u, Y = s.y + v, a = ((Math.atan2(Y * 1.86, X) / TAU + 1.25) % 1 + 1) % 1; if (a > on * 1.02 || (off && hash(X >> 1, Y >> 1) < off)) continue; const w = ((a * 2 - t * 1.3) % 1 + 1) % 1; c = on < 1 && a > on - 0.08 ? 6 : w > 0.82 ? min(6, c + 2) : max(1, c - (w < 0.35 ? 1 : 0)); D[(Y + 94) * 328 + X + 164] = c; } }), 0); };
   /* ----- 두 나무가 함께 쓰는 것 ----- */
-  // 그림 s를 (PX, PY)에 세우되 밑동을 축으로 늘리고 흔든다. 도착하는 점에서 거꾸로 찾으니 구멍이 나지 않는다. f는 점마다 색을 고르거나 지운다
-  const stand = (S, [W, H, PX, PY], s, sx, sy, sway, z, f) => S.raw((D, Z) => { const top = max(0, floor(PY + s.y * sy)), bot = min(H - 1, Math.ceil(PY + (s.y + s.h) * sy)), side = Math.ceil(max(-s.x, s.x + s.w) * sx) + 4; for (let Y = top; Y <= bot; Y++) { const v = round((Y - PY) / sy) - s.y; if (v < 0 || v >= s.h) continue; const h = -(v + s.y); for (let X = max(0, PX - side); X <= min(W - 1, PX + side); X++) { const u = round((X - PX - (sway ? sway(h, X - PX) : 0)) / sx) - s.x; if (u < 0 || u >= s.w) continue; let c = s.d[v * s.w + u]; if (!c) continue; const o = Y * W + X; if (z < Z[o]) continue; if (f && !(c = f(c, X - PX, Y - PY))) continue; D[o] = c; Z[o] = z; } } });
   const breeze = (w, k = 1.9) => (h, x) => h < 72 ? 0 : k * min(1, (h - 72) / 90) * sin(w - h * 0.035 + x * 0.022);   // 가지 끝으로 갈수록 크게 흔들린다
-  // 잎 한 장. 도는 각도 a에 따라 넓거나 좁게 보인다
-  const blade = (D, [W, H, PX, PY], x, y, a, n, c1, c2) => { const C = cos(a), N = sin(a) * 0.8, w = 0.6 + n * 0.32; for (let i = -n; i <= n; i++) { const q = w * (1 - (i / n) ** 2) + 0.3; for (let j = -q; j <= q; j++) { const X = round(PX + x + i * C - j * N), Y = round(PY + y + i * N + j * C); if (X >= 0 && X < W && Y >= 0 && Y < H) D[Y * W + X] = j < 0 ? c1 : c2; } } };
-  // 잎이 날린다. from(i) 떠나는 자리, go(i, T) 그때부터의 움직임
-  const flit = (S, box, t, n, born, life, at, cols, size = 2.4) => S.raw((D) => { for (let i = 0; i < n; i++) { const T = t - born(i), L = life * (0.7 + 0.6 * rnd(i * 3 + 1)); if (T <= 0 || T >= L) continue; const [x, y] = at(i, T, T / L), c = cols[i % cols.length], s = size * (0.75 + 0.5 * rnd(i * 7)) * min(1, (1 - T / L) * 3); if (s > 0.5) blade(D, box, x, y, T * (5 + 6 * rnd(i * 5)) + i, s, c[0], c[1]); } });
-  // 나무 뒤로 뻗는 빛살
-  const fan = (S, [W, H], cx, cy, R, o, turn, c1, c2, squash = 1.1) => S.raw((D) => { for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const u = X - cx, v = (Y - cy) * squash, r = hypot(u, v); if (r > R * (0.5 + 0.5 * o)) continue; const a = Math.atan2(v, u) / TAU * 17 + 20 + turn, i = floor(a), w = (0.16 + 0.3 * rnd(i * 3)) * o, d = abs(a - i - 0.5), k = r / (R * (0.6 + 0.4 * rnd(i * 7))); if (k < 1 && d < w * (1 - k * k)) D[Y * W + X] = d < w * 0.4 * (1 - k) ? c1 : c2; } });
 
   /* ----- 세계수 강림 -----  -0.34초에 새싹이 트고, 단숨에 자라 0초에 다 선다. 룬과 보석이 빛나고 꽃잎이 날리다가 1.5초부터 잎이 되어 흩어진다 */
   const LC = [...WORLD, '#fffce0', '#d2ffb4', '#6a5844', '#94806a', '#bca88c'], LN = WORLD.length, LB = [320, 300, 160, 206], LEFT = 1.5, GREENS = [[16, 12], [17, 13], [14, 10], [15, 11], [17, 14]], PETAL = [[20, 18], [19, 18]], MIXED = [...GREENS, ...PETAL, GREENS[1]];
