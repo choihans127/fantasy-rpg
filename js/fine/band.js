@@ -1,15 +1,12 @@
 // 군악사의 스킬(보내 준 그림). 장면을 잇는 도구는 quads.js의 show이고, 자료는 tools/sprites/fromquad.py가 만든다
-export const NAMES = { '승리의 총주': 'fanfare', '영웅 교향': 'anthem', '운명의 박자': 'metronome', '커다란 축음기': 'gramophone', '폭풍 서곡': 'storm', '하늘을 울리는 징': 'gong', '거인의 북': 'bigdrum', '심벌즈 격돌': 'cymbals', '천구의 서곡': 'armillary', 승전가: 'laurel', '현의 폭풍': 'stormstrings', '세상의 첫 음': 'tuningfork', '전장의 북소리': 'wardrums', '위압의 선율': 'dreadsong', '유리를 깨는 고음': 'goblet', '횃불 행진': 'torches', '소나기 선율': 'noterain', '천둥 합주': 'thundernotes', '큰 울림': 'bigecho', 불협화음: 'discord', '용기의 노래': 'lionharp', '질주의 행진곡': 'galemarch', '돌격 신호': 'chargeflags', '선봉의 나팔': 'shieldhorns', '튕긴 음표': 'plucknote', 되울림: 'backecho', '쉼표의 위로': 'restmark' };
+import notes from './notes.js';
+export const NAMES = { '승리의 총주': 'fanfare', '영웅 교향': 'anthem', '운명의 박자': 'metronome', '커다란 축음기': 'gramophone', '폭풍 서곡': 'storm', '하늘을 울리는 징': 'gong', '거인의 북': 'bigdrum', '심벌즈 격돌': 'cymbals', '천구의 서곡': 'armillary', 승전가: 'laurel', '현의 폭풍': 'stormstrings', '세상의 첫 음': 'tuningfork', '전장의 북소리': 'wardrums', '위압의 선율': 'dreadsong', '유리를 깨는 고음': 'goblet', '횃불 행진': 'torches', '천둥 합주': 'thundernotes', '질주의 행진곡': 'galemarch', '돌격 신호': 'chargeflags', '선봉의 나팔': 'shieldhorns' };
 export const RUNED = ['폭풍 서곡', '하늘을 울리는 징', '유리를 깨는 고음', '횃불 행진'];
 
 export default ({ K, show, spray, motes, mist, plant, whirl, piece, zoom, quake, pop, ritual, shards, flit, WAY }) => {
   const { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, seg } = K, { PI } = Math;
   const WARM = ['#7a4a18', '#d08a2c', '#ffd060', '#fff2b8'], DUST = ['#3a2e28', '#6a5846', '#9a8468', '#c8b492'];
-  // 작은 음표가 날린다. at(i, T)는 움직임, cols는 색
-  const SHAPE = [[2, 0], [2, 1], [3, 1], [2, 2], [3, 2], [4, 2], [2, 3], [4, 3], [2, 4], [4, 4], [2, 5], [2, 6], [0, 7], [1, 7], [2, 7], [0, 8], [1, 8], [2, 8], [0, 9], [1, 9]], PAIR = [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [2, 2], [7, 2], [2, 3], [7, 3], [2, 4], [7, 4], [2, 5], [7, 5], [0, 6], [1, 6], [2, 6], [5, 6], [6, 6], [7, 6], [0, 7], [1, 7], [2, 7], [5, 7], [6, 7], [7, 7]];
-  const tune = (S, [W, H, PX, PY], t, n, born, life, at, cols) => S.raw(D => { for (let i = 0; i < n; i++) { const T = t - born(i), L = life * (0.8 + 0.5 * rnd(i * 3 + 1)); if (T <= 0 || T >= L || T > L * 0.75 && floor(t * 30 + i) % 2) continue; const [x, y] = at(i, T, T / L), c = cols[i % cols.length]; for (const [u, v] of i % 3 ? SHAPE : PAIR) { const X = round(PX + x + u - 3), Y = round(PY + y + v - 5); if (X >= 0 && X < W && Y >= 0 && Y < H) D[Y * W + X] = c; } } });
-  // 가운데에서 바깥으로 퍼지며 떠오르는 음표
-  const out = (S, box, t, t0, n, R, h, cols, q = 0, life = 0.8) => tune(S, box, t, n, i => t0 + 0.2 * rnd(i + q), life, (i, T, k) => { const a = i * 2.4 + q, r = R * (0.35 + 0.65 * ease(k)) * (0.6 + 0.5 * rnd(i * 5 + q)); return [cos(a) * r + 4 * sin(T * 8 + i), -h - sin(a) * r * 0.55 - 26 * k]; }, cols);
+  const { tune, out } = notes(K);
   const beat = (t, gap, n) => { const i = max(0, min(n - 1, floor(t / gap + 0.36))); return [i, t - i * gap]; };   // 지금 가장 가까운 타격과 그때부터의 시간
 
   /* ----- 큰 기술 ----- */
@@ -77,7 +74,6 @@ export default ({ K, show, spray, motes, mist, plant, whirl, piece, zoom, quake,
       S.raw(D => { for (let n = 0; n < of; n++) { const [x, y] = spot(n), T = t - n * GAP; if (T > -lead * 0.9 && T < 0.005) { const h = dive ? K.dive(T, lead * 0.9) : -T / (lead * 0.9); piece(D, box, A[`f${n % 2}`], x + 86 * h, y - 150 * h); } } }); for (const [y, x, T, n] of hit) splash(S, x, y, T, n, E, W1, hot); },
     land: { under: (S, t, { A, box, of }) => { const end = (of - 1) * GAP; if (pool) plant(S, box, A.l3, 0, 0, seg(t, 0.04, 0.5 * end), { w: 'flat', h: 0, gone: seg(t, end + 0.5, end + 1) }); for (let n = 0; n < of; n++) { const [x, y] = SPOT[n === of - 1 ? 5 : n], T = t - n * GAP; if (T > 0) plant(S, box, A.l2, x, y, seg(T, 0, 0.06), { w: 'flat', h: 0, gone: seg(T, 0.3, 0.5) }); } } } });
   const burst = (S, x, y, T, n, N, up, c, size) => { for (let j = 0; j < N; j++) { const a = rnd(j + n * 7) * TAU, v = 130 * (0.4 + rnd(j * 3 + n)), z = 6 + up * (0.4 + 0.7 * rnd(j * 5)) * T - 330 * T * T; if (z > 0) S.ball(x / 2 + cos(a) * v * T, y + sin(a) * v * T, z, size * (1 - T / 0.5), c[j % c.length]); } };
-  fall('noterain', { dive: 1, lead: 0.6, pool: 1, colors: ['#3a7a98', '#8ad0e8', '#d8f6ff', '#c08af0'], splash: (S, x, y, T, n, E, W1) => burst(S, x, y, T, n, 24, 210, n % 2 ? [E(3), E(2), W1] : [E(1), E(2), W1], 2) });
   fall('thundernotes', { lead: 0.3, pool: 1, colors: ['#4a3a30', '#8a7258', '#b88aff', '#ffe89a'], splash: (S, x, y, T, n, E, W1, hot) => { burst(S, x, y, T, n, 18, 230, [hot, W1, E(3)], 2); burst(S, x, y, T, n + 9, 12, 200, [E(0), E(1)], 3); } });
 
   /* ----- 한 번 크게 울리는 기술 ----- */
@@ -102,20 +98,8 @@ export default ({ K, show, spray, motes, mist, plant, whirl, piece, zoom, quake,
   show('dreadsong', { at: [-0.3, -0.16, 0.02, 0.98], by: [0.1, 0.12, 0.06, 0.24], how: ['ring', 'rise', 'mix', 'mix'], heart: 60, end: [1.3, 1.85], extra: ['#2a1c40', '#5a3a8a', '#a070e0', '#ff6a7a'],
     move: (i, t) => i === 2 ? { dx: quake(t, 0.02, 0.5, 2.4), sy: pop(t, 0.02, 0.26, 0.07) } : { sway: (h) => h < 16 ? 0 : min(1, (h - 16) / 50) * 2.4 * sin(h * 0.06 - t * 9) }, shine: (X, Y, t, i) => i === 2 ? 5 * sin(hypot(X, Y + 20) * 0.1 - t * 26) : 2 * sin(t * 12),
     more: (S, t, { E, W1, hot }) => { mist(S, t, -0.26, 22, 30, 100, 26, 6, [E(1), E(0)], 7, 0.6); for (let n = 0; n < 3; n++) mist(S, t, 0.02 + n * 0.16, 30, 60, 134, 12, 6, [n % 2 ? E(3) : E(2), E(1)], n * 5, 0.5); spray(S, t, 0.02, 44, 190, 150, [hot, E(3), E(2)], { z0: 20, size: 2 }); motes(S, t, 0, 1.6, 34, 56, 54, [E(2), E(1), E(3)], 3, 1.5); } });
-  // 큰 울림: 굵은 줄 셋이 팽팽히 당겨졌다가 튕기고, 소리가 금빛과 분홍, 옥빛 물결로 땅에 번진다
-  show('bigecho', { at: [-0.3, -0.1, 0, 0.7], by: [0.1, 0.05, 0.1, 0.26], how: ['mix', 'mix', 'ring', 'mix'], heart: 80, end: [0.95, 1.4], extra: ['#ffd878', '#f08ac0', '#7ae0d8', '#fff4cc'], land: { how: ['flat', 'flat', 'flat', 'mix'], by: [0.1, 0.1, 0.16, 0.3] },
-    move: (i, t) => i === 0 ? { sx: 1.25 - 0.25 * ease(seg(t, -0.3, -0.12)) } : i === 1 ? { dx: quake(t, -0.1, 0.4, 3), sy: 1 - 0.3 * seg(t, 0.02, 0.1) } : {}, shine: (X, Y, t) => 4 * sin(X * 0.09 - t * 40),
-    more: (S, t, { E, W1, hot, box }) => { spray(S, t, 0, 44, 180, 130, [E(0), E(1), E(2), W1], { z0: 30, size: 1.9 }); for (let n = 0; n < 3; n++) { const q = (t - n * 0.12) / 0.5; if (q > 0 && q < 1) for (let i = 0; i < 80; i++) { const a = i / 80 * TAU; if (rnd(i + n * 9) > q * 1.1 - 0.2) S.ball(cos(a) * 62 * ease(q), sin(a) * 62 * ease(q), 2 + 5 * sin(PI * q), 1.9 * (1 - q) + 0.5, E(n)); } } out(S, box, t, 0, 12, 160, 50, [E(0), E(1), E(2)], 3, 0.9); out(S, box, t, 0.2, 8, 150, 40, [E(3), E(2)], 9, 0.9); motes(S, t, 0, 1.1, 26, 56, 36, [E(0), W1], 3); } });
-  // 불협화음: 비틀린 악보가 금 간 음표로 뭉쳐, 톱니 같은 소리로 공기를 찢는다
-  show('discord', { bare: 1, at: [-0.3, -0.1, 0.02, 0.6], by: [0.1, 0.06, 0.04, 0.16], how: ['mix', 'ring', 'ring', 'mix'], heart: 64, end: [0.9, 1.35], extra: ['#3a1c58', '#9a50e0', '#7af08a', '#e8e0f4'],
-    move: (i, t) => i === 0 ? { sway: (h, x) => 2.4 * sin(h * 0.14 + floor(t * 24) * 2) } : i === 1 ? { dx: 2 * sin(t * 110) } : i === 2 ? { ...zoom(0.6 + 0.4 * ease(seg(t, 0.02, 0.1)) + 0.05 * (floor(t * 22) % 2), 64), dx: (floor(t * 22) % 3 - 1) * 2 * (1 - seg(t, 0.3, 0.6)) } : { ...zoom(1 + 0.16 * ease(seg(t, 0.6, 1.2)), 64), sway: (h) => 2 * sin(h * 0.2 - t * 18) }, shine: (X, Y, t) => 5 * sin(hypot(X, Y + 64) * 0.2 - floor(t * 24) * 2.1),
-    more: (S, t, { E, W1, hot, box }) => { shards(S, t, 0.02, 34, 170, 130, 1.8, [E(3), E(1), E(2)], 3, 30); spray(S, t, 0.02, 40, 190, 120, [E(2), E(1), W1], { z0: 32, size: 1.8 }); mist(S, t, 0.02, 20, 50, 120, 8, 5, [E(1), E(0)], 7, 0.42); out(S, box, t, 0.04, 10, 170, 60, [E(2), E(1)], 4, 0.7); } });
 
   /* ----- 연주(버프)와 회복 ----- */
-  // 용기의 노래: 불꽃 마법진에서 사자 머리 하프가 솟아 불길에 싸여 울린다
-  show('lionharp', { at: [0, 0.1, 0.38, 1.05], by: [0.1, 0.14, 0.14, 0.22], how: ['mix', 'rise', 'rise', 'mix'], heart: 60, end: [1.25, 1.65], extra: ['#8a2414', '#f0602a', '#ffc050', '#fff0b0'],
-    move: (i, t) => i === 1 ? { sy: 0.5 + 0.5 * ease(seg(t, 0.1, 0.26)) } : i === 2 ? { sway: (h, x) => abs(x) > 44 || h > 138 ? 2.4 * sin(h * 0.09 - t * 16) : 0 } : {}, shine: (X, Y, t) => 4 * sin(Y * 0.09 + X * 0.04 + t * 14),
-    more: (S, t, { E, W1, box }) => { motes(S, t, 0.1, 1.3, 40, 45, 66, [E(1), E(2), W1], 3, 1.3); spray(S, t, 0.4, 24, 110, 130, [E(1), E(2), W1], { z0: 20 }); out(S, box, t, 0.4, 7, 110, 90, [E(2), E(3)], 3, 0.8); } });
   // 질주의 행진곡: 바람이 발밑에서 감겨 엇갈린 고리로 오르고 깃털이 날린다. 고리의 아래쪽은 캐릭터 앞을 지난다
   show('galemarch', { veil: -22, at: [0, 0.14, 0.4, 1], by: [0.1, 0.14, 0.14, 0.22], how: ['ring', 'rise', 'rise', 'mix'], heart: 20, end: [1.2, 1.6], extra: ['#3a7aa0', '#8ad0f0', '#d4f4ff', '#ffffff'],
     move: (i, t) => i === 0 ? { sx: 1.2 - 0.2 * ease(seg(t, 0, 0.14)) } : i === 3 ? { dy: -16 * seg(t, 1, 1.6) } : { sway: (h) => 1.8 * sin(h * 0.07 - t * 20) }, shine: (X, Y, t) => 6 * sin(X * 0.06 + Y * 0.05 - t * 24),
@@ -128,18 +112,6 @@ export default ({ K, show, spray, motes, mist, plant, whirl, piece, zoom, quake,
   show('shieldhorns', { at: [0, 0.1, 0.38, 1.06], by: [0.1, 0.14, 0.1, 0.1], how: ['mix', 'rise', 'ring', 'mix'], heart: 40, end: [1.28, 1.68], extra: ['#2a5a98', '#6ab4f0', '#c8ecff', '#ffe6a0'],
     move: (i, t) => i === 1 ? { dy: 10 * (1 - ease(seg(t, 0.1, 0.26))) } : i === 2 ? { sy: pop(t, 0.38, 0.2, 0.05) } : { sx: 1 + 0.08 * ease(seg(t, 1.06, 1.6)), dy: 8 * seg(t, 1.1, 1.7) }, shine: (X, Y, t) => 5 * sin(X * 0.08 - Y * 0.05 - t * 16),
     more: (S, t, { E, W1, box }) => { spray(S, t, 0.4, 26, 130, 110, [E(1), E(2), W1], { z0: 15 }); motes(S, t, 0.1, 1.3, 30, 52, 54, [E(1), E(2), E(3)], 3, 1.3); out(S, box, t, 0.2, 6, 120, 90, [E(3), E(2)], 3, 0.7); shards(S, t, 1.06, 26, 110, 110, 2.6, [E(1), E(2)], 4, 15); } });
-  // 쉼표의 위로: 풀빛 물결에서 쉼표가 떠오르고 풀과 꽃이 돋는다
-  show('restmark', { at: [0, 0.1, 0.34, 1.02], by: [0.12, 0.14, 0.18, 0.24], how: ['mix', 'rise', 'rise', 'mix'], heart: 20, end: [1.2, 1.6], extra: ['#3a7a3c', '#7ac85a', '#c8f49a', '#fff8d8'],
-    move: (i, t) => i === 3 ? { dy: -22 * seg(t, 1.02, 1.6) } : { dy: i === 1 ? 20 * (1 - ease(seg(t, 0.1, 0.3))) : 0, sway: (h) => h < 40 ? 0.8 * sin(t * 5 + h * 0.1) : 0 }, shine: (X, Y, t) => 4 * sin(Y * 0.08 + t * 10),
-    more: (S, t, { E, W1, box }) => { motes(S, t, 0, 1.3, 44, 43, 66, [E(2), W1, E(3)], 3, 1.4); flit(S, box, t, 16, i => 0.3 + 0.8 * rnd(i), 0.8, (i, T) => { const a = rnd(i * 11) * TAU + T; return [cos(a) * 70, -20 - 50 * rnd(i * 3) - 50 * T]; }, [[E(2), E(1)], [E(1), E(0)]], 2.2); } });
 
   /* ----- 자주 쓰는 작은 기술 ----- */
-  // 튕긴 음표: 음표가 부딪혀 번쩍이고 보석 조각으로 깨진다
-  show('plucknote', { at: [0, 0, 0.08, 0.34], by: [0.01, 0.02, 0.05, 0.14], how: ['mix', 'mix', 'ring', 'mix'], heart: 32, end: [0.5, 0.84], turn: 1, extra: WARM,
-    move: (i, t) => i === 2 ? zoom(0.6 + 0.4 * ease(seg(t, 0.08, 0.2)) + 0.1 * seg(t, 0.2, 0.5), 32) : {}, shine: (X, Y, t) => 4 * sin(hypot(X, Y + 32) * 0.2 - t * 34),
-    more: (S, t, { E, W1, hot, box }) => { spray(S, t, 0.03, 20, 130, 130, [hot, W1, E(2)], { z0: 14, size: 1.6 }); out(S, box, t, 0.04, 3, 80, 30, [E(3), E(2)], 3, 0.5); } });
-  // 되울림: 번진 적마다 초승달 같은 소리가 감겨 고리로 울린다
-  show('backecho', { bare: 1, at: [0.02, 0.08, 0.17, 0.32], by: [0.03, 0.05, 0.05, 0.08], how: ['mix', 'ring', 'ring', 'mix'], heart: 24, end: [0.38, 0.56], turn: 1, extra: ['#2a7a80', '#6ad8d0', '#c8fff4', '#ffffff'],
-    move: (i, t) => i === 0 ? { dx: -24 * (1 - seg(t, 0.02, 0.08)), dy: -10 * (1 - seg(t, 0.02, 0.08)) } : i === 1 ? zoom(1.25 - 0.3 * seg(t, 0.08, 0.17), 24) : zoom(0.8 + 0.25 * ease(seg(t, 0.17, 0.4)), 24), shine: (X, Y, t) => 5 * sin(Math.atan2(Y + 24, X) * 2 - t * 40),
-    more: (S, t, { E, W1 }) => spray(S, t, 0.16, 12, 110, 100, [E(1), E(2), W1], { z0: 10, size: 1.5, life: 0.34 }) });
 };

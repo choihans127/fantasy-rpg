@@ -85,6 +85,8 @@ def eight(n, at, plate, tall, H, half=None, r=0, top=0, body=None, wide=None, k=
         if plan: c['floor'] = plan
         b = c.pop('body', body); c['box'] = (x + 3, y + 3, x + w - 3, y + h - 3); mv = lambda pts: [(u + x, v + y) for u, v in pts]; c['at'] = mv([c['at']])[0]
         if b: c['body'] = mv(b)
+        if c['plate'] is None: del c['plate']   # 바닥이 없는 장면(공중에서 터지는 것)
+        if 'sky' in c: c['sky'] = (mv(c['sky'][0]), *c['sky'][1:])
         if 'drop' in c: c['drop'] = [mv(z) for z in c['drop']]
         s.append(c)
     return dict(n=n, k=k, wide=wide, glow=glow, pal=pal, s=s, one={q: ((x0, y0 + oy, x1, y1 + oy), F_all, (u, v + oy), c) for q, ((x0, y0, x1, y1), (u, v), c) in one.items()})
@@ -157,5 +159,51 @@ for q in BERSERK.values():
 Q.QUADS.update(BERSERK)
 for n in ('spearwood', 'golem', 'tremor', 'ironwave', 'wallfall', 'shieldfall', 'skycastle', 'march2', 'atlas'):   # 기사의 흙바닥도 둘레의 가는 테를 지운다
     for c in Q.QUADS[n]['s']: c and c.update(thin=1)
-STARS = dict.fromkeys(BERSERK, (13, 14, 16, 17))
+# 현악사(그림폴더 gemini-strings-band). 튕긴 음표~쉼표의 위로 일곱은 군악사와 함께 쓴다
+def sand(l=80, z=.3):   # 물가의 어두운 모래와 돌을 걷어 물의 모양만 남긴다
+    def f(p, m, ax, ay): q = p.astype(float); v = nd.gaussian_filter(q.max(2), 1.5); s = nd.gaussian_filter((q.max(2) - q.min(2)) / np.maximum(q.max(2), 1), 1.5); return p, keep(m & ~((v < l) & (s < z)), 24)
+    return f
+def lake(rx, ry, a0=0, up=.9, lit=120):   # 칸의 끝에서 일자로 끊긴 물: 물결 모양의 가장자리로 깎는다. 튀는 물방울처럼 밝은 것은 남긴다
+    def f(p, m, ax, ay):
+        Y, X = np.mgrid[:m.shape[0], :m.shape[1]]; u, v = (X - ax) / rx, (Y - ay) / ry; a = np.arctan2(v, u); R = .9 + .06 * np.sin(a * 3 + a0) + .05 * np.sin(a * 7 + 2 * a0) + .02 * np.sin(a * 17); return p, keep(m & ((np.hypot(u, v) < R) | (v < -up) | (abs(u) < .62) & (v < 0) | (p.max(2) > lit)), 14)
+    return f
+def sides(x0, x1, d=34, y1=999):   # 일자로 끊긴 천의 양옆: 결을 따라 들쭉날쭉하게 옅어진다
+    def f(p, m, ax, ay):
+        h, w = m.shape; Y, X = np.mgrid[:h, :w]; n = nd.gaussian_filter1d(np.random.default_rng(5).uniform(-1, 1, (h, 1)), 5, axis=0) * 3; e = np.minimum(X - x0, x1 - X) / d; return p, m & ((e > .5 + n * .45) | (Y > y1))
+    return f
+LOW = lambda y0, y1, x0, x1: [(0, 0), (336, 0), (336, y0), (x1, y0 + 10), (x1 - 20, y1), (x0 + 20, y1), (x0, y0 + 10), (0, y0)]   # 위쪽은 모두, 가운데는 y1까지가 선 것
+END, AIR = (4, 5, 6, 7), dict(plate=None); SKY = lambda y, *q: dict(sky=([(0, 0), (336, 0), (336, y), (0, y)], *q)); moon = lambda y: [(168 + 54 * np.cos(a), y + 54 * np.sin(a)) for a in np.arange(0, 6.28, .3)]
+STRINGS = dict(
+    moonflower=eight(1, (168, 258), (148, 70), 150, 'rune', r=2.6, k=.78, gz=1, fog=0, cut=34, haze=50, glow=gilt, tidy=[shore(148, 70)], body=LOW(190, 300, 58, 280), each={0: dict(body=TOP), (4, 5, 6): dict(at=(168, 222), body=LOW(155, 265, 58, 280)), 4: dict(at=(168, 222), body=LOW(155, 265, 58, 280), cut=64, haze=110, rag=dict(top=40, left=20, right=20)), 7: dict(at=(168, 222), body=TOP)}),
+    moonbed=eight(2, (168, 240), (150, 66), 160, 'rune', r=2.8, k=.85, gz=1, fog=0, cut=34, haze=50, glow=warm, each={4: dict(cut=42, haze=60)}),
+    nightsea=eight(3, (168, 213), (160, 93), 141, 't3', r=2.4, k=.78, gz=1, fog=0, cut=26, haze=40, pal=(20, 62), glow=lambda x: x.min(-1) > 150, tidy=[sand()], body=LOW(185, 222, 60, 280), each={(0, 1, 6, 7): dict(body=TOP)}),
+    fullmoon=eight(4, (168, 278), (150, 68), 150, 't3', r=2.7, k=.76, gz=1, glow=gilt, fog=0, cut=40, haze=64, tidy=[soil(spokes(9, .22, .62), 150, 68, gray=.16)], body=LOW(190, 282, 106, 230), each={(0, 1, 2): dict(body=TOP), (4, 5, 6): dict(at=(168, 258), body=LOW(176, 276, 100, 236)), (4, 5): dict(at=(168, 258), body=LOW(176, 276, 100, 236), cut=52, haze=86, tidy=[soil(spokes(9, .22, .62), 150, 68, gray=.16), within(*moon(219))]), 7: dict(at=(168, 258), body=TOP)}),
+    milkyway=eight(5, (168, 268), (145, 82), 234, 't4', r=2.6, k=.64, gz=1.05, fog=0, cut=34, haze=46, pal=(22, 62), glow=lambda x: x.min(-1) > 170, body=LOW(176, 276, 90, 250), each={(0, 7): dict(body=TOP)}),
+    skychoir=eight(6, (168, 285), (154, 46), 237, 't4', r=3, k=.68, wide=1.08, fog=0, cut=34, haze=50, glow=gilt, each={3: SKY(238, 100, 160), END: dict(at=(168, 257)), 4: dict(at=(168, 257), cut=46, haze=70, **SKY(150, 100, 160)), 5: dict(at=(168, 257), **SKY(200, 100, 160))}),
+    aurora=eight(7, (168, 298), (152, 60), 266, 't5', r=2.7, k=.64, gz=1.1, fog=0, cut=52, haze=72, glow=lambda x: (x.max(-1) > 200) & (x.min(-1) > 90), body=LOW(236, 250, 20, 316), each={(1, 2, 3): dict(tidy=[sides(48, 282, 34, 250)]), 6: dict(tidy=[sides(48, 282, 34, 220)], cut=24, haze=34, gain=1.5), 0: dict(body=TOP, cut=40, haze=60), 7: dict(body=TOP, cut=30, haze=44, gain=1.5)}),
+    skywhale=eight(8, (168, 278), (152, 68), 218, 't5', r=3.2, k=.74, gz=1, fog=0, cut=34, haze=50, pal=(20, 62), glow=lambda x: x.min(-1) > 170, tidy=[lake(152, 68)], body=LOW(205, 285, 60, 300), each={(0, 1, 2, 3): dict(body=TOP), (0, 1): dict(body=TOP, rag=dict(top=110, left=60, right=60)), END: dict(at=(168, 257), body=LOW(185, 275, 60, 290), tidy=[lake(152, 68, 0, 1.6)]), 7: dict(at=(168, 257), body=TOP)}),
+    clamsong=eight(9, (168, 245), (154, 76), 182, 't6', r=3.2, k=.86, gz=1, fog=0, cut=34, haze=50, glow=lambda x: x.min(-1) > 195, body=LOW(210, 252, 84, 252), each={(0, 7): dict(body=TOP), (3, 5, 6): SKY(190, 64, 100), 4: dict(cut=70, haze=120, rag=dict(top=40, left=30, right=30))}),
+    orgel=eight(10, (168, 294), (104, 52), 222, 't7', r=2.5, k=.83, gz=1.2, fog=0, cut=44, haze=66, glow=gilt, tidy=[filled(92, 36)], body=LOW(225, 312, 108, 228), each={(0, 1): dict(body=TOP), 2: dict(body=[(100, 0), (236, 0), (236, 250), (210, 268), (126, 268), (100, 250)]), END: dict(at=(168, 255), body=LOW(200, 276, 108, 228)), 7: dict(at=(168, 255), body=TOP)}),
+    moonstage=eight(11, (168, 283), (152, 50), 207, 't7', r=3.3, k=.86, gz=1, fog=0, cut=30, haze=46, glow=blue, body=LOW(244, 245, 20, 316), each={0: dict(body=TOP), (1, 2, 3): dict(tidy=[within((56, 86), (280, 86), (280, 252), (56, 252))]), (4, 5): dict(at=(168, 260), body=LOW(220, 221, 20, 316), cut=40, haze=70, tidy=[within((56, 64), (280, 64), (280, 228), (56, 228))]), 6: dict(at=(168, 260), body=LOW(220, 221, 20, 316)), 7: dict(at=(168, 260), body=TOP)}),
+    bigfork=eight(12, (128, 203), (95, 36), 178, 'rune', half=0, k=.9, gz=1, fog=0, cut=40, haze=60, glow=blue, body=LOW(176, 212, 84, 176), each={(0, 7): dict(body=TOP), 1: AIR, 4: dict(cut=130, haze=170, rag=dict(top=60, left=30, right=30))}),
+    encore=eight(12, (118, 186), (112, 55), 160, 'buff', half=1, k=.72, gz=1, fog=0, cut=34, haze=50, glow=gilt, body=[(84, 0), (244, 0), (244, 172), (205, 166), (84, 150)], each={0: dict(body=LOW(120, 121, 20, 230)), (3, 4, 5): dict(skip=1), 7: dict(body=TOP)}),
+    iceharp=eight(13, (128, 182), (112, 62), 154, 't5', half=0, r=2.3, k=.92, gz=1, fog=0, cut=44, haze=70, glow=lambda x: x.min(-1) > 190, body=[(0, 0), (256, 0), (256, 110), (190, 120), (172, 185), (128, 204), (84, 185), (66, 120), (0, 110)], each={(0, 7): dict(body=TOP), 4: dict(cut=80, haze=120, rag=dict(top=30, left=30, right=30)), 5: dict(cut=66, haze=110)}),
+    waterdrop=eight(13, (128, 185), (105, 42), 150, 't6', half=1, r=2.4, k=.95, gz=1, fog=0, cut=44, haze=70, glow=lambda x: x.min(-1) > 190, body=[(0, 0), (256, 0), (256, 150), (200, 165), (170, 190), (86, 190), (56, 165), (0, 150)], each={(0, 7): dict(body=TOP), 4: dict(rag=dict(top=80), cut=56, haze=90)}),
+    pearlrain=eight(14, (128, 203), (100, 34), 169, 't6', half=0, r=2.7, k=.9, wide=1.1, fog=0, cut=72, haze=104, glow=lambda x: x.min(-1) > 205, body=LOW(170, 218, 50, 206), one=dict(p0=((84, 66, 172, 200), (128, 190), 60), p1=((340, 66, 428, 200), (384, 190), 60), p2=((562, 66, 712, 216), (640, 205), 60)), each={(0, 1, 2): dict(skip=1), 7: dict(body=TOP)}),
+    larks=eight(14, (128, 190), (100, 34), 160, 't7', half=1, r=2.8, k=.95, wide=1.15, fog=0, cut=50, haze=80, gain=1.18, glow=gilt, body=LOW(160, 190, 10, 246), one=dict(s0=((40, 40, 218, 218), (128, 130), 40), s1=((282, 40, 490, 212), (384, 130), 40), s2=((536, 64, 744, 228), (640, 130), 40), s3=((800, 56, 980, 190), (890, 122), 40)), each={(0, 1, 2, 3): dict(skip=1), 4: dict(AIR, cut=100, haze=150, rag=dict(top=40, left=50, right=50)), (5, 6): dict(AIR, cut=96, haze=140), 7: dict(body=TOP)}),
+    stardrops=eight(15, (128, 205), (90, 28), 160, 't4', half=0, k=.6, fog=0, cut=60, haze=100, glow=gilt, body=LOW(180, 210, 40, 216), one=dict(fly=((2, 2, 200, 190), (144, 130), 70)), each={(0, 1, 2): dict(skip=1), 3: dict(at=(143, 212), rag=dict(top=40, left=40)), 4: dict(AIR, cut=110, haze=160, rag=dict(top=50, left=40, right=40)), 7: dict(body=TOP)}),
+    mooncut=eight(15, (128, 178), (90, 34), 150, 't3', half=1, k=.55, fog=0, cut=50, haze=80, glow=blue, body=ALL, one=dict(fly=((513, 60, 744, 210), (690, 132), 60)), each={(0, 1, 2): dict(skip=1), 3: dict(AIR, rag=dict(left=60)), 4: dict(AIR, cut=90, haze=130), (5, 6): AIR, 7: dict(body=TOP)}),
+    silverwave=eight(16, (128, 184), (122, 52), 121, 't2', half=0, r=2.1, k=.74, gz=1, fog=0, cut=34, haze=50, pal=(18, 62), glow=lambda x: x.min(-1) > 170, tidy=[sand(70, .34), lake(122, 52, 1, .8)], body=LOW(150, 196, 10, 236), each={(0, 1, 6, 7): dict(body=TOP), (2, 3, 4, 5): dict(rag=dict(left=70, right=60))}),
+    bellchord=eight(16, (128, 184), (86, 46), 162, 't2', half=1, r=2.4, k=.68, gz=1.35, fog=0, cut=40, haze=64, glow=gilt, body=LOW(116, 117, 10, 246), each={END: dict(at=(128, 176)), 4: dict(at=(128, 176), cut=80, haze=120)}),
+    treeharp=eight(17, (128, 196), (105, 34), 157, 'buff', half=0, k=.76, gz=1, fog=0, cut=40, haze=60, glow=lambda x: x[..., 1] > 190, body=LOW(160, 204, 84, 172), each={(0, 7): dict(body=TOP), (4, 5, 6): dict(cut=60, haze=90)}),
+    lionharp=eight(17, (128, 192), (105, 40), 155, 'buff', half=1, k=.72, gz=1, fog=0, cut=40, haze=64, glow=gilt, body=[(50, 0), (206, 0), (206, 178), (50, 178)], each={7: dict(body=TOP)}),
+    noterain=eight(18, (128, 197), (105, 36), 150, 't1', half=0, r=2, k=.66, gz=1.1, fog=0, cut=40, haze=64, glow=lambda x: x.min(-1) > 180, body=LOW(170, 206, 70, 186), one=dict(n0=((68, 24, 200, 206), (110, 196), 50), n1=((324, 24, 462, 206), (366, 196), 50), n2=((574, 24, 728, 206), (640, 196), 50)), each={(0, 1, 2): dict(skip=1), (6, 7): dict(body=TOP)}),
+    discord=eight(18, (128, 196), (100, 30), 190, 't1', half=1, r=1.9, k=.56, fog=0, cut=50, haze=80, glow=lambda x: x.min(-1) > 130, body=ALL, each={tuple(range(8)): AIR}),
+    restmark=eight(19, (128, 192), (102, 42), 157, 't1', half=0, k=.64, gz=1, fog=0, cut=40, haze=60, glow=lambda x: x[..., 1] > 190, tidy=[soil(puddle(), 102, 42, gray=.1)], body=LOW(150, 151, 10, 246), each={4: dict(cut=56, haze=90)}),
+    bigecho=eight(19, (128, 194), (102, 38), 152, 'first', half=1, r=2.1, k=.6, gz=1.3, fog=0, cut=22, haze=32, glow=gilt, **SKY(152, 44, 70), tidy=[soil(none, 102, 38, all=1)], body=LOW(148, 149, 10, 246), each={4: dict(rag=dict(left=40, right=40), cut=40, haze=60, **SKY(152, 90, 130))}),
+    plucknote=eight(20, (128, 170), (90, 34), 150, 'first', half=0, k=.5, fog=0, cut=50, haze=80, glow=gilt, body=ALL, one=dict(fly=((508, 62, 722, 206), (660, 132), 60)), each={(0, 1, 2): dict(skip=1), 3: dict(AIR, rag=dict(left=60)), 4: dict(AIR, cut=90, haze=130, rag=dict(left=40, right=40, top=30)), (5, 6): AIR, 7: dict(body=TOP)}),
+    backecho=eight(20, (128, 166), (90, 34), 150, 'first', half=1, k=.42, fog=0, cut=50, haze=80, glow=lambda x: x.min(-1) > 130, body=ALL, each={tuple(range(8)): AIR}),
+)
+Q.QUADS.update(STRINGS)
+STARS = {**dict.fromkeys(BERSERK, (13, 14, 16, 17)), **dict.fromkeys(STRINGS, (12, 14, 17, 20))}
 if __name__ == '__main__': star(F.A[0]); Q.quad(*F.A)

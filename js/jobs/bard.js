@@ -74,9 +74,9 @@ export default {
         rec: { int: 2, wis: 1, con: 1, dex: 1 }, grow: { hp: 0.82, mp: 1.65, cost: 0.055 },
         bonus: [['heal', 'pct', 0.1], ['atk', 'pct', 0.1], ['mp', 'pct', 0.1]],
         skills: [
-          { name: '은빛 물결', lv: 50, cd: 7, mp: 24, desc: '은빛 물결이 밀려와 범위 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.8, slow: 2 }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 4, ail: 'wet' }] },
-          { name: '생명의 노래', lv: 56, cd: 18, mp: 26, desc: '연주: {dur}초 동안 1초마다 체력 {regen}% 회복, 방어력 {def}% 상승', fx: { type: 'buff', song: 1, dur: 20, regen: 0.01, def: 0.12 }, up: [{ def: 0.05 }, { regen: 0.003 }] },
-          { name: '위안의 화음', lv: 64, cd: 12, mp: 36, desc: '따뜻한 종소리가 넓은 범위에 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.5, pct: 0.08 }, up: [{ r: 0.3 }, { pct: 0.04 }] },
+          { name: '은빛 물결', lv: 50, cd: 7, mp: 24, desc: '은빛 물결이 높이 밀려와 부서지며 범위 {mul}% 피해, {slow}초 동안 느려짐', pose: 'point', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 2.8, slow: 2 }, up: [{ r: 0.3 }, { vuln: 0.1, vulnT: 4, ail: 'wet' }] },
+          { name: '생명의 노래', lv: 56, cd: 18, mp: 26, desc: '하프처럼 휜 나무가 자라 흰 꽃을 피운다. 연주: {dur}초 동안 1초마다 체력 {regen}% 회복, 방어력 {def}% 상승', fx: { type: 'buff', song: 1, dur: 20, regen: 0.01, def: 0.12 }, up: [{ def: 0.05 }, { regen: 0.003 }] },
+          { name: '위안의 화음', lv: 64, cd: 12, mp: 36, desc: '커다란 꽃이 피고 금빛 종 셋이 울려 넓은 범위에 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.4, mul: 3.5, pct: 0.08 }, up: [{ r: 0.3 }, { pct: 0.04 }] },
         ],
         passives: [
           { name: '고요한 울림', lv: 50, mods: [['heal', 'pct', 0.05]] },
@@ -99,7 +99,7 @@ export default {
           bonus: [['heal', 'pct', 0.08], ['atk', 'pct', 0.06], ['hp', 'pct', 0.06]],
           skills: [
             { name: '별똥 가락', lv: 120, cd: 11, mp: 40, desc: '별똥별이 쏟아져 최대 {n}명에게 번지는 {mul}% 피해', pose: 'point', fx: { type: 'chain', n: 6, mul: 5.0 }, up: [{ vuln: 0.12, vulnT: 5, ail: 'brand' }, { dot: 0.5, dotT: 4, ail: 'burn' }] },
-            { name: '은하수의 노래', lv: 128, cd: 12, mp: 46, desc: '별과 음표가 은하수처럼 범위에 {n}번 쏟아져 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 1.1, n: 5, gap: 0.3, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
+            { name: '은하수의 노래', lv: 128, cd: 12, mp: 46, desc: '은하수가 폭포처럼 범위에 {n}번 쏟아져 {mul}% 피해, 쓰면 최대 체력의 {pct}% 회복', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 1.1, n: 5, gap: 0.3, pct: 0.08 }, up: [{ n: 1 }, { pct: 0.04 }], link: [{ mul: 0.4 }, { pct: 0.08 }] },
             { name: '잠든 하늘의 합창', lv: 140, cd: 14, mp: 56, desc: '잠든 달과 별들이 노래해 넓은 범위에 {mul}% 피해', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 3, mul: 6.4 }, up: [{ r: 0.3 }, { stun: 0.7, ail: 'sleep' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [

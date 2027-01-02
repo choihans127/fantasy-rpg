@@ -8,11 +8,12 @@ import * as COL from './quadcol.js';
 import stonekit from './stonekit.js';
 import band, { NAMES as BAND, RUNED as BAND_RUNED } from './band.js';
 import knight, { NAMES as KNIGHT, RUNED as KNIGHT_RUNED } from './knight.js';
+import strings, { NAMES as STRINGS, RUNED as STRINGS_RUNED } from './strings.js';
 import berserker, { NAMES as BERSERK, RUNED as BERSERK_RUNED } from './berserker.js';
 
 const NAMES = { '네 왕의 강림': 'crown', '정령 합창': 'chorus', '반딧불 폭풍': 'fireflies', '세계수의 씨앗': 'seed', '덩굴 손': 'hand', '버섯 고리': 'mushroom', '씨앗 소나기': 'shower', '어둠의 정령': 'shade', '빛의 정령': 'lightdeer', '정령 행진': 'parade', '혼령 떼': 'spooks', 화염구: 'fireball', '얼음 구슬': 'iceball', 마력탄: 'manabolt', 연쇄번개: 'zap', '왕의 숨결': 'breath', 고드름: 'icicle', 마나쉴드: 'dome', 운석: 'meteor', '뿌리 깊은 분노': 'roots', '숲의 눈': 'eye', '사슴왕의 숲': 'stag', '산거북의 걸음': 'tortoise',
-  '별무리 낙하': 'starfall', '빛의 무덤': 'lightgrave', 초신성: 'supernova', '화산 깨우기': 'volcano', '검은 별': 'darkstar', '멈춘 시간': 'timestop', '혜성 소나기': 'comets', '용암 기둥': 'lavapillar', 빙하기: 'iceage', 만년설: 'snow', 블리자드: 'blizzard', '뇌우 감옥': 'cage', '천둥 창': 'spears', '뇌신의 창': 'godspear', '세 원소의 고리': 'trinity', '용암 분출': 'lavaburst', '푸른 냉기': 'bluefrost', '태초의 불': 'firstfire', '서리 결박': 'frostbind', '타오르는 숨결': 'flamebreath', '천둥 사슬': 'boltchain', '하늘 벼락': 'skybolt', ...BAND, ...KNIGHT, ...BERSERK };
-const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령', '멈춘 시간', '혜성 소나기', '뇌신의 창', '세 원소의 고리', ...BAND_RUNED, ...KNIGHT_RUNED, ...BERSERK_RUNED];   // 각인석의 스킬
+  '별무리 낙하': 'starfall', '빛의 무덤': 'lightgrave', 초신성: 'supernova', '화산 깨우기': 'volcano', '검은 별': 'darkstar', '멈춘 시간': 'timestop', '혜성 소나기': 'comets', '용암 기둥': 'lavapillar', 빙하기: 'iceage', 만년설: 'snow', 블리자드: 'blizzard', '뇌우 감옥': 'cage', '천둥 창': 'spears', '뇌신의 창': 'godspear', '세 원소의 고리': 'trinity', '용암 분출': 'lavaburst', '푸른 냉기': 'bluefrost', '태초의 불': 'firstfire', '서리 결박': 'frostbind', '타오르는 숨결': 'flamebreath', '천둥 사슬': 'boltchain', '하늘 벼락': 'skybolt', ...BAND, ...KNIGHT, ...BERSERK, ...STRINGS };
+const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령', '멈춘 시간', '혜성 소나기', '뇌신의 창', '세 원소의 고리', ...BAND_RUNED, ...KNIGHT_RUNED, ...BERSERK_RUNED, ...STRINGS_RUNED];   // 각인석의 스킬
 
 export default (B, K, P) => {
   const { solid, puff, shards, flash } = P, { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, cl, seg } = K, { PI } = Math;
@@ -21,7 +22,7 @@ export default (B, K, P) => {
   const BODY = [420, 300, 210, 196], LAND = [360, 190, 180, 96], FAR = 210;
   // 바뀌는 모양: 점마다 0~1. 이보다 k가 커지면 새 장면이 보인다
   const WAY = { mix: (X, Y) => hash(X >> 1, Y >> 1), rise: (X, Y) => cl((Y + 190) / 200) * -0.78 + 0.78 + hash(X >> 1, Y >> 1) * 0.2, ring: (X, Y, h) => hypot(X, (Y + h) * 1.15) / FAR * 0.86 + hash(X >> 2, Y >> 2) * 0.13, flat: (X, Y) => hypot(X, Y * 2.1) / FAR * 0.86 + hash(X >> 2, Y >> 2) * 0.13, fall: (X, Y) => cl((Y + 190) / 200) * 0.78 + hash(X >> 1, Y >> 1) * 0.2 };
-  const show = (name, { art = name, extra = ['#3a3028', '#5e5042', '#8c7a62', '#bca88a'], at, by, how = at.length > 4 ? at.map(() => 'mix') : ['mix', 'rise', 'ring', 'mix'], end, heart = 70, move = () => ({}), shine, more, turn, dive, land = {}, from = at[0], view = BODY, parts = {}, keep = 0, also, bare, vary = 0, veil, beats }) => {
+  const show = (name, { art = name, extra = ['#3a3028', '#5e5042', '#8c7a62', '#bca88a'], at, by, how = at.length > 4 ? at.map(() => 'mix') : ['mix', 'rise', 'ring', 'mix'], end, heart = 70, move = () => ({}), shine, more, turn, dive, land = {}, from = min(...at), view = BODY, parts = {}, keep = 0, also, bare, vary = 0, veil, beats }) => {
     const pal = COL[art.toUpperCase()], N = pal.length, C = [...pal, ...extra, '#ffffff'], W1 = C.length, E = (i) => N + 1 + i, last = end[1];
     // 여러 번 맞는 스킬(beats): 때릴 때마다 p[0]을 번쩍 보이고 사이에는 p[1]로 선다. 다 때린 뒤에 to초부터의 장면으로 이어진다
     const late = (of) => beats ? beats.gap * (of - 1) + beats.rest - beats.to : 0, warp = (t, of) => !beats || t < 0 ? [t] : t < late(of) + beats.to ? [t, beats.p[t % beats.gap < beats.on && t < beats.gap * of ? 0 : 1]] : [t - late(of)];
@@ -294,6 +295,7 @@ export default (B, K, P) => {
 
   band({ K, show, spray, motes, mist, plant, whirl, piece, zoom, quake, pop, ritual, shards, flit, WAY });
   knight({ K, show, spray, motes, mist, quake, pop, ritual, shards, stand, WAY });
+  strings({ K, show, spray, motes, mist, flit, quake, pop, zoom, ritual, shards, stand, WAY });
   berserker({ K, show, spray, motes, mist, quake, pop, ritual, shards, stand, WAY });
 
   /* ----- 날아가는 모습 ----- 방향 서른둘, 일렁임 셋으로 돌려 두고 옮기기만 한다. 아직 못 받았으면 직업 파일의 것을 쓴다 */
@@ -301,11 +303,11 @@ export default (B, K, P) => {
     B.g.globalAlpha = 1; B.g.stamp(B.H(e.x) - f.R / 2, B.H(e.y) - f.R / 2, f.W, f.W, f.d, C); }; };
 
   // 스킬의 look에 입힌다. 준비 동작(ready)과 시간(cast)은 직업 파일의 것을 그대로 쓰고, 떨어지는 동안(mark)과 맞은 뒤의 바닥(dn), 선 것(mid)을 바꾼다. 각인석은 둘레의 꾸밈(rite)을 그대로 입는다
-  const wear = ({ look, shot, link }) => { link['하늘 벼락'] = () => {};   // 벼락은 적마다 그려 둔 먹구름에서 바로 떨어진다
+  const wear = ({ look, shot, link }) => { link['하늘 벼락'] = link['별똥 가락'] = () => {};   // 벼락과 별똥별은 적마다 그려 둔 먹구름에서 바로 떨어진다
      const roll = films('quads', B, made); for (const name in NAMES) { const id = NAMES[name], { parts: own, fix } = made[id], floor = made[id + 'land'], L = look[name], all = reel('quads/' + id, B, own, fix), low = floor && reel(`quads/${id}land`, B, floor.parts, floor.fix), order = ['a', 'front'].reduce((l, k) => own[k] ? l.filter(o => o !== k).concat(k) : l, Object.keys(own).filter(k => k !== 'veil')), runed = RUNED.includes(name), ring = L.dn, ring2 = L.up;
     Object.assign(L, roll(id, low && id + 'land'), { d: own.a.to(), fall: own.a.from() < -0.05 && !own.a.dive ? 0.3 : 0, back: 0.6, hold: null, drop: null, up: runed ? own.veil ? e => { ring2(e); all(e, 'veil', e.a); } : L.up : own.veil ? e => all(e, 'veil', e.a) : null, mid: e => { if (!e.n) for (const k of order) all(e, k, e.drop ? e.a - e.d : e.a); } });
     if (low) Object.assign(L, { same: null, mark: e => low(e, 'a', e.a - e.d), dn: e => { if (runed) ring(e); if (!e.n) low(e, 'a', e.a); } }); }
-    for (const [name, id] of [['화염구', 'fireball'], ['얼음 구슬', 'iceball'], ['마력탄', 'manabolt'], ['푸른 냉기', 'bluefrost'], ['태초의 불', 'firstfire'], ['타오르는 숨결', 'flamebreath'], ['튕긴 음표', 'plucknote']]) { const L = look[name], { warm } = L; L.warm = (...a) => { load(id); warm(...a); }; shot[name] = bullet(id, shot[name]); }   // 날아가는 모습은 이 자리에서 그리니 자료를 미리 받는다
+    for (const [name, id] of [['화염구', 'fireball'], ['얼음 구슬', 'iceball'], ['마력탄', 'manabolt'], ['푸른 냉기', 'bluefrost'], ['태초의 불', 'firstfire'], ['타오르는 숨결', 'flamebreath'], ['튕긴 음표', 'plucknote'], ['달빛 가락', 'mooncut']]) { const L = look[name], { warm } = L; L.warm = (...a) => { load(id); warm(...a); }; shot[name] = bullet(id, shot[name]); }   // 날아가는 모습은 이 자리에서 그리니 자료를 미리 받는다
   };
   return Object.defineProperty(made, 'wear', { value: wear, enumerable: false });
 };
