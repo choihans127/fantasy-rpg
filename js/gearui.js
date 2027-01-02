@@ -1,5 +1,5 @@
 // 장비 탭과 드롭 알림
-import { G, say, wear, breakItem, breakAll, bulkItems, scrap, kept, toggleLock, preview, might, better, bestPlace, stripAll, wearBack, offItems, wornCount, enhance, enhCost, canEnhance } from './game.js';
+import { G, say, wear, breakItem, breakAll, bulkItems, scrap, kept, toggleLock, unlock, preview, might, better, bestPlace, stripAll, wearBack, offItems, wornCount, enhance, enhCost, canEnhance } from './game.js';
 import { overCrit, mightText, GRADES, MYTHIC, DIVINE, GEAR, PLACES, SLOT_NAME as SLOT, ENH, DUST, SETS, SET_AT, PARTS, partJobs, modText } from './data.js';
 import { portraitOf, lookKey, wingShot } from './sprites.js';
 import { wingOf } from './wing.js';
@@ -65,6 +65,7 @@ const none = (t) => { const d = document.createElement('div'); d.className = 'of
 
 export function initGear() {
   $('breakAll').onclick = () => openWin({ bulk: true });
+  $('unlockAll').onclick = openLocks;
   $('stripAll').onclick = () => {
     if (offItems().length) { const n = wearBack(); if (n) toast(`장비 ${n}개를 다시 착용했습니다`, 1.8); }
     else { const n = stripAll(() => !$('menu').hidden); if (n) toast(`장비 ${n}개를 벗어 가방에 넣었습니다${G.auto ? '\n메뉴를 닫으면 새로 얻는 장비는 저절로 착용합니다' : ''}`, 2.4); }
@@ -96,7 +97,7 @@ export function cell(it, now, fn) {   // fn: 누르면 옵션 창 대신 할 일
 }
 /* ----- 옵션 창: 가방의 아이템이나 장비 칸을 누르면 뜬다 ----- */
 let wingAt = '', wingEl = null;   // 장비 창의 날개 칸. 달라졌을 때만 다시 만든다
-let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 한꺼번에 분해 / { fit } 의상 / { pow } 권능석 / { wing } 날개
+let win = null, winAt = 0;   // win: { it } 가방의 아이템 / { worn } 장비 칸(sel) / { bulk } 한꺼번에 분해 / { locks } 잠금 한 번에 풀기 / { fit } 의상 / { pow } 권능석 / { wing } 날개
 function openWin(w) { win = w; winAt = Date.now(); drawWin(); $('gWinIn').firstChild.scrollTop = 0; }
 export const openPow = () => { sel = 'weapon'; openWin({ pow: true }); };
 export function closeWin() { win = null; $('gWin').hidden = true; }
@@ -105,7 +106,7 @@ const col = (title, ...kids) => { const d = document.createElement('div'), h = d
 export const openItem = (it) => { sel = bestPlace(it); openWin({ it }); };   // 다른 창에서 가방의 장비를 볼 때
 export function drawWin() {
   if (win && win.it && !G.inv.includes(win.it)) win = null;   // 분해했거나 착용했다
-  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.fit) return drawFits(); if (win.wing) return wingWin($('gWinIn'), closeWin); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
+  $('gWin').hidden = !win; if (!win) return; if (win.bulk) return drawBulk(); if (win.locks) return drawLocks(); if (win.fit) return drawFits(); if (win.wing) return wingWin($('gWinIn'), closeWin); if (win.pow) return powWin($('gWinIn'), () => openWin({ worn: true }), closeWin);
   const { it } = win, now = G.eq[sel], slot = PLACES.find(p => p.id === sel).slot, foot = document.createElement('div'), cols = document.createElement('div'); foot.className = 'gb'; cols.className = 'winCols';
   if (it) {
     const same = PLACES.filter(p => p.slot === it.slot), pick = document.createElement('div'); pick.className = 'segs';
@@ -151,6 +152,18 @@ function drawBulk() {
   foot.append(btn(l.length ? `${GRADES[upTo].name}까지 ${l.length}개 분해 (${stones(dust(l))})` : '분해할 장비가 없습니다', l.length ? () => (up || l.some(it => it.g > SURE) ? rare() : go()) : null, 'main'), btn('닫기', closeWin));
   morph($('gWinIn'), [box, foot]);
 }
+/* ----- 잠금 한 번에 풀기: 가방에서 잠근 장비를 골라 모두 푼다. 장비 창과 세트 관리가 함께 쓴다 ----- */
+let keys = new Set();   // 풀려고 고른 장비
+export const lockedItems = () => G.inv.filter(it => it.lock).sort((a, b) => !!b.set - !!a.set || b.g - a.g || b.lv - a.lv);
+export const openLocks = () => { keys = new Set(); openWin({ locks: true }); };
+function drawLocks() {
+  const l = lockedItems(), box = document.createElement('div'), g = document.createElement('div'), foot = document.createElement('div'); box.className = 'bulk locks'; g.className = 'mkGrid'; foot.className = 'gb'; for (const x of keys) if (!l.includes(x)) keys.delete(x);
+  const n = keys.size, every = n === l.length;
+  box.innerHTML = `<div class="gt"><b>잠금 한 번에 풀기</b><em>가방의 잠근 장비 ${l.length}개 중 ${n}개 고름</em></div>`; g.append(...l.map(x => { const c = cell(x, undefined, () => { if (!keys.delete(x)) keys.add(x); drawLocks(); }); c.querySelector('.up')?.remove(); c.setAttribute('aria-pressed', keys.has(x)); return c; }));
+  box.append(g); box.insertAdjacentHTML('beforeend', `<small>${l.length ? '누르면 고르고 다시 누르면 뺍니다. 잠금을 풀면 분해할 수 있게 되고, 가방이 가득 찼을 때 약한 장비는 저절로 분해될 수 있습니다. 세트 장비는 저절로 분해되지 않습니다.' : '가방에 잠근 장비가 없습니다.'}</small>`);
+  foot.append(btn(n ? `${n}개 잠금 풀기` : '고른 장비 없음', n ? () => { unlock([...keys]); save(G); closeWin(); toast(`장비 ${n}개의 잠금을 풀었습니다`, 1.8); } : null, 'main'), btn(every && n ? '모두 빼기' : '모두 고르기', l.length ? () => { keys = new Set(every ? [] : l); drawLocks(); } : null), btn('닫기', closeWin));
+  morph($('gWinIn'), [box, foot]);
+}
 // 강화 버튼은 어느 칸을 열어도 창의 같은 자리(오른쪽 맨 아래)에 온다. 칸에 다른 상자를 더하면 이 위에 둔다
 function enhBox() {
   const n = G.enh[sel], cap = ENH.cap(G.lv), full = n >= cap, pc = (v) => Math.round(v * ENH.per * 100) + '%', e = document.createElement('div'); e.className = 'enh';
@@ -167,5 +180,5 @@ export function gearPane() {
   const now = might(), list = G.inv.filter(it => !only || it.slot === only).sort((a, b) => b.g - a.g || power(b) - power(a)), blank = () => { const d = document.createElement('div'); d.className = 'cell'; return d; };
   morph($('inv'), [...list.map(it => cell(it, now)), ...Array.from({ length: Math.max(0, ROW * 2 - list.length, (ROW - list.length % ROW) % ROW) }, blank)]);
   drawWin();
-  const back = offItems().length; $('stripAll').textContent = back ? '다시 착용' : '전체 해제'; $('stripAll').disabled = !!G.party || !(back || wornCount());
+  const back = offItems().length; $('stripAll').textContent = back ? '다시 착용' : '전체 해제'; $('stripAll').disabled = !!G.party || !(back || wornCount()); $('unlockAll').disabled = !G.inv.some(it => it.lock);
 }
