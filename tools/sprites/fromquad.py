@@ -339,10 +339,11 @@ def quad(D, name):
         if 'fix' in c: p, m = c['fix'](p, m, ax, ay)
         p = np.clip(p * c.get('gain', 1), 0, 255); masks.append(m); k = q['k'] * c.get('z', 1); wide = q.get('wide', 1); size = round(w * k * wide), round(h * k)
         def put(key, pp, mm, z=1, o=(ax, ay)):
-            if mm.any(): parts[key] = (-round(o[0] * k * wide * z), -round(o[1] * k * z), *shrink(pp, mm, *(round(v * z) for v in size)))
+            if mm.sum() > 60: parts[key] = (-round(o[0] * k * wide * z), -round(o[1] * k * z), *shrink(pp, mm, *(round(v * z) for v in size)))
         Y, X = np.mgrid[:h, :w]; low = ((X - ax) / c['plate'][0]) ** 2 + ((Y - ay) / c['plate'][1]) ** 2 < 1 if 'plate' in c else np.zeros((h, w), bool); low |= Y >= ay if 'plate' in c else False
         up = m & ((((X - ax) / c['plate'][0]) ** 2 + ((Y - ay) / c['plate'][1]) ** 2 > 1.25) & ~low | keep(p.max(2) > c['hard'], 24)) if 'hard' in c else m
         kb, kg = (c['key'], c['key'] + 'g') if 'key' in c else (f'h{i}', f'l{i}') if 'key' in q else (f'b{i}', f'g{i}')
+        if 'thin' in c: z = np.hypot((X - ax) / c['plate'][0], (Y - ay) / c['plate'][1]); up = up & ~((z >= 1) & (z < 1.2) & ~nd.binary_opening(m & ~low, np.ones((4, 4))))   # 걷어 낸 원판의 가는 테두리
         if not c.get('flat'): put(kb, p, up & (~low | loc(c['body'])) if 'body' in c else up & ~low)
         if 'rings' in c: r = np.hypot((X - ax) / c['plate'][0], (Y - ay) / c['plate'][1]); low = low & np.any([(r >= a0) & (r < a1) for a0, a1 in c['rings']], 0)
         if 'lift' in c: low &= ~loc(c['body'])   # 선 것이 떠오르니 바닥에서는 뺀다

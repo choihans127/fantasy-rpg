@@ -41,13 +41,13 @@ const KITS = {
   /* ----- 전사: 광전사 ----- */
   'warrior:1': {
     split: { name: '산맥 가르기', role: '강적 하나 · 피', icon: ['#4a3426', ['ridge']],
-      skill: { cd: 18, mp: 22, pose: 'down', desc: '산맥을 가르듯 내리쳐 돌산이 솟으며 적 하나에 {mul}% 피해', fx: { type: 'hit', mul: 20, blood: 0.12, bloodUp: 0.45, col: '#ffb45a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6, ail: 'crack' }] } },
+      skill: { cd: 18, mp: 22, pose: 'down', desc: '산맥을 가르듯 큰 칼을 내리꽂아 돌산이 솟으며 적 하나에 {mul}% 피해', fx: { type: 'hit', mul: 20, blood: 0.12, bloodUp: 0.45, col: '#ffb45a' }, up: [{ crit: 0.2 }, { vuln: 0.12, vulnT: 6, ail: 'crack' }] } },
     cyclone: { name: '강철 회오리', role: '넓은 범위 · 흡혈', icon: ['#3a4456', ['swirl', '#c8d4e4'], ['axe']],
       skill: { cd: 20, mp: 22, pose: 'spin', desc: '칼바람을 두르고 주변에 {mul}% 피해를 {n}번 주고 준 피해의 {ls}%만큼 체력 회복. 체력이 60% 아래면 {more}번 더 돈다', fx: { type: 'aoe', at: 'self', r: 2.7, mul: 3.5, n: 5, gap: 0.3, ls: 0.02, need: 4, more: 2, col: '#c8d8f0' }, up: [{ r: 0.4 }, { dot: 0.9, dotT: 5, ail: 'bleed' }] } },
     roar: { name: '핏빛 울부짖음', role: '제압 · 피', icon: ['#3a0a12', ['waves', '#ff6a5a'], ['wolf']],
       skill: { cd: 20, mp: 22, pose: 'shout', desc: '피로 된 늑대가 울부짖어 주변에 {mul}% 피해, {stun}초 기절. 맞은 적 하나마다 체력 {sipFoe}%를 되찾는다', fx: { type: 'aoe', at: 'self', r: 3, mul: 10.5, stun: 2, blood: 0.08, bloodUp: 0.35, sipFoe: 0.015, col: '#ff5a4a' }, up: [{ stun: 1 }, { weak: 0.08, weakT: 6, ail: 'fear' }] } },
     heart: { name: '들끓는 심장', role: '공격 강화 · 피', icon: ['#3a0a10', ['boilheart']],
-      skill: { cd: 24, mp: 16, pose: 'raise', desc: '심장이 들끓어 {dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 증가', fx: { type: 'buff', dur: 12, atk: 0.14, aspd: 0.1, blood: 0.1, bloodUp: 0.4, col: '#ff4a3a' }, up: [{ dur: 3 }, { ls: 0.03 }] } },
+      skill: { cd: 24, mp: 16, pose: 'raise', desc: '심장이 사슬을 끊고 들끓어 {dur}초 동안 공격력 {atk}%, 공격 속도 {aspd}% 증가', fx: { type: 'buff', dur: 12, atk: 0.14, aspd: 0.1, blood: 0.1, bloodUp: 0.4, col: '#ff4a3a' }, up: [{ dur: 3 }, { ls: 0.03 }] } },
     cliff: { name: '벼랑 끝의 검', role: '공격 대신 체력', icon: ['#5a1c1c', ['crack', '#3a1414', '#ff7a5a'], ['sword']], text: T.edge, mods: EDGE },
     oath: { name: '피로 쓴 서약', role: '흡혈', icon: ['#4a1018', ['script'], ['drop', '#e0303a', '#ffb0b0']], text: '준 피해의 {0}%만큼 체력 회복, 적을 쓰러뜨리면 체력 {1}% 회복, 최대 체력 {2}% 증가', mods: [['ls', 'flat', 0.012, 0.003], ['killHp', 'flat', 0.01, 0.003], ['hp', 'pct', 0.05, 0.02]] },
     giant: { name: '거인 사냥꾼', role: '보스 · 광기', icon: ['#4a2420', ['skull', '#d8cfb8', '#ff5a5a'], ['target']], text: '보스에게 주는 피해 {0}% 증가, 피의 광기로 커지는 피해가 {1}% 더 커짐', mods: [['giant', 'flat', 0.1, 0.025], ['trait', 'flat', 0.15, 0.05]] },

@@ -1,4 +1,4 @@
-"""여덟 장면으로 받은 스킬 그림을 게임의 자료로 바꾼다. 나누고 줄이는 것은 fromquad.py의 quad가 하고, 여기에는 자리만 적는다. 움직임은 js/fine/knight.js
+"""여덟 장면으로 받은 스킬 그림을 게임의 자료로 바꾼다. 나누고 줄이는 것은 fromquad.py의 quad가 하고, 여기에는 자리만 적는다. 움직임은 js/fine/knight.js와 berserker.js
 python3 tools/sprites/fromeight.py 그림폴더 이름 [--look 폴더]   큰 스킬은 4칸×2줄(1344×756), 두 스킬을 담은 것은 4칸×4줄(1024×1024)이고 half가 위(0)와 아래(1)를 고른다
 크기는 전직 차수를 따른다: top은 떠 있을 때까지 친 가장 높은 곳(화면 위로 잘리지 않게 92칸 안), tall은 바닥의 한가운데에서 꼭대기까지의 그림 속 높이, H는 게임에서 설 높이(칸, TIER), r은 맞는 범위. 선 것 하나가 가운데에 있으면(body) 바닥만 범위에 맞춰 더 넓힌다(gz)"""
 import fromquad as Q
@@ -10,7 +10,7 @@ glow = lambda x: x.max(-1) > 225
 blue = lambda x: (x[..., 2] > 190) & (x[..., 2] > x[..., 0] * 1.15)
 warm = lambda x: (x[..., 0] > 205) & (x[..., 0] > x[..., 2] * 1.45)
 def star(D):   # 이 그림들의 오른쪽 아래에 찍힌 별의 짙기: 검은 바탕에 찍힌 것에서 잰다
-    z = np.min([np.array(Image.open(f'{D}/{n}.png').convert('RGB')).astype(float).min(2)[872:936, 872:936] for n in (11, 12, 16, 17, 18)], 0); z = nd.gaussian_filter(z, .4); Q.STAR['m'] = np.where(z > 5, z, 0)[..., None] / 255.
+    z = np.min([np.array(Image.open(f'{D}/{n}.png').convert('RGB')).astype(float).min(2)[872:936, 872:936] for n in (STARS[F.A[1]] if F.A[1] in STARS else (11, 12, 16, 17, 18))], 0); z = nd.gaussian_filter(z, .4); Q.STAR['m'] = np.where(z > 5, z, 0)[..., None] / 255.
 ring = lambda m, ax, ay, rx, ry: np.hypot((np.arange(m.shape[1]) - ax) / rx, (np.arange(m.shape[0])[:, None] - ay) / ry)
 # 장면을 다듬는 것들. 차례로 이어 쓴다(each의 tidy)
 def defog(th=150, g=18):   # 빛 둘레에 남은 어둡고 짙은 번짐을 바깥에서부터 걷는다. 돌과 쇠는 색이 옅어 남는다
@@ -39,6 +39,33 @@ def panels(boxes, dx=0, up=20):   # 방패의 가로 띠를 위쪽의 푸른 면
         for x0, y0, x1, y1 in boxes: x0, x1 = x0 + dx - 3, x1 + dx - 3; p[y0 - 3:y1 - 3, x0:x1] = p[y0 - 3 - up:y1 - 3 - up, x0:x1].copy()
         return p, m
     return f
+# 둥근 땅(원판)을 걷어 낸다: 금, 불길, 돌, 무기는 남기고 흙만 조각조각 나눠 스킬에 맞는 모양(where) 안의 것만 둔다. 원판 안을 1로 보는 자리(u, v)를 받는다
+def soil(where, rx, ry, size=.17, grow=1, all=0, dim=170, seed=4, safe=(), gray=.25, lit=95):
+    def f(p, m, ax, ay):
+        from scipy.spatial import cKDTree as tree
+        g = np.random.default_rng(seed); n = int(1.5 / size); I, J = np.mgrid[-n:n + 1, -n:n + 1]; c = np.stack([I, J], -1).reshape(-1, 2) * size + g.uniform(-.45, .45, (I.size, 2)) * size; ok = np.array([where(u / grow, v / grow) for u, v in c]); Y, X = np.mgrid[:m.shape[0], :m.shape[1]]; u, v = (X - ax) / rx, (Y - ay) / ry
+        near = ok[tree(c).query(np.stack([u, v], -1).reshape(-1, 2))[1]].reshape(m.shape); q = p.astype(float); l = q.max(2); z = (l - q.min(2)) / np.maximum(l, 1); red = (z > .62) & (l > lit); rock = (z < gray) & (l > 40); dirt = (np.hypot(u, v) < np.where(v > 0, 1.25, 1.12)) & ((l < dim) & ~red & ~rock if not all else True)
+        for w in safe: dirt &= ~(Q.area([(x - 3, y - 3) for x, y in w], *m.shape) & ((l < 110) | (z < .32)))
+        gone = m & dirt & ~near; gone &= ~((l < 48) & nd.binary_dilation(keep(m & ~dirt, 40), iterations=3)) | bool(all); o = keep(m & ~gone, 26); e = o & nd.binary_dilation(gone & ~o, iterations=2) & dirt & near; q[e] *= .5; return q.astype(p.dtype), o
+    return f
+def spokes(n, w=.2, core=.3, a0=.3, far=1.1): return lambda u, v: np.hypot(u, v) < core or np.hypot(u, v) < far * (.82 + .18 * np.sin(round((np.arctan2(v, u) - a0) * n / 6.2832) * 2.4)) and abs(np.sin(((np.arctan2(v, u) - a0) * n / 6.2832 + .5) % 1 * 3.1416 - 1.5708)) * np.hypot(u, v) * 3.1416 / n < w * (1.15 - .75 * np.hypot(u, v))   # 사방으로 갈라진 땅
+def spots(pts, r=.3): return lambda u, v: min(np.hypot(u - x, v - y) for x, y in pts) < r   # 박힌 것마다 따로 갈라진 땅
+def cross(w=.2, a=.42, core=.25): return lambda u, v: np.hypot(u, v) < core or any(abs(v * np.cos(b) - u * np.sin(b)) < w * (1.2 - .7 * np.hypot(u, v)) for b in (a, -a))   # X자로 갈라진 땅
+def scar(w=.34, a=-.3): return lambda u, v: abs(v * np.cos(a) - u * np.sin(a)) < w * (1.15 - .85 * (u * u + v * v) ** .5)   # 비스듬히 길게 팬 땅
+def puddle(a0=0, d=.16): return lambda u, v: np.hypot(u, v) < .84 + d * np.sin(np.arctan2(v, u) * 3 + a0) * .7 + d * np.sin(np.arctan2(v, u) * 7 + 2 * a0) * .6   # 가장자리가 제멋대로인 웅덩이
+def shore(rx, ry, a0=0):   # 물의 가장자리를 물결처럼 들쭉날쭉하게. 바닥의 뒤쪽은 그대로 둔다(선 것이 있다)
+    def f(p, m, ax, ay): Y, X = np.mgrid[:m.shape[0], :m.shape[1]]; u, v = (X - ax) / rx, (Y - ay) / ry; a = np.arctan2(v, u); R = .87 + .07 * np.sin(a * 3 + a0) + .05 * np.sin(a * 8 + 2 * a0) + .03 * np.sin(a * 19); r = np.hypot(u, v); return p, keep(m & ~((r > R) & (r < 1.06) & (v > -.35)) , 14)
+    return f
+def burst(rx, ry, n=11, a0=.2):   # 둘레를 두른 빛의 고리를 끊어 사방으로 뻗는 빛줄기만 남긴다
+    def f(p, m, ax, ay): Y, X = np.mgrid[:m.shape[0], :m.shape[1]]; u, v = (X - ax) / rx, (Y - ay) / ry; a = np.arctan2(v, u); R = .74 + .7 * abs(np.cos((a - a0) * n / 2)) ** 7; return p, keep(m & ~((np.hypot(u, v) > R) & (v > -.15)), 14)
+    return f
+SWORDS = [[(x0 - 13, y0), (x0 + 13, y0), (x1 + 11, y1), (x1 - 11, y1)] for x0, y0, x1, y1 in ((63, 142, 87, 272), (115, 97, 124, 246), (168, 100, 168, 262), (220, 97, 212, 246), (271, 142, 248, 272), (110, 183, 123, 306), (222, 183, 208, 306))]   # 박힌 칼 일곱 자루
+flip = lambda poly, w=336: [(w - x, y) for x, y in poly]
+ARMS = [[(80, 180), (155, 180), (147, 306), (86, 306)], [(20, 100), (94, 100), (88, 258), (26, 258)], [(95, 90), (160, 90), (150, 212), (95, 212)]]; ARMS += [flip(z) for z in ARMS]
+CRAGS = [[(40, 140), (120, 140), (120, 185), (40, 190)], [(150, 135), (215, 135), (215, 190), (150, 185)], [(40, 60), (115, 60), (115, 135), (40, 135)], [(145, 60), (215, 60), (215, 135), (145, 135)]]
+PEAK = [(30, 300), (80, 240), (90, 110), (170, 40), (240, 110), (260, 240), (300, 300), (250, 318), (90, 318)]
+SEVEN = [(-.75, .02), (-.4, .55), (-.4, -.4), (0, 0), (.4, -.4), (.4, .55), (.75, .02)]
+none = lambda u, v: False
 LEG = [(24, 0), (316, 0), (316, 150), (246, 190), (262, 318), (212, 330), (196, 290), (146, 296), (146, 332), (94, 332), (94, 190), (24, 150)]   # 거인의 몸
 WARD, BASH, RAMP = [(92, 97, 116, 117), (141, 97, 165, 117)], [(100, 123, 124, 145), (149, 119, 167, 141)], [(65, 144, 86, 168), (102, 142, 115, 164), (122, 129, 138, 150), (152, 124, 163, 143), (166, 107, 180, 125), (190, 100, 200, 118)]
 def chain(fs):
@@ -97,4 +124,36 @@ Q.QUADS.update(
     march2=eight(13, (128, 165), (112, 58), 130, 't7', half=0, r=3.1, pal=(20, 62), one=dict(tower=((56, 30, 200, 232), (128, 205), 34), wall=((552, 66, 722, 220), (640, 190), 34), broken=((806, 66, 972, 220), (896, 190), 34)), each={(0, 1, 2, 3): dict(skip=1)}),
     atlas=eight(8, (168, 318), (140, 46), 288, 't7', r=3.8, pal=(26, 56), glow=blue, body=[(24, 0), (316, 0), (316, 150), (246, 190), (262, 318), (212, 330), (196, 290), (146, 296), (146, 332), (94, 332), (94, 190), (24, 150)], fog=0, each={(1, 2, 3, 4, 5, 6): dict(under=turned(LEG)), 0: dict(under=None, body=[(30, 190), (306, 190), (306, 262), (230, 300), (110, 300), (30, 262)]), (4, 5, 6, 7): dict(at=(168, 312)), 7: dict(at=(168, 312), under=None, body=[(56, 120), (286, 120), (290, 320), (210, 342), (110, 336), (56, 310)])}),
 )
+# 광전사(그림폴더가 다르다). 강타~숨 고르기 일곱은 기사와 함께 쓴다
+ALL, TOP = [(0, 0), (336, 0), (336, 378), (0, 378)], [(0, 0), (1, 0), (0, 1)]
+comb = lambda d=0: [(0, 0), (336, 0), (336, 205), (262, 205), (258, 241 + d), (238, 241 + d), (230, 212), (222, 277 + d), (198, 277 + d), (194, 205), (180, 205), (178, 237 + d), (156, 237 + d), (154, 205), (142, 205), (138, 277 + d), (112, 277 + d), (106, 212), (100, 205), (98, 241 + d), (78, 241 + d), (74, 205), (0, 205)]   # 떠 있는 칼 일곱 자루
+RING10, RING17 = [(.43, .5), (.24, .34)], [(.74, 1.15), (.3, .56)]   # 마법진에서 남길 고리: 안쪽의 네모와 별 모양은 뺀다
+BERSERK = dict(
+    ridge=eight(1, (168, 297), (143, 60), 242, 'rune', top=272, gz=1, glow=hot, tidy=[soil(spokes(7, .26, .5), 143, 60, safe=[PEAK], gray=.17)], body=[(28, 0), (308, 0), (308, 280), (262, 318), (168, 326), (74, 318), (28, 280)], each={0: dict(tidy=[soil(none, 143, 60, all=1)], body=TOP), (1, 2): dict(tidy=[soil(none, 143, 60, all=1)], body=[(112, 0), (224, 0), (216, 280), (168, 298), (120, 280)]), 3: dict(body=[(112, 0), (224, 0), (210, 240), (190, 296), (148, 296), (128, 240)])}),
+    steelwind=eight(2, (168, 285), (126, 54), 230, 'rune', gz=1, k=.74, haze=84, fog=0, glow=lambda x: x.min(-1) > 205, body=[(30, 0), (306, 0), (306, 225), (220, 292), (168, 304), (116, 292), (30, 225)], each={(0, 7): dict(body=TOP), 1: dict(body=[(0, 0), (336, 0), (336, 240), (0, 240)])}),
+    bloodhowl=eight(3, (168, 288), (132, 52), 190, 'rune', k=.77, gz=1, glow=hot, fog=0, cut=34, haze=46, tidy=[soil(none, 136, 54, safe=[[(90, 150), (150, 110), (250, 80), (256, 200), (230, 305), (100, 305)]])], body=[(0, 0), (336, 0), (336, 285), (250, 325), (168, 335), (86, 325), (0, 285)], each={0: dict(tidy=[soil(none, 136, 54)]), 1: dict(tidy=[soil(none, 136, 54, safe=[[(80, 180), (220, 180), (236, 300), (90, 300)]])]), (2, 3): dict(tidy=[soil(none, 136, 54, safe=[[(95, 140), (260, 140), (236, 250), (225, 300), (95, 300)]])]), 7: dict(tidy=[soil(none, 136, 54)]), 4: dict(rag=dict(top=80, left=20, right=20), cut=90, haze=130, tidy=[within((92, 145), (160, 100), (214, 88), (236, 100), (226, 180), (226, 300), (120, 300), (84, 240)), soil(none, 136, 54)])}),
+    bloodgems=eight(4, (168, 264), (144, 70), 163, 't3', tidy=[filled(136, 64), soil(spokes(6, .3, .34, .5), 144, 70)], r=3.2, glow=hot, each={(4, 5, 6, 7): dict(at=(168, 244))}),
+    sevenswords=eight(5, (168, 271), (142, 64), 174, 't4', k=.77, wide=1.15, tidy=[filled(134, 58), soil(spots(SEVEN, .29), 142, 64, safe=SWORDS)], r=3.4, glow=hot, fog=0, cut=38, haze=62, each={0: dict(tidy=[soil(none, 142, 64)]), 1: dict(tidy=[soil(none, 142, 64)], body=comb()), 2: dict(tidy=[soil(none, 142, 64)], body=comb(38)), 4: dict(fog=150, cut=60, rag=dict(top=60), tidy=[filled(134, 58), soil(spots(SEVEN, .29), 142, 64, safe=SWORDS), burst(150, 68, 13)])}),
+    moonblades=eight(6, (168, 284), (141, 57), 211, 't4', r=2.8, wide=1, cut=120, haze=140, fog=0, glow=hot, each={0: dict(cut=66, haze=90), (4, 5, 6): dict(at=(168, 250)), 7: dict(at=(168, 250), cut=110)}),
+    redtide=eight(7, (168, 252), (146, 70), 170, 't5', k=.8, gz=1, tidy=[soil(none, 148, 72), shore(146, 70)], glow=lambda x: x.min(-1) > 150, body=ALL, each={(0, 6, 7): dict(body=TOP), 4: dict(rag=dict(top=70)), 5: dict(body=[(0, 0), (336, 0), (336, 250), (250, 290), (86, 290), (0, 250)])}),
+    maw=eight(8, (168, 245), (149, 76), 163, 't5', k=.93, gz=1, fog=0, cut=38, haze=60, tidy=[filled(140, 68), shore(149, 76, 2)], glow=lambda x: x.min(-1) > 150, body=[(0, 0), (336, 0), (336, 245), (300, 262), (270, 290), (168, 300), (66, 290), (36, 262), (0, 245)], each={(0, 1, 7): dict(body=TOP)}),
+    hellarms=eight(9, (168, 250), (151, 74), 178, 't6', k=.94, wide=1, tidy=[filled(142, 68), soil(spots([(-.8, 0), (.8, 0), (-.42, .62), (.42, .62), (-.42, -.62), (.42, -.62)], .32), 151, 74, safe=ARMS)], glow=hot, fog=0, cut=40, haze=62, each={4: dict(fog=150, cut=60)}),
+    burstheart=eight(10, (168, 297), (122, 54), 203, 't6', top=255, r=3.6, glow=hot, cut=40, haze=80, rings=RING10, body=[(0, 0), (336, 0), (336, 250), (200, 272), (168, 276), (136, 272), (0, 250)], each={4: dict(rag=dict(top=70, left=30, right=30), cut=90, haze=130, body=[(0, 0), (336, 0), (336, 260), (250, 290), (86, 290), (0, 260)]), 5: dict(cut=72, haze=110, body=ALL, rings=[(9, 10)]), (6, 7): dict(cut=34, body=ALL, rings=[(9, 10)])}),
+    blacksun=eight(11, (168, 306), (131, 47), 284, 't7', r=2.5, glow=hot, body=[(0, 0), (336, 0), (336, 290), (250, 322), (86, 322), (0, 290)], each={0: dict(cut=84, haze=100, body=TOP, tidy=[disc(168, 129, 11, 11)]), 1: dict(cut=84, haze=100, tidy=[disc(168, 127, 32, 32)]), 2: dict(cut=84, haze=100, tidy=[disc(168, 127, 46, 46)]), 3: dict(cut=70, haze=90, tidy=[disc(168, 126, 59, 59)]), 4: dict(tidy=[filled(122, 42), disc(168, 118, 57, 57), soil(spokes(9, .2, .58, .2), 131, 47)]), 5: dict(tidy=[filled(122, 42), disc(168, 119, 49, 49), soil(spokes(9, .2, .58, .2), 131, 47)]), 6: dict(tidy=[filled(122, 42), disc(168, 126, 36, 36), soil(spokes(9, .2, .58, .2), 131, 47)]), 7: dict(tidy=[filled(122, 42), soil(spokes(9, .2, .58, .2), 131, 47)])}),
+    worldsplit=eight(12, (168, 271), (143, 68), 245, 't7', r=3.8, glow=hot, fog=0, cut=36, haze=60, tidy=[soil(cross(), 143, 68)], body=[(0, 0), (336, 0), (336, 240), (290, 290), (168, 300), (46, 290), (0, 240)], each={0: dict(body=TOP, tidy=[soil(none, 143, 68)]), 7: dict(body=TOP), (1, 2): dict(tidy=[soil(none, 143, 68)], body=[(0, 0), (336, 0), (336, 214), (0, 214)]), 3: dict(cut=44, haze=72, body=[(90, 0), (260, 0), (240, 190), (200, 262), (160, 280), (130, 262), (110, 190)], under=turned([(110, 190), (230, 190), (190, 262), (160, 280), (130, 262)])), 4: dict(fog=150, cut=60, at=(168, 266), under=turned([(90, 190), (240, 190), (230, 290), (120, 290)])), (5, 6): dict(at=(168, 266), under=turned([(90, 190), (240, 190), (230, 290), (120, 290)]))}),
+    asuraaxe=eight(13, (128, 207), (92, 29), 151, 't6', half=0, r=2.4, k=.97, glow=hot, fog=0, cut=40, haze=64, tidy=[filled(86, 25), soil(spokes(7, .24, .42, .1), 92, 29)], body=[(50, 0), (210, 0), (210, 190), (128, 208), (50, 190)], each={0: dict(body=TOP, tidy=[soil(none, 92, 29, lit=170)]), (1, 2): dict(tidy=[soil(none, 92, 29, lit=170)]), 4: dict(tidy=[filled(86, 25), within((157, 58), (173, 62), (138, 160), (122, 156)), within((84, 124), (128, 140), (172, 130), (166, 200), (92, 200)), soil(spokes(7, .24, .42, .1), 92, 29), burst(92, 29)], rag=dict(top=70, left=24, right=24), cut=90, haze=130, fog=150, body=[(0, 0), (256, 0), (256, 190), (220, 222), (128, 232), (36, 222), (0, 190)]), (5, 6): dict(body=[(0, 0), (256, 0), (256, 190), (190, 222), (70, 222), (0, 190)]), 7: dict(body=TOP)}),
+    bloodleap=eight(13, (128, 207), (92, 29), 148, 't4', half=1, k=.9, gz=1, glow=hot, fog=0, cut=40, haze=64, tidy=[filled(86, 25), soil(scar(.5, .25), 92, 29)], body=[(50, 0), (210, 0), (210, 190), (128, 208), (50, 190)], each={(0, 1, 2): dict(tidy=[soil(none, 92, 29)]), 4: dict(tidy=[filled(86, 25), within((155, 62), (171, 66), (128, 178), (112, 174)), within((84, 124), (128, 140), (172, 130), (166, 200), (92, 200)), soil(scar(.5, .25), 92, 29), burst(92, 29)], rag=dict(top=70, left=24, right=24), cut=90, haze=130, fog=150, body=[(0, 0), (256, 0), (256, 190), (220, 222), (128, 232), (36, 222), (0, 190)]), (5, 6): dict(body=[(0, 0), (256, 0), (256, 190), (190, 222), (70, 222), (0, 190)]), 7: dict(body=TOP)}),
+    sharks=eight(14, (128, 195), (110, 38), 158, 't5', half=0, k=.56, pal=(18, 62), tidy=[shore(110, 38, 1)], glow=lambda x: (x.min(-1) > 150) & (x[..., 0] > x[..., 2] * 1.04), body=ALL, one=dict(s0=((18, 62, 234, 220), (128, 140), 34), s1=((304, 42, 476, 232), (391, 125), 34), s2=((552, 48, 738, 232), (647, 125), 34), s3=((788, 30, 994, 216), (891, 125), 34)), each={(0, 1, 2, 3): dict(skip=1), 7: dict(body=TOP)}),
+    swordrain=eight(14, (128, 202), (92, 30), 163, 't7', half=1, k=.78, glow=hot, fog=0, cut=40, haze=64, tidy=[filled(86, 26), soil(spokes(5, .3, .42, .6), 92, 30)], one=dict(f0=((84, 6, 172, 250), (128, 240), 60), f1=((284, 14, 458, 236), (450, 232), 60)), each={(0, 1): dict(skip=1), 4: dict(rag=dict(top=80))}),
+    earthsplit=eight(15, (128, 150), (105, 54), 104, 't2', half=0, tidy=[filled(98, 50), soil(spokes(6, .25, .3, .52), 105, 54, gray=.2, safe=CRAGS)], r=2.8, glow=hot),
+    bloodspin=eight(15, (128, 148), (97, 47), 87, 't3', half=1, r=2.6, k=1.05, haze=84, fog=0, glow=lambda x: x.min(-1) > 150),
+    bloodcut=eight(16, (128, 217), (78, 17), 187, 't2', half=0, k=.58, glow=hot, tidy=[soil(none, 80, 20)], body=ALL, each={(6, 7): dict(body=TOP)}),
+    ripwound=eight(16, (128, 212), (60, 20), 160, 't3', half=1, k=.75, gz=1, glow=hot, body=ALL, each={(4, 5, 6, 7): dict(at=(128, 202))}),
+    boilheart=eight(17, (128, 195), (96, 38), 137, 'buff', half=0, gz=1, glow=hot, rings=RING17, cut=40, haze=80, body=[(0, 0), (256, 0), (256, 150), (150, 165), (106, 165), (0, 150)], each={4: dict(rag=dict(top=60, left=24, right=24), cut=90, haze=130), 5: dict(cut=60, haze=100), (6, 7): dict(cut=34, haze=60)}),
+    frenzy=eight(17, (128, 196), (95, 34), 163, 't2', half=1, k=.64, glow=hot, cut=44, haze=84, body=[(0, 0), (256, 0), (256, 200), (222, 200), (200, 182), (128, 174), (56, 182), (34, 200), (0, 200)], each={4: dict(rag=dict(top=40), cut=80, haze=120), (0, 7): dict(cut=34, haze=60)}),
+)
+for q in BERSERK.values():
+    for c in q['s']: c and c.update(thin=1)
+Q.QUADS.update(BERSERK)
+STARS = dict.fromkeys(BERSERK, (13, 14, 16, 17))
 if __name__ == '__main__': star(F.A[0]); Q.quad(*F.A)
