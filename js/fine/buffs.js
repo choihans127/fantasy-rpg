@@ -5,7 +5,7 @@ export default (B, K, P) => {
   const { limb, block, pick, orb, lathe, petal3, settle, tongue, plate, disk, flash, ray, starlet, splash, note, sweep } = P, { sin, cos, abs, sqrt, floor, min, max, TAU, rnd, ease, seg, nz } = K, PI = Math.PI;
   const { ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, scene, hoop, one, at3, ringat, dustat, spray, axe, shield } = smallkit(B, K, P);
   // 캐릭터의 키가 22쯤이라 그린 것을 통째로 줄인다(size). 사냥하는 동안 자주 나오는 것이라 몸보다 두 배쯤까지만 크게 둔다
-  const small = (S, k) => ({ tri: (a, b, c, f) => S.tri(...[a, b, c].map(p => [p[0] * k, p[1] * k, p[2] * k, p[3], p[4]]), f), ball: (x, y, z, r, ...c) => S.ball(x * k, y * k, z * k, r * k, ...c) });
+  const small = (S, k) => ({ ...S, tri: (a, b, c, f) => S.tri(...[a, b, c].map(p => [p[0] * k, p[1] * k, p[2] * k, p[3], p[4]]), f), ball: (x, y, z, r, ...c) => S.ball(x * k, y * k, z * k, r * k, ...c) });
   const made = {}, add = (name, draw, to, size = 0.66) => { const m = one(scene('a', (S, e, t) => draw(small(S, size), e, t)), 0, to); m.parts.a.most = 1; made[name] = m; };
   const up0 = (z) => max(0, z), T3 = (S, a, b, c, k) => S.tri([...a, 0, 0], [...b, 0, 0], [...c, 0, 0], () => k), quad = (S, P, n, m, f) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = P(i / n, j / m), b = P((i + 1) / n, j / m), c = P(i / n, (j + 1) / m), d = P((i + 1) / n, (j + 1) / m); S.tri(a, b, c, f); S.tri(b, c, d, f); } };
   const io = (t, a, b, c) => ease(seg(t, 0, a)) * (1 - seg(t, b, c)), MARBLE = [STEEL[1], STEEL[2], STEEL[3], STEEL[4], BONE[4], BONE[5]], RAGE = [DARK[1], BLOOD[0], BLOOD[1], BLOOD[2], FIRE[2], FIRE[3]], PEARL = [NIGHT[2], NIGHT[3], NIGHT[4], AQUA[5], BONE[5], BONE[5]];
