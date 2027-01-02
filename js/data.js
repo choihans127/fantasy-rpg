@@ -1127,7 +1127,7 @@ export const BOSSES = [
 // 이 단계의 지역에 필요한 그림 이름(js/sheets.js)
 export const artOf = (stage) => { const R = regionOf(stage), B = bossOf(stage); return ['map:' + REGIONS.indexOf(R), ...(lapOf(stage) ? [...R.mons, R.more] : R.mons).flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), `mon:${B.art || MONSTERS[B.kind].art}:boss`]; };
 // 사냥터 밖의 전투(js/game.js의 G.run)에 필요한 그림 이름
-export const artOfRun = (R) => { const B = typeof R.boss === 'object' ? R.boss : bossOf(R.lv); return [...(R.region.path ? ['map:deeps'] : []), 'map:' + R.region.art, ...R.mons.flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), ...[B, ...(R.bosses || [])].filter(Boolean).map(B => `mon:${B.art || MONSTERS[B.kind].art}:boss`)]; };
+export const artOfRun = (R) => { const B = typeof R.boss === 'object' ? R.boss : bossOf(R.lv); return [...(R.region.path ? ['map:deeps'] : []), ...(R.region.lawn ? ['map:' + R.region.trees_] : []), 'map:' + R.region.art, ...R.mons.flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), ...[B, ...(R.bosses || [])].filter(Boolean).map(B => `mon:${B.art || MONSTERS[B.kind].art}:boss`)]; };
 /* ===== 무한의 탑 ===== */
 // 층마다 몬스터 레벨이 1씩 오른다. 보상은 층마다 처음 깰 때 한 번만 준다(되풀이해서 벌 수 없게).
 export const TOWER = {
@@ -1595,10 +1595,10 @@ export const DEEPS = [
           { at: 0.33, seal: 1, skills: [{ t: 'dark', r: 14, from: 9, to: 1.8, wait: 1.5, hold: 4.5, every: 0.6, mul: 0.9 }, { t: 'eggs', n: 3, hatch: 9 }, { t: 'sweep', n: 3, r: 7.2, w: 0.55, wait: 1.4, hold: 5.5, every: 0.45, spin: 0.6, mul: 0.8 }] }] },
     ] },
   { id: 'sky', name: '해가 멈춘 하늘성', wing: 'twin', need: 5, hp: 4.2, extra: ['sGem'], limit: 900, lives: 2, seed: 2207,
-    region: { ...towerFloor('#6a6288', '#cfc4b4', '#5a4a70', '#2a2448', 'star', '#c89a4a'), name: '해가 멈춘 하늘성', disc: 0, art: 'hall', gate: 1, clouds: ['#54477c', '#7a6296', '#b8849a'], dirt: '#b09068', g1: '#6a6288', g2: '#746c94', sp: '#5a5278', path: { size: 68,
-      rooms: [{ id: 'start', x: 7, y: 61, r: 3.6 }, { id: 'gate', x: 19, y: 49, r: 6.4, rim: 1, mark: 'tree' }, { id: 'hub', x: 34, y: 34, r: 4.6, rim: 1 }, { id: 'star', x: 12, y: 27, r: 6.4, rim: 1 }, { id: 'half', x: 27, y: 11, r: 6.4, rim: 1, mark: 'eye' }, { id: 'gem', x: 41, y: 56, r: 6.4, rim: 1, mark: 'snow' }, { id: 'bell', x: 57, y: 41, r: 6.8, rim: 1, mark: 'wave' }, { id: 'sun', x: 56, y: 12, r: 8.6, rim: 1, mark: 'flame' }],
-      links: [['start', 'gate', 1.5, 'gate'], ['hub', 'gate', 1.5, 'out'], ['hub', 'star', 1.3, 'star'], ['hub', 'half', 1.3, 'half'], ['hub', 'gem', 1.3, 'gem'], ['hub', 'bell', 1.3, 'bell'], ['hub', 'sun', 2, 'sun']] } },
-    mons: ['sGuard', 'sWing', 'sLight'], packs: [[12, 56, 4, 'gate'], [27, 41, 4, 'hub'], [34, 34, 5, 'hub'], [23, 30, 4, 'star'], [30.5, 22.5, 4, 'half'], [37.5, 45, 4, 'gem'], [45.5, 37.5, 4, 'bell'], [43, 25, 5, 'sun'], [47, 21, 4, 'sun']],
+    region: { ...towerFloor('#6a6288', '#cfc4b4', '#5a4a70', '#2a2448', 'star', '#c89a4a'), name: '해가 멈춘 하늘성', disc: 0, art: 'hall', gate: 1, clouds: ['#54477c', '#7a6296', '#b8849a'], dirt: '#b09068', g1: '#6a6288', g2: '#746c94', sp: '#5a5278', lawn: '#7a9468', trees_: 0, path: { size: 68, lands: [{ a: [24.0, 44.0], b: [45.3, 22.7], half: 14.5 }],
+      rooms: [{ id: 'start', x: 5.3, y: 62.7, r: 3.6 }, { id: 'gate', x: 14.5, y: 53.5, r: 6.4, rim: 1, mark: 'tree' }, { id: 'hub', x: 21.9, y: 46.1, r: 0 }, { id: 'star', x: 20.4, y: 36.8, r: 6.4, rim: 1, mark: 'star', open: 1 }, { id: 'half', x: 37.5, y: 41.2, r: 6.4, rim: 1, mark: 'eye', open: 1 }, { id: 'gem', x: 33.2, y: 24.1, r: 6.4, rim: 1, mark: 'snow', open: 1 }, { id: 'bell', x: 50.1, y: 28.3, r: 6.6, rim: 1, mark: 'wave', open: 1 }, { id: 'brow', x: 48.4, y: 19.6, r: 0 }, { id: 'sun', x: 57.6, y: 10.4, r: 8.6, rim: 1, mark: 'flame' }],
+      links: [['start', 'gate', 1.8, 'gate'], ['hub', 'gate', 2.2, 'out'], ['hub', 'brow', 2.2], ['brow', 'sun', 2.4, 'sun']] } },
+    mons: ['sGuard', 'sWing', 'sLight'], packs: [[9.2, 58.8, 4, 'gate'], [21.6, 46.4, 4, 'hub'], [28.3, 42.5, 4, 'star'], [31.1, 35.5, 4, 'half'], [38.2, 31.2, 4, 'gem'], [42.1, 23.8, 4, 'bell'], [48.1, 19.9, 5, 'sun']],
     bosses: [
       { at: 'gate', role: '문지기', kind: 'skykeeper', tag: 'deep-sKeeper', name: '등 돌리지 않는 문지기', tint: '#d8b860', col: '#ffcf5a', front: 1, hpK: 0.7, cd: 4.2, tip: '방패가 앞을 막습니다. 등 뒤의 빛나는 심장을 치세요',
         skills: [{ t: 'bash', n: 1, r: 6, w: 1.5, wait: 1.3, mul: 1.9 }, { t: 'slam', r: 2.5, wait: 1.4, mul: 1.4 }], low: [{ at: 0.5, say: '빈틈을 막아라!', skills: [{ t: 'bash', n: 2, r: 6, w: 1.1, wait: 1.3, mul: 1.9 }, { t: 'charge', w: 1, wait: 1.2, mul: 2 }, { t: 'slam', r: 2.9, wait: 1.3, mul: 1.5 }] }] },

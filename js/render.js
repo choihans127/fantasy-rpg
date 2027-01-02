@@ -119,12 +119,12 @@ export function render() {
   for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
   if (G.run?.props) for (const o of G.run.props()) { const [x, y] = P(o.x, o.y); if (x > -60 && x < W + 60 && y > -30 && y < H + 70) list.push({ d: o.x + o.y + (o.back || 0), f: () => { if (o.art !== undefined) draw(ctx, 'map:deeps', { frame: o.art }, x, y - (o.z || 0)); drawProp(ctx, o, x, y, G.time); } }); }   // 원정 던전의 문, 등불, 발판
   for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: p.move || 0, p: 0.99 - p.swing / (p.long || 0.18) }, x, y - (p.fly || 0), p.flip); } });
-  for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
+  for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(o.art || w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {
       if (!art) { ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)); return; }
       if (dark > 0) ctx.globalAlpha = 1 - dark * 0.7;
       if (o.k === 'tree' && o.x + o.y > h.x + h.y && Math.abs(x - W / 2) < 18 && y - H / 2 < 44) ctx.globalAlpha = 0.45;   // 나무가 내 캐릭터를 가리면 비쳐 보이게
-      draw(ctx, w.art, { frame: o.v }, x, y); ctx.globalAlpha = 1;
+      draw(ctx, o.art || w.art, { frame: o.v }, x, y); ctx.globalAlpha = 1;
     } }); }
   const rf = riftAt(); if (rf) { const [x, y] = P(rf.x, rf.y); if (x > -30 && x < W + 30 && y > -10 && y < H + 60) list.push({ d: rf.x + rf.y, f: () => drawRift(ctx, x, y, G.time, rf.col) }); }
   for (const m of G.mons) {
