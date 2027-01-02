@@ -126,7 +126,8 @@ export function portrait(cv, key, part, arm, small) {
   if (big) { const n = cv.dataset.wait = key + part; if (!big.ok) return void big.wait.then(() => { if (cv.dataset.wait === n) portrait(cv, key, part, arm, big.bad); }); cv.width = big.img.width; cv.height = big.img.height; return void cv.getContext('2d').drawImage(big.img, 0, 0); }
   if (coming(key)) { const n = cv.dataset.wait = key + part; return void loadSheet(key).then(() => { if (cv.dataset.wait === n) portrait(cv, key, part, arm, small); }); } cv.dataset.wait = '';
   const sh = sheetOf(key), [x, y, w, h] = sh?.[part] || (part !== 'face' ? [0, 0, 16, 22] : sh && key.startsWith('fairy:') ? [-9, -26 - (key.at(-1) >> 1), 18, 18].map((v, i) => v * 0.5 / sh.k + (i ? i > 1 ? 0 : sh.ay : sh.ax)) : [2, 4, 12, 12]); cv.width = w; cv.height = h;
-  cv.getContext('2d').drawImage(sh ? sh.img : sprite(key).img, -x, -y);
+  if (sh) cv.getContext('2d').drawImage(sh.img, 0, 0, sh.w, sh.h, -x, -y, sh.w, sh.h);   // 첫 칸만. 통째로 그리면 옆 장면의 끝이 비쳐 보인다
+  else cv.getContext('2d').drawImage(sprite(key).img, -x, -y);
   if (arm !== undefined && sh) loadArm(key, arm).then(() => { const a = armOf(key, arm); if (!a) return; const L = armLook(arm), s = cell(a, {}, ''), g = cv.getContext('2d'); g.save(); g.translate(sh.ax - x, sh.ay - y); putArm(g, a, L, s.sx, s.sy, s.w, s.h, s.ax, s.ay, 1); g.restore(); });
 }
 
