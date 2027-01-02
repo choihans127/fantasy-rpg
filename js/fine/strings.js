@@ -1,11 +1,12 @@
 // 현악사의 스킬(보내 준 그림). 기사(knight.js)와 같은 틀이다: 스킬마다 여덟 장면, 다섯째가 맞는 순간, 일곱째가 부서지기, 여덟째가 자국
 // 튕긴 음표부터 쉼표의 위로까지 일곱은 군악사도 함께 쓴다. 자료는 tools/sprites/fromeight.py의 STRINGS
 import notes from './notes.js';
+import rains from './rain.js';
 export const NAMES = { '달맞이꽃 노래': 'moonflower', '깊은 밤의 자장가': 'moonbed', '은빛 소리굽쇠': 'bigfork', 앙코르: 'encore', '튕긴 음표': 'plucknote', 되울림: 'backecho', '큰 울림': 'bigecho', '용기의 노래': 'lionharp', 불협화음: 'discord', '소나기 선율': 'noterain', '쉼표의 위로': 'restmark', '은빛 물결': 'silverwave', '생명의 노래': 'treeharp', '위안의 화음': 'bellchord', '달빛 가락': 'mooncut', '밤바다의 노래': 'nightsea', '보름달 합창': 'fullmoon', '별똥 가락': 'stardrops', '은하수의 노래': 'milkyway', '잠든 하늘의 합창': 'skychoir', '얼음 하프': 'iceharp', '오로라 자장가': 'aurora', '하늘고래의 노래': 'skywhale', '물방울 선율': 'waterdrop', '진주 비': 'pearlrain', '큰조개의 노래': 'clamsong', '꿈꾸는 오르골': 'orgel', '종달새 떼': 'larks', '달빛 무대': 'moonstage' };
 export const RUNED = ['달맞이꽃 노래', '깊은 밤의 자장가', '은빛 소리굽쇠', '앙코르'];
 
 export default ({ K, show, spray, motes, mist, flit, quake, pop, zoom, ritual, shards, stand, WAY }) => {
-  const { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, seg } = K, { PI } = Math, { tune, out } = notes(K);
+  const { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, seg } = K, { PI } = Math, { tune, out } = notes(K), { rain, splash } = rains({ K, show, stand, WAY });
   const DUST = ['#4a3a2c', '#7a644c', '#b09a78', '#dccaa4'], GOLD = ['#8a5a1c', '#e0a040', '#ffd870', '#fff4c8'], NIGHT = ['#2c3a78', '#6a80d0', '#b8c8ff', '#ffe8a0'], SEA = ['#1c4660', '#4a9ab8', '#a8e0f0', '#ffffff'], LEAF = ['#3a6a30', '#7ab84a', '#c8f08a', '#ffe070'];
   const quick = (n = 8, v = 0.05) => Array(n).fill(v), still = { how: Array(8).fill('mix') }, fall = (h, t, i) => h[i] - h[0] * K.dive(t), each = (of, gap, f) => { for (let n = 0; n < of; n++) f(n * gap, n); };
   const glint = (k = 3, v = 24, h = 50) => (X, Y, t) => k * sin(hypot(X, Y + h) * 0.12 - t * v), flow = (k = 3, v = 20) => (X, Y, t) => k * sin(X * 0.08 - Y * 0.05 - t * v), twinkle = (X, Y, t) => 3 * sin(X * 0.7 + Y * 0.5 + t * 14);
@@ -48,12 +49,6 @@ export default ({ K, show, spray, motes, mist, flit, quake, pop, zoom, ritual, s
   show('discord', { bare: 1, at: [-0.3, -0.2, -0.1, -0.03, 0.02, 0.22, 0.46, 0.64], by: FAST, end: [0.76, 1.04], heart: 36, extra: ['#3a1c58', '#9a50e0', '#7af08a', '#e8e0f4'], shine: (X, Y, t) => 5 * sin(hypot(X, Y + 36) * 0.2 - floor(t * 24) * 2.1),
     move: (i, t) => i < 2 ? { sway: (h) => 2 * sin(h * 0.14 + floor(t * 24) * 2) } : i === 4 || i === 5 ? { dx: (floor(t * 24) % 3 - 1) * 1.8 * (1 - seg(t, 0.1, 0.45)) } : {},
     more: (S, t, { E, W1, box }) => { shards(S, t, 0.02, 24, 160, 110, 1.6, [E(3), E(1), E(2)], 3, 20); spray(S, t, 0.02, 24, 170, 100, [E(2), E(1), W1], { z0: 20, size: 1.6, life: 0.5 }); out(S, box, t, 0.04, 6, 120, 44, [E(2), E(1)], 4, 0.6); } });
-  // 비처럼 쏟아지는 것: 때릴 때마다 per개가 저마다의 자리에 떨어져 셋째부터의 장면으로 터진다
-  const rain = (art, { gap, per, R, ry = 0.5, drops, size = 0.7, main = 1, fast = 0.26, high = 160, last = 0.95, view, extra, after }) => { const SPOT = (n) => { const a = n * 2.4 + 0.5, r = n ? R * (0.4 + 0.6 * ((n * 0.618) % 1)) : 0; return [round(cos(a) * r), round(sin(a) * r * ry)]; }, when = (n) => floor(n / per) * gap + (n % per) * gap / per * 0.7, page = (T) => T < 0.06 ? 3 : T < 0.17 ? 4 : T < 0.36 ? 5 : T < 0.6 ? 6 : 7;
-    const fallen = (kind) => (S, t, { A, box, of }) => { const [W, H, PX, PY] = box; for (const n of [...Array(of * per).keys()].sort((a, b) => SPOT(a)[1] - SPOT(b)[1])) { const T = t - when(n), [x, y] = SPOT(n), k = n % per ? size : main, B = [W, H, PX + x, PY + y];
-      if (T >= 0 && T < last) { const s = A[kind + page(T)], off = seg(T, last - 0.3, last); if (s) stand(S, B, s, k, k, null, 2 + y / 100, (c, X, Y) => off && WAY.mix(X, Y) < off ? 0 : c); } else if (kind === 'b' && T > -fast && T < 0) stand(S, [W, H, B[2] - round(18 * T / -fast), round(B[3] - 6 - high * (-T / fast) ** 1.2)], A[drops[n % drops.length]], k, k, null, 3); } };
-    show(art, { at: Array(8).fill(9), from: -0.3, by: quick(), end: [last, last + 0.04], vary: gap, view, extra, land: { under: fallen('g') }, more: (S, t, k) => { fallen('b')(S, t, k); for (let n = 0; n < k.of * per; n++) after(S, t - when(n), SPOT(n), n, k, n % per ? size : main); } }); };
-  const splash = (S, T, [x, y], n, { E, W1 }, k, c = 10, z0 = 5) => { if (T > 0 && T < 0.5) for (let i = 0; i < c * k; i++) { const a = i * 2.4 + n, v = 70 * (0.5 + rnd(i * 7 + n)), z = z0 + 120 * k * (0.4 + rnd(i * 3 + n)) * T - 260 * T * T; if (z > 0) S.ball(x / 2 + cos(a) * v * T, y + sin(a) * v * T, z, 1.6 * (1 - T / 0.5), i % 3 ? E(1 + i % 2) : W1); } };
   // 소나기 선율: 파랑, 보라, 풀빛 음표가 빗방울처럼 떨어져 물보라를 낸다
   rain('noterain', { gap: 0.3, per: 2, R: 66, drops: ['n0', 'n1', 'n2'], size: 0.72, extra: ['#3a5a8a', '#8ac0f0', '#b890f0', '#90e8a8'], after: splash });
   // 쉼표의 위로: 커다란 쉼표가 내려앉아 방울지고, 풀밭에서 새싹이 돋는다

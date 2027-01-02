@@ -1,4 +1,4 @@
-// 네 장면으로 받은 그림으로 만든 입체 그림(정령술사, 원소술사. 군악사의 장면은 band.js). 장면마다 선 것 b0~b3과 바닥 g0~g3을 tools/sprites/fromquad.py가 나눠 두고, 여기서는 그 사이를 잇는다
+// 네 장면으로 받은 그림으로 만든 입체 그림(정령술사, 원소술사. 군악사는 여덟 장면이고 band.js). 장면마다 선 것 b0~b3과 바닥 g0~g3을 tools/sprites/fromquad.py가 나눠 두고, 여기서는 그 사이를 잇는다
 // 한 스킬은 show 한 줄: at 장면이 시작하는 때 넷, by 바뀌는 데 걸리는 시간, how 바뀌는 모양(mix 점점이, rise 밑에서부터, ring 가운데에서 번지며), end 사라지기 시작하는 때와 다 사라지는 때,
 //   move 장면마다의 움직임(dx, dy, sx, sy, sway), shine 빛나는 색의 흐름, more 흩날리는 것. 바닥은 같은 때에 함께 바뀐다(g로 따로 적을 수 있다)
 // 이름: 선 것은 스킬 이름, 바닥은 이름 + 'land'. 장면의 그림은 늘리지 않고 한 크기로 쓴다(fix). play(이름)이 스킬의 look에 펼쳐 넣을 것을 만든다
@@ -293,7 +293,7 @@ export default (B, K, P) => {
     move: (i, t) => i === 1 || i === 2 ? { sway: (h) => h > 8 && h < 76 ? 2 * sin(h * 0.3 + floor(t * 30) * 2) : 0 } : {}, shine: (X, Y, t) => 5 * sin(Y * 0.1 + floor(t * 30) * 2.2),
     more: (S, t, { E, W1 }) => spray(S, t, 0.1, 16, 120, 130, [E(1), E(2), W1], { size: 1.7, life: 0.35 }) });
 
-  band({ K, show, spray, motes, mist, plant, whirl, piece, zoom, quake, pop, ritual, shards, flit, WAY });
+  band({ K, show, spray, motes, mist, flit, quake, pop, ritual, shards, stand, WAY });
   knight({ K, show, spray, motes, mist, quake, pop, ritual, shards, stand, WAY });
   strings({ K, show, spray, motes, mist, flit, quake, pop, zoom, ritual, shards, stand, WAY });
   berserker({ K, show, spray, motes, mist, quake, pop, ritual, shards, stand, WAY });
