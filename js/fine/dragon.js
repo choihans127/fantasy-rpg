@@ -2,21 +2,11 @@
 // 몸은 화면을 보는 띠(limb)가 아니라 단면이 둥근 통이라, 몸이 틀리면 등과 배가 돌아가 보이고 굽은 곳이 꺾이지 않는다
 // dragon(S, o)의 o: pts 꼬리에서 머리까지 지나는 점들 [gx, gy, z](고르게 나눠 잇는다), w 가장 굵은 반지름, s 머리 크기, look(v) 그 자리의 색 { skin 비늘 여섯, belly 배 셋, fin 갈기 셋, horn 뿔 셋 }(모두 어두운 것부터)
 //   t 시간, jaw 벌린 입(0~1), eye [눈, 눈동자], die 흩어진 정도, legs 다리가 달린 자리들(0~1), up 등이 향하는 쪽(v, 그 자리) => [x, y, z], face 머리가 보는 쪽(없으면 몸을 따른다), crown 머리의 위쪽, red 입속의 색 셋(어두운 것부터)
+import flesh from './flesh.js';
 export default (K, { limb, pick }) => {
-  const { sin, cos, abs, sqrt, min, max, floor, TAU, nz, ease } = K, PI = Math.PI, LX = -0.46, LY = 0.3, LZ = 0.84;   // 빛은 왼쪽 위 앞에서
-  const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], off = (a, t) => unit(add(a, t, -dot(a, t)));
-  const lit = (n) => 0.44 + 0.5 * (n[0] * LX + n[1] * LY + n[2] * LZ);
-  // 점들을 부드럽게 잇고 길이를 따라 고르게 n토막으로 나눈다
-  const thread = (P, n) => { const at = (i) => P[max(0, min(P.length - 1, i))], L = []; let len = 0; for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < 12; j++) { const f = j / 12, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], p = [0, 1, 2].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f ** 3)); if (L.length) { const o = L[L.length - 1].p; len += Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]); } L.push({ p, len }); }
-    const R = []; for (let i = 0, j = 0; i <= n; i++) { const d = len * i / n; while (j < L.length - 2 && L[j + 1].len < d) j++; const a = L[j], b = L[j + 1], f = min(1, (d - a.len) / (b.len - a.len || 1)); R.push(a.p.map((v, k) => v + (b.p[k] - v) * f)); } return { R, len }; };
-  // 고리들을 이은 껍질. ring마다 점 m개의 [x, y, z, 밝기]. skin(u 둘레 0~1, v 길이 0~1, l 밝기)
-  const hull = (S, rings, skin) => { const n = rings.length - 1, m = rings[0].length - 1; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = rings[i][j], b = rings[i][j + 1], c = rings[i + 1][j], d = rings[i + 1][j + 1]; if (a[2] < 0 && b[2] < 0 && c[2] < 0 && d[2] < 0) continue;
-    if ((b[0] - a[0]) * ((c[1] - a[1]) / 2 - c[2] + a[2]) - (c[0] - a[0]) * ((b[1] - a[1]) / 2 - b[2] + a[2]) < 0 && (b[0] - d[0]) * ((c[1] - d[1]) / 2 - c[2] + d[2]) - (c[0] - d[0]) * ((b[1] - d[1]) / 2 - b[2] + d[2]) > 0) continue;   // 뒤를 보는 면
-    const f = (x, y) => { const e = (k) => (a[k] * (1 - x) + b[k] * x) * (1 - y) + (c[k] * (1 - x) + d[k] * x) * y; return e(2) < 0 ? 0 : skin((j + x) / m, (i + y) / n, e(3)); }; S.tri([a[0], a[1], a[2], 0, 0], [b[0], b[1], b[2], 1, 0], [c[0], c[1], c[2], 0, 1], f); S.tri([b[0], b[1], b[2], 1, 0], [c[0], c[1], c[2], 0, 1], [d[0], d[1], d[2], 1, 1], f); } };
-  // 뾰족하게 가늘어지는 갈래(갈기, 수염). 가운데에 밝은 결이 있다
-  const lock = (S, P, w, c, n = 7) => { if (P(0)[2] > 0) limb(S, n, P, v => w * (0.7 + 1.1 * v * (1 - v)) * (1 - v ** 2.2) + 0.15, (u, v) => u < -0.3 ? c[2] : u > 0.35 || v < 0.12 ? c[0] : c[1]); };
+  const { sin, cos, abs, sqrt, min, max, floor, TAU, nz } = K, PI = Math.PI, { add, unit, cross, off, lit, thread, hull, lock, ground } = flesh(K, { limb, pick });
   return (S0, { pts, w, s = 1, look, t, jaw = 0.3, eye, die = 0, legs = [0.36, 0.7], red = [50, 51, 52], up = () => [0, 0, 1], face, crown, n = 76 }) => {
-    const S = { tri: (a, b, c, f) => { if (a[2] + b[2] + c[2] > 0) S0.tri(a, b, c, f); }, ball: (x, y, z, ...o) => { if (z > 0) S0.ball(x, y, z, ...o); } };   // 땅 밑은 그리지 않는다
+    const S = ground(S0);
     const { R, len } = thread(pts, n), W = (v) => w * min(1, 0.1 + v * 2.6) ** 0.85 * (v > 0.8 ? 1 - (v - 0.8) * 0.9 : 1), M = 16, F = []; let N = up(0, R[0]);
     for (let i = 0; i <= n; i++) { const T = unit(add(R[min(n, i + 1)], R[max(0, i - 1)], -1)); N = off(add(off(N, T), up(i / n, R[i]), 0.2), T); F.push({ p: R[i], T, N, B: cross(T, N), v: i / n }); }
     const fade = (v) => min(1, max(0, die * 1.9 - v * 0.9)), gone = (x, y, v) => die > 0 && nz(x, y) < fade(v) * 1.15, dh = fade(1);   // 꼬리부터 흩어진다

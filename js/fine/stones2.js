@@ -1,8 +1,9 @@
 // 마법사와 성직자의 각인석 공격 스킬의 입체 그림(js/runes.js의 이름). 재료와 꾸밈은 stonekit.js
 import stonekit from './stonekit.js';
-export default (B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent, splash }) => {
+export default (B, K, P) => {
+  const { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent, splash } = P;
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, seg, nz, dive } = K, PI = Math.PI;
-  const { C, ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, scene, spot, eat, rain, rite, slabs, boom, hoop, shock, flames, shield, bird, hand, one, many, at3, bloom } = stonekit(B, K, { plunge, solid, limb, block, pick, orb, lathe, sword, petal3, puff, shards, settle, tongue, bolt, plate, flash, ray, starlet, arrow, crescent });
+  const { C, ROCK, STEEL, FIRE, GOLD, BLOOD, VIO, NIGHT, LEAF, AQUA, PINK, BONE, DARK, scene, spot, eat, rain, rite, slabs, boom, hoop, shock, flames, shield, bird, hand, one, many, at3, bloom } = stonekit(B, K, P);
   const GAP = 0.3;   // 여러 번 맞는 스킬의 간격(초). js/runes.js의 gap과 같다
 
   // 세운 깃털 하나. (x, y, z)에서 a쪽으로 L, 반너비 w

@@ -5,6 +5,7 @@ import common from './fine/common.js';
 import small from './fine/small.js';
 import extra from './fine/extra.js';
 import { fairies } from './fine/fairies.js';
+import { flying } from './fine/flying.js';
 import runes from './fine/runes.js';
 import warrior from './fine/warrior.js';
 import thief from './fine/thief.js';
@@ -22,6 +23,6 @@ import t7b from './fine/t7b.js';
 export default (B) => {
   const K = kit(B), all = { look: {}, shot: {}, link: {} };
   for (const make of [common, warrior, thief, mage, cleric, fighter, painter, bard, t5a, t5b, t6a, t6b, t7a, t7b, runes, extra, fairies]) { const M = make(B, K); for (const k in all) Object.assign(all[k], M[k]); }
-  small(B, K, all.look);
+  small(B, K, all.look); flying(B, K, all);
   return all;
 };

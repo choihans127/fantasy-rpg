@@ -1,7 +1,7 @@
 // 정령 스킬의 입체 그림: 불의 정령(여우 꼬리 불길), 물의 정령(고래와 물기둥), 바람의 정령(회오리와 제비), 땅의 정령(솟았다 무너지는 바위). 형식은 sea.js와 같고, reel('spirits/이름+단계')로 미리 그려 둔 것을 옮긴다
 // 정령이 자라는 단계(form: 0 정령, 1 상급, 2 정령왕. js/game.js의 formOf)마다 더 크고 화려해진다. 땅의 정령은 상급부터 배우니 0이 없다
 // 좌표는 bulk.js와 같다: 바닥 (gx, gy)와 높이 z. 캐릭터 사이에 서는 그림(mid)이라 적을 가리지 않는다
-export default (B, K, { solid, geyser, fluke, limb, block }) => {
+export default (B, K, { solid, geyser, fluke, limb, block, fowl }) => {
   const { sin, cos, abs, sqrt, hypot, floor, min, max, TAU, rnd, ease, cl, seg, nz } = K;
   const mix = (a, b, k) => a + (b - a) * k;
 
@@ -38,9 +38,9 @@ export default (B, K, { solid, geyser, fluke, limb, block }) => {
     for (let i = 0; i < A.dust; i++) { const a = rnd(i * 3) * TAU + t * (9 + 3 * rnd(i)), k = (t * 0.9 + rnd(i * 7)) % 1, r = R * 0.45 + 14 * rnd(i * 5) + 8, o = grow * (1 - die) * (1 - k); S.ball(cos(a) * r, sin(a) * r, k * k * 20, (1.2 + 2.6 * rnd(i * 11)) * o, 6, 5); }   // 밑동에서 이는 먼지
     for (let i = 0; i < A.leaf; i++) { const v = (rnd(i * 5) + t * 0.35) % 1, a = rnd(i) * TAU + t * (8 - v * 3), r = rad(v) * 1.12 + 3 + die * 22, [ax, ay] = axis(v), x = ax + cos(a) * r, y = ay + sin(a) * r, z = H * v, s = 2.5 * (1 - die) * grow, w = t * 14 + i; if (s < 0.6) continue; const c = form > 1 && i % 3 === 0 ? 11 : i % 2 ? 7 : 8; S.tri([x - cos(w) * s * 1.6, y, z - sin(w) * s, 0, 0], [x + sin(w) * s * 0.6, y, z - cos(w) * s * 0.6, 0, 0], [x + cos(w) * s * 1.6, y, z + sin(w) * s, 0, 0], () => c); S.tri([x - cos(w) * s * 1.6, y, z - sin(w) * s, 0, 0], [x - sin(w) * s * 0.6, y, z + cos(w) * s * 0.6, 0, 0], [x + cos(w) * s * 1.6, y, z + sin(w) * s, 0, 0], () => c === 7 ? 8 : 7); }   // 휘말린 잎
     // 회오리를 감고 오르는 제비와 꽁무니의 바람
-    for (let n = 0; n < A.bird; n++) { const way = (t) => { const k = seg(t, -0.2, end + 0.5), a = 2.4 + n * 2.1 - k * (4.6 + end * 5), r = R * (0.7 + 0.5 * k) + 13, z = 16 + n * 9 + (A.H - 8 - n * 9) * k; return [cos(a) * r, sin(a) * r, z]; }; if (t > -0.15 && die < 0.9) { const p = way(t), q = way(t - 0.03), d = [p[0] - q[0], p[1] - q[1], p[2] - q[2]], L = hypot(...d) || 1, f = d.map(v => v / L), side = [-f[1], f[0]], Q = hypot(...side) || 1, sx = side[0] / Q, sy = side[1] / Q, at = (a, b, c) => [p[0] + f[0] * a + sx * b, p[1] + f[1] * a + sy * b, p[2] + f[2] * a + c, 0, 0], flap = 5 * sin(t * 24);
+    for (let n = 0; n < A.bird; n++) { const way = (t) => { const k = seg(t, -0.2, end + 0.5), a = 2.4 + n * 2.1 - k * (4.6 + end * 5), r = R * (0.7 + 0.5 * k) + 13, z = 16 + n * 9 + (A.H - 8 - n * 9) * k; return [cos(a) * r, sin(a) * r, z]; }; if (t > -0.15 && die < 0.9) { const p = way(t), q = way(t - 0.03), d = [p[0] - q[0], p[1] - q[1], p[2] - q[2]], L = hypot(...d) || 1, f = d.map(v => v / L), side = [-f[1], f[0]], Q = hypot(...side) || 1, sx = side[0] / Q, sy = side[1] / Q, hd = Math.atan2(f[1], f[0]);
       for (let j = 12; j > 0; j--) { const [x, y, z] = way(t - j * 0.016); S.ball(x, y, z, 2.4 * (1 - j / 13), 6, 5); }
-      for (const m of [-1, 1]) { S.tri(at(7, 0, 0), at(-3, 0, 0), at(-6, m * 17, 4 + flap), () => 9); S.tri(at(7, 0, 0), at(2, m * 9, 4 + flap * 0.5), at(-6, m * 17, 4 + flap), () => 10); S.tri(at(-3, m, 0), at(-5, 0, 0), at(-15, m * 5, 0), () => 9); } S.ball(...at(6, 0, 1).slice(0, 3), 2.7, 9); S.ball(...at(2, 0, 0).slice(0, 3), 2.4, 6, 9); } }
+      fowl(S, 'swallow', { x: p[0], y: p[1], z: p[2], s: 1.05, yaw: hd, tilt: 0.35, bank: 0.3, flap: 0.3 + 0.7 * sin(t * 24), t, look: { body: [9, 9, 9, 10, 10, 6], wing: [1, 9, 9, 10, 10, 6], tip: 1, belly: [5, 6, 6], beak: [1, 11], eye: 11, crest: [9, 10, 6] } }); } }
   }); };
 
   /* ----- 땅: 솟았다 무너지는 바위 -----  색 번호: 1 외곽선, 2~6 어두운 면부터 밝은 면, 7·8 이끼, 9 흙먼지, 10 먼지의 그늘, 11~13 금빛 금과 수정 */
