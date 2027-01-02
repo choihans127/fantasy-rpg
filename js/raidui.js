@@ -1,6 +1,6 @@
 // 주간 레이드 화면: 도전 탭의 레이드, 지난 보상(세트 장비를 나누고 만들고 분해하는 것은 js/craftui.js), 전투 중의 파티 표시
 import { G, team, takeLead, meter } from './game.js';
-import { brief, mightText, RAID, SETS, setLabel, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, formTiers, jobOf } from './data.js';
+import { brief, mightText, RAID, SETS, setLabel, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, partJobs, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, formTiers, jobOf } from './data.js';
 import { raid, crew, picked, togglePick, powerOf, doneThisWeek, bestTier, startRaid, nameOf, setAuto, raidRest } from './raid.js';
 import { portraitOf } from './sprites.js';
 import { lookOf } from './items.js';
@@ -22,8 +22,9 @@ let fresh = false;   // 방금 싸우고 나왔으면 피해 기록을 위쪽에
 let tier = 0, drawn = '';   // 고른 난이도
 const hasSet = (s, it) => [...Object.values(s.eq), ...s.inv].some(x => x?.set === it.set && x.slot === it.kind);
 // 받을 캐릭터를 고르는 줄
-export function givers(fn, it, min = 0) {   // min: 이 레벨부터 받을 수 있다 / it: 이미 같은 세트 장비가 있는 캐릭터를 알려 준다
-  const row = el('div', 'rGive'); crew().forEach((s, i) => { if (!s) return; const b = el('button', ''); b.append(face(s), el('span', '', nameOf(s))); if (it && hasSet(s, it)) b.append(el('em', '', '이미 있음')); else if (it && SETS[it.set].part === partOf(s.cls, s.job)) b.append(el('em', 'fit', '역할 맞음')); b.disabled = s.lv < min; b.onclick = () => fn(i, s); row.append(b); }); return row;
+export function givers(fn, it, min = 0) {   // min: 이 레벨부터 받을 수 있다 / it: 줄 세트 장비. 그 세트의 역할을 맡는 직업만 나오고, 이미 가진 캐릭터를 알려 준다
+  const row = el('div', 'rGive'); crew().forEach((s, i) => { if (!s || SETS[it.set].part !== partOf(s.cls, s.job)) return; const b = el('button', ''); b.append(face(s), el('span', '', nameOf(s))); if (hasSet(s, it)) b.append(el('em', '', '이미 있음')); if (b.disabled = s.lv < min) b.append(el('em', '', '레벨 부족')); b.onclick = () => fn(i, s); row.append(b); });
+  return row.firstChild ? row : el('p', 'tNote', `이 세트에 맞는 캐릭터가 없습니다. ${PARTS[SETS[it.set].part].name}용 직업: ${partJobs(SETS[it.set].part).join(', ')}`);
 }
 // 많이 때린 순서로. 같은 직업이 둘이면 번호를 붙인다
 const byDmg = (M) => { const job = (p) => jobOf(p.cls, p.job, p.tier).name; return M.rows.map(p => ({ ...p, name: M.rows.filter(q => job(q) === job(p)).length > 1 ? `${job(p)} (${p.i + 1}번)` : job(p) })).sort((a, b) => b.dmg - a.dmg); };
