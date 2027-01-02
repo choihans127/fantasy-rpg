@@ -1,7 +1,7 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
 import { jolt, spot, fell } from './feel.js';
-import { FRONT, grand, INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { FRONT, grand, buffKind, INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, wingItemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleCount, titleMods, titleOwn, total } from './feats.js';
@@ -367,7 +367,7 @@ export function potWhy(k) {
 }
 export function addBuff(name, t, vals, by) {   // 같은 이름은 겹치지 않고 새로 고친다. by: 걸어 준 동료, vals.song: 연주
   const h = G.hero, was = vals.song && by && h.mods.filter(m => m.song && m.tag === name); if (was && was.some(m => Math.abs(m.value) > Math.abs(buffVal(m.stat, vals[m.stat] || 0)))) return;   // 동료가 약하게 부른 같은 노래가 센 노래를 덮지 않는다
-  h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === name)); h.buffs = h.buffs.filter(b => b.name !== name); h.buffs.push({ name, t, max: t }); buffMods('buff', name, vals, by);
+  h.mods = h.mods.filter(m => !(m.src === 'buff' && m.tag === name)); h.buffs = h.buffs.filter(b => b.name !== name); h.buffs.push({ name, t, max: t, kind: buffKind(vals) }); buffMods('buff', name, vals, by);
 }
 const buffVal = (k, v) => k === 'aspd' ? 1 / (1 + v) - 1 : v;
 function buffMods(src, name, vals, by) {

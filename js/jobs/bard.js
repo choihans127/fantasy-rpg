@@ -123,7 +123,6 @@ export default {
     { name: '전투 류트', myth: '함성을 기억하는 현', k: 1, mods: [['crit', 'flat', 0.04]] },
     { name: '하프', myth: '달이 잠든 하프', k: 1, mods: [['heal', 'pct', 0.12]] },
   ],
-  buffs: { '용기의 노래': '용기', '쉼표의 위로': '쉼표', '질주의 행진곡': '질주', '돌격 신호': '돌격', '선봉의 나팔': '선봉', '생명의 노래': '활력' },
   // 악보, 악기 조각은 아래 glyphs에 있다
   icons: {
     '튕긴 음표': ['#1e4a4a', ['speed', TEAL], ['note', MINT, '#ffffff']], '용기의 노래': ['#5a3a14', ['rays', CREAM], ['harp']], 되울림: ['#1e4452', ['waves', TEAL], ['note', FOAM]], '큰 울림': ['#1a4a48', ['dome', TEAL], ['notes', MINT]],

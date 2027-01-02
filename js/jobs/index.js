@@ -7,7 +7,6 @@
 //   gear    부위 이름과 Mythic 이름(GEAR_NAME)
 //   off     왼손에 드는 것(OFFHAND)
 //   arms    갈래마다의 무기 종류(JOB_WEAPON)
-//   buffs   버프의 두 글자 이름(BUFF_SHORT)
 //   icons   스킬 아이콘(js/icons.js의 ICONS)
 //   glyphs  새 아이콘 조각 { 이름: (도화지, 주색, 밝은색) => {} }. 다른 직업과 겹치지 않게 이름을 짓는다
 //   gearArt { cloth: [주색, 밝은색], arms: [처음, 갈래0, 갈래1], offs: [처음, 갈래0, 갈래1], head: 투구 조각, body: 갑옷 조각 }  (장비 그림. 조각은 [이름, 주색, 밝은색])

@@ -187,8 +187,6 @@ export const tiers = {
   ],
 };
 
-// 때리면서 걸리는 강화의 두 글자 이름(js/data.js의 BUFF_SHORT)
-export const buffs = { '구름 성벽': '구름', '내려앉는 성': '하늘', '장미창의 빛': '장미', 승전가: '승전' };
 
 // 새 아이콘 조각(js/icons.js의 G)
 export const glyphs = {

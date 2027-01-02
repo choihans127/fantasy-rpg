@@ -480,7 +480,7 @@ export const TIER_LV = [0, 20, 50, 80, 120, 160, 200, 240];   // 차수마다의
 export const FORK = 2;               // 갈래가 나뉘는 차수
 /* 연계를 이을 때 벌어지는 일: 3차부터의 세 번째 패시브. 갈래마다 첫 힘(3차)이 다르고 4차는 연계 피해(link), 5~7차는 차수마다 다른 힘이다. 한 갈래 안에서는 겹치지 않는다
    패시브에 mods: [['이름']]으로 적으면 at만큼씩(스킬 1레벨당) 더해진다. [['이름', 1.5]]처럼 적으면 그 갈래만 1.5배다(갈래끼리 세기를 맞출 때). 읽는 것은 stat('이름'), 규칙은 js/game.js의 forge와 chained에 있다. 전투력은 어느 것이든 1레벨에 MIGHT.chain으로 센다
-   text: 설명(#은 값), name: 능력치 창의 이름, raw: 퍼센트가 아닌 값의 단위, buff: [올리는 능력치, 버프 줄의 두 글자], r: 범위(칸) */
+   text: 설명(#은 값), name: 능력치 창의 이름, raw: 퍼센트가 아닌 값의 단위, buff: [올리는 능력치, 버프의 이름], r: 범위(칸) */
 export const CHAIN_T = 6;   // 연계를 이어 걸리는 강화의 시간(초)
 export const CHAIN = {
   cDef: { at: 0.045, text: '연계를 이으면 6초 동안 방어력 +#%', name: '연계 방어력', buff: ['def', '굳건'] },
@@ -528,16 +528,6 @@ export const grand = (s) => s.cd >= 14 && !!s.fx?.mul && !isBuff(s);   // 큰 �
 // 스킬을 쓸 때의 캐릭터 동작. 스킬에 pose로 적고, 없으면 종류로 정한다. 드는 법마다의 자세는 tools/sprites/poses.mjs에 있다
 //   down 내려찍기, spin 한 바퀴 돌기, whirl 이어지는 동안 계속 돌기, flurry 세 동작을 빠르게 잇기, up 올려 치기, point 찌르거나 쏘거나 내밀기, raise 높이 들기, shout 외치거나 연주하기, stomp 발로 내리밟기(격투가의 권갑만)
 export const poseOf = (s) => s.pose || (isBuff(s) ? 'raise' : s.fx.type === 'hit' && s.fx.n > 2 ? 'flurry' : s.fx.at === 'self' ? 'spin' : 'point');
-// 전투 화면에 보이는 버프의 두 글자 이름. 서로 겹치지 않게 짓는다(빠지거나 겹치면 tools/balance.mjs가 알려 준다)
-export const BUFF_SHORT = {
-  '힘의 주문서': '공격', '수호의 주문서': '방어', '별의 축복': '별빛',
-  전투함성: '함성', '숨 고르기': '호흡', '수호의 방패': '방패', '무쇠 파동': '무쇠', '무너지는 성벽': '성벽', 광폭화: '광폭', 은신: '은신',
-  마나쉴드: '마나', '불의 정령': '불꽃', '물의 정령': '물결', '바람의 정령': '바람', '땅의 정령': '바위', 치유: '치유', 축복: '축복', '수련의 기도': '기도', '빛의 장막': '장막',
-  ...Object.assign({}, ...HIGH.map(H => H.buffs)),
-  ...Object.fromEntries(Object.values(RUNES).flatMap(R => R.of).filter(R => R.buff).map(R => [R.name, R.buff])),   // 각인 스킬
-};
-Object.assign(BUFF_SHORT, Object.fromEntries(Object.values(CHAIN).filter(C => C.buff).map(C => [C.buff[1], C.buff[1]])));   // 연계를 이어 걸리는 강화
-export const buffName = (name) => BUFF_SHORT[name] || name.slice(0, 2);
 export const slotsFor = (s) => isBuff(s) ? [SLOTS, SLOTS + BUFFS] : [0, SLOTS];   // G.bar에서 이 스킬이 들어갈 수 있는 칸(앞 6칸은 공격, 뒤 7칸은 버프)
 export const newBar = () => ['0a0', ...Array(SLOTS + BUFFS - 1).fill(null)];
 export const UP_AT = [3, 5];          // 추가 효과(up)가 열리는 스킬 레벨
@@ -545,6 +535,10 @@ const RANK_UP = 0.12;                // 스킬 레벨 1당 효과 증가(1레벨
 export const SOAK_UP = 0.15;      // 마나쉴드: 스킬 레벨 1당 마나 1이 더 막는 피해
 const PREV_NEED = [[0, 1, 2, 3], ...Array(TIER_LV.length - 1).fill([0, 2, 3])];   // 차수마다 배우는 데 필요한 바로 앞 스킬의 레벨
 export const BUFF_KEYS = { atk: 'pct', def: 'pct', crit: 'flat', aspd: 'pct', ls: 'flat', regen: 'flat', sdmg: 'flat', cdmg: 'flat', cdr: 'flat', mpr: 'pct', dodge: 'flat', near: 'flat', far: 'flat' };   // 강화(buff)가 올릴 수 있는 능력치와 더하는 방식
+// 전투 화면의 버프 줄에서 묶는 종류. 여러 능력치를 올리는 버프는 아래 순서에서 먼저 나오는 것 하나로 센다
+export const BUFF_KINDS = { 공격: ['atk', 'sdmg', 'near', 'far', 'cdmg', 'crit'], 방어: ['def', 'dodge'], 속도: ['aspd', 'cdr'], 회복: ['regen', 'ls', 'mpr'] };
+const KIND_BY = ['atk', 'def', 'aspd', 'regen', 'ls', 'mpr', 'dodge', 'cdr', 'sdmg', 'near', 'far', 'cdmg', 'crit'];
+export const buffKind = (vals) => { const k = KIND_BY.find(x => vals[x]); return Object.keys(BUFF_KINDS).find(n => BUFF_KINDS[n].includes(k)) || '공격'; };
 const SCALED = ['mul', 'pct', 'atk', 'def', 'aspd', 'dot', 'vuln', 'regen', 'weak', 'sdmg', 'cdmg', 'cdr', 'tend', 'wall'];   // 스킬 레벨에 따라 커지는 값
 const PERCENT = [...SCALED, 'crit', 'ls', 'burst', 'mpr', 'dodge', 'near', 'far', 'per', 'marked', 'markDot', 'mix', 'farUp', 'judgeUp', 'twice', 'prime', 'hitPct', 'sipFoe', 'lightFoe'];
 
@@ -1747,7 +1741,7 @@ export const codexId = (m) => m.def2 ? BOSS_ID[m.def2.set || m.def2.tag] : m.kin
 // 직업마다의 자료(js/jobs/)를 위의 표에 나눠 넣는다
 for (const J of JOBS) {
   SHOP.weapon[J.id] = J.shop.base; SHOP.jobWeapon[J.id] = J.shop.jobs; GEAR.weapon.k[J.id] = J.weaponK;
-  GEAR_NAME[J.id] = J.gear; OFFHAND[J.id] = J.off; JOB_WEAPON[J.id] = J.arms; Object.assign(BUFF_SHORT, J.buffs);
+  GEAR_NAME[J.id] = J.gear; OFFHAND[J.id] = J.off; JOB_WEAPON[J.id] = J.arms;
 }
 
 /* ===== 일일 임무와 업적 ===== */
