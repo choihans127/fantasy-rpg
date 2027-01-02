@@ -7,6 +7,7 @@ import { weapon, KIND } from './weapons.mjs';
 import * as M from './monsters.mjs';
 import * as B from './beasts.mjs';
 import * as D from './beasts2.mjs';
+import * as N from './beasts3.mjs';
 import * as T from './rift.mjs';
 import { coat } from './hide.mjs';
 import { moves } from './moves.mjs'; import { skillMoves, words } from './poses.mjs';
@@ -184,6 +185,20 @@ export const SPECS = {
   'skel': mon('mon:skel', { ...MON, ...bony, head: both(M.skullHead, B.kettle), gear: B.shield(.9), k: .95, top: 25 }, ['club', 'slash', 0], { cap: TINT, steel: TINT, eye: R('#ff6a4a') }),
   'skel-mini': mon('mon:skel:mini', { ...MON, ...bony, head: both(M.skullHead, B.kettle, H.horns('bone', .9)), gear: B.shield(1), bulk: 1.15, k: 1.7, cape: 'cloth', capeLen: 12, top: 46 }, ['club', 'slash', 0], { cap: TINT, steel: TINT, cloth: R('#5a3a5a'), eye: R('#ff6a4a') }),
   'boss-skel': mon('mon:skel:boss', { ...MON, ...bony, head: both(M.skullHead, B.boneCrown), bulk: 1.45, arm: 1.15, armR: 1.2, leg: 1.1, k: 2.15, pauldron: 1.3, pauldronMat: 'steel', scarf: 'fur', cape: 'cloth', capeLen: 15, weapon: B.greatsword(26, 3.2), top: 64 }, ['sword', 'slash', 1], { cloth: R('#4a2a6a'), steel: R('#6a6488'), fur: R('#8a7aa0'), blade: R('#8ae0b0'), eye: R('#6affb0') }, ['#1a5a4a', '#3ac08a', '#a0ffd0', '#ffffff']),
+
+  // 121레벨부터 섞여 나오는 몬스터 (beasts3.mjs). 지역마다 바뀌는 색은 불꽃, 꽃, 결정에 쓴다
+  ...trio('buffalo', N.buffalo, B.gait, [96, 80, 46, 58], 30, { fire: TINT, hide: R('#4e4450'), snout: R('#8a6a6e'), glow: R('#ffe07a') }, null, 1.12),
+  ...trio('hound', N.hound, B.gait, [96, 84, 46, 60], 32, { fire: TINT, hide: R('#4a4250'), glow: R('#ffe07a') }, null, 1.1),
+  ...trio('stag', N.stag, B.gait, [92, 104, 46, 78], 48, { petal: TINT, hide: R('#a87450'), leaf: R('#5a9a4a'), eye: R('#5a3a30'), glow: R('#fff0a0') }, null, 1.05),
+  ...trio('rhino', N.rhino, B.gait, [100, 84, 46, 62], 32, { moss: TINT, hide: R('#7e7a80'), snout: R('#a88a88'), cap: R('#d8604a') }, null, 1.12),
+  ...trio('bear', N.bear, B.gait, [96, 88, 46, 62], 34, { ice: TINT, fur: R('#b8c6d8'), snout: R('#8a90b0'), glow: R('#ffb040') }, null, 1.15),
+  ...trio('griffin', N.griffin, B.gait, [108, 104, 54, 76], 44, { feather: TINT, fur: R('#c8954e'), mark: R('#4a4460') }, null, 1.1),
+  ...trio('firebird', N.firebird, B.gait, [116, 108, 58, 78], 42, { feather: TINT, glow: R('#ffdc70') }, null, 1.08),
+  ...trio('moth', N.moth, B.gait, [100, 92, 50, 68], 36, { wing: TINT, mark: R('#d8c8b8'), fur: R('#6a5a68'), glow: R('#ffe9a0') }, null, 1.1),
+  ...trio('mantis', N.mantis, B.gait, [96, 92, 48, 66], 38, { shell: TINT, belly: R('#c8b070'), mark: R('#e8d070'), eye: R('#f0a040') }, null, 1.1),
+  ...trio('tortoise', N.tortoise, B.gait, [96, 84, 48, 60], 30, { ice: TINT, stone: R('#6e6a7c'), skin: R('#8a9a6a') }, null, 1.1),
+  ...trio('chalice', N.chalice, B.gait, [72, 84, 36, 64], 34, { wine: TINT, gold: R('#dca03c'), eye: R('#e8ff8a') }, null, 1.02),
+  ...trio('puffer', N.puffer, B.gait, [80, 78, 40, 58], 30, { skin: TINT, fin: R('#f0b050'), mark: R('#3e4a6a'), snout: R('#f09a90'), glow: R('#ffd060') }, null, 1.1),
 
   // 61레벨부터 나오는 몬스터 (beasts2.mjs)
   ...trio('crab', D.crab, B.gait, [92, 72, 46, 52], 24, { shell: TINT, mark: R('#f0a0a0') }, { shell: R('#c8503a'), mark: R('#ff9ab0') }, 1.05, 2.8),
