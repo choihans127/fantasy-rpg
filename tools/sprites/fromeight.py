@@ -92,8 +92,8 @@ F_all = [(0, 0), (1344, 0), (1344, 1344), (0, 1344)]
 Q.QUADS.update(
     # 각인석
     bulwark=eight(1, (168, 298), (134, 58), 206, 'rune', gz=1, top=258, r=2.2, haze=75, glow=lambda x: x.max(-1) > 215, body=[(100, 20), (236, 20), (236, 190), (168, 284), (100, 190)], each={1: dict(cut=90, tidy=[within((108, 56), (168, 44), (230, 56), (226, 156), (168, 222), (112, 156))]), 2: dict(cut=66, tidy=[within((108, 108), (168, 96), (230, 108), (226, 208), (168, 272), (112, 208))]), (3, 4, 5, 6, 7): dict(tidy=[clipped(158, 68)], body=[(28, 60), (306, 60), (306, 212), (246, 250), (228, 244), (170, 299), (108, 244), (90, 250), (28, 212)])}),
-    spearwood=eight(2, (168, 262), (148, 70), 209, 'rune', tidy=[filled(138, 60)], r=2.7, glow=gilt),
-    golem=eight(3, (168, 262), (146, 62), 194, 'rune', gz=1, tidy=[filled(138, 56)], r=2.8, glow=hot, body=[(86, 40), (250, 40), (252, 228), (226, 272), (168, 298), (110, 272), (86, 228)], each={0: dict(body=[(0, 0), (1, 0), (0, 1)])}),
+    spearwood=eight(2, (168, 262), (148, 70), 209, 'rune', tidy=[filled(138, 60), soil(spokes(8, .2, .74), 148, 70)], r=2.7, glow=gilt),
+    golem=eight(3, (168, 262), (146, 62), 194, 'rune', gz=1, tidy=[filled(138, 56), soil(spokes(7, .26, .5), 146, 62, safe=[[(86, 40), (250, 40), (252, 228), (226, 290), (110, 290), (86, 228)]])], r=2.8, glow=hot, body=[(86, 40), (250, 40), (252, 228), (226, 272), (168, 298), (110, 272), (86, 228)], each={0: dict(body=[(0, 0), (1, 0), (0, 1)])}),
     stoneheart=eight(15, (128, 186), (98, 50), 136, 'buff', tidy=[filled(94, 46)], half=0, glow=gilt),
     # 처음과 1차
     smash=eight(17, (128, 201), (86, 33), 173, 'first', tidy=[norim(85, 32)], half=0, haze=110, glow=blue),
@@ -101,28 +101,28 @@ Q.QUADS.update(
     rush=eight(19, (165, 198), (70, 26), 135, 'first', half=0, k=.56, glow=lambda x: x.max(-1) > 215, rag=dict(left=70)),
     warcry=eight(16, (128, 190), (88, 36), 140, 'first', fog=90, half=0, glow=warm),
     plunge=eight(18, (128, 203), (88, 29), 150, 't1', tidy=[norim(88, 28)], half=0, haze=118, rag=dict(top=40), each={0: dict(cut=95), 2: dict(cut=62)}),
-    tremor=eight(14, (128, 157), (108, 54), 97, 't1', tidy=[filled(100, 48)], half=1, r=2.3, pal=(0, 80)),
+    tremor=eight(14, (128, 157), (108, 54), 97, 't1', tidy=[filled(100, 48), soil(spokes(7, .24, .66), 108, 54)], half=1, r=2.3, pal=(0, 80)),
     breather=eight(16, (128, 188), (86, 36), 160, 't1', half=1, haze=90, glow=lambda x: x[..., 1] > 190),
     # 2차, 3차
     bash=eight(18, (128, 203), (88, 29), 130, 't2', tidy=[norim(88, 28)], half=1, haze=118, each={0: dict(fog=0), (1, 4, 5): dict(tidy=[norim(88, 28), panels(BASH, 0, 24)]), 2: dict(tidy=[norim(88, 28), panels(BASH, 17, 24)]), 3: dict(tidy=[norim(88, 28), panels(BASH, 3, 24)]), 6: dict(cut=70)}),
     ward=eight(15, (128, 185), (98, 50), 145, 't2', tidy=[filled(92, 46)], half=1, glow=blue, each={(2, 3, 6): dict(tidy=[filled(92, 46), panels(WARD)]), (4, 5): dict(tidy=[disc(128, 142, 98, 96), panels(WARD)])}),
     punish=eight(14, (128, 154), (108, 54), 60, 't2', tidy=[filled(106, 52)], half=0, r=2.4, glow=gilt, one=dict(sword=((262, 84, 374, 150), (322, 117), 60)), each={i: dict(tidy=[filled(106, 52), turned([(0, 80), (118, 80), (118, 112), (70, 132), (40, 148), (0, 150)], 99)] + [tail(106, 52)] * (0 < i < 4)) for i in range(5)}),
     rampart=eight(19, (132, 192), (104, 36), 138, 't3', half=1, rag=dict(left=56), each={i: dict(tidy=[panels(RAMP, d, 26)]) for i, d in enumerate((-5, 0, 17, 2, 0, 1))}),
-    ironwave=eight(13, (128, 165), (110, 58), 110, 't3', tidy=[filled(104, 52)], half=1, r=2.6, glow=hot),
-    citadel=eight(4, (168, 264), (150, 70), 208, 't3', r=3, glow=gilt, each={4: dict(rag=dict(top=80)), (2, 6): dict(fog=70)}),
+    ironwave=eight(13, (128, 165), (110, 58), 110, 't3', tidy=[filled(104, 52), soil(spokes(9, .2, .6), 110, 58)], half=1, r=2.6, glow=hot),
+    citadel=eight(4, (168, 264), (150, 70), 208, 't3', tidy=[soil(lambda u, v: np.hypot(u, v) < .78, 150, 70)], r=3, glow=gilt, each={4: dict(rag=dict(top=80)), (2, 6): dict(fog=70)}),
     # 4차, 5차
     ram=eight(12, (150, 205), (100, 36), 175, 't4', half=1, glow=lambda x: x.max(-1) > 215, rag=dict(left=44)),
-    wallfall=eight(10, (168, 243), (150, 70), 147, 't4', tidy=[filled(140, 62)], r=2.8, pal=(0, 82), each={(4, 5, 6, 7): dict(at=(168, 234))}),
+    wallfall=eight(10, (168, 243), (150, 70), 147, 't4', tidy=[filled(140, 62), soil(spokes(9, .2, .8, far=1.16), 150, 70)], r=2.8, pal=(0, 82), each={(4, 5, 6, 7): dict(at=(168, 234))}),
     anchor=eight(11, (128, 201), (100, 37), 187, 't5', gz=1, half=0, r=2.2, glow=blue),
     cloudwall=eight(9, (168, 240), (150, 72), 155, 't5', r=2.9, glow=lambda x: x.min(-1) > 205, pal=(20, 62)),
-    skycastle=eight(5, (168, 290), (150, 54), 212, 't5', top=292, r=3.6, pal=(28, 56), body=[(74, 20), (262, 20), (262, 240), (226, 292), (168, 314), (110, 292), (74, 240)], each={(0, 1, 2): dict(at=(168, 322), drop=[[(0, 290), (120, 290), (120, 312), (215, 312), (215, 290), (336, 290), (336, 378), (0, 378)]], body=[(0, 0), (336, 0), (336, 285), (200, 312), (136, 312), (0, 285)]), 3: dict(at=(168, 306))}),
+    skycastle=eight(5, (168, 290), (150, 54), 212, 't5', top=292, r=3.6, pal=(28, 56), tidy=[soil(spokes(9, .22, .5), 150, 54, safe=[[(74, 20), (262, 20), (262, 240), (200, 300), (140, 300), (74, 240)]])], body=[(74, 20), (262, 20), (262, 240), (226, 292), (168, 314), (110, 292), (74, 240)], each={(0, 1, 2): dict(at=(168, 322), drop=[[(0, 290), (120, 290), (120, 312), (215, 312), (215, 290), (336, 290), (336, 378), (0, 378)]], body=[(0, 0), (336, 0), (336, 285), (200, 312), (136, 312), (0, 285)]), 3: dict(at=(168, 306))}),
     # 6차, 7차
     starchain=eight(11, (128, 191), (102, 39), 90, 't6', tidy=[filled(100, 38)], half=1, r=2.3, glow=gilt),
-    shieldfall=eight(12, (128, 203), (84, 30), 140, 't6', half=0, k=.56, glow=lambda x: (x[..., 2] > 200), one=dict(fly=((3, 3, 206, 214), (172, 180), 60)), each={(0, 1): dict(skip=1)}),
+    shieldfall=eight(12, (128, 203), (84, 30), 140, 't6', half=0, k=.56, tidy=[soil(spokes(5, .3, .42, .6), 84, 30)], glow=lambda x: (x[..., 2] > 200), one=dict(fly=((3, 3, 206, 214), (172, 180), 60)), each={(0, 1): dict(skip=1)}),
     stargate=eight(6, (168, 267), (146, 78), 227, 't6', tidy=[filled(140, 74)], r=3.6, glow=lambda x: x.max(-1) > 215, body=[(74, 20), (274, 20), (274, 282), (240, 293), (216, 289), (200, 273), (165, 256), (130, 251), (100, 263), (76, 257)], gz=1, wide=1.15, each={(0, 7): dict(under=None, body=[(0, 0), (1, 0), (0, 1)]), (3, 4): dict(tidy=[filled(140, 74), clipped(164, 88, 40)])}),
     palm=eight(7, (168, 302), (140, 54), 272, 't7', gz=1, top=275, r=2.5, glow=blue, body=[(0, 0), (336, 0), (336, 180), (276, 220), (272, 268), (186, 322), (76, 312), (70, 200), (0, 180)], each={(0, 1): dict(tidy=[filled(130, 48)], body=[(0, 0), (1, 0), (0, 1)]), 2: dict(tidy=[filled(130, 48)], body=[(70, 190), (262, 190), (200, 240), (192, 280), (110, 280), (74, 250)]), (4, 5, 6, 7): dict(at=(168, 282)), 3: dict(body=[(64, 110), (276, 110), (276, 290), (186, 338), (76, 328)]), 7: dict(body=[(0, 0), (1, 0), (0, 1)])}),
-    march2=eight(13, (128, 165), (112, 58), 130, 't7', half=0, r=3.1, pal=(20, 62), one=dict(tower=((56, 30, 200, 232), (128, 205), 34), wall=((552, 66, 722, 220), (640, 190), 34), broken=((806, 66, 972, 220), (896, 190), 34)), each={(0, 1, 2, 3): dict(skip=1)}),
-    atlas=eight(8, (168, 318), (140, 46), 288, 't7', r=3.8, pal=(26, 56), glow=blue, body=[(24, 0), (316, 0), (316, 150), (246, 190), (262, 318), (212, 330), (196, 290), (146, 296), (146, 332), (94, 332), (94, 190), (24, 150)], fog=0, each={(1, 2, 3, 4, 5, 6): dict(under=turned(LEG)), 0: dict(under=None, body=[(30, 190), (306, 190), (306, 262), (230, 300), (110, 300), (30, 262)]), (4, 5, 6, 7): dict(at=(168, 312)), 7: dict(at=(168, 312), under=None, body=[(56, 120), (286, 120), (290, 320), (210, 342), (110, 336), (56, 310)])}),
+    march2=eight(13, (128, 165), (112, 58), 130, 't7', half=0, r=3.1, pal=(20, 62), tidy=[soil(spokes(9, .2, .72), 112, 58)], one=dict(tower=((56, 30, 200, 232), (128, 205), 34), wall=((552, 66, 722, 220), (640, 190), 34), broken=((806, 66, 972, 220), (896, 190), 34)), each={(0, 1, 2, 3): dict(skip=1)}),
+    atlas=eight(8, (168, 318), (140, 46), 288, 't7', r=3.8, pal=(26, 56), glow=blue, tidy=[soil(spokes(7, .26, .5), 140, 46, safe=[LEG])], body=[(24, 0), (316, 0), (316, 150), (246, 190), (262, 318), (212, 330), (196, 290), (146, 296), (146, 332), (94, 332), (94, 190), (24, 150)], fog=0, each={(1, 2, 3, 4, 5, 6): dict(under=turned(LEG)), 0: dict(under=None, body=[(30, 190), (306, 190), (306, 262), (230, 300), (110, 300), (30, 262)]), (4, 5, 6, 7): dict(at=(168, 312)), 7: dict(at=(168, 312), under=None, body=[(56, 120), (286, 120), (290, 320), (210, 342), (110, 336), (56, 310)])}),
 )
 # 광전사(그림폴더가 다르다). 강타~숨 고르기 일곱은 기사와 함께 쓴다
 ALL, TOP = [(0, 0), (336, 0), (336, 378), (0, 378)], [(0, 0), (1, 0), (0, 1)]
@@ -155,5 +155,7 @@ BERSERK = dict(
 for q in BERSERK.values():
     for c in q['s']: c and c.update(thin=1)
 Q.QUADS.update(BERSERK)
+for n in ('spearwood', 'golem', 'tremor', 'ironwave', 'wallfall', 'shieldfall', 'skycastle', 'march2', 'atlas'):   # 기사의 흙바닥도 둘레의 가는 테를 지운다
+    for c in Q.QUADS[n]['s']: c and c.update(thin=1)
 STARS = dict.fromkeys(BERSERK, (13, 14, 16, 17))
 if __name__ == '__main__': star(F.A[0]); Q.quad(*F.A)
