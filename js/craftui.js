@@ -1,10 +1,12 @@
-// "제작" 탭: 재료로 만드는 것을 모두 모은 곳. 장비 합성과 옵션 다시 뽑기(js/craft.js), 세트 장비 만들기와 관리(나눠 주기·올리기·분해·세트 바꾸기, js/raid.js), 속성석(js/dungeon.js), 권능석(js/pow.js), 각인석(js/rune.js)
+// "제작" 탭: 재료로 만드는 것을 모두 모은 곳. 장비 합성과 옵션 다시 뽑기(js/craft.js), 세트 장비 만들기와 관리(나눠 주기·올리기·분해·세트 바꾸기, js/raid.js), 날개(js/wing.js), 속성석(js/dungeon.js), 권능석(js/pow.js), 각인석(js/rune.js)
 // 다른 창에는 만드는 버튼을 두지 않고 openCraft(창, 고를 것)로 여기를 연다. 새 제작은 index.html의 craftSeg와 pane○○, ui.js의 GROUPS·PANES에 더한다
 import { G, say, better, might, toggleLock, runeAct } from './game.js';
-import { FUSE, mightText, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, SHARD, runesOf, runeOf, runeText, ELEMENTS, ELEM, setLabel, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord } from './data.js';
-import { nextGrade, linesOf } from './items.js';
+import { FUSE, mightText, GRADES, SLOT_NAME, MYTHIC, DIVINE_LV, STONES, POW, POWERS, powText, powName, RUNE, SHARD, runesOf, runeOf, runeText, ELEMENTS, ELEM, setLabel, SET_GRADE, partOf, RAID, RAID_FORMS, raidForm, formTiers, raidGearLv, SETS, PARTS, fitSet, bothWord, WINGS, wingFx, wingLabel, modText } from './data.js';
+import { nextGrade, wingNext, linesOf } from './items.js';
 import { fuse, fuseList, fuseWeak, fuseLv, fuseGold, fusePlan, rollable, rollCost, rollOpts, pickOpts, rollGain } from './craft.js';
 import { raid, fragOf, crew, nameOf, trade, assign, swapsOf, swapSet, raise, affordable, canRaise, raiseCost, melt, meltOf, meltLoot, LOOT_MELT } from './raid.js';
+import { wingsOf, wingTiers, makeCost, craftWing, canRaiseWing, raiseCost as wingCost, raiseWing, meltOf as wingMelt, meltWing } from './wing.js';
+import { wingCard } from './wingui.js';
 import { mergeCost, mergePow, drawPows } from './pow.js';
 import { mergeGems } from './dungeon.js';
 import { runeLv, runeLeft, runeCost, tradeRune, grindRune, drawRunes } from './rune.js';
@@ -30,12 +32,13 @@ let made = null;                          // 방금 만든 장비
 let want = { set: '', kind: 'weapon' }, make = 0, drawn = '';   // 세트 만들기: 세트와 부위, 장비 레벨
 let first = null, mode = '', swapTo = '', ups = new Set();   // 세트 관리: 고른 장비(주인 없는 것은 묶음의 이름), 'give' 받을 캐릭터나 'swap' 바꿀 세트나 'many' 한 번에 올릴 장비를 고르는 중, 바꿀 세트, 올리려고 고른 것
 let dice = null, hold = new Set();         // 옵션 다시 뽑기: 고른 장비, 잠근 줄의 번호
+let plume = null, hatch = false, feat = { kind: '', lv: 0 };   // 날개: 고른 날개, 새로 만드는 중인지, 만들 종류와 레벨
 let gem = null;                           // 속성석: 만들 [속성, 등급]
 let stone = null, rune = '', said = '', drew = '';   // drew: 방금 조각으로 뽑은 것, 고른 권능석 [종류, 만들 등급], 고른 각인석, 방금 한 일
-export function resetCraft() { picks = new Set(); last = made = first = stone = gem = dice = null; hold.clear(); ups.clear(); mode = note = said = drew = rune = drawn = ''; make = 0; want.set = ''; }
+export function resetCraft() { picks = new Set(); last = made = first = stone = gem = dice = plume = null; hatch = false; feat = { kind: '', lv: 0 }; hold.clear(); ups.clear(); mode = note = said = drew = rune = drawn = ''; make = 0; want.set = ''; }
 export function openCraft(name, it = null) {
   if (G.party) return; said = drew = '';
-  if (name === 'PowUp') { if (it) stone = [it[0], Math.max(1, it[1])]; } else if (name === 'RuneUp') rune = it || rune; else if (name === 'GemUp') gem = it || gem; else if (name === 'Roll') { if (it !== dice) hold.clear(); dice = it; } else if (name === 'Kit') { first = it; mode = ''; }
+  if (name === 'PowUp') { if (it) stone = [it[0], Math.max(1, it[1])]; } else if (name === 'RuneUp') rune = it || rune; else if (name === 'GemUp') gem = it || gem; else if (name === 'Roll') { if (it !== dice) hold.clear(); dice = it; } else if (name === 'Kit') { first = it; mode = ''; } else if (name === 'Wing') { plume = it; hatch = !it; }
   closeWin(); openTab(name); document.getElementById('pane' + name).scrollTop = 0;
 }
 
@@ -70,7 +73,7 @@ export function fusePane(box) {
 
 /* ----- 옵션 다시 뽑기 ----- */
 export function rollPane(box) {
-  const redo = () => rollPane(box), list = rollable(), worn = new Set(Object.values(G.eq)); if (!list.includes(dice)) { dice = list.find(it => it.re) || list[0] || null; hold.clear(); }
+  const redo = () => rollPane(box), list = rollable(), worn = new Set([...Object.values(G.eq), G.wing.eq]); if (!list.includes(dice)) { dice = list.find(it => it.re) || list[0] || null; hold.clear(); }
   const it = dice, L = el('div', 'treeCol'), D = el('div', 'detail'), grid = el('div', 'mkGrid');
   for (const x of list) {
     const c = cell(x, undefined, () => { if (x !== dice) hold.clear(); dice = x; redo(); }); c.querySelector('.up')?.remove(); c.setAttribute('aria-pressed', x === it); if (worn.has(x)) c.querySelector('span').textContent = '착용 중'; if (x.re) c.insertAdjacentHTML('beforeend', '<i class="up">새 옵션</i>'); grid.append(c);
@@ -79,7 +82,7 @@ export function rollPane(box) {
   if (!it) D.append(el('small', '', '고른 장비가 없습니다.'));
   else {
     const A = linesOf(it), B = it.re && linesOf({ ...it, ...it.re }), rows = el('div', 'rlRows'), cost = rollCost(it, hold.size), up = B ? rollGain(it) : 0, full = (x) => Math.abs(x.v) >= Math.abs(x.top) - 1e-9, say1 = (x) => `<span>${say(x.text)}</span><small>${full(x) ? '최대' : `/ ${x.end}`}</small>`;
-    D.append(el('div', 'rlName', `${gradeName(it)}<small>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT_NAME[it.slot]}</small>`), rows);
+    D.append(el('div', 'rlName', `${gradeName(it)}<small>${GRADES[it.g].name} · Lv.${it.lv} ${SLOT_NAME[it.slot] || '날개'}</small>`), rows);
     rows.append(el('em', '', '지금 옵션 / 최대 (누르면 잠금)'), el('em', '', `새 옵션${B ? ` <span style="color:var(--${up > 0 ? 'good' : up < 0 ? 'bad' : 'dim'})">전투력 ${up ? `${up > 0 ? '▲' : '▼'} ${mightText(Math.abs(up))}` : '그대로'}</span>` : ''}`));
     A.forEach((a, i) => {
       const on = hold.has(i), b = B?.[i], can = on || hold.size < A.length - 1, gap = b && a.id === b.id ? Math.abs(b.v) - Math.abs(a.v) : 0, t = btn(say1(a), can ? () => { on ? hold.delete(i) : hold.add(i); redo(); } : null, full(a) ? 'full' : '', on); t.setAttribute('aria-label', `${say(a.text)}, ${on ? '잠금 풀기' : '잠그기'}`);
@@ -162,6 +165,31 @@ function manyPane(box, L, D, { up, can, worn, grid, head, redo }) {
   D.append(el('div', '', '<b>여러 개 올리기</b>'), ...(l.length ? [...to.map(([g, n]) => el('small', '', `${grade(g)}으로 ${n}개`)), ...pay.map(([p, n, h]) => el('small', '', `${p} <b>${n}</b>개 씀 · ${h}개 있음`))] : [el('small', '', '올릴 장비를 고르세요.')]),
     btn(l.length ? `${l.length}개 올리기` : '고른 장비 없음', l.length ? () => ask(`세트 장비 ${l.length}개를 올릴까요?`, `${to.map(([g, n]) => `${GRADES[g].name}으로 ${n}개`).join(', ')}\n${pay.map(([p, n]) => `${p} ${n}개`).join(', ')}를 씁니다. 세트와 옵션은 그대로이고 옵션이 하나씩 더 붙습니다.`, '올리기', () => { const n = raise(l).length; ups.clear(); mode = ''; if (n) toast(`세트 장비 ${n}개의\n등급이 올랐습니다`, 1.8); redo(); }) : null, 'main'),
     btn(every ? '모두 빼기' : `모두 고르기 (${can.length}개)`, can.length ? () => { ups = new Set(every ? [] : can); redo(); } : null), back);
+  morph(box, [two(L, D)]); drawWin();
+}
+
+/* ----- 날개: 깃털로 만들기, 올리기, 분해 ----- */
+export function wingPane(box) {
+  const redo = () => wingPane(box), w = G.wing, list = wingsOf(), T = wingTiers(), L = el('div', 'treeCol'), D = el('div', 'detail'), have = el('div', 'rlHave', `<span>깃털 <b>${num(w.f)}</b></span>`), head = (t, s) => el('div', 'tHead', `<h3>${t}</h3><small>${s}</small>`);
+  if (!list.includes(plume)) plume = list[0] || null; if (!plume) hatch = true;
+  L.append(have);
+  if (hatch) {
+    feat.kind ||= Object.keys(WINGS)[0]; if (!T.includes(feat.lv)) feat.lv = T.at(-1) || RAID.tiers[0]; const F = raidForm(feat.lv), c = makeCost(feat.lv), kinds = el('div', 'wgKinds'), forms = el('div', 'segs'), lvs = el('div', 'segs rTier'), name = wingLabel(feat.kind, feat.lv);
+    for (const k in WINGS) kinds.append(btn(`${pic({ slot: 'wing', kind: k, g: SET_GRADE, lv: feat.lv })}<span><b>${WINGS[k].name}</b><small>${say(modText(wingFx(k, MYTHIC, feat.lv)))}</small></span>`, () => { feat.kind = k; redo(); }, '', k === feat.kind));
+    for (const f of RAID_FORMS) { const l = formTiers(f), ok = l.filter(t => T.includes(t)); forms.append(btn(`${f.pre || '일반'} 날개<small>Lv.${l[0]}~${l.at(-1)}</small>`, ok.length ? () => { if (f !== F) feat.lv = ok.at(-1); redo(); } : null, '', f === F)); }
+    for (const t of formTiers(F)) lvs.append(btn(`${t}`, T.includes(t) ? () => { feat.lv = t; redo(); } : null, '', t === feat.lv));
+    L.append(forms, lvs, kinds);
+    D.append(el('div', '', `<b class="gn" style="--g:${GRADES[SET_GRADE].col}">${name}</b>`), el('small', '', `${grade(SET_GRADE)} · Lv.${feat.lv}`), el('small', '', `고유 효과: ${say(modText(wingFx(feat.kind, SET_GRADE, feat.lv)))}`), el('small', '', '옵션 2개는 무작위로 붙습니다. 고유 효과의 뒤쪽은 Mythic에서 열립니다.'), el('small', '', '깃털은 원정 던전과 날개 분해에서 나옵니다. 강화된 날개는 두 배, 타락한 날개는 세 배로 나오고 듭니다.'),
+      btn(T.length ? `만들기<br>깃털 ${num(w.f)}/${c}` : `레벨 ${RAID.lv}부터`, T.length && w.f >= c ? () => ask('이 날개를 만들까요?', `Lv.${feat.lv} ${name}\n깃털 ${c}개를 씁니다.`, '만들기', () => { const r = craftWing(feat.kind, feat.lv); if (r) { plume = r.it; hatch = false; save(G); toast(`${name}를 만들었습니다${r.on ? '\n더 강해서 바로 착용했습니다' : ''}`, 1.8); } redo(); }) : null, 'main'), ...(list.length ? [btn('뒤로', () => { hatch = false; redo(); })] : []));
+  } else {
+    const it = plume, g = wingNext(it), c = wingCost(it), N = g && GRADES[g].name, on = it === w.eq, grid = el('div', 'mkGrid wgGrid');
+    for (const x of list) { const e = cell(x, undefined, () => { plume = x; redo(); }); e.setAttribute('aria-pressed', x === it); if (x === w.eq) e.querySelector('span').textContent = '착용 중'; if (canRaiseWing(x)) e.insertAdjacentHTML('beforeend', '<i class="up">올림</i>'); grid.append(e); }
+    L.append(head('가진 날개', `${list.length}개`), grid, wingCard(it), el('p', 'tNote', `Legendary로 나와 깃털로 Mythic까지, 레벨 ${DIVINE_LV} 이상은 Divine까지 올립니다. 분해하면 만들고 올리는 데 드는 깃털의 60%를 돌려받고, 얻은 모양은 남습니다.`));
+    D.append(el('div', '', gradeName(it)), el('small', '', `${grade(it.g)} · Lv.${it.lv}${on ? ' · 착용 중' : ''}`),
+      btn(g ? `${N}으로 올리기<br>깃털 ${num(w.f)}/${c}` : it.g === MYTHIC ? `Lv.${DIVINE_LV}부터<br>Divine으로 올리기` : '가장 높은 등급', g && canRaiseWing(it) ? () => ask(`${N}으로 올릴까요?`, `${it.name}\n깃털 ${c}개를 씁니다. 옵션은 그대로이고 하나가 더 붙습니다.`, '올리기', () => { if (raiseWing(it)) { save(G); toast(`${it.name}\n${N} 등급이 되었습니다`, 1.8); } redo(); }) : null, 'main'),
+      btn(on ? '단 날개는 분해 안 됨' : `분해 (깃털 ${wingMelt(it)}개)`, on ? null : () => ask('날개를 분해할까요?', `${GRADES[it.g].name} ${it.name}\n깃털 ${wingMelt(it)}개를 받습니다. 모양은 남지만 날개는 되돌릴 수 없습니다.`, '분해', () => { const n = meltWing(it); if (n) { save(G); toast(`깃털 ${n}개를 받았습니다`, 1.5); } redo(); }, true)),
+      btn('원하는 날개 만들기', () => { hatch = true; redo(); }), btn('옵션 뽑기', () => openCraft('Roll', it)));
+  }
   morph(box, [two(L, D)]); drawWin();
 }
 

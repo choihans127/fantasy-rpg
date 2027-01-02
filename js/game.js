@@ -1,8 +1,8 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
 import { jolt, spot, fell } from './feel.js';
-import { grand, INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, wingMods, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
-import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, fxOf, setMods } from './items.js';
+import { grand, INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, wingItemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
 import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance, fragChance } from './rune.js';
@@ -101,10 +101,11 @@ export function stat(name) {
 }
 function dropMods(src) { G.hero.mods = G.hero.mods.filter(m => m.src !== src); }
 // 능력치나 장비 하나를 바꾸면 수치가 어떻게 되는지 미리 계산한다. 잠깐 걸린 강화 효과는 뺀다
-export function preview({ attr = G.attr, gear, place = gear && placeFor(G.eq, gear) } = {}) {
+export function preview({ attr = G.attr, gear, wing, place = gear && placeFor(G.eq, gear) } = {}) {   // wing: 이 날개를 달면
   const h = G.hero, was = [G.attr, h.mods];
   G.attr = attr; h.mods = h.mods.filter(m => m.src !== 'buff' && m.src !== 'scr' && !(gear && m.src === 'eq'));
   if (gear) { const eq = { ...G.eq, [place]: gear }; for (const p of PLACES) h.mods.push(...itemMods(eq[p.id], 'eq', G.enh[p.id])); h.mods.push(...setMods(eq, 'eq')); }
+  if (wing !== undefined) h.mods = h.mods.filter(m => m.src !== 'wing').concat(wingList(wing));
   const r = {}; for (const k in derive(G.cls, G.lv, G.attr, G.job, G.tier)) r[k] = stat(k); for (const k in CHAIN) r[k] = stat(k);
   [G.attr, h.mods] = was; return r;
 }
@@ -249,8 +250,9 @@ function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMo
 // 페어리의 축복. 데리고 다니는 페어리나 그 레벨, 등급이 바뀌면 js/fairy.js가 repal을 부른다
 function applyPal() { dropMods('pal'); const id = G.fairy.on, f = id && G.fairy.own[id]; if (f) for (const m of blessOf(id, ...f)) G.hero.mods.push({ src: 'pal', ...m }); }
 export function repal() { keepPools(applyPal); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp')); emit('hud'); }
-// 날개. 단계가 바뀌면 js/wing.js가 rewing을 부른다
-function applyWing() { dropMods('wing'); for (const [stat, kind, value] of wingMods(G.wing?.g)) G.hero.mods.push({ src: 'wing', stat, kind, value }); }
+// 날개. 바꿔 달거나 등급을 올리면 js/wing.js가 rewing을 부른다
+const wingList = (it) => wingItemMods(it).map(([stat, kind, value]) => ({ src: 'wing', stat, kind, value }));
+function applyWing() { dropMods('wing'); G.hero.mods.push(...wingList(G.wing?.eq)); }
 export function rewing() { keepPools(applyWing); emit('hud'); }
 export function relab() { keepPools(applyLab); emit('hud'); }   // 업적 효과가 바뀌었을 때
 export function wearTitle(id) { if (id && !titleOwn(id)) return; G.title = id; emit('hud'); }   // 머리 위에 보일 칭호를 고른다. ''면 뗀다. 능력은 달지 않아도 받는다

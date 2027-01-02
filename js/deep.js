@@ -1,10 +1,10 @@
 // 원정 던전: 캐릭터 몇 명이 길을 따라가며 문지기, 중간 보스, 마지막 보스를 잡는다. 자료와 수치는 data.js의 DEEPS, 맵은 world.js의 carve, 전투 공간은 game.js의 enterRun
 // 문지기를 잡으면 갈림길이 열린다. 중간 보스는 건너뛸 수 있고, 잡은 수가 보상을 정한다(won)
 import { G, MOVES, place, wake, live, raiseUp, strike, clearRun, call, show, enterRun, leaveRun, emit, backRun, stopBack } from './game.js';
-import { DEEPS, DEEP, WING, deepPay, giveMats } from './data.js';
+import { DEEPS, DEEP, deepPay, giveMats } from './data.js';
 import { rollLoot, deepLoot } from './items.js';
 import { today } from './dungeon.js';
-import { giveWing, gainFeather } from './wing.js';
+import { giveWing, gainFeather, midFeather } from './wing.js';
 import { setGate, blocked, nextStep, clearLine } from './world.js';
 import { crew, powerOf, nameOf, give, seats } from './raid.js';
 import { slotNow, load, put, save, loadDeep, saveDeep } from './save.js';
@@ -137,7 +137,7 @@ export function startDeep(D = DEEPS[0], lv = deepLv(D), o = { all: !deep.skip })
 function won(D, lv, ids, n, t) {
   const all = D.bosses.length - 2, k = n / all, P = deepPay(lv, k), rows = [];
   for (const i of ids) {
-    const s = i === slotNow() ? G : load(i); if (!s) continue; use(s); const item = rollLoot(s.cls, deepLoot(lv, s.lv, k), s.job), W = giveWing(s, D.wing); rows.push({ who: nameOf(s), item, wing: W.wing, feather: W.feather + (n && gainFeather(n * WING.mid, s).feather) });
+    const s = i === slotNow() ? G : load(i); if (!s) continue; use(s); const item = rollLoot(s.cls, deepLoot(lv, s.lv, k), s.job), W = giveWing(s, D.wing, lv); rows.push({ who: nameOf(s), item, wing: W.wing, on: W.on, feather: W.feather + (n && gainFeather(n * midFeather(lv), s).feather) });
     if (s === G) { giveMats(G, P.mats); give(i, { gold: P.gold, items: [item] }); } else { giveMats(s, P.mats); put(i, s); give(i, { gold: P.gold, items: [item] }); }
   }
   const B = deep.best[D.id]; if (!B || lv > B.lv || (lv === B.lv && (n > B.n || (n === B.n && t < B.t)))) deep.best[D.id] = { lv, n, t };

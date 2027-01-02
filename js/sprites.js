@@ -7,6 +7,7 @@ import { SHEETS, WEAPONS, MOVE_ARMS, POSE_ARMS, GEAR_ART } from './sheets.js';
 import { ramp, steps } from './ramp.js';
 import { glow, glowBits } from './glow.js';
 import { trim, lay } from './raidarm.js';
+import { deco } from './wingform.js';
 import { fill, tidy } from './store.js';
 import { onLost, keepDrawn } from './lost.js';
 
@@ -14,7 +15,8 @@ import { onLost, keepDrawn } from './lost.js';
 export const heroKey = (cls, job, tier = 0) => 'hero:' + cls + (tier < 2 ? tier ? ':t1' : '' : ':' + job + (tier > 2 ? ':' + (tier - 2) : ''));
 // 의상(s.fit)을 입은 캐릭터의 그림 이름. 'fit:hanbok:mage:0', 2차 전직 전이라 다른 무기를 들면 뒤에 ':b'가 붙는다. 그림이 없으면 ''
 export const fitKey = (s) => { const k = s.fit ? `fit:${s.fit}:${fitJob(s)}` : ''; return !SHEETS[k] ? '' : s.tier < FORK && WEAPONS[k + ':b'] ? k + ':b' : k; };
-const plain = (key) => key.replace(/:b$/, '');
+const plain = (key) => key.replace(/:b$|#\d$/, '');   // #1, #2: 강화된 날개와 타락한 날개(wing.js의 wingOf)
+const formOf = (key) => +(/^wing:.*#(\d)$/.exec(key)?.[1] || 0);
 // 캐릭터(G나 저장된 캐릭터)의 지금 모습. 의상 그림을 받는 동안에는 원래 옷으로 보인다
 export const lookKey = (s) => { const k = fitKey(s), p = plain(k); if (k && !sheets[p] && !failed[p]) loadSheet(p); return k && sheets[p] ? k : heroKey(s.cls, s.job, s.tier); };
 const cache = new Map();
@@ -35,7 +37,7 @@ export function loadSheets(s) {
   const k = s && nameOf(heroKey(s.cls, s.job, s.tier)), first = Promise.all([...Object.keys(SHEETS).filter(k => !lazy(k)), ...(SHEETS[k] ? [k] : [])].map(loadSheet));
   setTimeout(() => tidy([...Object.values(SHEETS).map(v => v.src), ...Object.values(SHEETS).flatMap(v => [v.m?.src, v.s?.src, v.f].filter(Boolean)), ...[WEAPONS, MOVE_ARMS, POSE_ARMS].flatMap(T => Object.values(T).flatMap(l => Object.values(l).map(v => v[0].length > 1 ? v[0] : v))), ...Object.values(GEAR_ART)]), 20e3); return first;
 }
-export const getArt = (key) => SHEETS[key] ? loadSheet(key) : Promise.resolve();   // 메뉴에 그릴 그림 하나를 받는다
+export const getArt = (key) => SHEETS[key = plain(key)] ? loadSheet(key) : Promise.resolve();   // 메뉴에 그릴 그림 하나를 받는다
 const coming = (key) => !sheets[key] && !!SHEETS[key] && !failed[key];   // 아직 받는 중인 그림
 // 이 지역들의 그림만 남긴다. 첫 지역을 먼저 받고 나머지는 이어서 미리 받는다. 첫 지역이 준비되면 끝나는 약속을 돌려준다
 export function useArt(...lists) {
@@ -138,6 +140,7 @@ export function figure(cv, key, tint, dim) {
   return getArt(key).then(() => {
     const sh = sheetOf(key), s = sh ? cell(sh, { t: 0 }, tint) : null, src = s ? s.img : sprite(key, {}, tint).img, w = s ? s.w : src.width, h = s ? s.h : src.height;
     const c = mk(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, w, h, 0, 0, w, h);
+    if (sh && formOf(key)) { g.save(); g.translate(sh.ax, sh.ay); for (const o of deco(sh, formOf(key), 0, 0)) lay(g, o, 1); g.restore(); }
     const p = g.getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const W = x1 - x0 + 1, H = y1 - y0 + 1, k = Math.min(sh ? sh.k * 8 : 4, cv.width / W, cv.height / H), o = cv.getContext('2d'); o.imageSmoothingEnabled = k < 1; o.clearRect(0, 0, cv.width, cv.height);
@@ -148,7 +151,7 @@ export function figure(cv, key, tint, dim) {
 
 // 캐릭터를 캔버스에 통째로 그린다(날개 창, 캐릭터 고르기). key: 날개 그림, 없으면 ''. q: 게임 한 칸의 절반이 차지하는 크기(두 배로 늘리기 전의 캔버스 px). dim: 아직 얻지 못한 모양. low: 발 아래에 남기는 자리
 export function wingShot(cv, s, key, arm, q = 1, dim, low = 5) {
-  const go = () => wingShot(cv, s, key, arm, q, dim, low), k = plain(fitKey(s)) || nameOf(heroKey(s.cls, s.job, s.tier)), wait = [key, k, 'bare:' + k].filter(n => SHEETS[n] && !sheets[n] && !failed[n]); dense(cv); keepDrawn(cv, go); cv.dataset.wing = key;
+  const go = () => wingShot(cv, s, key, arm, q, dim, low), k = plain(fitKey(s)) || nameOf(heroKey(s.cls, s.job, s.tier)), wait = [plain(key), k, 'bare:' + k].filter(n => SHEETS[n] && !sheets[n] && !failed[n]); dense(cv); keepDrawn(cv, go); cv.dataset.wing = key;
   if (wait.length) return void Promise.all(wait.map(loadSheet)).then(() => { if (cv.dataset.wing === key) go(); });
   const g = cv.getContext('2d'), put = () => { if (cv.dataset.wing !== key) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false; g.setTransform(q * 4, 0, 0, q * 4, cv.width / 2, cv.height - low * q * 2); if (key) draw(g, key, { action: 'idle', t: 0.3 }, 0, 0); g.globalAlpha = dim ? 0.35 : 1; draw(g, lookKey(s), { bare: !!key, arm, action: 'idle', t: 0 }, 0, 0); g.globalAlpha = 1; };
   put(); loadArm(lookKey(s), arm).then(put);
@@ -212,7 +215,7 @@ export function sprite(key, st = {}, tint = '') {
 // 직업마다 마지막으로 그린 모습. 전직하거나 옷을 갈아입어 새 그림을 받는 동안 대신 보인다
 const worn = {}, jobOf = (key) => plain(key).split(':').find(w => CLASS_IDS.includes(w));
 export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
-  x = Math.round(x); y = Math.round(y);
+  x = Math.round(x); y = Math.round(y); const form = formOf(key); if (form) key = plain(key);
   const sh = sheetOf(key), two = st.move !== undefined ? moveOf(key, st.arm, 'm', st.bare) : null, own = two && moveOf(key, st.arm, 's', st.bare);
   const at = st.pose && sh ? SHEETS[nameOf(plain(key))]?.s?.pose[st.pose] ?? 0 : st.move, mv = at > 2 ? own : two;   // at: 몇 번째 동작인지. 스킬의 낱말(pose)은 드는 법마다 다른 동작이다
   if (mv && at && st.action === 'attack') {   // 첫 동작이 아닌 공격 동작
@@ -223,6 +226,7 @@ export function draw(ctx, key, st, x, y, flip, scale = 1, tint = '') {
   if (sh) {   // 보스·지역 보스 그림은 이미 큰 크기로 그려져 있어 scale을 쓰지 않는다
     if (st.arm !== undefined) worn[sh.job ||= jobOf(key)] = key; const s = cell(st.bare && bareOf(key) || sh, st, tint), k = s.k; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
     ctx.drawImage(s.img, s.sx, s.sy, s.w, s.h, -s.ax * k, -s.ay * k, s.w * k, s.h * k);
+    if (form) for (const o of deco(sh, form, s.sx, s.sy)) lay(ctx, o, k);
     const a = st.arm === undefined ? null : armOf(key, st.arm); if (a) putArm(ctx, a, armLook(st.arm), s.sx / s.w * a.w, s.sy / s.h * a.h, a.w, a.h, a.ax, a.ay, a.k, st.t);
     ctx.restore(); return;
   }

@@ -2,9 +2,10 @@
 // 보여 주는 값은 모두 실제로 뽑을 때 쓰는 표에서 가져온다(items.js의 stageLoot·towerLoot·raidLoot, dungeon.js의 dungeonReward, tower의 towerReward, rushWeekly·rushFirst).
 // 새 콘텐츠는 PLACES_OF에 한 줄을 더하고 openLoot('이름', 값)으로 연다
 import { G, say, jobInfo } from './game.js';
-import { SHARD, DEEP, DEEPS, WING, deepPay, PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, expUp, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, setLabel, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
+import { SHARD, DEEP, DEEPS, deepPay, PARTS, CLASSES, GRADES, DIVINE_LV, BOSS_STAT, REGIONS, BOSS_EVERY, ELEMENTS, ELEM, DUNGEON, DUNGEONS, MONSTERS, TOWER, DROP_SLOT, SLOT_NAME, monStat, expUp, monsOf, lapName, regionOf, bossOf, stageLabel, isBossStage, towerBoss, towerLv, towerReward, RAID, SETS, setLabel, raidWeek, freeWeek, raidBoss, raidForm, formTiers, RIFT, runeOf, runesOf, riftLv, TEMPLE, templePay, POWERS, POW, powText, RUSH, rushWeekly, rushFirst, DAILY, FEAT, questText, featPrize, FITS } from './data.js';
 import { deepLv } from './deep.js';
 import { wingLine } from './deepui.js';
+import { midFeather } from './wing.js';
 import { GEAR_SLOTS, deepLoot, stageLoot, towerLoot, raidLoot, rushLoot, lootInfo, mainText, traitText } from './items.js';
 import { runeChance, fragChance } from './rune.js';
 import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
@@ -82,7 +83,7 @@ const PLACES_OF = {
   Deep: { name: '원정 던전', now: () => DEEPS[0].bosses.length - 2, view: (n) => {
     const D = DEEPS[0], all = D.bosses.length - 2, lv = deepLv(D), P = deepPay(lv, n / all);
     return { title: D.name, sub: `${G.lv < DEEP.lv ? `레벨 ${DEEP.lv}에 열림 · ` : ''}보스 Lv.${lv}`, tabs: Array.from({ length: all + 1 }, (_, i) => [!i ? '막보만' : i === all ? '모두 잡음' : `중간 보스 ${i}마리`, i, i === n]), loot: deepLoot(lv, G.lv, n / all),
-      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(P.gold)} G`], ['함께 받는 재료', matText(P.mats, true)], ['막보가 주는 날개', wingLine(D)], ['중간 보스가 주는 깃털', n ? `${n * WING.mid}개 (한 마리에 ${WING.mid}개)` : `없음 (한 마리를 잡을 때마다 ${WING.mid}개)`]], note: `막보를 잡았을 때 캐릭터마다 하루 ${DEEP.day}번까지 받습니다. 장비의 레벨은 10레벨 단위입니다.` + DIVINE_NOTE };
+      lines: [['참가한 캐릭터마다', `자기 직업 장비 1개 · ${num(P.gold)} G`], ['함께 받는 재료', matText(P.mats, true)], ['막보가 주는 날개', wingLine(D, lv)], ['중간 보스가 주는 깃털', n ? `${n * midFeather(lv)}개 (한 마리에 ${midFeather(lv)}개)` : `없음 (한 마리를 잡을 때마다 ${midFeather(lv)}개)`]], note: `막보를 잡았을 때 캐릭터마다 하루 ${DEEP.day}번까지 받습니다. 장비의 레벨은 10레벨 단위입니다.` + DIVINE_NOTE };
   } },
   Quest: { name: '임무 · 업적', now: () => 'day', view: (v) => {
     const day = v === 'day', tabs = [['일일 임무', 'day', day], ['업적', 'feat', !day]];

@@ -1,8 +1,9 @@
 // "도전" 탭의 원정 던전 화면과 전투 중의 알림. 규칙은 js/deep.js, 수치는 data.js의 DEEP·DEEPS
 import { G } from './game.js';
-import { DEEP, DEEPS, WING, WINGS, GRADES, MONSTERS, PARTS, mightText, partOf, jobOf, deepPay } from './data.js';
+import { DEEP, DEEPS, WING, WINGS, wingK, wingLabel, SET_GRADE, GRADES, MONSTERS, PARTS, mightText, partOf, jobOf, deepPay } from './data.js';
 import { deep, deepLeft, deepCrew, deepPick, deepLv, setDeepLv, setDeepSkip, startDeep } from './deep.js';
 import { crew, powerOf } from './raid.js';
+import { midFeather } from './wing.js';
 import { portraitOf, figure } from './sprites.js';
 import { lookOf } from './items.js';
 import { gradeName } from './gearui.js';
@@ -13,8 +14,9 @@ import { slotNow } from './save.js';
 
 const num = (n) => Math.round(n).toLocaleString(), mmss = (s) => `${Math.floor(s / 60)}분 ${s % 60}초`;
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
-const gotWing = (r) => (r.wing ? ` · <b class="gn">${WINGS[r.wing].name}</b>` : '') + (r.feather ? ` · 깃털 ${r.feather}개` : '');
-export const wingLine = (D) => `${WINGS[D.wing].name} (이미 있으면 깃털 ${WING.last}개, ${Math.round(WING.other * 100)}% 확률로 다른 날개)`;
+const gotWing = (r) => (r.wing ? ` · ${r.wing.name ? gradeName(r.wing) : WINGS[r.wing].name}${r.on ? '(착용)' : ''}` : '') + (r.feather ? ` · 깃털 ${r.feather}개` : '');
+// 막보가 주는 날개 한 줄. 레벨은 보스와 받는 캐릭터 중 낮은 쪽의 10 단위
+export const wingLine = (D, lv) => `<b style="--c:${GRADES[SET_GRADE].col}">${GRADES[SET_GRADE].name}</b> ${wingLabel(D.wing, lv)}. 처음에는 꼭, 그 뒤로는 ${Math.round(WING.chance * 100)}% 확률이고 가끔 다른 종류. 안 나오면 깃털 ${WING.last * wingK(lv)}개`;
 const least = (w) => GRADES[w.findIndex(v => v > 0)];
 const howMany = (n, all) => !n ? '막보만' : n === all ? '모두 잡으면' : `중간 보스 ${n}마리까지`;
 let drawn = '';
@@ -28,7 +30,7 @@ export function deepPane(box) {
   const row = el('div', 'dpLv'), way = el('div', 'segs'); row.append(step('◀', '낮은 레벨', T[i - 1]), el('b', '', `보스 Lv.${lv}`), step('▶', '높은 레벨', T[i + 1]), way);
   for (const [t, v] of [['모두 잡기', false], ['바로 막보', true]]) { const b = el('button', '', t); b.setAttribute('aria-pressed', !!deep.skip === v); b.onclick = () => { setDeepSkip(v); deepPane(box); }; way.append(b); } way.prepend(el('small', '', '자동 사냥일 때'));
   const road = el('div', 'dpRoad', D.bosses.map(B => `<div><canvas width="96" height="72"></canvas><span><small>${B.role}</small><b>${B.name}</b><small>${B.tip}</small></span></div>`).join('')); D.bosses.forEach((B, n) => figure(road.children[n].firstChild, `mon:${MONSTERS[B.kind].art}:boss`, B.hue));
-  const pay = el('div', 'list dpPay', Array.from({ length: all + 1 }, (_, n) => { const P = deepPay(lv, n / all), g = least(P.gear); return `<div><span>${howMany(n, all)}</span><small><b style="--c:${g.col}">${g.name} 이상 장비</b>${n ? ` · 깃털 ${n * WING.mid}개` : ''} · ${num(P.gold)} G · ${matText(P.mats)}</small></div>`; }).join('') + `<div><span>막보가 늘</span><small>${wingLine(D)}</small></div>`);
+  const pay = el('div', 'list dpPay', Array.from({ length: all + 1 }, (_, n) => { const P = deepPay(lv, n / all), g = least(P.gear); return `<div><span>${howMany(n, all)}</span><small><b style="--c:${g.col}">${g.name} 이상 장비</b>${n ? ` · 깃털 ${n * midFeather(lv)}개` : ''} · ${num(P.gold)} G · ${matText(P.mats)}</small></div>`; }).join('') + `<div><span>막보가 늘</span><small>${wingLine(D, lv)}</small></div>`);
   const crewBox = el('div', 'rCrew'); C.forEach((s, i) => {
     if (!s) return; const fit = s.lv >= DEEP.lv && used[i] > 0, on = l.includes(i), b = el('button', ''), c = document.createElement('canvas'); portraitOf(c, s, 'full', lookOf(s));
     b.setAttribute('aria-pressed', on); b.disabled = !fit || left <= 0; b.append(c, el('span', '', `Lv.${s.lv}<br>${jobOf(s.cls, s.job, s.tier).name}<br><b>${mightText(pow[i])}</b>`), el('small', '', s.lv < DEEP.lv ? `레벨 ${DEEP.lv}부터` : !fit ? '오늘 완료' : `${i === me ? '플레이 중' : on ? '참가' : '쉼'} · ${used[i]}번`), el('em', '', PARTS[partOf(s.cls, s.job)]?.short || '역할 없음'));
@@ -42,6 +44,6 @@ export function deepEvent(e) {
   if (e.type === 'deepBoss') news(e.B.tip);
   if (e.type === 'deepBeat') news(e.first ? '길이 열렸습니다 · 막보로 바로 가도 됩니다' : `${e.B.name} 처치! 보상이 커집니다`);
   if (e.type === 'deepAgain') news(`다시 일어났습니다 · 남은 기회 ${e.left}번`);
-  if (e.type === 'deepWin') { const w = e.rows.find(r => r.wing)?.wing; toast(`${e.D.name} 정복!\n${e.n === e.all ? '모든 보스를 잡아 가장 높은 보상을 받았습니다' : `중간 보스 ${e.n}/${e.all}마리`}${w ? `\n새 날개: ${WINGS[w].name}. 장비 창에서 볼 수 있습니다` : ''}`, 3); setTimeout(() => openTab('Trial', 'Deep'), 1400); }
+  if (e.type === 'deepWin') { const w = e.rows.find(r => r.wing)?.wing; toast(`${e.D.name} 정복!\n${e.n === e.all ? '모든 보스를 잡아 가장 높은 보상을 받았습니다' : `중간 보스 ${e.n}/${e.all}마리`}${w ? `\n날개: ${w.name}. 장비 창에서 볼 수 있습니다` : ''}`, 3); setTimeout(() => openTab('Trial', 'Deep'), 1400); }
   if (e.type === 'deepEnd') { toast(`${e.D.name} 실패\n${e.why === 'time' ? '시간이 다 됐습니다' : '모두 쓰러졌습니다'}. 횟수는 줄지 않았습니다`, 3); setTimeout(() => openTab('Trial', 'Deep'), 1800); }
 }
