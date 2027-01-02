@@ -70,7 +70,14 @@
 .who b,.info b{color:var(--text)} .who .cp b{color:var(--gold)}
 #app .info{right:var(--rim);top:12px;padding:2px 10px 3px 14px;gap:1px} .info::before,.info::after{content:"";position:absolute;top:-20px;width:4px;height:16px;border:solid var(--dark);border-width:0 1px;background:repeating-linear-gradient(#dcc094 0 2px,#8a6a3c 2px 4px)} .info::before{left:14px} .info::after{right:14px}   /* 간판을 매단 밧줄 */
 .info u{border:0;color:var(--dim);text-decoration:underline;text-underline-offset:2px}
-.buffs{left:var(--rim);top:84px} .party{left:var(--rim)} .app:has(.party:not([hidden])) .buffs{left:max(8px,env(safe-area-inset-left));top:214px} .buffs span{background:#45301e;border:2px solid var(--dark);color:#f4dcae;padding:1px 5px}
+.buffs{left:var(--rim);top:84px} .party{left:var(--rim)} .app:has(.party:not([hidden])) .buffs{left:max(8px,env(safe-area-inset-left));top:214px}
+/* 버프 줄: 종류마다 한 칸(js/buffrow.js). 개수는 어두운 칸에 따로 적어 남은 초와 헷갈리지 않게 한다. 누르는 자리는 보이는 것보다 위아래로 넓다 */
+.buffs{z-index:3} #bufRow{display:flex;gap:4px;white-space:nowrap} #app #bufRow>*{background:#45301e;border:2px solid var(--dark);color:#f4dcae;padding:1px 5px}
+#app #bufRow button{position:relative;display:flex;padding:0 0 0 5px;font:inherit;pointer-events:auto} #bufRow button::after{content:"";position:absolute;inset:-11px -4px} #bufRow b{min-width:17px;margin-left:5px;padding:1px 3px;font-weight:400;text-align:center;background:var(--dark);color:var(--gold)}
+#app #bufRow button[aria-expanded="true"]{border-color:#c0402f;background:#f0dcb0;color:#3a2314}
+/* 누른 종류의 이름과 남은 시간. 레이드에서는 줄이 화면 가운데쯤이라 위로 뜬다 */
+.bufPop{position:absolute;left:0;top:calc(100% + 6px);display:grid;gap:0 14px;min-width:150px;padding:4px 8px;background:#45301e;border:2px solid var(--dark);color:#f4dcae;font-size:12px;line-height:18px;white-space:nowrap;pointer-events:auto} .bufPop[hidden]{display:none} .bufPop.two{grid-template-columns:1fr 1fr}
+.bufPop div{display:flex;justify-content:space-between;gap:12px} .bufPop em{font-style:normal;color:var(--gold)} .bufPop .soon em{color:var(--bad)} .app:has(.party:not([hidden])) .bufPop{top:auto;bottom:calc(100% + 6px)}
 .menuBtn::before,.sheet .tabs button::before{content:"";flex:none;width:24px;height:24px;background:var(--i) center/contain no-repeat;image-rendering:pixelated}
 #app .menuBtn{--i:url(../img/ui/i-menu.png);top:90px;right:var(--rim);width:98px;padding:0;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap} .menuBtn.gift::after{right:-9px;top:-9px}
 #app .fsBtn{top:90px;right:calc(var(--rim) + 102px)}

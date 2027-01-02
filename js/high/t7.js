@@ -186,8 +186,6 @@ export const tiers = {
   ],
 };
 
-// 때리면서 걸리는 강화의 두 글자 이름(js/data.js의 BUFF_SHORT)
-export const buffs = { '성벽의 행진': '행진', '하늘을 진 거인': '거인', '열리는 새 하늘': '새날', '세상의 첫 음': '첫음' };
 
 // 새 아이콘 조각(js/icons.js의 G)
 export const glyphs = {

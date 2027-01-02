@@ -186,8 +186,6 @@ export const tiers = {
   ],
 };
 
-// 때리면서 걸리는 강화의 두 글자 이름(js/data.js의 BUFF_SHORT)
-export const buffs = { '방패 유성': '별빛', '황도의 관문': '황도', '하늘 계단': '계단', '천구의 서곡': '서곡' };
 
 // 새 아이콘 조각(js/icons.js의 G)
 export const glyphs = {

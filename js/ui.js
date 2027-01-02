@@ -1,6 +1,6 @@
 // 화면 위 정보창과 조작부
 import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast, castWhy, potWhy, preview, might, better, allocate, recommend, challenge, buyGear, buyItem, useItem, skillOf, jobInfo, canJob, learn, learnBlock, resetsLeft, resetSkills, spentSp, canResetAttr, resetAttr, spentPts, equip, putSkill, chooseJob, linked, trails, leads, opens } from './game.js';
-import { CHAIN, overCrit, brief, mightText, byDefOf, backDefOf, partOf, traitOf, CLASSES, CLASS_IDS, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, chainOf, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
+import { CHAIN, overCrit, brief, mightText, byDefOf, backDefOf, partOf, traitOf, CLASSES, CLASS_IDS, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, SP_JOB, SKILL_MAX, allSkills, tierSkills, chainOf, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
 import { iconUrl, loadGear } from './icons.js';
@@ -23,6 +23,7 @@ import { gainMight, resetGains } from './gains.js';
 import { morph } from './morph.js';
 import { initBack } from './back.js';
 import { initHold } from './hold.js';
+import { drawBuffs, initBuffs, closeBuffs } from './buffrow.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(n).toLocaleString();
@@ -79,7 +80,7 @@ export function startScreen(onPick, onBack, onImport) {   // onBack: 다른 캐�
 }
 
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetInfuse(); resetRune(); resetCraft(); mt = null; resetGains(); loadGear(G.cls); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetInfuse(); resetRune(); resetCraft(); mt = null; resetGains(); closeBuffs(); loadGear(G.cls); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게
@@ -122,7 +123,8 @@ export function initHud({ onReset, onSlots, onExport, onImport }) {
   M.addEventListener('click', (e) => { if (outside && e.target === M) M.hidden = true; });
   $('menuX').onclick = closeMenu;
   initHold([M, $('gWin')], () => menu());
-  initBack([['ask', () => $('askNo').click()], ['loot', closeLoot], ['gWin', closeWin], ['start', () => $('back').click(), () => !$('back').hidden], ['slots', () => $('slotX').click(), () => !$('slotX').hidden], ['menu', closeMenu]], tip);
+  initBuffs();
+  initBack([['ask', () => $('askNo').click()], ['loot', closeLoot], ['gWin', closeWin], ['start', () => $('back').click(), () => !$('back').hidden], ['slots', () => $('slotX').click(), () => !$('slotX').hidden], ['menu', closeMenu], ['bufPop', closeBuffs]], tip);
   for (const b of $('shopSeg').children) b.onclick = () => { shopAt = b.dataset.v; shop(); $('paneShop').scrollTop = 0; };
   $('reset').onclick = () => ask('처음부터 다시 시작할까요?', `Lv.${G.lv} ${jobInfo().name}의 레벨, 장비, 골드가 모두 지워집니다.\n다른 캐릭터와 길드 연구, 몬스터 도감, 업적은 그대로 남습니다. 되돌릴 수 없습니다.`, '모두 지우기', () => { for (const k in folds) if (k.startsWith(slotNow() + ':')) delete folds[k]; onReset(); }, true);
   $('toSlots').onclick = () => { M.hidden = true; onSlots(); };
@@ -175,7 +177,7 @@ let xpLv = 0;
 // 매 프레임 부르는 것은 달라졌을 때만 적는다. 같은 값이라도 적으면 브라우저가 화면 배치를 다시 계산한다. 막대는 화면의 한 점보다 작은 차이를 세지 않는다
 const text = (e, v) => { if (e.textContent !== v) e.textContent = v; }, flag = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
 const size = (e, k, v, step = 0.25) => { v = Math.round(v / step) * step; if (e.at !== v) { e.at = v; e.style[k] = v + '%'; } };
-let chips = '', heap = '';
+let heap = '';
 // 쌓인 힘(연타, 반격, 집중 …): 스킬 버튼 옆의 숫자와 눈금. 가득 차면 숫자가 희게 빛난다
 function pileUp() {
   const p = piled(), e = $('pile'), key = p ? p.name + p.say + '/' + p.n + '/' + p.max : ''; if (key === heap) return; heap = key; e.hidden = !p; if (!p) return;
@@ -196,9 +198,8 @@ export function frame() {
   const sec = (b, t) => text(b.querySelector('em'), t > 0 ? String(Math.ceil(t)) : '');
   sec($('potHp'), G.potT); sec($('potMp'), G.potT);
   for (let i = 0; i < SLOTS + BUFFS; i++) { const b = $('s' + i), s = skillOf(G.bar[i]), on = i >= SLOTS && s ? buffLeft(s) : 0; sec(b, i >= SLOTS ? on : s ? G.cd[s.id] : 0); flag(b, 'on', on > 0); size(b.querySelector('u'), 'height', s && !on ? (G.cd[s.id] || 0) / s.cd * 100 : 0, 0.5); flag(b, 'nomp', !!s && h.mp < mpOf(s)); flag(b, 'chain', !!(linked(s) || leads(s))); }
-  const left = Object.keys(G.scr).filter(k => G.scr[k] > 0);
   if (!$('menu').hidden) for (const e of document.querySelectorAll('#shopU [data-scr]')) text(e, scrLeft(e.dataset.scr));
-  const bf = left.map(k => `<span>${buffName(SHOP.use[k].name)} ${Math.ceil(G.scr[k])}</span>`).join('') + h.buffs.filter(b => !G.bar.some((id, i) => i >= SLOTS && skillOf(id)?.name === b.name)).map(b => `<span>${buffName(b.name)} ${Math.ceil(b.t)}</span>`).join('') + expChip() + backChip() + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}</span>` : ''); if (chips !== bf) { chips = bf; morph($('buffs'), [...el('div', '', bf).childNodes]); }
+  drawBuffs(expChip() + backChip() + traitChip() + (G.combo ? `<span class="lk">연계 ${Math.ceil(Math.max(...G.combo.map(c => c.t)))}초</span>` : ''));
 }
 const expChip = () => { const k = expUp(G.lv), m = Math.ceil(expLeft() / 60); return k > 1 ? `<span>경험치 ${k}배 ${m > 60 ? `${Math.ceil(m / 60)}시간` : `${m}분`}</span>` : ''; };   // 경험치 행사(data.js의 EXP_EVENT)
 const clock = (t) => { const s = Math.ceil(t), m = Math.floor(s / 60), p = (n) => String(n).padStart(2, '0'); return m < 60 ? `${m}:${p(s % 60)}` : `${Math.floor(m / 60)}:${p(m % 60)}:${p(s % 60)}`; };   // 남은 시간. 1:05, 1:02:05

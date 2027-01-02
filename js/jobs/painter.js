@@ -122,7 +122,6 @@ export default {
     { name: '오색 붓', myth: '봄을 피워 낸 붓', k: 1, mods: [['paint', 'flat', 0.15]] },
     { name: '먹붓', myth: '용의 눈을 찍은 붓', k: 1, mods: [['cdmg', 'flat', 0.1]] },
   ],
-  buffs: { '떠오른 영감': '영감', '덧바른 막': '물막', 먹호랑이: '먹범' },
 
   /* ----- 그림 ----- */
   glyphs: {
