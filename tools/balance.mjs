@@ -186,3 +186,13 @@ import { runesOf as runesFor } from '../js/data.js';
   for (const k in MONSTERS) { const x = cryOf({ kind: k, art: MONSTERS[k].art, boss: 0 }); if (!x || words(x).includes(null)) bad.push(`${MONSTERS[k].name}의 울음 없음(js/cries.js)`); }
   console.log(bad.length ? `!! 소리: ${bad.join(', ')}` : `스킬 소리 ${S.size}개, 모두 저마다 다름`); if (bad.length) process.exitCode = 1;
 }
+
+// 그림: 목록(js/sheets.js)에 적힌 칸이 PNG의 실제 크기와 맞는지. 모형의 칸(cast.mjs)만 고치고 그림을 다시 만들지 않으면 어긋나서 게임에서 몸이 잘려 보인다
+import { readFileSync } from 'node:fs';
+import { SHEETS } from '../js/sheets.js';
+{
+  const bad = []; for (const s of Object.values(SHEETS)) for (const a of [s, s.m && { ...s, ...s.m }, s.s && { ...s, ...s.s }]) {
+    if (!a) continue; const f = a.src.split('?')[0], b = readFileSync(new URL('../' + f, import.meta.url)).subarray(0, 24); if (b.readUInt32BE(16) !== a.w * Math.max(...a.n) || b.readUInt32BE(20) !== a.h * a.n.length) bad.push(f);
+  }
+  console.log(bad.length ? `!! 칸이 어긋난 그림(make.mjs 이름으로 다시 만든다): ${bad.join(', ')}` : `그림 ${Object.keys(SHEETS).length}개의 칸 확인`); if (bad.length) process.exitCode = 1;
+}
