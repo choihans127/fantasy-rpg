@@ -11,6 +11,9 @@ export default (B, K) => {
   const { H, disc, dot, al } = B, { nz, rnd, seg, cl, field, TAU } = K, { sin, cos, abs, sqrt, hypot, round, floor, min, max } = Math;
   // 입체 도화지. 한 효과 안에서 key마다 하나이고, 안의 그림은 1초에 30번만 새로 만든다(field와 같다). draw(S)에서 S.tri, S.ball로 찍는다
   // (x0, y0)~(x1, y1)은 그릴 수 있는 범위(효과의 자리에서 잰 거리)
+  // 구름과 연기 한 덩이의 겉: 작은 송이 여럿이 겹친 64x64칸. 값은 밝기(0~9), -1은 빈칸
+  const LUMP = new Int8Array(4096).fill(-1), BUD = [[0, 0.06, 0.7]]; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.4 * rnd(i), r = 0.3 + 0.1 * rnd(i * 3); BUD.push([cos(a) * (0.97 - r), sin(a) * (0.97 - r), r]); } BUD.push([-0.28, -0.24, 0.42], [0.26, -0.3, 0.34]);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const u = (x + 0.5) / 32 - 1, v = (y + 0.5) / 32 - 1; let top = -9; for (const [a, b, r] of BUD) { const X = u - a, Y = v - b, m = r * r - X * X - Y * Y; if (m > 0) { const z = sqrt(m) + r * 0.4 - b * 0.35; if (z > top) { top = z; LUMP[y * 64 + x] = max(0, min(9, round(9 * (0.3 + 0.5 * (-X * 0.5 - Y * 0.75 + sqrt(m) * 0.5) / r)))); } } } }
   let Z = new Float32Array(0), D = new Uint8Array(0);   // 모두가 번갈아 쓰는 깊이와 색 번호
   function solid(e, key, x0, y0, x1, y1, c, draw, ink = 1) {
     let r = e.m[key]; if (!r || r.tick !== e.tick) {
@@ -24,10 +27,13 @@ export default (B, K) => {
         for (let Y = Y0; Y <= Y1; Y++) for (let X = X0, o = Y * w + X0, m = (X0 + 0.5 - ax) * ix + (Y + 0.5 - ay) * iy, n = (X0 + 0.5 - ax) * jx + (Y + 0.5 - ay) * jy; X <= X1; X++, o++, m += ix, n += jx) { if (m < -0.01 || n < -0.01 || m + n > 1.01) continue;
           const d = da + (db - da) * m + (dc - da) * n; if (d <= Z[o]) continue; const k = f(p[3] + (q[3] - p[3]) * m + (s[3] - p[3]) * n, p[4] + (q[4] - p[4]) * m + (s[4] - p[4]) * n); if (k) { Z[o] = d; D[o] = k; } }
       };
-      // 둥근 거품. k 색 번호, k2 아래쪽 그늘의 색
-      const ball = (gx, gy, z, r, k, k2 = k) => { const X = (gx - x0) * 2, Y = (gy / 2 - z - y0) * 2, q = r * 2, d = gy + z * 0.6 + r, a = max(0, floor(X - q)), A = min(w - 1, Math.ceil(X + q)), t = max(0, floor(Y - q)), T = min(h - 1, Math.ceil(Y + q)); if (a > A || t > T) return; grow(a, t, A + 1, T + 1);
-        for (let y = t; y <= T; y++) for (let x = a, o = y * w + a; x <= A; x++, o++) { const u = x + 0.5 - X, v = y + 0.5 - Y; if (u * u + v * v <= q * q && d >= Z[o]) { Z[o] = d; D[o] = v > q * 0.3 && u * u + (v + q * 0.55) ** 2 > q * q ? k2 : k; } } };
-      const G = e.zoom; if (G) { const [g, cz] = G, m = (p) => [p[0] * g, p[1] * g, cz + (p[2] - cz) * g, p[3], p[4]]; draw({ tri: (p, q, s, f) => tri(m(p), m(q), m(s), f), ball: (x, y, z, r, a, b) => ball(x * g, y * g, cz + (z - cz) * g, r * g, a, b) }); } else draw({ tri, ball });   // 떨어지기 전에 작게 나타나 커진다(plunge)
+      // 공. k 색 번호, k2 아래쪽 그늘의 색. 밝은 점과 사이의 그늘은 js/dots.js가 늘려 둔 색(밝은 것은 +N, 어두운 것은 +2N)을 쓴다. fluff가 1이면 구름이나 연기처럼 겉이 몽글몽글하다
+      const N = c.length * 3 < 256 ? c.length : 0, ball = (gx, gy, z, r, k, k2 = k, fluff = 0) => { const X = (gx - x0) * 2, Y = (gy / 2 - z - y0) * 2, q = r * 2, d = gy + z * 0.6 + r, a = max(0, floor(X - q)), A = min(w - 1, Math.ceil(X + q)), t = max(0, floor(Y - q)), T = min(h - 1, Math.ceil(Y + q)); if (a > A || t > T) return; grow(a, t, A + 1, T + 1); const lo = N && k <= N ? k + 2 * N : k2, hi = N && k <= N ? k + N : k, deep = N && k2 <= N ? k2 + 2 * N : k2, puffy = fluff && q > 5, Q = q * q;
+        for (let y = t; y <= T; y++) for (let x = a, o = y * w + a; x <= A; x++, o++) { const u = x + 0.5 - X, v = y + 0.5 - Y, m = u * u + v * v; if (m > Q || d < Z[o]) continue; if (q < 3.2) { Z[o] = d; D[o] = v > q * 0.3 ? k2 : k; continue; }
+          if (puffy) { const b = LUMP[(floor((u / q + 1) * 31.9) + floor((v / q + 1) * 31.9) * 64)]; if (b < 0) continue; const l = b / 9 - u / q * 0.16 - v / q * 0.5; Z[o] = d; D[o] = l > 0.86 ? hi : l > 0.36 ? k : l > 0.14 ? lo : l > -0.2 ? k2 : deep; continue; }
+          const g = (-u * 0.42 - v * 0.62 + sqrt(Q - m) * 0.66) / q; Z[o] = d; D[o] = g > 0.93 ? hi : g > 0.42 ? k : g > 0.2 ? lo : m > Q * 0.8 && u > 0 && g > -0.35 && q > 8 ? lo : k2; } };
+      const lit = (k) => N && k && k <= N ? k + N : k, dim = (k) => N && k && k <= N ? k + 2 * N : k;   // 같은 색의 밝은 것과 그늘진 것
+      const G = e.zoom; if (G) { const [g, cz] = G, m = (p) => [p[0] * g, p[1] * g, cz + (p[2] - cz) * g, p[3], p[4]]; draw({ tri: (p, q, s, f) => tri(m(p), m(q), m(s), f), ball: (x, y, z, r, ...a) => ball(x * g, y * g, cz + (z - cz) * g, r * g, ...a), lit, dim }); } else draw({ tri, ball, lit, dim });   // 떨어지기 전에 작게 나타나 커진다(plunge)
       l = max(0, l - 1); t = max(0, t - 1); R = min(w, R + 1); b = min(h, b + 1); const W = max(0, R - l), V = max(0, b - t), d = r && r.d.length >= W * V ? r.d : new Uint8Array(W * V * 1.3 | 0); r = e.m[key] = { tick: e.tick, d, w: W, h: V, x: x0 + l / 2, y: y0 + t / 2 };
       for (let y = 0, o = 0; y < V; y++) for (let x = 0, i = (y + t) * w + l; x < W; x++, o++, i++) { let k = D[i]; if (!k && ink && ((x && D[i - 1]) || (x < W - 1 && D[i + 1]) || (y && D[i - w]) || (y < V - 1 && D[i + w]))) k = ink; d[o] = k; }   // 둘레에 짙은 줄을 두른다
     }
@@ -40,12 +46,12 @@ export default (B, K) => {
   const SHAPE = [[[-1.05, 0], [-0.75, 0.26], [-0.45, 0.6], [-0.15, 0.9], [0.05, 1], [0.18, 0.96], [0.26, 0.84], [0.28, 0.66], [0.32, 0.4], [0.45, 0.16], [0.72, 0]],
     [[-1.1, 0], [-0.78, 0.3], [-0.45, 0.68], [-0.1, 0.96], [0.24, 1.04], [0.56, 0.9], [0.78, 0.62], [0.46, 0.74], [0.18, 0.5], [0.24, 0.18], [0.74, 0]],
     [[-1.15, 0], [-0.8, 0.28], [-0.42, 0.62], [-0.02, 0.86], [0.4, 0.84], [0.8, 0.52], [1.06, 0.06], [0.74, 0.44], [0.3, 0.44], [0.34, 0.14], [0.86, 0]]].map(curve);
-  // 파도 하나. (gx, gy) 마루의 자리, a 나아가는 쪽(바닥에서 잰 각도), W 마루의 반너비, h 높이, curl 0 부풂 ~ 1 말림 ~ 2 덮침, t 흐른 시간
+  // 파도 하나. (gx, gy) 마루의 자리, a 나아가는 쪽(바닥에서 잰 각도), W 마루의 반너비, h 높이, curl 0 부풂 ~ 1 말림 ~ 2 덮침, t 흐른 시간, taper 1이면 양 끝이 뾰족하게 모인다
   // 색 번호: 1 외곽선, 2 짙은 골, 3 그늘, 4 바탕, 5 밝은 곳, 6 비치는 빛, 7 거품의 그늘, 8 거품
-  function billow(S, { gx, gy, a, W, h, curl, t, q = 0, bow = 0.5 }) {
+  function billow(S, { gx, gy, a, W, h, curl, t, q = 0, bow = 0.5, taper = 0 }) {
     if (h < 2) return; const C = cos(a), N = sin(a), NU = 22, G = [];
     for (let i = 0; i <= NU; i++) { const s = i / NU * 2 - 1, e = (1 - s * s) ** 0.62, hh = h * e * (0.88 + 0.24 * nz(s * 30 + q * 9, t * 14 + q * 5)), c = cl((curl - abs(s) * 0.45) / 2) * 2, k = min(1, floor(c)), f = c - k, row = []; G.push(row);
-      for (let j = 0; j <= NV; j++) { const A = SHAPE[k][j], Z = SHAPE[k + 1][j], p = (A[0] + (Z[0] - A[0]) * f) * (h * 0.35 + hh * 0.65) - s * s * W * bow, z = max(0, A[1] + (Z[1] - A[1]) * f) * hh; row.push([gx + C * p - N * s * W, gy + N * p + C * s * W, z, s * W, j / NV]); } }
+      for (let j = 0; j <= NV; j++) { const A = SHAPE[k][j], Z = SHAPE[k + 1][j], p = (A[0] + (Z[0] - A[0]) * f) * (h * 0.35 * (1 - taper) + hh * (0.65 + 0.35 * taper)) - s * s * W * bow, z = max(0, A[1] + (Z[1] - A[1]) * f) * hh; row.push([gx + C * p - N * s * W, gy + N * p + C * s * W, z, s * W, j / NV]); } }
     const skin = (u, v) => { const wob = sin(v * 9 + q) * 1.6;
       if (v <= TIP) { const d = TIP - v, near = d < 0.27, rag = near ? nz(u * 5 + q * 7, 20 + t * 34) : 0, rag2 = near ? nz(u * 11 + 3, v * 60 - t * 90) : 0, foam = 0.03 + 0.15 * rag * rag + 0.05 * rag2; if (d < foam) return d > foam * 0.72 && rag2 < 0.5 ? 7 : 8;
         const n = nz((u + wob) * 6.5 + q * 11, v * 34 - t * 46), k = v / TIP; if (n > 0.74 && k > 0.35) return 6; if (n < 0.24) return k > 0.5 ? 3 : 2; if (d < foam + 0.035) return 6; const m = nz((u + wob) * 2.1 + 50, v * 26 - t * 30); return m > 0.6 - k * 0.14 ? 5 : m < 0.36 - k * 0.1 ? 3 : 4; }
@@ -73,8 +79,8 @@ export default (B, K) => {
   // 바닷속에서 솟아 내리치는 고래 꼬리. 색 번호 9~11은 고래의 몸(짙은 데부터). h 솟은 높이, w 지느러미의 반너비, slap 내리친 정도
   const fluke = (S, { gx = 0, gy = 0, h, w, slap = 0, t, o = true }) => { if (h < 3 || !o) return; const N = 16, V = 12, G = [], F = 72, low = F - h;   // low: 아직 물에 잠긴 만큼
     for (let j = 0; j <= V; j++) { const row = []; G.push(row); for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1, v = j / V, bend = slap * max(0, v - 0.2), z = F * v * (1 - slap * 0.75 * v) - low - abs(u) ** 2 * (4 + 7 * sin(t * 7)) * (v > 0.6 ? 1 : 0.4); row.push([gx + u * w * (1 + bend * 0.25), gy + bend * 46, max(-1, z), u, z < 0 ? -1 : v]); } }
-    const skin = (u, v) => { if (v < 0) return 0; const a = abs(u), stem = 0.24 - 0.2 * v, top = 0.9 + 0.1 * sin(3.1416 * min(1, a * 1.15)) - 0.13 * max(0, 1 - a / 0.13) - 0.05 * a, bot = 0.55 + 0.34 * a ** 1.1, fin = v < top && v > bot && a < 0.97, body = v < 0.78 && a < stem; if (!fin && !body) return 0;
-      const n = nz(u * 26 + 9, v * 30); if (fin && top - v < 0.03 + 0.03 * n) return 6; if (body && !fin) return u < -stem * 0.55 ? 11 : u > stem * 0.3 ? 9 : n > 0.66 ? 11 : 10; const rib = nz(u * 34 + 50, v * 7); return v - bot < 0.05 ? 9 : n > 0.8 && top - v < 0.14 ? 7 : rib > 0.62 ? 3 : rib > 0.45 ? 11 : 10; };
+    const skin = (u, v) => { if (v < 0) return 0; const a = abs(u), stem = 0.24 - 0.2 * v, top = 0.9 - 0.05 * nz(u * 40 + 11, 7) * min(1, a * 3) + 0.1 * sin(3.1416 * min(1, a * 1.15)) - 0.13 * max(0, 1 - a / 0.13) - 0.05 * a, bot = 0.55 + 0.34 * a ** 1.1, fin = v < top && v > bot && a < 0.97, body = v < 0.78 && a < stem; if (!fin && !body) return 0;
+      const n = nz(u * 26 + 9, v * 30); if (fin && top - v < 0.022 + 0.02 * n) return 6; const spot = nz(u * 60 + 30, v * 44); if (fin && spot > 0.79) return a > 0.4 ? 7 : 6; if (fin && abs(nz(u * 22 + 70, v * 30) - 0.5) < 0.016) return 6; if (body && !fin) return u < -stem * 0.55 ? 11 : u > stem * 0.3 ? 9 : n > 0.66 ? 11 : 10; const rib = nz(u * 34 + 50, v * 7); return v - bot < 0.045 ? 9 : v - bot < 0.07 ? 3 : n > 0.8 && top - v < 0.14 ? 7 : rib > 0.62 ? 3 : rib > 0.45 ? 11 : 10; };
     for (let j = 0; j < V; j++) for (let i = 0; i < N; i++) { const p = G[j][i], q = G[j][i + 1], r = G[j + 1][i], s = G[j + 1][i + 1]; if (p[4] < 0) continue; S.tri(p, q, r, skin); S.tri(q, r, s, skin); }
     mound(S, gx, gy + 3, 13, 5, t, 3); for (let i = 0; i < 24; i++) { const k = (t * 1.9 + rnd(i)) % 1, u = rnd(i * 5) * 2 - 1, z = (h * 0.85 - abs(u) * 8) * (1 - k * k); S.ball(gx + u * w, gy + 2, z, 1.2 * (1 - k * 0.5), 8, 6); } };
   // 끝이 둥근 얼룩. nz보다 매끈해서 굵은 물결 줄에 쓴다

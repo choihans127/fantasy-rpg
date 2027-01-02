@@ -14,11 +14,11 @@ export default (B, K, P) => {
   const gust = (S, n, at, L, w, o, c) => { if (o > 0.02) for (let i = 0; i < n; i++) { const [x, y, z] = at(i), X = x + 8 - 24 * rnd(i * 3 + 1), l = L * (0.6 + 0.45 * rnd(i * 5 + 2)); limb(S, 8, v => [X - l * v, y, z], v => w * o * sin(PI * v ** 0.5), () => i % 2 ? c[0] : c[1]); } };
   // 끝이 일자로 끊기지 않고 불꽃처럼 갈라지며 사라지게 한다. v가 from을 넘으면 세 갈래로 뾰족해진다
   const fray = (from, f) => (u, v, l, k) => { const q = (u + 1) * 1.5, i = min(2, floor(q)); return v > from + (1 - from) * [0.72, 1, 0.55][i] * (1 - abs((q - i) * 2 - 1)) ? 0 : f(u, v, l, k); };
-  const ringat = (S, x, y, t, r0, r1, c, life = 0.35, w = 4) => { const k = t / life; if (k > 0 && k < 1) limb(S, 30, v => [x + cos(v * TAU) * (r0 + (r1 - r0) * ease(k)), y + sin(v * TAU) * (r0 + (r1 - r0) * ease(k)), 2], () => w * (1 - k), u => u < 0 ? c[5] : c[3]); };
-  const dustat = (S, t, x, y, n, r, s, c = ROCK, life = 0.45) => { const k = t / life; if (k > 0 && k < 1) for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(i), R = r * ease(k) * (0.6 + 0.5 * rnd(i * 3)); S.ball(x + cos(a) * R, y + sin(a) * R, 2 + 10 * k * rnd(i * 5), s * (1 - k) * (0.6 + 0.7 * rnd(i * 7)), c[4], c[2]); } };
+  const ringat = (S, x, y, t, r0, r1, c, life = 0.35, w = 4) => { const k = t / life; if (k > 0 && k < 1) limb(S, 30, v => [x + cos(v * TAU) * (r0 + (r1 - r0) * ease(k)), y + sin(v * TAU) * (r0 + (r1 - r0) * ease(k)), 2], () => w * (1 - k), (u, v) => { const n = nz(v * 70, u * 2 + 9); return u < -0.45 ? c[5] : u < 0.05 ? c[4] : u > 0.25 + n * 0.75 ? 0 : n > 0.62 ? c[4] : n < 0.3 ? c[2] : c[3]; }); };
+  const dustat = (S, t, x, y, n, r, s, c = ROCK, life = 0.45) => { const k = t / life; if (k > 0 && k < 1) for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(i), R = r * ease(k) * (0.6 + 0.5 * rnd(i * 3)); S.ball(x + cos(a) * R, y + sin(a) * R, 2 + 10 * k * rnd(i * 5), s * (1 - k) * (0.6 + 0.7 * rnd(i * 7)), c[4], c[2], 1); } };
   // 자루가 달린 양날 도끼. (x, y, z)는 날의 가운데, a는 자루가 뻗는 쪽
   const WOOD = [ROCK[0], ROCK[1], ROCK[3], GOLD[1], GOLD[3], GOLD[5]], axe = (S, x, y, z, a, s, c, o = 1) => P.axe(S, x, y, z, a, s, c, o, WOOD);
   // 한쪽에서 밀려오는 장면. 왼쪽을 보고 쓰면 뒤집힌다(미리 그린 것은 reel.js가 뒤집고, 아직 없을 때는 여기서)
-  const scene = (key, draw) => kit.scene(key, (S, e, t) => draw(e.s < 0 ? { tri: (a, b, c, f) => S.tri(...[a, b, c].map(p => [-p[0], p[1], p[2], p[3], p[4]]), f), ball: (x, ...r) => S.ball(-x, ...r) } : S, e, t)), turned = (made) => { made.parts.a.turn = 1; return made; };
+  const scene = (key, draw) => kit.scene(key, (S, e, t) => draw(e.s < 0 ? { ...S, tri: (a, b, c, f) => S.tri(...[a, b, c].map(p => [-p[0], p[1], p[2], p[3], p[4]]), f), ball: (x, ...r) => S.ball(-x, ...r) } : S, e, t)), turned = (made) => { made.parts.a.turn = 1; return made; };
   return { ...kit, scene, turned, sweepcut, cut, spray, gust, fray, crags, ringat, dustat, axe };
 };
