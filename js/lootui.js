@@ -11,7 +11,6 @@ import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier, LOOT_MELT } from './raid.js';
 import { riftStep, riftReward, riftNow, riftOf, riftOpen } from './rift.js';
 import { riftPrize } from './riftui.js';
-import { rush } from './rush.js';
 import { gearIcon } from './icons.js';
 import { gradeName, topCard } from './gearui.js';
 import { GOAL, ownFit } from './fit.js';
@@ -69,10 +68,10 @@ const PLACES_OF = {
       lines: [['함께 받는 것', `권능석 조각 ${g.frag}개 · ${num(p.gold)} G · 경험치 ${num(p.exp)}`], ...Object.keys(POWERS).map(k => [`<b style="--c:${POWERS[k].col}">${POWERS[k].name}</b>`, say(powText(k, g.w.indexOf(Math.max(...g.w))))])],
       note: `마지막 보스를 잡으면 권능석이 반드시 하나 나오고, 종류 ${Object.keys(POWERS).length}가지는 확률이 모두 같습니다. 같은 등급 ${POW.merge}개를 제작 탭에서 합치면 원하는 종류로 한 등급 위의 권능석이 됩니다.` };
   } },
-  Rush: { name: '보스 연속전', now: () => (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile, view: (n) => {
-    const w = rushWeekly(G.lv), top = Math.max(RUSH.mile * 6, (Math.floor(rush.best / RUSH.mile) + 1) * RUSH.mile);
-    return { title: `${n}명 이어서 잡기`, sub: n <= rush.best ? '이미 받음' : `최고 기록 ${rush.best}명`, prev: n > RUSH.mile ? n - RUSH.mile : null, next: n < top ? n + RUSH.mile : null, tabs: [], loot: rushLoot(n, G.lv),
-      lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], ['매주, 잡은 보스마다', `${num(w.gold)} G · 강화석 ${w.stone}개`], fitLine('suit')], note: `장비, 속성석, 조각은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 한 주에 한 번 받습니다. 기록과 보상은 모든 캐릭터가 함께 쓰고, 기록을 세운 캐릭터가 받습니다.` };
+  Rush: { name: '보스 연속전', now: () => (Math.floor(G.rush.best / RUSH.mile) + 1) * RUSH.mile, view: (n) => {
+    const w = rushWeekly(G.lv), top = Math.max(RUSH.mile * 6, (Math.floor(G.rush.best / RUSH.mile) + 1) * RUSH.mile);
+    return { title: `${n}명 잡기`, sub: n <= G.rush.best ? '이미 받음' : `최고 기록 ${G.rush.best}명`, prev: n > RUSH.mile ? n - RUSH.mile : null, next: n < top ? n + RUSH.mile : null, tabs: [], loot: rushLoot(n, G.lv),
+      lines: [['처음 달성할 때 함께', matText(rushFirst(n, G.lv), true)], [`매주, ${RUSH.week}명까지 잡은 보스마다`, `${num(w.gold)} G · 강화석 ${w.stone}개`], fitLine('suit')], note: `장비, 속성석, 조각은 ${RUSH.mile}명마다 처음 한 번, 골드와 강화석은 보스 순서마다 ${RUSH.week}명까지 한 주에 한 번 받습니다. 기록과 보상은 캐릭터마다 따로입니다.` };
   } },
   Raid: { name: '주간 레이드', now: () => bestTier(), view: (lv) => {
     const B = raidBoss(raidWeek(), lv), S = SETS[B.set], i = RAID.tiers.indexOf(lv), F = raidForm(lv), L = formTiers(F), from = Math.max(0, Math.min(L.length - 8, L.indexOf(lv) - 3));
