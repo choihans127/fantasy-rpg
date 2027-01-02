@@ -4,7 +4,7 @@ import { RUSH, BOSSES, rushPow, rushList, rushFloor, rushWeekly, rushFirst, give
 import { rushLoot, rollLoot } from './items.js';
 import { loadRush, saveRush } from './save.js';
 
-// 모든 캐릭터가 함께 쓰는 기록 { best 이어서 잡은 가장 많은 수, time 그때까지 걸린 시간(초), who 그 캐릭터, week 마지막으로 싸운 주, wk 그 주에 잡은 가장 많은 수 }
+// 모든 캐릭터가 함께 쓰는 기록 { best 이어서 잡은 가장 많은 수, time 그때까지 걸린 시간(초), who 그 캐릭터, week 마지막으로 싸운 주, wk 그 주에 잡은 가장 많은 수, paid 첫 기록의 조각을 준 가장 많은 수 }
 // 다른 곳(의상, 업적)에서는 rush.best를 읽는다. 캐릭터를 지워도 남고, 줄어들지 않는다
 export const rush = loadRush();
 export const rushOpen = () => rushList(G.best).length >= RUSH.need;
@@ -25,12 +25,18 @@ export function startRush() {
 }
 // 그만두기. 그때까지 잡은 기록과 보상은 이미 받았다
 export function quitRush() { const R = G.run; if (R?.id !== 'rush') return; leaveRun(); R.fail('quit'); }
+// 조각이 생기기 전에 세운 기록의 몫을 지금 캐릭터에게 한 번만 준다(js/main.js의 begin). 준 것이 없으면 null
+export function rushFrags() {
+  const n = (Math.floor(rush.best / RUSH.mile) - Math.floor((rush.paid || 0) / RUSH.mile)) * RUSH.frag; if (n <= 0) return null;
+  rush.paid = rush.best; G.rune.frag += n; G.pow.frag += n; saveRush(rush); return { f: rush.best, n };
+}
 function won(n, time, got) {
   const week = raidWeek(), first = n > rush.best, fresh = n > weekBest();
   if (first || (n === rush.best && time < rush.time)) { Object.assign(rush, { best: n, time, who: `Lv.${G.lv} ${jobOf(G.cls, G.job, G.tier).name}` }); got.up = true; }
   const w = fresh ? rushWeekly(G.lv) : null, m = first ? rushFirst(n, G.lv) : null, item = first ? rollLoot(G.cls, rushLoot(n, G.lv), G.job) : null;
   if (fresh) { rush.week = week; rush.wk = n; G.bag.stone += w.stone; }
   saveRush(rush); giveMats(G, m);
+  if (first) { rush.paid = n; saveRush(rush); }
   const r = { gold: w?.gold || 0, stone: (w?.stone || 0) + (m?.stone || 0), gem: m ? Object.values(m.gem).reduce((a, b) => a + b, 0) : 0 };
   for (const k in r) got[k] += r[k]; if (item) got.items++;
   emit('rushClear', { n, first, m, ...r }); reward({ gold: r.gold, item });

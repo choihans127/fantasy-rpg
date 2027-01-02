@@ -1129,6 +1129,7 @@ export function towerMats(f) {   // 보스 층과 지역 보스 층의 재료 { 
   const b = towerBoss(f), k = b === 2 ? 'big' : 'mini', E = Object.keys(ELEMENTS); if (!b) return null;
   return { stone: DUNGEON.stone(towerLv(f)) * TOWER.stoneK[k], g: TOWER.gem.grade(f), gem: Object.fromEntries((b === 2 ? E : [E[Math.floor(f / TOWER.big) % E.length]]).map(e => [e, TOWER.gem[k]])), frag: TOWER.frag[k] };
 }
+export const towerFrags = (f) => Math.floor(f / TOWER.big) * TOWER.frag.big + (Math.floor(f / TOWER.mini) - Math.floor(f / TOWER.big)) * TOWER.frag.mini;   // f층까지 모두 깼을 때의 조각
 export function giveMats(s, m) { if (!m) return; s.bag.stone = (s.bag.stone || 0) + m.stone; for (const e in m.gem) s.gem[e][m.g - 1] += m.gem[e]; if (m.frag && s.rune && s.pow) { s.rune.frag += m.frag; s.pow.frag += m.frag; } }   // s: G 또는 저장된 캐릭터
 export function towerReward(f, lv) {   // lv: 내 레벨. 층의 레벨이 더 높아도 내 레벨까지만 쳐 준다
   const b = towerBoss(f), k = b ? TOWER.bossK : 1, m = monStat(Math.min(towerLv(f), lv));
