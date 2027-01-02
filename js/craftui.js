@@ -126,7 +126,7 @@ export function kitPane(box) {
     L.append(head('바꿀 세트', '등급, 수치, 옵션은 그대로이고 세트만 바뀝니다'), segs, el('div', '', partLine(swapTo) + setList(swapTo, null, it.lv)));
   } else {
     if (raid.loot.length) L.append(head('주인 없는 세트 장비', '레이드에서 나온 것'), grid(...Object.keys(M).map(k => {
-      const x = M[k][0], b = btn(`${pic({ slot: x.kind, g: SET_GRADE })}<span>${M[k].length}개</span>`, at(k), 'cell', k === it); b.style.setProperty('--g', SETS[x.set].col); b.setAttribute('aria-label', `${setLabel(x.set, x.lv)} ${kindName(x.kind)} ${M[k].length}개`); return b; })));
+      const x = M[k][0], b = btn(`${pic({ slot: x.kind, g: SET_GRADE, set: x.set, lv: x.lv })}<span>${M[k].length}개</span>`, at(k), 'cell', k === it); b.style.setProperty('--g', SETS[x.set].col); b.setAttribute('aria-label', `${setLabel(x.set, x.lv)} ${kindName(x.kind)} ${M[k].length}개`); return b; })));
     const both = el('div', 'kitBtns'), locks = lockedItems().length;
     both.append(btn('여러 개 올리기', can.length ? () => { ups = new Set(can.filter(x => worn.has(x))); mode = 'many'; redo(); } : null), btn(locks ? `잠금 한 번에 풀기 (${locks}개)` : '잠근 장비 없음', locks ? () => openLocks() : null));
     L.append(head('이 캐릭터의 세트 장비', '낀 것과 가방에 있는 것'), ...(own.length ? [both] : []), own.length ? grid(...own.map(x => { const c = cell(x, undefined, at(x)); c.querySelector('.up')?.remove(); c.setAttribute('aria-pressed', x === it); if (worn.has(x)) c.querySelector('span').textContent = '착용 중'; if (canRaise(x)) c.insertAdjacentHTML('beforeend', '<i class="up">올림</i>'); return c; })) : el('p', 'tNote', '세트 장비가 없습니다. 주간 레이드에서 나오고, 조각으로 만들 수도 있습니다.'),

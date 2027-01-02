@@ -1,7 +1,7 @@
 // 장비 창에 나오는 무기 그림(img/g/직업-번호.png, 한 줄에 일곱 등급). 손에 든 무기(weapons.mjs)와는 상관없다.
 // 번호는 0 처음, 1과 2는 2차 갈래의 무기(js/data.js의 JOB_WEAPON). 등급은 색만이 아니라 모양도 저마다의 주제를 따른다:
 //   0 Normal 낡고 수수한 쇠와 가죽, 1 Rare 은장식과 푸른 보석, 2 Epic 초승달과 자수정, 3 Elite 잎과 덩굴, 4 Legendary 해와 불꽃, 5 Mythic 가시와 붉은 눈, 6 Divine 깃과 무지갯빛
-import { board, bend, mirror, PRISM, N } from './gearkit.mjs'; import { MATS, HALO, prism, flow, orn, jewel } from './gearmood.mjs'; import { WEAR } from './gearwear.mjs';
+import { board, bend, mirror, PRISM, N } from './gearkit.mjs'; import { MATS, HALO, prism, flow, orn, jewel, behind, vein } from './gearmood.mjs'; import { WEAR } from './gearwear.mjs';
 const GRADES_N = 7;
 // 손잡이: u0에서 u1까지 감은 가죽
 const grip = (F, g, u0, u1, r = 1.7, mat = 'grip') => F.tube([[u0, 0], [u1, 0]], r, r, mat, { add: (u, v) => Math.sin(u * 1.9 + v * .9) > .35 ? .14 : -.1 });
@@ -204,9 +204,9 @@ export const GEAR_ART = {
   ...WEAR,
 };
 const TWINKLE = [[], [], [], [[38, 30, 1]], [[9, 12, 1], [40, 33, 1]], [[8, 14, 1], [37, 39, 1]], [[9, 11, 2], [39, 36, 2], [5, 27, 1]]];
+const cell = (id, g, form) => { const B = board(MATS[g], form); if (form) behind(B, form); GEAR_ART[id](B, g); const F = B.frame(0, 0, 0); if (!form) for (const [x, y, r] of TWINKLE[g]) F.star(x, y, r + 1, g === 6 ? PRISM[(x + y) % 5] : 'glow'); return B.paint(HALO[g], form === 2 && vein); };
+const row = (cells) => { const W = N * cells.length, o = Buffer.alloc(W * N * 4); cells.forEach((a, i) => { for (let y = 0; y < N; y++) a.copy(o, (y * W + i * N) * 4, y * N * 4, (y + 1) * N * 4); }); return [W, N, o]; };
 // 한 종류의 일곱 등급을 가로로 이은 그림. [너비, 높이, 점]
-export function gearStrip(id) {
-  const o = Buffer.alloc(N * GRADES_N * N * 4);
-  for (let g = 0; g < GRADES_N; g++) { const B = board(MATS[g]); GEAR_ART[id](B, g); const F = B.frame(0, 0, 0); for (const [x, y, r] of TWINKLE[g]) F.star(x, y, r + 1, g === 6 ? PRISM[(x + y) % 5] : 'glow'); const a = B.paint(HALO[g]); for (let y = 0; y < N; y++) a.copy(o, (y * N * GRADES_N + g * N) * 4, y * N * 4, (y + 1) * N * 4); }
-  return [N * GRADES_N, N, o];
-}
+export const gearStrip = (id) => row([...Array(GRADES_N).keys()].map(g => cell(id, g, 0)));
+// 레이드 세트: 강화된 것의 Legendary, Mythic, Divine, 그다음 타락한 것의 셋. 일반 레이드의 세트는 위의 그림을 쓴다
+export const raidStrip = (id) => row([1, 2].flatMap(f => [4, 5, 6].map(g => cell(id, g, f))));
