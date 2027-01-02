@@ -3,6 +3,8 @@ python3 tools/sprites/fromfx.py castle 성.png 성_네장면.png   → js/fine/a
 python3 tools/sprites/fromfx.py blaze 불_네장면.png           → js/fine/art/blaze.js (불의 정령: 소용돌이, 불기둥, 터지는 불, 불씨)
 python3 tools/sprites/fromfx.py march 병정.png 병정_반대발.png        → js/fine/art/march.js (만군의 행군: 병정 넷의 걸음 여덟 장)
 python3 tools/sprites/fromfx.py organ 오르간.png 오르간_네장면.png   → js/fine/art/organ.js (마지막 악장: 오르간, 부서지는 오르간, 바닥의 오선, 음표)
+python3 tools/sprites/fromfx.py world 세계수.png 세계수_네장면.png    → js/fine/art/world.js (세계수 강림: 나무, 새싹, 흩어지는 나무, 바위와 마법진)
+python3 tools/sprites/fromfx.py seasons 네계절.png               → js/fine/art/seasons.js (네 계절의 춤: 계절마다의 나무와 마법진, 겨울 얼음)
 --look 폴더를 붙이면 조각마다의 그림을 그 폴더에 둔다. 자료의 모양은 js/fine/art.js에 있다"""
 import sys, zlib, base64, json
 import numpy as np
@@ -163,4 +165,52 @@ def organ(big, strip):
     sh = dict(organ=(-128, -194, number(O, Om, pal[6:], 6)), ruin=(-128 - 15, -194 - 15, number(R, Rm, pal[6:], 6)), ring=(-160, -90, star))
     for i, n in enumerate(notes): v = keep((n.max(2) > 150) & gold(n), 30); sh[f'note{i}'] = (-n.shape[1] // 2, -n.shape[0] // 2, number(n, v, pal[:6]))
     save('organ', pal, sh, dict(gold=6, hot=20))
-{'castle': castle, 'blaze': blaze, 'march': march, 'organ': organ}[A[0]](*A[1:])
+def shrink(x, m, w, h, how=Image.BOX):   # 남길 곳만 줄인다. 가장자리에 둘레의 어둠이 섞이지 않는다
+    q = np.dstack([x * m[..., None], m * 255.]); q = np.dstack([np.array(Image.fromarray(q[..., i].astype('f')).resize((w, h), how)) for i in range(4)]); al = q[..., 3] / 255; return np.clip(q[..., :3] / np.maximum(al, .01)[..., None], 0, 255), al > .5
+def write(var, pals):   # js/fine/drawn.js의 색 줄을 바꾼다
+    import re; f = OUT + '../drawn.js'; t = open(f).read(); row = lambda p: '[' + ', '.join("'#%02x%02x%02x'" % tuple(int(v) for v in c) for c in p) + ']'; s = row(pals) if np.ndim(pals) == 2 else '[' + ', '.join(row(p) for p in pals) + ']'; t, n = re.subn(r'(\b' + var + r' = ).*?' + r'\]' * np.ndim(pals[0]) + r'(?=[,;])', lambda m: m[1] + s, t, count=1); assert n; open(f, 'w').write(t)
+golden = lambda x: (x[..., 0] > 165) & (x[..., 0] - x[..., 2] > 75) & (x[..., 0] > x[..., 1] * 1.08) & (x[..., 1] > x[..., 0] * .5)
+magic = lambda x: (x[..., 1] > 130) & (x[..., 1] > x[..., 0] * 1.3) & (x[..., 2] > x[..., 1] * .34)
+
+def world(big, strip):
+    a = np.array(Image.open(big).convert('RGB')).astype(float); s = np.array(Image.open(strip).convert('RGB')).astype(float); H, W = a.shape[:2]; lum = a.max(2); N = 256; Y, X = np.mgrid[:H, :W]
+    grey = (a.max(2) - a.min(2) < 16) & (X > 872) & (X < 934) & (Y > 874) & (Y < 934)   # 그림 도구의 별 표시
+    # 나무: 잎과 가지와 줄기. 땅에 누운 뿌리는 바닥 그림에 둔다
+    trunk = area([(430, 440), (600, 440), (590, 520), (596, 600), (606, 650), (622, 690), (600, 722), (560, 742), (512, 748), (462, 742), (424, 722), (408, 690), (428, 650), (440, 600), (446, 520)], H, W)
+    crown = (lum > 30) & (Y < 600) & area([(90, 380), (150, 170), (300, 80), (500, 40), (700, 80), (850, 190), (925, 350), (880, 500), (800, 530), (690, 548), (590, 560), (440, 560), (360, 600), (330, 592), (240, 556), (130, 480)], H, W); vine = (lum > 62) & (a[..., 2] < a[..., 1] * .62) & (a[..., 1] > a[..., 0] * .8); crown &= (Y < 486) | vine; tree = keep((crown & ((Y > 486) | nd.binary_opening(crown, np.ones((5, 5))))) | trunk, 90) & ~(nd.binary_opening(lum < 26, np.ones((5, 5))) & ~trunk); tree &= keep(tree, 700) | (Y > 486); tree |= nd.binary_closing(tree, np.ones((5, 5))) & (Y < 470)
+    O, Om = shrink(a, tree, N, N)
+    # 바닥: 바위와 마법진과 뿌리. 둘레의 옅은 먼지는 뺀다(코드로 피운다)
+    inner = ((X - 511) / 306.) ** 2 + ((Y - 748) / 158.) ** 2 < 1; rock = (lum > 46) & ~grey & ((Y > 720) | (((X - 512) / 400.) ** 2 + ((Y - 770) / 235.) ** 2 < 1)) & ~((Y < 604) & (np.abs(X - 480) < 190)); haze = (nd.gaussian_gradient_magnitude(nd.gaussian_filter(lum, 1), 1.5) < 5) & (lum < 120) & ((X < 190) | (X > 840)); rock = keep(nd.binary_opening(rock & ~haze, np.ones((3, 3))), 400)
+    G, Gm = shrink(a, (rock | inner) & ~(trunk & (Y < 690)), N, N)
+    # 첫 장면: 가려지는 마법진과 새싹. 마법진의 크기를 큰 그림에 맞춘다
+    sx, sy, cx, cy = 100 / 298, 53 / 152, 172.5, 554; x0, y0 = int(round(cx - 511 * sx)), int(round(cy - 748 * sy)); w, h = round(W * sx), round(H * sy); c = np.zeros((h, w, 3)); u0 = max(0, -x0); part = s[y0:y0 + h, max(0, x0):max(0, x0) + w - u0]; c[:part.shape[0], u0:u0 + part.shape[1]] = part
+    B, _ = shrink(c, np.ones((h, w), bool), N, N, Image.BICUBIC); yy, xx = np.mgrid[:N, :N]; Bm = ((xx - 127.7) / 76.) ** 2 + ((yy - 187) / 39.5) ** 2 < 1
+    sp = s[418:536, 128:212]; r, g, b = sp[..., 0], sp[..., 1], sp[..., 2]; sm = keep((g > np.where(np.mgrid[:118, :84][0] > 50, 150, 96)) & (g > r * 1.08) & (g > b * 1.2), 120) & area([(0, 0), (84, 0), (84, 62), (62, 66), (58, 84), (54, 112), (36, 112), (30, 96), (36, 70), (24, 54), (0, 46)], 118, 84); S, Sm = shrink(sp, sm, round(84 * .8), round(118 * .8), Image.BICUBIC)
+    # 넷째 장면: 잎이 흩어진 나무
+    k = .46; x1, y1 = 1170 - 165, 470 - 290; q = s[y1:y1 + 380, x1:x1 + 330]; l = q.max(2); qy, qx = np.mgrid[:q.shape[0], :q.shape[1]]; col = (q.max(2) - q.min(2)); tr = area([(128, 196), (150, 200), (168, 214), (186, 204), (206, 190), (212, 204), (198, 232), (196, 280), (200, 330), (222, 364), (165, 372), (110, 364), (134, 330), (138, 280), (138, 236)], 380, 330); qm = (((l > 78) & (col > 34)) | keep((l > 50) & (q[..., 0] > q[..., 1] * .72) & (qy < 290) | (tr & (l > 26)), 900) & (qy > 90) | ((l > 26) & tr)) & (qy < 366); qm &= ~((qy > 300) & ~area([(134, 290), (200, 290), (225, 366), (105, 366)], 380, 330)); qm = keep(qm, 4)
+    R, Rm = shrink(q, qm, round(330 * .25 / .42), round(380 * .25 / k), Image.BICUBIC); ox, oy = -round(165 * .25 / .42), round((590 - 748) * .25 - 290 * .25 / k)
+    O, G, B, R, S = crisp(O, .45), crisp(G, .45), crisp(B, .3), crisp(R, .3), crisp(S, .3); use = np.vstack([O[Om], G[Gm], B[Bm], R[Rm], S[Sm]]); A_, M_ = golden(use), magic(use) & ~golden(use); pal = np.vstack([shades(use[A_], 7), shades(use[M_ & (use[:, 2] > use[:, 1] * .5)], 5), shades(use[M_ & (use[:, 2] <= use[:, 1] * .5)], 5), shades(use[(use[:, 0] > 175) & (use[:, 2] > use[:, 1] * .98)], 3), shades(np.vstack([O[Om], R[Rm]])[~(golden(np.vstack([O[Om], R[Rm]])) | magic(np.vstack([O[Om], R[Rm]])))], 40), shades(G[Gm][~(golden(G[Gm]) | magic(G[Gm]))], 16)])
+    save('world', pal, dict(tree=(-128, -187, number(O, Om, pal)), ground=(-128, -187, number(G, Gm, pal)), bed=(-128, -187, number(B, Bm, pal)), sprout=(-round(45 * .8), -round(112 * .8), number(S, Sm, pal)), ruin=(ox, oy, number(R, Rm, pal))), dict(gold=7, magic=17, pink=20)); write('WORLD', pal)
+
+def seasons(strip):
+    s = np.array(Image.open(strip).convert('RGB')).astype(float); CX = (171, 169, 170, 167.5); pals, sheets = [], {}; h, w = 480, 336
+    half = lambda pts, dx=0: [(x / 2 + dx, y / 2) for x, y in pts]   # 아래의 자리는 계절마다 잘라 두 배로 키워 읽은 것이다
+    CROWN = [(232, 58), (262, 52), (300, 48), (338, 32), (398, 38), (414, 68), (452, 72), (490, 96), (496, 136), (562, 136), (574, 185), (598, 215), (594, 262), (634, 283), (660, 330), (646, 365), (660, 395), (628, 434), (574, 436), (590, 460), (574, 490), (480, 494), (410, 492), (410, 530), (418, 560), (408, 620), (400, 660), (408, 692), (424, 722), (404, 752), (342, 764), (292, 752), (272, 726), (284, 692), (300, 650), (306, 620), (322, 580), (306, 500), (294, 470), (240, 500), (190, 506), (104, 486), (100, 440), (56, 436), (16, 405), (20, 345), (18, 300), (56, 240), (112, 226), (106, 180), (136, 150), (130, 112), (190, 96), (228, 100)]
+    BARE = [(70, 140), (200, 95), (400, 80), (480, 90), (590, 180), (630, 310), (600, 420), (565, 480), (470, 520), (420, 530), (410, 560), (404, 620), (400, 660), (410, 692), (424, 722), (404, 752), (336, 764), (286, 752), (266, 726), (276, 692), (272, 640), (300, 600), (320, 570), (270, 500), (190, 560), (150, 560), (90, 470), (30, 430), (20, 270)]
+    ICE = [[(58, 700), (100, 612), (200, 645), (200, 708), (140, 722)], [(460, 712), (470, 650), (530, 604), (572, 660), (570, 714), (510, 722)], [(70, 905), (110, 800), (220, 870), (215, 902), (140, 912)], [(460, 905), (480, 830), (530, 798), (590, 880), (580, 905), (520, 912)]]
+    for i in range(4):
+        x = s[150:150 + h, 336 * i:336 * i + w]; l = x.max(2); Y, X = np.mgrid[:h, :w]; sat = l - x.min(2); pol = area(half(BARE if i == 3 else CROWN), h, w); low = area(half([(284, 640), (400, 640), (424, 722), (404, 752), (342, 764), (292, 752), (272, 726)]), h, w)
+        m = pol & (l > 34)
+        if i == 3: stem = area(half([(310, 480), (404, 480), (408, 560), (402, 620), (400, 660), (420, 722), (404, 752), (342, 764), (292, 752), (272, 726), (288, 640), (308, 610), (322, 570)]), h, w); m = pol & ((l > 58) | stem) & ~((X > 212) & (Y > 236)) & ~((X < 134) & (Y > 276)); m = keep(nd.binary_opening(m, np.ones((2, 2))), 900); m |= nd.binary_dilation(m, iterations=2) & (l < 60) & pol & ~((X > 212) & (Y > 236))
+        elif i == 1: m |= (Y < 296) & (Y > 200) & (x[..., 1] > x[..., 0] * 1.18) & (x[..., 1] > 64) & (sat > 30) & (X > 45) & (X < 285)
+        m = keep(m | low, 700 if i != 1 else 40); O, Om = shrink(x, m, w // 2, h // 2)
+        # 바닥: 안쪽은 뿌리까지 그대로, 바깥은 빛나는 줄과 꽃만
+        cx, cy = CX[i], 385; r = ((X - cx) / 149.) ** 2 + ((Y - cy) / 77.) ** 2; inner = ((X - cx) / 92.) ** 2 + ((Y - cy) / 47.) ** 2 < 1; lit = (l > (150, 120, 170, 150)[i]) & (Y > 300) & (r < 1.22) & ~((X > 196) & (Y > 456) & (i == 3) & (sat < 26)); g = inner | keep(lit, 12); g &= ~((Y < 327) & (np.abs(X - cx) < 78) & (i in (0, 3))); g &= ~((Y < 335) & (np.abs(X - cx) < 36) & ~inner)
+        G, Gm = shrink(x, g, w // 2, h // 2); O, G = crisp(O, .35), crisp(G, .35); gp, op = G[Gm], O[Om]; pal = np.vstack([shades(gp[gp.max(1) > 120], 14), shades(op, 38), shades(gp[gp.max(1) <= 120], 10)]); ox, oy = -round(cx / 2), -round(cy / 2); ice = {}
+        if i == 3:
+            for j, p in enumerate(ICE): im, mm = shrink(x, area(half(p), h, w) & (l > 120) & (x[..., 2] > 150), w // 2, h // 2); mm = keep(mm, 12); ice[f'ice{j}'] = (ox, oy, number(im, mm, pal[:14])); Gm &= ~(nd.binary_dilation(mm, iterations=2) & ~shrink(x, inner, w // 2, h // 2)[1])
+        sheets.update({f'tree{i}': (ox, oy, number(O, Om, pal[14:52], 14)), f'ring{i}': (ox, oy, number(G, Gm, pal)), **ice}); pals.append(pal)
+    save('seasons', np.vstack(pals)[:62], sheets); write('YEAR', pals)
+    if LOOK:
+        for k, (_, _, im) in sheets.items(): p = np.vstack([[90, 130, 70], pals[int(k[-1]) if 'ice' not in k else 3]]).astype('uint8'); Image.fromarray(p[im]).resize((w * 2, h * 2), 0).save(f'{LOOK}/seasons-{k}.png')
+{'castle': castle, 'blaze': blaze, 'march': march, 'organ': organ, 'world': world, 'seasons': seasons}[A[0]](*A[1:])

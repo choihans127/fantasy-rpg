@@ -2,6 +2,7 @@
 //   각성 철옹성은 구름과 성, 각성 수라는 피바다, 각성 무영은 낫, 각성 천랑은 푸른 늑대, 각성 대마도사는 뒤섞인 원소, 각성 정령왕은 나무와 계절
 import bulk from './bulk.js';
 import woods from './woods.js';
+import drawn from './drawn.js';
 import war from './war.js';
 import elem from './elem.js';
 import nights from './night.js';
@@ -60,6 +61,7 @@ export default (B, K) => {
   const roots = (e, n, r, grow, gone) => { if (gone >= 1) return; al(1 - gone); for (let i = 0; i < n; i++) { const a = (i + rnd(e.q + i) * 0.5) / n * TAU, m = 16; let px = e.x, py = e.y; for (let j = 1; j <= m * grow; j++) { const t = j / m, b = a + sin(t * 7 + i * 2) * 0.22, x = e.x + cos(b) * r * t, y = e.y + sin(b) * r * t / 2, w = 3.6 * (1 - t) + 0.8; line(px, py, x, y, INK, w + 1); line(px, py, x, y, BARK[3], w); line(px, py - w * 0.25, x, y - w * 0.25, BARK[5], w * 0.3); px = x; py = y; } if (grow >= 1) leaf(px, py, a - 0.6, 5, 1.6, LEAFY); } al(1); };
 
   const wood = films('woods', B, woods(B, K, bulk(B, K)));   // 입체 그림
+  const shown = films('drawn', B, drawn(B, K, bulk(B, K))), year = shown('seasons', 'rings'), trees = shown.roll('seasons'), yearRing = shown.roll('rings'), tree = shown('world', 'grove'), great = shown.roll('world'), treeBed = shown.roll('grove');   // 보내 준 그림으로 만든 것
   const big = films('war', B, war(B, K, bulk(B, K)));   // 입체 그림
   const el = films('elem', B, elem(B, K, bulk(B, K)));   // 원소술사의 입체 그림
   const nt = films('night', B, nights(B, K, bulk(B, K)));   // 도적의 입체 그림
@@ -126,15 +128,14 @@ export default (B, K) => {
     '세계수의 씨앗': { d: 1.6, back: 0.6, ...wood('bloom'), dn: e => { const t = e.a, gone = seg(t, 0.95, 1.5); pool(e, 'moss', e.rx * ease(seg(t, 0, 0.3)), MOSS, 0.75, gone, 0); roots(e, 7, e.rx * 1.05, ease(seg(t, 0, 0.16)), gone); ring(e, e.rx * 1.2, t / 0.3, SEED, 2.5); },
       up: e => { const t = e.a; pow(e.x, e.y - 10, 26, t / 0.2, SEED, e.q, 12); sparks(e, 14, SEED, 200, t, 0.4, { up: 70 }); }},
     // 봄 꽃, 여름 해, 가을 잎바람, 겨울 얼음
-    '네 계절의 춤': { d: 2.15, fall: 0.3, cast: 0.4, back: 0.6, ...wood('seasons'), ready: e => { gather(e, LEAFY, 12, -14); [BLOOM, SEED, FALL, FROST].forEach((c, i) => { const a = i / 4 * TAU + e.a * 6; disc(e.x + cos(a) * 15, e.y - 20 + sin(a) * 6, 2.6, c[1]); disc(e.x + cos(a) * 15, e.y - 20.5 + sin(a) * 6, 1.6, c[3]); }); },
-      mark: e => { circle(e, e.rx, LEAFY, e.k * 1.5, 4, 0.8); },
-      dn: e => { const t = e.a, S = e.n % 4, gone = seg(t, 0.38, 0.66); if (t > 0.66) return; const c = [BLOOM, SEED, FALL, FROST][S]; if (S === 0) { pool(e, 'grass', e.rx * 1.02, MOSS, 0.7, gone, 0); for (let i = 0; i < 15; i++) { const a = i * 2.4, r = e.rx * sqrt((i + 0.5) / 15) * 0.9; flower(e.x + cos(a) * r, e.y + sin(a) * r / 2, (3 + i % 3) * ease(seg(t, i * 0.012, 0.16 + i * 0.012)) * (1 - gone), i % 4 ? BLOOM : SEED, a); } } else if (S === 1) { flare(e, t / 0.4, LAVA, e.rx * 1.2); scorch(e, e.rx, 0.45, SOOT, gone); circle({ ...e, a: t }, e.rx, HOLY, 1, 12, 1, gone); } else if (S === 2) whirl(e, 'leaves', e.rx * 1.05, FALL, 4, 1.8, 1.1 * (1 - gone), 4); else frost(e, 'snow', e.rx * 1.08, FROST, ease(seg(t, 0, 0.2)), gone); ring(e, e.rx * 1.15, t / 0.34, c, 2); },
-      up: e => { const t = e.a; const c = [BLOOM, SEED, FALL, FROST][e.n % 4]; if (t > 0.6) return; pow(e.x, e.y - 10, 28, t / 0.22, c, e.q + e.n, 12); sparks({ ...e, q: e.q + e.n }, 12, c, 210, t, 0.4, { up: 60 }); }},
-    '세계수 강림': { d: 2.6, fall: 0.35, cast: 0.45, back: 0.6, ...wood('world'), ready: e => { gather(e, LEAFY, 16, -14, 22); leaf(e.x, e.y - 32, -2.2, 9 * e.k, 2.6, LEAFY); leaf(e.x, e.y - 32, -0.9, 9 * e.k, 2.6, LEAFY); },
-      mark: e => { pool(e, 'moss', e.rx * e.k, MOSS, 0.7, 0, 0); roots(e, 9, e.rx * 1.05, e.k * 0.9, 0); },
-      drop: e => leaf(e.x, e.y, -1.57, 20 * e.k, 4, SEED),
-      dn: e => { const t = e.a, gone = seg(t, 1.9, 2.6); pool(e, 'moss', e.rx * 1.06, MOSS, 0.75, gone, 0); flare(e, t / 0.3, SEED, e.rx * 1.3); circle({ ...e, a: t + 0.3 }, e.rx * 1.02, SEED, 1, 12, 0.5, gone); ring(e, e.rx * 1.35, t / 0.34, SEED, 3); ring(e, e.rx * 1.35, (t - 0.16) / 0.38, LEAFY, 2); },
-      up: e => { const t = e.a; beam(e, 'light', e.x, e.y, 16, 130, SEED, seg(t, 0, 0.03) * (1 - seg(t, 0.12, 0.3)), 0.7); pow(e.x, e.y - 6, 50, t / 0.24, SEED, e.q, 16, 0.55); embers(e, 18, SEED, e.rx * 0.9, 60, t - 0.2, 2); }},
+    '네 계절의 춤': { d: 2.3, fall: 0.3, cast: 0.4, back: 0.6, ...year, same: null, mid: e => { if (e.n) return; const t = e.drop ? e.a - e.d : e.a; for (const p of ['s0', 's1', 's2', 's3', 'sun']) trees(e, p, t); }, ready: e => { gather(e, LEAFY, 12, -14); [BLOOM, SEED, FALL, FROST].forEach((c, i) => { const a = i / 4 * TAU + e.a * 6; disc(e.x + cos(a) * 15, e.y - 20 + sin(a) * 6, 2.6, c[1]); disc(e.x + cos(a) * 15, e.y - 20.5 + sin(a) * 6, 1.6, c[3]); }); },
+      mark: e => yearRing(e, 'r0', e.a - e.d),
+      dn: e => { const t = e.a; ring(e, e.rx * 1.15, t / 0.34, [BLOOM, SEED, FALL, FROST][e.n % 4], 2); if (e.n) return; scorch(e, e.rx, 0.3, SOOT, seg(t, 1.8, 2.2)); for (let i = 0; i < 4; i++) yearRing(e, 'r' + i, t); },
+      up: e => { const t = e.a; if (t < 0.4) sparks({ ...e, q: e.q + e.n }, 10, [BLOOM, SEED, FALL, FROST][e.n % 4], 210, t, 0.4, { up: 60 }); }},
+    '세계수 강림': { d: 2.65, fall: 0.35, cast: 0.45, back: 0.6, ...tree, wide: 1, same: null, mid: e => { if (e.n) return; const t = e.drop ? e.a - e.d : e.a; great(e, 'halo', t); great(e, 'a', t); }, ready: e => { gather(e, LEAFY, 16, -14, 22); leaf(e.x, e.y - 32, -2.2, 9 * e.k, 2.6, LEAFY); leaf(e.x, e.y - 32, -0.9, 9 * e.k, 2.6, LEAFY); },
+      mark: e => treeBed(e, 'a', e.a - e.d),
+      dn: e => { const t = e.a; pool(e, 'moss', e.rx * 1.06, MOSS, 0.6, seg(t, 1.9, 2.5), 0); treeBed(e, 'a', t); ring(e, e.rx * 1.35, t / 0.34, SEED, 3); ring(e, e.rx * 1.35, (t - 0.16) / 0.38, LEAFY, 2); },
+      up: e => { const t = e.a; sparks(e, 18, SEED, 260, t, 0.42, { up: 80 }); }},
   };
 
   const shot = {
