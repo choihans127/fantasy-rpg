@@ -102,7 +102,7 @@ export function questEvent(e) {   // 화면이나 뒤에서 끝난 던전, 탑, 
   if (e.type === 'riftClear') tally('rift');
   if (e.type === 'towerClear' || e.type === 'towerEnd') tally('tower');
   if (e.type === 'raidWin') { tally('raid'); tally(raidKey(raid.last.lv)); }
-  if (e.type === 'deepWin') { tally('deep'); if (e.n === e.all) tally('deepAll'); if (e.D.id === 'sky') tally('deepSky'); }
+  if (e.type === 'deepWin') { tally('deep'); if (e.n === e.all) tally('deepAll'); const own = { river: 'deepRiver', crater: 'deepCrater', sky: 'deepSky' }[e.D.id]; if (own) tally(own); }
   if (e.type === 'dead' && !e.run) tally('fall');
   if (e.type === 'templeClear') { tally('temple'); if (e.g.id === 'S') tally('templeS'); }
 }

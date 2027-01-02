@@ -1127,7 +1127,7 @@ export const BOSSES = [
 // 이 단계의 지역에 필요한 그림 이름(js/sheets.js)
 export const artOf = (stage) => { const R = regionOf(stage), B = bossOf(stage); return ['map:' + REGIONS.indexOf(R), ...(lapOf(stage) ? [...R.mons, R.more] : R.mons).flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), `mon:${B.art || MONSTERS[B.kind].art}:boss`]; };
 // 사냥터 밖의 전투(js/game.js의 G.run)에 필요한 그림 이름
-export const artOfRun = (R) => { const B = typeof R.boss === 'object' ? R.boss : bossOf(R.lv); return [...(R.region.path ? ['map:deeps'] : []), ...(R.region.lawn ? ['map:' + R.region.trees_] : []), 'map:' + R.region.art, ...R.mons.flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), ...[B, ...(R.bosses || [])].filter(Boolean).map(B => `mon:${B.art || MONSTERS[B.kind].art}:boss`)]; };
+export const artOfRun = (R) => { const B = typeof R.boss === 'object' ? R.boss : bossOf(R.lv); return [...(R.region.path ? ['map:deeps'] : []), ...(R.region.path?.spire ? ['map:' + R.region.path.spire] : []), ...(R.region.lawn ? ['map:' + R.region.trees_] : []), 'map:' + R.region.art, ...R.mons.flatMap(k => ['mon:' + MONSTERS[k].art, `mon:${MONSTERS[k].art}:mini`]), ...[B, ...(R.bosses || [])].filter(Boolean).map(B => `mon:${B.art || MONSTERS[B.kind].art}:boss`)]; };
 /* ===== 무한의 탑 ===== */
 // 층마다 몬스터 레벨이 1씩 오른다. 보상은 층마다 처음 깰 때 한 번만 준다(되풀이해서 벌 수 없게).
 export const TOWER = {
@@ -1571,6 +1571,23 @@ Object.assign(MONSTERS, {
   bellringer: { name: '금 간 종지기', art: 'bellringer', tint: '#c89048', hp: 1, atk: 1, spd: 1.5 },
   sunqueen: { name: '해를 삼킨 여왕 이르', art: 'sunqueen', tint: '#e8b040', hp: 1, atk: 1, spd: 1.6 },
 });
+Object.assign(MONSTERS, {   // 3인 "겨울이 잠든 강"과 4인 "잠들지 않는 분화구"
+  fWolf: { name: '얼음강 늑대', art: 'wolf', tint: '#8fb4d8', hp: 0.9, atk: 1.05, spd: 2.5 },
+  fHorn: { name: '고드름 새끼곰', art: 'bear', tint: '#8adcf8', hp: 1.2, atk: 1.0, spd: 1.7 },
+  fSnow: { name: '눈보라 도깨비불', art: 'wisp', tint: '#bfe6ff', hp: 0.8, atk: 0.9, spd: 1.8, fly: 5, shot: { r: 3.6, col: '#d8f4ff' } },
+  cImp: { name: '숯덩이 임프', art: 'imp', tint: '#8a4a44', hp: 0.85, atk: 1.05, spd: 2.3 },
+  cRock: { name: '식지 않은 돌덩이', art: 'golem', tint: '#6a5258', hp: 1.3, atk: 1.0, spd: 1.5 },
+  cFly: { name: '불똥 전갈', art: 'scorpion', tint: '#b0523a', hp: 0.95, atk: 1.0, spd: 2.1, shot: { r: 3.4, col: '#ff9a4a' } },
+  snowtusk: { name: '눈사태를 부르는 어금니', art: 'snowtusk', tint: '#9ab4d0', hp: 1, atk: 1, spd: 1.6 },
+  icejaw: { name: '얼음 밑의 이빨', art: 'icejaw', tint: '#4a8ab8', hp: 1, atk: 1, spd: 1.7 },
+  chaincrone: { name: '고드름 잇는 할멈', art: 'chaincrone', tint: '#a8c8e8', hp: 1, atk: 1, spd: 1.6 },
+  winterowl: { name: '눈을 뜬 겨울 우르', art: 'winterowl', tint: '#dceaf8', hp: 1, atk: 1, spd: 1.7 },
+  ironcook: { name: '쇠판을 달구는 거인', art: 'ironcook', tint: '#8a5a50', hp: 1, atk: 1, spd: 1.5 },
+  embernewt: { name: '불씨를 뱉는 도롱뇽', art: 'embernewt', tint: '#d86a3a', hp: 1, atk: 1, spd: 1.8 },
+  twinrock: { name: '머리 둘 달린 바위지기', art: 'twinrock', tint: '#7a6a70', hp: 1, atk: 1, spd: 1.4 },
+  chimneytoad: { name: '굴뚝을 진 두꺼비', art: 'chimneytoad', tint: '#8a7a4a', hp: 1, atk: 1, spd: 1.6 },
+  craterheart: { name: '잠들지 않는 불 카르둔', art: 'craterheart', tint: '#e0602a', hp: 1, atk: 1, spd: 1.6 },
+});
 // lv·min: 들어갈 수 있는 레벨, day: 하루에 받는 보상 횟수(모든 캐릭터가 함께 센다), hp·atk: 보스 레벨마다의 배율
 // 보상은 막보를 잡았을 때 한 번에 받고, 그때까지 잡은 중간 보스의 수(n)가 몫을 정한다: gear 장비 등급 비율(0마리부터 차례로. 모두 잡으면 마지막 줄), share 골드·강화석·속성석·조각에 곱하는 몫
 // 캐릭터마다 세는 입장 횟수: raid 마지막으로 레이드를 이긴 주(raidWeek), deep 원정 던전의 보상을 받은 날과 그날 받은 횟수
@@ -1609,6 +1626,51 @@ export const DEEPS = [
         skills: [{ t: 'sweep', n: 2, r: 7.2, w: 0.55, wait: 1.5, hold: 5, every: 0.45, spin: 0.55, mul: 0.8 }, { t: 'slam', r: 3, wait: 1.3, mul: 1.6 }],
         low: [{ at: 0.66, seal: 1, skills: [{ t: 'charge', w: 0.9, wait: 1.2, mul: 2 }, { t: 'pool', n: 3, r: 1.5, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'sweep', n: 2, r: 7.2, w: 0.55, wait: 1.4, hold: 5, every: 0.45, spin: -0.6, mul: 0.8 }] },
           { at: 0.33, seal: 1, skills: [{ t: 'dark', r: 14, from: 9, to: 1.8, wait: 1.5, hold: 4.5, every: 0.6, mul: 0.9 }, { t: 'eggs', n: 3, hatch: 9 }, { t: 'sweep', n: 3, r: 7.2, w: 0.55, wait: 1.4, hold: 5.5, every: 0.45, spin: 0.6, mul: 0.8 }] }] },
+    ] },
+  { id: 'river', name: '겨울이 잠든 강', wing: 'light', need: 3, hp: 2.1, atk: 1.4, bite: 1.65, pay: 1.15, extra: [], limit: 720, lives: 2, seed: 3313,
+    region: { name: '겨울이 잠든 강', floor: 'snow', art: 3, g1: '#dfe9f2', g2: '#e9f1f8', sp: '#b9cbdd', dirt: '#8fb4d2', stone: '#8c9cb0', water: '#6ab0e8', edge: '#5a6a80', sky: '#dfe9f2', flowers: ['#8ad8f8', '#ffffff'], leaf: ['#2a5a5a', '#3a7272', '#e9f1f8', '#ffffff'], bar: [10, 0, 2], barCol: '#8ae0ff', path: { size: 72, wild: 1, around: 'woods', bank: 1.5, spire: 10,
+      rooms: [{ id: 'start', x: 61, y: 61, r: 3 }, { id: 'gate', x: 53.5, y: 45.5, r: 6.2 }, { id: 'bite', x: 25.4, y: 46.6, r: 6.6 }, { id: 'crone', x: 37.4, y: 16.6, r: 6.6 }, { id: 'owl', x: 12.5, y: 12.5, r: 8.6 }],
+      roads: [{ half: 3, pts: [[61, 61], [58.5, 53.5], [53.5, 45.5]] }, { half: 3, pts: [[53.5, 45.5], [42, 44], [32, 42], [29, 33], [31.0, 22.0], [25, 17], [17.5, 17.5], [12.5, 12.5]] }], out: { room: 'gate', way: 0 } } },
+    mons: ['fWolf', 'fHorn', 'fSnow'], packs: [[58.9, 54.1, 4, 'gate'], [42, 44, 4, 'hub'], [32.7, 42.3, 3, 'bite'], [29, 33, 4, 'crone'], [30.5, 22.5, 4, 'crone'], [21, 17, 5, 'owl']],
+    bosses: [
+      { at: 'gate', role: '문지기', kind: 'snowtusk', tag: 'deep-rTusk', name: '눈사태를 부르는 어금니', tint: '#9ab4d0', col: '#bfe6ff', hpK: 0.7, cd: 4, tip: '눈사태가 줄지어 쏟아집니다. 줄 사이의 빈 곳에 서세요',
+        more: [{ t: 'ring', r: 7.4, hole: 2.3, wait: 1.9, mul: 1.8, tip: '눈보라가 밖에서 몰아칩니다. 보스 곁으로 들어가세요' }, { t: 'sweep', n: 2, r: 6.6, w: 0.6, wait: 1.5, hold: 4.5, every: 0.45, spin: 0.5, mul: 0.8, tip: '어금니가 크게 돕니다. 도는 쪽으로 함께 도세요' }],
+        skills: [{ t: 'lanes', w: 2.3, wait: 1.7, more: 1, mul: 1.8 }, { t: 'slam', r: 2.6, wait: 1.3, mul: 1.5 }], low: [{ at: 0.5, say: '산이 무너진다!', skills: [{ t: 'lanes', w: 2.1, wait: 1.5, more: 2, mul: 1.8 }, { t: 'charge', w: 1, wait: 1.2, mul: 2 }, { t: 'slam', r: 2.9, wait: 1.3, mul: 1.5 }] }] },
+      { at: 'bite', role: '중간 보스', kind: 'icejaw', tag: 'deep-rJaw', name: '얼음 밑의 이빨', tint: '#4a8ab8', col: '#7ad0ff', cd: 4.2, tip: '얼음이 차례로 깨집니다. 남은 얼음 위로 옮겨 가세요',
+        more: [{ t: 'wave', hue: 'ice', n: 2, gap: 1.9, v: 2.1, open: 0.62, mul: 1.8, tip: '물결의 고리가 번져 옵니다. 끊긴 틈으로 빠져나가세요' }, { t: 'lanes', w: 2.2, wait: 1.5, more: 2, mul: 1.8, tip: '물기둥이 줄지어 솟습니다. 줄 사이로 번갈아 옮겨 가세요' }],
+        skills: [{ t: 'shatter', n: 3, take: 2, gap: 1.3, wait: 1.5, hold: 6, every: 0.6, mul: 0.9 }, { t: 'leap', r: 2.3, wait: 1.1, mul: 1.7 }, { t: 'spread', r: 1.4, wait: 1.3, mul: 1.4 }], low: [{ at: 0.5, say: '얼음이 얇아진다!', skills: [{ t: 'shatter', n: 5, take: 4, gap: 1, wait: 1.4, hold: 6, every: 0.6, mul: 0.9 }, { t: 'leap', r: 2.4, wait: 1, mul: 1.7 }, { t: 'rain', n: 6, r: 1.3, wait: 1.2, mul: 1.4 }] }] },
+      { at: 'crone', role: '중간 보스', kind: 'chaincrone', tag: 'deep-rCrone', name: '고드름 잇는 할멈', tint: '#a8c8e8', col: '#c0d8ff', cd: 4.2, tip: '얼음 사슬로 이어진 두 사람은 서로 멀리 떨어져 끊으세요',
+        more: [{ t: 'shatter', n: 4, take: 2, gap: 1.2, wait: 1.5, hold: 5, every: 0.6, mul: 0.9, tip: '얼음이 차례로 깨집니다. 남은 얼음 위로 가세요' }, { t: 'duo', hue: 'ice', r: 1.7, wait: 2.8, mul: 3, tip: '고드름 둘이 떨어집니다. 저마다 한 사람 넘게 들어가 받으세요' }],
+        skills: [{ t: 'chain', n: 1, far: 7.5, time: 6, mul: 3 }, { t: 'pool', n: 3, r: 1.4, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }, { t: 'slam', r: 2.8, wait: 1.3, mul: 1.5 }], low: [{ at: 0.5, say: '다 엮어 버리마!', skills: [{ t: 'chain', n: 1, far: 8.6, time: 5.5, mul: 3 }, { t: 'arms', n: 4, r: 6.6, w: 0.6, wait: 1.3, again: 1, mul: 1.5 }, { t: 'pool', n: 4, r: 1.4, wait: 1.2, hold: 7, every: 0.6, mul: 0.5 }] }] },
+      { at: 'owl', role: '마지막 보스', kind: 'winterowl', tag: 'deep-rOwl', name: '눈을 뜬 겨울 우르', tint: '#dceaf8', col: '#9ae0ff', hpK: 1.9, atkK: 1.1, cd: 3.8, tip: '부엉이가 눈을 뜨면 그 자리에 멈추세요. 움직이면 얼어붙습니다',
+        more: [{ t: 'wave', hue: 'ice', n: 3, gap: 1.8, v: 2.5, open: 0.58, mul: 1.9, tip: '날갯짓이 고리로 번져 옵니다. 끊긴 틈으로 지나가세요' }, { t: 'ebb', hue: 'ice', hole: 3.3, wait: 2.3, hold: 4.5, every: 0.6, mul: 0.9, tip: '호수가 밖에서부터 얼어붙습니다. 보스 곁으로 모이세요' }],
+        skills: [{ t: 'still', wait: 1.8, watch: 2.4, mul: 1.6 }, { t: 'lanes', w: 2.5, wait: 1.6, more: 1, mul: 1.8 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.6 }],
+        low: [{ at: 0.66, seal: 1, skills: [{ t: 'still', wait: 1.6, watch: 2.6, mul: 1.6 }, { t: 'chain', n: 1, far: 9, time: 6, mul: 3 }, { t: 'sweep', n: 2, r: 8.6, w: 0.6, wait: 1.5, hold: 5, every: 0.45, spin: 0.5, mul: 0.8 }] },
+          { at: 0.33, seal: 1, skills: [{ t: 'shatter', n: 5, take: 3, gap: 1.1, wait: 1.5, hold: 5, every: 0.6, mul: 0.9 }, { t: 'still', wait: 1.4, watch: 2.6, mul: 1.7 }, { t: 'lanes', w: 2.3, wait: 1.4, more: 2, mul: 1.9 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }] }] },
+    ] },
+  { id: 'crater', name: '잠들지 않는 분화구', wing: 'flame', need: 4, hp: 3.2, atk: 1.7, bite: 1.87, pay: 1.3, up: 1, extra: [], limit: 840, lives: 2, seed: 4421,
+    region: { name: '잠들지 않는 분화구', floor: 'basalt', art: 7, lava: true, g1: '#5e4a4c', g2: '#665052', sp: '#48383e', dirt: '#6e4a42', stone: '#6e5a60', water: '#d8542a', edge: '#33201f', sky: '#3a1410', flowers: ['#ff8a3a', '#ffc050'], leaf: ['#3a2a2e', '#4c363a', '#5e4448', '#725458'], bar: [7, 0], barCol: '#ff9a4a', path: { size: 76, wild: 1, around: 'lava', bank: 1.1,
+      rooms: [{ id: 'start', x: 61.3, y: 61.3, r: 3 }, { id: 'forge', x: 53.6, y: 53.6, r: 6.4 }, { id: 'newt', x: 22.4, y: 53.6, r: 6.4 }, { id: 'twin', x: 22.4, y: 22.4, r: 6.6 }, { id: 'toad', x: 50.6, y: 20.0, r: 6.4 }, { id: 'core', x: 38.0, y: 38.0, r: 9 }],
+      roads: [{ half: 2, pts: [[61.3, 61.3], [53.6, 53.6]] }, { half: 2, pts: [[53.6, 53.6], [46.6, 58.3], [38.0, 60.0], [29.8, 58.4], [22.4, 53.6], [17.7, 46.6], [16.0, 38.0], [17.6, 29.8], [22.4, 22.4], [29.4, 17.7], [38.0, 16.0], [46.2, 17.6], [51.5, 20.7], [52.9, 24.6], [49.5, 28.4], [44.6, 33.4]] }, { half: 2, pts: [[53.6, 53.6], [43.7, 43.7]] }], out: { room: 'forge', way: 0 } } },
+    mons: ['cImp', 'cRock', 'cFly'], packs: [[58.9, 58.9, 4, 'forge'], [46.8, 46.8, 4, 'core'], [43.7, 59.3, 4, 'newt'], [32.3, 59.3, 4, 'newt'], [16.7, 43.7, 4, 'twin'], [16.7, 32.3, 4, 'twin'], [30.5, 17.3, 4, 'toad'], [41.8, 16.3, 4, 'toad'], [48.0, 29.6, 5, 'core']],
+    bosses: [
+      { at: 'forge', role: '문지기', kind: 'ironcook', tag: 'deep-cCook', name: '쇠판을 달구는 거인', tint: '#8a5a50', col: '#ff8a3a', hpK: 0.7, cd: 4, tip: '달아오르는 칸에서 벗어나 식은 칸으로 옮겨 가세요',
+        more: [{ t: 'ring', r: 7.4, hole: 2.3, wait: 1.9, mul: 1.8, tip: '불길이 밖을 에워쌉니다. 보스 곁으로 들어가세요' }, { t: 'wave', n: 2, gap: 1.8, v: 2.2, open: 0.6, mul: 1.9, tip: '망치의 불길이 번져 옵니다. 끊긴 틈으로 지나가세요' }],
+        skills: [{ t: 'checker', c: 2.6, wait: 1.7, more: 1, mul: 1.8 }, { t: 'slam', r: 2.6, wait: 1.3, mul: 1.5 }], low: [{ at: 0.5, say: '더 뜨겁게!', skills: [{ t: 'checker', c: 2.4, wait: 1.5, more: 3, mul: 1.8 }, { t: 'bash', n: 2, r: 6, w: 1.1, wait: 1.3, mul: 1.9 }, { t: 'slam', r: 2.9, wait: 1.3, mul: 1.5 }] }] },
+      { at: 'newt', role: '중간 보스', kind: 'embernewt', tag: 'deep-cNewt', name: '불씨를 뱉는 도롱뇽', tint: '#d86a3a', col: '#ffb04a', cd: 4.2, tip: '불씨가 붙으면 터지기 전에 동료에게 넘기세요. 끝까지 넘기면 보스에게 돌아갑니다',
+        more: [{ t: 'wave', n: 2, gap: 1.9, v: 2.1, open: 0.62, mul: 1.9, tip: '꼬리의 불길이 번져 옵니다. 끊긴 틈으로 지나가세요' }, { t: 'duo', r: 1.7, wait: 2.8, mul: 3, tip: '달군 바위 둘이 떨어집니다. 두 사람씩 짝지어 받으세요' }],
+        skills: [{ t: 'relay', pass: 4, keep: 3.6, stun: 3.5, mul: 2.8 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.6 }, { t: 'pool', n: 4, r: 1.3, wait: 1.2, hold: 6, every: 0.6, mul: 0.5 }], low: [{ at: 0.5, say: '더 빨리 넘겨 봐!', skills: [{ t: 'relay', pass: 6, keep: 3, stun: 3.5, mul: 2.8 }, { t: 'charge', w: 1, wait: 1.2, mul: 1.9 }, { t: 'rain', n: 6, r: 1.3, wait: 1.2, mul: 1.4 }] }] },
+      { at: 'twin', role: '중간 보스', kind: 'twinrock', tag: 'deep-cTwin', name: '머리 둘 달린 바위지기', tint: '#7a6a70', col: '#ffa070', cd: 4.2, tip: '두 바위가 떨어집니다. 두 사람씩 짝을 지어 함께 받으세요',
+        more: [{ t: 'sweep', n: 2, r: 6.8, w: 0.6, wait: 1.5, hold: 4.5, every: 0.45, spin: 0.5, mul: 0.8, tip: '두 머리가 불길을 뿜으며 돕니다. 도는 쪽으로 함께 도세요' }, { t: 'checker', c: 2.5, wait: 1.5, more: 2, mul: 1.8, tip: '땅이 한 칸 걸러 달아오릅니다. 식은 칸으로 옮겨 가세요' }],
+        skills: [{ t: 'duo', r: 1.7, wait: 3, mul: 3 }, { t: 'arms', n: 4, r: 6.6, w: 0.6, wait: 1.3, again: 1, mul: 1.5 }, { t: 'slam', r: 2.8, wait: 1.3, mul: 1.5 }], low: [{ at: 0.5, say: '둘 다 막아 보아라!', skills: [{ t: 'duo', r: 1.6, wait: 2.5, more: 1, mul: 3 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }, { t: 'bash', n: 2, r: 6.6, w: 1.1, wait: 1.2, mul: 1.9 }] }] },
+      { at: 'toad', role: '중간 보스', kind: 'chimneytoad', tag: 'deep-cToad', name: '굴뚝을 진 두꺼비', tint: '#8a7a4a', col: '#ffc06a', cd: 4, tip: '불길의 고리가 번져 옵니다. 고리가 끊긴 틈으로 빠져나가세요',
+        more: [{ t: 'relay', pass: 4, keep: 3.4, stun: 3, mul: 2.8, tip: '굴뚝의 불씨가 붙습니다. 터지기 전에 동료에게 넘기세요' }, { t: 'ebb', hole: 2.8, wait: 2.2, hold: 4, every: 0.6, mul: 0.9, tip: '용암이 차오릅니다. 보스 곁의 마른 땅으로 모이세요' }],
+        skills: [{ t: 'wave', n: 2, gap: 1.8, v: 2.1, open: 0.62, mul: 1.9 }, { t: 'leap', r: 2.4, wait: 1.1, mul: 1.7 }, { t: 'spread', r: 1.4, wait: 1.3, mul: 1.4 }], low: [{ at: 0.5, say: '꾸르르르!', skills: [{ t: 'wave', n: 4, gap: 1.7, v: 2.2, open: 0.56, mul: 1.9 }, { t: 'slam', r: 3, wait: 1.3, mul: 1.6 }, { t: 'pool', n: 4, r: 1.3, wait: 1.2, hold: 6, every: 0.6, mul: 0.5 }] }] },
+      { at: 'core', role: '마지막 보스', kind: 'craterheart', tag: 'deep-cHeart', name: '잠들지 않는 불 카르둔', tint: '#e0602a', col: '#ff7a2a', hpK: 1.9, atkK: 1.1, cd: 3.8, tip: '용암이 차오르면 보스 곁의 마른 땅으로 모이세요',
+        more: [{ t: 'lanes', hue: 'fire', w: 2.7, wait: 1.8, more: 1, mul: 1.3, tip: '불길이 줄지어 쏟아집니다. 줄 사이로 번갈아 옮겨 가세요' }, { t: 'shatter', hue: 'fire', n: 5, take: 3, gap: 1.1, wait: 1.5, hold: 5, every: 0.6, mul: 0.9, tip: '땅이 차례로 갈라져 용암이 드러납니다. 남은 땅으로 가세요' }],
+        skills: [{ t: 'checker', c: 2.8, wait: 1.6, more: 1, mul: 1.8 }, { t: 'ebb', r: 9.6, hole: 3.6, wait: 2.4, hold: 4.5, every: 0.6, mul: 0.9 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.6 }],
+        low: [{ at: 0.7, seal: 1, skills: [{ t: 'duo', r: 1.9, wait: 3.2, mul: 2.6 }, { t: 'wave', n: 3, gap: 1.8, v: 2.4, open: 0.58, mul: 1.9 }, { t: 'sweep', n: 2, r: 9, w: 0.6, wait: 1.5, hold: 5, every: 0.45, spin: 0.5, mul: 0.8 }] },
+          { at: 0.35, seal: 1, skills: [{ t: 'relay', pass: 5, keep: 3.2, stun: 3, mul: 2.8 }, { t: 'checker', c: 2.6, wait: 1.4, more: 3, mul: 1.9 }, { t: 'ebb', r: 9.6, hole: 3.2, wait: 2.2, hold: 5, every: 0.6, mul: 0.9 }, { t: 'duo', r: 1.8, wait: 2.8, more: 1, mul: 2.6 }] }] },
     ] },
   { id: 'sky', name: '해가 멈춘 하늘성', wing: 'twin', need: 5, hp: 5, atk: 2.1, bite: 1.5, pay: 1.5, up: 1, extra: ['sGem'], limit: 720, lives: 2, seed: 2207,
     region: { ...towerFloor('#6a6288', '#cfc4b4', '#5a4a70', '#2a2448', 'star', '#c89a4a'), name: '해가 멈춘 하늘성', disc: 0, art: 'hall', gate: 1, clouds: ['#54477c', '#7a6296', '#b8849a'], dirt: '#b09068', g1: '#6a6288', g2: '#746c94', sp: '#5a5278', lawn: '#7a9468', trees_: 0, path: { size: 68, lands: [{ a: [24.0, 44.0], b: [45.3, 22.7], half: 14.5 }],
@@ -1740,6 +1802,8 @@ export const FEAT = {
     { id: 'deep', tab: 'trial', name: '깊은 곳을 걷는 자', text: '원정 던전 #번 정복', at: [1, 5, 20, 60, 150], r: 'gold' },
     { id: 'deepAll', tab: 'trial', name: '남김없이', text: '원정 던전의 모든 보스를 잡고 #번 정복', at: [1, 5, 15, 40, 100], r: 'gold' },
     { id: 'deepSky', tab: 'trial', name: '해를 다시 돌린 자들', text: '해가 멈춘 하늘성 #번 정복', at: [1, 5, 15, 40, 100], r: 'gold' },
+    { id: 'deepRiver', tab: 'trial', name: '얼음 위를 걷는 자들', text: '겨울이 잠든 강 #번 정복', at: [1, 5, 15, 40, 100], r: 'gold' },
+    { id: 'deepCrater', tab: 'trial', name: '불씨를 나눈 자들', text: '잠들지 않는 분화구 #번 정복', at: [1, 5, 15, 40, 100], r: 'gold' },
     { id: 'raid', tab: 'trial', name: '함께 싸우는 자들', text: '주간 레이드 #번 승리', at: [1, 3, 8, 15, 30, 60, 100], r: 'gold', frag: [2, 3, 5, 5, 10, 10, 15] },
     { id: 'raid1', tab: 'trial', name: '더 단단한 벽', text: '강화된 레이드 #번 승리', at: [1, 5, 15, 30], r: 'gold' },
     { id: 'raid2', tab: 'trial', name: '무너진 왕좌', text: '타락한 레이드 #번 승리', at: [1, 5, 15, 30], r: 'gold' },
