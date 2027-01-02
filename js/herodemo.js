@@ -1,4 +1,4 @@
-// 새 전사 견본(hero3.html): 사냥터에서 지금 전사와 3등신 전사(tools/sprites/trio.mjs)를 바꿔 가며 본다. 게임의 저장은 읽지도 쓰지도 않는다.
+// 새 전사 견본(hero3.html): 사냥터에서 지금 전사와 보내 준 그림으로 만든 전사(tools/sprites/fromart.py, fromtwo.py)를 바꿔 가며 본다. 게임의 저장은 읽지도 쓰지도 않는다.
 const ask = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
 // 게임 화면(index.html)을 그대로 가져와 쓰고, 저장이 들어갈 자리는 메모리로 바꿔 둔다
 const page = await fetch('index.html').then(r => r.text());
@@ -12,12 +12,13 @@ document.head.append(...[...doc.head.querySelectorAll('link,meta[name=theme-colo
 await Promise.all([...document.head.querySelectorAll('link[rel=stylesheet]')].map(l => l.sheet || new Promise(r => { l.onload = l.onerror = r; })));
 
 
-const { trial, getArt, registerSheet } = await import('./sprites.js'), { ART } = await import('./trialart.js'); await getArt('hero:warrior3');
-(await import('./sheets.js')).WEAPONS['hero:warrior4'] = { 2: [ART.arm, ART.w, ART.h, ART.ax, ART.ay] };   // 칼날은 게임의 무기처럼 따로 겹쳐 그린다
-await new Promise(ok => { const im = new Image(); im.onload = () => { registerSheet('hero:warrior4', im, ART); ok(); }; im.onerror = ok; im.src = ART.src; });
-const bar = document.createElement('div'); bar.id = 'lookBar'; bar.innerHTML = '<div><button data-m="0">지금 전사</button><button data-m="3">모형으로 새로</button><button data-m="4">보내 준 그림</button></div><div><button data-el>속성 없음</button><button data-form>일반 무기</button></div>'; $('app').append(bar);
+const { trial, registerSheet } = await import('./sprites.js'), { ART } = await import('./trialart.js');
+// 4: 받은 그림 아홉 장, 5: 앞뒤 두 장만으로 만든 것. 칼날은 게임의 무기처럼 따로 겹쳐 그린다
+const { WEAPONS } = await import('./sheets.js');
+await Promise.all([[4, ART.src, ART.arm], [5, ART.src.replace('.png', '2.png'), ART.arm.replace('-arm', '2-arm')]].map(([n, src, arm]) => new Promise(ok => { WEAPONS['hero:warrior' + n] = { 2: [arm, ART.w, ART.h, ART.ax, ART.ay] }; const im = new Image(); im.onload = () => { registerSheet('hero:warrior' + n, im, ART); ok(); }; im.onerror = ok; im.src = src; })));
+const bar = document.createElement('div'); bar.id = 'lookBar'; bar.innerHTML = '<div><button data-m="0">지금 전사</button><button data-m="4">그림 아홉 장</button><button data-m="5">앞뒤 두 장만</button></div><div><button data-el>속성 없음</button><button data-form>일반 무기</button></div>'; $('app').append(bar);
 const show = (m) => { trial.on = m; for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.m === m); };
-bar.onclick = (e) => { const m = e.target.dataset?.m; if (m) show(+m); }; show({ old: 0, model: 3 }[ask.get('view')] ?? 4);
+bar.onclick = (e) => { const m = e.target.dataset?.m; if (m) show(+m); }; show({ old: 0, two: 5 }[ask.get('view')] ?? 4);
 await import('./main.js');
 const { G } = await import('./game.js'); setInterval(() => { G.exp = 0; }, 200);   // 레벨업 빛기둥에 캐릭터가 가리지 않게
 // 무기에 입힌 속성과 레이드 세트의 장식을 바꿔 가며 본다(보이는 것만 바꾸고 능력치는 그대로)
