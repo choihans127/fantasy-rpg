@@ -82,6 +82,7 @@ export function meter() {
   return { t: Math.round(t), rows: l.map(p => ({ ...p, dps: Math.round(p.dmg / t), aid: Math.round(p.help / t), part: p.dmg / sum })) };
 }
 const manual = () => !G.party || cur === G.lead;
+export const heard = { hit: 0 };   // 소리(js/sound.js)에 넘기는 것: 화면에서 조작하는 캐릭터가 때렸으면 1, 치명타 2, 강화치명타 3. 읽은 쪽이 비운다
 export const shoot = (o) => G.shots.push({ who: cur, ...o });
 
 /* ----- 능력치: 기본값 + 수정치 목록(출처별로 넣고 뺀다) ----- */
@@ -647,7 +648,7 @@ export function hurt(m, mul, o = {}) {
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ who: cur, name: o.name, sk: o.skill, mul: o.dot * thorn, t: o.dotT, n: 1, aid, col: o.dotCol || AILS[ailOf(o.ail, 'dot')]?.col, ail: ailOf(o.ail, 'dot') }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) drink(d / lift() * steal);
   if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: brief(d), col: aid ? AID_COL : o.col || '#c79aff', a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
-  m.flash = 0.1;
+  m.flash = 0.1; if (!inBack && !o.pet && !o.proc && manual()) heard.hit = Math.max(heard.hit, over ? 3 : crit ? 2 : 1);
   G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14 + (aid ? 9 : 0), s: brief(d), col: aid ? AID_COL : over ? '#ff62d0' : crit ? '#ff9a36' : '#ffffff', big: over ? 2 : crit, a: 0, d: 0.7 });
   show('hit', m, { z: 7 + m.fly + (m.size - 1) * 7 });
   if (G.eq.weapon && G.eq.weapon.g >= MYTHIC) G.fx.push({ t: 'mythHit', g: G.eq.weapon.g, x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });

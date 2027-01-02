@@ -19,6 +19,7 @@ import { ask } from './ask.js';
 import { splitRush } from './rush.js';
 import { newRuneSlots } from './rune.js';
 import { initFps, fpsTick, fpsDone } from './fps.js';
+import { initSound, soundTick, soundEvent } from './sound.js';
 import { nextFrame } from './clock.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
@@ -93,11 +94,11 @@ function step(t) {
   run('전투', () => { dungeonTick(); update(dt); fairyTick(dt); }, unstick);
   run('자동 진행', () => autoTick(dt), stopBack);
   run('임무', () => { questTick(dt, tell); riftTick(dt, tell); fitTick(dt, tell); });
-  run('그리기', render); run('화면', frame);
+  run('그리기', render); run('화면', frame); run('소리', soundTick);
   if (G.events.length) {
     const all = G.events.splice(0);   // 먼저 비운다. 하나가 실패해도 같은 알림을 되풀이하지 않는다
     run('그림 받기', () => { if (all.some(e => e.type === 'stage')) art(G.stage, G.run); });
-    for (const e of all) run('알림 ' + e.type, () => told(e, all));
+    for (const e of all) { run('소리', () => soundEvent(e)); run('알림 ' + e.type, () => told(e, all)); }
     run('알림', () => { const n = newResets(); if (n) resetToast(n); attrToast(); runeToast(200, all); hud(); });
   }
   saveT += dt; if (saveT > 5) { saveT = 0; run('저장', keep); }
@@ -120,7 +121,7 @@ addEventListener('pagehide', () => { if (running && !document.hidden) keep(); })
 // 던전·탑·레이드, 보스전은 저장되지 않으니 끝난 뒤에, 메뉴를 보거나 움직이는 중에는 멈춘 뒤에 새로고침한다
 initRefit(() => running && !G.run && !G.party && !G.boss && !G.hero.dead && !G.joy.on && [...document.querySelectorAll('.sheet,.ask,.start')].every(e => e.hidden));
 
-initFps(); onFault((msg) => news('오류를 건너뛰고 계속합니다', msg, 6));
+initFps(); initSound(); onFault((msg) => news('오류를 건너뛰고 계속합니다', msg, 6));
 splitRush(); const s = load();
 await Promise.all([loadSheets(s), art(s?.stage || 1)]);
 if (s) begin(s, (Date.now() - (s.t || Date.now())) / 1000); else if (slots().some(Boolean)) choose(); else create(0);
