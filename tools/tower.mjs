@@ -8,9 +8,9 @@ const D = await import('../js/data.js'), S = await import('../js/save.js'), { G,
 const opt = (k, v) => (process.argv.find(x => x.startsWith(k + '=')) || `=${v}`).split('=')[1], N = +opt('n', 1), EL = opt('fairy', 'fire');
 for (const k of ['hp', 'atk', 'grow', 'limit', 'bossLimit', 'late']) if (opt(k, '')) D.TOWER[k] = +opt(k, '');   // 수치를 바꿔 가며 견줄 때
 function run(cls, lv, job, gr) {
-  fillCodex(C, lv); fillFeats(FT, BK, lv, opt('feat', ''));
+  const who = hero(cls, lv, job, gr, 0.6, { EL }); fillCodex(C, lv); fillFeats(FT, BK, lv, opt('feat', ''), [who]);
   for (const x of D.LAB.list) L.lab[x.id] = GROW(lv).lab;
-  S.put(0, { ...hero(cls, lv, job, gr, 0.6, { EL }), best: lv + 1, tower: +opt('from', 0) }); g.start(S.load(0)); if (!T.startTower()) return null; let end = null;
+  S.put(0, { ...who, best: lv + 1, tower: +opt('from', 0) }); g.start(S.load(0)); if (!T.startTower()) return null; let end = null;
   for (let t = 0; !end && t < 9000; t += 1 / 30) { g.update(1 / 30); F.fairyTick(1 / 30); G.exp = 0; for (const e of G.events) if (e.type === 'towerEnd') end = e; G.events.length = 0; }
   return { n: G.tower, why: end?.why, lv: G.lv };
 }

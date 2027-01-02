@@ -4,7 +4,7 @@ import { RAID, SET_GRADE, SET_KINDS, SETS, MYTHIC, DIVINE, raidWeek, freeWeek, r
 import { makeSet, raiseSet, nextGrade, reSet, raidLoot, rollLoot } from './items.js';
 import { lab } from './guild.js';
 import { codexMods } from './codex.js';
-import { featMods, titleMods } from './feats.js';
+import { featMods, titleCount } from './feats.js';
 import { bookMods } from './book.js';
 import { SLOT_MAX, keyOf, slotNow, load, put, save, loadRaid, saveRaid } from './save.js';
 
@@ -16,7 +16,7 @@ const kept = [];
 const peek = (i) => { let raw = null; try { raw = localStorage.getItem(keyOf(i)); } catch { /* 저장 불가 환경 */ } if (kept[i]?.raw !== raw) kept[i] = { raw, s: load(i) }; return kept[i]; };
 export const crew = () => Array.from({ length: SLOT_MAX }, (_, i) => i === slotNow() ? G : peek(i).s);
 export function powerOf(i) {
-  if (i === slotNow()) return mightOf(G); const k = peek(i), l = JSON.stringify([lab, codexMods(), featMods(), bookMods(), titleMods()]);   // 모든 캐릭터가 함께 받는 것이 바뀌면 다시 계산한다
+  if (i === slotNow()) return mightOf(G); const k = peek(i), l = JSON.stringify([lab, codexMods(), featMods(), bookMods()]);   // 모든 캐릭터가 함께 받는 것이 바뀌면 다시 계산한다
   if (k.lab !== l) Object.assign(k, { lab: l, p: mightOf(k.s) }); return k.p;
 }
 /* 데려갈 캐릭터: 플레이 중인 캐릭터는 늘 들어가고, 나머지는 고른 순서대로 RAID.max명까지. 고른 적이 없으면 레벨이 높은 순서로 채운다.
@@ -69,16 +69,17 @@ export function setAuto(on, lv) {   // 켜고 끄거나 보스 레벨을 바꾼�
   Object.assign(A, { on, lv, lost: null }); saveRaid(raid);
 }
 const note = (R, win) => { raid.meter = { win, lv: R.lv, name: R.boss.name, ...R.meter }; saveRaid(raid); };
-// 칸 i의 캐릭터에게 준다. 쉬는 캐릭터는 저장에 바로 넣는다. week: 레이드 횟수를 쓴 주
-export function give(i, { gold = 0, stone = 0, items = [], week = 0 }) {
+export const raidKey = (lv) => ({ frag: 'raid0', frag1: 'raid1', frag2: 'raid2' })[raidForm(lv).key];   // 레이드의 모습마다 이긴 수를 세는 이름
+// 칸 i의 캐릭터에게 준다. 쉬는 캐릭터는 저장에 바로 넣는다. week: 레이드 횟수를 쓴 주, lv: 이긴 레이드의 레벨. 이긴 수는 쉬는 캐릭터의 것만 여기서 세고, 플레이 중인 캐릭터의 것은 js/quest.js의 questEvent가 센다
+export function give(i, { gold = 0, stone = 0, items = [], week = 0, lv = 0 }) {
   if (i === slotNow()) { if (week) G.ent.raid = week; G.bag.stone += stone; reward({ gold }); items.forEach(stow); save(G); return; }
-  const s = load(i); if (!s) return; if (week) s.ent.raid = week; s.gold += gold; s.bag.stone += stone; stowFor(s, items); put(i, s);
+  const s = load(i); if (!s) return; if (week) { s.ent.raid = week; titleCount(s, 'raid'); titleCount(s, raidKey(lv)); } s.gold += gold; s.bag.stone += stone; stowFor(s, items); put(i, s);
 }
 function won(lv, ids, week, back) {
   const gold = monStat(lv).gold * RAID.gold, stone = RAID.stone(lv), rows = [];
   for (const i of ids) {
     const s = i === slotNow() ? G : load(i); if (!s) continue; const item = rollLoot(s.cls, raidLoot(lv, s.lv), s.job);
-    give(i, { gold, stone, items: [item], week }); rows.push({ who: nameOf(s), item });
+    give(i, { gold, stone, items: [item], week, lv }); rows.push({ who: nameOf(s), item });
   }
   const set = raidBoss(week).set, hit = Math.random() < RAID.chance(lv), frag = hit ? 0 : RAID.frag(lv);
   if (hit) raid.loot.push({ set, kind: SET_KINDS[Math.random() * SET_KINDS.length | 0], lv });

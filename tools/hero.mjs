@@ -24,13 +24,14 @@ export function hero(cls, lv, job, gr, enh = 0.6, { bare = false, EL = 'fire' } 
   // 이어지는 연계 스킬은 칸에 없어도 나가니 올리지 않는다
   const act = all.filter(s => s.kind === 'a'), fill = (l, n) => Array.from({ length: n }, (_, i) => l[i]?.id || null), bar = [...fill(D.bestBar(cls, job, tier, sk).map(id => ({ id })), D.SLOTS), ...fill(act.filter(D.isBuff), D.BUFFS)];
   const pow = D.newPow(), pg = bare ? -1 : GROW(lv).pow; if (pg >= 0) { pow.on[0] = ['thunder', pg]; if (lv >= D.POW.at[1]) pow.on[1] = ['ward', pg]; }
-  return rune({ rush: D.newRush(), ent: D.newEntry(), inf: INF(), haul: D.newHaul(), wing: { ...D.newWing(), ...WEAR(lv) }, pow, tp: D.newTemple(), day: D.newDay(), title: '', fit: '', v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: EL, own: { [EL]: GROW(lv).fairy } } });
+  return rune({ rush: D.newRush(), ent: D.newEntry(), tl: D.newTitles(), inf: INF(), haul: D.newHaul(), wing: { ...D.newWing(), ...WEAR(lv) }, pow, tp: D.newTemple(), day: D.newDay(), title: '', fit: '', v: 99, t: Date.now(), cls, lv, exp: 0, gold: 0, stage: 5, best: 5, push: true, auto: true, attr: a, pts: 0, eq, enh: e, inv: [], hunt: false, bag: { hp: 5, mp: 5, atkS: 0, defS: 0, stone: 0 }, job, tier, sk, sp, bar, tower: 0, gem: D.newGems(), elem: Object.fromEntries(Object.keys(D.ELEMENTS).map(k => [k, 0])), dg: { day: '', n: {}, best: {}, auto: false, skip: '' }, fairy: bare ? D.newFairy() : { on: EL, own: { [EL]: GROW(lv).fairy } } });
 }
-// 업적, 칭호, 장비·수집 도감: 그 레벨쯤 키웠을 만큼 채운다. F: js/feats.js, B: js/book.js. how: none(없음) 또는 full(모두 끝까지)
+// 업적, 칭호, 장비·수집 도감: 그 레벨쯤 키웠을 만큼 채운다. 칭호는 team의 캐릭터가 얻는다. F: js/feats.js, B: js/book.js. how: none(없음) 또는 full(모두 끝까지)
 // 레벨로 정해지는 것은 그 레벨까지, 나머지는 40레벨마다 한 단계. 장비 도감은 두 직업의 그 레벨 등급까지 모았다고 본다
-export function fillFeats(F, B, lv, how = '') {
+export function fillFeats(F, B, lv, how = '', team = []) {
   if (how === 'none') return; const g = lv < 50 ? 1 : lv < 90 ? 2 : lv < 130 ? 3 : lv < 200 ? 4 : lv < 260 ? 5 : 6;
   for (const f of D.FEAT.list) F.feats.got[f.id] = how === 'full' ? f.at.length : f.id === 'lv' || f.id === 'stage' ? f.at.filter(v => lv >= v).length : f.id === 'tier' ? D.TIER_LV.filter(v => lv >= v).length - 1 : Math.min(f.at.length, Math.floor(lv / 40));
+  for (const s of team) s.tl.own = Object.fromEntries(D.TITLES.filter(T => F.feats.got[T.feat] >= T.at).map(T => [T.id, 1]));   // 칭호는 캐릭터마다
   for (const P of D.BOOK_PAGES) P.list.forEach((e, i) => { if (how === 'full' || (P.tab === 'gear' ? ['warrior', 'mage', 'acc'].includes(P.part) && e.g < g : i < lv / 40)) B.enlist(e.id); });
 }
 // 도감: 그 레벨까지 지나온 지역마다 몬스터 3단계, 보스 2단계까지 채웠다고 본다. C: js/codex.js, CX: none(없음) 또는 full(모두 끝까지)

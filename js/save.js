@@ -1,9 +1,9 @@
 // 저장: 버전 번호를 붙여 두고, 형식이 바뀌면 MIGRATE에 변환 함수를 추가한다.
-import { CLASSES, newInfuse, newEntry, newGems, newFairy, towerMats, towerFrags, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newRush, bestBar, runeOf, runeKey, slotsFor, raidForm } from './data.js';
+import { CLASSES, newInfuse, newEntry, newGems, newFairy, towerMats, towerFrags, giveMats, allSkills, isBuff, SLOTS, BUFFS, newDay, newRune, newRift, newPow, newTemple, newHaul, newRush, newTitles, bestBar, runeOf, runeKey, slotsFor, raidForm } from './data.js';
 import { convert } from './rune.js';
 import { shopItem, addSpecial, toJobWeapon, oldWing, newEq, newEnh } from './items.js';
 const KEY = 'fantasy-rpg-save';
-export const VERSION = 43;
+export const VERSION = 44;
 // 11에서 바뀐 이름. 장신구는 반지나 귀걸이가 되고, 두 손에 나눠 들던 무기는 오른손 것만 남는다
 const RENAME = { acc: [['목걸이', '귀걸이'], ['팔찌', '반지']], weapon: [['검과 방패', '기사검'], ['쌍단검', '암살검'], ['망치와 방패', '전투 망치']] };
 function splitGear(it) {
@@ -155,8 +155,10 @@ const MIGRATE = {
   41: (s) => ({ ...s, v: 42, rush: { ...newRush(), ...s.rush } }),
   // 42 → 43: 날개가 단계 대신 레벨, 등급, 옵션이 있는 장비가 됐다. wingNew: 시작할 때 알리고 저장하지 않는다
   42: (s) => ({ ...s, v: 43, wing: oldWing(s.wing, s.lv), ...(s.wing.own.length ? { wingNew: true } : {}) }),
+  // 43 → 44: 칭호를 캐릭터마다 따로 얻는다. 함께 얻은 칭호와 센 수는 js/feats.js의 splitTitles가 캐릭터마다 옮긴다
+  43: (s) => ({ ...s, v: 44, tl: { ...newTitles(), old: 1 } }),
 };
-export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing', 'inf', 'rush', 'ent'];
+export const FIELDS = ['cls', 'lv', 'exp', 'gold', 'stage', 'best', 'push', 'auto', 'attr', 'pts', 'eq', 'enh', 'inv', 'hunt', 'bag', 'job', 'tier', 'sk', 'sp', 'bar', 'tower', 'tw', 'gem', 'elem', 'dg', 'fairy', 'scr', 'rst', 'mute', 'day', 'title', 'rune', 'fit', 'rift', 'pow', 'tp', 'haul', 'wing', 'inf', 'rush', 'ent', 'tl'];
 
 /* ----- 캐릭터 칸 -----
    칸마다 저장 이름만 다르고 안의 형식은 같다. 첫 칸은 칸이 생기기 전부터 쓰던 이름 그대로라 옛 저장이 첫 칸에 남는다 */
