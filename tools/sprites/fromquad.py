@@ -346,6 +346,7 @@ def quad(D, name):
         if not c.get('flat'): put(kb, p, up & (~low | loc(c['body'])) if 'body' in c else up & ~low)
         if 'rings' in c: r = np.hypot((X - ax) / c['plate'][0], (Y - ay) / c['plate'][1]); low = low & np.any([(r >= a0) & (r < a1) for a0, a1 in c['rings']], 0)
         if 'lift' in c: low &= ~loc(c['body'])   # 선 것이 떠오르니 바닥에서는 뺀다
+        if 'floor' in c: p, m = c['floor'](p, m, ax, ay); low = low & m   # 선 것의 밑동을 지우고 메운 바닥
         if low.any(): put(kg, *(around(p, m & low, ax, ay) if c.get('spin') else (p, m & low)), c.get('gz', 1))
     for key, ((x0, y0, x1, y1), pts, (u, v), cut) in q.get('one', {}).items(): p = a[y0:y1, x0:x1]; w, h = x1 - x0, y1 - y0; k = q['k'] * q.get('fs', 1); parts[key] = (-round((u - x0) * k), -round((v - y0) * k), *shrink(p, (p.max(2) > cut) & area([(x - x0, y - y0) for x, y in pts], h, w), round(w * k), round(h * k)))
     parts = {k: (x, y, crisp(c, q.get('crisp', .4)), m) for k, (x, y, c, m) in parts.items()}; use = np.vstack([c[m] for _, _, c, m in parts.values()]); g = q['glow'](use); N, M = q['pal']; pal = np.vstack([shades(use[g], N), shades(use[~g], M)] if N else [shades(use, M)])

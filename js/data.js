@@ -50,8 +50,8 @@ export const CLASSES = {
     skills: [
       { name: '강타', lv: 1, cd: 3, mp: 6, desc: '무기를 크게 내리쳐 {mul}% 피해', pose: 'down', fx: { type: 'hit', mul: 2.2 }, up: [{ vuln: 0.1, vulnT: 4, ail: 'break' }, { stun: 1 }] },
       { name: '회전베기', lv: 3, cd: 6, mp: 12, desc: '한 바퀴 돌며 베어 주변 모든 적에게 {mul}% 피해', pose: 'spin', fx: { type: 'aoe', at: 'self', r: 1.8, mul: 1.5 }, up: [{ r: 0.4 }, { dot: 0.25, dotT: 3, ail: 'bleed' }] },
-      { name: '돌진', lv: 6, cd: 8, mp: 12, desc: '적에게 몸을 부딪쳐 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'dash', mul: 1.8, stun: 1.5 }, up: [{ stun: 0.5 }, { vuln: 0.1, vulnT: 4, ail: 'break' }] },
-      { name: '전투함성', lv: 10, cd: 20, mp: 18, desc: '{dur}초 동안 공격력 {atk}%, 방어력 {def}% 상승', fx: { type: 'buff', dur: 10, atk: 0.3, def: 0.3 }, up: [{ dur: 3 }, { crit: 0.1 }] },
+      { name: '돌진', lv: 6, cd: 8, mp: 12, desc: '바람을 가르며 몸을 부딪쳐 {mul}% 피해, {stun}초 기절', pose: 'point', fx: { type: 'dash', mul: 1.8, stun: 1.5 }, up: [{ stun: 0.5 }, { vuln: 0.1, vulnT: 4, ail: 'break' }] },
+      { name: '전투함성', lv: 10, cd: 20, mp: 18, desc: '불길을 두르고 외쳐 {dur}초 동안 공격력 {atk}%, 방어력 {def}% 상승', fx: { type: 'buff', dur: 10, atk: 0.3, def: 0.3 }, up: [{ dur: 3 }, { crit: 0.1 }] },
     ],
     passives: [
       { name: '단련된 몸', lv: 2, mods: [['hp', 'pct', 0.04]] },
@@ -64,7 +64,7 @@ export const CLASSES = {
       skills: [
         { name: '내려찍기', lv: 20, cd: 5, mp: 14, desc: '뛰어올라 칼을 곧게 내리꽂아 {mul}% 피해, {stun}초 기절', pose: 'down', fx: { type: 'hit', mul: 2.9, stun: 1 }, up: [{ crit: 0.15 }, { dot: 0.25, dotT: 3, ail: 'bleed' }] },
         { name: '땅울림', lv: 26, cd: 9, mp: 20, desc: '땅을 내리쳐 바위가 물결처럼 솟으며 주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { type: 'aoe', at: 'self', r: 2.3, mul: 2.4, slow: 2 }, up: [{ r: 0.4 }, { stun: 0.7 }] },
-        { name: '숨 고르기', lv: 34, cd: 18, mp: 22, desc: '최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.22 }, up: [{ guard: 0.2, guardT: 6 }, { pct: 0.08 }] },
+        { name: '숨 고르기', lv: 34, cd: 18, mp: 22, desc: '초록 바람을 들이쉬어 최대 체력의 {pct}% 회복', fx: { type: 'heal', pct: 0.22 }, up: [{ guard: 0.2, guardT: 6 }, { pct: 0.08 }] },
       ],
       passives: [
         { name: '굳센 근육', lv: 20, mods: [['hp', 'pct', 0.04]] },
@@ -78,7 +78,7 @@ export const CLASSES = {
         bonus: [['hp', 'pct', 0.12], ['def', 'pct', 0.2], ['atk', 'pct', 0.08]],
         skills: [
           { name: '방패 강타', lv: 50, cd: 6, mp: 16, desc: '방패로 들이받아 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'hit', mul: 2.8, stun: 2, taunt: 6 }, up: [{ vuln: 0.1, vulnT: 4, ail: 'break' }, { stun: 0.5 }] },
-          { name: '수호의 방패', lv: 56, cd: 18, mp: 24, desc: '{dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
+          { name: '수호의 방패', lv: 56, cd: 18, mp: 24, desc: '빛의 방패와 둥근 막이 {dur}초 동안 최대 체력의 {pct}%만큼 피해를 막는 보호막', fx: { type: 'shield', pct: 0.25, dur: 8 }, up: [{ dur: 2 }, { guard: 0.2, guardT: 8 }] },
           { name: '응징의 일격', lv: 64, cd: 12, mp: 30, desc: '금빛 검을 한 바퀴 휘둘러 주변 모든 적에게 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'spin', fx: { type: 'aoe', at: 'self', r: 2.4, mul: 3.4, stun: 1, taunt: 6 }, up: [{ r: 0.4 }, { vuln: 0.1, vulnT: 4, ail: 'brand' }] },
         ],
         passives: [
@@ -90,7 +90,7 @@ export const CLASSES = {
           bonus: [['hp', 'pct', 0.1], ['def', 'pct', 0.15], ['atk', 'pct', 0.05]],
           skills: [
             { name: '방벽 돌진', lv: 80, cd: 12, mp: 20, desc: '방패를 벽처럼 세우고 돌진해 {mul}% 피해, {stun}초 기절, {taunt}초 동안 자신을 노리게 함', pose: 'point', fx: { type: 'dash', mul: 3.6, stun: 1.5, taunt: 8 }, up: [{ vuln: 0.12, vulnT: 5, ail: 'break' }, { stun: 0.5 }] },
-            { name: '무쇠 파동', lv: 88, cd: 12, mp: 24, desc: '땅을 내리쳐 쇠기둥이 물결처럼 솟으며 주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 3.2, slow: 3 }, up: [{ r: 0.4 }, { guard: 0.2, guardT: 6 }], link: [{ mul: 0.4 }, { stun: 1 }] },
+            { name: '무쇠 파동', lv: 88, cd: 12, mp: 24, desc: '땅을 내리쳐 달아오른 쇠기둥이 물결처럼 솟으며 주변 모든 적에게 {mul}% 피해, {slow}초 동안 느려짐', pose: 'down', fx: { type: 'aoe', at: 'self', r: 2.6, mul: 3.2, slow: 3 }, up: [{ r: 0.4 }, { guard: 0.2, guardT: 6 }], link: [{ mul: 0.4 }, { stun: 1 }] },
             { name: '성채의 심판', lv: 98, cd: 14, mp: 32, desc: '성벽이 둘러서고 그 안에 빛의 검이 내려 넓은 주변에 {mul}% 피해, {taunt}초 동안 자신을 노리게 함', pose: 'raise', fx: { type: 'aoe', at: 'self', r: 3, mul: 4.8, taunt: 8 }, up: [{ r: 0.4 }, { weak: 0.06, weakT: 5, ail: 'blind' }], link: [{ mul: 0.5 }, { vuln: 0.15, vulnT: 6 }] },
           ],
           passives: [
