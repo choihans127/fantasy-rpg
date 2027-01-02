@@ -831,53 +831,53 @@ export function derive(cls, lv, a, job, tier) {
 // 지역은 5단계(몬스터 레벨 5)마다 바뀌고 121단계부터는 처음 지역부터 다시 돈다(그때마다 LAPS의 색과 이름이 붙는다). 그림은 cast.mjs의 map-번호와 같은 순서
 // mons: 첫째는 1단계부터, 둘째는 2단계부터, 셋째는 4단계부터 나온다(monsOf)
 export const REGIONS = [
-  { name: '바람 초원', g1: '#4f9a4a', g2: '#57a652', sp: '#3f8440', dirt: '#b99a62', stone: '#8f9098', water: '#3f7fd0', edge: '#5a4030', sky: '#1b2a44', flowers: ['#f0d850', '#f4f4fa', '#f090b0'],
+  { name: '바람 초원', floor: 'meadow', g1: '#4f9a4a', g2: '#57a652', sp: '#3f8440', dirt: '#b99a62', stone: '#8f9098', water: '#3f7fd0', edge: '#5a4030', sky: '#1b2a44', flowers: ['#f0d850', '#f4f4fa', '#f090b0'],
     leaf: ['#1f6a3a', '#2a7f45', '#37954f', '#49ab5c'], trees: 0.035, rocks: 0.01, water_: 0.2, mons: ['slime', 'mush', 'bat'] },
-  { name: '속삭이는 숲', g1: '#356f42', g2: '#3c7a48', sp: '#28583a', dirt: '#7d6a48', stone: '#6f7a70', water: '#2f6a9a', edge: '#3a2c22', sky: '#101c1c', flowers: ['#b890f0', '#e8e8f0', '#6ac0d8'],
+  { name: '속삭이는 숲', floor: 'forest', g1: '#356f42', g2: '#3c7a48', sp: '#28583a', dirt: '#7d6a48', stone: '#6f7a70', water: '#2f6a9a', edge: '#3a2c22', sky: '#101c1c', flowers: ['#b890f0', '#e8e8f0', '#6ac0d8'],
     leaf: ['#17492e', '#1f5c38', '#2a7044', '#3a8a52'], trees: 0.1, rocks: 0.015, water_: 0.16, mons: ['goblin', 'boar', 'spider'] },
-  { name: '붉은 황무지', g1: '#c49a5c', g2: '#cca466', sp: '#a87e48', dirt: '#a8683c', stone: '#8a6a5a', water: '#c8552a', edge: '#5a3020', sky: '#2a1414', lava: true, flowers: ['#e8703a', '#f0d8a0'],
+  { name: '붉은 황무지', floor: 'waste', g1: '#c49a5c', g2: '#cca466', sp: '#a87e48', dirt: '#a8683c', stone: '#8a6a5a', water: '#c8552a', edge: '#5a3020', sky: '#2a1414', lava: true, flowers: ['#e8703a', '#f0d8a0'],
     leaf: ['#6a5a2a', '#84702e', '#9a8638', '#b09a48'], trees: 0.012, rocks: 0.05, water_: 0.14, mons: ['scorpion', 'lizard', 'duskbat'] },
-  { name: '서리 설원', g1: '#dfe9f2', g2: '#e9f1f8', sp: '#bfd0e0', dirt: '#a9bccf', stone: '#8c9cb0', water: '#6ab0e8', edge: '#5a6a80', sky: '#141c30', flowers: ['#8ad8f8', '#ffffff'],
+  { name: '서리 설원', floor: 'snow', g1: '#dfe9f2', g2: '#e9f1f8', sp: '#bfd0e0', dirt: '#a9bccf', stone: '#8c9cb0', water: '#6ab0e8', edge: '#5a6a80', sky: '#141c30', flowers: ['#8ad8f8', '#ffffff'],
     leaf: ['#2a5a5a', '#3a7272', '#e9f1f8', '#ffffff'], trees: 0.05, rocks: 0.03, water_: 0.2, mons: ['iceslime', 'wolf', 'snowisp'] },
-  { name: '잊힌 묘지', g1: '#56705a', g2: '#5e7860', sp: '#465c50', dirt: '#6e6068', stone: '#8a8aa2', water: '#3a4a6a', edge: '#33293a', sky: '#12121e', flowers: ['#e8e4f0', '#a07ae0'],
+  { name: '잊힌 묘지', floor: 'grave', g1: '#56705a', g2: '#5e7860', sp: '#465c50', dirt: '#6e6068', stone: '#8a8aa2', water: '#3a4a6a', edge: '#33293a', sky: '#12121e', flowers: ['#e8e4f0', '#a07ae0'],
     leaf: ['#33443a', '#3f5446', '#4d6654', '#5a7a62'], trees: 0.055, rocks: 0.012, water_: 0.12, mons: ['skel', 'ghost', 'bloodbat'] },
-  { name: '독안개 늪', g1: '#5c7038', g2: '#66793e', sp: '#46582e', dirt: '#6a5a38', stone: '#6a7458', water: '#5a7a3a', edge: '#33301e', sky: '#121a12', flowers: ['#c060e0', '#c8e060'],
+  { name: '독안개 늪', floor: 'swamp', g1: '#5c7038', g2: '#66793e', sp: '#46582e', dirt: '#6a5a38', stone: '#6a7458', water: '#5a7a3a', edge: '#33301e', sky: '#121a12', flowers: ['#c060e0', '#c8e060'],
     leaf: ['#33441e', '#445826', '#566e2e', '#6a8438'], trees: 0.07, rocks: 0.012, water_: 0.24, mons: ['toxmush', 'boglizard', 'bogspider'] },
-  { name: '수정 갱도', g1: '#6e6478', g2: '#766c80', sp: '#584e64', dirt: '#8a6c54', stone: '#9088a4', water: '#3a6aa0', edge: '#352a40', sky: '#120e1c', flowers: ['#c070f0', '#60d0f0'],
+  { name: '수정 갱도', floor: 'cave', g1: '#6e6478', g2: '#766c80', sp: '#584e64', dirt: '#8a6c54', stone: '#9088a4', water: '#3a6aa0', edge: '#352a40', sky: '#120e1c', flowers: ['#c070f0', '#60d0f0'],
     leaf: ['#5a3a7a', '#744a98', '#9060b8', '#b080d8'], trees: 0.04, rocks: 0.045, water_: 0.12, mons: ['miner', 'gemwisp', 'golem'] },
-  { name: '잿불 화산', g1: '#5e4a4c', g2: '#665052', sp: '#48383e', dirt: '#7c4a3a', stone: '#6e5a60', water: '#d8542a', edge: '#33201f', sky: '#200c0c', lava: true, flowers: ['#ff8a3a', '#ffc050'],
+  { name: '잿불 화산', floor: 'basalt', g1: '#5e4a4c', g2: '#665052', sp: '#48383e', dirt: '#7c4a3a', stone: '#6e5a60', water: '#d8542a', edge: '#33201f', sky: '#200c0c', lava: true, flowers: ['#ff8a3a', '#ffc050'],
     leaf: ['#3a2a2e', '#4c363a', '#5e4448', '#725458'], trees: 0.03, rocks: 0.04, water_: 0.2, mons: ['imp', 'lavascorp', 'lavagolem'] },
-  { name: '달빛 고목숲', g1: '#3a6078', g2: '#416880', sp: '#2c4c66', dirt: '#6a5e78', stone: '#7480a8', water: '#4a7ae0', edge: '#262440', sky: '#0c1024', flowers: ['#8af0f8', '#d8a8ff', '#ffffff'],
+  { name: '달빛 고목숲', floor: 'moon', g1: '#3a6078', g2: '#416880', sp: '#2c4c66', dirt: '#6a5e78', stone: '#7480a8', water: '#4a7ae0', edge: '#262440', sky: '#0c1024', flowers: ['#8af0f8', '#d8a8ff', '#ffffff'],
     leaf: ['#26387a', '#304a98', '#3e5eb8', '#5a7ad0'], trees: 0.09, rocks: 0.012, water_: 0.17, mons: ['moonwolf', 'moonwisp', 'treant'] },
-  { name: '망령의 성채', g1: '#625e70', g2: '#6a6678', sp: '#4e4a5e', dirt: '#6e5450', stone: '#8c889c', water: '#4a2a4a', edge: '#2a2434', sky: '#100c18', flowers: ['#c03a5a', '#e0c070'],
+  { name: '망령의 성채', floor: 'castle', g1: '#625e70', g2: '#6a6678', sp: '#4e4a5e', dirt: '#6e5450', stone: '#8c889c', water: '#4a2a4a', edge: '#2a2434', sky: '#100c18', flowers: ['#c03a5a', '#e0c070'],
     leaf: ['#3a3844', '#4a4856', '#5c5a68', '#706e7c'], trees: 0.045, rocks: 0.025, water_: 0.12, mons: ['guard', 'wraith', 'knight'] },
-  { name: '얼음 협곡', g1: '#a8cce8', g2: '#b2d4ee', sp: '#8ab2d6', dirt: '#8aa0c4', stone: '#7aa0cc', water: '#3a7ac8', edge: '#38507c', sky: '#0e1830', flowers: ['#8ae4ff', '#c0b0ff'],
+  { name: '얼음 협곡', floor: 'glacier', g1: '#a8cce8', g2: '#b2d4ee', sp: '#8ab2d6', dirt: '#8aa0c4', stone: '#7aa0cc', water: '#3a7ac8', edge: '#38507c', sky: '#0e1830', flowers: ['#8ae4ff', '#c0b0ff'],
     leaf: ['#3a7aa8', '#5a9ac8', '#8ac8e8', '#d0f0ff'], trees: 0.05, rocks: 0.035, water_: 0.22, mons: ['icewolf', 'whelp', 'icegolem'] },
-  { name: '용의 둥지', g1: '#6e4650', g2: '#764c56', sp: '#563640', dirt: '#8a5a48', stone: '#6a5678', water: '#e0482a', edge: '#2e1a26', sky: '#1a0a14', lava: true, flowers: ['#ff5a6a', '#ffb060'],
+  { name: '용의 둥지', floor: 'nest', g1: '#6e4650', g2: '#764c56', sp: '#563640', dirt: '#8a5a48', stone: '#6a5678', water: '#e0482a', edge: '#2e1a26', sky: '#1a0a14', lava: true, flowers: ['#ff5a6a', '#ffb060'],
     leaf: ['#3a2434', '#4c3044', '#603e54', '#785068'], trees: 0.035, rocks: 0.035, water_: 0.18, mons: ['abyssimp', 'dragoon', 'drake'] },
-  { name: '산호 해안', g1: '#e0cc98', g2: '#e8d4a2', sp: '#c8b07e', dirt: '#c8a878', stone: '#c89a90', water: '#3ab0d0', edge: '#8a6a50', sky: '#0e2a3a', flowers: ['#ff8a7a', '#ffffff', '#7ae0e0'],
+  { name: '산호 해안', floor: 'coast', g1: '#e0cc98', g2: '#e8d4a2', sp: '#c8b07e', dirt: '#c8a878', stone: '#c89a90', water: '#3ab0d0', edge: '#8a6a50', sky: '#0e2a3a', flowers: ['#ff8a7a', '#ffffff', '#7ae0e0'],
     leaf: ['#2a7a5a', '#389468', '#4cae78', '#6ac88e'], trees: 0.04, rocks: 0.03, water_: 0.27, mons: ['crab', 'lampjelly', 'waveserp'] },
-  { name: '모래 왕릉', g1: '#d0a860', g2: '#d8b26a', sp: '#b48c48', dirt: '#a87848', stone: '#b89868', water: '#4a8a9a', edge: '#6a4828', sky: '#24180e', flowers: ['#f0d060', '#4ac0b0'],
+  { name: '모래 왕릉', floor: 'tomb', g1: '#d0a860', g2: '#d8b26a', sp: '#b48c48', dirt: '#a87848', stone: '#b89868', water: '#4a8a9a', edge: '#6a4828', sky: '#24180e', flowers: ['#f0d060', '#4ac0b0'],
     leaf: ['#5a7a3a', '#6e9046', '#84a452', '#9ab862'], trees: 0.035, rocks: 0.04, water_: 0.1, mons: ['scarab', 'mummy', 'tombserp'] },
-  { name: '하늘 절벽', g1: '#88b08a', g2: '#92ba92', sp: '#6e9a7a', dirt: '#a8a090', stone: '#a0a8b8', water: '#a8d8f8', edge: '#5a6a88', sky: '#3a5a8a', flowers: ['#ffffff', '#ffe070', '#8ab8ff'],
+  { name: '하늘 절벽', floor: 'cliff', g1: '#88b08a', g2: '#92ba92', sp: '#6e9a7a', dirt: '#a8a090', stone: '#a0a8b8', water: '#a8d8f8', edge: '#5a6a88', sky: '#3a5a8a', flowers: ['#ffffff', '#ffe070', '#8ab8ff'],
     leaf: ['#3a7a6a', '#4c9480', '#64ac94', '#84c8ac'], trees: 0.04, rocks: 0.045, water_: 0.24, mons: ['hawk', 'cloudwisp', 'cliffgarg'] },
-  { name: '식인 정원', g1: '#4a7a3e', g2: '#528446', sp: '#3a6434', dirt: '#7a5a4a', stone: '#7a8068', water: '#7a3a7a', edge: '#33251e', sky: '#1a1020', flowers: ['#ff6aa0', '#ffd060', '#c080ff'],
+  { name: '식인 정원', floor: 'garden', g1: '#4a7a3e', g2: '#528446', sp: '#3a6434', dirt: '#7a5a4a', stone: '#7a8068', water: '#7a3a7a', edge: '#33251e', sky: '#1a1020', flowers: ['#ff6aa0', '#ffd060', '#c080ff'],
     leaf: ['#2a5a2e', '#38703a', '#4a8848', '#64a45a'], trees: 0.1, rocks: 0.01, water_: 0.18, mons: ['pollen', 'thornbug', 'mawbloom'] },
-  { name: '거인의 미궁', g1: '#7c7660', g2: '#847e68', sp: '#66604c', dirt: '#8a7454', stone: '#a09478', water: '#4a6a5a', edge: '#38301f', sky: '#16140c', flowers: ['#c0d060', '#e8e0c0'],
+  { name: '거인의 미궁', floor: 'maze', g1: '#7c7660', g2: '#847e68', sp: '#66604c', dirt: '#8a7454', stone: '#a09478', water: '#4a6a5a', edge: '#38301f', sky: '#16140c', flowers: ['#c0d060', '#e8e0c0'],
     leaf: ['#46542e', '#58683a', '#6c7e46', '#829656'], trees: 0.075, rocks: 0.04, water_: 0.1, mons: ['watcheye', 'mazegarg', 'bullman'] },
-  { name: '태엽 공방', g1: '#6a5c54', g2: '#72645c', sp: '#564a44', dirt: '#94683c', stone: '#8a7a70', water: '#3a4a4e', edge: '#2e221c', sky: '#181008', flowers: ['#f0b850', '#7af0e0'],
+  { name: '태엽 공방', floor: 'works', g1: '#6a5c54', g2: '#72645c', sp: '#564a44', dirt: '#94683c', stone: '#8a7a70', water: '#3a4a4e', edge: '#2e221c', sky: '#181008', flowers: ['#f0b850', '#7af0e0'],
     leaf: ['#5a4632', '#70583c', '#886c48', '#a48658'], trees: 0.06, rocks: 0.035, water_: 0.12, mons: ['gearspider', 'clockman', 'steamgolem'] },
-  { name: '핏빛 사원', g1: '#6a3e42', g2: '#724448', sp: '#542e34', dirt: '#8a5a4e', stone: '#8a6468', water: '#a01a2a', edge: '#2e1418', sky: '#1c060a', lava: true, flowers: ['#ff4a5a', '#f0c080'],
+  { name: '핏빛 사원', floor: 'blood', g1: '#6a3e42', g2: '#724448', sp: '#542e34', dirt: '#8a5a4e', stone: '#8a6468', water: '#a01a2a', edge: '#2e1418', sky: '#1c060a', lava: true, flowers: ['#ff4a5a', '#f0c080'],
     leaf: ['#4a1a22', '#62242e', '#7c303a', '#98404a'], trees: 0.055, rocks: 0.025, water_: 0.16, mons: ['gorebat', 'bloodlich', 'ogre'] },
-  { name: '무너진 천공섬', g1: '#b0c4a8', g2: '#bacdb2', sp: '#94ac90', dirt: '#c8b88a', stone: '#d0ccc0', water: '#8ac0f0', edge: '#7a7488', sky: '#4a6aa8', flowers: ['#fff0a0', '#ffffff', '#a0c0ff'],
+  { name: '무너진 천공섬', floor: 'ruin', g1: '#b0c4a8', g2: '#bacdb2', sp: '#94ac90', dirt: '#c8b88a', stone: '#d0ccc0', water: '#8ac0f0', edge: '#7a7488', sky: '#4a6aa8', flowers: ['#fff0a0', '#ffffff', '#a0c0ff'],
     leaf: ['#6a8a5a', '#80a26a', '#98ba7c', '#b4d094'], trees: 0.045, rocks: 0.04, water_: 0.26, mons: ['starhawk', 'skygolem', 'seraph'] },
-  { name: '심해 궁전', g1: '#2e5a74', g2: '#34627c', sp: '#24485e', dirt: '#4a6a7a', stone: '#5a86a0', water: '#123a6a', edge: '#142838', sky: '#04101e', flowers: ['#6af0e0', '#b080ff', '#ff90b0'],
+  { name: '심해 궁전', floor: 'deepsea', g1: '#2e5a74', g2: '#34627c', sp: '#24485e', dirt: '#4a6a7a', stone: '#5a86a0', water: '#123a6a', edge: '#142838', sky: '#04101e', flowers: ['#6af0e0', '#b080ff', '#ff90b0'],
     leaf: ['#1a5a62', '#247078', '#328a8e', '#48a8a6'], trees: 0.06, rocks: 0.025, water_: 0.2, mons: ['deepjelly', 'pearlcrab', 'deeplizard'] },
-  { name: '악몽의 서재', g1: '#4e4058', g2: '#564660', sp: '#3e3248', dirt: '#7a5840', stone: '#6e6078', water: '#2a2040', edge: '#221a2a', sky: '#0e0814', flowers: ['#f0d890', '#9a7aff'],
+  { name: '악몽의 서재', floor: 'library', g1: '#4e4058', g2: '#564660', sp: '#3e3248', dirt: '#7a5840', stone: '#6e6078', water: '#2a2040', edge: '#221a2a', sky: '#0e0814', flowers: ['#f0d890', '#9a7aff'],
     leaf: ['#3e2a4a', '#50385e', '#644874', '#7c5c8e'], trees: 0.07, rocks: 0.02, water_: 0.12, mons: ['bookghost', 'nighteye', 'inklich'] },
-  { name: '별무덤', g1: '#3a3c62', g2: '#40426a', sp: '#2e3052', dirt: '#5a4a72', stone: '#6a6a94', water: '#2a5ac8', edge: '#1a1a34', sky: '#060614', flowers: ['#ffe890', '#a0c0ff', '#ff9ac0'],
+  { name: '별무덤', floor: 'stars', g1: '#3a3c62', g2: '#40426a', sp: '#2e3052', dirt: '#5a4a72', stone: '#6a6a94', water: '#2a5ac8', edge: '#1a1a34', sky: '#060614', flowers: ['#ffe890', '#a0c0ff', '#ff9ac0'],
     leaf: ['#2a2a5a', '#383a72', '#4a4c8c', '#6264aa'], trees: 0.045, rocks: 0.04, water_: 0.16, mons: ['meteor', 'starknight', 'stardrake'] },
-  { name: '세계의 끝', g1: '#3e2e44', g2: '#44334a', sp: '#302236', dirt: '#5e3850', stone: '#5a4a66', water: '#c02a7a', edge: '#180e1e', sky: '#0a0410', lava: true, flowers: ['#ff5a9a', '#c0a0ff'],
+  { name: '세계의 끝', floor: 'end', g1: '#3e2e44', g2: '#44334a', sp: '#302236', dirt: '#5e3850', stone: '#5a4a66', water: '#c02a7a', edge: '#180e1e', sky: '#0a0410', lava: true, flowers: ['#ff5a9a', '#c0a0ff'],
     leaf: ['#2e1a34', '#3e2646', '#50345a', '#684674'], trees: 0.045, rocks: 0.035, water_: 0.2, mons: ['fallen', 'voiddrake', 'doomogre'] },
 ];
 export const regionOf = (stage) => REGIONS[Math.floor((stage - 1) / 5) % REGIONS.length];
@@ -1119,8 +1119,8 @@ export const TOWER = {
   gear: { mini: [0, 70, 24, 5, 0.9, 0.1], big: [0, 0, 70, 23, 6, 1] },   // 보스 층과 지역 보스 층의 장비 등급 비율(Normal → Mythic). 반드시 하나 나온다
 };
 // 탑의 바닥: 허공에 뜬 둥근 돌바닥. 10층마다 색이 바뀐다. art: 바위 그림을 빌려 올 지역 번호
-const towerFloor = (g, stone, edge, sky) => ({ name: '무한의 탑', disc: 9.5, art: 9, g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
-const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06')];
+const towerFloor = (g, stone, edge, sky, mark = 'star', trim = '') => ({ name: '무한의 탑', floor: 'arena', mark, trim, disc: 9.5, art: 9, g1: g, g2: g, sp: g, dirt: stone, stone, water: edge, edge, sky, flowers: [stone], leaf: [edge, edge, stone, stone], trees: 0, rocks: 0, water_: 0 });
+const TOWER_FLOORS = [towerFloor('#3e3a4e', '#8c879c', '#2c2838', '#0b0a14', 'star', '#a08a5a'), towerFloor('#2e4450', '#7d9aa8', '#1e303a', '#060e14', 'wave', '#4a8a9a'), towerFloor('#50383a', '#a48680', '#3a2426', '#140808', 'flame', '#8a5040'), towerFloor('#46402c', '#aa9c74', '#322c1c', '#100d06', 'eye', '#a87e3a')];
 export const towerLv = (f) => TOWER.lv + f - 1;
 export const towerBoss = (f) => f % TOWER.big === 0 ? 2 : f % TOWER.mini === 0 ? 1 : 0;   // 0 없음, 1 보스, 2 지역 보스
 export const towerPow = (f) => 1 + TOWER.grow * Math.sqrt(f - 1) + TOWER.late * Math.max(0, f - TOWER.lateAt);
@@ -1205,13 +1205,13 @@ export const DUNGEONS = [
     boss: { name: '그믐의 묘왕', tag: '묘왕의', kind: 'dDark1', tint: '#8a5ad0', hue: 'hue-rotate(235deg) saturate(1.7)', col: '#c08aff', cd: 4, skills: [{ t: 'slam', r: 2.6, wait: 1.1, mul: 1.6 }, { t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'summon', n: 2 }] } },
   { id: 'fire', day: 2, name: '타오르는 제단', base: 7, look: {}, mons: ['dFire1', 'dFire2'],
     boss: { name: '제단의 불지기', tag: '불지기의', kind: 'dFire2', fire: true, tint: '#ff5a2a', hue: '', col: '#ff8a3a', cd: 4, skills: [{ t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'leap', r: 1.8, wait: 1, mul: 1.6 }] } },
-  { id: 'water', day: 3, name: '가라앉은 신전', base: 10, look: { g1: '#5a9ab8', g2: '#64a4c0', sp: '#4684a4', dirt: '#b8a880', stone: '#a8b4c0', water: '#2a6ac0', sky: '#081a2c', water_: 0.3 }, mons: ['dWater1', 'dWater2'],
+  { id: 'water', day: 3, name: '가라앉은 신전', base: 10, look: { floor: 'sunken', g1: '#5a9ab8', g2: '#64a4c0', sp: '#4684a4', dirt: '#b8a880', stone: '#a8b4c0', water: '#2a6ac0', sky: '#081a2c', water_: 0.3 }, mons: ['dWater1', 'dWater2'],
     boss: { name: '신전을 채운 물살', tag: '물살의', kind: 'dWater1', tint: '#3a8af0', hue: 'hue-rotate(50deg)', col: '#6ab4ff', cd: 4.5, skills: [{ t: 'slam', r: 2.8, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] } },
   { id: 'wind', day: 4, name: '하늘마루 벼랑', base: 0, look: { g1: '#7ab88a', g2: '#84c294', sp: '#649f78', sky: '#7ab0d8', edge: '#6a6a78' }, mons: ['dWind1', 'dWind2'],
     boss: { name: '폭풍을 탄 갈기', tag: '폭풍의', kind: 'dWind2', tint: '#4ad08a', hue: 'hue-rotate(-70deg)', col: '#8af0b0', cd: 3.8, skills: [{ t: 'leap', r: 1.8, wait: 0.9, mul: 1.6 }, { t: 'rain', n: 4, r: 1.3, wait: 1.1, mul: 1.5 }] } },
-  { id: 'light', day: 5, name: '새벽빛 회랑', base: 3, look: { g1: '#e8dcb8', g2: '#f0e6c6', sp: '#d0c098', dirt: '#c8a868', stone: '#c8bc98', water: '#8ac8e8', sky: '#4a3a30' }, mons: ['dLight1', 'dLight2'],
+  { id: 'light', day: 5, name: '새벽빛 회랑', base: 3, look: { floor: 'hall', g1: '#e8dcb8', g2: '#f0e6c6', sp: '#d0c098', dirt: '#c8a868', stone: '#c8bc98', water: '#8ac8e8', sky: '#4a3a30' }, mons: ['dLight1', 'dLight2'],
     boss: { name: '새벽의 심판관', tag: '심판관의', kind: 'dLight2', tint: '#ffe08a', hue: 'hue-rotate(140deg) brightness(1.3)', col: '#fff0a0', cd: 4, skills: [{ t: 'slam', r: 2.8, wait: 1.1, mul: 1.6 }, { t: 'rain', n: 5, r: 1.3, wait: 1.1, mul: 1.5 }] } },
-  { id: 'earth', day: 6, name: '뿌리 깊은 땅굴', base: 2, look: { g1: '#8a6a48', g2: '#927250', sp: '#70543a', dirt: '#6a4c34', water: '#4a7a6a', sky: '#140c08', lava: false }, mons: ['dEarth1', 'dEarth2'],
+  { id: 'earth', day: 6, name: '뿌리 깊은 땅굴', base: 2, look: { floor: 'burrow', g1: '#8a6a48', g2: '#927250', sp: '#70543a', dirt: '#6a4c34', water: '#4a7a6a', sky: '#140c08', lava: false }, mons: ['dEarth1', 'dEarth2'],
     boss: { name: '땅굴의 늙은 뿌리', tag: '늙은뿌리의', kind: 'dEarth2', art: 'treant', tint: '#c08a4a', hue: 'hue-rotate(-170deg) saturate(.8)', col: '#dcae66', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.2, mul: 1.7 }, { t: 'summon', n: 2 }] } },
   { id: 'stone', name: '별쇠 광산', base: 6, look: { g1: '#565e78', g2: '#5e6680', sp: '#444a62', sky: '#0a0c18' }, mons: ['dStone1', 'dStone2'],
     boss: { name: '별쇠를 먹는 거신', tag: '별쇠의', kind: 'dStone2', tint: '#8ab0ff', hue: 'hue-rotate(-60deg)', col: '#a8c8ff', cd: 4.2, skills: [{ t: 'slam', r: 3, wait: 1.3, mul: 1.7 }, { t: 'rain', n: 5, r: 1.2, wait: 1.1, mul: 1.4 }] } },
@@ -1238,7 +1238,7 @@ Object.assign(MONSTERS, {
 });
 // 모양은 DUNGEONS와 같다. el: 몬스터와 수호자의 속성, col: 화면에서 쓰는 색
 export const RIFTS = [
-  { id: 'clock', name: '멈춘 시계탑', el: 'light', col: '#ffd87a', base: 17, look: { g1: '#4e4a78', g2: '#565284', sp: '#3e3a62', dirt: '#8a7a5a', stone: '#8c88a8', water: '#5a4ac0', edge: '#2a2448', sky: '#0c0820', flowers: ['#ffd87a', '#b0a0ff'] }, mons: ['rClock1', 'rClock2'],
+  { id: 'clock', name: '멈춘 시계탑', el: 'light', col: '#ffd87a', base: 17, look: { floor: 'clock', g1: '#4e4a78', g2: '#565284', sp: '#3e3a62', dirt: '#8a7a5a', stone: '#8c88a8', water: '#5a4ac0', edge: '#2a2448', sky: '#0c0820', flowers: ['#ffd87a', '#b0a0ff'] }, mons: ['rClock1', 'rClock2'],
     boss: { name: '멈춘 시간의 파수꾼', tag: '파수꾼의', kind: 'rClock1', art: 'dial', tint: '#4a5a80', col: '#8af0ff', cd: 3.8, skills: [{ t: 'slam', r: 3, wait: 1.1, mul: 1.6 }, { t: 'leap', r: 2, wait: 0.9, mul: 1.6 }, { t: 'rain', n: 6, r: 1.2, wait: 1, mul: 1.4 }] } },
   { id: 'grove', name: '거꾸로 자란 숲', el: 'earth', col: '#b88aff', base: 8, look: { g1: '#3a4a6a', g2: '#425474', sp: '#2e3c58', dirt: '#6a4a78', stone: '#7a7498', water: '#8a3ab0', edge: '#241a38', sky: '#0a0618', flowers: ['#e08aff', '#8affd0'] }, mons: ['rGrove1', 'rGrove2'],
     boss: { name: '틈에 뿌리내린 눈', tag: '틈새눈의', kind: 'rGrove2', art: 'eyeball', tint: '#4a3a6a', hue: 'hue-rotate(70deg) saturate(1.5)', col: '#e08aff', cd: 4, skills: [{ t: 'rain', n: 7, r: 1.2, wait: 1.1, mul: 1.4 }, { t: 'summon', n: 2 }, { t: 'slam', r: 2.8, wait: 1.1, mul: 1.6 }] } },
@@ -1301,7 +1301,7 @@ export const TEMPLE_BOSSES = [
   { name: '한쪽 눈을 뜬 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', tint: '#9a7ae0', hue: 'hue-rotate(215deg) saturate(1.3)', col: '#c79aff', size: 1, hp: 8.5, atk: 1.05, cd: 3.8, skills: [{ t: 'rain', n: 6, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'slam', r: 2.9, wait: 1.2, mul: 1.6 }, { t: 'summon', n: 2 }] },
   { name: '봉인을 부순 옛 신', tag: '옛신의', kind: 'sGarg', art: 'seraph', fire: true, tint: '#ff7a5a', hue: 'hue-rotate(-40deg) saturate(1.9)', col: '#ff8a6a', size: 1.15, hp: 10, atk: 1.1, cd: 3.2, skills: [{ t: 'leap', r: 2.1, wait: 0.9, mul: 1.7 }, { t: 'rain', n: 8, r: 1.3, wait: 1, mul: 1.6 }, { t: 'slam', r: 3.2, wait: 1.1, mul: 1.7 }] },
 ];
-export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
+export const TEMPLE_FLOORS = [towerFloor('#3c4648', '#8a9c98', '#263032', '#080e10', 'hex', '#5a8a7a'), towerFloor('#443c52', '#988ab0', '#2c2638', '#0c0814', 'hex', '#7a5aa0'), towerFloor('#4e4430', '#b8a070', '#342c1c', '#120c06', 'hex', '#a8803a')].map(F => ({ ...F, name: '봉인된 신전', disc: 10 }));
 export const templeGrade = (score) => TEMPLE.grades.find(g => score >= g.at);
 export function templePay(g, lv) { const m = monStat(lv); return { gold: Math.round(m.gold * g.gold), exp: Math.round(Math.min(m.exp * g.exp, expNeed(lv) * TEMPLE.expCap)) * expUp(lv) }; }
 
@@ -1375,7 +1375,7 @@ export const raidForm = (lv) => RAID_FORMS.findLast(F => lv >= F.at) || RAID_FOR
 // 세트 장비의 이름에 적는 세트: 그 장비 레벨의 조각과 같은 말이 앞에 붙는다(Lv.130부터 강화된, 240부터 타락한)
 export const setLabel = (id, lv) => `${raidForm(lv).pre} ${SETS[id].name}`.trim();
 export const formTiers = (F) => RAID.tiers.filter(t => raidForm(t) === F);
-const raidFloor = (g, stone, edge, sky) => ({ ...towerFloor(g, stone, edge, sky), name: '주간 레이드', disc: 10.5 });
+const raidFloor = (g, stone, edge, sky, mark, trim) => ({ ...towerFloor(g, stone, edge, sky, mark, trim), name: '주간 레이드', disc: 10.5 });
 //  more: 강화된 레이드는 첫째까지, 타락한 레이드는 둘째까지 더 쓰는 기술 / size: 지역 보스보다 큰 정도 / hp: (lv) 이 보스만의 체력 배율(없으면 1) / share: 한 명에게 떨어지는 큰 기술. 원 안의 사람 수만큼 피해를 나눈다 / spread: 모두의 발밑에 떨어진다
 //  grow: 보스 레벨이 RAID_GROW(80, 110)에 닿을 때마다 하나씩 더 쓰는 기술. 그 뒤로는 계속 쓰고, 보스마다 나오는 차례가 다르다. 두 가지 모두 레이드에만 있다
 //    ring: 보스 곁(hole 안)만 안전한 고리 / arms: 보스에게서 뻗는 n갈래(너비의 절반이 w). 한 번 터지면 사이로 돌아가 한 번 더 온다
@@ -1385,19 +1385,19 @@ const GROWN = (lv) => lv >= RAID_GROW[0] ? 1.07 : 1;   // 새 기술을 쓰는 �
 // 기술의 이름과 피하는 법. 레이드 창에 보인다
 const RAID_TIP = { ring: ['', '보스 곁으로 들어가기'], arms: ['', '갈래 사이로, 두 번'], slam: ['내려찍기', '보스에게서 떨어지기'], rain: ['쏟아지는 파편', '원 밖으로'], leap: ['도약', '떨어질 자리 비우기'], spread: ['흩뿌리기', '서로 흩어지기'], summon: ['부하 소환', '먼저 쓰러뜨리기'] };
 export const RAID_BOSSES = [
-  { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, hp: (lv) => 0.93 * GROWN(lv), cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14'), mons: ['iceslime', 'snowisp', 'icewolf'],
+  { name: '만년설의 파수거인', set: 'glacier', kind: 'golem', tint: '#7ac0f0', col: '#9ad8ff', size: 1.25, hp: (lv) => 0.93 * GROWN(lv), cd: 4, floor: raidFloor('#2e4450', '#8fb4c4', '#1e303a', '#060e14', 'snow', '#5a9ac0'), mons: ['iceslime', 'snowisp', 'icewolf'],
     skills: [{ t: 'slam', r: 3.4, wait: 1.4, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'summon', n: 2 }, { t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }],
     grow: [RING('눈보라 고리'), ARMS('얼음 갈래')],
     more: [{ t: 'rain', n: 8, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }] },
-  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: (lv) => 1.46 - (lv - 50) * 0.0014, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806'), mons: ['imp', 'lavascorp'],
+  { name: '재를 두른 여제룡', set: 'ember', kind: 'drake', fire: true, tint: '#ff6a3a', col: '#ff8a4a', size: 1.15, hp: (lv) => 1.46 - (lv - 50) * 0.0014, cd: 3.8, floor: raidFloor('#50302a', '#a87a62', '#3a1c18', '#140806', 'flame', '#9a5030'), mons: ['imp', 'lavascorp'],
     skills: [{ t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'leap', r: 2.2, wait: 1.1, mul: 1.8 }],
     grow: [ARMS('불타는 발톱'), RING('재의 폭풍')],
     more: [{ t: 'slam', r: 3.3, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }] },
-  { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, hp: (lv) => GROWN(lv), cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812'), mons: ['guard', 'wraith'],
+  { name: '검은 맹세의 기사왕', set: 'oath', kind: 'knight', tint: '#6a5a8a', col: '#b08aff', size: 1.2, hp: (lv) => GROWN(lv), cd: 3.5, floor: raidFloor('#3a3448', '#8c80a4', '#262032', '#0b0812', 'sword', '#6a5a9a'), mons: ['guard', 'wraith'],
     skills: [{ t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'leap', r: 2, wait: 1, mul: 1.7 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }, { t: 'slam', r: 3.2, wait: 1.3, mul: 1.7 }, { t: 'summon', n: 2 }],
     grow: [ARMS('십자 검격'), RING('맹세의 고리')],
     more: [{ t: 'spread', r: 1.5, wait: 1.3, mul: 1.5 }, { t: 'rain', n: 8, r: 1.3, wait: 1.1, mul: 1.5 }] },
-  { name: '별을 삼킨 고목', set: 'star', kind: 'treant', tint: '#5a7ad0', col: '#ffe08a', size: 1.15, hp: (lv) => GROWN(lv), cd: 4, floor: raidFloor('#2c3a34', '#8a9a72', '#1c2822', '#060c0a'), mons: ['moonwisp', 'moonwolf'],
+  { name: '별을 삼킨 고목', set: 'star', kind: 'treant', tint: '#5a7ad0', col: '#ffe08a', size: 1.15, hp: (lv) => GROWN(lv), cd: 4, floor: raidFloor('#2c3a34', '#8a9a72', '#1c2822', '#060c0a', 'tree', '#b09a50'), mons: ['moonwisp', 'moonwolf'],
     skills: [{ t: 'rain', n: 9, r: 1.3, wait: 1.2, mul: 1.5 }, { t: 'spread', r: 1.6, wait: 1.3, mul: 1.5 }, { t: 'summon', n: 2 }, { t: 'share', r: 2.2, wait: 2.4, mul: 4 }],
     grow: [RING('별무리 고리'), ARMS('별빛 뿌리')],
     more: [{ t: 'slam', r: 3.3, wait: 1.4, mul: 1.7 }, { t: 'leap', r: 2.1, wait: 1, mul: 1.8 }] },
@@ -1539,7 +1539,7 @@ export const deepPay = (lv, k) => ({ gold: Math.round(monStat(lv).gold * DEEP.go
 const PILLARS = [[2.7, 2.7], [-2.7, 2.7], [2.7, -2.7], [-2.7, -2.7]];
 export const DEEPS = [
   { id: 'well', name: '바닥 없는 우물', wing: 'night', need: 2, limit: 600, lives: 2, seed: 1101,
-    region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12'), name: '바닥 없는 우물', disc: 0, dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
+    region: { ...towerFloor('#3c5a58', '#8aa09a', '#20343a', '#050b12', 'wave', '#4a8a96'), name: '바닥 없는 우물', disc: 0, dirt: '#7a6a50', g1: '#3c5a58', g2: '#466864', sp: '#2c4648', path: { size: 52,
       rooms: [{ id: 'start', x: 6, y: 46, r: 3.2 }, { id: 'gate', x: 16, y: 36, r: 5.8, rim: 1, posts: PILLARS }, { id: 'hub', x: 26, y: 26, r: 3.6 }, { id: 'nest', x: 13, y: 13, r: 5.8, rim: 1 }, { id: 'lamp', x: 39, y: 39, r: 5.8, rim: 1 }, { id: 'deep', x: 41, y: 11, r: 7.2, rim: 1 }],
       links: [['start', 'gate', 1.3, 'gate'], ['hub', 'gate', 1.3, 'out'], ['hub', 'nest', 1.2, 'nest'], ['hub', 'lamp', 1.2, 'lamp'], ['hub', 'deep', 1.6, 'deep']] } },
     mons: ['wChain', 'wMoth', 'wWisp'], packs: [[10.5, 41.5, 3, 'gate'], [21, 31, 3, 'hub'], [26, 26, 4, 'hub'], [19.5, 19.5, 3, 'nest'], [32.5, 32.5, 3, 'lamp'], [33, 19, 4, 'deep']],
