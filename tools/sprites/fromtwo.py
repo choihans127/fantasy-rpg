@@ -62,4 +62,4 @@ def hits(g,h,*a): return [g,shift(g,1,-2),arc(h.copy(),*a),arc(h.copy(),*a,.6),h
 fF,fB=[513,foot(idle)[1]],foot(bk); idles=lambda o:[breathe(o,n) for n in (0,1,2,1)]
 rows=[idles(sm(idle,fF,'idle')),steps([sm(o,fF,'idle') for o in runF]),hits(sm(gF,fF,'gF'),sm(hitF,fF,'hitF'),1.6,-.5,78,54,-6,-36),
       idles(B),steps([sm(o,fB,'back') for o in runB]),hits(sm(gB,fB,'gB'),sm(hitB,fB,'hitB'),1.5,-.3,78,58,4,-36)]
-exec(src[src.index("n = max(map(len, rows))"):src.index('info = dict(')].replace("'warrior'","'warrior2'").replace("'warrior-arm'","'warrior2-arm'"))
+save(rows, 'warrior2')
