@@ -1,7 +1,7 @@
 // 무거운 그림을 필름처럼 미리 그려 두는 곳. 입체 파도는 한 장에 몇 ms씩 걸려서 매번 그리면 휴대폰에서 끊긴다.
 // 워커가 1초에 30장씩 모두 그려 색 번호로 보내 주면, 전투 화면은 때에 맞는 장을 옮기기만 한다. 아직 못 받았거나 워커가 안 되면 그 자리에서 그린다
 // 한 장은 가로로 이어진 같은 색을 [길이, 색 번호]로 줄여 둔다(pack). 크기가 다섯에 하나로 줄고, 찍을 때도 점마다 하지 않고 줄째로 칠해 빠르다(js/dots.js의 roll)
-// reel(scene, B, parts)의 scene은 js/fine/의 파일 이름(sea), 한 파일에 여럿이면 '파일/이름'(spirits/fire). 같은 그림이 되풀이되는 것만 쓸 수 있다(난수 e.q에 기대지 않는 것)
+// reel(scene, B, parts)의 scene은 js/fine/의 파일 이름(sea), 한 파일에 여럿이면 '파일/이름'(drawn/fire2). 같은 그림이 되풀이되는 것만 쓸 수 있다(난수 e.q에 기대지 않는 것)
 export const FPS = 30, KEEP = 3, ROOM = 120e6;   // 스킬마다 범위나 타격 수가 다른 것은 세 벌까지 둔다(한 벌에 1~2MB, 레이드의 네 명이면 마흔 벌쯤). 모두 합쳐 ROOM바이트를 넘으면 오래 안 쓴 것부터 비운다
 export const pack = ({ x, y, w, h, d }) => { let n = 0, out = new Uint8Array(w * h * 2); for (let j = 0, o = 0; j < h; j++) for (const e = o + w; o < e;) { const v = d[o]; let m = o + 1; while (m < e && d[m] === v && m - o < 255) m++; out[n++] = m - o; out[n++] = v; o = m; } return { x, y, w, h, r: out.slice(0, n) }; };
 export const unpack = (f) => { const d = new Uint8Array(f.w * f.h); for (let i = 0, o = 0; i < f.r.length; i += 2) { d.fill(f.r[i + 1], o, o + f.r[i]); o += f.r[i]; } return d; };   // 도구가 쓴다

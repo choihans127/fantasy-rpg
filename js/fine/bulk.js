@@ -98,7 +98,7 @@ export default (B, K) => {
   // 길을 따라 휘는 통통한 줄기. P(v) => [gx, gy, z], W(v) 반너비. 색은 skin(u 가로 -1~1, v 길이 0~1)
   const limb = (S, n, P, W, skin) => { const R = []; for (let i = 0; i <= n; i++) { const v = i / n, a = P(max(0, v - 0.02)), b = P(min(1, v + 0.02)), p = P(v), dx = b[0] - a[0], dy = (b[1] - a[1]) / 2 - (b[2] - a[2]), L = hypot(dx, dy) || 1, w = W(v), row = []; for (const u of [-1, -0.5, 0, 0.5, 1]) row.push([p[0] - dy / L * w * u, p[1] + sqrt(1 - u * u) * w, p[2] - dx / L * w * u + sqrt(1 - u * u) * w * 0.5, u, v]); R.push(row); }
     for (let i = n - 1; i >= 0; i--) for (let j = 0; j < 4; j++) { const a = R[i][j], b = R[i][j + 1], c = R[i + 1][j], d = R[i + 1][j + 1]; S.tri(a, b, c, skin); S.tri(b, c, d, skin); } };
-  // 모난 기둥 한 토막. 색 번호는 spirits.js의 CRAG이고, M을 주면 그 번호를 M의 번호로 바꿔 쓴다. z0~z1 높이, r0~r1 반지름, [lx, ly] 높이 1마다 기우는 거리, [ox, oy, oz] 옮긴 거리. 바닥 아래는 그리지 않는다
+  // 모난 기둥 한 토막. 색 번호는 바위의 것이고, M을 주면 그 번호를 M의 번호로 바꿔 쓴다. z0~z1 높이, r0~r1 반지름, [lx, ly] 높이 1마다 기우는 거리, [ox, oy, oz] 옮긴 거리. 바닥 아래는 그리지 않는다
   const LIT = [-0.93, 0.36];   // 왼쪽 앞에서 오는 빛
   // 면마다 모서리가 밝고 깨진 줄과 층이 지나며, 윗모서리는 떨어져 나가 한 번 더 꺾인다. M.ice가 켜져 있으면 얼음처럼 비스듬한 빛줄기만 지난다
   const block = (S, x, y, z0, z1, r0, r1, lx, ly, q, [ox, oy, oz], top, glow, M) => { const n = 6, H = z1 - z0, keen = top || r1 < r0 * 0.3, ice = M && M.ice, at = (i, z, r, j) => { const a = (i % n + 0.5 * rnd(q + i % n)) / n * TAU + q, k = r * (0.82 + 0.36 * rnd(q * 3 + i % n)) * (j ? 0.9 + 0.2 * rnd(q * 7 + i % n + j * 11) : 1); return [x + ox + lx * z + cos(a) * k, y + oy + ly * z + sin(a) * k, z + oz]; }, cut = (i) => top ? (rnd(q + i % n * 5) - 0.5) * r0 * 0.9 + cos(i / n * TAU + q) * r1 * 0.5 : 0;

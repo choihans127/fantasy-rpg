@@ -1,6 +1,6 @@
 """보내 준 스킬 그림(검은 배경)을 효과의 도트로 줄여 자료로 만든다. 원본 그림은 저장소에 두지 않는다. Pillow, numpy, scipy가 있어야 한다
 python3 tools/sprites/fromfx.py castle 성.png 성_네장면.png   → js/fine/art/castle.js (천년 요새: 건물 조각, 둘레의 바위, 무너진 성)
-python3 tools/sprites/fromfx.py blaze 불_네장면.png           → js/fine/art/blaze.js (불의 정령: 소용돌이, 불기둥, 터지는 불, 불씨)
+python3 tools/sprites/fromfx.py king fire 네장면.png            → js/fine/art/fire.js (불·물·바람·땅의 정령왕: fire, water, wind, earth. 모이기, 솟기, 터지기, 흩어지기와 마법진)
 python3 tools/sprites/fromfx.py march 병정.png 병정_반대발.png        → js/fine/art/march.js (만군의 행군: 병정 넷의 걸음 여덟 장)
 python3 tools/sprites/fromfx.py organ 오르간.png 오르간_네장면.png   → js/fine/art/organ.js (마지막 악장: 오르간, 부서지는 오르간, 바닥의 오선, 음표)
 python3 tools/sprites/fromfx.py world 세계수.png 세계수_네장면.png    → js/fine/art/world.js (세계수 강림: 나무, 새싹, 흩어지는 나무, 바위와 마법진)
@@ -86,13 +86,6 @@ def castle(big, strip):
         return o
     save('castle', pal, dict(part=(0, 0, part), fort=(0, 0, index(a, part > 0)), yard=(0, 0, index(a, yard)), bed=(0, 0, index(px, bed & (px.max(2) > 0))), ring=(0, 0, index(a, ring)), ruin=(0, 0, index(R, ruin)), **{k: (0, 0, index(whole, m)) for k, (_, _, m) in flag.items()}), dict(base=[[x0 / 3 + 40, y0 / 3, x1 / 3 + 40, y1 / 3] for _, (x0, y0, x1, y1) in PARTS], hot=9))
 
-def blaze(strip):
-    b = np.array(Image.open(strip).convert('RGB')).astype(float); k = .62
-    pal = np.array([(58, 10, 14), (110, 16, 16), (172, 28, 16), (224, 68, 20), (246, 130, 30), (255, 190, 56), (255, 240, 150)])   # 어두운 빨강부터 밝은 노랑까지 일곱
-    def cut(x0, y0, x1, y1, smoke=False):
-        c = b[y0:y1, x0:x1]; w, h = round((x1 - x0) * k), round((y1 - y0) * k); s = np.dstack([np.array(Image.fromarray(c[..., i].astype('f')).resize((w, h), Image.BOX)) for i in range(3)])
-        o = ((s[:, :, None] - pal[None, None]) ** 2).sum(3).argmin(2) + 1; o[s[..., 0] < 42] = 0; o[(s[..., 0] - s[..., 2] < 24)] = 0; return o.astype('uint8')
-    save('blaze', pal, dict(swirl=(0, 0, cut(8, 220, 330, 522)), pillar=(0, 0, cut(344, 112, 666, 540)), burst=(0, 0, cut(679, 255, 1001, 582)), ember=(0, 0, cut(1016, 320, 1334, 520))), dict(k=k))
 # 아래 둘이 함께 쓰는 것: 색 묶기, 다각형, 색 번호로 바꾸기
 def shades(d, k, it=20):
     d = d[np.random.default_rng(1).permutation(len(d))[:30000]]; c = d[np.argsort(d.sum(1))][np.linspace(0, len(d) - 1, k).astype(int)].copy()
@@ -213,4 +206,33 @@ def seasons(strip):
     save('seasons', np.vstack(pals)[:62], sheets); write('YEAR', pals)
     if LOOK:
         for k, (_, _, im) in sheets.items(): p = np.vstack([[90, 130, 70], pals[int(k[-1]) if 'ice' not in k else 3]]).astype('uint8'); Image.fromarray(p[im]).resize((w * 2, h * 2), 0).save(f'{LOOK}/seasons-{k}.png')
-{'castle': castle, 'blaze': blaze, 'march': march, 'organ': organ, 'world': world, 'seasons': seasons}[A[0]](*A[1:])
+# 네 정령왕. 장면마다 가운데와 바닥의 자리(at), 남길 밝기(cut), 마법진(ring: 가운데와 반지름), 줄이는 크기(k). 단계가 낮으면 더 작게 줄인다
+KINGS = dict(fire=dict(k=.5, cut=(112, 116, 112, 84), at=[(168, 501), (503, 501), (841, 520), (1177, 520)], ring=(168, 501, 147, 70)), water=dict(k=.5, cut=(128, 84, 72, 64), at=[(168, 501), (503, 501), (841, 520), (1177, 520)], ring=(168, 501, 147, 70)),
+    wind=dict(k=.47, cut=(136, 92, 92, 62), at=[(169, 546), (504, 546), (840, 546), (1180, 546)], ring=(169, 546, 140, 58)), earth=dict(k=.6, cut=(54, 42, 42, 44), at=[(171, 464), (499, 487), (838, 490), (1176, 470)], ring=(171, 464, 132, 63)))
+def king(el, strip):
+    K = KINGS[el]; s = np.array(Image.open(strip).convert('RGB')).astype(float); H, W = s.shape[:2]; l = s.max(2); Y, X = np.mgrid[:H, :W]; z = lambda pts: [(x / 2 + 336, y / 2 + 140) for x, y in pts]   # 자리는 둘째 장면부터 두 배로 키워 읽은 것이다
+    span = [(0, 336), (336, 662), (662, 1030) if el != 'earth' else (668, 1012), (1030, 1344)]; star = (X > 1196) & (X < 1252) & (Y > 608); cx, cy, rx, ry = K['ring']; r = ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2; body = []
+    for i, (x0, x1) in enumerate(span):
+        m = (l > K['cut'][i]) & (X >= x0) & (X < x1) & ~star
+        if i == 0:   # 소용돌이: 마법진의 줄은 가늘어서 떨어져 나간다
+            thick = nd.binary_opening(m, np.ones((4, 4))); lab, n = nd.label(nd.binary_dilation(thick, iterations=2) & m); m = m & nd.binary_dilation(thick, iterations=2) & ((r < .72) | (Y < cy - ry * .25) & (r < 9)) if el != 'earth' else m & ((r < .5) | (Y < cy - ry * .3) & (np.abs(X - cx) < 78) | (Y < cy - ry)); m = keep(m, 30)
+        if i == 1 and el in ('fire', 'water'): m &= (Y < 437) | area(z([(85, 620), (150, 590), (165, 560), (480, 560), (560, 580), (606, 640), (530, 680), (522, 740), (450, 790), (330, 802), (190, 782), (140, 700)]), H, W)
+        if i == 1 and el == 'wind': m &= (Y < 484) | area(z([(130, 640), (530, 640), (545, 700), (485, 800), (420, 832), (330, 842), (230, 828), (170, 770), (130, 700)]), H, W)
+        m |= nd.binary_closing(m, np.ones((5, 5))) & (l > 14); hole = nd.binary_fill_holes(m) & ~m; m |= hole & ~keep(hole, 160); body.append(keep(m, 9))
+    sheets, px = {}, []
+    def part(m, i, k):
+        x0, x1 = span[i]; y0, y1 = 130, 610; a, b = K['at'][i]; w, h = round((x1 - x0) * k), round((y1 - y0) * k); c, cm = shrink(s[y0:y1, x0:x1], m[y0:y1, x0:x1], w, h, Image.BICUBIC if k > .5 else Image.BOX); return -round((a - x0) * k), -round((b - y0) * k), crisp(c, .35), cm
+    for f, q in ((0, .6), (1, .72), (2, 1)):
+        k = K['k'] * q; sheets[f'gather{f}'] = part(body[0], 0, k)
+        # 마법진: 앞쪽 반을 반 바퀴 돌려 가려진 뒤쪽에도 쓴다
+        R = round(rx * 1.06), round(ry * 1.08); c = s[cy - R[1]:cy + R[1] + 1, cx - R[0]:cx + R[0] + 1]; yy, xx = np.mgrid[-R[1]:R[1] + 1, -R[0]:R[0] + 1]; rr = (xx / rx) ** 2 + (yy / ry) ** 2; lit = (c.max(2) > (150 if el != 'water' else 112)) & (rr > .5) & (rr < 1.1); front = yy > (2 if el != 'earth' else 6); c = np.where(front[..., None], c, c[::-1, ::-1]); lit = np.where(front, lit, lit[::-1, ::-1]); w, h = round(c.shape[1] * k), round(c.shape[0] * k); al = np.array(Image.fromarray((lit * 255.).astype('f')).resize((w, h), Image.BOX)) > 84; q2 = np.dstack([np.array(Image.fromarray((c[..., j] * lit).astype('f')).resize((w, h), Image.BOX)) for j in range(3)]) / np.maximum(np.array(Image.fromarray(lit.astype('f')).resize((w, h), Image.BOX)), .05)[..., None]; sheets[f'ring{f}'] = (-(w // 2), -(h // 2), np.clip(q2, 0, 255), al)
+        if f:
+            plate = [None] * 4
+            if el == 'earth': plate[1] = (((X - 502) / 166.) ** 2 + ((Y - 487) / 60.) ** 2 < 1) & (Y > 448) & ~area(z([(230, 560), (430, 560), (420, 620), (340, 610), (240, 620)]), H, W); plate[2] = (((X - 838) / 172.) ** 2 + ((Y - 492) / 66.) ** 2 < 1) & (Y > 446) & ~area(z([(835, 540), (945, 540), (940, 660), (850, 660)]), H, W) & ~area(z([(1010, 560), (1120, 560), (1110, 690), (1020, 690)]), H, W) & ~area(z([(690, 500), (1310, 500), (1290, 610), (720, 610)]), H, W)
+            for i, n in ((1, 'rise'), (2, 'burst'), (3, 'fade')):
+                if f == 1 and i == 2: continue
+                m = body[i]; sheets[n + str(f)] = part(m & ~plate[i] if plate[i] is not None else m, i, k)
+                if plate[i] is not None: sheets['land' + n + str(f)] = part(m & plate[i], i, k)
+    use = np.vstack([c[m] for _, _, c, m in sheets.values()]); hot = golden(use) if el == 'earth' else np.zeros(len(use), bool); pal = np.vstack([shades(use[hot], 10), shades(use[~hot], 50)]) if el == 'earth' else shades(use, 60)
+    save(el, pal, {k: (x, y, number(c, m, pal)) for k, (x, y, c, m) in sheets.items()}); write(el.upper(), pal)
+{'castle': castle, 'march': march, 'organ': organ, 'world': world, 'seasons': seasons, 'king': king}[A[0]](*A[1:])
