@@ -2,6 +2,7 @@
 모두의 자세와 몸이 같아 한 번 적은 자리를 함께 쓴다(지팡이를 두 손으로 비스듬히 쥔 모습). 자리는 한 명을 떼어 정령술사의 크기로 맞춘 1024점이다. 뒤도 오른쪽을 보니 뒤집지 않는다. 동작은 frommage5.py와 같은 법으로 만든다.
 python3 tools/sprites/fromsheet.py 그림폴더 mage-0|mage-1|cleric-0 [차수]  → img/n/mage-0*.png …, js/newart.js"""
 from artkit import *
+from nowing import nowing
 K, F = .1167, (480, 980)   # K: 머리카락 끝에서 발끝까지를 88점으로
 HEAD = [(630, 604), (628, 556), (650, 500), (676, 455), (700, 410), (735, 362), (900, 362), (920, 470), (900, 610), (760, 640), (700, 655), (650, 632), (632, 618)]
 HOLD = lambda HEAD: [(268, 896), (283, 922), (314, 920), (450, 808), (465, 784), (510, 758), (530, 734), (590, 682), (620, 684), (646, 662), *HEAD[-2:0:-1], HEAD[0], (595, 618), (580, 642), (525, 688), (490, 710), (450, 712), (446, 688), (420, 700), (385, 755), (405, 780), (430, 778)]   # 지팡이와 두 손, 가까운 소매 끝
@@ -34,6 +35,7 @@ FILE = {'mage': 'first-a', 'cleric': 'first-b', 'painter': 'first-c'}   # 처음
 def cell(who, side, k):
     h = SHEET[who]; im = Image.open(f'{D}/{FILE.get(who, who)}-{side}.png').convert('RGB').resize((1024, 1024), Image.LANCZOS); c, r = k % (len(h['x']) - 1), k // (len(h['x']) - 1); o = Image.new('RGB', im.size, 'white'); box = (h['x'][c], h['y'][r], h['x'][c + 1], h['y'][r + 1]); o.paste(im.crop(box), box[:2])
     z = h['size'] / 2; a = np.array(o.transform((1024, 1024), Image.AFFINE, (z, 0, h['at'][0] + h['dx'][c] - 296 * z, 0, z, h['at'][1] + h['dy'][r] - 894 * z), Image.BICUBIC, fillcolor='white'))
+    a = nowing(a, who, h['tiers'][k], int(side == 'back'))
     yy, xx = np.ogrid[:1024, :1024]
     if 'shine' in h: X, Y, R = h['shine'](k); m = (xx - X) ** 2 + (yy - Y) ** 2 < R * R; a[m] = np.minimum(a[m], 232)
     if 'orb' in h:   # 흰 옷이 배경으로 뚫리지 않게 안쪽의 밝은 곳을 233 아래로 누른다

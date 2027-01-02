@@ -22,7 +22,7 @@ export function slotScreen(list, now, { onPick, onNew, onClose }) {
     const b = el('button', 'card' + (s ? '' : ' empty'));
     if (!s) { b.innerHTML = '<i>+</i>'; b.setAttribute('aria-label', '새 캐릭터 만들기'); b.onclick = () => done(() => onNew(i)); return b; }
     const cv = document.createElement('canvas'); portraitOf(cv, s, 'face');
-    b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b>${jobOf(s.cls, s.job, s.tier).name}</b><span>Lv.${s.lv}</span><small>${mightText(m)}</small></div>${i === now ? '<em>플레이 중</em>' : ''}`);
+    b.append(cv); b.insertAdjacentHTML('beforeend', `<div><b${jobOf(s.cls, s.job, s.tier).name.length > 7 ? ' class="long"' : ''}>${jobOf(s.cls, s.job, s.tier).name}</b><span>Lv.${s.lv}</span><small>${mightText(m)}</small></div>${i === now ? '<em>플레이 중</em>' : ''}`);
     b.onclick = () => { if (pick === i) return go(); pick = i; show(); }; return b;
   });
   function show() {
