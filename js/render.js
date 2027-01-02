@@ -7,7 +7,7 @@ import { riftSeen } from './rift.js';
 import { iso, TW, TH } from './world.js';
 import { draw, lookKey, topOf, headOf, hasArt } from './sprites.js';
 import { Q, CLIFF } from './ground.js';
-import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, drawShard, drawProp, marks, ailments } from './fx.js';
+import { warmFx, drawFx, drawMid, midOf, fxFrame, drawShot, drawLink, drawTrap, drawZone, drawRift, drawFall, auraShield, auraRock, auraBuff, drawShard, drawProp, marks, ailments, sides, MATE } from './fx.js';
 import { dots } from './dots.js';
 import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, POWERS, WINGS } from './data.js';
 import { lookOf } from './items.js';
@@ -115,6 +115,7 @@ export function render() {
   let turn = fxFrame(G.time); if (seen !== w) { seen = w; turn = 0; }   // 찍지 않는 판은 지난번 그림을 화면이 움직인 만큼 밀어 쓴다
   const lowOn = turn < 2, highOn = turn === 0 || turn === 2, UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y), dn = part === 'dn'; drawFx((dn ? lowOn : highOn) ? dn ? low : high : null, f, part, x, y, UNIT); };
   if (fresh) each(() => { for (const s of used().sort((a, b) => isBuff(b) - isBuff(a))) { const f = atRank(s, rankOf(s.id) || 1); warmFx(s.name, (f.r * (s.link ? 1 + stat('cWide') : 1) || { summon: 1.8, buff: 1.5, shield: 1.4, heal: s.rune ? 1.4 : 1 }[f.type] || 1) * UNIT, f.n || 1, formOf()); if (s.rune) { warmFx(bondLook(), BOND_R * UNIT, 1); if (f.more) warmFx(s.name, f.r * UNIT, f.n + f.more); } } for (const [name, r, of] of fairyLooks()) warmFx(name, r * UNIT, of); });   // 무거운 스킬 그림은 쓰기 전에 미리 그려 둔다. 버프는 들어가자마자 쓰니 먼저. 레이드에서는 네 명의 것 모두
+  if (G.party) sides([G.fx, G.shots, G.traps], G.lead, G.zones.length > 0, G.time);   // 동료의 스킬은 비치게
   for (const f of G.fx) if (f.t === 'fx') fxAt(f, 'dn');   // 바닥 효과
   if (lowOn) for (const p of G.traps) { const [x, y] = P(p.x, p.y); drawTrap(low, p, x, y, G.time); }
   if (lowOn) for (const z of G.zones) { const [x, y] = P(z.x, z.y); drawZone(low, x, y, z.r * UNIT, Math.min(1, z.t / z.d), z.share ? '#7ce08a' : z.col, z.share, z); }   // 보스 기술 예고: 원 안쪽이 다 차면 터진다
@@ -207,7 +208,7 @@ export function render() {
       ctx.globalAlpha = 1;
     }
     if (f.t === 'mythHit') {   // Mythic 무기 타격: 교차하는 빛줄기와 흩어지는 조각. Divine은 세 줄기와 무지개 조각
-      const div = f.g >= DIVINE, [x, y] = P(f.x, f.y, f.z); ctx.globalAlpha = 1 - k;
+      const div = f.g >= DIVINE, [x, y] = P(f.x, f.y, f.z); ctx.globalAlpha = (1 - k) * (f.mate ? MATE : 1);
       for (let i = 0; i < (div ? 3 : 2); i++) { const a = f.rot + i * (div ? 1.047 : 1.4), l = 7 + k * 11, dx = Math.cos(a) * l, dy = Math.sin(a) * l * 0.7; ctx.strokeStyle = div ? tone(f.rot + i / 3) : MC[i]; ctx.lineWidth = 3 * (1 - k) + 0.5; ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy); ctx.stroke(); }
       for (let i = 0; i < (div ? 10 : 6); i++) { const a = f.rot + i * (div ? 0.6283 : 1.047), r = 4 + k * (div ? 20 : 16); ctx.fillStyle = div ? (i % 3 ? tone(i / 10) : PEARL) : MC[i % 4]; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * 0.7), 2, 2); }
       ctx.globalAlpha = 1;

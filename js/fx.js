@@ -55,12 +55,22 @@ export const fallOf = (look) => { const L = LOOK[look]; return L?.dive ? DIVE : 
 export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭터 곁에 보이는 준비 동작의 시간(초). 없으면 0. once는 첫 타격의 그림 하나로 끝까지 잇는 것
 export const warmFx = (look, rx, of, form) => { LOOK[look]?.warm?.(rx, of, form); };   // 무거운 그림을 미리 그려 두는 스킬이면 시킨다
 export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가지 않고 쓴 자리에 남는지
+// 함께 싸울 때 내가 조작하지 않는 동료의 스킬(mate)은 비치게 그린다. 내 스킬, 보스의 몸과 예고가 묻히지 않게 한다. 누구의 것인지는 by에 적혀 있고, 조작하는 캐릭터를 바꾸면 바로 따라 바뀐다
+// 동료의 것은 모두 따로 찍어 둔 그림을 옮기고, 새로 그리는 횟수(HZ)도 줄여 그리는 시간을 아낀다
+const SEEN = 0.45, WARN = 0.28;   // 얼마나 진하게 그리는지. 뒤의 것은 보스의 바닥 예고가 나와 있는 동안(여럿이 겹쳐도 예고가 비쳐 보인다)
+export let MATE = SEEN; let eased = 0;
+const HZ = 12, LOWHZ = 8;   // 동료의 그림을 1초에 몇 번 새로 그리는지. 뒤의 것은 많이 겹치거나 "가벼운 효과"일 때
+// 매 프레임 그리기 전에. 흩어진 뒤(lead가 없을 때)에는 마지막 모습 그대로 둔다. foe: 몬스터가 쏜 것(who는 맞을 캐릭터)
+export function sides(lists, lead, warn, t) {
+  const d = Math.max(0, Math.min(0.1, t - eased)), to = warn ? WARN : SEEN; eased = t; MATE += Math.max(-d, Math.min(d, to - MATE));
+  for (const l of lists) for (const f of l) { const by = f.by || f.who; f.mate = !!by && by !== lead && !f.foe; }
+}
 // 바닥 그림은 넓어서, 효과마다 따로 찍어 두고 1초에 30번만 새로 그린다. 옮겨 붙이는 것은 매 프레임이라 자리는 부드럽게 따라간다
-const MATE = 0.4;   // 원정 던전에서 조작하지 않는 동료의 스킬을 얼마나 진하게 그리는지. 보스의 몸과 예고가 묻히지 않게 한다
+const FOOT = 180;   // 동료의 앞쪽 그림에서 발밑의 높이
 const sheets = [], over = (f) => !f || f.a >= f.d;
-function sheetFor(f, part, rx) {
-  let s = sheets.find(s => s.f === f && s.part === part); if (s) return s; const big = rx > 78 || LOOK[f.look]?.wide, w = big ? 320 : 200, h = big ? 170 : 112;   // 아주 넓은 것만 큰 판에
-  s = sheets.find(s => s.w === w && (over(s.f) || s.at < performance.now() - 500)); if (!s) { s = { d: dots(true), w, h }; s.d.resize(w, h, Q); sheets.push(s); }   // 끝났거나 한동안 그리지 않은 효과의 것을 다시 쓴다
+function sheetFor(f, part, rx, tall) {
+  let s = sheets.find(s => s.f === f && s.part === part); if (s) return s; const big = tall || rx > 78 || LOOK[f.look]?.wide, w = big ? 320 : 200, h = tall ? 240 : big ? 170 : 112;   // 아주 넓은 것만 큰 판에
+  s = sheets.find(s => s.w === w && s.h === h && (over(s.f) || s.at < performance.now() - 500)); if (!s) { s = { d: dots(true), w, h }; s.d.resize(w, h, Q); sheets.push(s); }   // 끝났거나 한동안 그리지 않은 효과의 것을 다시 쓴다
   return Object.assign(s, { f, part, tick: -1 });
 }
 // 터지는 순간만 1초에 60번. 한 화면에 효과가 많이 겹치면(레이드, 무리 사냥) 새로 그리는 횟수를 줄여 부드러움을 지킨다
@@ -72,7 +82,7 @@ export function fxFrame(t) {
   const d = t - frame; frame = t; if (!d) return 0; gap += ((d > 0 && d < 0.1 ? d : 0.02) - gap) * 0.2; load += (drawnNow - load) * 0.3; drawnNow = 0;
   turns = gap < 0.012 ? load > 16 ? 4 : load > 10 ? 2 : 0 : load > 16 ? 2 : 0; return turn = turns ? turn % turns + 1 : 0;
 }
-const tickOf = (a) => { const r = light ? 14 : load < 8 ? 30 : load < 14 ? 24 : load < 22 ? 18 : load < 32 ? 14 : 11; return a < 0.12 && load < 14 && !light ? Math.floor(a * 60) : 100 + Math.floor(a * (a > 0.7 ? r * 0.7 : r)); };
+const tickOf = (a, mate) => { if (mate) return 100 + Math.floor(a * (light || load > 16 ? LOWHZ : HZ)); const r = light ? 14 : load < 8 ? 30 : load < 14 ? 24 : load < 22 ? 18 : load < 32 ? 14 : 11; return a < 0.12 && load < 14 && !light ? Math.floor(a * 60) : 100 + Math.floor(a * (a > 0.7 ? r * 0.7 : r)); };
 // part: 'dn' 바닥, 'up' 캐릭터 앞. ctx가 없으면 이번에는 찍지 않고 수만 센다
 export function drawFx(ctx, f, part, x, y, unit) {
   const L = LOOK[f.look] || LOOK.burst, draw = f.cast ? L[part === 'up' ? 'ready' : 'base'] : f.drop ? L[part === 'up' ? 'drop' : 'mark'] : L[part]; if (!draw) return;
@@ -80,41 +90,44 @@ export function drawFx(ctx, f, part, x, y, unit) {
   let t = f.a; if (!L.last && !f.cast && !f.drop && t > 0.3) { t = 0.3 + (t - 0.3) * (f.fast ||= light ? 2.2 : load > 16 ? 1.6 : load > 10 ? 1.3 : 1); if (t >= f.d) return; }
   drawnNow++; if (!ctx && !(turn > 2 && part === 'dn' && (f.q & 1) === (turn & 1))) return; const key = `${f.look} ${f.cast ? part === 'up' ? 'ready' : 'base' : f.drop ? part === 'up' ? 'drop' : 'mark' : part}`, e = { x, y, k: t / f.d, a: t, rx: (f.r || 1) * unit, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, d: f.d, s: f.s || 1, q: f.q || 0, z: f.z || 9 }; if (f.drop && L.dive && part === 'up') { const k = e.k; e.k = k ** 3; e.y -= 40 * (1 - Math.min(1, k * 6)) ** 2; }   // 하늘에서 들어와 머뭇거리다 점점 빨라진다
  
-  e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / 30 + (part === 'up') / 120);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
+  e.m = f.memo ||= {}; e.tick = tickOf(t + e.q % 1 / (f.mate ? HZ : 30) + (part === 'up') / 120, f.mate);   // 여러 효과가 같은 프레임에 몰려 새로 그려지지 않게 저마다 어긋나게 한다
   if (part === 'dn' && L.hold && !f.cast && t > L.hold[0] && t < L.hold[1]) e.tick = 9e3;   // 바닥 그림이 멈춰 있는 동안
   if (part === 'dn' && (!ctx || ctx.paste)) {
     const s = sheetFor(f, f.drop ? 'mark' : f.cast ? 'base' : 'dn', e.rx); s.at = performance.now(); if (s.tick !== e.tick && (!ctx || turns < 4 || s.tick < 0)) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: s.h / 2 })); }
     if (!ctx) return; ctx.fade = f.mate ? MATE : 1; ctx.paste(s.d, H(x) - s.w / 2, H(y) - s.h / 2);
-  } else { g = ctx; g.fade = f.mate ? MATE : 1; safely(key, () => draw(e)); }
+  } else if (f.mate && ctx.paste) {   // 동료의 앞쪽 그림: 한 장으로 찍어 통째로 비치게 한다(점마다 비치게 찍으면 겹친 곳이 진해진다)
+    const s = sheetFor(f, key, e.rx, true); s.at = performance.now(); if (s.tick !== e.tick) { s.tick = e.tick; s.d.clear(); s.d.globalAlpha = 1; g = s.d; safely(key, () => draw({ ...e, x: s.w / 2, y: FOOT + e.y - y })); }
+    ctx.fade = MATE; ctx.paste(s.d, H(x) - s.w / 2, H(y) - FOOT);
+  } else { g = ctx; safely(key, () => draw(e)); }
   ctx.globalAlpha = ctx.fade = 1;
 }
-// 미리 그려 둔 것을 아직 못 받았으면 그 자리에서 그리되 1초에 8장만 그린다(filmed). 버프와 회복(calm)은 그리지 않고 받을 때까지 바닥 그림만 보인다: 싸움이 시작될 때 네 명이 한꺼번에 써서 끊기지 않게
+// 미리 그려 둔 것을 아직 못 받았으면 그 자리에서 그리되 1초에 8장만 그린다(filmed). 버프와 회복(calm), 동료의 것은 그리지 않고 받을 때까지 바닥 그림만 보인다: 싸움이 시작될 때 네 명이 한꺼번에 써서 끊기지 않게
 // 캐릭터 사이에 서는 큰 덩어리(mid). 뒤에 있는 것은 가리고 앞에 있는 것은 가리지 않는다. 효과마다 판을 따로 두고 1초에 30번만 새로 찍어 옮긴다(바닥, 앞쪽과 한 프레임에 몰리지 않게 어긋난다). 덩어리가 둘이면 하나는 e.tick, 하나는 e.tick2에 새로 만들어 한 프레임의 일을 반으로 나눈다
 export const midOf = (f) => !f.cast && LOOK[f.look]?.mid && !(f.n && LOOK[f.look].once) && !(f.a >= f.d) ? LOOK[f.look].back || 1 : 0;   // 효과의 자리보다 얼마나 뒤에 서는지. 없으면 0
 const stands = [], SW = 384, SH = 216, SX = 192, SY = 145;
 export function drawMid(ctx, f, x, y, unit) {
   let s = stands.find(s => s.f === f); if (!s) { s = stands.find(s => over(s.f) || s.at < performance.now() - 500); if (!s) { s = { d: dots() }; s.d.resize(SW, SH, Q); stands.push(s); } s.f = f; s.tick = -1; }
-  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / 30, rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1); if (wait && L.calm && L.coming()) return; const tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60), tick2 = wait ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y, f.mate ? MATE : 1); ctx.globalAlpha = 1; return; }
+  drawnNow++; s.at = performance.now(); const L = LOOK[f.look], at = f.a + (f.q || 0) % 1 / (f.mate ? HZ : 30), rx = (f.r || 1) * unit, wait = L.filmed && !L.filmed(rx, f.of || 1); if (wait && (L.calm || f.mate) && L.coming()) return; const tick = wait ? 1e3 + Math.floor(at * 8) : tickOf(at + 1 / 60, f.mate), tick2 = wait || f.mate ? tick : tickOf(at + 1 / 40), both = tick * 1e4 + tick2, X = H(x) - SX, Y = H(y) - SY; if (s.tick === both) { s.d.again(ctx, X, Y, f.mate ? MATE : 1); ctx.globalAlpha = 1; return; }
   const top = s.tick >= 0 && !f.drop && L.same?.(f.a); if (top && s.top === top) { s.tick = both; s.d.again(ctx, X, Y, f.mate ? MATE : 1); ctx.globalAlpha = 1; return; } s.top = top || null;   // 멈춰 있는 그림은 다시 찍지 않는다
   s.tick = both; g = s.d; g.globalAlpha = 1; safely(`${f.look} mid`, () => L.mid({ x: SX, y: SY, k: f.a / f.d, a: f.a, d: f.d, rx, c: tone(f.col || '#ffffff'), n: f.n || 0, of: f.of || 1, form: f.form || 0, s: f.s || 1, q: f.q || 0, drop: f.drop, m: f.memo ||= {}, tick, tick2 }));
   ctx.save(); ctx.translate(X, Y); s.d.flush(ctx, f.mate ? MATE : 1); ctx.restore();
 }
 // 날아가는 것. look이 없으면 직업의 기본 공격
 export function drawShot(ctx, s, x, y, tx, ty, time) {
-  g = ctx; const a = Math.atan2(ty - y, tx - x), c = tone(s.col);
+  g = ctx; g.fade = s.mate ? MATE : 1; const a = Math.atan2(ty - y, tx - x), c = tone(s.col);
   if (s.el) { const E = tone(ELEMENTS[s.el].col), C = Math.cos(a), S = Math.sin(a); for (let i = 6; i > 0; i--) { const w = Math.sin(time * 22 - i) * 1.6; al(0.75 - i * 0.1); disc(x - C * i * 3 - S * w, y - S * i * 3 + C * w, 3.4 - i * 0.42, E[i > 3 ? 2 : 3]); } al(0.55); disc(x, y, 4.6, E[3]); al(1); }   // 무기에 입힌 속성의 꼬리
   safely(`${s.look} shot`, () => (SHOTS[s.look] || SHOTS.base)({ x, y, a, c, time }));
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = ctx.fade = 1;
 }
 // 두 곳을 잇는 효과: 번개, 영혼, 돌진 자국
 export function drawLink(ctx, f, x, y, x2, y2) {
-  g = ctx; const k = f.a / f.d, c = tone(f.col);
+  g = ctx; g.fade = f.mate ? MATE : 1; const k = f.a / f.d, c = tone(f.col);
   safely(`${f.look} link`, () => (LINKS[f.look] || LINKS['연쇄번개'])({ x, y, x2, y2, k, c, a: f.a, q: f.q || 0 }));
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = ctx.fade = 1;
 }
 export function drawTrap(ctx, p, x, y, time) {
-  g = ctx; disc(x, y, 8, INK, 4); disc(x, y - 0.5, 7, '#6b7893', 3.4); disc(x, y - 0.5, 5.4, '#232840', 2.6); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; shard(x + Math.cos(a) * 6.4, y + Math.sin(a) * 3.1, 3, 0.9, -Math.cos(a) * 0.3, WHITE); }
-  const on = p.arm <= 0 && time * 3 % 1 < 0.5; disc(x, y - 1.5, 2, INK); disc(x, y - 1.5, 1.5, on ? FIRE[5] : BLOOD[3]);
+  g = ctx; g.fade = p.mate ? MATE : 1; disc(x, y, 8, INK, 4); disc(x, y - 0.5, 7, '#6b7893', 3.4); disc(x, y - 0.5, 5.4, '#232840', 2.6); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; shard(x + Math.cos(a) * 6.4, y + Math.sin(a) * 3.1, 3, 0.9, -Math.cos(a) * 0.3, WHITE); }
+  const on = p.arm <= 0 && time * 3 % 1 < 0.5; disc(x, y - 1.5, 2, INK); disc(x, y - 1.5, 1.5, on ? FIRE[5] : BLOOD[3]); g.fade = 1;
 }
 // 사냥터에 열린 시공의 틈: 세로로 찢어진 빛, 안쪽의 어둠과 별, 빨려 드는 조각
 export function drawRift(ctx, x, y, time, col) {
