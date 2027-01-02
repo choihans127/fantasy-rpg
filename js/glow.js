@@ -3,23 +3,25 @@
 import { ELEMENTS } from './data.js';
 import { ramp } from './ramp.js';
 import { onLost } from './lost.js';
-const PAD = 7, mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), made = new Map(), cols = {}, TAU = Math.PI * 2;
+const PAD = 7, fineOf = (k) => 0.5 / k, mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), made = new Map(), cols = {}, TAU = Math.PI * 2;
 onLost(() => made.clear());
 const tones = (el) => cols[el] ||= ramp(ELEMENTS[el].col).map(v => `rgb(${v.join()})`);
 const rimTone = (el) => el === 'light' ? 5 : el === 'earth' ? 3 : 4;   // 테두리 안쪽 줄의 밝기
 const ring = (r) => Array.from({ length: 12 }, (_, i) => [Math.round(Math.cos(i / 12 * TAU) * r), Math.round(Math.sin(i / 12 * TAU) * r)]);
 // 한 칸의 테두리 그림 c와, 무기 위의 점 pts(조각이 태어나는 자리)
-function cellOf(a, L, sx, sy, w, h) {
+// z: 그림이 얼마나 세밀한지(1, 두 배로 세밀하면 2). 빛의 두께를 여기에 맞춘다
+function cellOf(a, L, sx, sy, w, h, z = fineOf(a.k)) {
+  const pad = PAD * z;
   const id = `${a.img.src}|${L.el}|${L.step}|${sx}|${sy}`; let o = made.get(id); if (o) return o;
   if (made.size > 400) for (const k of [...made.keys()].slice(0, 100)) made.delete(k);   // 오래된 것부터 버린다
-  const W = w + PAD * 2, H = h + PAD * 2, s = mk(W, H), b = mk(W, H), c = mk(W, H), S = s.getContext('2d', { willReadFrequently: true }), B = b.getContext('2d'), g = c.getContext('2d'), C = tones(L.el);
-  S.drawImage(a.img, sx, sy, w, h, PAD, PAD, w, h); const p = S.getImageData(PAD, PAD, w, h).data, on = []; for (let i = 3; i < p.length; i += 4) if (p[i] > 128) on.push(i >> 2);
+  const W = w + pad * 2, H = h + pad * 2, s = mk(W, H), b = mk(W, H), c = mk(W, H), S = s.getContext('2d', { willReadFrequently: true }), B = b.getContext('2d'), g = c.getContext('2d'), C = tones(L.el);
+  S.drawImage(a.img, sx, sy, w, h, pad, pad, w, h); const p = S.getImageData(pad, pad, w, h).data, on = []; for (let i = 3; i < p.length; i += 4) if (p[i] > 128) on.push(i >> 2);
   S.globalCompositeOperation = 'source-in';
-  for (const [r, col, al] of [[2 + L.step, C[2], 0.13 + L.step * 0.035], [1 + Math.ceil(L.step / 2), C[3], 0.3 + L.step * 0.05], [1, C[rimTone(L.el)], 0.85]]) { S.fillStyle = col; S.fillRect(0, 0, W, H); B.clearRect(0, 0, W, H); for (const [x, y] of ring(r)) B.drawImage(s, x, y); g.globalAlpha = al; g.drawImage(b, 0, 0); }
+  for (const [r, col, al] of [[2 + L.step, C[2], 0.13 + L.step * 0.035], [1 + Math.ceil(L.step / 2), C[3], 0.3 + L.step * 0.05], [1, C[rimTone(L.el)], 0.85]]) { S.fillStyle = col; S.fillRect(0, 0, W, H); B.clearRect(0, 0, W, H); for (const [x, y] of ring(r * z)) B.drawImage(s, x, y); g.globalAlpha = al; g.drawImage(b, 0, 0); }
   const pts = on.length ? Array.from({ length: 16 }, (_, i) => { const q = on[Math.floor((i * 0.618 + 0.03) % 1 * on.length)]; return [q % w, q / w | 0]; }) : [];
   made.set(id, o = { c, pts }); return o;
 }
-export function glow(ctx, a, L, sx, sy, w, h, ax, ay, k) { ctx.drawImage(cellOf(a, L, sx, sy, w, h).c, -(ax + PAD) * k, -(ay + PAD) * k, (w + PAD * 2) * k, (h + PAD * 2) * k); }
+export function glow(ctx, a, L, sx, sy, w, h, ax, ay, k) { const p = PAD * fineOf(a.k); ctx.drawImage(cellOf(a, L, sx, sy, w, h).c, -(ax + p) * k, -(ay + p) * k, (w + p * 2) * k, (h + p * 2) * k); }
 // 흩날리는 조각: 불은 피어오르고, 물은 방울져 떨어지고, 바람은 휘감고, 땅은 부스러져 맴돌고, 빛은 반짝이고, 어둠은 연기로 번진다
 export function glowBits(ctx, a, L, sx, sy, ax, ay, k, t) {
   const { pts } = cellOf(a, L, sx, sy, a.w, a.h), C = tones(L.el), n = 3 + L.step * 2, was = ctx.globalAlpha; if (!pts.length) return;

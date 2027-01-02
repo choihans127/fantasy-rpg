@@ -18,15 +18,16 @@ import { bossBack, bossCrest } from './bossmark.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
 let inked = true;   // 글자용 캔버스에 지울 것이 있는지
+const F = 4;   // 본 캔버스의 촘촘함: 게임 한 칸에 점 넷. 캐릭터 그림이 이 크기로 세밀하다. 바닥과 효과 판은 Q(점 둘)로 찍어 늘려 그린다
 let cv, ctx, tv, tx, cvS, tvS, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0, lowX = 0, lowY = 0, highX = 0, highY = 0, seen = null;
 export function initRender(canvas, textCanvas) { cvS = canvas.style; tvS = textCanvas.style; [cv, ctx] = brush(canvas); [tv, tx] = brush(textCanvas); }
 export function resize(cssW, cssH) {
   SC = Math.max(2, Math.round(Math.min(cssW, cssH) / 200)); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
-  cv.width = W * Q; cv.height = H * Q; low.resize(W, H, Q); high.resize(W, H, Q); cvS.width = W * SC + 'px'; cvS.height = H * SC + 'px';
+  cv.width = W * F; cv.height = H * F; low.resize(W, H, Q); high.resize(W, H, Q); cvS.width = W * SC + 'px'; cvS.height = H * SC + 'px';
   DPR = Math.min(3, window.devicePixelRatio || 1); tv.width = cssW * DPR; tv.height = cssH * DPR; tvS.width = cssW + 'px'; tvS.height = cssH + 'px';
 }
 const P = (x, y, z = 0) => { const [a, b] = iso(x, y); return [a - camX + W / 2, b - camY + H * 0.5 - z]; };
-function shadow(x, y, w) { ctx.fillStyle = '#100a2255'; const a = w * 0.62, b = Math.max(2, Math.round(a * 0.42 * Q)); x = Math.round(x); y = Math.round(y); for (let j = -b; j <= b; j++) { const k = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2) * Q) / Q; ctx.fillRect(x - k, y + j / Q, k * 2, 1 / Q); } }
+function shadow(x, y, w) { ctx.fillStyle = '#100a2255'; const a = w * 0.62, b = Math.max(2, Math.round(a * 0.42 * F)); x = Math.round(x); y = Math.round(y); for (let j = -b; j <= b; j++) { const k = Math.round(a * Math.sqrt(1 - (j / (b + 0.5)) ** 2) * F) / F; ctx.fillRect(x - k, y + j / F, k * 2, 1 / F); } }
 // 3단계부터 날개 둘레에 흩날리는 빛 조각
 function wingMotes(x, y, w) { const c = WINGS[w.on].col; for (let i = 0; i < w.g * 2 - 2; i++) { const q = (G.time * (0.3 + i % 3 * 0.06) + i * 0.618) % 1, a = Math.sin(i * 7.7) * (8 + w.g * 3); ctx.globalAlpha = Math.min(1, q * 6) * (1 - q); ctx.fillStyle = c[i % c.length]; const s = i % 2 ? 0.5 : 1; ctx.fillRect(Math.round((x + a + Math.sin(G.time * 2 + i) * 2) * 2) / 2, Math.round((y - 24 + Math.cos(i * 3.1) * 6 + q * 22) * 2) / 2, s, s); } ctx.globalAlpha = 1; }
 function ellipse(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, 7); }
@@ -99,7 +100,7 @@ export function render() {
   const w = G.world, h = G.hero, fresh = seen !== w; if (!w) return;
   const [hx, hy] = iso(h.x, h.y), sh = G.shake * 4;
   camX = hx + (Math.random() - 0.5) * sh; camY = hy + (Math.random() - 0.5) * sh;
-  ctx.setTransform(Q, 0, 0, Q, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(F, 0, 0, F, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(w.img, Math.round(W / 2 - camX - w.n * TW / 2), Math.round(H * 0.5 - camY), w.n * TW, w.n * TH + CLIFF / Q);
 

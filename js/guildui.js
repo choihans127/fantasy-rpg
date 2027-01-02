@@ -36,7 +36,7 @@ export function labPane(box) {
 }
 
 /* ----- 페어리 ----- */
-const face = (cv, id, g, dim) => { keepDrawn(cv, () => face(cv, id, g, dim)); cv.width = 48; cv.height = 42; const key = `fairy:${id}:${g}`; getArt(key).then(() => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.scale(2, 2);   // 그림 한 칸이 게임에서는 절반 크기라 두 배로 그리면 도트가 맞는다
+const face = (cv, id, g, dim) => { keepDrawn(cv, () => face(cv, id, g, dim)); cv.width = 96; cv.height = 84; const key = `fairy:${id}:${g}`; getArt(key).then(() => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.scale(4, 4);   // 그림 한 칸이 게임에서는 절반 크기라 두 배로 그리면 도트가 맞는다
   if (dim) c.filter = 'brightness(.25)'; draw(c, key, { t: 0 }, 12, 20); }); };
 const help = (id, g) => FAIRIES[id].text.replace('#', id === 'wind' || id === 'earth' ? FAIRIES[id].v[g] : pc(FAIRIES[id].v[g]));
 const PCT = ['heal', 'raid', 'cut', 'mp', 'cool', 'cap', 'dot', 'pct', 'weak', 'wheal', 'wup', 'wpart'];

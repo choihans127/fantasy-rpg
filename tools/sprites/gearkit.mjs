@@ -17,11 +17,12 @@ export const bend = (p, n = 7) => { const o = []; for (let i = 0; i < p.length -
 export const mirror = (p) => [...p, ...p.slice().reverse().map(([u, v]) => [u, -v])];   // 반쪽 윤곽을 축(v = 0)에 뒤집어 잇는다
 /* ----- 판 ----- */
 // 조각의 설정 o: mat 색 이름이나 (u, v) => 이름, b 가장자리가 둥근 폭, as 'round' 볼록 / 'facet' 두 면으로 꺾임 / 'flat' 납작, add (u, v) => 밝기, shine 번쩍임, line: 0 뒤와의 경계선 없음, cut 파낼 모양, thin 가는 것
+// board의 dim(v): 그 뒤에 그리는 조각을 v만큼 어둡게 한다(뒤에 선 것)
 export function board(mats) {
-  const parts = [], sparks = [];
+  const parts = [], sparks = [], st = { dim: 0 };
   const frame = (M) => {   // M: [cx, cy, 각도, 뒤집기 1/-1, 배율]. u는 그 각도로 뻗는 쪽, v는 그 오른쪽
     const [cx, cy, A, m, k] = M, c = Math.cos(rad(A)), s = Math.sin(rad(A)), inv = (x, y) => { const X = (x - cx) / k, Y = (y - cy) / k; return [X * c - Y * s, (X * s + Y * c) * m]; }, out = (u, v) => [cx + k * (u * c + v * m * s), cy + k * (-u * s + v * m * c)];
-    const put = (f, mat, o = {}) => { const g = o.cut ? (u, v) => Math.max(f(u, v), -o.cut(u, v)) : f; parts.push({ f: (x, y) => g(...inv(x, y)) * k, inv, mat, as: 'round', ...o, b: (o.b || 2) * k }); };
+    const put = (f, mat, o = {}) => { const g = o.cut ? (u, v) => Math.max(f(u, v), -o.cut(u, v)) : f; parts.push({ dim: st.dim, f: (x, y) => g(...inv(x, y)) * k, inv, mat, as: 'round', ...o, b: (o.b || 2) * k }); };
     const F = {
       out, put,
       poly: (p, mat, o) => put(sdPoly(p), mat, { as: 'facet', ...o }),
@@ -43,7 +44,7 @@ export function board(mats) {
     };
     return F;
   };
-  return { frame: (cx, cy, a = 45, k = 1) => frame([cx * Z, cy * Z, a, 1, k * Z]), paint: (glow) => paint(parts, sparks, mats, glow) };
+  return { dim: (v) => { st.dim = v; }, frame: (cx, cy, a = 45, k = 1) => frame([cx * Z, cy * Z, a, 1, k * Z]), paint: (glow) => paint(parts, sparks, mats, glow) };
 }
 function paint(parts, sparks, mats, glow) {
   const px = new Array(N * N).fill(null), at = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? null : px[y * N + x];
@@ -61,7 +62,7 @@ function paint(parts, sparks, mats, glow) {
       let m = typeof p.mat === 'function' ? p.mat(u, v) : p.mat; m = mats[m] || m;
       let s = .22 + .7 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) + (p.shine ?? .3) * Math.max(0, n[0] * HALF[0] + n[1] * HALF[1] + n[2] * HALF[2]) ** 22 + (p.add ? p.add(u, v) : 0);
       if (p.lit) s = p.lit + (1 - p.lit) * k;   // 스스로 빛나는 것은 가운데가 가장 밝다
-      px[y * N + x] = { m, c: tones(m)[Math.floor(clamp(s, 0, .999) * 8)] };
+      px[y * N + x] = { m, c: p.dim ? mixc(tones(m)[Math.floor(clamp(s, 0, .999) * 8)], LINE, p.dim) : tones(m)[Math.floor(clamp(s, 0, .999) * 8)] };
     }
   }
   const out = Buffer.alloc(N * N * 4), set = (x, y, c, a = 255) => { if (x >= 0 && y >= 0 && x < N && y < N) out.set([...c.map(v => Math.round(clamp(v, 0, 255))), a], (y * N + x) * 4); }, by = (x, y, f) => f(x - 1, y) || f(x + 1, y) || f(x, y - 1) || f(x, y + 1), edge = (x, y) => !at(x, y) && by(x, y, at), halo = glow && tones(glow)[4];
