@@ -103,7 +103,7 @@ export function forgePane(box) {
   for (const id in SETS) sets.append(btn(`${SETS[id].name}<small>${PARTS[SETS[id].part].name}</small>`, () => { want.set = id; redo(); }, '', id === want.set));
   for (const k of ['weapon', 'helm', 'armor', 'glove', 'legs', 'boots', 'ring', 'ear']) kinds.append(btn(k === 'weapon' ? '무기' : SLOT_NAME[k], () => { want.kind = k; redo(); }, '', k === want.kind));
   sw.append(forms, lvs, sets, kinds);
-  if (have >= RAID.swap) sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개로 Lv.${make} ${pieceName({ ...want, lv: make })}를 만듭니다. 이 세트에 맞는 직업만 나오고, 레벨 ${make} 이상이어야 받을 수 있습니다.`), givers((i, s) => ask('세트 장비를 만들까요?', `${F.piece} ${RAID.swap}개 → Lv.${make} ${setLabel(want.set, make)} ${kindName(want.kind)}\n받는 캐릭터: ${nameOf(s)}`, '만들기', () => { if (trade(want.set, want.kind, i, make)) toast('가방에 넣었습니다', 1.5); redo(); }), want, make));
+  if (have >= RAID.swap) sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개로 Lv.${make} ${pieceName({ ...want, lv: make })}를 만듭니다. 이 세트에 맞는 직업만 나오고, 레벨 ${make} 이상이어야 받을 수 있습니다.`), givers((i, s) => ask('세트 장비를 만들까요?', `${F.piece} ${RAID.swap}개 → Lv.${make} ${setLabel(want.set, make)} ${kindName(want.kind)}\n받는 캐릭터: ${nameOf(s)}`, '만들기', () => { if (trade(want.set, want.kind, i, make)) toast('가방에 넣었습니다', 1.5); redo(); }), { ...want, lv: make }, make));
   else sw.append(el('p', 'tNote', `${F.piece} ${RAID.swap}개를 모으면 Lv.${formTiers(F)[0]}~${formTiers(F).at(-1)}의 원하는 세트 장비를 만듭니다(지금 ${have}개). 조각은 주간 레이드에서 세트 장비가 나오지 않았을 때와 세트 장비를 분해할 때 받습니다.`));
   sw.append(el('div', '', partLine(want.set) + setList(want.set, null, make, bothWord))); box.replaceChildren(sw);
 }
@@ -120,13 +120,13 @@ export function kitPane(box) {
   const grid = (...k) => { const g = el('div', 'mkGrid'); g.append(...k); return g; }, head = (t, s) => el('div', 'tHead', `<h3>${t}</h3><small>${s}</small>`);
   L.append(frags());
   const up = own.filter(x => nextGrade(x)).sort((a, b) => worn.has(b) - worn.has(a) || a.g - b.g), can = affordable(up); if (mode === 'many') return manyPane(box, L, D, { up, can, worn, grid, head, redo });
-  if (mode === 'give' && a) L.append(head('받을 캐릭터', '세트에 맞는 직업만 나옵니다'), givers((i, s) => ask('이 캐릭터에게 줄까요?', `${setLabel(a[0].set, a[0].lv)} ${kindName(a[0].kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(raid.loot.indexOf(a.at(-1)), i); toast('가방에 넣었습니다', 1.5); mode = ''; redo(); }), a[0]));
+  if (mode === 'give' && a) L.append(head('받을 캐릭터', '세트에 맞는 직업만 나옵니다'), givers((i, s) => ask('이 캐릭터에게 줄까요?', `Lv.${raidGearLv(Math.min(a.at(-1).lv, s.lv))} ${setLabel(a[0].set, raidGearLv(Math.min(a.at(-1).lv, s.lv)))} ${kindName(a[0].kind)} → ${nameOf(s)}\n한 번 주면 다른 캐릭터에게 옮길 수 없습니다.`, '주기', () => { assign(raid.loot.indexOf(a.at(-1)), i); toast('가방에 넣었습니다', 1.5); mode = ''; redo(); }), a.at(-1)));
   else if (mode === 'swap' && it?.free) {
     const segs = el('div', 'segs'); for (const id in SETS) if (id !== it.set) segs.append(btn(`${SETS[id].name}<small>${PARTS[SETS[id].part].name}용</small>`, () => { swapTo = id; redo(); }, '', id === swapTo));
     L.append(head('바꿀 세트', '등급, 수치, 옵션은 그대로이고 세트만 바뀝니다'), segs, el('div', '', partLine(swapTo) + setList(swapTo, null, it.lv)));
   } else {
     if (raid.loot.length) L.append(head('주인 없는 세트 장비', '레이드에서 나온 것'), grid(...Object.keys(M).map(k => {
-      const x = M[k][0], b = btn(`${pic({ slot: x.kind, g: SET_GRADE })}<span>${M[k].length}개</span>`, at(k), 'cell', k === it); b.style.setProperty('--g', SETS[x.set].col); b.setAttribute('aria-label', `${setLabel(x.set, x.lv)} ${kindName(x.kind)} ${M[k].length}개`); return b; })));
+      const x = M[k][0], b = btn(`${pic({ slot: x.kind, g: SET_GRADE, set: x.set, lv: x.lv })}<span>${M[k].length}개</span>`, at(k), 'cell', k === it); b.style.setProperty('--g', SETS[x.set].col); b.setAttribute('aria-label', `${setLabel(x.set, x.lv)} ${kindName(x.kind)} ${M[k].length}개`); return b; })));
     const both = el('div', 'kitBtns'), locks = lockedItems().length;
     both.append(btn('여러 개 올리기', can.length ? () => { ups = new Set(can.filter(x => worn.has(x))); mode = 'many'; redo(); } : null), btn(locks ? `잠금 한 번에 풀기 (${locks}개)` : '잠근 장비 없음', locks ? () => openLocks() : null));
     L.append(head('이 캐릭터의 세트 장비', '낀 것과 가방에 있는 것'), ...(own.length ? [both] : []), own.length ? grid(...own.map(x => { const c = cell(x, undefined, at(x)); c.querySelector('.up')?.remove(); c.setAttribute('aria-pressed', x === it); if (worn.has(x)) c.querySelector('span').textContent = '착용 중'; if (canRaise(x)) c.insertAdjacentHTML('beforeend', '<i class="up">올림</i>'); return c; })) : el('p', 'tNote', '세트 장비가 없습니다. 주간 레이드에서 나오고, 조각으로 만들 수도 있습니다.'),

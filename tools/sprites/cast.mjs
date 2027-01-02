@@ -241,5 +241,5 @@ export { weapon };
 // 두 배로 세밀하게 그리는 것(tools/sprites/paint.mjs): 직업, 의상과 그 날개 없는 몸, 페어리, 날개, 정령, 몬스터
 // keep: 작은 그림의 점을 그대로 옮길 재질(얼굴과 머리의 느낌을 지킨다), thick: 바깥선만 굵게
 for (const s of Object.values(SPECS)) if (/^(hero|fit|bare|fairy|wing|pet|mon):/.test(s.key)) {
-  s.fine = 2; if (/^(hero|fit|bare)/.test(s.key)) s.keep = ['hair', 'skin']; else if (/^fairy/.test(s.key)) s.keep = ['hair', 'skin', 'dark', 'ruby', ...(s.key.includes('light') ? [] : ['white'])]; else if (/^(wing|pet)/.test(s.key)) s.thick = 1;
+  s.fine = 2; if (/^(hero|fit|bare)/.test(s.key)) s.keep = ['hair', 'skin']; else if (/^fairy/.test(s.key)) s.keep = ['hair', 'skin', 'dark', 'ruby', ...(s.key.includes('light') ? [] : ['white'])]; else if (/^(wing|pet|mon)/.test(s.key)) s.thick = 1;
 }
