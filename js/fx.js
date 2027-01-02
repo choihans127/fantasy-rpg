@@ -54,7 +54,9 @@ export const stands3d = (look) => !!LOOK[look]?.mid;   // 사이에 서는 입�
 export const fallOf = (look) => { const L = LOOK[look]; return L?.dive ? DIVE : L?.fall ? 0.3 : 0; };   // 맞기 전에 떨어지거나 모이는 시간(초). 위에서 내리꽂히는 것(dive)은 천천히 나타났다가 빨라지느라 더 길다
 export const castOf = (look) => LOOK[look]?.cast || 0;   // 쓰는 순간 캐릭터 곁에 보이는 준비 동작의 시간(초). 없으면 0. once는 첫 타격의 그림 하나로 끝까지 잇는 것
 export const warmFx = (look, rx, of, form) => { LOOK[look]?.warm?.(rx, of, form); };   // 무거운 그림을 미리 그려 두는 스킬이면 시킨다
-export const stays = (look) => !!LOOK[look]?.stay;   // 캐릭터를 따라가지 않고 쓴 자리에 남는지
+// 캐릭터를 따라가지 않고 쓴 자리에 남는지. 땅에 박히거나 땅에서 솟는 것은 여러 번 맞아도 제자리에 서 있다(따라다니면 땅 위를 미끄러진다)
+const ROOTED = ['구름 성벽', '방패 유성', '성벽의 행진', '창의 숲', '대지의 포효', '핏빛 울부짖음', '피상어 떼', '지옥의 팔', '천 자루 대검', '깃발의 맹세', '햇살 창', '빛의 망치질'];
+export const stays = (look) => !!LOOK[look]?.stay || ROOTED.includes(look);
 // 함께 싸울 때 내가 조작하지 않는 동료의 스킬(mate)은 비치게 그린다. 내 스킬, 보스의 몸과 예고가 묻히지 않게 한다. 누구의 것인지는 by에 적혀 있고, 조작하는 캐릭터를 바꾸면 바로 따라 바뀐다
 // 동료의 것은 모두 따로 찍어 둔 그림을 옮기고, 새로 그리는 횟수(HZ)도 줄여 그리는 시간을 아낀다
 const SEEN = 0.45, WARN = 0.28;   // 얼마나 진하게 그리는지. 뒤의 것은 보스의 바닥 예고가 나와 있는 동안(여럿이 겹쳐도 예고가 비쳐 보인다)
