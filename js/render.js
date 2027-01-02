@@ -23,8 +23,12 @@ let inked = true;   // 글자용 캔버스에 지울 것이 있는지
 const F = 4;   // 본 캔버스의 촘촘함: 게임 한 칸에 점 넷. 캐릭터 그림이 이 크기로 세밀하다. 바닥과 효과 판은 Q(점 둘)로 찍어 늘려 그린다
 let cv, ctx, tv, tx, cvS, tvS, W = 200, H = 400, SC = 2, DPR = 1, camX = 0, camY = 0, lowX = 0, lowY = 0, highX = 0, highY = 0, seen = null;
 export function initRender(canvas, textCanvas) { cvS = canvas.style; tvS = textCanvas.style; [cv, ctx] = brush(canvas); [tv, tx] = brush(textCanvas); }
+// 게임 한 칸의 크기(CSS px). 도트 한 점이 화면의 픽셀로 딱 떨어지게 조금만(10%까지) 키운다: 갤럭시 S25 Ultra는 2에서 2.13이 되어 작은 점 2픽셀, 큰 점 4픽셀.
+// 작은 점(F)이 안 되면 바닥과 이펙트의 큰 점(Q)만 맞춘다. 예전처럼 두려면 SNAP을 1로 적는다
+const SNAP = 1.1;
+function cellOf(css, dpr) { const s = Math.max(2, Math.round(css / 200)); for (const n of [F, Q]) { const t = Math.ceil(s * dpr / n - 1e-3) * n / dpr; if (t <= s * SNAP) return Math.max(s, t); } return s; }
 export function resize(cssW, cssH) {
-  SC = Math.max(2, Math.round(Math.min(cssW, cssH) / 200)); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
+  SC = cellOf(Math.min(cssW, cssH), window.devicePixelRatio || 1); W = Math.ceil(cssW / SC); H = Math.ceil(cssH / SC);
   cv.width = W * F; cv.height = H * F; low.resize(W, H, Q); high.resize(W, H, Q); cvS.width = W * SC + 'px'; cvS.height = H * SC + 'px';
   DPR = Math.min(3, window.devicePixelRatio || 1); tv.width = cssW * DPR; tv.height = cssH * DPR; tvS.width = cssW + 'px'; tvS.height = cssH + 'px';
 }
