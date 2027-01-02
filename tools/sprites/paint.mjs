@@ -46,10 +46,12 @@ function keep(low, W, H, RAMP, list) {
     else { const s = X & 1 ? 1 : -1, t = Y & 1 ? 1 : -1; for (const [i, j] of [[s, 0], [0, t], [s, t], [-s, 0], [0, -t], [-s, t], [s, -t], [-s, -t]]) if (mine(x + i, y + j) && px[(y + j) * w + x + i].mat === mat) { v = c[(y + j) * w + x + i]; break; } }
     return v ? [v & 255, v >> 8 & 255, v >> 16 & 255] : null; };
 }
-export function paint(spec, o, { hits, M, proj, W, H, K, SS, RAMP, low }) {
+export function paint(spec, o, { hits, M, proj, W, H, K, SS, RAMP, low, was }) {
   const px = new Array(W * H).fill(null), at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? null : px[y * W + x], weapon = (m) => m.startsWith('w:'), base = (m) => weapon(m) ? m.slice(2) : m, EDGE = spec.edge && hex(spec.edge);
   const old = low && keep(low, W, H, RAMP, spec.keep || HEAD), SOFTLY = new Set(spec.keep || HEAD), Hd = M.Hd, h0 = spec.eyes && M.hv([0, 0, 0]);
+  const cells = hits.cells = new Array(W * H).fill(null);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (was && !hits.fresh[y * W + x]) { const q = cells[y * W + x] = was.cells[y * W + x]; if (q) px[y * W + x] = { ...q }; continue; }   // 무기가 닿지 않은 자리는 몸만 그린 것과 같다
     let n = 0, best = null; const g = []; for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) { const h = hits[(y * SS + j) * W * SS + x * SS + i]; if (!h) continue; n++; let c = g.find(v => v.mat === h.mat); if (!c) g.push(c = { mat: h.mat, n: 0, s: 0, t: 0, nx: 0, ny: 0, p: h.p }); c.n++; c.s += h.s; c.t += h.t; c.nx += h.n[0]; c.ny += h.n[1]; }
     if (n < SS * SS * .42) continue; for (const c of g) if (!best || c.n > best.n) best = c;
     const mat = base(best.mat); let s = best.s / best.n;
@@ -57,6 +59,7 @@ export function paint(spec, o, { hits, M, proj, W, H, K, SS, RAMP, low }) {
     if (mat === 'steel' || mat === 'white') s = .06 + s * .84; else if (mat === 'gold' && s > .6) s = .6 + (s - .6) * .7;   // 밝은 것이 하얗게 날아가지 않게
     if (mat === 'skin') s = .7 + (s - .66) * .66;
     px[y * W + x] = { mat: best.mat, s: Math.max(mat === 'hair' ? .16 : 0, Math.min(.999, s)), t: best.t / best.n * K / 2, nx: best.nx / best.n, ny: best.ny / best.n };   // t는 게임의 한 점(모형 1)을 1로 센 깊이
+    cells[y * W + x] = { ...px[y * W + x] };
   }
   const out = new Uint8ClampedArray(W * H * 4), set = (x, y, c, a = 255) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) out.set([c[0], c[1], c[2], a], (y * W + x) * 4); };
   // 외톨이 밝기 점 정리
