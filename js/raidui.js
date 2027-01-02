@@ -1,6 +1,6 @@
 // 주간 레이드 화면: 도전 탭의 레이드, 지난 보상(세트 장비를 나누고 만들고 분해하는 것은 js/craftui.js), 전투 중의 파티 표시
 import { G, team, takeLead, meter } from './game.js';
-import { brief, mightText, RAID, SETS, setLabel, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, partJobs, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, formTiers, jobOf } from './data.js';
+import { brief, mightText, RAID, SETS, setLabel, SET_GRADE, SET_UP, MYTHIC, DIVINE, DIVINE_LV, PARTS, partOf, partJobs, GRADES, SLOT_NAME, raidWeek, freeWeek, raidBoss, raidNew, RAID_FORMS, raidForm, raidGearLv, formTiers, PLACES, jobOf } from './data.js';
 import { raid, crew, picked, togglePick, powerOf, canRaid, raidDone, bestTier, startRaid, nameOf, setAuto, raidRest } from './raid.js';
 import { portraitOf } from './sprites.js';
 import { lookOf } from './items.js';
@@ -20,10 +20,14 @@ const face = (s, cls = 'pf') => { const c = document.createElement('canvas'); c.
 
 let fresh = false;   // 방금 싸우고 나왔으면 피해 기록을 위쪽에 보여 준다
 let tier = 0, drawn = '';   // 고른 난이도
-const hasSet = (s, it) => [...Object.values(s.eq), ...s.inv].some(x => x?.set === it.set && x.slot === it.kind);
+// 이미 가졌는지: 장비 레벨까지 같아야 같은 장비다(일반, 강화된, 타락한도 레벨로 나뉜다). 레벨이 다른 것만 있으면 그중 가장 높은 레벨을 알려 준다
+function hasSet(s, it) {
+  const lv = raidGearLv(Math.min(it.lv, s.lv)), l = [...Object.values(s.eq), ...s.inv].filter(x => x?.set === it.set && x.slot === it.kind).map(x => x.lv), n = l.filter(x => x === lv).length;   // lv: 이 캐릭터가 받으면 될 레벨
+  return n ? n < PLACES.filter(p => p.slot === it.kind).length ? `${n}개 있음` : '이미 있음' : l.length ? `Lv.${Math.max(...l)} 있음` : '';   // 반지와 귀걸이는 두 개까지 낀다
+}
 // 받을 캐릭터를 고르는 줄
-export function givers(fn, it, min = 0) {   // min: 이 레벨부터 받을 수 있다 / it: 줄 세트 장비. 그 세트의 역할을 맡는 직업만 나오고, 이미 가진 캐릭터를 알려 준다
-  const row = el('div', 'rGive'); crew().forEach((s, i) => { if (!s || SETS[it.set].part !== partOf(s.cls, s.job)) return; const b = el('button', ''); b.append(face(s), el('span', '', nameOf(s))); if (hasSet(s, it)) b.append(el('em', '', '이미 있음')); if (b.disabled = s.lv < min) b.append(el('em', '', '레벨 부족')); b.onclick = () => fn(i, s); row.append(b); });
+export function givers(fn, it, min = 0) {   // min: 이 레벨부터 받을 수 있다 / it: 줄 세트 장비(set, kind, lv). 그 세트의 역할을 맡는 직업만 나오고, 이미 가진 캐릭터를 알려 준다
+  const row = el('div', 'rGive'); crew().forEach((s, i) => { if (!s || SETS[it.set].part !== partOf(s.cls, s.job)) return; const b = el('button', ''); b.append(face(s), el('span', '', nameOf(s))); const has = hasSet(s, it); if (has) b.append(el('em', '', has)); if (b.disabled = s.lv < min) b.append(el('em', '', '레벨 부족')); b.onclick = () => fn(i, s); row.append(b); });
   return row.firstChild ? row : el('p', 'tNote', `이 세트에 맞는 캐릭터가 없습니다. ${PARTS[SETS[it.set].part].name}용 직업: ${partJobs(SETS[it.set].part).join(', ')}`);
 }
 // 많이 때린 순서로. 같은 직업이 둘이면 번호를 붙인다
