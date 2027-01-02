@@ -3,7 +3,7 @@
 //   key   : 'hero:warrior', 'hero:warrior:0'(2차 전직 갈래), 'pet:skeleton', 'mon:slime', 'mon:slime:mini'(보스), 'mon:slime:boss'(지역 보스), 'map:0'(지역 나무·바위) ...
 //   state : { back(뒷모습), action('idle'|'walk'|'attack'), frame(0,1..), flash(피격 흰색), t(시간), p(공격 진행 0~1), move(몇 번째 공격 동작인지 0~2) }
 import { CLASSES, FORK, ELEMENTS, fitJob } from './data.js';
-import { SHEETS, WEAPONS, MOVE_ARMS, POSE_ARMS } from './sheets.js';
+import { SHEETS, WEAPONS, MOVE_ARMS, POSE_ARMS, GEAR_ART } from './sheets.js';
 import { ramp } from './ramp.js';
 import { glow, glowBits } from './glow.js';
 import { fill, tidy } from './store.js';
@@ -30,7 +30,7 @@ const loadSheet = (key) => sheets[key] ? Promise.resolve() : waits[key] ||= new 
 // s: 이어서 할 캐릭터. 있으면 그 직업의 그림만 기다리고 나머지는 이어서 받는다
 export function loadSheets(s) {
   const all = Object.keys(SHEETS).filter(k => !lazy(k)), mine = s ? all.filter(k => !k.startsWith('hero:') || k.startsWith('hero:' + s.cls)) : all, first = Promise.all(mine.map(loadSheet));
-  first.then(() => all.forEach(loadSheet)); setTimeout(() => tidy([...Object.values(SHEETS).map(v => v.src), ...Object.values(SHEETS).flatMap(v => [v.m?.src, v.s?.src, v.f].filter(Boolean)), ...Object.values(WEAPONS).flat(), ...Object.values(MOVE_ARMS).flat(), ...Object.values(POSE_ARMS).flat()]), 20e3); return first;
+  first.then(() => all.forEach(loadSheet)); setTimeout(() => tidy([...Object.values(SHEETS).map(v => v.src), ...Object.values(SHEETS).flatMap(v => [v.m?.src, v.s?.src, v.f].filter(Boolean)), ...Object.values(WEAPONS).flat(), ...Object.values(MOVE_ARMS).flat(), ...Object.values(POSE_ARMS).flat(), ...Object.values(GEAR_ART)]), 20e3); return first;
 }
 export const getArt = (key) => SHEETS[key] ? loadSheet(key) : Promise.resolve();   // 메뉴에 그릴 그림 하나를 받는다
 const coming = (key) => !sheets[key] && !!SHEETS[key] && !failed[key];   // 아직 받는 중인 그림

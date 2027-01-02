@@ -1058,3 +1058,27 @@ export const POSE_ARMS = {
   'fit:ember:bard:0:b': ["img/s/fit-ember-bard-0-b0.png?v=b3759bab","img/s/fit-ember-bard-0-b1.png?v=dc466077","img/s/fit-ember-bard-0-b2.png?v=6e2c4a28","img/s/fit-ember-bard-0-b3.png?v=9ff54640","img/s/fit-ember-bard-0-b4.png?v=eabf6f1e","img/s/fit-ember-bard-0-b5.png?v=1d8106d8","img/s/fit-ember-bard-0-b6.png?v=6e41b4b6","img/s/fit-ember-bard-0-b7.png?v=5acfde57","img/s/fit-ember-bard-0-b8.png?v=f7dfb91c"],
   'fit:ember:bard:1': ["img/s/fit-ember-bard-1-w0.png?v=3c56293a","img/s/fit-ember-bard-1-w1.png?v=ca97d94c","img/s/fit-ember-bard-1-w2.png?v=b7943556","img/s/fit-ember-bard-1-w3.png?v=b6c26bc2","img/s/fit-ember-bard-1-w4.png?v=099231bd","img/s/fit-ember-bard-1-w5.png?v=67ed03fa","img/s/fit-ember-bard-1-w6.png?v=c352fdbc","img/s/fit-ember-bard-1-w7.png?v=ef69e481","img/s/fit-ember-bard-1-w8.png?v=1d1f5fbb"],
 };
+// 장비 창의 무기 그림: 직업-번호(0 처음, 1과 2는 2차 갈래). 일곱 등급이 가로로 이어져 있다
+export const GEAR_ART = {
+  'warrior-0': 'img/g/warrior-0.png?v=fb60d605',
+  'warrior-1': 'img/g/warrior-1.png?v=73be0cec',
+  'warrior-2': 'img/g/warrior-2.png?v=2cb76339',
+  'thief-0': 'img/g/thief-0.png?v=7041cded',
+  'thief-1': 'img/g/thief-1.png?v=ce3eedc5',
+  'thief-2': 'img/g/thief-2.png?v=fdd89f0c',
+  'mage-0': 'img/g/mage-0.png?v=4e23c0ba',
+  'mage-1': 'img/g/mage-1.png?v=242f1c77',
+  'mage-2': 'img/g/mage-2.png?v=6b9b0021',
+  'cleric-0': 'img/g/cleric-0.png?v=c24b6162',
+  'cleric-1': 'img/g/cleric-1.png?v=f1ccd836',
+  'cleric-2': 'img/g/cleric-2.png?v=17051f71',
+  'fighter-0': 'img/g/fighter-0.png?v=68f479cc',
+  'fighter-1': 'img/g/fighter-1.png?v=ebec90fb',
+  'fighter-2': 'img/g/fighter-2.png?v=766c69a7',
+  'painter-0': 'img/g/painter-0.png?v=fbddfc2a',
+  'painter-1': 'img/g/painter-1.png?v=261f7b22',
+  'painter-2': 'img/g/painter-2.png?v=a5d28ca4',
+  'bard-0': 'img/g/bard-0.png?v=fcb4b8e9',
+  'bard-1': 'img/g/bard-1.png?v=3b0ed3b7',
+  'bard-2': 'img/g/bard-2.png?v=a888a183',
+};

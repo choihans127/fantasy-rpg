@@ -3,7 +3,7 @@ import { G, trait, traitNow, piled, say, stat, mpOf, buffLeft, toggleBuff, cast,
 import { CHAIN, overCrit, brief, mightText, byDefOf, backDefOf, partOf, traitOf, CLASSES, CLASS_IDS, TIER_LV, FORK, tierOf, ro, giftText, KILLS_PER_STAGE, expNeed, expUp, expLeft, stageLabel, ATTRS, attrText, recOf, SHOP, SLOT_NAME, SLOTS, BUFFS, isBuff, buffName, SP_JOB, SKILL_MAX, allSkills, tierSkills, chainOf, describe, tell, upRows, linkText, modText, manaOf, paintOf, runesOf, runeOf } from './data.js';
 import { portrait, portraitOf } from './sprites.js';
 import { palFace, palFrame } from './palbox.js';
-import { iconUrl } from './icons.js';
+import { iconUrl, loadGear } from './icons.js';
 import { shopItem, shopList, placeFor, mainText, traitText } from './items.js';
 import { initGear, gearPane, closeWin } from './gearui.js';
 import { initLoot, closeLoot } from './lootui.js';
@@ -79,13 +79,13 @@ export function startScreen(onPick, onBack, onImport) {   // onBack: 다른 캐�
 }
 
 // 캐릭터를 바꿨을 때 앞 캐릭터를 보던 화면 상태를 비운다
-function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetInfuse(); resetRune(); resetCraft(); mt = null; resetGains(); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
+function resetView() { draft = {}; pick = '0a0'; armJob = -1; place = ''; drawn = ''; seen = 0; resetGuild(); resetCodex(); resetInfuse(); resetRune(); resetCraft(); mt = null; resetGains(); loadGear(G.cls); queue = []; $('mtPop').hidden = $('menu').hidden = true; G.joy.on = false; hud(); }
 
 export let openTab = () => {};   // 메뉴를 그 탭으로 연다
 const busy = () => { if (G.party) tip('레이드 중에는 메뉴를 열 수 없습니다'); return !!G.party; };   // 다른 캐릭터를 조작하는 동안 장비나 포인트를 건드리지 않게
 let ready = false;
 export function initHud({ onReset, onSlots, onExport, onImport }) {
-  if (ready) return resetView(); ready = true;
+  if (ready) return resetView(); ready = true; loadGear(G.cls);
   $('hud').hidden = false;
   for (let i = SLOTS; i < SLOTS + BUFFS; i++) $('s' + i).onclick = () => { const s = skillOf(G.bar[i]); if (s) tip(`${s.name}: ${toggleBuff(s.id) ? '저절로 씁니다' : '쓰지 않습니다'}`); };
   for (let i = 0; i < SLOTS; i++) $('s' + i).onclick = () => { if (G.bar[i]) useSlot(G.bar[i]); else if (!busy()) { $('menu').hidden = false; tab('Skill', true); } };

@@ -11,7 +11,7 @@ import { dungeonReward, stepOf, stepLv, dungeonOpen } from './dungeon.js';
 import { bestTier, LOOT_MELT } from './raid.js';
 import { riftStep, riftReward, riftNow, riftOf, riftOpen } from './rift.js';
 import { riftPrize } from './riftui.js';
-import { gearIcon } from './icons.js';
+import { gearImg } from './icons.js';
 import { gradeName, topCard } from './gearui.js';
 import { GOAL, ownFit } from './fit.js';
 import { matText } from './trialui.js';
@@ -115,7 +115,7 @@ function gear(L) {
   const gs = el('div', 'lGrades'), grid = el('div', 'lItems');
   GRADES.slice(0, L.weights.length).forEach((R, i) => { const b = btn(`<b>${R.name}</b><span>${L.weights[i] ? pct(rate(i)) : '안 나옴'}</span>`, L.weights[i] ? () => { grade = i; draw(); } : null, '', i === g); b.style.setProperty('--g', R.col); gs.append(b); });
   for (const s of GEAR_SLOTS) {
-    const { it } = lootInfo(G.cls, G.job, s, g, L), b = btn(`<img src="${gearIcon(it, G.cls, BG[g])}" alt=""><span>${SLOT_NAME[s]}<i>${pct(rate(g) * share(s))}</i></span>`, () => { slot = s; draw(); }, topCard(g).trim(), s === slot);
+    const { it } = lootInfo(G.cls, G.job, s, g, L), b = btn(`${gearImg(it, G.cls, BG[g])}<span>${SLOT_NAME[s]}<i>${pct(rate(g) * share(s))}</i></span>`, () => { slot = s; draw(); }, topCard(g).trim(), s === slot);
     b.style.setProperty('--g', GRADES[g].col); grid.append(b);
   }
   const { it, opts, fx } = lootInfo(G.cls, G.job, slot, g, L), trait = say(traitText(it)), list = (t, o, sep) => o.n ? `<small class="op"><b>${t} ${o.n}개</b> (아래 중 무작위)<br>${say(o.list.join(sep))}</small>` : '';
