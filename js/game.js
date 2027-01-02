@@ -1,6 +1,7 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
-import { INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, wingMods, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { jolt, spot, fell } from './feel.js';
+import { grand, INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, wingMods, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -652,15 +653,16 @@ export function hurt(m, mul, o = {}) {
   const thorn = o.dot && o.markDot && m.mark > 0 ? 1 + o.markDot : 1; gifted(m, o); if (o.prime) m.prime = Math.max(m.prime || 0, o.prime);
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ who: cur, name: o.name, sk: o.skill, mul: o.dot * thorn, t: o.dotT, n: 1, aid, col: o.dotCol || AILS[ailOf(o.ail, 'dot')]?.col, ail: ailOf(o.ail, 'dot') }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) drink(d / lift() * steal);
-  if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: brief(d), col: aid ? AID_COL : o.col || '#c79aff', a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
+  if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: brief(d), col: aid ? AID_COL : o.col || '#c79aff', soft: 1, a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
+  const mine = !inBack && !o.pet && !o.proc && manual(); if (mine) jolt(m, h, o, crit, dist(m, h) <= NEAR);   // 맞는 순간의 멈춤과 밀려남(보이는 것만)
   m.flash = 0.1; if (!inBack && !o.pet && !o.proc && !o.tick && manual()) { heard.hit = Math.max(heard.hit, over ? 3 : crit ? 2 : 1); if (o.basic) heard.swing |= 2; }
-  G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14 + (aid ? 9 : 0), s: brief(d), col: aid ? AID_COL : over ? '#ff62d0' : crit ? '#ff9a36' : '#ffffff', big: over ? 2 : crit, a: 0, d: 0.7 });
+  G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14 + (aid ? 9 : 0), s: brief(d), col: aid ? AID_COL : over ? '#ff62d0' : crit ? '#ff9a36' : '#ffffff', big: over ? 2 : crit, soft: !o.skill, a: 0, d: 0.7 });
   show('hit', m, { z: 7 + m.fly + (m.size - 1) * 7 });
   if (G.eq.weapon && G.eq.weapon.g >= MYTHIC) G.fx.push({ t: 'mythHit', g: G.eq.weapon.g, x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
   if (!o.pet && !o.proc) { weaponProc(m); powProc(m); if (o.basic) infuseProc(m); }
   if (o.pop) m.paintAt = 0;   // 곧바로 터뜨리는 스킬
   if (o.paint && m.hp > 0) stain(m, o.pop ? PAINT.max : o.paint);
-  if (crit || m.boss) G.shake = Math.max(G.shake, crit ? 0.35 : 0.15);
+  if (o.skill && (crit || m.boss)) G.shake = Math.max(G.shake, o.heavy ? 0.45 : crit ? 0.25 : 0.12);   // 기본 공격, 정령, 권능석은 화면을 흔들지 않는다
   if (m.hp <= 0) kill(m);
 }
 // 색 쌓기: 다 쌓이면 번지며 터진다. 터지는 피해에는 색이 붙지 않아 꼬리를 물지 않는다
@@ -755,7 +757,7 @@ function kill(m) {
   book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += gold; G.exp += exp * expUp(G.lv); if (earning()) { G.haul.gold += gold; G.haul.exp += exp; }
   if (!G.hero.dead) for (const k of ['hp', 'mp']) G.hero[k] = Math.min(stat(k), G.hero[k] + stat(k) * stat(k === 'hp' ? 'killHp' : 'killMp'));
   if (gold) dropGold(G.fx, m, gold);
-  show('die', m); const pop = stat('blast'), at = { x: m.x, y: m.y }; if (pop > 0) after(0.08, () => { show('연쇄 폭발', at, { r: 1.8, col: '#ff9a4a' }); for (const q of around(at, 1.8)) hurt(q, pop, { proc: true }); });   // 각인 효과: 터진 것이 또 쓰러뜨리면 이어서 터진다
+  show('die', m); if (!inBack) fell(m); const pop = stat('blast'), at = { x: m.x, y: m.y }; if (pop > 0) after(0.08, () => { show('연쇄 폭발', at, { r: 1.8, col: '#ff9a4a' }); for (const q of around(at, 1.8)) hurt(q, pop, { proc: true }); });   // 각인 효과: 터진 것이 또 쓰러뜨리면 이어서 터진다
   if (levelUps()) leveled();
   if (G.run?.slain) { if (m === G.boss) G.boss = null; G.run.slain(m); emit('hud'); return; }
   if (G.run) { if (m.boss) G.boss = null; if (m.boss || (!G.mons.length && !G.run.boss)) runCleared(); else if (!G.mons.length && !G.boss) spawn(true); emit('hud'); return; }
@@ -839,7 +841,7 @@ function plunge(name, p, f, col, m) {
   after(d || 0.3, () => burst({ x: at.x, y: at.y }, f, col));
 }
 function blast(p, f, col, n = 0) {
-  show(f.name, p, { r: f.r, col, n, of: f.n || 1, follow: p === G.hero && !stays(f.name) }); G.shake = Math.max(G.shake, 0.3);
+  show(f.name, p, { r: f.r, col, n, of: f.n || 1, follow: p === G.hero && !stays(f.name) }); G.shake = Math.max(G.shake, f.heavy ? 0.45 : 0.2);
   const L = around(p, f.r), o = f.els ? { ...f, el: MIX[n % 3] } : f; for (const m of L) hurt(m, f.mul, o); if (!L.length) return;
   if (f.fillFoe) muster(f.fillFoe * L.length); if (f.lightFoe) muster(f.lightFoe * L.length); if (f.sipFoe) drink(stat('hp') * f.sipFoe * L.length); if (f.hitPct) mend(f.hitPct, true, '');
 }
@@ -901,7 +903,7 @@ function chained(f, t) {
 }
 export function cast(id) {
   const s = skillMap[id], h = G.hero; if (!s || !rankOf(id) || h.dead || G.cd[id] > 0 || h.mp < mpOf(s)) return false;
-  const was = comboOf(s), link = !!was, f = { ...fxAt(s, rankOf(id), link), skill: true, name: s.name }, t = target(), nth = link ? was.n + 1 : 1; if (link) forge(f, !opens(s));
+  const was = comboOf(s), link = !!was, f = { ...fxAt(s, rankOf(id), link), skill: true, name: s.name, heavy: grand(s) }, t = target(), nth = link ? was.n + 1 : 1; if (link) forge(f, !opens(s));
   const hits = f.burst ? h.hits : 0; if (hits) for (const k of ['mul', 'pct']) if (f[k]) f[k] *= 1 + f.burst * hits;   // 모은 연타를 터뜨린다
   const big = bigHit(s); if (big && trait().counter) f.mul *= 1 + trait().counter * (1 + stat('trait')) * h.gift;
   const power = s.rune ? mustered(t) : 0; if (s.rune) tune(f, power, t);
@@ -935,6 +937,7 @@ export function cast(id) {
   const rest = (G.combo || []).filter(c => c !== was && c.id !== id), nx = nextLink(id); if (nx) { rest.push({ id, t: LINK_T, n }); G.gcd = Math.max(G.gcd, 0.6); }   // 다음 것이 바로 겹쳐 나가지 않게 조금 띄운다
   G.combo = rest.length ? rest : null;
   const echo = !isBuff(s) && Math.random() < stat('echo'); if (echo) { show('메아리', h, { r: 1.3, follow: true }); G.fx.push({ t: 'txt', x: h.x, y: h.y, z: 46, s: '메아리', col: '#9ae4ff', a: 0, d: 0.8 }); }
+  if (f.heavy && !inBack && manual()) spot(fallOf(s.name) + ((f.n || 1) - 1) * (f.gap || 0.09) + 0.3);
   G.cd[id] = echo ? 0 : s.cd * (1 - stat('cdr')); h.mp -= mpOf(s); pose(s, f); if (castOf(s.name)) show(s.name, h, { col, cast: true, d: castOf(s.name), follow: true }); tally('skill'); emit('cast', { name: s.name }); return true;
 }
 

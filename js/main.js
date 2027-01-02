@@ -21,6 +21,7 @@ import { newRuneSlots } from './rune.js';
 import { initFps, fpsTick, fpsDone } from './fps.js';
 import { initSound, soundTick, soundEvent } from './sound.js';
 import { nextFrame } from './clock.js';
+import { pass, slow, stage } from './feel.js';
 import { initRefit } from './refit.js';
 import { newEq, newEnh } from './items.js';
 import { loadSheets, useArt } from './sprites.js';
@@ -91,11 +92,11 @@ function step(t) {
   if (!running) { last = t; wall = Date.now(); return; }   // 캐릭터를 고르는 중
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
   run('자리 비움', awake);
-  run('전투', () => { dungeonTick(); update(dt); fairyTick(dt); }, unstick);
+  run('전투', () => { dungeonTick(); const d = pass(dt); if (d) { update(d); fairyTick(d); } }, unstick);   // 보스를 쓰러뜨린 느린 장면 동안은 화면의 전투가 멈춰 있다
   run('자동 진행', () => autoTick(dt), stopBack);
   run('임무', () => { questTick(dt, tell); riftTick(dt, tell); fitTick(dt, tell); });
-  run('그리기', render); run('화면', frame); run('소리', soundTick);
-  if (G.events.length) {
+  run('그리기', () => stage(render)); run('화면', frame); run('소리', soundTick);
+  if (G.events.length && !slow()) {   // 결과와 얻은 것은 느린 장면이 끝난 뒤에 알린다
     const all = G.events.splice(0);   // 먼저 비운다. 하나가 실패해도 같은 알림을 되풀이하지 않는다
     run('그림 받기', () => { if (all.some(e => e.type === 'stage')) art(G.stage, G.run); });
     for (const e of all) { run('소리', () => soundEvent(e)); run('알림 ' + e.type, () => told(e, all)); }
