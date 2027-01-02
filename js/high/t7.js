@@ -34,7 +34,7 @@ export const tiers = {
       skills: [
         { name: '초승달 낫', lv: 240, cd: 11, mp: 48, desc: '달빛을 벼린 낫을 끌고 건너가 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'spin', fx: { type: 'dash', mul: 9.8, crit: 0.3 }, up: [{ vuln: 0.15, vulnT: 5, ail: 'weakp' }, { dot: 0.6, dotT: 4, ail: 'bleed' }] },
         { name: '나비 무덤', lv: 248, cd: 12, mp: 56, desc: '검은 나비들이 몰려들어 {mul}% 피해로 {n}번 연속 공격, 준 피해의 {ls}%만큼 체력 회복', pose: 'flurry', fx: { type: 'hit', mul: 1.58, n: 10, ls: 0.03 }, up: [{ n: 1 }, { dot: 0.6, dotT: 4, ail: 'curse' }], link: [{ n: 2 }, { crit: 0.2 }] },
-        { name: '개기일식', lv: 260, cd: 14, mp: 72, desc: '해가 가려진 순간 어둠이 대상 주변을 베어 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 12.2, crit: 0.2 }, up: [{ r: 0.3 }, { weak: 0.08, weakT: 5, ail: 'blind' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+        { name: '개기일식', lv: 260, cd: 14, mp: 72, desc: '해가 가려진 순간 검은 해에서 칼날이 쏟아져 대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 12.2, crit: 0.2 }, up: [{ r: 0.3 }, { weak: 0.08, weakT: 5, ail: 'blind' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
       ],
       passives: [
         { name: '밤의 눈꺼풀', lv: 240, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },

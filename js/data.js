@@ -185,7 +185,7 @@ export const CLASSES = {
         trait: { name: '죽음의 표식', short: '표식', mark: 0.2, t: 6, hide: 1.5, gap: 8, worth: { out: 1.08 }, text: '스킬에 맞은 적에게 {t}초 동안 표식이 남고, 표식이 있는 적에게는 치명타 피해가 {mark}% 더 크다. 표식이 있는 적을 쓰러뜨리면 {hide}초 동안 모습을 감춘다({gap}초마다 한 번).' },
         bonus: [['crit', 'flat', 0.05], ['cdmg', 'flat', 0.1], ['hp', 'pct', 0.15], ['dodge', 'flat', 0.1]],
         skills: [
-          { name: '그림자 베기', lv: 50, cd: 6, mp: 18, desc: '그림자 속으로 파고들어 크게 베어 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'down', fx: { type: 'dash', mul: 3.4, crit: 0.3 }, up: [{ crit: 0.2 }, { vuln: 0.1, vulnT: 4, ail: 'weakp' }] },
+          { name: '그림자 베기', lv: 50, cd: 6, mp: 18, desc: '그림자 속으로 파고들어 그림자 칼로 크게 베어 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'down', fx: { type: 'dash', mul: 3.4, crit: 0.3 }, up: [{ crit: 0.2 }, { vuln: 0.1, vulnT: 4, ail: 'weakp' }] },
           { name: '은신', lv: 56, cd: 20, mp: 20, desc: '{stealth}초 동안 모습을 감추고, {dur}초 동안 치명타 확률 {crit}% 상승', fx: { type: 'buff', dur: 8, crit: 0.2, stealth: 4 }, up: [{ stealth: 1 }, { crit: 0.1 }] },
           { name: '천 개의 칼날', lv: 64, cd: 12, mp: 32, desc: '허공에 뜬 수많은 칼날이 꽂혀 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 0.75, n: 8 }, up: [{ n: 1 }, { dot: 0.3, dotT: 4, ail: 'bleed' }] },
         ],
@@ -199,7 +199,7 @@ export const CLASSES = {
           skills: [
             { name: '어둠 찌르기', lv: 80, cd: 11, mp: 20, desc: '어둠으로 빚은 가시와 함께 파고들어 찔러 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'point', fx: { type: 'dash', mul: 4.0, crit: 0.3 }, up: [{ vuln: 0.12, vulnT: 5, ail: 'weakp' }, { weak: 0.06, weakT: 5, ail: 'blind' }] },
             { name: '그믐 난무', lv: 88, cd: 12, mp: 26, desc: '그믐달 모양의 칼날을 잇달아 그어 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 0.8, n: 7 }, up: [{ n: 1 }, { dot: 0.4, dotT: 4, ail: 'bleed' }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '달을 삼킨 칼', lv: 98, cd: 14, mp: 34, desc: '어둠이 달을 집어삼키며 터져 대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'down', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 5.0, crit: 0.2 }, up: [{ r: 0.4 }, { weak: 0.06, weakT: 5, ail: 'fear' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+            { name: '달을 삼킨 칼', lv: 98, cd: 14, mp: 34, desc: '어둠이 달을 삼키고 내리꽂은 검은 칼이 대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'down', fx: { type: 'aoe', at: 'target', r: 1.8, mul: 5.0, crit: 0.2 }, up: [{ r: 0.4 }, { weak: 0.06, weakT: 5, ail: 'fear' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
           ],
           passives: [
             { name: '밤의 눈', lv: 80, mods: [['crit', 'flat', 0.01], ['dodge', 'flat', 0.01]] },
@@ -209,9 +209,9 @@ export const CLASSES = {
         { name: '무영', role: '치명타 · 암습', desc: '달이 가려진 찰나에 다가와 빛보다 먼저 벤다.', fx: '#9a5aff',
           bonus: [['crit', 'flat', 0.02], ['cdmg', 'flat', 0.05], ['hp', 'pct', 0.08]],
           skills: [
-            { name: '월식 걸음', lv: 120, cd: 11, mp: 28, desc: '달이 가려진 틈으로 파고들어 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'point', fx: { type: 'dash', mul: 5.2, crit: 0.3 }, up: [{ vuln: 0.12, vulnT: 5, ail: 'weakp' }, { weak: 0.07, weakT: 5, ail: 'blind' }] },
+            { name: '월식 걸음', lv: 120, cd: 11, mp: 28, desc: '달이 가려진 틈으로 파고들어 붉은 눈썹달로 베어 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'point', fx: { type: 'dash', mul: 5.2, crit: 0.3 }, up: [{ vuln: 0.12, vulnT: 5, ail: 'weakp' }, { weak: 0.07, weakT: 5, ail: 'blind' }] },
             { name: '빛을 벤 자리', lv: 128, cd: 12, mp: 34, desc: '벤 자리마다 빛이 터져 나와 {mul}% 피해로 {n}번 연속 공격', pose: 'flurry', fx: { type: 'hit', mul: 0.95, n: 8 }, up: [{ n: 1 }, { dot: 0.5, dotT: 4, ail: 'bleed' }], link: [{ n: 2 }, { crit: 0.2 }] },
-            { name: '그림자 장례', lv: 140, cd: 14, mp: 44, desc: '무덤과 관이 솟고 그림자 손들이 적을 움켜쥐어 대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 6.4, crit: 0.2 }, up: [{ r: 0.4 }, { stun: 0.7, ail: 'bind' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
+            { name: '그림자 장례', lv: 140, cd: 14, mp: 44, desc: '땅이 꺼지며 관이 솟고 그림자 손들이 적을 움켜쥐어 대상 주변에 {mul}% 피해, 치명타 확률 +{crit}%', pose: 'raise', fx: { type: 'aoe', at: 'target', r: 2.1, mul: 6.4, crit: 0.2 }, up: [{ r: 0.4 }, { stun: 0.7, ail: 'bind' }], link: [{ mul: 0.5 }, { crit: 0.3 }] },
           ],
           passives: [
             { name: '월식의 눈', lv: 120, mods: [['crit', 'flat', 0.01], ['cdmg', 'flat', 0.02]] },

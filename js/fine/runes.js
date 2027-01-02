@@ -35,15 +35,15 @@ export default (B, K) => {
     // ── 도적 ──
     '밤하늘 표창': { d: 0.7, fall: 0.3,
       mark: first(e => circle(e, e.rx, VOID, e.k * 1.4, 7, 1.6)),
-      dn: e => { const t = e.a; if (!e.n) night(e, e.rx * ease(seg(t, 0, 0.14)), seg(t, 0.4, 0.7)); ring(e, e.rx * 1.08, t / 0.36, SOUL, 1.5); } },
+      dn: e => { const t = e.a; ring(e, e.rx * 1.08, t / 0.36, SOUL, 1.5); } },
     '심장 겨누기': { d: 1, cast: 0.34, ready: e => { const y = e.y - 12, r = 24 - 14 * ease(e.k); al(e.k); hoop(e.x, y, r, r, 0.5, DAWN[3], e.k * 4, e.k * 4 + 4.6, 5); al(1); gather(e, DAWN, 10, -12); },
-      dn: e => { const t = e.a; pool(e, 'p', 17 * ease(seg(t, 0, 0.16)), DAWN, 0.75, seg(t, 0.55, 1)); ring(e, 26, t / 0.3, DAWN, 1.5); } },
+      dn: e => { const t = e.a; ring(e, 26, t / 0.3, DAWN, 1.5); } },
     '거미줄 올가미': { d: 1.2, fall: 0.3,
       mark: e => web(e, e.rx * (1.5 - 0.5 * ease(e.k)), BREEZE, e.k * 0.7, 0),
       dn: e => { const t = e.a, k = ease(seg(t, 0, 0.3)); pool(e, 'p', e.rx * 0.8, VOID, 0.4, seg(t, 0.5, 1.1)); web(e, e.rx * (1.05 - 0.4 * k), BREEZE, 1 - seg(t, 0.7, 1.2), k); ring(e, e.rx * 1.3, 1 - t / 0.3, BREEZE, 1.5); } },
     '독안개 장막': { d: 1.7, fall: 0.3,
       mark: e => circle(e, e.rx, TOXIC, e.k * 1.4, 5, 1.2),
-      dn: e => { const t = e.a; haze(e, 'low', e.x, e.y - 5, e.rx * 1.15, e.rx * 0.5, MIST, 0.62 * seg(t, 0, 0.12) * (1 - seg(t, 0.8, 1.6))); ring(e, e.rx * 1.12, t / 0.4, TOXIC, 2); } },
+      dn: e => { const t = e.a; ring(e, e.rx * 1.12, t / 0.4, TOXIC, 2); } },
     // ── 마법사 ──
     '혜성 소나기': { d: 0.85, fall: 0.3,
       mark: first(e => circle(e, e.rx, LAVA, e.k * 1.4, 7, 1.3)),

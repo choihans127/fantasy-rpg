@@ -9,11 +9,12 @@ import stonekit from './stonekit.js';
 import band, { NAMES as BAND, RUNED as BAND_RUNED } from './band.js';
 import knight, { NAMES as KNIGHT, RUNED as KNIGHT_RUNED } from './knight.js';
 import strings, { NAMES as STRINGS, RUNED as STRINGS_RUNED } from './strings.js';
+import assassin, { NAMES as ROGUE, RUNED as ROGUE_RUNED } from './assassin.js';
 import berserker, { NAMES as BERSERK, RUNED as BERSERK_RUNED } from './berserker.js';
 
 const NAMES = { '네 왕의 강림': 'crown', '정령 합창': 'chorus', '반딧불 폭풍': 'fireflies', '세계수의 씨앗': 'seed', '덩굴 손': 'hand', '버섯 고리': 'mushroom', '씨앗 소나기': 'shower', '어둠의 정령': 'shade', '빛의 정령': 'lightdeer', '정령 행진': 'parade', '혼령 떼': 'spooks', 화염구: 'fireball', '얼음 구슬': 'iceball', 마력탄: 'manabolt', 연쇄번개: 'zap', '왕의 숨결': 'breath', 고드름: 'icicle', 마나쉴드: 'dome', 운석: 'meteor', '뿌리 깊은 분노': 'roots', '숲의 눈': 'eye', '사슴왕의 숲': 'stag', '산거북의 걸음': 'tortoise',
-  '별무리 낙하': 'starfall', '빛의 무덤': 'lightgrave', 초신성: 'supernova', '화산 깨우기': 'volcano', '검은 별': 'darkstar', '멈춘 시간': 'timestop', '혜성 소나기': 'comets', '용암 기둥': 'lavapillar', 빙하기: 'iceage', 만년설: 'snow', 블리자드: 'blizzard', '뇌우 감옥': 'cage', '천둥 창': 'spears', '뇌신의 창': 'godspear', '세 원소의 고리': 'trinity', '용암 분출': 'lavaburst', '푸른 냉기': 'bluefrost', '태초의 불': 'firstfire', '서리 결박': 'frostbind', '타오르는 숨결': 'flamebreath', '천둥 사슬': 'boltchain', '하늘 벼락': 'skybolt', ...BAND, ...KNIGHT, ...BERSERK, ...STRINGS };
-const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령', '멈춘 시간', '혜성 소나기', '뇌신의 창', '세 원소의 고리', ...BAND_RUNED, ...KNIGHT_RUNED, ...BERSERK_RUNED, ...STRINGS_RUNED];   // 각인석의 스킬
+  '별무리 낙하': 'starfall', '빛의 무덤': 'lightgrave', 초신성: 'supernova', '화산 깨우기': 'volcano', '검은 별': 'darkstar', '멈춘 시간': 'timestop', '혜성 소나기': 'comets', '용암 기둥': 'lavapillar', 빙하기: 'iceage', 만년설: 'snow', 블리자드: 'blizzard', '뇌우 감옥': 'cage', '천둥 창': 'spears', '뇌신의 창': 'godspear', '세 원소의 고리': 'trinity', '용암 분출': 'lavaburst', '푸른 냉기': 'bluefrost', '태초의 불': 'firstfire', '서리 결박': 'frostbind', '타오르는 숨결': 'flamebreath', '천둥 사슬': 'boltchain', '하늘 벼락': 'skybolt', ...BAND, ...KNIGHT, ...BERSERK, ...STRINGS, ...ROGUE };
+const RUNED = ['산거북의 걸음', '씨앗 소나기', '어둠의 정령', '빛의 정령', '멈춘 시간', '혜성 소나기', '뇌신의 창', '세 원소의 고리', ...BAND_RUNED, ...KNIGHT_RUNED, ...BERSERK_RUNED, ...STRINGS_RUNED, ...ROGUE_RUNED];   // 각인석의 스킬
 
 export default (B, K, P) => {
   const { solid, puff, shards, flash } = P, { sin, cos, abs, hypot, floor, round, min, max, TAU, rnd, ease, cl, seg } = K, { PI } = Math;
@@ -25,7 +26,7 @@ export default (B, K, P) => {
   const show = (name, { art = name, extra = ['#3a3028', '#5e5042', '#8c7a62', '#bca88a'], at, by, how = at.length > 4 ? at.map(() => 'mix') : ['mix', 'rise', 'ring', 'mix'], end, heart = 70, move = () => ({}), shine, more, turn, dive, land = {}, from = min(...at), view = BODY, parts = {}, keep = 0, also, bare, vary = 0, veil, beats }) => {
     const pal = COL[art.toUpperCase()], N = pal.length, C = [...pal, ...extra, '#ffffff'], W1 = C.length, E = (i) => N + 1 + i, last = end[1];
     // 여러 번 맞는 스킬(beats): 때릴 때마다 p[0]을 번쩍 보이고 사이에는 p[1]로 선다. 다 때린 뒤에 to초부터의 장면으로 이어진다
-    const late = (of) => beats ? beats.gap * (of - 1) + beats.rest - beats.to : 0, warp = (t, of) => !beats || t < 0 ? [t] : t < late(of) + beats.to ? [t, beats.p[t % beats.gap < beats.on && t < beats.gap * of ? 0 : 1]] : [t - late(of)];
+    const turns = (of) => Math.ceil(of / (beats.per || 1)), late = (of) => beats ? beats.gap * (turns(of) - 1) + beats.rest - beats.to : 0, warp = (t, of) => !beats || t < 0 ? [t] : t < late(of) + beats.to ? [t, beats.p[t % beats.gap < beats.on && t < beats.gap * turns(of) ? 0 : 1]] : [t - late(of)];
     const scene = (kind, { at: A, by: Q, how: M, move: mv, glow, end: over = end }) => (S, real, dim, of) => { const [t, pick] = warp(real, of), R = ART[art], hot = R.hot, off = pick ? 0 : seg(t, ...over);
       const under = kind === 'g' && keep, gate = (i, k) => k >= 1 ? null : k <= 0 ? 0 : (X, Y) => { const v = WAY[M[i]](X, Y, heart); return v > k ? 0 : v > k - 0.05 ? 2 : 1; };
       for (let i = 0; i < A.length; i++) { const s = R[kind + i]; if (!s || pick && i !== pick) continue; const a = pick ? 1 : seg(t, A[i], A[i] + Q[i]), j = A.findIndex((_, j) => j > i && R[kind + j]), b = j > 0 && !pick ? seg(t, A[j], A[j] + Q[j]) : 0, on = gate(i, a), out = b > 0 ? gate(j, b) : 0; if (on === 0 || b >= 1 && !(under && j === under && t < A[3])) continue;
@@ -296,6 +297,7 @@ export default (B, K, P) => {
   band({ K, show, spray, motes, mist, flit, quake, pop, ritual, shards, stand, WAY });
   knight({ K, show, spray, motes, mist, quake, pop, ritual, shards, stand, WAY });
   strings({ K, show, spray, motes, mist, flit, quake, pop, zoom, ritual, shards, stand, WAY });
+  assassin({ K, show, spray, motes, mist, quake, ritual, shards, stand });
   berserker({ K, show, spray, motes, mist, quake, pop, ritual, shards, stand, WAY });
 
   /* ----- 날아가는 모습 ----- 방향 서른둘, 일렁임 셋으로 돌려 두고 옮기기만 한다. 아직 못 받았으면 직업 파일의 것을 쓴다 */
