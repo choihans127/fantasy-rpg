@@ -10,7 +10,9 @@ LOOSE = []   # 비어 있지 않으면 몸에서 떨어진 조각(모자 곁의 
 BLADE, LEG = {}, {}   # 캐릭터의 파일이 채운다: 그림마다 무기의 자리, 달리는 그림의 다리의 자리
 def blade(x, name):
     """무기의 점. 자리를 조금 넓게 잡고 나머지는 색으로 가려낸다. 목록이면 칼날(금빛 날밑과 머리카락은 뺀다), dict면 지팡이(line 자루의 두 끝, head 머리, 살갗과 금빛은 뺀다)"""
-    S = x.shape[1] / 1024; im = Image.new('L', (x.shape[1], x.shape[0])); d = ImageDraw.Draw(im); b = BLADE[name]; z = lambda l: [(a * S, c * S) for a, c in l]
+    S = x.shape[1] / 1024; im = Image.new('L', (x.shape[1], x.shape[0])); d = ImageDraw.Draw(im); b = BLADE[name]
+    if isinstance(b, np.ndarray): return b   # 겹친 순서에서 바로 잰 무기의 점(fromknight.py)
+    z = lambda l: [(a * S, c * S) for a, c in l]
     if isinstance(b, dict) and 'grip' in b:   # 여러 명을 한 장에 받은 그림: 자루의 색이 저마다 달라 색 대신 자리로만 가려낸다(grip: 손가락이 덮은 자리)
         d.line(z(b['line']), fill=1, width=round(30 * S)); [d.ellipse((a - 36 * S, c - 36 * S, a + 36 * S, c + 36 * S), fill=0) for a, c in z(b['grip'])]; d.polygon(z(b['head']), fill=1); return np.array(im) > 0
     if isinstance(b, dict):
