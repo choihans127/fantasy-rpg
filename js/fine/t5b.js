@@ -5,6 +5,7 @@ import holys from './holy.js';
 import brawl from './brawl.js';
 import scroll from './scroll.js';
 import concert from './concert.js';
+import drawn from './drawn.js';
 import { films } from './reel.js';
 export default (B, K) => {
   const { sin, cos, abs, sqrt, hypot, round, floor, min, max, TAU, INK, tone, rnd, al, ease, dot, disc, hoop, line, star, seg, cl, LAVA, HOLY, STONE, DIRT, SOOT, INKS, STEEL, FROST, BOLTS, STAR, INKPOOL, BRUSHED, JADE, nz, field, bar, flare, scorch, rift, rubble, sparks, dust, embers, blaze, slash, circle, gather, ring, spokes, wave, pool, whirl, frost, flake, beam, fog, swing, stab, pow, air, streaks, crystal, plus, petal, drift, drops, crown, lifts, sun, stroke, staff, sound, quill, night, note, wings } = K;
@@ -61,6 +62,7 @@ export default (B, K) => {
   const br = films('brawl', B, brawl(B, K, bulk(B, K)));   // 격투가의 입체 그림
   const sc = films('scroll', B, scroll(B, K, bulk(B, K)));   // 화공의 입체 그림
   const cc = films('concert', B, concert(B, K, bulk(B, K)));   // 음유시인의 입체 그림
+  const shown = films('drawn', B, drawn(B, K, bulk(B, K))), hall = shown('organ', 'staff'), organ = shown.roll('organ'), floorStaff = shown.roll('staff');   // 보내 준 그림으로 만든 것
   const look = {
     /* ----- 각성 성자 ----- */
     '하늘 종': { d: 1.6, fall: 0.3, dive: 1, cast: 0.35, ready: e => gather(e, HOLY, 13, -16),
@@ -142,9 +144,9 @@ export default (B, K) => {
       mark: e => { const R = e.rx * (0.4 + 0.6 * ease(e.k)); hoop(e.x, e.y, R, R / 2, 3, INK); hoop(e.x, e.y, R, R / 2, 2, DRAPE[3]); hoop(e.x, e.y, R * 0.92, R * 0.46, 1, GILT[4]); },
       dn: e => { const t = e.a, R = e.rx * 1.02, g = e.n % 2 ? 1 : seg(t, 0.5, 0.85); if (g < 1) { al(0.92); pic(e, 'drum', e.x, e.y, -R, -R / 2 - 1, R, R / 2 + 5, [...HIDE, ...DRAPE], (u, v) => { const p = hypot(u, v * 2) / R; if (g > 0 && nz(u * 4 + 9, v * 8) < g * 1.1) return -1; if (p > 1) { const q = hypot(u, (v - 4) * 2) / R; return v > 0 && q < 1 ? q > 0.985 ? 0 : 8 : -1; } if (p > 0.975) return 0; if (p > 0.89) { const a = (Math.atan2(v * 2, u) / TAU + 1) * 32 % 1; return abs(a - 0.5) < 0.17 ? 4 : p > 0.95 ? 8 : 9; } if (p > 0.865) return 0; const s = sin(p * 34 - t * 42) * (1 - seg(t, 0.1, 0.5)); if (abs(p - 0.4) < 0.014 || (p < 0.4 && abs(u) < 0.9)) return 9; return s > 0.55 ? 5 : s < -0.55 ? 2 : nz(u * 3, v * 6) > 0.55 ? 4 : 3; }); al(1); } ring(e, e.rx * 1.22, t / 0.32, e.n % 2 ? HOLY : EMBER, 2.5); ring(e, e.rx * 1.22, (t - 0.1) / 0.34, HIDE, 1.5); },
       up: e => { const t = e.a, m = e.n % 2 ? -1 : 1, k = seg(t, 0, 0.05), b = seg(t, 0.1, 0.34), a = 1.57 + m * (0.55 + b * 0.5), x = e.x + m * e.rx * 0.24, y = e.y - 2 - (1 - k) * 34 - b * 32; mallet(x, y, a, 62, 1 - seg(t, 0.2, 0.36)); for (let i = 0; i < 4; i++) { const q = seg(t, 0.03 + i * 0.05, 0.38 + i * 0.05); if (q > 0 && q < 1) { al((1 - q) * 1.3); const R = e.rx * (0.3 + 0.75 * ease(q)); hoop(e.x + m * e.rx * 0.1 * (1 - q), e.y - 5 - i * 8 - q * 7, R, R / 2, 1.5, EMBER[4 - i % 2]); al(1); } } pow(x, e.y - 3, 34, (t - 0.03) / 0.22, EMBER, e.q + e.n, 13, 0.6); for (let i = 0; i < 16; i++) { const a2 = i * 2.4 + e.n, r = e.rx * (0.25 + rnd(i) * 0.65), z = 30 * sin(seg(t, 0.04, 0.42) * 3.14) * (0.4 + rnd(i * 3) * 0.6); if (t > 0.04 && t < 0.42) { disc(e.x + cos(a2) * r, e.y + sin(a2) * r / 2 - z, 1.5, INK); disc(e.x + cos(a2) * r, e.y + sin(a2) * r / 2 - z, 1, HIDE[3]); } } sparks({ ...e, q: e.q + e.n }, 8, EMBER, 190, t - 0.03, 0.3, { flat: 0.5 }); } },
-    '마지막 악장': { d: 2.4, fall: 0.35, cast: 0.45, back: 0.6, ...cc('organ'), ready: e => { gather(e, HOLY, 16, -18, 24); const a = -0.9 + sin(e.a * 11) * 0.7; line(e.x + e.s * 5, e.y - 16, e.x + e.s * 5 + cos(a) * e.s * 24, e.y - 16 + sin(a) * 24, INK, 2); line(e.x + e.s * 5, e.y - 16, e.x + e.s * 5 + cos(a) * e.s * 24, e.y - 16 + sin(a) * 24, '#fff', 1); star(e.x + e.s * 5 + cos(a) * e.s * 24, e.y - 16 + sin(a) * 24, 4 + 3 * e.k, HOLY[3]); },
-      mark: e => { circle(e, e.rx, HOLY, e.k * 1.5, 9, 0.5); },
-      dn: e => { const t = e.a, gone = seg(t, 1.6, 2.4), T = { ...e, a: t * 0.5 + 0.2 }; scorch(e, e.rx * 1.02, 0.4, DRAPE, gone); circle(T, e.rx, HOLY, 1, 9, 1, gone); al(1 - gone); for (const [r, w] of [[0.88, 1.6], [0.56, 1.6]]) staff(q => [e.x + cos(q * TAU + t * 0.8) * e.rx * r, e.y + sin(q * TAU + t * 0.8) * e.rx * r / 2], HOLY, 7 * w, ease(seg(t, 0, 0.3)), 0, t, 0.8); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t * 0.8, r = e.rx * (i % 2 ? 0.88 : 0.56); if (t > i * 0.03) note(e.x + cos(a) * r, e.y + sin(a) * r / 2, 2.3, i % 2 ? HOLY : EMBER, i % 3 === 0); } al(1); for (let i = 0; i < 3; i++) sound(e, e.rx * 1.5, (t - i * 0.14) / 0.6, i % 2 ? EMBER : HOLY, 3, 20); },
+    '마지막 악장': { d: 2.4, fall: 0.35, cast: 0.45, back: 0.6, ...hall, wide: 1, same: null, mid: e => { if (e.n) return; const t = e.drop ? e.a - e.d : e.a; organ(e, 'rays', t); organ(e, 'a', t); }, ready: e => { gather(e, HOLY, 16, -18, 24); const a = -0.9 + sin(e.a * 11) * 0.7; line(e.x + e.s * 5, e.y - 16, e.x + e.s * 5 + cos(a) * e.s * 24, e.y - 16 + sin(a) * 24, INK, 2); line(e.x + e.s * 5, e.y - 16, e.x + e.s * 5 + cos(a) * e.s * 24, e.y - 16 + sin(a) * 24, '#fff', 1); star(e.x + e.s * 5 + cos(a) * e.s * 24, e.y - 16 + sin(a) * 24, 4 + 3 * e.k, HOLY[3]); },
+      mark: e => floorStaff(e, 'a', e.a - e.d),
+      dn: e => { const t = e.a; if (e.n) return; scorch(e, e.rx * 1.02, 0.3, DRAPE, seg(t, 1.7, 2.3)); floorStaff(e, 'a', t); for (let i = 0; i < 2; i++) sound(e, e.rx * 1.35, (t - i * 0.18) / 0.5, i ? EMBER : HOLY, 1.6, 20); },
       up: e => { const t = e.a; sparks(e, 20, HOLY, 260, t, 0.42, { up: 80 }); }},
 
     /* ----- 각성 녹턴 ----- */

@@ -62,7 +62,7 @@ export default {
           bonus: [['crit', 'flat', 0.02], ['hp', 'pct', 0.06]],
           skills: [
             { name: '선봉의 나팔', lv: 120, cd: 18, mp: 42, desc: '연주: {dur}초 동안 방어력 {def}% 상승, 스킬 재사용 시간 {cdr}% 감소', fx: { type: 'buff', song: 1, dur: 20, def: 0.12, cdr: 0.03 }, up: [{ def: 0.05 }, { cdr: 0.015 }] },
-            { name: '만군의 행군', lv: 128, cd: 11, mp: 46, desc: '깃발을 든 병정들이 범위를 {n}번 짓밟고 지나가 {mul}% 피해', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.82, n: 6, gap: 0.27 }, up: [{ n: 1 }, { vuln: 0.12, vulnT: 5, ail: 'break' }] },
+            { name: '만군의 행군', lv: 128, cd: 11, mp: 46, desc: '군악대 병정들이 발맞춰 행진하며 범위를 {n}번 짓밟아 {mul}% 피해', pose: 'shout', fx: { type: 'aoe', at: 'target', r: 2.6, mul: 0.82, n: 6, gap: 0.27 }, up: [{ n: 1 }, { vuln: 0.12, vulnT: 5, ail: 'break' }] },
             { name: '영웅 교향', lv: 140, cd: 14, mp: 56, desc: '커다란 음표들이 떨어져 넓은 범위에 {mul}% 피해', pose: 'down', fx: { type: 'aoe', at: 'target', r: 3, mul: 5.2 }, up: [{ crit: 0.15 }, { dot: 0.5, dotT: 4, ail: 'echo' }], link: [{ mul: 0.5 }, { weak: 0.12, weakT: 8 }] },
           ],
           passives: [
