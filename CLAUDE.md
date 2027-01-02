@@ -83,7 +83,9 @@
 - 부드러움: 화면 주사율을 그대로 따라가고(갤럭시 S25 Ultra는 120), fps를 묶지 않는다. 한 프레임을 8.3ms 안에 끝낸다. 큰 효과는 `ctx`가 아니라 `js/dots.js`의 판(`low` 바닥, `high` 캐릭터 앞)에 찍는다. 효과의 붓은 `fillStyle`, `globalAlpha`, `fillRect`만 쓴다(판에는 이것과 그림을 통째로 옮기는 `stamp`, `paste`만 있다).
   안드로이드 크롬은 페이지의 `requestAnimationFrame`을 60번으로 묶으니(Chromium의 `ThrottleMainFrameTo60Hz`) 전투 화면은 `js/clock.js`의 `nextFrame`(워커의 박자)으로 돌리고, 캔버스는 `brush`로 넘겨받아 그린다. 전투 화면을 그리는 곳에서 `requestAnimationFrame`이나 `getContext`를 바로 쓰지 않는다. `?clock=page`와 `?clock=worker`로 견준다.
 - 그림 받기: 그림은 `js/store.js`의 `fill(im, src)`로 받는다. 주소의 `?v=`가 같으면 다시 받지 않으니(새 버전이 나와도) 그림을 바꾸면 꼭 `make.mjs`로 `js/sheets.js`를 다시 쓴다.
-- 다음 지역의 바닥은 워커가 미리 칠한다(`js/world.js`의 `paintAhead`). `js/ground.js`와 `js/ramp.js`는 워커에서도 도니 `document`에 기대지 않는다.
+- 바닥은 모두 워커가 칠한다(`js/world.js`의 `lay`, 다음 지역의 것은 `paintAhead`가 미리). 아직 못 받은 잠깐에는 대강의 그림(`rough`)을 깐다. `js/ground.js`, `js/floors.js`, `js/ramp.js`는 워커에서도 도니 `document`에 기대지 않는다.
+- 맵의 바닥(2027-01-02에 사용자가 무기 그림처럼 자세하게 해 달라고 함): 지역마다 깔린 것이 다르다. 지역의 `floor`가 `js/floors.js`의 `FLOORS` 한 줄(땅, 길, 물, 흩어진 것, 큰 무늬)을 가리키고, 칠하는 법은 `js/ground.js`의 `MAT`(재료)와 `BIG`(큰 무늬)에 있다. 새 지역이나 던전에는 `floor`를 적는다(없으면 초원). 탑, 레이드, 신전 같은 둥근 전투 장소는 `towerFloor`의 `mark`(가운데 문양, `EM`)와 `trim`(띠의 색)을 고른다. 종교의 상징으로 보이는 문양은 쓰지 않는다.
+  바닥은 캐릭터, 몬스터, 보스의 예고보다 물러나 있어야 한다: 이웃한 색의 차이를 작게 두고, 붉고 밝은 고리나 원을 그리지 않는다. 도트도 캐릭터보다 굵게(게임 한 칸에 2점) 둔다. 더 촘촘히 하면 한 장이 43MB가 된다.
 - 멈추지 않기: 한 프레임의 일은 `js/main.js`의 `step`에서 `js/guard.js`의 `run(이름, 일)`으로 나눠 돌린다. 하나가 실패해도 그 일만 건너뛰고, 처음 보는 오류는 화면에 한 번 알린다. 매 프레임 도는 것을 더하면 이것으로 감싼다. 스킬 효과는 실패한 그림만 빠진다(`js/fx.js`의 `safely`).
   `js/fine/`을 고치면 `node tools/fx.mjs`로 모든 효과를 한 번씩 그려 본다(10초). 부품 이름을 빠뜨린 오류는 그 효과가 나오는 순간에만 드러난다.
 - 그려 둔 캔버스는 언제든 빈 그림이 될 수 있다(휴대폰이 그래픽 메모리를 비울 때). 코드로 한 번 그려 두고 계속 쓰는 캔버스를 더하면 `js/lost.js`의 `onLost`에 비우거나 다시 그리는 일을, 메뉴나 버튼 안의 것은 `keepDrawn`에 그리는 일을 적는다. 워커에서 `ImageBitmap`으로 그림을 넘기지 않는다(되살릴 수 없다).
