@@ -15,6 +15,7 @@ import { wingOf } from './wing.js';
 import { brush } from './clock.js';
 import { drawGold } from './coin.js';
 import { bossBack, bossCrest } from './bossmark.js';
+import { joltOf, held, dim } from './feel.js';
 
 const low = dots(), high = dots();   // 스킬 효과를 모아 그리는 판. low 바닥, high 캐릭터 앞
 let inked = true;   // 글자용 캔버스에 지울 것이 있는지
@@ -92,7 +93,7 @@ function motion(h) {
   if (h.swing > 0 && pose === 'whirl') return { move: 2, pose: 'spin', p: 0.65, turn: Math.floor(e / 0.07) % 4 };   // 무기나 발을 뻗은 채 네 방향을 차례로 보며 계속 돈다. 걸어도 이어진다
   if (h.swing > 0 && !(h.moving && e > wait + 0.18)) {
     if (pose === 'flurry') return { move: ((h.move || 0) + Math.floor(e / 0.17)) % 3, p: 0.4 + 0.59 * (e / 0.17 % 1) };   // 세 동작을 빠르게 잇는다
-    return { move: h.move || 0, pose, p: e < wait ? 0.4 * e / wait : Math.min(0.99, 0.4 + 0.59 * (e - wait) / (L - wait)) };
+    return { move: h.move || 0, pose, p: e < wait ? 0.4 * e / wait : held(h, Math.min(0.99, 0.4 + 0.59 * (e - wait) / (L - wait)), h.swing) };
   }
   const w = Math.min(WIND, (h.gap || 1) * 0.3); return h.ready && h.acd < w ? { move: ((h.move ?? -1) + 1) % 3, p: 0.4 * (1 - Math.max(0.01, h.acd) / w) } : null;
 }
@@ -103,6 +104,7 @@ export function render() {
   ctx.setTransform(F, 0, 0, F, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(w.img, Math.round(W / 2 - camX - w.n * TW / 2), Math.round(H * 0.5 - camY), w.n * TW, w.n * TH + CLIFF / Q);
+  const dark = dim(); if (dark > 0) { ctx.globalAlpha = dark; ctx.fillStyle = '#08060f'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }   // 큰 스킬과 보스의 마지막 순간: 땅만 어두워지고 바닥 예고와 이펙트는 그대로 밝다
 
   let turn = fxFrame(G.time); if (seen !== w) { seen = w; turn = 0; }   // 찍지 않는 판은 지난번 그림을 화면이 움직인 만큼 밀어 쓴다
   const lowOn = turn < 2, highOn = turn === 0 || turn === 2, UNIT = TW / 2 * 1.42, fxAt = (f, part) => { const o = f.follow || f, [x, y] = P(o.x, o.y), dn = part === 'dn'; drawFx((dn ? lowOn : highOn) ? dn ? low : high : null, f, part, x, y, UNIT); };
@@ -118,18 +120,19 @@ export function render() {
   for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {
       if (!art) { ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)); return; }
+      if (dark > 0) ctx.globalAlpha = 1 - dark * 0.7;
       if (o.k === 'tree' && o.x + o.y > h.x + h.y && Math.abs(x - W / 2) < 18 && y - H / 2 < 44) ctx.globalAlpha = 0.45;   // 나무가 내 캐릭터를 가리면 비쳐 보이게
       draw(ctx, w.art, { frame: o.v }, x, y); ctx.globalAlpha = 1;
     } }); }
   const rf = riftAt(); if (rf) { const [x, y] = P(rf.x, rf.y); if (x > -30 && x < W + 30 && y > -10 && y < H + 60) list.push({ d: rf.x + rf.y, f: () => drawRift(ctx, x, y, G.time, rf.col) }); }
   for (const m of G.mons) {
-    const [x, y] = P(m.x, m.y); if (x < -30 || x > W + 30 || y < -10 || y > H + 80) continue;
+    const J = joltOf(m); let [x, y] = P(m.x, m.y); if (x < -30 || x > W + 30 || y < -10 || y > H + 80) continue; x += J.x; y += J.y;
     list.push({ d: m.x + m.y, f: () => {
       const sc = m.size, fr = Math.floor(G.time * (m.fly ? 8 : 3) + m.ph) % 2;
       shadow(x, y, 10 * sc);
       if (sc > 2 && m.x + m.y > h.x + h.y && Math.hypot(m.x - h.x, m.y - h.y) < 2.2) ctx.globalAlpha = 0.7;   // 큰 보스가 내 캐릭터를 가리면 비쳐 보이게
       const key = 'mon:' + m.art + (m.def2 ? ':boss' : m.boss ? ':mini' : ''), hi = topOf(key), fly = hi === null ? m.fly * sc : m.fly * 0.5, hitT = m.cdm - m.acd;   // 때린 직후와 기술 준비 중에는 공격 동작
-      const st = { lap: m.lap, back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : G.time + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 };
+      const st = { lap: m.lap, back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : (J.still || G.time) + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 };
       if (m.boss && hi !== null) bossBack(ctx, m.boss, key, st, x, y - fly, m.flip, hi, G.time + m.ph);   // 보스와 지역 보스는 빛나는 테두리와 기운으로 구별한다
       draw(ctx, key, st, x, y - fly, m.flip, sc, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
       const top = y - (hi ?? (m.art === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
@@ -141,6 +144,10 @@ export function render() {
       ailments(ctx, m, x, y - fly, 14 * sc, G.time); marks(ctx, m, x, top, bw, G.time); if (m.mark > 0) sign(ctx, m.boss ? x + 18 : x, top - 7, '#d08aff', 3); if (m.elT > 0) sign(ctx, x - bw / 2 - 4, top - 1, EL_COL[m.el], 2);
     } });
   }
+  for (const f of G.fx) if (f.t === 'gone' && f.w === w) list.push({ d: f.x + f.y, f: () => {   // 쓰러진 몬스터: 맞은 쪽으로 날아가며 흐려진다
+    const m = f.m, k = Math.min(1, f.a / f.d), e = 1 - (1 - k) ** 2, j = f.j, r = j ? 5 + j.k * 1.6 : 0, [x0, y0] = P(f.x, f.y), x = x0 + (j ? j.x * r * e : 0), y = y0 + (j ? j.y * r * e : 0), key = 'mon:' + m.art + (m.def2 ? ':boss' : m.boss ? ':mini' : ''), hi = topOf(key), fly = (hi === null ? m.fly * m.size : m.fly * 0.5) + (j ? Math.sin(k * 3.14) * 3 : 0);
+    ctx.globalAlpha = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65; draw(ctx, key, { lap: m.lap, back: m.back, action: 'walk', frame: 0, flash: k < 0.5, t: m.ph }, x, y - fly, m.flip, m.size, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
+  } });
   for (const C of team()) { const h = C.hero; if (h.dead) continue; list.push({ d: h.x + h.y + 0.01, f: () => {
     const [x, y] = P(h.x, h.y), A = motion(h), lunge = A && A.p >= 0.4 ? (h.flip ? -2 : 2) : 0;
     { const W = wingOf(C); if (W) { ctx.globalAlpha = 0.55; shadow(x, y, 15 + C.wing.g * 3); ctx.globalAlpha = 1; } }   // 펼친 날개의 옅은 그림자
@@ -201,7 +208,7 @@ export function render() {
     }
     if (f.t === 'gold') { inked = true; const [x, y] = P(f.x, f.y), q = SC * DPR; drawGold(tx, f, x * q, y * q, q, DPR); }
     if (f.t === 'txt') {
-      inked = true; const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.big === 2 ? 20 : f.big === -1 ? 10 : f.big ? 15 : 12) * DPR, q = SC * DPR;
+      inked = true; const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.soft && dark > 0.1 ? 9 : f.big === 2 ? 20 : f.big === -1 ? 10 : f.big ? 15 : 12) * DPR, q = SC * DPR;   // soft: 큰 스킬이 나오는 동안 작게 물러나는 숫자
       tx.font = `${px}px Galmuri11, monospace`; tx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
       tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.strokeText(f.s, x * q, y * q); tx.fillStyle = f.col; tx.fillText(f.s, x * q, y * q); tx.globalAlpha = 1;
     }
