@@ -93,6 +93,28 @@ QUADS = dict(
         dict(at=(504, 305), plate=(138, 44), cut=26, haze=40, hole=1e6, gain=1.7, body=[(360, 250), (420, 310), (504, 312), (600, 305), (650, 250), (640, 40), (370, 40)]),
         dict(at=(840, 305), plate=(138, 44), cut=36, hole=2000, gain=1.7, body=[(690, 200), (730, 318), (840, 332), (860, 300), (930, 290), (990, 260), (1000, 40), (690, 40)]),
         dict(at=(1177, 310), plate=(150, 48), gain=1.4, cut=14, hole=400, body=[(1050, 250), (1080, 300), (1177, 312), (1270, 300), (1300, 250), (1177, 40)]), box=row(0, 378))),
+    fireball=dict(n=13, k=.5, glow=hot, pal=(26, 40), one=dict(fly=((0, 0, 288, 288), [(0, 0), (288, 0), (288, 288), (0, 288)], (205, 145), 62)), s=four(None,
+        dict(at=(433, 215), plate=(140, 56), cut=60, haze=96, body=[(350, 100), (375, 212), (433, 232), (495, 212), (520, 100)]),
+        dict(at=(720, 215), plate=(146, 58), cut=58, haze=92, hole=1e4, rag=dict(left=10, right=10), body=[(590, 180), (630, 228), (720, 244), (815, 228), (850, 180), (850, 0), (590, 0)]),
+        dict(at=(1008, 215), plate=(140, 56), cut=34, haze=52), box=row(0, 288, 288))),
+    iceball=dict(n=13, k=.43, glow=lambda x: x.min(-1) > 185, pal=(12, 52), one=dict(fly=((0, 288, 288, 576), [(0, 288), (288, 288), (288, 576), (0, 576)], (195, 436), 74)), s=four(None,
+        dict(at=(433, 505), plate=(140, 52), cut=44, haze=70, body=[(350, 440), (375, 500), (433, 530), (495, 500), (520, 440), (480, 380), (380, 380)]),
+        dict(at=(720, 505), plate=(146, 60), cut=56, haze=100, hole=2000, rag=dict(left=10, right=10, bottom=8), body=[(580, 440), (620, 530), (720, 556), (820, 530), (862, 440), (850, 300), (590, 300)]),
+        dict(at=(1008, 505), plate=(140, 52), cut=52, haze=84, body=[(920, 440), (920, 500), (1000, 512), (1110, 500), (1110, 440)]), box=row(288, 576, 288))),
+    manabolt=dict(n=13, k=.43, glow=lambda x: x.max(-1) > 200, pal=(28, 24), one=dict(fly=((0, 576, 288, 864), [(0, 576), (288, 576), (288, 864), (0, 864)], (200, 722), 74)), s=four(None,
+        dict(at=(433, 777), plate=(142, 62), cut=70, haze=110, spin=1, body=[(390, 700), (400, 772), (433, 790), (475, 772), (480, 700)]),
+        dict(at=(720, 777), plate=(146, 62), cut=74, haze=120, rag=dict(top=40, bottom=14, left=10, right=10), body=[(580, 740), (640, 790), (720, 806), (800, 790), (860, 740), (850, 580), (590, 580)]),
+        dict(at=(1008, 777), plate=(140, 56), gain=1.5, cut=46, haze=76), box=row(576, 864, 288))),
+    zap=dict(n=14, k=.4, glow=lambda x: x.max(-1) > 150, pal=(24, 14), s=four(
+        dict(at=(128, 196), cut=74, haze=130, rag=dict(top=70)), dict(at=(384, 190), cut=74, haze=130, rag=dict(top=70, left=34, right=34, bottom=24)),
+        dict(at=(640, 196), cut=70, haze=120, rag=dict(left=14, right=14)), dict(at=(896, 196), cut=70, haze=120), box=row(0, 256, 256))),
+    breath=dict(n=14, k=.38, glow=lambda x: x.max(-1) > 300, pal=(0, 84), s=four(
+        dict(at=(128, 440), cut=52, haze=84, rag=dict(top=64, left=64, right=64, bottom=64)), dict(at=(384, 440), cut=52, haze=84), dict(at=(640, 440), cut=56, haze=96), dict(at=(896, 440), cut=52, haze=84), box=row(256, 512, 256))),
+    icicle=dict(n=14, k=.92, glow=lambda x: x.max(-1) > 300, pal=(0, 62), s=four(
+        dict(at=(128, 679), plate=(128, 80), cut=54, haze=84), dict(at=(384, 676), plate=(1, 1), cut=54, haze=84, body=[(256, 512), (512, 512), (512, 768), (256, 768)]),
+        dict(at=(640, 671), plate=(1, 1), cut=54, haze=84, body=[(512, 512), (768, 512), (768, 768), (512, 768)]), dict(at=(896, 676), plate=(1, 1), cut=54, haze=90, rag=dict(left=30, right=30, bottom=30), body=[(768, 512), (1024, 512), (1024, 768), (768, 768)]), box=row(512, 768, 256))),
+    dome=dict(n=14, k=.54, glow=lambda x: x.max(-1) > 150, pal=(26, 20), s=four(
+        dict(at=(128, 939), plate=(124, 58), cut=54, haze=70, drop=[[(0, 768), (256, 768), (256, 892), (0, 892)]]), dict(at=(384, 945), cut=54, haze=84), dict(at=(640, 945), cut=54, haze=78), dict(at=(896, 945), cut=40, haze=58, gain=1.3), box=row(768, 1024, 256))),
     lightdeer=dict(n=10, k=.44, glow=lambda x: golden(x) | (x.min(-1) > 190), pal=(40, 20), s=four(
         dict(at=(168, 679), plate=(138, 46), cut=70, haze=110, bits=4, body=[(90, 560), (110, 660), (168, 672), (230, 660), (250, 560)]),
         dict(at=(504, 679), plate=(138, 46), cut=80, haze=120, hole=1e6, spin=1, body=[(410, 560), (424, 690), (460, 690), (520, 672), (545, 690), (580, 690), (600, 600), (590, 440), (420, 440)]),
@@ -126,4 +148,13 @@ def royals(D):
     for i, (el, k, n) in enumerate((('fire', .33, 20), ('water', .33, 20), ('wind', .32, 20), ('earth', .37, 24))):
         s, body, span, _ = F.figures(el, f'{D}/{el}.png'); x0, x1 = span[1]; y0, y1 = 130, 610; ax, ay = F.KINGS[el]['at'][1]; c, m = shrink(s[y0:y1, x0:x1], body[1][y0:y1, x0:x1], round((x1 - x0) * k), round((y1 - y0) * k)); c = crisp(c, .45); q = shades(c[m], n); parts[f'k{i}'] = (-round((ax - x0) * k), -round((ay - y0) * k), np.where(m, number(c, m, q) + sum(map(len, pal)), 0)); pal.append(q)
     save('royals', np.vstack(pal), parts, dict(hot=0)); write('ROYALS', np.vstack(pal), 'quadcol.js')
-if __name__ == '__main__': royals(F.A[0]) if F.A[1] == 'royals' else quad(*F.A)
+# 달려가는 정령과 혼령: 한 마리에 두 동작(k{번호}{동작}). 칸(네모), 발밑의 자리, 줄이는 비율, 남길 밝기
+def cells(n, ys, at, k, cut, haze, m=4): return [[(n, (i * 336, y0, i * 336 + 336, y1), (i * 336 + 168, b), k, cut, haze) for (y0, y1), b in zip(ys, at)] for i in range(m)]
+RUNS = dict(parade=(cells(11, [(0, 378), (378, 756)], (328, 683), .42, 44, 90), 82, 1),
+    spooks=(cells(12, [(0, 378), (378, 756)], (332, 716), .4, 44, 60, 3) + [[(15, (0, 60, 660, 650), (350, 628), .21, 44, 60), (15, (680, 60, 1250, 650), (987, 628), .21, 44, 60)]], 82, 1.2))
+def run(D, name):
+    beasts, N, gain = RUNS[name]; parts = {}
+    for i, b in enumerate(beasts):
+        for j, (n, (x0, y0, x1, y1), (ax, ay), k, cut, haze) in enumerate(b): p = unstar(D, n)[y0:y1, x0:x1]; m = lit(p, cut, haze, 1e6, 12); w, h = round((x1 - x0) * k), round((y1 - y0) * k); c, m = shrink(np.clip(p * gain, 0, 255), m, w, h); parts[f'k{i}{j}'] = (-round((ax - x0) * k), -round((ay - y0) * k), crisp(c, .45), m)
+    pal = shades(np.vstack([c[m] for _, _, c, m in parts.values()]), N); save(name, pal, {k: (x, y, number(c, m, pal)) for k, (x, y, c, m) in parts.items()}, dict(hot=0)); write(name.upper(), pal, 'quadcol.js')
+if __name__ == '__main__': run(*F.A) if F.A[1] in RUNS else royals(F.A[0]) if F.A[1] == 'royals' else quad(*F.A)

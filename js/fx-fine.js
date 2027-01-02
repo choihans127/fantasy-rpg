@@ -25,6 +25,6 @@ import t7b from './fine/t7b.js';
 export default (B) => {
   const K = kit(B), all = { look: {}, shot: {}, link: {} };
   for (const make of [common, warrior, thief, mage, cleric, fighter, painter, bard, t5a, t5b, t6a, t6b, t7a, t7b, runes, extra, fairies]) { const M = make(B, K); for (const k in all) Object.assign(all[k], M[k]); }
-  small(B, K, all.look); flying(B, K, all); quads(B, K, bulk(B, K)).wear(all.look);
+  small(B, K, all.look); flying(B, K, all); quads(B, K, bulk(B, K)).wear(all);
   return all;
 };
