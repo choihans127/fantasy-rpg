@@ -84,7 +84,8 @@ export function meter() {
 }
 const manual = () => !G.party || cur === G.lead;
 // 소리(js/sound.js)에 넘기는 것. 화면에서 조작하는 캐릭터의 것만 담고, 읽은 쪽이 비운다. hit: 때렸으면 1, 치명타 2, 강화치명타 3. swing: 기본 공격 1 쏘는 순간, 2 맞는 순간. looks: 스킬 이름과 언제인지(0 맞는 순간, 1 되풀이해 맞을 때, 2 떨어지거나 날아가기 시작할 때)
-export const heard = { hit: 0, swing: 0, looks: [] };
+export const heard = { hit: 0, swing: 0, looks: [], cries: [] };   // cries: 운 몬스터와 까닭(hit 공격, die 쓰러짐, come 보스의 등장, art 보스의 기술)
+const yell = (m, why) => { if (!inBack && heard.cries.length < 8) heard.cries.push([m, why]); };
 const hear = (look, when = 0) => { if (look && !inBack && manual() && heard.looks.length < 24) heard.looks.push([look, when]); };
 export const shoot = (o) => { hear(o.look, 2); return G.shots.push({ who: cur, ...o }); };
 
@@ -464,14 +465,14 @@ function spawn(boss, near, at) {   // at: 정해진 자리에 세운다 { x, y, 
   const m = { kind, art: B?.art || K.art, tr: K, cdm: 1.2, chg: rnd(1, 3), dash: 0, name: B ? B.name : (own?.pre ? own.pre + ' ' : '') + lapName((b ? '보스 ' : '') + K.name, lapAt), lap: own?.lap || lapOf(lapAt)?.col || '', def2: B, hit: S.hit, size: S.size * (B?.size || 1), scd: 3, sk: 0, x, y, boss: b, lv, max: Math.round(s.hp * K.hp * S.hp * (R ? R.hp : 1) * (at ? B?.hpK || at.k || 1 : 1) * lapPow(lapAt)), atk: s.atk * K.atk * S.atk * (R ? R.atk : 1) * (at ? B?.atkK || 1 : 1) * lapPow(lapAt), def: s.def * (K.def || 1),
     exp: s.exp * S.exp * pay, gold: s.gold * S.gold * pay, spd: K.spd, fly: K.fly || 0, acd: rnd(0.3, 1), stun: 0, stunA: '', slow: 0, root: 0, vuln: 0, vulnV: 0, vulnA: '', vulnBy: null, weak: 0, weakV: 0, weakA: '', paint: 0, paintT: 0, paintAt: 0, mark: 0, el: '', elT: 0, dots: [], flash: 0, flip: false, back: false, ph: rnd(0, 6), wx: x, wy: y, wt: 0,
     tint: B ? B.tint : K.tint, hue: B?.hue || '' };
-  m.hp = m.max; G.mons.push(m); if (at) { m.sleep = !!b; return m; } if (b) { G.boss = m; emit('boss', { name: m.name, big: b === 2 }); }
+  m.hp = m.max; G.mons.push(m); if (at) { m.sleep = !!b; return m; } if (b) { G.boss = m; yell(m, 'come'); emit('boss', { name: m.name, big: b === 2 }); }
 }
 // 사냥터의 한 무리. 첫 마리 둘레에 나머지를 놓는다
 function spawnPack() {
   const [a, b] = HUNT.pack, n = Math.min(HUNT.count - G.mons.filter(x => !x.boss).length, a + (Math.random() * (b - a + 1) | 0)); spawn(); const m = G.mons[G.mons.length - 1];
   for (let i = 1; i < n; i++) spawn(false, m);
 }
-export const wake = (m) => { m.sleep = false; G.boss = m; emit('boss', { name: m.name, big: true }); };
+export const wake = (m) => { m.sleep = false; G.boss = m; yell(m, 'come'); emit('boss', { name: m.name, big: true }); };
 export const place = (at) => spawn(!!at.B, null, at);   // 원정 던전(js/deep.js)이 정해진 자리에 세운다
 export const MOVES = {};   // 원정 던전 보스의 기술. 이름 → (m, 기술, 노리는 캐릭터, zone)
 export const live = () => heroes();
@@ -481,7 +482,7 @@ export const clearRun = () => runCleared();
 export const call = (p, s, col) => G.fx.push({ t: 'txt', x: p.x, y: p.y, z: 40, s, col, big: true, a: 0, d: 1.6 });   // 머리 위에 뜨는 짧은 말. 화면 가운데를 가리지 않는다
 // 지역 보스의 기술. 바닥에 원을 먼저 보여 주고 wait초 뒤에 터진다.
 function bossSkill(m) {
-  const B = m.def2, L = m.moves || B.skills, s = L[m.sk++ % L.length], h = focus(m); if (!h) return;
+  const B = m.def2, L = m.moves || B.skills, s = L[m.sk++ % L.length], h = focus(m); if (!h) return; yell(m, 'art');
   const zone = (x, y, o = {}) => G.zones.push({ x, y, r: s.r, t: 0, d: s.wait, atk: m.atk * s.mul, pct: (G.run?.bite || 0) * s.mul, col: B.col, src: m, ...o });
   if (MOVES[s.t]) return MOVES[s.t](m, s, h, zone);
   if (s.t === 'summon') { for (let i = 0; i < s.n; i++) spawn(false, m); show('bossSummon', m, { r: 2.5, col: B.col }); return; }
@@ -749,7 +750,7 @@ export function reward({ gold = 0, exp = 0, item = null }) {
   const up = front(() => { G.gold += gold; G.exp += exp; const n = levelUps(); if (n) leveled(); if (item) gain(item); emit('hud'); return n; }); if (up && inBack) refill(1);
 }
 function kill(m) {
-  tally('kill'); if (m.boss) tally('boss');
+  yell(m, 'die'); tally('kill'); if (m.boss) tally('boss');
   { const T = trait(), h = G.hero; if (T?.mark && m.mark > 0 && G.time >= h.giftAt && !h.dead) { h.giftAt = G.time + T.gap; h.stealth = Math.max(h.stealth, T.hide); } }
   const gold = Math.round(m.gold * (1 + stat('gold'))), exp = Math.round(m.exp * (1 + stat('exp')));
   book(m); G.mons.splice(G.mons.indexOf(m), 1); G.gold += gold; G.exp += exp * expUp(G.lv); if (earning()) { G.haul.gold += gold; G.haul.exp += exp; }
@@ -1108,6 +1109,7 @@ export function update(dt) {
       if (dm > reach * 0.85) move(m, h.x - m.x, h.y - m.y, m.dash > 0 ? CHARGE.spd * (m.slow > 0 ? 0.4 : 1) : sp, dt);
       if (dm <= reach && m.acd <= 0) {
         m.acd = m.cdm = reach > hit ? SHOT_CD : 1.2; m.flip = (h.x - m.x) - (h.y - m.y) < 0; m.back = (h.x - m.x) + (h.y - m.y) < -0.05;
+        yell(m, 'hit');
         if (reach > hit) shoot({ x: m.x, y: m.y, t: h, col: shot.col, look: '', spd: 7, who: h.who, hit: () => heroHit(m) });
         else if (m.dash > 0) { m.dash = 0; as(h.who, () => heroHit({ ...m, atk: m.atk * CHARGE.mul, src: m })); } else as(h.who, () => heroHit(m));
       }

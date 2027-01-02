@@ -524,6 +524,7 @@ export const RESET_LV = [140];  // 스킬 초기화권을 한 장씩 받는 레�
 export const SLOTS = 6;              // 화면에 올리는 공격 스킬 칸 수
 export const BUFFS = 7;              // 버프 칸 수. 한 직업이 가지는 버프류는 많아야 5개라 각인 스킬까지 모두 들어간다(정령술사만 각인 스킬 둘: 빛과 어둠의 정령)
 export const isBuff = (s) => ['buff', 'heal', 'shield', 'summon'].includes(s.fx?.type) || !!s.fx?.spirit;   // 버프 칸에 들어가는 스킬: 강화, 회복, 보호막, 소환, 정령(나타나며 때리는 것도). 그 밖에 때리면서 돕는 것은 공격 스킬이다
+export const grand = (s) => s.cd >= 14 && !!s.fx?.mul && !isBuff(s);   // 큰 스킬: 갈래마다 차수별로 가장 큰 공격. 나오는 동안 소리와 화면에서 다른 것이 비켜 준다
 // 스킬을 쓸 때의 캐릭터 동작. 스킬에 pose로 적고, 없으면 종류로 정한다. 드는 법마다의 자세는 tools/sprites/poses.mjs에 있다
 //   down 내려찍기, spin 한 바퀴 돌기, whirl 이어지는 동안 계속 돌기, flurry 세 동작을 빠르게 잇기, up 올려 치기, point 찌르거나 쏘거나 내밀기, raise 높이 들기, shout 외치거나 연주하기, stomp 발로 내리밟기(격투가의 권갑만)
 export const poseOf = (s) => s.pose || (isBuff(s) ? 'raise' : s.fx.type === 'hit' && s.fx.n > 2 ? 'flurry' : s.fx.at === 'self' ? 'spin' : 'point');

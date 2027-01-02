@@ -175,6 +175,7 @@ console.log(broken.length ? `연계 오류: ${[...new Set(broken)].join(', ')}` 
 // 소리(js/skillsound.js): 모든 스킬과 각인 스킬에 저마다의 소리가 있는지, 적은 글이 맞는지, 범위를 여러 번 때리는 스킬에 되풀이할 소리가 있는지
 import { SKILL_SOUND, WEAPON_SOUND } from '../js/skillsound.js';
 import { words } from '../js/voices.js';
+import { cryOf } from '../js/cries.js';
 import { runesOf as runesFor } from '../js/data.js';
 {
   const S = new Map(), bad = [], same = {}; for (const c of IDS) for (const j of [0, 1]) for (const s of [...every(c, j, TIER_LV.length - 1), ...runesFor(c).map(id => runeSkill(id, j, 5))]) if (s?.fx) S.set(s.name, s);
@@ -182,5 +183,6 @@ import { runesOf as runesFor } from '../js/data.js';
   for (const n in SKILL_SOUND) if (!S.has(n)) bad.push(`${n}은 없는 스킬`); for (const l of Object.values(same)) if (l.length > 1) bad.push(`같은 소리 ${l.join('·')}`);
   for (const [n, l] of [...Object.entries(SKILL_SOUND), ...Object.entries(WEAPON_SOUND).map(([k, w]) => [k, [w.go, w.hit]])]) for (const x of l) if (x && words(x).includes(null)) bad.push(`${n}의 글이 틀림`);
   for (const c of IDS) if (!WEAPON_SOUND[c]) bad.push(`${c}의 무기 소리 없음`);
+  for (const k in MONSTERS) { const x = cryOf({ kind: k, art: MONSTERS[k].art, boss: 0 }); if (!x || words(x).includes(null)) bad.push(`${MONSTERS[k].name}의 울음 없음(js/cries.js)`); }
   console.log(bad.length ? `!! 소리: ${bad.join(', ')}` : `스킬 소리 ${S.size}개, 모두 저마다 다름`); if (bad.length) process.exitCode = 1;
 }

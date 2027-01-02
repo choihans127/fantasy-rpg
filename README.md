@@ -106,6 +106,7 @@ python3 -m http.server 8000   # 그다음 http://localhost:8000
 | `js/wake.js` | 화면 켜 두기: 게임을 보는 동안 휴대폰 화면이 저절로 꺼지지 않게 한다(설정에서 켜고 끔) |
 | `js/sound.js` | 소리: 타격, 치명타, 레벨업, 장비 획득, 보스 등장, 버튼 소리를 언제 얼마나 크게 낼지와 설정 |
 | `js/skillsound.js` | 스킬마다의 소리와 무기마다의 기본 공격 소리 |
+| `js/cries.js` | 몬스터의 울음소리(모형마다의 목소리, 속성, 몸집) |
 | `js/voices.js` | 스킬 소리의 재료(불, 얼음, 바위, 짐승, 악기)와 소리로 만드는 곳 |
 | `js/tones.js` | 소리를 음원 파일 없이 만드는 곳(일부는 pixelcore에서, `licenses/pixelcore.txt`) |
 | `js/fps.js` | fps 표시와 "가벼운 효과"(설정에서 켜고 끔) |
