@@ -1,21 +1,24 @@
-// 소리: 언제, 얼마나 크게 낼지 정한다. 소리 자체는 js/tones.js가 만든다.
+// 소리: 언제, 얼마나 크게 낼지 정한다. 알림 소리는 js/tones.js, 스킬마다의 소리와 무기마다의 기본 공격은 js/skillsound.js(재료는 js/voices.js)에 있다.
 // 자동 사냥은 1초에 몇 번씩 때리니 타격음은 간격을 두고, 이어질수록 작아지고, 큰 소리가 날 때는 비켜 준다.
 // <audio>가 아니라 Web Audio만 쓴다: 다른 앱의 음악을 멈추지 않고 함께 들리게 하려는 것이다. <audio>나 mediaSession을 더하면 음악이 멈춘다
-import { G, heard } from './game.js';
-import { SET_GRADE, MYTHIC } from './data.js';
+import { G, heard, used, formOf } from './game.js';
+import { SET_GRADE, MYTHIC, isBuff } from './data.js';
 import { TONES, bake } from './tones.js';
+import { brew } from './voices.js';
+import { SKILL_SOUND, WEAPON_SOUND, GROWS } from './skillsound.js';
 const KEY = 'fantasy-rpg-sound', $ = (id) => document.getElementById(id);
 const VOL = [['작게', 0.3], ['보통', 0.6], ['크게', 1]];
-const LOUD = { blade: 0.34, blunt: 0.34, spark: 0.34, crit: 0.5, tap: 0.4, get0: 0.5, get1: 0.7, get2: 0.8, get3: 0.9, level: 0.8, boss: 0.75, lord: 0.85 };   // 소리끼리의 크기
-const GAP = { hit: 0.11, crit: 0.45, tap: 0.06, get0: 0.25, get1: 0.25, level: 1.2, boss: 1, lord: 1 };   // 같은 소리 사이의 가장 짧은 간격(초). 치명타가 이보다 잦으면 보통 타격음으로 낸다
-const ARM = { warrior: 'blade', thief: 'blade', fighter: 'blunt', cleric: 'blunt', painter: 'blunt', mage: 'spark', bard: 'spark' };   // 새 직업을 더하면 여기에도. 없으면 blade
-const MANY = ['blade', 'blunt', 'spark', 'crit', 'tap'];   // 조금씩 다르게 네 번 만들어 섞어 내는 것
+const LOUD = { crit: 0.5, tap: 0.4, get0: 0.5, get1: 0.7, get2: 0.8, get3: 0.9, level: 0.8, boss: 0.75, lord: 0.85 };   // 소리끼리의 크기
+const GAP = { hit: 0.11, go: 0.11, crit: 0.45, tap: 0.06, get0: 0.25, get1: 0.25, level: 1.2, boss: 1, lord: 1 };   // 같은 소리 사이의 가장 짧은 간격(초). 치명타가 이보다 잦으면 보통 타격음으로 낸다
+const MANY = ['blade', 'crit', 'tap'];   // 조금씩 다르게 네 번 만들어 섞어 내는 것
+const SWORD = 0.34, HIT = 0.19, GO = 0.6;   // 기본 공격이 맞는 소리의 크기(검, 다른 무기)와, 쏘거나 휘두르는 소리를 거기에 곱하는 값. 무기마다는 WEAPON_SOUND의 v
+const ART = [1, 0.62, 0.55], BASE = 0.3, LIFT = 0.04, BUFF = 0.65, CROWD = 0.3, SAME = 0.12;   // 스킬 소리: 맞는 순간, 되풀이해 맞을 때, 그 전의 크기. 처음 스킬의 크기와 차수마다 커지는 만큼, 저절로 쓰는 버프에 곱하는 값, 다른 스킬 소리가 나고 있을 때 하나마다 작아지는 정도, 같은 소리의 간격(초)
 const CALM = 0.14, COOL = 2.5;   // 타격이 이어질 때 한 번마다 작아지는 정도와 다시 커지는 데 걸리는 시간(초)
 const set = { off: false, mute: false, vol: 1 };   // off: 모두 끔, mute: 타격음만 끔, vol: VOL의 번호
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { set.off = !!o.off; set.mute = !!o.mute; if (VOL[o.vol]) set.vol = o.vol; } } catch { /* 저장 불가 환경 */ }
 
 let ctx = null, out = null, heat = 0, heatAt = 0, hush = 0;   // heat: 요즘 얼마나 자주 때렸는지, hush: 큰 소리가 끝나는 때
-const bank = {}, last = {};
+const bank = {}, last = {}, kept = new Map(), near = [];   // kept: 미리 만들어 둔 스킬과 무기의 소리(글 → 소리들), near: 지금 나고 있는 스킬 소리가 끝나는 때
 function open() {   // 처음 켤 때 한 번. 브라우저가 막으면 화면을 처음 누를 때 풀린다
   if (ctx || set.off || !window.AudioContext) return;
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* 없는 브라우저 */ }
@@ -29,14 +32,41 @@ function wake() { open(); if (!ctx) return; const want = !set.off && !document.h
 function play(name, k = 1, p = 1, as = name) {
   if (set.off || !ctx || ctx.state !== 'running' || !bank[name]) return false;
   const t = ctx.currentTime; if (t - (last[as] ?? -9) < (GAP[as] || 0)) return false; last[as] = t;
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = bank[name][Math.floor(Math.random() * bank[name].length)]; s.playbackRate.value = p; g.gain.value = LOUD[name] * k; s.connect(g); g.connect(out); s.start(); return true;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = bank[name][Math.floor(Math.random() * bank[name].length)]; s.playbackRate.value = p; g.gain.value = (LOUD[name] || SWORD) * k; s.connect(g); g.connect(out); s.start(); return true;
 }
 const big = (name) => { if (play(name)) hush = ctx.currentTime + TONES[name][0] * 0.7; };   // 이 소리가 나는 동안 타격음은 작아진다
+// 스킬과 무기의 소리는 지금 쓰는 것만 하나씩 미리 만들고, 쓰지 않게 된 것은 버린다(한꺼번에 만들면 화면이 끊기고 메모리를 많이 쓴다)
+const armOf = () => WEAPON_SOUND[`${G.cls}:${G.job}`] || WEAPON_SOUND[G.cls] || WEAPON_SOUND.warrior;
+let busy = false, lookAt = 0;
+function stock(t) {
+  if (busy || t < lookAt) return; const W = armOf(), want = []; for (const x of [W.hit, W.go]) if (x) want.push([x, 4]);
+  for (const s of used()) for (const x of SKILL_SOUND[s.name] || []) if (x) want.push([x, 1]);
+  const next = want.find(([x]) => !kept.has(x)); if (!next) { lookAt = t + 1; const live = new Set(want.map(x => x[0])); if (kept.size > live.size + 12) for (const x of kept.keys()) if (!live.has(x)) kept.delete(x); return; }
+  busy = true; lookAt = t + 0.04; (async () => { const l = []; for (let i = 0; i < next[1]; i++) l.push(await brew(next[0], 0.2, i)); kept.set(next[0], l); })().catch(e => { kept.set(next[0], null); console.error('소리', next[0], e); }).finally(() => { busy = false; });
+}
+// 만들어 둔 소리 하나를 낸다. 아직 못 만들었으면 넘어간다. 난 소리의 길이(초)를 돌려준다
+function sing(text, k, p = 1) {
+  const l = kept.get(text); if (!l || set.off || ctx.state !== 'running') return 0;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = l[Math.floor(Math.random() * l.length)]; s.playbackRate.value = p; g.gain.value = k; s.connect(g); g.connect(out); s.start(); return s.buffer.duration / p;
+}
+function arts(looks, t) {   // 스킬: 이펙트가 보이는 바로 그 프레임에 난다
+  const done = new Set(), full = looks.some(([n]) => n !== '치유' && SKILL_SOUND[n]);
+  for (const [name, when] of looks) {
+    const text = SKILL_SOUND[name]?.[when], id = name + when; if (!text || done.has(id) || name === '치유' && full || t - (last[id] ?? -9) < SAME) continue; done.add(id);   // 때리면서 회복하는 스킬에는 치유 소리를 겹치지 않는다
+    const s = used().find(x => x.name === name), tier = s?.rune ? 5 : s?.tier || 0; while (near.length && near[0] < t) near.shift();
+    const k = ART[when] * (BASE + LIFT * tier) * (s && isBuff(s) ? BUFF : 1) * (t < hush ? 0.5 : 1) / (1 + CROWD * near.length), d = sing(text, k, (0.97 + Math.random() * 0.06) * (GROWS.includes(name) ? 1 - 0.07 * formOf() : 1)); if (!d) continue;
+    last[id] = t; if (when !== 1) { near.push(t + Math.min(0.7, d * 0.6)); near.sort((a, b) => a - b); }
+  }
+}
 // 매 프레임: 이번 프레임에 조작하는 캐릭터가 때린 가장 센 것 하나만 낸다
 export function soundTick() {
-  const lv = heard.hit; heard.hit = 0; if (!lv || set.mute || !ctx) return;
-  const t = ctx.currentTime, k = (t < hush ? 0.4 : 1), p = 0.92 + Math.random() * 0.16; heat *= Math.exp((heatAt - t) / COOL); heatAt = t;
-  const soft = k / (1 + heat * CALM); if (!play(ARM[G.cls] || 'blade', soft, p, 'hit')) return; heat++;
+  const { hit: lv, swing } = heard, looks = heard.looks; heard.hit = heard.swing = 0; if (looks.length) heard.looks = []; if (!ctx || set.mute || ctx.state !== 'running') return;
+  const t = ctx.currentTime; stock(t); if (looks.length) arts(looks, t); if (!lv && !swing) return;
+  while (near.length && near[0] < t) near.shift();
+  const W = armOf(), p = (0.94 + Math.random() * 0.12) * (W.p || 1); heat *= Math.exp((heatAt - t) / COOL); heatAt = t;
+  const soft = (t < hush ? 0.4 : near.length ? 0.55 : 1) / (1 + heat * CALM);   // 스킬 소리가 나는 동안 기본 공격은 뒤로 물러난다
+  if (swing & 1 && W.go && t - (last.go ?? -9) >= GAP.go && sing(W.go, HIT * GO * soft, p)) last.go = t;
+  if (swing & 2 && t - (last.hit ?? -9) >= GAP.hit && (W.tone ? play(W.tone, soft, p, 'hit') : sing(W.hit, HIT * (W.v || 1) * soft, p))) { last.hit = t; heat++; }
   if (lv > 1) play('crit', soft, lv > 2 ? 1.18 : p, 'crit');   // 강화치명타는 더 높게
 }
 export function soundEvent(e) {
@@ -48,13 +78,15 @@ function look() {
   const put = (id, text, on) => { $(id).textContent = text; if (on !== undefined) $(id).setAttribute('aria-pressed', on); };
   put('sndBtn', set.off ? '꺼짐' : '켜짐', !set.off); put('sndHit', set.mute ? '꺼짐' : '켜짐', !set.mute); put('sndVol', VOL[set.vol][0]); $('sndHit').disabled = $('sndVol').disabled = set.off;
 }
+export function openSound() {
+  wake(); document.addEventListener('visibilitychange', wake);
+  for (const n of ['pointerup', 'keydown']) addEventListener(n, wake, true);   // 브라우저는 처음 누른 뒤에야 소리를 허락하고, 전화가 오면 멈춰 둔다
+}
 export function initSound() {
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* 무시 */ } level(); look(); wake(); };
   $('sndBtn').onclick = () => { set.off = !set.off; keep(); };
   $('sndHit').onclick = () => { set.mute = !set.mute; keep(); };
   $('sndVol').onclick = () => { set.vol = (set.vol + 1) % VOL.length; keep(); play('get1'); };   // 바꾼 크기를 바로 들려준다
-  look(); wake();
-  document.addEventListener('visibilitychange', wake);
-  for (const n of ['pointerup', 'keydown']) addEventListener(n, wake, true);   // 브라우저는 처음 누른 뒤에야 소리를 허락하고, 전화가 오면 멈춰 둔다
+  look(); openSound();
   addEventListener('click', (e) => { const b = e.target.closest?.('button,[role="button"]'); if (b && (e.isTrusted || b.dataset.rep)) play('tap'); }, true);   // 길게 눌러 이어지는 것(js/hold.js)도 소리를 낸다
 }

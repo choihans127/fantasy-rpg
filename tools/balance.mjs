@@ -163,3 +163,16 @@ for (const c of IDS) for (const j of [0, 1]) {
   for (const s of A) { const n = chainOf(c, j, s).length; if (n > 4) broken.push(`${s.name}의 연계가 ${n}단계`); if (!n && !isBuff(s) && s.tier > 2) lone.push(s.name); }
 }
 console.log(broken.length ? `연계 오류: ${[...new Set(broken)].join(', ')}` : `연계 차례 확인${lone.length ? `. 3차부터 혼자인 스킬: ${lone.join(', ')}` : ''}`); if (broken.length) process.exitCode = 1;
+
+// 소리(js/skillsound.js): 모든 스킬과 각인 스킬에 저마다의 소리가 있는지, 적은 글이 맞는지, 범위를 여러 번 때리는 스킬에 되풀이할 소리가 있는지
+import { SKILL_SOUND, WEAPON_SOUND } from '../js/skillsound.js';
+import { words } from '../js/voices.js';
+import { runesOf as runesFor } from '../js/data.js';
+{
+  const S = new Map(), bad = [], same = {}; for (const c of IDS) for (const j of [0, 1]) for (const s of [...every(c, j, TIER_LV.length - 1), ...runesFor(c).map(id => runeSkill(id, j, 5))]) if (s?.fx) S.set(s.name, s);
+  for (const [n, s] of S) { const q = SKILL_SOUND[n]; if (!q?.[0]) { bad.push(`${n} 없음`); continue; } if (s.fx.type === 'aoe' && s.fx.n > 1 && !q[1]) bad.push(`${n}의 되풀이 소리 없음`); (same[q[0]] ||= []).push(n); }
+  for (const n in SKILL_SOUND) if (!S.has(n)) bad.push(`${n}은 없는 스킬`); for (const l of Object.values(same)) if (l.length > 1) bad.push(`같은 소리 ${l.join('·')}`);
+  for (const [n, l] of [...Object.entries(SKILL_SOUND), ...Object.entries(WEAPON_SOUND).map(([k, w]) => [k, [w.go, w.hit]])]) for (const x of l) if (x && words(x).includes(null)) bad.push(`${n}의 글이 틀림`);
+  for (const c of IDS) if (!WEAPON_SOUND[c]) bad.push(`${c}의 무기 소리 없음`);
+  console.log(bad.length ? `!! 소리: ${bad.join(', ')}` : `스킬 소리 ${S.size}개, 모두 저마다 다름`); if (bad.length) process.exitCode = 1;
+}

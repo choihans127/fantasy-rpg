@@ -5,6 +5,7 @@ import { initRender, resize, render } from './render.js';
 import * as D from './data.js';
 import { loadSheets, useArt } from './sprites.js';
 import { nextFrame } from './clock.js';
+import { openSound, soundTick } from './sound.js';
 import { hero } from '../tools/hero.mjs';
 
 const $ = (id) => document.getElementById(id), ask = new URLSearchParams(location.search), EVERY = 3.8;
@@ -21,12 +22,13 @@ const c = G.hero, self = skill.fx.at === 'self', X = c.x, Y = c.y, near = self ?
 const spots = G.mons.map((m, i) => { const a = i * 2.4 + 0.5, r = self ? 1.3 + 0.35 * (i % 3) : i ? 0.9 + 0.3 * (i % 2) : 0; return [m, X + near + Math.cos(a) * r, Y - near * 0.55 + Math.sin(a) * r]; });
 const hold = () => { for (const [m, x, y] of spots) Object.assign(m, { x, y, hp: 1e15, max: 1e15, acd: 0.5, cdm: 1.2, dash: 0, chg: 9, scd: 99 }); c.x = X; c.y = Y; c.hp = stat('hp'); c.mp = stat('mp'); c.acd = 9; };
 
+openSound();   // 화면을 한 번 누르면 소리도 난다
 let last = 0, wait = 1, n = 0, sum = 0, slow = 0, t0 = 0;
 nextFrame(function loop(t) {
   try {
     const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; wait -= dt; hold();
     if (wait <= 0) { G.cd = {}; G.gcd = 0; if (cast(skill.id)) wait = EVERY; }
-    G.gcd = Math.max(G.gcd, 0.5); update(dt); hold(); G.events.length = 0;
+    G.gcd = Math.max(G.gcd, 0.5); update(dt); hold(); G.events.length = 0; soundTick();
     const a = performance.now(); render(); const w = performance.now() - a; n++; sum += w; slow = Math.max(slow, w);
     if (t - t0 > 1000) { if (t0) $('fps').textContent = `${Math.round(n * 1000 / (t - t0))} fps\n그리기 평균 ${(sum / n).toFixed(1)}ms · 가장 길 때 ${slow.toFixed(1)}ms`; t0 = t; n = sum = slow = 0; }
   } finally { nextFrame(loop); }
