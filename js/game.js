@@ -82,8 +82,10 @@ export function meter() {
   return { t: Math.round(t), rows: l.map(p => ({ ...p, dps: Math.round(p.dmg / t), aid: Math.round(p.help / t), part: p.dmg / sum })) };
 }
 const manual = () => !G.party || cur === G.lead;
-export const heard = { hit: 0 };   // 소리(js/sound.js)에 넘기는 것: 화면에서 조작하는 캐릭터가 때렸으면 1, 치명타 2, 강화치명타 3. 읽은 쪽이 비운다
-export const shoot = (o) => G.shots.push({ who: cur, ...o });
+// 소리(js/sound.js)에 넘기는 것. 화면에서 조작하는 캐릭터의 것만 담고, 읽은 쪽이 비운다. hit: 때렸으면 1, 치명타 2, 강화치명타 3. swing: 기본 공격 1 쏘는 순간, 2 맞는 순간. looks: 스킬 이름과 언제인지(0 맞는 순간, 1 되풀이해 맞을 때, 2 떨어지거나 날아가기 시작할 때)
+export const heard = { hit: 0, swing: 0, looks: [] };
+const hear = (look, when = 0) => { if (look && !inBack && manual() && heard.looks.length < 24) heard.looks.push([look, when]); };
+export const shoot = (o) => { hear(o.look, 2); return G.shots.push({ who: cur, ...o }); };
 
 /* ----- 능력치: 기본값 + 수정치 목록(출처별로 넣고 뺀다) ----- */
 export function stat(name) {
@@ -512,7 +514,7 @@ export function challenge() { if (G.hunt) return endHunt(); G.push = true; emit(
 
 // 그림만 남기는 효과. 모양은 js/fx.js가 이름(look)으로 고른다. o: r 범위, col 색, n 몇 번째, follow 주인공을 따라다님
 export const formOf = () => G.tier > 3 ? 2 : G.tier > 2 ? 1 : 0;   // 정령이 자란 단계: 정령, 상급 정령(3차), 정령왕(4차부터). 정령의 모습과 정령 스킬의 그림이 함께 따른다
-export const show = (look, p, o = {}) => G.fx.push({ t: 'fx', look, form: formOf(), x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o, follow: o.follow ? G.hero : null });
+export const show = (look, p, o = {}) => { if (!o.cast) hear(look, o.drop ? 2 : o.n ? 1 : 0); return G.fx.push({ t: 'fx', look, form: formOf(), x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o, follow: o.follow ? G.hero : null }); };
 
 /* ----- 피해 ----- */
 // 지금 싸우는 곳의 약점 속성 id(없으면 undefined)와, 내 속성 힘과 페어리로 더 주는 피해
@@ -648,7 +650,7 @@ export function hurt(m, mul, o = {}) {
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ who: cur, name: o.name, sk: o.skill, mul: o.dot * thorn, t: o.dotT, n: 1, aid, col: o.dotCol || AILS[ailOf(o.ail, 'dot')]?.col, ail: ailOf(o.ail, 'dot') }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) drink(d / lift() * steal);
   if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: brief(d), col: aid ? AID_COL : o.col || '#c79aff', a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
-  m.flash = 0.1; if (!inBack && !o.pet && !o.proc && manual()) heard.hit = Math.max(heard.hit, over ? 3 : crit ? 2 : 1);
+  m.flash = 0.1; if (!inBack && !o.pet && !o.proc && !o.tick && manual()) { heard.hit = Math.max(heard.hit, over ? 3 : crit ? 2 : 1); if (o.basic) heard.swing |= 2; }
   G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14 + (aid ? 9 : 0), s: brief(d), col: aid ? AID_COL : over ? '#ff62d0' : crit ? '#ff9a36' : '#ffffff', big: over ? 2 : crit, a: 0, d: 0.7 });
   show('hit', m, { z: 7 + m.fly + (m.size - 1) * 7 });
   if (G.eq.weapon && G.eq.weapon.g >= MYTHIC) G.fx.push({ t: 'mythHit', g: G.eq.weapon.g, x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
@@ -912,9 +914,9 @@ export function cast(id) {
     if (f.type === 'dash') { if (d > 6 || !clearLine(G.world, h.x, h.y, t.x, t.y)) return false; const k = Math.max(0, d - 0.8) / (d || 1); G.fx.push({ t: 'line', x: h.x, y: h.y, x2: t.x, y2: t.y, col, look: 'dash', a: 0, d: 0.3 }); face(t); show(s.name, t, { col }); h.x += (t.x - h.x) * k; h.y += (t.y - h.y) * k; hurt(t, f.mul, f); }
     else if (d > reach) return false;
     else if (f.type === 'hit') { const d = fallOf(s.name); if (d) { show(s.name, t, { col, drop: true, d, of: f.n || 1 }); G.fx.at(-1).follow = t; } for (let n = 0; n < (f.n || 1); n++) after(d + n * 0.09, () => { if (t.hp > 0) show(s.name, t, { col, n, of: f.n || 1 }); hurt(t, f.mul, f); }); }
-    else if (f.type === 'trap') G.traps.push({ who: cur, x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
+    else if (f.type === 'trap') hear(s.name, 2), G.traps.push({ who: cur, x: h.x + (t.x - h.x) * 0.6, y: h.y + (t.y - h.y) * 0.6, t: 12, arm: 0.4, f, col });
     else if (f.type === 'proj') shoot({ x: h.x, y: h.y, t, col, look: s.name, spd: 14, hit: () => { show(s.name, t, { col }); hurt(t, f.mul, f); } });
-    else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4 * (f.wide || 1)).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); if (stands3d(s.name)) show(s.name, m, { col }); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
+    else if (f.type === 'chain') { let p = h; for (const m of [t, ...around(t, 4 * (f.wide || 1)).filter(m => m !== t)].slice(0, f.n)) { G.fx.push({ t: 'line', x: p.x, y: p.y, x2: m.x, y2: m.y, col, look: s.name, q: Math.random() * 99, a: 0, d: 0.35 }); if (stands3d(s.name)) show(s.name, m, { col }); else if (m === t) hear(s.name); hurt(m, f.mul, f); p = { x: m.x, y: m.y }; } }
     else if (f.type === 'aoe') { if (f.pct) mend(f.pct); const p = { x: t.x, y: t.y }; if (f.proj) shoot({ x: h.x, y: h.y, t: p, col, look: s.name, spd: 12, hit: () => burst(p, f, col) }); else { if (f.pull) pullIn(p, f.pull); plunge(s.name, p, f, col, f.pull ? null : t); } if (f.petT && !f.spirit) after(0.4, () => { const n = s.id[0] - 2; bring(s.name, 1, { pet: f.pet, side: n > 2 ? n - 1.5 : -n, far: 0.8 + 0.8 * n, fly: 13, x: (h.x + p.x) / 2, y: (h.y + p.y) / 2, t: f.petT, mul: f.mul * f.petK, paint: 1 }); }); }
     if (f.spirit) { const p = { x: (h.x + t.x) / 2, y: (h.y + t.y) / 2 }; after(0.4, () => G.hero.dead || spirit(s.name, f, f.petT, f.mul * f.petK, p)); }
     face(t);
@@ -1014,7 +1016,7 @@ function heroTick(dt) {
   }
   if (t && d <= range && !h.moving) {
     face(t); h.ready = true; h.prey = t;   // ready: 곧 때릴 수 있어 무기를 당긴다(js/render.js)
-    if (h.acd <= 0) { h.acd = stat('aspd'); act(h, h.acd); const v = stat('venom'), k = 1 + h.strike, twin = h.twin > 0, o = { basic: 1, ...(h.sure > 0 && { sure: 1 }), ...(v && { dot: v, dotT: 3, name: '독', ail: 'poison' }), ...(paintOf(G.cls, G.job) && { paint: 1 }), ...(h.tie?.ring && { el: MIX[h.tie.n++ % 3] }) }; h.strike = 0; h.sure = Math.max(0, h.sure - 1); h.twin = Math.max(0, h.twin - 1); const loose = (k) => shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', el: G.inf.on, spd: 16, hit: () => hurt(t, k, o) }); if (range > 2) { loose(k); if (twin) after(0.1, () => loose(1)); } else hurt(t, k, o); }
+    if (h.acd <= 0) { h.acd = stat('aspd'); act(h, h.acd); const v = stat('venom'), k = 1 + h.strike, twin = h.twin > 0, o = { basic: 1, ...(h.sure > 0 && { sure: 1 }), ...(v && { dot: v, dotT: 3, name: '독', ail: 'poison' }), ...(paintOf(G.cls, G.job) && { paint: 1 }), ...(h.tie?.ring && { el: MIX[h.tie.n++ % 3] }) }; h.strike = 0; h.sure = Math.max(0, h.sure - 1); h.twin = Math.max(0, h.twin - 1); const loose = (k) => shoot({ x: h.x, y: h.y, t, col: jobInfo().fx, look: jobInfo().shot || '', el: G.inf.on, spd: 16, hit: () => hurt(t, k, o) }); if (range > 2) { if (!inBack && manual()) heard.swing |= 1; loose(k); if (twin) after(0.1, () => loose(1)); } else hurt(t, k, o); }
   }
   if (t && G.gcd <= 0) {   // 버프와 이어지는 연계 스킬은 자동 사냥이 꺼져 있어도 저절로 쓴다
     const order = autoOrder(), saved = (s) => order.some(o => o !== s && o.fx.taunt && !o.link && (G.cd[o.id] || 0) < t.tnt - G.time);   // 도발이 끊기기 전에 쓸 수 있는 다른 도발이 있는지
