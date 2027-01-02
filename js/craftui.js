@@ -12,7 +12,7 @@ import { mergeGems } from './dungeon.js';
 import { runeLv, runeLeft, runeCost, tradeRune, grindRune, drawRunes } from './rune.js';
 import { gradeName, pic, cell, setList, partLine, drawWin, closeWin, openItem, openLocks, lockedItems } from './gearui.js';
 import { givers, kindName, pieceName } from './raidui.js';
-import { powPic, powHtml, powsText } from './powui.js';
+import { powGrid, powHead, powWorn, powsText } from './powui.js';
 import { runeNames } from './riftui.js';
 import { iconUrl } from './icons.js';
 import { ask } from './ask.js';
@@ -36,6 +36,7 @@ let plume = null, hatch = false, feat = { kind: '', lv: 0 };   // 날개: 고른
 let gem = null;                           // 속성석: 만들 [속성, 등급]
 let stone = null, rune = '', said = '', drew = '';   // drew: 방금 조각으로 뽑은 것, 고른 권능석 [종류, 만들 등급], 고른 각인석, 방금 한 일
 export function resetCraft() { picks = new Set(); last = made = first = stone = gem = dice = plume = null; hatch = false; feat = { kind: '', lv: 0 }; hold.clear(); ups.clear(); mode = note = said = drew = rune = drawn = ''; make = 0; want.set = ''; }
+export const leaveCraft = () => { said = drew = ''; };   // 다른 창으로 가면 방금 한 일과 뽑은 것의 글을 지운다
 export function openCraft(name, it = null) {
   if (G.party) return; said = drew = '';
   if (name === 'PowUp') { if (it) stone = [it[0], Math.max(1, it[1])]; } else if (name === 'RuneUp') rune = it || rune; else if (name === 'GemUp') gem = it || gem; else if (name === 'Roll') { if (it !== dice) hold.clear(); dice = it; } else if (name === 'Kit') { first = it; mode = ''; } else if (name === 'Wing') { plume = it; hatch = !it; }
@@ -215,15 +216,14 @@ function drawRow(name, have, fn, redo) {
 }
 /* ----- 권능석 합치기 ----- */
 export function powUpPane(box) {
-  const K = Object.keys(POWERS), redo = () => powUpPane(box), L = el('div', 'treeCol'), D = el('div', 'detail'), grid = el('div', 'powGrid');
+  const K = Object.keys(POWERS), redo = () => powUpPane(box), L = el('div', 'treeCol'), D = el('div', 'detail');
   stone ||= K.flatMap(id => STONES.map((_, g) => [id, g])).filter(([id, g]) => g && mergeCost(id, g)).sort((a, b) => b[1] - a[1])[0] || [K[0], 1];   // 처음에는 지금 만들 수 있는 가장 높은 것
-  for (const id of K) for (let g = 0; g < STONES.length; g++) { const n = G.pow.own[id][g], b = btn(`${powPic(id, g)}${n ? `<span>${n}</span>` : ''}`, () => { stone = [id, Math.max(1, g)]; said = ''; redo(); }, n ? '' : 'no', stone[0] === id && stone[1] === g); b.setAttribute('aria-label', `${GRADES[g].name} ${powName(id)} ${n}개`); b.style.setProperty('--g', GRADES[g].col); grid.append(b); }
-  const [id, g] = stone, cost = mergeCost(id, g), low = GRADES[g - 1].name, other = cost && Object.keys(cost).some(k => k !== id), have = K.reduce((a, k) => a + G.pow.own[k][g - 1], 0);
-  const go = () => { const r = mergePow(id, g); if (r) { said = `만들었습니다.${r.on ? ' 바로 끼웠습니다.' : ''}`; save(G); } redo(); };
+  const [id, g] = stone, cost = mergeCost(id, g), low = GRADES[g - 1].name, other = cost && Object.keys(cost).some(k => k !== id), have = K.reduce((a, k) => a + G.pow.own[k][g - 1], 0), worn = K.filter(k => powWorn(k, g - 1)).length;
+  const go = () => { const r = mergePow(id, g); if (r) { drew = ''; said = `만들었습니다.${r.on ? ' 바로 끼웠습니다.' : ''}`; save(G); } redo(); };
   const all = SHARD.grade.reduce((a, b) => a + b), body = el('div', 'mkPow');
-  L.append(drawRow('권능석', G.pow.frag, (n) => `나온 것: ${powsText(drawPows(n))}`, redo), el('small', drew && 'mkGot', drew || '합쳐서 만들 권능석을 누르세요. 숫자는 끼우지 않고 가진 수입니다.'), body);
-  body.append(grid, el('div', 'mkOdds', `<b>뽑기 확률</b>${SHARD.grade.map((w, i) => `<p>${grade(i)}<span>${+(w / all * 100).toFixed(1)}%</span></p>`).join('')}<small>조각은 봉인된 신전, 원정 던전, 무한의 탑 보스 층, 보스 연속전, 지역 보스에서 나옵니다.</small>`));
-  D.append(el('div', 'powHead', `${powPic(id, g)}<div>${powHtml(stone)}</div>`), el('small', '', say(powText(id, g))), el('small', '', `재료: ${low} 권능석 ${Math.min(have, POW.merge)}/${POW.merge}개${cost ? `<br>${Object.entries(cost).map(([k, n]) => `${powName(k)} ${n}개`).join(', ')}` : ''}`), ...(said ? [el('small', '', said)] : []), el('p', 'tNote', `한 등급 아래의 권능석 ${POW.merge}개로 원하는 종류 하나를 만듭니다. 같은 종류부터 쓰고 모자라면 다른 종류를 씁니다. 끼운 것은 쓰지 않습니다. 권능석은 봉인된 신전에서 나오고, 끼우고 빼는 것은 장비 창의 오른손 칸에서 합니다.`),
+  L.append(drawRow('권능석', G.pow.frag, (n) => `나온 것: ${powsText(drawPows(n))}`, redo), el('small', drew && 'mkGot', drew || '합쳐서 만들 권능석을 누르세요. E는 끼운 돌입니다.'), body);
+  body.append(powGrid(stone, (k, n) => { stone = [k, Math.max(1, n)]; said = ''; redo(); }), el('div', 'mkOdds', `<b>뽑기 확률</b>${SHARD.grade.map((w, i) => `<p>${grade(i)}<span>${+(w / all * 100).toFixed(1)}%</span></p>`).join('')}<small>조각은 봉인된 신전, 원정 던전, 무한의 탑 보스 층, 보스 연속전, 지역 보스에서 나옵니다.</small>`));
+  D.append(...el('div', '', powHead(id, g)).children, el('small', '', say(powText(id, g))), el('small', '', `재료: ${low} 권능석 ${Math.min(have, POW.merge)}/${POW.merge}개${worn ? ` (끼운 ${worn}개는 빼고)` : ''}${cost ? `<br>${Object.entries(cost).map(([k, n]) => `${powName(k)} ${n}개`).join(', ')}` : ''}`), ...(said ? [el('small', '', said)] : []), el('p', 'tNote', `한 등급 아래의 권능석 ${POW.merge}개로 원하는 종류 하나를 만듭니다. 같은 종류부터 쓰고 모자라면 다른 종류를 씁니다. 끼운 것은 쓰지 않습니다. 권능석은 봉인된 신전에서 나오고, 끼우고 빼는 것은 장비 창의 오른손 칸에서 합니다.`),
     btn('만들기', cost ? () => (other || g - 1 >= SURE ? ask(other ? '다른 종류도 써서 만들까요?' : '합쳐서 만들까요?', `${GRADES[g].name} ${powName(id)}을 만듭니다.\n${Object.entries(cost).map(([k, n]) => `${low} ${powName(k)} ${n}개`).join(', ')}를 씁니다. 되돌릴 수 없습니다.`, '만들기', go, true) : go()) : null, 'main'));
   morph(box, [two(L, D)]);
 }
@@ -231,8 +231,8 @@ export function powUpPane(box) {
 /* ----- 각인석: 조각으로 무작위, 가루로 원하는 것 ----- */
 export function runeUpPane(box) {
   const ids = runesOf(G.cls), R = (id) => runeOf(id, G.job), redo = () => runeUpPane(box), L = el('div', 'treeCol'), D = el('div', 'detail'), grid = el('div', 'rnGrid'); if (!ids.includes(rune)) rune = ids[0];
-  for (const id of ids) { const v = runeLv(G, id), c = runeCost(G, id); grid.append(btn(`<i><img alt="" src="${iconUrl(R(id).name)}"></i><span>${R(id).name}</span><small>${!v ? '없음' : `${v}레벨${c === null ? '' : ` · ${runeLeft(G, id)}/${c}`}`}</small>`, () => { rune = id; said = ''; redo(); }, v ? 'own' : '', id === rune)); }
-  const id = rune, v = runeLv(G, id), n = runeLeft(G, id), act = (fn, text) => { if (runeAct(fn)) { said = text; save(G); } redo(); };
+  for (const id of ids) { const v = runeLv(G, id), c = runeCost(G, id); grid.append(btn(`<i><img alt="" src="${iconUrl(R(id).name)}"></i><span>${R(id).name}</span><small>${!v ? '없음' : `${v}레벨${c === null ? '' : ` · ${runeLeft(G, id)}/${c}`}`}</small>`, () => { rune = id; said = ''; redo(); }, `${v ? 'own' : ''}${G.rune.on.includes(id) ? ' in' : ''}`, id === rune)); }
+  const id = rune, v = runeLv(G, id), n = runeLeft(G, id), act = (fn, text) => { if (runeAct(fn)) { drew = ''; said = text; save(G); } redo(); };
   L.append(drawRow('각인석', G.rune.frag, (n) => { let l = []; runeAct(() => (l = drawRunes(G, n)).length > 0); return `나온 것: ${runeNames(l)}`; }, redo), el('div', 'spLeft', `<span>각인석 가루 <b>${G.rune.dust}</b>/${RUNE.trade}</span><small>아래에서 고른 각인석 1개를 만듭니다</small>`), ...(drew ? [el('small', 'mkGot', drew)] : []), grid);
   D.append(el('div', 'dHead rnHead', `<i><img alt="" src="${iconUrl(R(id).name)}"></i><b>${R(id).name}</b>`), el('small', '', v ? `${v}/${RUNE.max}레벨${v < RUNE.max ? ` · 남는 돌 ${n}개` : ''}` : '아직 없음'), el('p', '', say(runeText(id, G.job, Math.max(1, v)))), ...(said ? [el('p', 'rnMsg', said)] : []));
   if (n) D.append(btn(`남는 돌 ${n}개를 가루로`, () => ask('남는 돌을 가루로 바꿀까요?', `${R(id).name} 각인석의 남는 돌 ${n}개가 가루 ${n}개가 됩니다.\n지금 레벨은 그대로입니다. 되돌릴 수 없습니다.`, '바꾸기', () => act(() => grindRune(G, id) > 0, '가루로 바꿨습니다.'), true)));

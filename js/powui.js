@@ -20,18 +20,25 @@ export function powBox(open) {
   const e = el('div', 'enh powBox', `<div><b>권능석</b><em>무기를 바꿔도 남습니다</em></div>` + POW.at.map((lv, i) => { const p = G.pow.on[i]; return `<small>${p ? `${powHtml(p)}` : powOpen(i) ? '빈자리' : `레벨 ${lv}에 열림`}</small>`; }).join(''));
   e.append(btn(powHas() ? '권능석 고르기' : '권능석 보기', open)); return e;
 }
+/* ----- 장비 창과 제작 탭이 함께 쓰는 여섯 줄의 칸과 고른 돌의 머리: 수는 끼운 것까지 세고, 끼운 돌에는 E, 없는 돌은 골라도 흐리다 ----- */
+export const powWorn = (id, g) => G.pow.on.some(p => p && p[0] === id && p[1] === g);
+export function powGrid([sid, sg], pick) {
+  const grid = el('div', 'powGrid');
+  for (const id in POWERS) for (let g = 0; g < STONES.length; g++) {
+    const worn = powWorn(id, g), n = G.pow.own[id][g] + worn, b = btn(`${powPic(id, g)}${n ? `<span>${n}</span>` : ''}${worn ? '<i>E</i>' : ''}`, () => pick(id, g), n ? '' : 'no');
+    b.setAttribute('aria-pressed', sid === id && sg === g); b.setAttribute('aria-label', `${GRADES[g].name} ${powName(id)} ${n}개${worn ? ', 끼움' : ''}`); b.style.setProperty('--g', GRADES[g].col); grid.append(b);
+  }
+  return grid;
+}
+export const powHead = (id, g) => { const worn = powWorn(id, g), n = G.pow.own[id][g] + worn; return `<div class="powHead">${powPic(id, g)}<div>${powHtml([id, g])}<small>${n ? `${n}개 있음${worn ? n > 1 ? ' · 그중 1개 끼움' : ' · 끼움' : ''}` : '없음'}</small></div></div>`; };
 /* ----- 고르는 창: 왼쪽은 종류와 등급마다 가진 수, 오른쪽은 고른 돌 ----- */
 let sel = null;   // [종류, 등급]
 export function powWin(box, back, close) {
-  const K = Object.keys(POWERS), on = G.pow.on, count = (id, g) => G.pow.own[id][g] + (on.some(p => p && p[0] === id && p[1] === g) ? 1 : 0);
-  sel ||= on.find(Boolean) || [K[0], 0];
-  const draw = () => powWin(box, back, close), wrap = el('div', 'powWrap'), grid = el('div', 'powGrid'), card = el('div', 'powCard');
-  for (const id of K) for (let g = 0; g < STONES.length; g++) {
-    const n = count(id, g), worn = on.findIndex(p => p && p[0] === id && p[1] === g), b = btn(`${powPic(id, g)}${n ? `<span>${n}</span>` : ''}${worn >= 0 ? '<i>E</i>' : ''}`, () => { sel = [id, g]; draw(); }, n ? '' : 'no');
-    b.setAttribute('aria-pressed', sel[0] === id && sel[1] === g); b.setAttribute('aria-label', `${GRADES[g].name} ${powName(id)} ${n}개${worn >= 0 ? ', 끼움' : ''}`); b.style.setProperty('--g', GRADES[g].col); grid.append(b);
-  }
+  const on = G.pow.on;
+  sel ||= on.find(Boolean) || [Object.keys(POWERS)[0], 0];
+  const draw = () => powWin(box, back, close), wrap = el('div', 'powWrap'), grid = powGrid(sel, (id, g) => { sel = [id, g]; draw(); }), card = el('div', 'powCard');
   const [id, g] = sel, free = G.pow.own[id][g], row = el('div', 'gb');
-  card.innerHTML = `<div class="powHead">${powPic(id, g)}<div>${powHtml(sel)}<small>${free}개 있음${on.some(p => p && p[0] === id && p[1] === g) ? ' · 1개 끼움' : ''}</small></div></div><small>${say(powText(id, g))}</small>`;
+  card.innerHTML = `${powHead(id, g)}<small>${say(powText(id, g))}</small>`;
   POW.at.forEach((lv, i) => {
     const p = on[i], me = p && p[0] === id && p[1] === g;
     row.append(!powOpen(i) ? btn(`${i + 1}번 · Lv.${lv}`) : me ? btn(`${i + 1}번에서 빼기`, () => { offPow(i); save(G); draw(); }) : btn(`${i + 1}번에 끼우기`, free ? () => { const was = might(); setPow(i, id, g); save(G); const d = might() - was; note = d ? `전투력 ${d > 0 ? '▲' : '▼'} ${num(Math.abs(d))}` : ''; noteT = Date.now() + 3000; draw(); } : null, 'main'));
