@@ -20,7 +20,9 @@ const cache = new Map();
 const sheets = {};
 // 그림 파일 등록. info: 한 칸 크기 w,h / 발 위치 ax,ay / 줄마다 장면 수 n / k 게임 속 배율
 //   줄 순서: 6줄 = 앞(서기, 걷기, 공격), 뒤(서기, 걷기, 공격) / 4줄 = 앞(움직임, 공격), 뒤(움직임, 공격) / 1줄 = frame 번호 그대로
-export function registerSheet(key, img, info) { sheets[key] = { k: 0.5, ...info, img, looks: {} }; cache.clear(); }
+// 지역마다 바뀌는 색이 몸이 아니라 불꽃, 꽃, 결정인 그림. 121레벨부터의 색(LAPS)을 입힐 때 몸만 물들이고 이것은 남긴다
+const HOT = /^mon:(buffalo|hound|stag|rhino|bear|tortoise|chalice)\b/;
+export function registerSheet(key, img, info) { sheets[key] = { k: 0.5, ...info, img, looks: {}, hot: HOT.test(key) }; cache.clear(); }
 // 이어서 할 캐릭터와 물건 그림은 처음에 받고, 몬스터와 지역 그림은 그 지역에 갈 때, 나머지는 보일 때 받는다(많아서 한꺼번에 받으면 느리고 메모리도 많이 쓴다)
 const area = (key) => /^(mon|map):/.test(key), lazy = (key) => area(key) || /^(hero:|fairy:|fit:|wing:|bare:|pet:)/.test(key), waits = {}, failed = {};
 const loadSheet = (key) => sheets[key] ? Promise.resolve() : waits[key] ||= new Promise(ok => {
@@ -72,7 +74,7 @@ function moveOf(key, n, set = 'm', bare) {
   const p = pickArm((set === 's' ? POSE_ARMS : MOVE_ARMS)[key === plain(key) ? k : key], armLook(n).n), arm = p && get(p.src, p); return arm && got(body) && got(arm) ? { body, arm } : null;
 }
 export const loadArm = (key, n) => { armOf(key, n); const a = arms[pickArm(WEAPONS[key], armLook(n).n)?.src]; return !a || (a.img.complete && a.img.naturalWidth) ? Promise.resolve() : new Promise(ok => { a.img.addEventListener('load', ok, { once: true }); a.img.addEventListener('error', ok, { once: true }); }); };
-// 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림. lap: 한 바퀴 돌 때마다 그림 전체에 입히는 색(보스도 바뀐다). 밝고 어두운 정도는 그대로 두고 외곽선까지 물들인다
+// 지역 색으로 바꾼 그림, 맞았을 때의 하얗게 뜬 그림. lap: 한 바퀴 돌 때마다 그림 전체에 입히는 색(보스도 바뀐다). 밝고 어두운 정도는 그대로 두고 외곽선까지 물들인다. 눈, 불꽃, 보석처럼 밝고 짙은 색은 조금만 물들여 생김새가 남게 한다
 // 그림 한 장을 한꺼번에 바꾸면 큰 보스는 20ms가 걸려 처음 때릴 때 멈칫한다. 그래서 그리려는 칸(sx, sy)만 그때그때 바꾼다
 const patch = { c: null, g: null };
 onLost(() => { for (const s of [...Object.values(sheets), ...Object.values(arms)]) s.looks = {}; cache.clear(); patch.c = patch.g = null; });
@@ -88,10 +90,10 @@ function look(sh, tint, flash, lap, sx, sy) {
   if (!o.done.has(at)) {
     o.done.add(at); const { map, L, memo, own, dark } = o, w = sh.w, h = sh.h; if (!patch.g) { patch.c = mk(w, h); patch.g = patch.c.getContext('2d', { willReadFrequently: true }); } if (patch.c.width < w || patch.c.height < h) { patch.c.width = Math.max(w, patch.c.width); patch.c.height = Math.max(h, patch.c.height); }
     const g = patch.g; g.clearRect(0, 0, w, h); g.filter = hue || 'none'; g.drawImage(sh.img, sx, sy, w, h, 0, 0, w, h); g.filter = 'none';
-    const d = g.getImageData(0, 0, w, h), p = d.data, dye = (q) => { const l = Math.min(4.99, (q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11) / 255 * (own && dark ? 3.2 : 5.4)), i = l | 0, k = l - i, w = own ? 0.85 : 0.7; return q.map((v, j) => v * (1 - w) + (L[i][j] * (1 - k) + L[i + 1][j] * k) * w); };
+    const d = g.getImageData(0, 0, w, h), p = d.data, dye = (q, tinted) => { const l = Math.min(4.99, (q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11) / 255 * (own && dark ? 3.2 : 5.4)), i = l | 0, k = l - i, w = own ? 0.85 : sh.hot ? tinted ? 0.12 : 0.7 : !tinted && Math.max(...q) > 150 && Math.min(...q) < Math.max(...q) * 0.5 ? 0.3 : 0.7; return q.map((v, j) => v * (1 - w) + (L[i][j] * (1 - k) + L[i + 1][j] * k) * w); };
     for (let i = 0; i < p.length; i += 4) {
       if (!p[i + 3]) continue; const v = p[i] << 16 | p[i + 1] << 8 | p[i + 2]; let n = memo.get(v);
-      if (n === undefined) { n = map.get(v) || null; if (lap) n = v === EDGE ? own ? null : L[1] : dye(n || [p[i], p[i + 1], p[i + 2]]); if (flash) n = v === EDGE ? n : (n || [p[i], p[i + 1], p[i + 2]]).map(q => q + (255 - q) * 0.7); memo.set(v, n); }
+      if (n === undefined) { n = map.get(v) || null; if (lap) n = v === EDGE ? own ? null : L[1] : dye(n || [p[i], p[i + 1], p[i + 2]], !!n); if (flash) n = v === EDGE ? n : (n || [p[i], p[i + 1], p[i + 2]]).map(q => q + (255 - q) * 0.7); memo.set(v, n); }
       if (n) { p[i] = n[0]; p[i + 1] = n[1]; p[i + 2] = n[2]; }
     }
     o.g.putImageData(d, sx, sy);

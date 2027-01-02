@@ -35,4 +35,4 @@ export function fillFeats(F, B, lv, how = '') {
 }
 // 도감: 그 레벨까지 지나온 지역마다 몬스터 3단계, 보스 2단계까지 채웠다고 본다. C: js/codex.js, CX: none(없음) 또는 full(모두 끝까지)
 let cx = 0;
-export function fillCodex(C, lv, { bare = false, CX = '' } = {}) { if (bare || CX === 'none' || cx >= lv) return; for (const P of D.CODEX_PAGES) for (const e of P.list) if (CX === 'full') C.count(e.id, cx ? 0 : 1e4); else if (P.boss > cx && P.boss <= lv) C.count(e.id, D.CODEX.at[e.type][e.type === 'boss' ? 1 : 2]); cx = lv; }
+export function fillCodex(C, lv, { bare = false, CX = '' } = {}) { if (bare || CX === 'none' || cx >= lv) return; for (const P of D.CODEX_PAGES) for (const e of P.list) if (CX === 'full') C.count(e.id, cx ? 0 : 1e4); else if (P.boss > cx && P.boss <= lv && e.type !== 'more') C.count(e.id, D.CODEX.at[e.type][e.type === 'boss' ? 1 : 2]); cx = lv; }
