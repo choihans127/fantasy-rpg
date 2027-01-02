@@ -4,7 +4,7 @@
 import { G, heard, used, formOf } from './game.js';
 import { SET_GRADE, MYTHIC, isBuff } from './data.js';
 import { TONES, bake } from './tones.js';
-import { brew } from './voices.js';
+import { brew, words } from './voices.js';
 import { SKILL_SOUND, WEAPON_SOUND, GROWS } from './skillsound.js';
 const KEY = 'fantasy-rpg-sound', $ = (id) => document.getElementById(id);
 const VOL = [['작게', 0.3], ['보통', 0.6], ['크게', 1]];
@@ -13,6 +13,7 @@ const GAP = { hit: 0.11, go: 0.11, crit: 0.45, tap: 0.06, get0: 0.25, get1: 0.25
 const MANY = ['blade', 'crit', 'tap'];   // 조금씩 다르게 네 번 만들어 섞어 내는 것
 const SWORD = 0.34, HIT = 0.19, GO = 0.6;   // 기본 공격이 맞는 소리의 크기(검, 다른 무기)와, 쏘거나 휘두르는 소리를 거기에 곱하는 값. 무기마다는 WEAPON_SOUND의 v
 const ART = [1, 0.62, 0.55], BASE = 0.3, LIFT = 0.04, BUFF = 0.65, CROWD = 0.3, SAME = 0.12;   // 스킬 소리: 맞는 순간, 되풀이해 맞을 때, 그 전의 크기. 처음 스킬의 크기와 차수마다 커지는 만큼, 저절로 쓰는 버프에 곱하는 값, 다른 스킬 소리가 나고 있을 때 하나마다 작아지는 정도, 같은 소리의 간격(초)
+const HEAVY = { crash: 1.85, boom: 1.3, thunder: 1.3, stomp: 1.2, crumble: 1.2 }, PRESS = 0.55;   // 큰 기술은 확실히 크게: 이 재료가 든 소리에 곱하는 값(가장 무거운 것 하나). 1.5를 넘으면 그 뒤 PRESS초 동안 다른 전투 소리가 비켜 준다
 const CALM = 0.14, COOL = 2.5;   // 타격이 이어질 때 한 번마다 작아지는 정도와 다시 커지는 데 걸리는 시간(초)
 const set = { off: false, mute: false, vol: 1 };   // off: 모두 끔, mute: 타격음만 끔, vol: VOL의 번호
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { set.off = !!o.off; set.mute = !!o.mute; if (VOL[o.vol]) set.vol = o.vol; } } catch { /* 저장 불가 환경 */ }
@@ -22,7 +23,7 @@ const bank = {}, last = {}, kept = new Map(), near = [];   // kept: 미리 만�
 function open() {   // 처음 켤 때 한 번. 브라우저가 막으면 화면을 처음 누를 때 풀린다
   if (ctx || set.off || !window.AudioContext) return;
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* 없는 브라우저 */ }
-  ctx = new AudioContext(); out = ctx.createGain(); const lid = ctx.createDynamicsCompressor(); lid.threshold.value = -10; lid.ratio.value = 12; lid.attack.value = 0.002; lid.release.value = 0.12; out.connect(lid); lid.connect(ctx.destination); level();   // lid: 겹쳐도 찢어지지 않게 누른다
+  ctx = new AudioContext(); out = ctx.createGain(); const lid = ctx.createDynamicsCompressor(); lid.threshold.value = -5; lid.ratio.value = 20; lid.attack.value = 0.002; lid.release.value = 0.12; out.connect(lid); lid.connect(ctx.destination); level();   // lid: 겹쳐도 찢어지지 않게 누른다
   (async () => { for (const k in TONES) { const l = []; for (let i = 0; i < (MANY.includes(k) ? 4 : 1); i++) l.push(await bake(k, i)); bank[k] = l; } })().catch(e => console.error('소리', e));
 }
 const level = () => { if (out) out.gain.value = VOL[set.vol][1]; };
@@ -44,6 +45,7 @@ function stock(t) {
   const next = want.find(([x]) => !kept.has(x)); if (!next) { lookAt = t + 1; const live = new Set(want.map(x => x[0])); if (kept.size > live.size + 12) for (const x of kept.keys()) if (!live.has(x)) kept.delete(x); return; }
   busy = true; lookAt = t + 0.04; (async () => { const l = []; for (let i = 0; i < next[1]; i++) l.push(await brew(next[0], 0.2, i)); kept.set(next[0], l); })().catch(e => { kept.set(next[0], null); console.error('소리', next[0], e); }).finally(() => { busy = false; });
 }
+const weigh = new Map(), heavy = (text) => { if (!weigh.has(text)) weigh.set(text, Math.max(1, ...words(text).map(w => 1 + ((HEAVY[w?.k] || 1) - 1) * Math.min(1, w?.v || 0)))); return weigh.get(text); };
 // 만들어 둔 소리 하나를 낸다. 아직 못 만들었으면 넘어간다. 난 소리의 길이(초)를 돌려준다
 function sing(text, k, p = 1) {
   const l = kept.get(text); if (!l || set.off || ctx.state !== 'running') return 0;
@@ -54,8 +56,8 @@ function arts(looks, t) {   // 스킬: 이펙트가 보이는 바로 그 프레�
   for (const [name, when] of looks) {
     const text = SKILL_SOUND[name]?.[when], id = name + when; if (!text || done.has(id) || name === '치유' && full || t - (last[id] ?? -9) < SAME) continue; done.add(id);   // 때리면서 회복하는 스킬에는 치유 소리를 겹치지 않는다
     const s = used().find(x => x.name === name), tier = s?.rune ? 5 : s?.tier || 0; while (near.length && near[0] < t) near.shift();
-    const k = ART[when] * (BASE + LIFT * tier) * (s && isBuff(s) ? BUFF : 1) * (t < hush ? 0.5 : 1) / (1 + CROWD * near.length), d = sing(text, k, (0.97 + Math.random() * 0.06) * (GROWS.includes(name) ? 1 - 0.07 * formOf() : 1)); if (!d) continue;
-    last[id] = t; if (when !== 1) { near.push(t + Math.min(0.7, d * 0.6)); near.sort((a, b) => a - b); }
+    const big = heavy(text), k = Math.min(0.95, big * ART[when] * (BASE + LIFT * tier) * (s && isBuff(s) ? BUFF : 1) * (t < hush && big <= 1.5 ? 0.5 : 1) / (big > 1.5 ? 1 : 1 + CROWD * near.length)), d = sing(text, k, (0.97 + Math.random() * 0.06) * (GROWS.includes(name) ? 1 - 0.07 * formOf() : 1)); if (!d) continue;
+    last[id] = t; if (big > 1.5) hush = Math.max(hush, t + PRESS); if (when !== 1) { near.push(t + Math.min(0.7, d * 0.6)); near.sort((a, b) => a - b); }
   }
 }
 // 매 프레임: 이번 프레임에 조작하는 캐릭터가 때린 가장 센 것 하나만 낸다

@@ -11,6 +11,14 @@ function voice(c, t, pts, d, v, F, { rough = 0, hz = 28, at = 0.05, type = 'sawt
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.setValueAtTime(v, t + d * 0.6); g.gain.linearRampToValueAtTime(0, t + d); g.connect(c.out);
   for (const f of F) { const b = c.ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 3.5; o.connect(b); b.connect(g); } o.start(t); o.stop(t + d);
 }
+// 몸통: hold초 동안 버티다가 tau초씩 천천히 사라지는 잡음. 무거운 것은 때리는 순간이 아니라 이 몸통이 길어야 무겁게 들린다
+function B(c, type, t, a, b, q, v, hold, tau, from = 0) {
+  const s = c.ctx.createBufferSource(), f = c.ctx.createBiquadFilter(), g = c.ctx.createGain(), d = hold + tau * 5; s.buffer = c.noise; s.loop = true; f.type = type; f.Q.value = q; slide(f.frequency, t, hold + tau * 2, a, b);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.setTargetAtTime(0, t + hold, tau); s.connect(f); f.connect(g); g.connect(c.out); s.start(t, (from + c.take * 0.137) % 0.9); s.stop(t + d);
+}
+// 눌러 찌그러뜨리는 자리: 휴대폰이 못 내는 낮은 소리에서 들리는 배음이 생긴다
+let bend = null;
+function drive(c, k = 3) { const w = c.ctx.createWaveShaper(), g = c.ctx.createGain(); if (!bend) { bend = new Float32Array(1025); for (let i = 0; i < 1025; i++) bend[i] = Math.tanh((i / 512 - 1) * 4); } w.curve = bend; g.gain.value = k / 4; g.connect(w); w.connect(c.out); return { ...c, out: g }; }
 // 쇠: 서로 어긋난 높이의 울림. 맑은 음이 되지 않는다
 const metal = (c, t, f, d, v) => { for (const [k, a] of [[1, 1], [2.76, 0.7], [4.07, 0.5], [5.4, 0.5], [8.93, 0.3]]) S(c, 'sine', t, f * k, f * k * 0.995, d / k ** 0.5, v * a, 0.001); };
 const soft = (c, t, f, d, v, at = 0.09) => { for (const k of [0.997, 1.003]) S(c, 'sine', t, f * k, f * k, d, v, at); };   // 천천히 떠오르는 부드러운 음
@@ -23,7 +31,7 @@ export const VOICES = {
   /* 때리기와 베기 */
   punch: (c, t, p) => { H(c, 'bandpass', t, 620 * p, 340 * p, 0.5, 0.09, 1.9, 0.001, 0.3); H(c, 'lowpass', t, 280 * p, 150 * p, 0.5, 0.13, 1.6, 0.001, 0.5); },
   bang: (c, t, p, l) => { H(c, 'highpass', t, 1600 * p, 1600 * p, 0.5, 0.015, 0.4, 0.0005, 0.7); H(c, 'bandpass', t, 480 * p, 240 * p, 0.5, 0.16 * l, 2, 0.001, 0.3); H(c, 'lowpass', t, 240 * p, 90 * p, 0.5, 0.3 * l, 2, 0.001, 0.1); },
-  stomp: (c, t, p, l) => { H(c, 'lowpass', t, 420 * p, 80 * p, 0.5, 0.4 * l, 2.6, 0.002, 0.2); H(c, 'bandpass', t + 0.01, 900 * p, 400 * p, 0.5, 0.1, 0.8, 0.002, 0.6); },
+  stomp: (c, t, p, l) => { const q = Math.sqrt(p), k = drive(c, 2); H(c, 'bandpass', t, 900 * q, 380 * q, 0.5, 0.1, 1.5, 0.001, 0.6); B(k, 'lowpass', t, 520 * q, 130 * q, 0.6, 1.5, 0.05 * l, 0.1 * l, 0.2); B(k, 'bandpass', t, 400 * q, 240 * q, 0.7, 0.8, 0.05 * l, 0.09 * l, 0.5); },
   cut: (c, t, p) => { H(c, 'bandpass', t, 5600 * p, 1900 * p, 0.6, 0.13, 0.7, 0.006, 0.12); H(c, 'bandpass', t + 0.02, 760 * p, 420 * p, 0.5, 0.08, 1.4, 0.001, 0.3); },
   slit: (c, t, p) => H(c, 'bandpass', t, 7200 * p, 3600 * p, 0.8, 0.09, 1, 0.003, 0.4),   // 가볍고 날카롭게
   swing: (c, t, p, l) => H(c, 'bandpass', t, 500 * p, 2400 * p, 1, 0.28 * l, 1.3, 0.09 * l, 0.2),   // 크게 휘두르는 바람
@@ -37,7 +45,14 @@ export const VOICES = {
   blades: (c, t, p, l) => lot(c, 6, 0.3 * l, (x) => { metal(c, t + x, (900 + 900 * c.r()) * p, 0.1, 0.05); H(c, 'bandpass', t + x, 5200 * p, 2600 * p, 0.8, 0.07, 0.5, 0.002, c.r() * 0.8); }),   // 수많은 칼날
   chain: (c, t, p, l) => lot(c, 13, 0.45 * l, (x) => { metal(c, t + x, (1100 + 700 * c.r()) * p, 0.06, 0.07); H(c, 'bandpass', t + x, 3800 * p, 3000 * p, 1, 0.025, 0.5, 0.001, c.r() * 0.8); }),
   /* 터짐, 무너짐 */
-  boom: (c, t, p, l) => { H(c, 'highpass', t, 2200, 1200, 0.5, 0.05, 0.5, 0.001, 0.45); H(c, 'lowpass', t, 2200 * p, 110 * p, 0.6, 0.8 * l, 1.5, 0.003, 0.1); H(c, 'lowpass', t, 190 * p, 60 * p, 0.7, 0.9 * l, 2, 0.004, 0.6); },
+  // 가장 큰 것: 운석, 성, 산이 떨어진다. 갈라지는 소리, 짓누르는 몸통, 한 번 더 내려앉는 소리, 흩어지는 잔해가 이어진다
+  crash: (c, t, p, l) => {
+    const q = Math.sqrt(p), k = drive(c, 2.6); H(c, 'highpass', t, 1700, 900, 0.5, 0.06, 1.1, 0.0005, 0.2); H(c, 'bandpass', t, 900 * q, 320 * q, 0.5, 0.16, 2.6, 0.0008, 0.5);
+    B(k, 'lowpass', t, 900 * q, 200 * q, 0.6, 1.5, 0.18 * l, 0.22 * l, 0.1); B(k, 'bandpass', t, 430 * q, 230 * q, 0.6, 1.3, 0.22 * l, 0.27 * l, 0.6);
+    B(k, 'bandpass', t + 0.11 * l, 520 * q, 260 * q, 0.5, 1.2, 0.12 * l, 0.24 * l, 0.35); B(c, 'lowpass', t + 0.05, 1500 * q, 350, 0.4, 0.35, 0.25 * l, 0.28 * l, 0.8);
+    lot(c, 20, 0.85 * l, (x) => H(c, 'bandpass', t + 0.14 + x, (380 + 900 * c.r()) * q, 300 * q, 0.9, 0.06 + 0.08 * c.r(), 1.5 * (1 - x / (1.05 * l)) * (0.4 + c.r()), 0.001, c.r() * 0.8));
+  },
+  boom: (c, t, p, l) => { const q = Math.sqrt(p), k = drive(c, 2); H(c, 'highpass', t, 2200, 1200, 0.5, 0.05, 0.6, 0.001, 0.45); H(c, 'bandpass', t, 800 * q, 330 * q, 0.5, 0.13, 1.6, 0.001, 0.2); B(k, 'lowpass', t, 1100 * q, 190 * q, 0.6, 1.1, 0.07 * l, 0.13 * l, 0.1); B(k, 'bandpass', t, 460 * q, 240 * q, 0.6, 0.9, 0.09 * l, 0.15 * l, 0.6); },
   burst: (c, t, p) => { H(c, 'bandpass', t, 1500 * p, 420 * p, 0.5, 0.2, 1.7, 0.002, 0.2); H(c, 'lowpass', t, 500 * p, 120 * p, 0.5, 0.25, 1.3, 0.002, 0.7); },
   pop: (c, t, p) => { H(c, 'bandpass', t, 1100 * p, 500 * p, 0.7, 0.07, 1.9, 0.001, 0.2); H(c, 'highpass', t, 3000, 3000, 0.5, 0.02, 0.4, 0.0005, 0.6); },
   rumble: (c, t, p, l) => { const k = shake(c, t, 1 * l, 13 * p, 0.6); H(k, 'lowpass', t, 260 * p, 120 * p, 0.7, 1 * l, 2.4, 0.12 * l, 0.3); H(k, 'bandpass', t, 420 * p, 240 * p, 0.7, 0.8 * l, 0.9, 0.1 * l, 0.5); },
@@ -60,7 +75,7 @@ export const VOICES = {
   /* 번개 */
   zap: (c, t, p, l) => { const k = shake(c, t, 0.3 * l, 62 * p, 1, 'square'), m = shake(k, t, 0.3 * l, 97 * p, 0.7, 'square'); H(m, 'bandpass', t, 4200 * p, 1700 * p, 0.6, 0.3 * l, 2, 0.002, 0.3); H(c, 'highpass', t, 4000, 2500, 0.5, 0.035, 0.7, 0.0005, 0.6); },
   buzz: (c, t, p, l) => { const k = shake(c, t, 0.7 * l, 50 * p, 1, 'square'); H(k, 'bandpass', t, 2600 * p, 3000 * p, 1, 0.7 * l, 1.2, 0.05, 0.1); S(k, 'sawtooth', t, 100 * p, 100 * p, 0.6 * l, 0.12, 0.04); },   // 지지직
-  thunder: (c, t, p, l) => { H(c, 'highpass', t, 1800, 900, 0.5, 0.09, 1.1, 0.0005, 0.2); H(c, 'lowpass', t, 3200 * p, 260 * p, 0.6, 0.3, 1.5, 0.001, 0.6); for (const [x, v] of [[0.05, 1], [0.2, 0.8], [0.38, 0.55]]) H(c, 'lowpass', t + x * l, 420 * p, 80 * p, 0.6, 0.6 * l, 1.7 * v, 0.03, x); },
+  thunder: (c, t, p, l) => { const k = drive(c, 2), m = shake(k, t, 1.1 * l, 9, 0.6); H(c, 'highpass', t, 1800, 900, 0.5, 0.09, 1.3, 0.0005, 0.2); H(c, 'lowpass', t, 3200 * p, 260 * p, 0.6, 0.3, 1.6, 0.001, 0.6); B(m, 'lowpass', t + 0.03, 950 * p, 240, 0.6, 1.2, 0.2 * l, 0.18 * l, 0.3); B(m, 'bandpass', t + 0.16 * l, 480 * p, 260, 0.6, 1, 0.12 * l, 0.16 * l, 0.7); },
   /* 바람 */
   gust: (c, t, p, l) => { H(c, 'bandpass', t, 600 * p, 1700 * p, 0.9, 0.34 * l, 1.5, 0.09 * l, 0.3); },
   wind: (c, t, p, l) => { H(c, 'bandpass', t, 420 * p, 1100 * p, 1.3, 1 * l, 1.5, 0.3 * l, 0.2); H(c, 'bandpass', t + 0.1, 1600 * p, 800 * p, 1.5, 0.8 * l, 0.6, 0.25 * l, 0.6); },
