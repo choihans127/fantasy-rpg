@@ -11,7 +11,7 @@ const groove = (d, w = .22) => A(d) < w ? -.24 : d > 0 && d < w * 2.4 ? .14 : 0;
 const METAL = new Set(['steel', 'dark', 'metal2']), SOFT = new Set(['fur', 'white']);
 // 재질마다의 결. q: 도형 안의 자리(걸어도 무늬가 미끄러지지 않게 모형에 붙어 있다), m: 도형(kind, size)
 export function grain(mat, m, q) {
-  const k = m.kind, z = m.size || [3, 3, 3], big = Math.min(z[0], z[1]);
+  if (m.kind === 'quill') return 0; const k = m.kind, z = m.size || [3, 3, 3], big = Math.min(z[0], z[1]);
   if (METAL.has(mat)) {
     if (k === 'cone') return groove(frac(q[1] / 3.1 + .35) * 3.1 - 1.5) + (A(S(q[0] * 2)) > .97 ? .08 : 0);
     if (k === 'ell') { if (big < 2.2 || big > 5) return 0; const y = q[1] + q[0] * q[0] * .05; return groove(frac(y / 1.9 + .2) * 1.9 - .95) + (A(q[0]) < .2 ? .1 : 0); }
@@ -36,10 +36,11 @@ const tone = (RAMP, mat, s) => (RAMP[mat].fine ||= steps(RAMP[mat]))[Math.max(0,
 // 정수리에서 흘러내리는 머리카락의 결과 둥근 윤기. v: 머리 좌표
 const strand = (v) => { const a = Math.atan2(v[0], v[2] + 2), b = v[1] - 6 + S(a * 23) * .5; return (S(a * 23 + S(v[1] * .5) * .8) * .6 + S(a * 41 + 1) * .4) * .11 + (A(b) < .75 && v[2] > -4 ? .22 : A(b) < 1.3 ? .08 : 0); };
 // 얼굴과 머리카락, 손은 작은 그림(low)의 점을 그대로 쓰고 계단진 가장자리만 다듬는다(scale2x). 새로 칠하면 눈매와 머리 모양의 느낌이 달라진다
-const SOFTLY = new Set(['hair', 'skin']);
-function keep(low, W, H, RAMP) {
+const HEAD = ['hair', 'skin'];
+function keep(low, W, H, RAMP, list) {
+  const SOFTLY = new Set(list);
   const w = W / 2, h = H / 2, c = new Uint32Array(low.buffer), px = low.px, mine = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[y * w + x] && SOFTLY.has(px[y * w + x].mat), at = (x, y) => mine(x, y) ? c[y * w + x] : 0;
-  const own = new Set(['hair', 'skin'].flatMap(m => RAMP[m].map(v => (v[0] | v[1] << 8 | v[2] << 16 | 255 << 24) >>> 0)));   // 눈과 입은 다듬지 않는다
+  const own = new Set(HEAD.flatMap(m => !RAMP[m] ? [] : RAMP[m].map(v => (v[0] | v[1] << 8 | v[2] << 16 | 255 << 24) >>> 0)));   // 눈과 입은 다듬지 않는다
   return (X, Y, mat) => { const x = X >> 1, y = Y >> 1; let v = 0;
     if (mine(x, y)) { v = c[y * w + x]; const u = at(x, y - 1), d = at(x, y + 1), l = at(x - 1, y), r = at(x + 1, y), a = X & 1 ? r : l, b = Y & 1 ? d : u, a2 = X & 1 ? l : r, b2 = Y & 1 ? u : d; if (own.has(v) && own.has(a) && a === b && a !== a2 && b !== b2) v = a; }
     else { const s = X & 1 ? 1 : -1, t = Y & 1 ? 1 : -1; for (const [i, j] of [[s, 0], [0, t], [s, t], [-s, 0], [0, -t], [-s, t], [s, -t], [-s, -t]]) if (mine(x + i, y + j) && px[(y + j) * w + x + i].mat === mat) { v = c[(y + j) * w + x + i]; break; } }
@@ -47,7 +48,7 @@ function keep(low, W, H, RAMP) {
 }
 export function paint(spec, o, { hits, M, proj, W, H, K, SS, RAMP, low }) {
   const px = new Array(W * H).fill(null), at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? null : px[y * W + x], weapon = (m) => m.startsWith('w:'), base = (m) => weapon(m) ? m.slice(2) : m, EDGE = spec.edge && hex(spec.edge);
-  const old = low && keep(low, W, H, RAMP), Hd = M.Hd, h0 = spec.eyes && M.hv([0, 0, 0]);
+  const old = low && keep(low, W, H, RAMP, spec.keep || HEAD), SOFTLY = new Set(spec.keep || HEAD), Hd = M.Hd, h0 = spec.eyes && M.hv([0, 0, 0]);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let n = 0, best = null; const g = []; for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) { const h = hits[(y * SS + j) * W * SS + x * SS + i]; if (!h) continue; n++; let c = g.find(v => v.mat === h.mat); if (!c) g.push(c = { mat: h.mat, n: 0, s: 0, t: 0, nx: 0, ny: 0, p: h.p }); c.n++; c.s += h.s; c.t += h.t; c.nx += h.n[0]; c.ny += h.n[1]; }
     if (n < SS * SS * .42) continue; for (const c of g) if (!best || c.n > best.n) best = c;
@@ -74,7 +75,7 @@ export function paint(spec, o, { hits, M, proj, W, H, K, SS, RAMP, low }) {
     set(x, y, tone(RAMP, p.mat, s));
   }
   // 바깥선을 작은 그림만큼 굵게
-  if (low) { const e = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (out[(y * W + x) * 4 + 3]) continue; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W && Y < H && out[(Y * W + X) * 4 + 3] && !at(X, Y)) { e.push([x, y, [...out.subarray((Y * W + X) * 4, (Y * W + X) * 4 + 3)]]); break; } } } for (const v of e) set(...v); }
+  if (low || spec.thick) { const e = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (out[(y * W + x) * 4 + 3]) continue; for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W && Y < H && out[(Y * W + X) * 4 + 3] && !at(X, Y)) { e.push([x, y, [...out.subarray((Y * W + X) * 4, (Y * W + X) * 4 + 3)]]); break; } } } for (const v of e) set(...v); }
   return { out, px, at, set };
 }
 // 눈. lash: 속눈썹(L)과 눈 밑의 옅은 선(l)으로 화면 왼쪽 눈의 것이고 오른쪽은 뒤집는다. ball: 흰자(w, 그늘 s)와 눈동자(1~3 어두움 → 밝음, P 동공, H 반짝임, h 작은 반짝임)로, 두 눈이 같은 곳을 보게 뒤집지 않는다

@@ -74,7 +74,7 @@ const baseMat = m => m.startsWith('w:') ? m.slice(2) : m;
 // spec: { w, h, ax, ay, k(확대), ramp, model, eyes }
 // o.wp: 들고 있는 무기 { make, ramp, trail, spark }. base: 무기 없이 그린 같은 장면의 hits. 주면 무기 둘레만 다시 계산한다
 export function render(spec, o, base0 = null) {
-  const F = o.bust ? 1 : spec.fine || 1, fine = F > 1, low = fine && spec.eyes ? render({ ...spec, fine: undefined }, { ...o, trail: null, ring: null }) : null; ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; SS = fine ? 3 : 4; if (fine) { W *= F; H *= F; AX *= F; AY *= F; K *= F; } const own = { ...RAMPS, ...spec.ramp }, RAMP = new Proxy(own, { get: (t, m) => typeof m === 'string' && m.startsWith('w:') ? o.wp?.ramp?.[m.slice(2)] || t[m.slice(2)] : t[m] });
+  const F = o.bust ? 1 : spec.fine || 1, fine = F > 1, low = fine && (spec.eyes || spec.keep) ? render({ ...spec, fine: undefined }, { ...o, trail: null, ring: null }) : null; ({ w: W, h: H, ax: AX, ay: AY } = spec); K = spec.k || 1; SS = fine ? 3 : 4; if (fine) { W *= F; H *= F; AX *= F; AY *= F; K *= F; } const own = { ...RAMPS, ...spec.ramp }, RAMP = new Proxy(own, { get: (t, m) => typeof m === 'string' && m.startsWith('w:') ? o.wp?.ramp?.[m.slice(2)] || t[m.slice(2)] : t[m] });
   const EDGE = spec.edge && hex(spec.edge);   // edge: 바깥 테두리 색. 새까만 옷이 어두운 맵에 묻히지 않게 할 때만 준다
   begin(); const M = spec.model(o), hits = new Array(W * SS * H * SS).fill(null), prims = P;
   const scr = prims.map(p => proj(p.c)), wps = prims.map((p, i) => p.wpn ? i : -1).filter(i => i >= 0);

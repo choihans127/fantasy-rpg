@@ -1,5 +1,6 @@
 // 등에 다는 날개: wing-모양-단계(0~4). 몸 그림과 따로 만들어 게임이 겹쳐 그린다(js/wingart.js). 줄은 앞모습과 뒷모습, 한 줄이 날갯짓 한 번(8장)이다.
 // 만들기: node tools/sprites/make.mjs $(node -p "['night','dawn','gold','flame','twin','light'].flatMap(w => [0,1,2,3,4].map(g => `wing-${w}-${g}`)).join(' ')")
+import { steps } from '../../js/ramp.js';
 import { R, add, sub, mul, mix, norm, cross, dot, ap, ry, cone, ell, last } from './engine.mjs';
 const PI = Math.PI, N = 8, SIZE = [32, 35, 38, 42, 45], cl = v => Math.max(0, Math.min(1, v)), H6 = a => a.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
 // 끝이 뾰족하고 살짝 휘는 깃 하나. 날개의 면(u 바깥, v 위, z 앞) 위에서 그린다. dec(t 뿌리0~끝1, x -1~1)
@@ -9,8 +10,11 @@ const quill = (F, u, v, a, l, w, z, { bend = 0, jag = 0, th = .55, dec, mat = 'a
   const loc = p => { const q = sub(p, A), y = dot(q, Y), t = y / l; return [dot(q, X) - bend * l * t * t * 1, y, dot(q, Z), t]; };
   cone(A, B, w + Math.abs(bend) * l, w + Math.abs(bend) * l, mat); const P = last();
   P.f = p => { const q = loc(p), t = q[3]; return Math.max(Math.abs(q[0]) - W(cl(t)), -q[1], q[1] - l, Math.abs(q[2]) - th) * .75; };
-  P.loc = loc; P.dec = q => { const t = cl(q[3]), x = q[0] / (W(t) || 1); return dec(t, x); };
+  P.loc = loc; P.kind = 'quill';   // 깃대의 밝은 줄과 비스듬히 갈라진 깃가지
+  P.dec = q => { const t = cl(q[3]), x = q[0] / (W(t) || 1), d = dec(t, x), y = t * l, r = Math.abs(x); if (fat > .4 || d?.mat === 'glow') return d; const b = (y - Math.abs(q[0]) * 1.1) / 1.5, k = b - Math.floor(b), cut = (Math.sin(Math.floor(b) * 7.3 + l) > .55);
+    return { ...d, s: (d?.s || 0) + (r < .1 && t < .88 ? .24 : r < .24 && x > 0 && t < .8 ? -.14 : 0) + (r > .16 && k < .26 ? cut ? -.24 : -.12 : r > .2 && k > .7 ? .07 : 0) }; };
 };
+const orb = q => ({ s: Math.max(-.5, Math.min(.2, (q[1] - q[0]) * .14 - .2)) });   // 뼈대에 박힌 보석의 둥근 빛
 const LOOKS = {
   night: { top: 1.08, low: -.75, n: 9, len: 1, jag: .3, bend: -.05, w: 3.3, tail: 4, crest: 0,
     ramp: { a: H6(['#0c0d18', '#141626', '#1e2236', '#2c324e', '#40486c', '#5c6892']), b: H6(['#0c0d18', '#14182e', '#1c2444', '#2a3a66', '#3c5690', '#5a80c0']), c: H6(['#1a1030', '#2a1a4a', '#3c2668', '#54388c', '#7450b4', '#9a78d8']), glow: H6(['#1480d8', '#20a0f0', '#3cc4ff', '#70e0ff', '#a8f2ff', '#e8ffff']), horn: R('#3a4058') },
@@ -49,13 +53,13 @@ const model = (id, g) => o => { const S = LOOKS[id], L = SIZE[g], n = Math.round
     const th = 1 + g * .16; b([0, 0, 2], [E[0], E[1], z], th * .9, th); b([E[0], E[1], z], [W[0], W[1], z], th, th * .75);
     const spike = (x, y, a, l, r, c = .5, k = 4) => { l *= q1; r *= q2; let p = [x, y, z + .6]; for (let i = 0; i < k; i++) { const d = a + c * i / k, e = [p[0] + Math.cos(d) * l / k, p[1] + Math.sin(d) * l / k, p[2]]; b(p, e, r * (1 - i / k), r * (1 - (i + 1) / k) + .15, 'horn', .16); p = e; } };
     if (g < 3) { if (g) spike(...W, 1.6, 6 + g * 3, 1.5, -.4); continue; }
-    if (!S.horn) { spike(...W, 1.7, 9, 1.5, -.5); ell(F.P(...E, 4.6), [1.8, 1.8, 1.3], Y, 'glow', () => ({ s: .3 })); spike(...E, 2.0, 7, 1.3, -.6); }
-    if (S.horn === 'scroll') { spike(...W, 1.9, 17, 1.9, -1.2, 6); for (const [x, y, r] of [[...E, 3.6], [L * .05, L * .08, 2.6]]) for (let i = 0; i < 14; i++) { const k = i / 14, c = (i + 1) / 14, f = (t) => [x + Math.cos(t * 9 + 1) * r * (1 - t * .75), y + Math.sin(t * 9 + 1) * r * (1 - t * .75), 4.6]; b(f(k), f(c), .95, .9, 'horn', .25); } ell(F.P(...W, 4.6), [1.6, 1.6, 1.3], Y, 'glow', () => ({ s: .3 })); }
-    if (S.horn === 'crown') { spike(...W, 1.2, 11, 1.7, .3); ell(F.P(...W, 4.6), [1.9, 1.9, 1.3], Y, 'glow', () => ({ s: .1 })); for (const t of [.25, .6]) ell(F.P(E[0] + (W[0] - E[0]) * t, E[1] + (W[1] - E[1]) * t, 4.4), [1.3, 1.3, 1.1], Y, 'glow', () => ({ s: .1 })); }
-    if (S.horn === 'antler') { spike(...W, 1.15, 19, 1.9, .9, 6); spike(W[0] + 2, W[1] + 5, .5, 9, 1.2, .9); spike(W[0] + 3, W[1] + 10, 1.9, 8, 1, .5); spike(...E, 1.7, 11, 1.5, -.8); ell(F.P(...W, 4.6), [1.6, 1.6, 1.3], Y, 'glow', () => ({ s: .2 })); }
+    if (!S.horn) { spike(...W, 1.7, 9, 1.5, -.5); ell(F.P(...E, 4.6), [1.8, 1.8, 1.3], Y, 'glow', orb); spike(...E, 2.0, 7, 1.3, -.6); }
+    if (S.horn === 'scroll') { spike(...W, 1.9, 17, 1.9, -1.2, 6); for (const [x, y, r] of [[...E, 3.6], [L * .05, L * .08, 2.6]]) for (let i = 0; i < 14; i++) { const k = i / 14, c = (i + 1) / 14, f = (t) => [x + Math.cos(t * 9 + 1) * r * (1 - t * .75), y + Math.sin(t * 9 + 1) * r * (1 - t * .75), 4.6]; b(f(k), f(c), .95, .9, 'horn', .25); } ell(F.P(...W, 4.6), [1.6, 1.6, 1.3], Y, 'glow', orb); }
+    if (S.horn === 'crown') { spike(...W, 1.2, 11, 1.7, .3); ell(F.P(...W, 4.6), [1.9, 1.9, 1.3], Y, 'glow', orb); for (const t of [.25, .6]) ell(F.P(E[0] + (W[0] - E[0]) * t, E[1] + (W[1] - E[1]) * t, 4.4), [1.3, 1.3, 1.1], Y, 'glow', orb); }
+    if (S.horn === 'antler') { spike(...W, 1.15, 19, 1.9, .9, 6); spike(W[0] + 2, W[1] + 5, .5, 9, 1.2, .9); spike(W[0] + 3, W[1] + 10, 1.9, 8, 1, .5); spike(...E, 1.7, 11, 1.5, -.8); ell(F.P(...W, 4.6), [1.6, 1.6, 1.3], Y, 'glow', orb); }
     if (S.horn === 'claw') { spike(...W, 1.8, 11, 1.7, -.7); for (let i = 0; i < 5; i++) { const p = on(.08 + i * .2); spike(p[0], p[1], .45 - i * .32, L * (.34 - i * .03), 1.15, -.35); } spike(...E, 2.2, 9, 1.5, -.9); }
   } return { Hd: ry(0), hv: v => v }; };
 // 빛무늬 날개의 면은 뒤가 비친다
-const clear = (id) => { if (id !== 'light') return; const S = new Set(['a', 'b', 'c'].flatMap(k => LOOKS.light.ramp[k].map(c => c.join()))); return (a) => { for (let i = 0; i < a.length; i += 4) if (a[i + 3] && S.has(a[i] + ',' + a[i + 1] + ',' + a[i + 2])) a[i + 3] = 190; }; };
+const clear = (id) => { if (id !== 'light') return; const S = new Set(['a', 'b', 'c'].flatMap(k => steps(LOOKS.light.ramp[k]).map(c => c.map(Math.round).join()))); return (a) => { for (let i = 0; i < a.length; i += 4) if (a[i + 3] && S.has(a[i] + ',' + a[i + 1] + ',' + a[i + 2])) a[i + 3] = 190; }; };
 const rows = [0, 1].map(b => Array.from({ length: N }, (_, i) => ({ ph: i / N * PI * 2, back: !!b })));
 export const WINGS = Object.fromEntries(Object.keys(LOOKS).flatMap(id => SIZE.map((L, g) => { const w = Math.round(L * 1.95) * 2 + 24, up = Math.round(L * 1.75) + 30; return [`wing-${id}-${g}`, { key: `wing:${id}:${g}`, w, h: up + 14, ax: w / 2, ay: up, k: 1, model: model(id, g), rows, ramp: LOOKS[id].ramp, after: clear(id) }]; })));
