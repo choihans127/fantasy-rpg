@@ -148,6 +148,14 @@ import { CODEX, CODEX_PAGES, codexId, DUNGEONS as DGN, RAID_BOSSES, bossOf } fro
   const boss = [...REGIONS.flatMap((_, i) => [bossOf(i * 5 + 5), bossOf(i * 5 + 125)]), ...DGN.map(D => D.boss), ...RAID_BOSSES], miss = [...Object.keys(MONSTERS).filter(k => !ids.includes(k)), ...boss.filter(B => !ids.includes(codexId({ def2: B }))).map(B => B.name)];
   if (new Set(ids).size !== ids.length || miss.length) console.log('!! 도감에 겹치거나 빠진 것:', miss.join(', ') || '이름 겹침'); else console.log('도감에 빠진 몬스터 없음');
 }
+// 업적, 칭호, 장비·수집 도감: 모두 채웠을 때의 합과, 겹치거나 없는 것을 가리키는 것이 없는지
+{
+  const D = await import('../js/data.js'), add = (l) => { const s = {}; for (const [k, kind, v] of l) (s[k] ||= [k, kind, 0])[2] += v; return D.modText(Object.values(s)); }, E = D.BOOK_PAGES.flatMap(P => P.list), same = (l) => l.filter((x, i) => l.indexOf(x) !== i), n = D.FEAT.list.reduce((a, F) => a + F.at.length, 0), steps = Math.floor(n / D.FEAT.every);
+  console.log(`\n업적 ${D.FEAT.list.length}가지 ${n}단계, 모두 받으면 ${add(D.FEAT.up.map(([k, v]) => [k, 'pct', v * (Math.min(steps, D.FEAT.full) + Math.max(0, steps - D.FEAT.full) * D.FEAT.late)]))}\n칭호 ${D.TITLES.length}개, 모두 얻으면 ${add(D.TITLES.flatMap(T => T.mods))}\n장비·수집 도감 ${E.length}가지, 모두 모으면 ${add(D.BOOK_PAGES.map(P => P.gain))}`);
+  const bad = [...same(E.map(e => e.id)), ...same(D.FEAT.list.map(F => F.id)), ...same(D.TITLES.flatMap(T => [T.id, 'name ' + T.name])), ...same(D.TITLES.map(T => `${T.feat} ${T.at}`)), ...D.TITLES.filter(T => !(D.FEAT.list.find(F => F.id === T.feat)?.at.length >= T.at)).map(T => T.id), ...D.FEAT.list.filter(F => !D.FEAT.tabs[F.tab] || F.at.length > D.FEAT[F.r].length || F.at.some((v, i) => i && v <= F.at[i - 1])).map(F => F.id)];
+  const top = { codex: CODEX_PAGES.flatMap(P => P.list).length * 5, gearBook: D.BOOK_PAGES.filter(P => P.tab === 'gear').flatMap(P => P.list).length, itemBook: D.BOOK_PAGES.filter(P => P.tab === 'item').flatMap(P => P.list).length, fits: Object.keys(D.FITS).length }; for (const k in top) if (D.FEAT.list.find(F => F.id === k).at.at(-1) > top[k]) bad.push(`${k}(이룰 수 없음)`);
+  console.log(bad.length ? `!! 업적·칭호·도감에 겹치거나 어긋난 것: ${bad.join(', ')}` : '업적, 칭호, 도감의 이름과 단계 확인');
+}
 { const D = await import('../js/data.js'), no = D.CLASS_IDS.flatMap(c => D.CLASSES[c].jobs.filter((_, j) => !D.PARTS[D.partOf(c, j)]).map(J => J.name)); console.log(no.length ? `!! 역할이 없는 갈래(data.js의 PART_OF에 적는다): ${no.join(', ')}` : '역할이 없는 갈래 없음'); }
 
 // 연계(js/links.js): 적힌 이름이 모두 있는지, 차수와 레벨의 차례가 맞는지, 한 스킬이 두 줄에 없는지, 버프가 끼지 않았는지

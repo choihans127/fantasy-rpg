@@ -1,9 +1,13 @@
 // 일일 임무(캐릭터마다, G.day)와 업적(모든 캐릭터 공용, js/feats.js)의 규칙. 수치는 data.js의 DAILY·FEAT, 세는 곳은 game.js의 tally와 아래 questEvent
-import { G, tally, relab, wearTitle, reward, emit } from './game.js';
-import { DAILY, FEAT, TITLES, RAID, SET_GRADE, featPrize, monStat, newDay } from './data.js';
+import { G, tally, relab, wearTitle, reward, emit, say as word, might } from './game.js';
+import { CLASSES, DAILY, FEAT, TITLES, RAID, SET_GRADE, CLASS_IDS, DIVINE, FITS, MYTHIC, SETS, featPrize, modText, monStat, newDay, raidForm } from './data.js';
 import { feats, total, record, featVal, featGot, saveFeats } from './feats.js';
 import { lab } from './guild.js';
 import { ENTRIES, lvOf } from './codex.js';
+import { book, bookCount, bookSeeded, enlist, enlistAll, pageMods, takeUps } from './book.js';
+import { ownFit } from './fit.js';
+import { rush } from './rush.js';
+import { setCount } from './items.js';
 import { powTop } from './pow.js';
 import { today } from './dungeon.js';
 import { give, addFrag, raid } from './raid.js';
@@ -49,9 +53,11 @@ export function claimFeat(id) {   // id가 없으면 모두. 쌓인 단계를 �
 }
 // 캐릭터에 남은 기록을 업적에 옮긴다. s: G 또는 저장된 캐릭터
 function look(s) {
-  const own = Object.values(s.fairy.own);
+  const own = Object.values(s.fairy.own), sum = (o) => Object.values(o).reduce((a, b) => a + b, 0), eq = Object.values(s.eq).filter(Boolean); enlistAll(s);
+  record('elem', sum(s.elem)); record('infuse', sum(s.inf.lv)); record('rune', Object.values(s.rune.own).reduce((a, r) => a + r[0], 0)); record('wing', s.wing.g); record('fairyLv', Math.max(0, ...own.map(f => f[1])));
+  record('mythic', eq.filter(it => it.g >= MYTHIC).length); record('divine', eq.filter(it => it.g >= DIVINE).length); record('set', Math.max(...Object.keys(SETS).map(id => setCount(s.eq, id))));
   record('lv', s.lv); record('stage', s.best - 1); record('tier', s.tier); record('tower', s.tower);
-  record('enh', Object.values(s.enh).reduce((a, b) => a + b, 0)); record('fairy', own.length ? Math.max(...own.map(f => f[0])) + 1 : 0); record('pow', powTop(s));
+  record('enh', sum(s.enh)); record('fairy', own.length ? Math.max(...own.map(f => f[0])) + 1 : 0); record('pow', powTop(s));
 }
 // 업적이 생기기 전의 기록 중 확실한 만큼만 센다. 깬 단계마다 몬스터 8마리와 보스 하나, 깨 본 던전마다 한 번, 가진 장비, 레이드를 이긴 적이 있으면 한 번
 function seed(all) {
@@ -64,21 +70,27 @@ function seed(all) {
 }
 
 /* ----- 매 초 ----- */
-let rest = 0, nextAt = 0, told = 0, dayTold = 0, news = [];   // rest: 쉬는 캐릭터 중 레이드에 나갈 수 있는 수, told: 이미 알린 업적 단계, dayTold: 이미 알린 임무, news: 차례를 기다리는 알림
+const raidKey = (lv) => ({ frag: 'raid0', frag1: 'raid1', frag2: 'raid2' })[raidForm(lv).key];   // 레이드의 모습마다 이긴 수
+export const bookName = (P) => `${CLASS_IDS.includes(P.part) && P.tab === 'gear' ? `${CLASSES[P.part].name} ${P.name} 장비` : P.name}`;
+let rest = 0, arts = [], nextAt = 0, told = 0, dayTold = 0, news = [];   // rest: 쉬는 캐릭터 중 레이드에 나갈 수 있는 수, arts: 그 직업들, told: 이미 알린 업적 단계, dayTold: 이미 알린 임무, news: 차례를 기다리는 알림
 const reached = () => FEAT.list.reduce((a, F) => a + featAt(F), 0), dones = () => DAILY.list.filter(dayDone).length;
 function check() {
-  look(G); record('crew', rest + (G.lv >= RAID.lv ? 1 : 0)); record('lab', Object.values(lab).reduce((a, b) => a + b, 0)); record('codex', ENTRIES.reduce((a, e) => a + lvOf(e), 0));
+  look(G); record('might', might()); record('crew', rest + (G.lv >= RAID.lv ? 1 : 0)); record('jobs', new Set([...arts, ...(G.lv >= RAID.lv ? [G.cls] : [])]).size); record('rush', rush.best);
+  const fits = Object.keys(FITS).filter(ownFit); fits.forEach(id => enlist('c:' + id)); record('fits', fits.length); record('gearBook', bookCount('gear')); record('itemBook', bookCount('item'));
+  record('lab', Object.values(lab).reduce((a, b) => a + b, 0)); record('codex', ENTRIES.reduce((a, e) => a + lvOf(e), 0));
 }
 export function resetQuest() {   // 캐릭터를 시작하거나 바꿀 때
   const all = slots().map((s, i) => i === slotNow() ? G : s), others = all.filter((s, i) => s && i !== slotNow());
-  rest = others.filter(s => s.lv >= RAID.lv).length; news = []; nextAt = 6;   // 시작할 때의 다른 알림이 먼저 뜬다
+  rest = others.filter(s => s.lv >= RAID.lv).length; arts = others.filter(s => s.lv >= RAID.lv).map(s => s.cls); news = []; nextAt = 6;   // 시작할 때의 다른 알림이 먼저 뜬다
   if (!feats.seed) { seed(all.filter(Boolean)); others.forEach(look); check(); if (reached()) news.push(`그동안의 기록으로 업적 ${reached()}개를 이뤘습니다\n메뉴의 임무 탭에서 보상을 받으세요`); }
-  others.forEach(look); check(); told = reached(); const n = roll(); if (n) news.push(lateText(n)); dayTold = dones();
+  others.forEach(look); if (raid.last) record(raidKey(raid.last.lv), 1); if (all.some(s => s?.wing.own.length)) record('deep', 1); check();   // 세기 전에 이긴 것은 남은 기록으로 한 번만 친다
+  if (takeUps().length) relab(); if (!book.seed) { bookSeeded(); const n = bookCount(); if (n) news.push(`그동안 모은 ${n}가지를 도감에 등록했습니다\n메뉴의 성장 탭에서 장비 도감과 수집 도감을 볼 수 있습니다`); } told = reached(); const n = roll(); if (n) news.push(lateText(n)); dayTold = dones();
 }
 const lateText = (n) => `지난 임무의 받지 않은 보상 ${n}개를 넣었습니다\n오늘의 임무가 새로 시작됩니다`;
 export function questTick(dt, say) {   // say(글): 지금 알릴 수 있으면 알리고 true
   if ((nextAt -= dt) > 0 || G.party) return; nextAt = 1;
   const n = roll(); if (n) news.push(lateText(n)); check();
+  const up = takeUps(); if (up.length) { relab(); for (const { P, full } of up.slice(-2)) news.push(`도감 ${full ? '완성' : '절반'}! ${bookName(P)}\n${word(modText(pageMods(P)))}`); }
   const f = reached(), d = dones(); if (n || d < dayTold) dayTold = 0;
   if (f > told) news.push(`업적 달성! ${FEAT.list.filter(F => featReady(F) > 0).length > 1 ? '' : FEAT.list.find(F => featReady(F) > 0)?.name || ''}`.trim());
   if (d > dayTold) news.push(allDone() ? '오늘의 임무를 모두 끝냈습니다' : `일일 임무 완료 ${d}/${DAILY.list.filter(dayOpen).length}`);
@@ -89,6 +101,8 @@ export function questEvent(e) {   // 화면이나 뒤에서 끝난 던전, 탑, 
   if (e.type === 'dungeonClear') tally('dungeon');
   if (e.type === 'riftClear') tally('rift');
   if (e.type === 'towerClear' || e.type === 'towerEnd') tally('tower');
-  if (e.type === 'raidWin') tally('raid');
+  if (e.type === 'raidWin') { tally('raid'); tally(raidKey(raid.last.lv)); }
+  if (e.type === 'deepWin') { tally('deep'); if (e.n === e.all) tally('deepAll'); }
+  if (e.type === 'dead' && !e.run) tally('fall');
   if (e.type === 'templeClear') { tally('temple'); if (e.g.id === 'S') tally('templeS'); }
 }

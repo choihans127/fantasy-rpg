@@ -108,7 +108,7 @@ function told(e, all) {
   if (e.type === 'region' && !all.some(x => x.type === 'dead')) news(regionOf(G.stage).name, weakHere() ? `약점 ${ELEMENTS[weakHere()].name}` : '', 2.4);
   if (e.type === 'dead' && !e.run) toast(e.gap ? '쓰러졌습니다\n몬스터의 레벨이 너무 높습니다. 레벨을 올려 다시 도전하세요' : '쓰러졌습니다\n한 단계 아래에서 다시 힘을 기릅니다', 2.6);
   if (e.type === 'clear' && !all.some(x => x.type === 'region')) news(e.hunt ? '보스 처치!' : '단계 돌파!', '', 1.2);
-  if (e.type === 'drop') { gainItem(e.item, e.note, e.worn, e.dust); save(G); }
+  if (e.type === 'drop') { gainItem(e.item, e.note, e.worn, e.dust, e.fresh); save(G); }
   if (e.type === 'boss') bossIn(e.big);
   if (e.type === 'shard') { gainFrag(e.k === 'rune' ? '각인석 조각' : '권능석 조각', G[e.k].frag, SHARD.need); save(G); }
   if (e.type === 'rune') { gainText('각인석', e.ids.map(id => runeOf(id, G.job).name).join(' · ')); save(G); }
