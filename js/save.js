@@ -191,7 +191,7 @@ export function saveRaid(r) { try { localStorage.setItem(RAID_KEY, JSON.stringif
 const RUSH_KEY = 'fantasy-rpg-rush';   // 모든 캐릭터를 통틀어 보스 연속전에서 가장 많이 잡은 수. 캐릭터마다의 기록은 G.rush
 const DEEP_KEY = 'fantasy-rpg-deep';
 export function loadRush() { const d = { best: 0 }; try { return { ...d, ...JSON.parse(localStorage.getItem(RUSH_KEY)) }; } catch { return d; } }
-export function loadDeep() { const d = { pick: null, lv: 0, skip: false, best: {}, last: null }; try { return { ...d, ...JSON.parse(localStorage.getItem(DEEP_KEY)) }; } catch { return d; } }   // 원정 던전 { pick 함께 갈 칸 번호, lv 고른 보스 레벨(0이면 알아서), skip 자동일 때 중간 보스를 건너뛸지, best { 던전: { lv, n, t } }, last 지난 보상 }
+export function loadDeep() { const d = { at: '', set: {}, best: {}, last: null }; try { const r = { ...d, ...JSON.parse(localStorage.getItem(DEEP_KEY)) }; if ('pick' in r) { r.set.well = { pick: r.pick, lv: r.lv, skip: r.skip }; delete r.pick; delete r.lv; delete r.skip; } return r; } catch { return d; } }   // 원정 던전 { at 보고 있는 던전, set 던전 id마다 고른 것(던전이 하나뿐일 때의 기록은 well로 옮긴다):  pick 함께 갈 칸 번호, lv 고른 보스 레벨(0이면 알아서), skip 자동일 때 중간 보스를 건너뛸지, best { 던전: { lv, n, t } }, last 지난 보상 }
 export function saveDeep(r) { try { localStorage.setItem(DEEP_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 export function saveRush(r) { try { localStorage.setItem(RUSH_KEY, JSON.stringify(r)); } catch { /* 저장 불가 환경 */ } }
 export function wipe(i = slot) { try { localStorage.removeItem(keyOf(i)); } catch { /* 무시 */ } }

@@ -123,7 +123,7 @@ export const rollSlot = () => GEAR_SLOTS[rollGrade(GEAR_SLOTS.map(k => DROP_SLOT
    실제로 뽑을 때(rollLoot)와 "얻는 것" 창(lootui.js)이 같은 표를 써서, 확률을 바꾸면 화면도 함께 바뀐다 */
 export const stageLoot = (stage, heroLv, big) => { const lv = Math.min(stage, heroLv), L = big ? DROPS.boss : DROPS.mini; return { ...L, weights: big ? withDivine(L.weights, lv, DIVINE_DROP.boss) : L.weights, lv, stage }; };
 export const towerLoot = (f, heroLv) => { const w = towerGear(f), lv = Math.min(towerLv(f), heroLv); return w && { chance: 1, weights: w, lv, stage: lv }; };
-export const deepLoot = (bossLv, heroLv, k) => { const lv = raidGearLv(Math.min(bossLv, heroLv)); return { chance: 1, weights: withDivine(deepPay(bossLv, k).gear, lv, DIVINE_DROP.boss), lv, stage: lv }; };   // 원정 던전: 참가한 캐릭터마다 받는 장비. k: 잡은 중간 보스의 몫
+export const deepLoot = (bossLv, heroLv, k, D) => { const lv = raidGearLv(Math.min(bossLv, heroLv)); return { chance: 1, weights: withDivine(deepPay(bossLv, k, D).gear, lv, DIVINE_DROP.boss), lv, stage: lv }; };   // 원정 던전: 참가한 캐릭터마다 받는 장비. k: 잡은 중간 보스의 몫
 export const raidLoot = (bossLv, heroLv) => { const lv = raidGearLv(Math.min(bossLv, heroLv)); return { chance: 1, weights: withDivine(raidForm(bossLv).gear, lv, DIVINE_DROP.raid), lv, stage: lv }; };   // 참가한 캐릭터마다 받는 장비
 export const rushLoot = (n, heroLv) => { const w = rushGear(n); return w && { chance: 1, weights: w, lv: heroLv, stage: heroLv }; };   // 보스 연속전에서 처음 n명까지 잡았을 때
 export const rollLoot = (cls, L, job = -1) => !L || Math.random() >= L.chance ? null : makeItem(cls, rollSlot(), L.lv, rollGrade(L.weights), L.stage, job);

@@ -141,11 +141,11 @@ import { RUNES, runeSkill, CLASS_IDS as IDS, allSkills as skillsOf, isBuff, BUFF
   if (miss.length || same.length) console.log(`!! 버프 두 글자 이름(BUFF_SHORT) 빠짐: ${miss.join(', ') || '없음'} / 겹침: ${same.join(', ') || '없음'}`); else console.log(`버프 두 글자 이름 ${need.size}개 확인`);
 }
 // 몬스터 도감: 모두 채웠을 때의 효과와, 이름이 겹치거나 처치가 세어지지 않는 몬스터가 없는지
-import { CODEX, CODEX_PAGES, codexId, DUNGEONS as DGN, RAID_BOSSES, bossOf } from '../js/data.js';
+import { CODEX, CODEX_PAGES, codexId, DUNGEONS as DGN, RAID_BOSSES, DEEPS, bossOf } from '../js/data.js';
 {
   const L = CODEX_PAGES.flatMap(P => P.list), ids = L.map(e => e.id), sum = {}; for (const e of L) sum[e.gain[3]] = (sum[e.gain[3]] || 0) + e.gain[2] * CODEX.at[e.type].length;
   console.log(`\n몬스터 도감 ${L.length}종, 모두 채우면: ` + Object.entries(sum).map(([k, v]) => `${k} +${(v * 100).toFixed(1)}%`).join('  '));
-  const boss = [...REGIONS.flatMap((_, i) => [bossOf(i * 5 + 5), bossOf(i * 5 + 125)]), ...DGN.map(D => D.boss), ...RAID_BOSSES], miss = [...Object.keys(MONSTERS).filter(k => !ids.includes(k)), ...boss.filter(B => !ids.includes(codexId({ def2: B }))).map(B => B.name)];
+  const boss = [...REGIONS.flatMap((_, i) => [bossOf(i * 5 + 5), bossOf(i * 5 + 125)]), ...DGN.map(D => D.boss), ...RAID_BOSSES], miss = [...Object.keys(MONSTERS).filter(k => !ids.includes(k) && !DEEPS.some(D => D.bosses.some(B => B.kind === k))), ...boss.filter(B => !ids.includes(codexId({ def2: B }))).map(B => B.name)];
   if (new Set(ids).size !== ids.length || miss.length) console.log('!! 도감에 겹치거나 빠진 것:', miss.join(', ') || '이름 겹침'); else console.log('도감에 빠진 몬스터 없음');
 }
 // 업적, 칭호, 장비·수집 도감: 모두 채웠을 때의 합과, 겹치거나 없는 것을 가리키는 것이 없는지
@@ -195,4 +195,9 @@ import { SHEETS } from '../js/sheets.js';
     if (!a) continue; const f = a.src.split('?')[0], b = readFileSync(new URL('../' + f, import.meta.url)).subarray(0, 24); if (b.readUInt32BE(16) !== a.w * Math.max(...a.n) || b.readUInt32BE(20) !== a.h * a.n.length) bad.push(f);
   }
   console.log(bad.length ? `!! 칸이 어긋난 그림(make.mjs 이름으로 다시 만든다): ${bad.join(', ')}` : `그림 ${Object.keys(SHEETS).length}개의 칸 확인`); if (bad.length) process.exitCode = 1;
+}
+// 몬스터의 이름(MONSTERS의 열쇠)이 겹치면 나중 것이 먼저 것을 조용히 덮는다
+{
+  const src = readFileSync(new URL('../js/data.js', import.meta.url), 'utf8'), keys = [...src.matchAll(/(?:^|[{,] |, )\s*(\w+): \{ name: '[^']+', art:/gm)].map(m => m[1]), twice = keys.filter((k, i) => keys.indexOf(k) !== i);
+  console.log(twice.length ? `!! 겹치는 몬스터 이름: ${twice.join(', ')}` : `몬스터 이름 ${keys.length}개 확인`); if (twice.length) process.exitCode = 1;
 }

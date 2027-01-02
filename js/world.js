@@ -8,7 +8,7 @@ export const N = 36, TW = 32, TH = 16;
 export const iso = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
 // map-arena 그림의 차례(tools/sprites/scenery.mjs의 ARENA). 이름은 바닥 가운데의 문양(region.mark)
 const POSTS = ['star', 'snow', 'flame', 'sword', 'tree', 'eye', 'wave', 'seal'];
-const GRASS = 0, GRASS2 = 1, DIRT = 2, STONE = 3, WATER = 4, VOID = 9;   // VOID: 바닥이 없는 허공(region.disc)
+const GRASS = 0, GRASS2 = 1, DIRT = 2, STONE = 3, WATER = 4, LAWN = 6, VOID = 9;   // VOID: 바닥이 없는 허공(region.disc)
 
 function rng(s) { const f = () => (s = (s * 16807) % 2147483647) / 2147483647; f.now = () => s; return f; }
 
@@ -46,7 +46,7 @@ function lay(w, k) {
 }
 function rough(w) {
   const c = document.createElement('canvas'), g = c.getContext('2d'), R = w.region, n = w.n; c.width = n * 8; c.height = n * 4 + 4;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const t = w.tiles[y * n + x]; if (t === VOID) continue; g.fillStyle = t === DIRT ? R.dirt : t === WATER ? R.water : t === STONE && (R.disc || R.path) ? R.stone : R.g1; const X = (x - y) * 4 + n * 4, Y = (x + y) * 2; for (let j = 0; j < 4; j++) g.fillRect(X - [2, 4, 4, 2][j], Y + j, [4, 8, 8, 4][j], 1); }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const t = w.tiles[y * n + x]; if (t === VOID) continue; g.fillStyle = t === DIRT ? R.dirt : t === WATER ? R.water : t === LAWN ? R.lawn : t === STONE && (R.disc || R.path) ? R.stone : R.g1; const X = (x - y) * 4 + n * 4, Y = (x + y) * 2; for (let j = 0; j < 4; j++) g.fillRect(X - [2, 4, 4, 2][j], Y + j, [4, 8, 8, 4][j], 1); }
   return c;
 }
 // 화면의 바닥을 잃었을 때 같은 그림을 다시 칠한다(js/lost.js)
@@ -54,9 +54,12 @@ export function repaint(w) { if (w?.img) lay(w, w.name); }
 export function paintAhead(region, seed) { const k = nameOf(region, seed); if (made.has(k) || now?.k === k || wait.some(o => o.k === k) || broke) return; wait.push({ w: makeWorld(region, seed, true), k }); next(); }
 
 // 길과 방으로 된 맵(원정 던전): region.path = { size 한 변의 칸 수, rooms: [{ id, x, y, r, rim 둘레에 기둥을 세울지, posts 안쪽의 기둥 [[x, y]] }], links: [[방, 방, 길 너비의 절반, 문 이름]] }. 나머지는 허공이고, 문(w.gates)은 둘째 방의 바로 앞 길을 막는다
+// lands: 길과 방을 모두 품는 길게 이어진 땅 [{ a 시작, b 끝, half 너비의 절반 }]. open인 방은 땅에 그대로 이어져 있다가 싸울 때만 둘레가 막힌다(방 이름의 문)
 function carve(region, seed) {
   const P = region.path, n = P.size, r = rng(seed * 7919 + 13), tiles = new Uint8Array(n * n).fill(VOID), solid = new Uint8Array(n * n).fill(1), post = new Uint8Array(n * n), objs = [], gates = {}, R = Object.fromEntries(P.rooms.map(o => [o.id, o])), way = new Float32Array(n * n).fill(9);
   const each = (fn) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) fn(x + 0.5, y + 0.5, y * n + x); };
+  for (const L of P.lands || []) { const l = Math.hypot(L.b[0] - L.a[0], L.b[1] - L.a[1]), ux = (L.b[0] - L.a[0]) / l, uy = (L.b[1] - L.a[1]) / l; each((x, y, i) => {   // 가장자리가 들쭉날쭉하고 양 끝이 둥근 땅
+    const t = (x - L.a[0]) * ux + (y - L.a[1]) * uy, off = (y - L.a[1]) * ux - (x - L.a[0]) * uy, out = Math.max(0, -t, t - l), edge = L.half + Math.sin(t * 0.33 + (off > 0 ? 0 : 2)) * 1.2 + Math.sin(t * 0.9 + off * 0.1) * 0.5; if (Math.hypot(out * 1.5, off) < edge) { tiles[i] = LAWN; solid[i] = 0; } }); }
   for (const [a, b, half, gate] of P.links) {
     const A = R[a], B = R[b], L = Math.hypot(B.x - A.x, B.y - A.y), ux = (B.x - A.x) / L, uy = (B.y - A.y) / L, cells = [];
     each((x, y, i) => {
@@ -67,10 +70,14 @@ function carve(region, seed) {
     if (gate) gates[gate] = { id: gate, cells, shut: false, x: B.x - ux * (B.r + 0.7), y: B.y - uy * (B.r + 0.7), ux, uy, half: half + 0.5 };
   }
   for (const o of P.rooms) {
+    if (!o.r) continue; if (o.open) { const cells = []; each((x, y, i) => { const d = Math.hypot(x - o.x, y - o.y); if (d > o.r && d < o.r + 1.1 && tiles[i] !== VOID) cells.push(i); }); gates[o.id] = { id: o.id, cells, shut: false, x: o.x, y: o.y, ring: o.r + 0.5 }; }
     each((x, y, i) => { const d = Math.hypot(x - o.x, y - o.y); if (d > o.r) return; tiles[i] = d > o.r - 0.9 ? DIRT : d > o.r * 0.5 && d < o.r * 0.5 + 0.9 || (o.rim && d < 1.2) ? GRASS2 : STONE; solid[i] = 0; });
     const put = (x, y, v, k = 'tree') => { const i = (y | 0) * n + (x | 0); if (tiles[i] === VOID) return; solid[i] = 1; post[i] = 1; objs.push({ x: (x | 0) + 0.5, y: (y | 0) + 0.5, k, v }); };
     if (o.rim) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2 + 0.26, x = o.x + Math.cos(a) * (o.r - 0.6), y = o.y + Math.sin(a) * (o.r - 0.6); if (way[(y | 0) * n + (x | 0)] > 0.9) put(x, y, k % 3 ? 2 : 0); }
     for (const [x, y] of o.posts || []) put(o.x + x, o.y + y, 0);
+  }
+  for (let i = 0; i < n * n; i++) if (tiles[i] === LAWN) {   // 땅에 선 나무와 풀. 길과 방 둘레는 비워 둔다
+    const x = i % n + 0.5, y = (i / n | 0) + 0.5, q = r(), clear = way[i] > 1.3 && P.rooms.every(o => Math.hypot(o.x - x, o.y - y) > o.r + 2); if (clear && q < 0.045 && !objs.some(o => o.k === 'tree' && Math.hypot(o.x - x, o.y - y) < 2.6)) { solid[i] = 1; post[i] = 1; objs.push({ x, y, k: 'tree', v: r() * 3 | 0, art: 'map:' + region.trees_ }); } else if (q > 0.84 && way[i] > 0.4) objs.push({ x: x - 0.3 + r() * 0.6, y: y - 0.3 + r() * 0.6, k: 'deco', v: 5 + (r() * 3 | 0), art: 'map:' + region.trees_ });
   }
   for (let i = 0; i < n * n; i++) if (tiles[i] < 3 && !solid[i] && r() < 0.06) objs.push({ x: i % n + 0.3 + r() * 0.4, y: (i / n | 0) + 0.3 + r() * 0.4, k: 'deco', v: 5 + (r() * 3 | 0) });
   const free = []; for (let i = 0; i < n * n; i++) if (!solid[i]) free.push(i);

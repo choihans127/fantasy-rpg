@@ -1,7 +1,7 @@
 // 게임 규칙: 캐릭터, 몬스터, 전투, 스킬, 스테이지 진행
 import { dropGold } from './coin.js';
 import { jolt, spot, fell } from './feel.js';
-import { grand, INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
+import { FRONT, grand, INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, wingItemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
 import { featMods, titleMods, titleOwn, total } from './feats.js';
@@ -501,7 +501,7 @@ function bossSkill(m) {
 }
 // 바닥 예고 z 안에 p가 있는지. m: 여유. 고리(hole)는 가운데가 비어 있고, 갈래(arms)는 ang에서 시작해 고르게 뻗는다
 const armOff = (z, p) => { const a = Math.atan2(p.y - z.y, p.x - z.x) - z.ang, s = Math.PI * 2 / z.arms; return a - Math.round(a / s) * s; };   // 가장 가까운 갈래에서 벗어난 각도
-const inZone = (z, p, m = 0) => { const d = dist(z, p); return d <= z.r + m && (z.hole ? d > z.hole - m : !z.arms || d * Math.abs(Math.sin(armOff(z, p))) <= z.w + m && (z.arms > 1 || Math.abs(armOff(z, p)) < 1.57)); };
+const inZone = (z, p, m = 0) => { if (z.test) return z.test(p, m); const d = dist(z, p); return d <= z.r + m && (z.hole ? d > z.hole - m : !z.arms || d * Math.abs(Math.sin(armOff(z, p))) <= z.w + m && (z.arms > 1 || Math.abs(armOff(z, p)) < 1.57)); };
 function updateZones(dt) {
   for (const z of G.zones) {
     z.t += dt; if (z.on && !z.on.dead && z.t < z.d * 0.4) { z.x = z.on.x; z.y = z.on.y; } if (z.t < z.d) continue;
@@ -510,7 +510,7 @@ function updateZones(dt) {
       if ((z.beat = (z.beat || 0) - dt) <= 0) { z.beat = z.every; for (const h of heroes()) if (inZone(z, h)) as(h.who, () => heroHit(z)); if (!heroes().length) break; } continue;
     }
     if (z.leap && !blocked(G.world, z.x, z.y)) { z.src.x = z.x; z.src.y = z.y; }
-    show(z.hole ? 'bossRing' : z.arms ? 'bossArms' : 'bossHit', z, { r: z.r, col: z.col, ...(z.hole && { z: z.hole / z.r }), ...(z.arms && { n: z.arms, q: z.ang }) }); G.shake = Math.max(G.shake, 0.4);
+    if (!z.test) show(z.hole ? 'bossRing' : z.arms ? 'bossArms' : 'bossHit', z, { r: z.r, col: z.col, ...(z.hole && { z: z.hole / z.r }), ...(z.arms && { n: z.arms, q: z.ang }) }); G.shake = Math.max(G.shake, 0.4);
     const l = heroes().filter(h => inZone(z, h)), a = z.share ? { ...z, atk: z.atk / Math.max(1, l.length) } : z;
     if (l.length) z.got?.(); z.done?.(); for (const h of l) as(h.who, () => heroHit(a));
     if (!heroes().length) break; if (z.next) G.zones.push({ ...z, t: 0, next: null, ...z.next });
@@ -521,7 +521,8 @@ export function challenge() { if (G.hunt) return endHunt(); G.push = true; emit(
 
 // 그림만 남기는 효과. 모양은 js/fx.js가 이름(look)으로 고른다. o: r 범위, col 색, n 몇 번째, follow 주인공을 따라다님
 export const formOf = () => G.tier > 3 ? 2 : G.tier > 2 ? 1 : 0;   // 정령이 자란 단계: 정령, 상급 정령(3차), 정령왕(4차부터). 정령의 모습과 정령 스킬의 그림이 함께 따른다
-export const show = (look, p, o = {}) => { if (!o.cast) hear(look, o.drop ? 2 : o.n ? 1 : 0); return G.fx.push({ t: 'fx', look, form: formOf(), x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), ...o, follow: o.follow ? G.hero : null }); };
+const aside = () => G.run?.id === 'deep' && !!G.party && !!cur && cur !== G.lead;   // 원정 던전에서 동료가 한 일인지. 흐리게 그려 보스의 예고가 보이게 한다
+export const show = (look, p, o = {}) => { if (!o.cast) hear(look, o.drop ? 2 : o.n ? 1 : 0); return G.fx.push({ t: 'fx', look, form: formOf(), x: p.x, y: p.y, s: G.hero.flip ? -1 : 1, q: Math.random() * 100, a: 0, d: fxTime(look), mate: aside() && !look.startsWith('boss'), ...o, follow: o.follow ? G.hero : null }); };
 
 /* ----- 피해 ----- */
 // 지금 싸우는 곳의 약점 속성 id(없으면 undefined)와, 내 속성 힘과 페어리로 더 주는 피해
@@ -643,8 +644,9 @@ const defFit = () => (40 + foeLv() * 2) * swell(foeAt()), defOf = (m) => m.def *
 export function hurt(m, mul, o = {}) {
   if (m.hp <= 0 || !G.mons.includes(m)) return;   // 이미 쓰러졌거나 지난 단계의 몬스터
   if (m.sleep) return; if (m.guard) { if (!o.tick && Math.random() < 0.3) G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 30, s: '막힘', col: '#9ad8ff', a: 0, d: 0.5 }); return; }
+  const shut = m.face !== undefined && m.stun <= 0 && !o.tick && Math.cos(Math.atan2(G.hero.y - m.y, G.hero.x - m.x) - m.face) > FRONT.cos ? FRONT.cut : 1; if (shut < 1 && Math.random() < 0.25) G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 34, s: '막힘', col: '#ffe08a', a: 0, d: 0.5 });
   const h = G.hero, odds = o.tick ? 0 : Math.max(o.sure ? 1 : 0, stat('crit') + (o.crit || 0)), crit = Math.random() < odds, over = crit && Math.random() < overCrit(odds);   // over: 강화치명타
-  const d = reduce(force(o) * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (over ? OVERCRIT.up : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (o.pet ? 1 + stat('pet') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()) * (m.boss ? 1 + stat('giant') : 1) * (1 + stat(dist(m, h) <= NEAR ? 'near' : 'far')) * gift(m, o, crit) * (o.exec && m.hp < m.max / 2 ? 1 + o.exec : o.fresh && m.hp >= m.max / 2 ? 1 + o.fresh : 1) * (o.marked && m.mark > 0 ? 1 + o.marked : 1) * (o.mix && m.elT > 0 && m.el !== o.el ? 1 + o.mix : 1) * Math.max(LV_GAP.min, 1 - lvGap() * LV_GAP.give) * lift(), defOf(m), defFit());
+  const d = reduce(force(o) * mul * rnd(0.9, 1.1) * (crit ? stat('cdmg') : 1) * (over ? OVERCRIT.up : 1) * (o.skill ? 1 + stat('sdmg') : 1) * (o.tick ? 1 + stat('dotUp') : 1) * (o.pet ? 1 + stat('pet') : 1) * (m.vuln > 0 ? 1 + m.vulnV : 1) * (1 + elemUp()) * (m.boss ? 1 + stat('giant') : 1) * (1 + stat(dist(m, h) <= NEAR ? 'near' : 'far')) * gift(m, o, crit) * (o.exec && m.hp < m.max / 2 ? 1 + o.exec : o.fresh && m.hp >= m.max / 2 ? 1 + o.fresh : 1) * (o.marked && m.mark > 0 ? 1 + o.marked : 1) * (o.mix && m.elT > 0 && m.el !== o.el ? 1 + o.mix : 1) * Math.max(LV_GAP.min, 1 - lvGap() * LV_GAP.give) * lift() * shut, defOf(m), defFit());
   if (G.party) { h.dmg += Math.min(d, m.hp); credit(m, Math.min(d, m.hp), o); G.run.first ||= G.run.left; }   // 남은 체력보다 넘치게 때린 만큼은 세지 않는다
   const H = CLASSES[G.cls].hits; if (H && !o.tick && !o.pet && !o.proc && !o.burst) { h.hits = Math.min(H.max, h.hits + 1 + (o.combo || 0)); h.hitsT = H.t; }   // 연타
   m.hp -= d; if (o.ail && !o.tick) scar(m, o);
@@ -656,10 +658,10 @@ export function hurt(m, mul, o = {}) {
   const thorn = o.dot && o.markDot && m.mark > 0 ? 1 + o.markDot : 1; gifted(m, o); if (o.prime) m.prime = Math.max(m.prime || 0, o.prime);
   if (o.dot) { m.dots = m.dots.filter(x => x.name !== o.name); m.dots.push({ who: cur, name: o.name, sk: o.skill, mul: o.dot * thorn, t: o.dotT, n: 1, aid, col: o.dotCol || AILS[ailOf(o.ail, 'dot')]?.col, ail: ailOf(o.ail, 'dot') }); }
   const steal = o.pet ? 0 : (o.ls || 0) + stat('ls'); if (steal > 0 && !h.dead) drink(d / lift() * steal);
-  if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: brief(d), col: aid ? AID_COL : o.col || '#c79aff', soft: 1, a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
+  if (o.tick) { G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 12 + m.fly, s: brief(d), col: aid ? AID_COL : o.col || '#c79aff', soft: 1, mate: aside(), a: 0, d: 0.6 }); if (m.hp <= 0) kill(m); return; }
   const mine = !inBack && !o.pet && !o.proc && manual(); if (mine) jolt(m, h, o, crit, dist(m, h) <= NEAR);   // 맞는 순간의 멈춤과 밀려남(보이는 것만)
   m.flash = 0.1; if (!inBack && !o.pet && !o.proc && !o.tick && manual()) { heard.hit = Math.max(heard.hit, over ? 3 : crit ? 2 : 1); if (o.basic) heard.swing |= 2; }
-  G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14 + (aid ? 9 : 0), s: brief(d), col: aid ? AID_COL : over ? '#ff62d0' : crit ? '#ff9a36' : '#ffffff', big: over ? 2 : crit, soft: !o.skill, a: 0, d: 0.7 });
+  G.fx.push({ t: 'txt', x: m.x, y: m.y, z: 14 + m.fly + (m.size - 1) * 14 + (aid ? 9 : 0), s: brief(d), col: aid ? AID_COL : over ? '#ff62d0' : crit ? '#ff9a36' : '#ffffff', big: over ? 2 : crit, soft: !o.skill, mate: aside(), a: 0, d: 0.7 });
   show('hit', m, { z: 7 + m.fly + (m.size - 1) * 7 });
   if (G.eq.weapon && G.eq.weapon.g >= MYTHIC) G.fx.push({ t: 'mythHit', g: G.eq.weapon.g, x: m.x, y: m.y, z: 8 + m.fly, rot: rnd(0, 6.28), a: 0, d: 0.35 });
   if (!o.pet && !o.proc) { weaponProc(m); powProc(m); if (o.basic) infuseProc(m); }
@@ -1010,7 +1012,7 @@ function heroTick(dt) {
   if (G.combo) { for (const c of G.combo) c.t -= dt; if (G.combo.some(c => c.t <= 0)) { G.combo = G.combo.filter(c => c.t > 0); if (!G.combo.length) G.combo = null; } }
   const T = trait(); if (T?.sip) h.sip = Math.min(T.sip, h.sip + T.sip * dt);
   if (h.gift && (h.giftT -= dt) <= 0) { h.gift = 0; h.aim = null; }
-  h.acd -= dt; h.swing = Math.max(0, h.swing - dt); G.gcd -= dt;
+  h.acd -= dt; h.swing = Math.max(0, h.swing - dt); G.gcd -= dt; if (h.caged) { h.moving = false; h.ready = false; return; }   // 수정에 갇혀 움직이지 못한다(js/deep.js의 cage)
 
   const t = target(), range = stat('range'); let go, d = t ? dist(t, h) : 99; h.moving = false; h.ready = false;
   if (lead && G.joy.on) { const j = G.joy; h.moving = move(h, j.x + 2 * j.y, 2 * j.y - j.x, pace(), dt); }   // 화면 방향 → 맵 방향
@@ -1055,8 +1057,9 @@ function sidestep(dt) {
   const h = G.hero, go = G.zones.find(z => z.share && z.t > REACT);
   if (go) return dist(go, h) > go.r * 0.6 && move(h, go.x - h.x, go.y - h.y, pace(), dt);
   const z = G.zones.find(z => !z.share && z.t > REACT && inZone(z, h, 0.2)); if (!z) return false;
+  if (z.flee) { const q = z.flee(h); return dist(q, h) > 0.2 && walk(h, q, dt); }   // 모양이 따로 있는 예고는 갈 곳도 스스로 정한다
   let a = Math.atan2(h.y - z.y, h.x - z.x) + (dist(z, h) < 0.3 ? h.who.i * 1.6 : 0); const f = h.flip, b = h.back;
-  if (z.hole) a += Math.PI;   // 고리는 안쪽으로
+  if (z.hole && !(z.band && z.r - dist(z, h) < dist(z, h) - z.hole && z.r < z.band)) a += Math.PI;   // 고리는 안쪽으로. 바깥도 안전한 고리(band: 방의 반지름)면 가까운 쪽으로
   if (z.arms) { const o = armOff(z, h), c = Math.atan2(h.y - z.y, h.x - z.x) - o + (o < 0 ? -1 : 1) * Math.PI / z.arms, r = Math.max(dist(z, h), (z.w + 0.25) / Math.sin(Math.PI / z.arms)); a = Math.atan2(z.y + Math.sin(c) * r - h.y, z.x + Math.cos(c) * r - h.x); }   // 가까운 두 갈래의 한가운데로
   if (z.arms === 1) a = z.ang + (armOff(z, h) < 0 ? -1 : 1) * Math.PI / 2;   // 한 줄이면 옆으로 비킨다
   for (const k of [0, 0.7, -0.7, 1.4, -1.4]) if (move(h, Math.cos(a + k), Math.sin(a + k), pace(), dt)) { h.flip = f; h.back = b; return true; }

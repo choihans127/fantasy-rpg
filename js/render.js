@@ -13,6 +13,7 @@ import { isBuff, fxAt as atRank, MYTHIC, DIVINE, GRADES, ELEMENTS, POWERS, WINGS
 import { lookOf } from './items.js';
 import { wingOf, wingStep } from './wing.js';
 import { brush } from './clock.js';
+import { drawClouds } from './clouds.js';
 import { drawGold } from './coin.js';
 import { bossBack, bossCrest } from './bossmark.js';
 import { joltOf, held, dim } from './feel.js';
@@ -107,7 +108,7 @@ export function render() {
   const [hx, hy] = iso(h.x, h.y), sh = G.shake * 4;
   camX = hx + (Math.random() - 0.5) * sh; camY = hy + (Math.random() - 0.5) * sh;
   ctx.setTransform(F, 0, 0, F, 0, 0); ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = w.region.sky; ctx.fillRect(0, 0, W, H); if (w.region.clouds) drawClouds(ctx, w.region, W, H, camX, camY, G.time);
   ctx.drawImage(w.img, Math.round(W / 2 - camX - w.n * TW / 2), Math.round(H * 0.5 - camY), w.n * TW, w.n * TH + CLIFF / Q);
   const dark = dim(); if (dark > 0) { ctx.globalAlpha = dark; ctx.fillStyle = '#08060f'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }   // 큰 스킬과 보스의 마지막 순간: 땅만 어두워지고 바닥 예고와 이펙트는 그대로 밝다
 
@@ -120,26 +121,26 @@ export function render() {
   if (lowOn) { low.flush(ctx); lowX = camX; lowY = camY; } else low.again(ctx, lowX - camX, lowY - camY);
   const list = [];
   for (const s of G.run?.shards || []) list.push({ d: s.x + s.y, f: () => { const [x, y] = P(s.x, s.y); shadow(x, y, 7); drawShard(ctx, x, y, G.time); } });   // 봉인된 신전의 봉인 조각
-  if (G.run?.props) for (const o of G.run.props()) { const [x, y] = P(o.x, o.y); if (x > -60 && x < W + 60 && y > -30 && y < H + 70) list.push({ d: o.x + o.y + (o.back || 0), f: () => drawProp(ctx, o, x, y, G.time) }); }   // 원정 던전의 문, 등불, 발판
+  if (G.run?.props) for (const o of G.run.props()) { const [x, y] = P(o.x, o.y); if (x > -60 && x < W + 60 && y > -30 && y < H + 70) list.push({ d: o.x + o.y + (o.back || 0), f: () => { if (o.art !== undefined) draw(ctx, 'map:deeps', { frame: o.art }, x, y - (o.z || 0)); drawProp(ctx, o, x, y, G.time); } }); }   // 원정 던전의 문, 등불, 발판
   for (const C of team()) for (const p of C.pets) list.push({ d: p.x + p.y, f: () => { const [x, y] = P(p.x, p.y); shadow(x, y, 10); draw(ctx, 'pet:' + (p.pet || 'skeleton'), { back: p.back, action: p.swing > 0 ? 'attack' : p.moving ? 'walk' : 'idle', frame: Math.floor(G.time * 8) % 2, t: G.time, move: p.move || 0, p: 0.99 - p.swing / (p.long || 0.18) }, x, y - (p.fly || 0), p.flip); } });
-  for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(w.art); if (!art && !s) continue;
+  for (const o of w.objs) { const [x, y] = P(o.x, o.y); if (x < -24 || x > W + 24 || y < -10 || y > H + 50) continue; const s = w[o.k], art = hasArt(o.art || w.art); if (!art && !s) continue;
     list.push({ d: o.x + o.y, f: () => {
       if (!art) { ctx.drawImage(s.img, Math.round(x - s.ax), Math.round(y - s.ay)); return; }
       if (dark > 0) ctx.globalAlpha = 1 - dark * 0.7;
       if (o.k === 'tree' && o.x + o.y > h.x + h.y && Math.abs(x - W / 2) < 18 && y - H / 2 < 44) ctx.globalAlpha = 0.45;   // 나무가 내 캐릭터를 가리면 비쳐 보이게
-      draw(ctx, w.art, { frame: o.v }, x, y); ctx.globalAlpha = 1;
+      draw(ctx, o.art || w.art, { frame: o.v }, x, y); ctx.globalAlpha = 1;
     } }); }
   const rf = riftAt(); if (rf) { const [x, y] = P(rf.x, rf.y); if (x > -30 && x < W + 30 && y > -10 && y < H + 60) list.push({ d: rf.x + rf.y, f: () => drawRift(ctx, x, y, G.time, rf.col) }); }
   for (const m of G.mons) {
     const J = joltOf(m); let [x, y] = P(m.x, m.y); if (x < -30 || x > W + 30 || y < -10 || y > H + 80) continue; x += J.x; y += J.y;
-    list.push({ d: m.x + m.y, f: () => {
+    list.push({ d: m.x + m.y + (m.cage ? 0.9 : 0), f: () => {
       const sc = m.size, fr = Math.floor(G.time * (m.fly ? 8 : 3) + m.ph) % 2;
       shadow(x, y, 10 * sc);
       if (sc > 2 && m.x + m.y > h.x + h.y && Math.hypot(m.x - h.x, m.y - h.y) < 2.2) ctx.globalAlpha = 0.7;   // 큰 보스가 내 캐릭터를 가리면 비쳐 보이게
       const key = 'mon:' + m.art + (m.def2 ? ':boss' : m.boss ? ':mini' : ''), hi = topOf(key), fly = hi === null ? m.fly * sc : m.fly * 0.5, hitT = m.cdm - m.acd;   // 때린 직후와 기술 준비 중에는 공격 동작
       const st = { lap: m.lap, back: m.back, action: m.root > 0 || (hitT < 0.4 && m.acd > 0) ? 'attack' : 'walk', frame: fr, flash: m.flash > 0, t: m.stun > 0 ? 0 : (J.still || G.time) + m.ph, p: m.root > 0 ? 0.1 : hitT / 0.4 };
       if (m.boss && hi !== null) bossBack(ctx, m.boss, key, st, x, y - fly, m.flip, hi, G.time + m.ph);   // 보스와 지역 보스는 빛나는 테두리와 기운으로 구별한다
-      draw(ctx, key, st, x, y - fly, m.flip, sc, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
+      if (m.cage) { ctx.globalAlpha = m.flash > 0 ? 0.5 : 0.78; draw(ctx, 'map:deeps', { frame: 7 }, x, y + 3); ctx.globalAlpha = 1; } else draw(ctx, key, st, x, y - fly, m.flip, sc, m.hue && hi !== null ? m.hue : m.tint); ctx.globalAlpha = 1;
       const top = y - (hi ?? (m.art === 'goblin' ? 21 : 12) * sc) - fly - 4, bw = 14 * sc;
       if (m !== G.boss) {   // 보스의 체력은 위쪽 이름판에만
         ctx.fillStyle = '#000'; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bw, 2);
@@ -213,8 +214,8 @@ export function render() {
     }
     if (f.t === 'gold') { inked = true; const [x, y] = P(f.x, f.y), q = SC * DPR; drawGold(tx, f, x * q, y * q, q, DPR); }
     if (f.t === 'txt') {
-      inked = true; const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.soft && dark > 0.1 ? 9 : f.big === 2 ? 20 : f.big === -1 ? 10 : f.big ? 15 : 12) * DPR, q = SC * DPR;   // soft: 큰 스킬이 나오는 동안 작게 물러나는 숫자
-      tx.font = `${px}px Galmuri11, monospace`; tx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+      inked = true; const [x, y] = P(f.x, f.y, f.z + k * 14), px = (f.soft && dark > 0.1 || f.mate ? 9 : f.big === 2 ? 20 : f.big === -1 ? 10 : f.big ? 15 : 12) * DPR, q = SC * DPR;   // soft: 큰 스킬이 나오는 동안 작게 물러나는 숫자
+      tx.font = `${px}px Galmuri11, monospace`; tx.globalAlpha = (k > 0.7 ? (1 - k) / 0.3 : 1) * (f.mate ? 0.5 : 1);
       tx.lineWidth = 3 * DPR; tx.strokeStyle = '#14111c'; tx.strokeText(f.s, x * q, y * q); tx.fillStyle = f.col; tx.fillText(f.s, x * q, y * q); tx.globalAlpha = 1;
     }
   }
