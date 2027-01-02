@@ -9,6 +9,7 @@ const VOL = [['작게', 0.3], ['보통', 0.6], ['크게', 1]];
 const LOUD = { blade: 0.34, blunt: 0.34, spark: 0.34, crit: 0.5, tap: 0.4, get0: 0.5, get1: 0.7, get2: 0.8, get3: 0.9, level: 0.8, boss: 0.75, lord: 0.85 };   // 소리끼리의 크기
 const GAP = { hit: 0.11, crit: 0.45, tap: 0.06, get0: 0.25, get1: 0.25, level: 1.2, boss: 1, lord: 1 };   // 같은 소리 사이의 가장 짧은 간격(초). 치명타가 이보다 잦으면 보통 타격음으로 낸다
 const ARM = { warrior: 'blade', thief: 'blade', fighter: 'blunt', cleric: 'blunt', painter: 'blunt', mage: 'spark', bard: 'spark' };   // 새 직업을 더하면 여기에도. 없으면 blade
+const MANY = ['blade', 'blunt', 'spark', 'crit', 'tap'];   // 조금씩 다르게 네 번 만들어 섞어 내는 것
 const CALM = 0.14, COOL = 2.5;   // 타격이 이어질 때 한 번마다 작아지는 정도와 다시 커지는 데 걸리는 시간(초)
 const set = { off: false, mute: false, vol: 1 };   // off: 모두 끔, mute: 타격음만 끔, vol: VOL의 번호
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { set.off = !!o.off; set.mute = !!o.mute; if (VOL[o.vol]) set.vol = o.vol; } } catch { /* 저장 불가 환경 */ }
@@ -19,7 +20,7 @@ function open() {   // 처음 켤 때 한 번. 브라우저가 막으면 화면�
   if (ctx || set.off || !window.AudioContext) return;
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* 없는 브라우저 */ }
   ctx = new AudioContext(); out = ctx.createGain(); const lid = ctx.createDynamicsCompressor(); lid.threshold.value = -10; lid.ratio.value = 12; lid.attack.value = 0.002; lid.release.value = 0.12; out.connect(lid); lid.connect(ctx.destination); level();   // lid: 겹쳐도 찢어지지 않게 누른다
-  (async () => { for (const k in TONES) bank[k] = await bake(k); })().catch(e => console.error('소리', e));
+  (async () => { for (const k in TONES) { const l = []; for (let i = 0; i < (MANY.includes(k) ? 4 : 1); i++) l.push(await bake(k, i)); bank[k] = l; } })().catch(e => console.error('소리', e));
 }
 const level = () => { if (out) out.gain.value = VOL[set.vol][1]; };
 // 보고 있을 때만 켠다. 꺼 두면 휴대폰의 소리 장치도 쉰다
@@ -28,7 +29,7 @@ function wake() { open(); if (!ctx) return; const want = !set.off && !document.h
 function play(name, k = 1, p = 1, as = name) {
   if (set.off || !ctx || ctx.state !== 'running' || !bank[name]) return false;
   const t = ctx.currentTime; if (t - (last[as] ?? -9) < (GAP[as] || 0)) return false; last[as] = t;
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = bank[name]; s.playbackRate.value = p; g.gain.value = LOUD[name] * k; s.connect(g); g.connect(out); s.start(); return true;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = bank[name][Math.floor(Math.random() * bank[name].length)]; s.playbackRate.value = p; g.gain.value = LOUD[name] * k; s.connect(g); g.connect(out); s.start(); return true;
 }
 const big = (name) => { if (play(name)) hush = ctx.currentTime + TONES[name][0] * 0.7; };   // 이 소리가 나는 동안 타격음은 작아진다
 // 매 프레임: 이번 프레임에 조작하는 캐릭터가 때린 가장 센 것 하나만 낸다
@@ -41,7 +42,7 @@ export function soundTick() {
 export function soundEvent(e) {
   if (e.type === 'levelup') big('level');
   if (e.type === 'boss') big(e.big ? 'lord' : 'boss');
-  if (e.type === 'drop' && !(e.dust && e.item.g < SET_GRADE)) { const g = e.item.g; if (g >= SET_GRADE) big(g >= MYTHIC ? 'get3' : 'get2'); else play(g >= 2 || e.worn ? 'get1' : 'get0'); }   // 자동 분해한 것은 조용히 넘긴다
+  if (e.type === 'drop' && !(e.dust && e.item.g < SET_GRADE)) { const g = e.item.g; if (g >= SET_GRADE) big(g >= MYTHIC ? 'get3' : 'get2'); else play(g >= 2 ? 'get1' : 'get0'); }   // 자동 분해한 것은 조용히 넘긴다
 }
 function look() {
   const put = (id, text, on) => { $(id).textContent = text; if (on !== undefined) $(id).setAttribute('aria-pressed', on); };
