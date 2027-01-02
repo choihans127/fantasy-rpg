@@ -59,8 +59,8 @@ function card(it, cmp = '') {
   d.innerHTML = `<div class="artTop">${pic(it, 'gArt')}<div>${top}</div></div>${fxHtml(it)}${setHtml(it, !cmp)}${cmp}`;
   return d;
 }
-const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32', '#544a78'];   // 등급마다 그림 바탕색
-export const pic = (it, name) => gearImg(it, G.cls, BG[it.g], name);
+export const BG = ['#3a3833', '#1f3a5c', '#402a5e', '#17503f', '#5c3f14', '#5e1c32', '#544a78'];   // 등급마다 그림 바탕색
+export const pic = (it, name, cls = G.cls) => gearImg(it, cls, BG[it.g], name);
 const ROW = 10;   // 가방 한 줄의 칸 수(css의 #inv와 같게)
 const none = (t) => { const d = document.createElement('div'); d.className = 'off'; d.textContent = t; return d; };
 

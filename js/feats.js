@@ -13,5 +13,10 @@ export const featGot = (id) => feats.got[id] || 0;
 export const featSum = () => FEAT.list.reduce((a, F) => a + featGot(F.id), 0);   // 보상을 받은 단계의 합
 export const titleOwn = (id) => { const T = TITLES.find(t => t.id === id); return !!T && featGot(T.feat) >= T.at; };
 export const titleOf = (s) => s.title && titleOwn(s.title) ? TITLES.find(t => t.id === s.title) : null;   // s: G나 저장된 캐릭터
-export const titleMods = (id) => titleOwn(id) ? TITLES.find(t => t.id === id).mods.map(([stat, kind, value]) => ({ stat, kind, value })) : [];
-export const featMods = () => { const k = Math.floor(featSum() / FEAT.every); return k ? FEAT.up.map(([stat, v]) => ({ stat, kind: 'pct', value: v * k })) : []; };
+export const titlesOwn = () => TITLES.filter(t => featGot(t.feat) >= t.at);
+// 얻은 칭호의 능력은 달지 않아도 모두 더해서 받는다. 능력치마다 합친 것
+export function titleMods(l = titlesOwn()) {
+  const sum = {}; for (const T of l) for (const [stat, kind, value] of T.mods) (sum[stat] ||= { stat, kind, value: 0 }).value += value; return Object.values(sum);
+}
+export const featPart = (n) => { const k = Math.floor(n / FEAT.every); return Math.min(k, FEAT.full) + Math.max(0, k - FEAT.full) * FEAT.late; };   // 단계 n개를 받았을 때 FEAT.up의 몇 배인지
+export const featMods = () => { const k = featPart(featSum()); return k ? FEAT.up.map(([stat, v]) => ({ stat, kind: 'pct', value: v * k })) : []; };

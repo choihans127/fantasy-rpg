@@ -11,7 +11,7 @@ import * as N from './beasts3.mjs';
 import * as T from './rift.mjs';
 import { coat } from './hide.mjs';
 import { moves } from './moves.mjs'; import { skillMoves, words } from './poses.mjs';
-import { scenery } from './scenery.mjs';
+import { scenery, rough } from './scenery.mjs';
 import { FAIRY_SPECS } from './fairies.mjs';
 import { SPIRITS } from './spirits.mjs';
 import { fitSpecs } from './outfits.mjs';
@@ -143,7 +143,14 @@ export const SPECS = {
     ['library', { leaf: R('#5a4a8a'), leaf2: R('#6a58a0'), stone: R('#6c5e78'), bloom: R('#7a4ad0'), bloom2: R('#c08a3a'), wood: R('#7a5038') }],
     ['stars', { leaf: R('#4a4c9a'), leaf2: R('#5e60b4'), stone: R('#64648e'), bloom: R('#ffe070'), bloom2: R('#a08aff'), wood: R('#7a5a44') }],
     ['end', { leaf: R('#4a2a56'), leaf2: R('#5e3868'), stone: R('#50405e'), bloom: R('#ff4a94'), bloom2: R('#b080ff'), wood: R('#3a2840') }],
-  ].map(([kind, ramp], i) => ['map-' + i, { key: 'map:' + i, w: 88, h: 108, ax: 44, ay: 94, model: scenery(kind), rows: [[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ i }))], ramp }])),
+  ].map(([kind, ramp], i) => ['map-' + i, { key: 'map:' + i, w: 88, h: 108, ax: 44, ay: 94, fine: 2, grain: rough, model: scenery(kind), rows: [[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ i }))], ramp }])),
+  // 지역이 아닌 전투 장소: 둥근 전투장의 기둥 여덟 가지와 속성 던전 셋
+  ...Object.fromEntries([
+    ['arena', { leaf: R('#4a8a5a'), leaf2: R('#6aa858'), stone: R('#8c8aa0'), stone2: R('#8a7468'), snow: RAMPS.white, icy: R('#7ad0f4'), ember: R('#ff7a30'), gold2: R('#ffd860'), gem: R('#8a7af0') }],
+    ['hall', { leaf: R('#7a9a4a'), leaf2: R('#9ab452'), stone: R('#d8cca8'), bloom: R('#ffd86a'), bloom2: R('#ffb070'), ember: R('#ff8a3a'), gold2: R('#ffe080') }],
+    ['sunken', { leaf: R('#2a8a78'), leaf2: R('#44a884'), stone: R('#8aa4b4'), bloom: R('#ff8a7a'), bloom2: R('#c08af0') }],
+    ['burrow', { leaf: R('#6a8a3e'), leaf2: R('#88a044'), stone: R('#8a7462'), bloom: R('#e0803a'), bloom2: R('#e8c060'), wood: R('#8a6444') }],
+  ].map(([kind, ramp]) => ['map-' + kind, { key: 'map:' + kind, w: 88, h: 108, ax: 44, ay: 94, fine: 2, grain: rough, model: scenery(kind), rows: [[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ i }))], ramp }])),
   // 물약
   'potion-hp': { key: 'item:hp', w: 30, h: 34, ax: 15, ay: 30, model: M.potion, rows: [[{}]], ramp: { jelly: R('#e0303c'), glass: R('#9ab4cc'), foam: R('#ff8a80') }, info: { full: [0, 0, 30, 34] } },
   'potion-mp': { key: 'item:mp', w: 30, h: 34, ax: 15, ay: 30, model: M.potion, rows: [[{}]], ramp: { jelly: R('#2f78e0'), glass: R('#9ab4cc'), foam: R('#8ad0ff') }, info: { full: [0, 0, 30, 34] } },

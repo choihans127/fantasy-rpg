@@ -6,6 +6,8 @@ import { onLost } from './lost.js';
 
 export const N = 36, TW = 32, TH = 16;
 export const iso = (x, y) => [(x - y) * TW / 2, (x + y) * TH / 2];
+// map-arena 그림의 차례(tools/sprites/scenery.mjs의 ARENA). 이름은 바닥 가운데의 문양(region.mark)
+const POSTS = ['star', 'snow', 'flame', 'sword', 'tree', 'eye', 'wave', 'seal'];
 const GRASS = 0, GRASS2 = 1, DIRT = 2, STONE = 3, WATER = 4, VOID = 9;   // VOID: 바닥이 없는 허공(region.disc)
 
 function rng(s) { const f = () => (s = (s * 16807) % 2147483647) / 2147483647; f.now = () => s; return f; }
@@ -67,7 +69,7 @@ function carve(region, seed) {
   for (const o of P.rooms) {
     each((x, y, i) => { const d = Math.hypot(x - o.x, y - o.y); if (d > o.r) return; tiles[i] = d > o.r - 0.9 ? DIRT : d > o.r * 0.5 && d < o.r * 0.5 + 0.9 || (o.rim && d < 1.2) ? GRASS2 : STONE; solid[i] = 0; });
     const put = (x, y, v, k = 'tree') => { const i = (y | 0) * n + (x | 0); if (tiles[i] === VOID) return; solid[i] = 1; post[i] = 1; objs.push({ x: (x | 0) + 0.5, y: (y | 0) + 0.5, k, v }); };
-    if (o.rim) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2 + 0.26, x = o.x + Math.cos(a) * (o.r - 0.6), y = o.y + Math.sin(a) * (o.r - 0.6); if (way[(y | 0) * n + (x | 0)] > 0.9) put(x, y, k % 3 ? 1 : 0); }
+    if (o.rim) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2 + 0.26, x = o.x + Math.cos(a) * (o.r - 0.6), y = o.y + Math.sin(a) * (o.r - 0.6); if (way[(y | 0) * n + (x | 0)] > 0.9) put(x, y, k % 3 ? 2 : 0); }
     for (const [x, y] of o.posts || []) put(o.x + x, o.y + y, 0);
   }
   for (let i = 0; i < n * n; i++) if (tiles[i] < 3 && !solid[i] && r() < 0.06) objs.push({ x: i % n + 0.3 + r() * 0.4, y: (i / n | 0) + 0.3 + r() * 0.4, k: 'deco', v: 5 + (r() * 3 | 0) });
@@ -97,7 +99,7 @@ export function makeWorld(region, seed, blind, keep) {   // blind: 화면에 보
       else if (q < region.trees + region.rocks) { objs.push({ x: x + 0.5, y: y + 0.5, k: 'rock' }); solid[i] = 1; }
     }
   }
-  if (region.disc) for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4, x = (mid + Math.cos(a) * (region.disc - 1.6)) | 0, y = (mid + Math.sin(a) * (region.disc - 1.6)) | 0; objs.push({ x: x + 0.5, y: y + 0.5, k: 'tree', v: 0 }); solid[y * N + x] = 1; }   // 둥글게 세운 기둥
+  if (region.disc) for (let k = 0; k < 8; k++) { const a = (k + 0.5) * Math.PI / 4, x = (mid + Math.cos(a) * (region.disc - 1.6)) | 0, y = (mid + Math.sin(a) * (region.disc - 1.6)) | 0; objs.push({ x: x + 0.5, y: y + 0.5, k: 'tree', v: region.art === 'arena' ? Math.max(0, POSTS.indexOf(region.mark)) : 0 }); solid[y * N + x] = 1; }   // 둥글게 세운 기둥. 가운데 문양과 짝이 맞는 것
   // 중앙에서 걸어서 닿는 칸만 몬스터가 나오게 한다
   const reach = new Uint8Array(N * N), q = [mid * N + mid]; reach[q[0]] = 1;
   for (let h = 0; h < q.length; h++) {
