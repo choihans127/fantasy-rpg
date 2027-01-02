@@ -4,7 +4,7 @@ import { jolt, spot, fell } from './feel.js';
 import { FRONT, grand, INFUSE, INFUSES, infuseAt, infuseStep, newInfuse, newEntry, AILS, ailOf, PAIN, AID_COL, NEAR, CLASSES, atkWord, MONSTERS, SHOT_CD, AILMENT, CHARGE, monsOf, lapOf, lapName, lapPow, monStat, swell, brief, expNeed, expUp, recOf, LV_GAP, gapOf, stingOf, derive, traitOf, byDefOf, backDefOf, backWord, isBuff, poseOf, slotsFor, costAt, manaOf, regionOf, KILLS_PER_STAGE, HUNT, POINTS_PER_LV, SHOP, TIER_LV, FORK, LINK_T, CHAIN, CHAIN_T, SLOTS, jobOf, SP_PER_LV, SP_JOB, RESET_LV, SKILL_MAX, PLACES, ENH, DUST, allSkills, fxAt, passiveMods, GEAR, GRADES, MYTHIC, STAT_CAP, OVERCRIT, overCrit, critMean, BOSS_STAT, SPECIAL, EFFECTS, isBossStage, bossOf, TOWER, ELEMENTS, ELEM, elOf, newGems, MIGHT, FAIRY, fairyMul, fairyRate, blessOf, newFairy, PARTY_SHARE, BUFF_KEYS, SET_GRADE, newDay, newRift, CODEX, RUNE, runeOf, newRune, runeKey, PAINT, SPIRITS, paintOf, POW, POWERS, powAt, newPow, newTemple, AWAY, newHaul } from './data.js';
 import { stageLoot, rollLoot, shopItem, shopList, toJob, newEq, newEnh, placeFor, placesOf, dustOf, itemMods, wingItemMods, fxOf, setMods } from './items.js';
 import { lab, labMods, labCost, labLv, saveGuild } from './guild.js';
-import { featMods, titleMods, titleOwn, total } from './feats.js';
+import { featMods, titleCount, titleMods, titleOwn, total } from './feats.js';
 import { wornSkills, wornMods, rollRune, giveRune, swapRune, runeSlots, runeLv, runeChance, fragChance } from './rune.js';
 import { codexMods, countKill, count } from './codex.js';
 import { bookMods, enlistGear } from './book.js';
@@ -36,7 +36,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const say = (text, job = G.job) => atkWord(G.cls, backWord(G.cls, job, text));   // 공격력이 들어갈 수 있는 글은 이것을 거쳐 화면에 낸다
 export const emit = (type, data) => G.events.push({ type, ...data });
 // 일일 임무와 업적이 세는 수. 레이드 중에는 G에 다른 캐릭터가 들어 있을 수 있어 세지 않는다
-export const tally = (k, n = 1) => { if (G.party) return; total(k, n); G.day.n[k] = (G.day.n[k] || 0) + n; };
+export const tally = (k, n = 1) => { if (G.party) return; total(k, n); titleCount(G, k, n); G.day.n[k] = (G.day.n[k] || 0) + n; };
 
 /* ----- 파티(레이드) -----
    모든 규칙은 G에 든 캐릭터 한 명을 기준으로 돈다. 여럿이 싸울 때는 as()로 그 캐릭터의 상태를 G에 잠깐 갈아 끼우고 같은 규칙을 돌린다.
@@ -246,7 +246,7 @@ export function gainRunes(n = 1, quiet = false) {
   const ids = []; front(() => { for (let i = 0; i < n; i++) ids.push(rollRune(G)); for (const id of ids) giveRune(G, id); if (!quiet) emit('rune', { ids }); emit('hud'); }); return ids;
 }
 /* ----- 길드 연구 ----- */
-function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods(), ...featMods(), ...bookMods(), ...titleMods()]) G.hero.mods.push({ src: 'lab', ...m }); }
+function applyLab() { dropMods('lab'); for (const m of [...labMods(), ...codexMods(), ...featMods(), ...bookMods(), ...titleMods(G)]) G.hero.mods.push({ src: 'lab', ...m }); }
 // 페어리의 축복. 데리고 다니는 페어리나 그 레벨, 등급이 바뀌면 js/fairy.js가 repal을 부른다
 function applyPal() { dropMods('pal'); const id = G.fairy.on, f = id && G.fairy.own[id]; if (f) for (const m of blessOf(id, ...f)) G.hero.mods.push({ src: 'pal', ...m }); }
 export function repal() { keepPools(applyPal); const h = G.hero; h.hp = Math.min(h.hp, stat('hp')); h.mp = Math.min(h.mp, stat('mp')); emit('hud'); }
@@ -255,7 +255,7 @@ const wingList = (it) => wingItemMods(it).map(([stat, kind, value]) => ({ src: '
 function applyWing() { dropMods('wing'); G.hero.mods.push(...wingList(G.wing?.eq)); }
 export function rewing() { keepPools(applyWing); emit('hud'); }
 export function relab() { keepPools(applyLab); emit('hud'); }   // 업적 효과가 바뀌었을 때
-export function wearTitle(id) { if (id && !titleOwn(id)) return; G.title = id; emit('hud'); }   // 머리 위에 보일 칭호를 고른다. ''면 뗀다. 능력은 달지 않아도 받는다
+export function wearTitle(id) { if (id && !titleOwn(G, id)) return; G.title = id; if (id) delete G.tl.off; else G.tl.off = 1; emit('hud'); }   // 머리 위에 보일 칭호를 고른다. ''면 뗀다. 능력은 달지 않아도 받는다
 export function research(id) {
   const c = labCost(id); if (c === null || G.gold < c) return false;
   keepPools(() => { G.gold -= c; lab[id] = labLv(id) + 1; applyLab(); }); saveGuild(); emit('hud'); return true;

@@ -10,7 +10,7 @@ const { G } = g, J = (process.argv.find(x => x.startsWith('jobs=')) || 'jobs=000
 const FE = (process.argv.find(x => x.startsWith('feat=')) || '').slice(5);   // 업적, 칭호, 장비·수집 도감: none 또는 full
 const CX = (process.argv.find(x => x.startsWith('codex=')) || '').slice(6);
 function run(team, lv, week) {
-  fillCodex(C, lv, { bare, CX }); fillFeats(FT, BK, lv, bare ? 'none' : FE);
+  fillCodex(C, lv, { bare, CX }); fillFeats(FT, BK, lv, bare ? 'none' : FE, team);
   for (const x of D.LAB.list) L.lab[x.id] = bare ? 0 : GROW(lv).lab;
   team.forEach((s, i) => S.put(i, s)); for (let i = team.length; i < 4; i++) S.wipe(i); g.start(S.load(0)); A.raid.week = 0; let res = null, met = null;
   const spec = A.raidSpec(lv, week);

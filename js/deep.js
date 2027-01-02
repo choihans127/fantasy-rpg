@@ -1,5 +1,6 @@
 // 원정 던전: 캐릭터 몇 명이 길을 따라가며 문지기, 중간 보스, 마지막 보스를 잡는다. 자료와 수치는 data.js의 DEEPS, 맵은 world.js의 carve, 전투 공간은 game.js의 enterRun
 // 문지기를 잡으면 갈림길이 열린다. 중간 보스는 건너뛸 수 있고, 잡은 수가 보상을 정한다(won)
+import { titleCount } from './feats.js';
 import { G, MOVES, place, wake, live, raiseUp, strike, clearRun, call, show, enterRun, leaveRun, emit, backRun, stopBack, stat } from './game.js';
 import { DEEPS, DEEP, deepOf, raidForm, FRONT, deepPay, giveMats } from './data.js';
 import { rollLoot, deepLoot } from './items.js';
@@ -201,11 +202,12 @@ export function startDeep(D = deepNow(), lv = deepLv(D), o = { all: !deepSet(D).
   const list = ids.map(i => i === slotNow() ? G : load(i)), S = deepSpec(D, lv, o), sides = () => Object.keys(S.beat).filter(k => k !== D.bosses[0].at && k !== D.bosses.at(-1).at).length;
   return enterRun(Object.assign(S, { party: { list, home: 0 }, clear: (R) => won(S.D, lv, ids, sides(), Math.round(D.limit - R.left)), fail: (why) => emit('deepEnd', { why, D: S.D }) }));
 }
+export const deepKeys = (D, n, all) => ['deep', n === all && 'deepAll', { river: 'deepRiver', crater: 'deepCrater', sky: 'deepSky' }[D.id]].filter(Boolean);   // 이겼을 때 하나씩 세는 이름. 플레이 중인 캐릭터의 것은 js/quest.js가 센다
 // 막보를 잡았다. 함께 간 캐릭터마다 똑같이 받고, 장비는 저마다 자기 직업 것 하나. 날개는 막보가, 깃털은 잡은 중간 보스마다(wing.js)
 function won(D, lv, ids, n, t) {
   const all = D.bosses.length - 2, k = n / all, P = deepPay(lv, k, D), rows = [];
   for (const i of ids) {
-    const s = i === slotNow() ? G : load(i); if (!s) continue; use(s); const item = rollLoot(s.cls, deepLoot(lv, s.lv, k, D), s.job), W = giveWing(s, D.wing, lv); rows.push({ who: nameOf(s), item, wing: W.wing, on: W.on, feather: W.feather + (n && gainFeather(n * midFeather(lv), s).feather) });
+    const s = i === slotNow() ? G : load(i); if (!s) continue; use(s); if (s !== G) for (const k of deepKeys(D, n, all)) titleCount(s, k); const item = rollLoot(s.cls, deepLoot(lv, s.lv, k, D), s.job), W = giveWing(s, D.wing, lv); rows.push({ who: nameOf(s), item, wing: W.wing, on: W.on, feather: W.feather + (n && gainFeather(n * midFeather(lv), s).feather) });
     if (s === G) { giveMats(G, P.mats); give(i, { gold: P.gold, items: [item] }); } else { giveMats(s, P.mats); put(i, s); give(i, { gold: P.gold, items: [item] }); }
   }
   const B = deep.best[D.id]; if (!B || lv > B.lv || (lv === B.lv && (n > B.n || (n === B.n && t < B.t)))) deep.best[D.id] = { lv, n, t };

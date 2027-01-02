@@ -1821,9 +1821,12 @@ export const FEAT = {
     { id: 'salvage', tab: 'book', name: '쇳가루 장수', text: '장비 #개 분해', at: [50, 500, 2000, 8000, 25000], r: 'gold' },
   ],
 };
-// 칭호: id, 업적의 id와 그 보상을 받는 단계, 이름, 등급(GRADES의 번호), 얻으면 오르는 능력. 얻은 칭호의 능력은 달지 않아도 모두 더해져 모든 캐릭터가 받고(2027-01-02에 사용자가 정함), 머리 위에 다는 것은 캐릭터마다 하나를 골라 이름만 보인다(모양은 js/plate.js)
+// 칭호: id, 목표가 되는 업적의 id와 단계, 이름, 등급(GRADES의 번호), 얻으면 오르는 능력. 캐릭터마다 자기가 이룬 것만 얻고(2027-01-03에 사용자가 정함), 얻은 것의 능력은 달지 않아도 모두 더해 그 캐릭터가 받는다. 머리 위에 다는 것은 하나를 골라 이름만 보인다(모양은 js/plate.js)
 // 모두 더해지니 새 칭호의 능력은 하나하나 작게 둔다. 모두 얻었을 때의 합은 tools/balance.mjs가 알려 준다
-// 얻었는지는 업적에서 받은 단계로 정해진다. 저장에는 id가 남으니 바꾸지 않는다
+// 목표는 업적과 같지만 업적 보상과 상관없이 캐릭터마다 따로 세고, 이루면 저절로 얻는다(js/quest.js의 earn). 저장에는 id가 남으니 바꾸지 않는다
+// TITLE_ALL: 연구, 도감처럼 모든 캐릭터가 함께 쌓는 것이라 한 캐릭터의 몫을 나눌 수 없는 목표. 이런 칭호는 모든 캐릭터가 얻는다
+export const TITLE_ALL = ['lab', 'crew', 'jobs', 'codex', 'gearBook', 'itemBook', 'fits'];
+export const newTitles = () => ({ own: {}, n: {} });   // own: 얻은 칭호의 id, n: 이 캐릭터가 센 수(업적의 id마다). off: 직접 해제해서 새 칭호를 저절로 달지 않는다
 export const TITLES = [
   { id: 'lv1', feat: 'lv', at: 1, name: '갓 길을 나선 자', g: 0, mods: [['atk', 'pct', 0.01]] },
   { id: 'kill1', feat: 'kill', at: 1, name: '첫 사냥을 마친 자', g: 0, mods: [['hp', 'pct', 0.01]] },
@@ -1886,8 +1889,7 @@ export const TITLES = [
   { id: 'divine', feat: 'divine', at: 5, name: '신에게 닿은 자', g: 5, mods: [['sdmg', 'flat', 0.02], ['def', 'pct', 0.02]] },
 ];
 export const questText = (Q, n) => Q.text.replace('#', Q.word ? Q.word(n) : n.toLocaleString());
-const titleAt = (id, n) => { const t = TITLES.find(t => t.feat === id && t.at === n); return t ? { title: t.name } : {}; };
-export const featPrize = (F, i) => ({ [F.r]: FEAT[F.r][i], ...(F.frag?.[i] ? { frag: F.frag[i] } : {}), ...titleAt(F.id, i + 1) });   // 업적 F의 i번째 단계 보상
+export const featPrize = (F, i) => ({ [F.r]: FEAT[F.r][i], ...(F.frag?.[i] ? { frag: F.frag[i] } : {}) });   // 업적 F의 i번째 단계 보상
 export const newDay = () => ({ d: '', n: {}, got: {} });   // 일일 임무: 날짜, 임무마다 센 수, 보상을 받은 임무
 
 
