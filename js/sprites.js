@@ -6,6 +6,7 @@ import { CLASSES, CLASS_IDS, FORK, ELEMENTS, fitJob } from './data.js';
 import { SHEETS, WEAPONS, MOVE_ARMS, POSE_ARMS, GEAR_ART } from './sheets.js';
 import { ramp, steps } from './ramp.js';
 import { glow, glowBits } from './glow.js';
+import { trim, lay } from './raidarm.js';
 import { fill, tidy } from './store.js';
 import { onLost, keepDrawn } from './lost.js';
 
@@ -50,11 +51,12 @@ const bareOf = (key) => { const b = 'bare:' + nameOf(plain(key)); if (!SHEETS[b]
 // 착용한 무기 그림. 필요할 때 하나씩 받아 온다. 받는 동안에는 들고 있던 무기를 그대로 보여 준다
 const arms = {}, held = {}, looks = new Map();
 // 무기의 모습 '디자인:색:속성:빛의 단계'(js/items.js의 lookOf)를 푼다. 숫자만 주면 그 디자인 그대로
-const armLook = (v) => { if (typeof v === 'number') return { n: v, dye: '' }; let o = looks.get(v); if (!o) { const [n, col, el, step] = v.split(':'); looks.set(v, o = { n: +n, el, step: +step, dye: el ? '~' + ELEMENTS[el].col : col ? '~' + col : '' }); } return o; };
+const armLook = (v) => { if (typeof v === 'number') return { n: v, dye: '' }; let o = looks.get(v); if (!o) { const [n, col, el, step, form] = v.split(':'); looks.set(v, o = { n: +n, el, step: +step, form: +form || 0, dye: el ? '~' + ELEMENTS[el].col : col ? '~' + col : '' }); } return o; };
 // 무기를 겹쳐 그린다. a: 무기 그림, (sx, sy): 칸, w·h: 칸의 크기, t: 흐른 시간(없으면 빛 조각 없이)
 function putArm(ctx, a, L, sx, sy, w, h, ax, ay, k, t) {
-  if (L.el) glow(ctx, a, L, sx, sy, w, h, ax, ay, k);
+  if (L.el) glow(ctx, a, L, sx, sy, w, h, ax, ay, k); const T = L.form ? trim(a, L.form, sx, sy) : null; lay(ctx, T?.back, k);
   ctx.drawImage(L.dye ? look(a, '', false, L.dye, sx, sy) : a.img, sx, sy, w, h, -ax * k, -ay * k, w * k, h * k);
+  lay(ctx, T?.over, k);
   if (L.el && t !== undefined) glowBits(ctx, a, L, sx, sy, ax, ay, k, t);
 }
 // 무기 목록에서 디자인 n을 고른다. 무기마다 칸의 크기와 발 위치가 따로 있으면 [주소, w, h, ax, ay]로 적혀 있고, 없는 디자인이면 있는 것 가운데 하나를 쓴다
